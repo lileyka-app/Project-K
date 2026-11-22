@@ -1,0 +1,7 @@
+ProjectK.BusinessLogic/Modules/AgendaModule/Events/
+ProjectK.BusinessLogic/Modules/DuesModule/Events/
+ProjectK.BusinessLogic/Modules/KurinModule/Events/
+ProjectK.BusinessLogic/Modules/MemberModule/Events/
+ProjectK.BusinessLogic/Modules/NotificationsModule/Events/
+ProjectK.BusinessLogic/Modules/ProbesAndBadgesModule/Events/
+ProjectK.BusinessLogic/Modules/ScoreModule/Events/

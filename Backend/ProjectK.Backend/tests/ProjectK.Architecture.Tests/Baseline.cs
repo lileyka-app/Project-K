@@ -27,4 +27,31 @@ public static class Baseline
     }
 
     public static void None(IEnumerable<string> offenders, string rule) => Hold(offenders, [], rule);
+
+    /// <summary>
+    /// A baseline too long to read in code (the ARCH migration lists hundreds of names), one entry per
+    /// line in <c>Baselines/&lt;name&gt;.txt</c> beside this project. Held exactly, like
+    /// <see cref="Hold"/>. With <c>ARCH_BASELINE_PRUNE=1</c> the file first loses the entries that are
+    /// fixed — it can only shrink that way; a new offender still fails.
+    /// </summary>
+    public static void HoldFile(IEnumerable<string> offenders, string name, string rule)
+    {
+        var path = Path.Combine(SourceTree.BackendRoot, "tests", "ProjectK.Architecture.Tests", "Baselines", name + ".txt");
+        var baseline = File.Exists(path)
+            ? File.ReadAllLines(path).Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith('#')).ToList()
+            : [];
+        var found = offenders.Distinct().ToList();
+
+        if (Environment.GetEnvironmentVariable("ARCH_BASELINE_PRUNE") == "1")
+        {
+            var kept = baseline.Intersect(found, StringComparer.Ordinal).OrderBy(entry => entry, StringComparer.Ordinal).ToList();
+            if (kept.Count != baseline.Count)
+            {
+                File.WriteAllLines(path, kept);
+                baseline = kept;
+            }
+        }
+
+        Hold(found, baseline, rule);
+    }
 }

@@ -1,0 +1,4 @@
+IAuditUnitOfWork
+IDuesUnitOfWork
+IMemberUnitOfWork
+IScoreUnitOfWork

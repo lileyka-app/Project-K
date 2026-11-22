@@ -15,8 +15,11 @@ request; внесок стає частиною Лілейки на умовах
 
 > **Перехід ARCH (з листопада 2026).** Бекенд зводиться до правил цього розділу: на кожне питання —
 > один механізм, мало слів. Новий код пишеться одразу за ними. Старий, що ще не переїхав, поіменно
-> записаний у baseline-ах `ProjectK.Architecture.Tests`, і baseline тільки коротшає. Назви в прикладах
-> нижче — теперішні; їх міняє фаза свого модуля за [словником](ARCHITECTURE.md#словник).
+> записаний у baseline-ах `ProjectK.Architecture.Tests` (довгі — по рядку на тип у
+> `tests/ProjectK.Architecture.Tests/Baselines/*.txt`), і baseline тільки коротшає: новий порушник
+> валить тест, а виправлений рядок треба викреслити — це робить
+> `ARCH_BASELINE_PRUNE=1 dotnet test tests/ProjectK.Architecture.Tests`, яке лише прибирає. Назви в
+> прикладах нижче — теперішні; їх міняє фаза свого модуля за [словником](ARCHITECTURE.md#словник).
 
 ### Шари
 
@@ -69,8 +72,11 @@ flowchart TB
 `Service`, `Rules`, `Model`, `Module`, `EventHandler`, `Repository`, `UnitOfWork`, `Dto`, `Request`,
 `Errors`, `Options` — плюс технічні, що повторюють базовий тип фреймворку: `Controller`,
 `Middleware`, `Filter`, `Attribute`, `Behavior`, `Interceptor`, `BackgroundService`, `Converter`,
-`Exception`, `Extensions`, `DbContext`, `Configuration`, `Seeder`. Сутності, enum-и й події звуться
-самим іменником.
+`Exception`, `Extensions`, `DbContext`, `DbContextFactory`, `Configuration`, `Seeder`,
+`ControllerFeatureProvider`, а в `API/Security/` — `Policies` і `Cookie`. Хендлер запиту —
+`…CommandHandler` / `…QueryHandler`. Сутності, enum-и й події звуться самим іменником; власні імена
+мають лише `ServiceResult`, `ICurrentUserContext`, `IDomainEventPublisher`, `Program` і
+`DependencyInjection`. Тримає це `RoleRules`.
 
 ### Що куди лягає
 

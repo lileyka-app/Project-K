@@ -92,6 +92,9 @@ public static class SourceTree
         return tick < 0 ? type.Name : type.Name[..tick];
     }
 
+    /// <summary>The full name without the generic arity — the line a baseline file holds.</summary>
+    public static string SourceNameWithNamespace(Type type) => $"{type.Namespace}.{SourceName(type)}";
+
     public static bool IsStatic(Type type) => type.IsClass && type.IsAbstract && type.IsSealed;
 
     public static string Report(IEnumerable<string> offenders) =>

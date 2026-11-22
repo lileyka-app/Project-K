@@ -4,9 +4,9 @@ using Microsoft.Extensions.Options;
 namespace ProjectK.Architecture.Tests;
 
 /// <summary>
-/// The shape of <c>ProjectK.Common</c> (POL-09): kind first, then module — <c>Common/&lt;Kind&gt;/&lt;Module&gt;/</c> —
-/// and eight kinds, no ninth. It is the project every other one reads, so a type in the wrong drawer
-/// there is a type everyone looks for in the wrong place.
+/// The shape of <c>ProjectK.Common</c> (POL-09): kind first, then module — <c>Common/&lt;Kind&gt;/&lt;Module&gt;/</c>.
+/// It is the project every other one reads, so a type in the wrong drawer there is a type everyone
+/// looks for in the wrong place. The ten kinds themselves are <see cref="ProjectLayoutRules"/>.
 /// </summary>
 public class CommonRules
 {
@@ -14,33 +14,11 @@ public class CommonRules
     private const string WhatGoesWhere = "CONTRIBUTING.md › Бекенд › «Що куди лягає»";
     private const string DtosAndRecords = "CONTRIBUTING.md › Бекенд › «Форми даних»";
 
-    private static readonly string[] Kinds = ["Entities", "Contracts", "Dtos", "Records", "Events", "Enums", "Rules", "Options"];
-
     private static readonly Regex PublicTopLevelType = new(
         @"^public\s+(?:(?:sealed|static|abstract|partial|readonly|unsafe|new)\s+)*(?:record\s+(?:class|struct)|class|record|struct|interface|enum|delegate\s+[\w<>\[\],? ]+?)\s+(?<name>\w+)",
         RegexOptions.Multiline | RegexOptions.CultureInvariant);
 
     private static IEnumerable<Type> CommonTypes() => SourceTree.TopLevelTypes(SourceTree.Common);
-
-    [Fact]
-    public void Common_ShouldHaveOnlyTheEightKinds()
-    {
-        var namespaces = CommonTypes()
-            .Where(type => !Kinds.Any(kind => type.Namespace == $"ProjectK.Common.{kind}"
-                || type.Namespace!.StartsWith($"ProjectK.Common.{kind}.", StringComparison.Ordinal)))
-            .Select(type => $"{type.FullName} — namespace must start with ProjectK.Common.<Kind>, Kind one of {string.Join(", ", Kinds)}");
-
-        var folders = SourceTree.Folders("ProjectK.Common")
-            .Where(folder => !Kinds.Contains(Path.GetFileName(folder), StringComparer.Ordinal))
-            .Select(folder => $"{folder}/ — Common has only the folders {string.Join(", ", Kinds)}");
-
-        var looseFiles = Directory.EnumerateFiles(Path.Combine(SourceTree.BackendRoot, "ProjectK.Common"), "*.cs")
-            .Select(Path.GetFileName)
-            .Where(file => file != "GlobalSuppressions.cs")
-            .Select(file => $"ProjectK.Common/{file} — put it under Common/<Kind>/<Module>/");
-
-        Baseline.None(namespaces.Concat(folders).Concat(looseFiles), $"Common outside its eight kinds ({CommonLayout}):");
-    }
 
     [Fact]
     public void CommonFiles_ShouldHoldOnePublicTypeNamedLikeTheFile()
@@ -79,7 +57,7 @@ public class CommonRules
     {
         var offenders = CommonTypes()
             .Where(type => type.Namespace!.StartsWith("ProjectK.Common.Enums", StringComparison.Ordinal) && SourceTree.IsStatic(type))
-            .Select(type => $"{type.FullName} — a static class describing an enum is a …Rules or …Names in Common/Rules/<Module>/");
+            .Select(type => $"{type.FullName} — a static class describing an enum is a …Rules in Common/Rules/<Module>/");
 
         Baseline.None(offenders, $"Static classes among the enums ({CommonLayout}):");
     }
@@ -92,7 +70,8 @@ public class CommonRules
             .Where(type => !type.IsInterface
                 && (type.Name.EndsWith("Dto", StringComparison.Ordinal) || type.Name.EndsWith("Request", StringComparison.Ordinal)))
             .Where(type => !type.Namespace!.StartsWith("ProjectK.Common.Dtos.", StringComparison.Ordinal)
-                && type.Namespace != "ProjectK.API.Models.Requests")
+                && type.Namespace != "ProjectK.API.Models.Requests"
+                && type.Namespace != "ProjectK.API.Requests")
             .Select(type => type.FullName!);
 
         Baseline.Hold(
