@@ -12,10 +12,10 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Records.AuditModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Infrastructure.BackgroundServices;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.AuditModule;
-using InfraUnitOfWork = ProjectK.Infrastructure.UnitOfWork.UnitOfWork;
+using ProjectK.Infrastructure.Persistence.Repositories.AuditModule;
+using InfraUnitOfWork = ProjectK.Infrastructure.Persistence.UnitOfWork;
 
 namespace ProjectK.API.Tests.Services;
 

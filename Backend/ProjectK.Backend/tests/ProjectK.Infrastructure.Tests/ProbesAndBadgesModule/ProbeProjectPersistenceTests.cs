@@ -2,10 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Integrations.Blobs;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.ProbesAndBadgesModule;
-using ProjectK.Infrastructure.Services.Blobs;
+using ProjectK.Infrastructure.Persistence.Repositories.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Tests.ProbesAndBadgesModule;
 
@@ -44,7 +44,9 @@ public class ProbeProjectPersistenceTests
         {
             context.ThirdProbeFiles.Add(new ThirdProbeFile
             {
-                MemberKey = Guid.NewGuid(), ProbeId = "probe-3", CampCertificateBlobName = "third-probe-certificates/p.pdf"
+                MemberKey = Guid.NewGuid(),
+                ProbeId = "probe-3",
+                CampCertificateBlobName = "third-probe-certificates/p.pdf"
             });
             context.ProbeProjects.Add(Project(Guid.NewGuid(), "probe-project-images/a.jpg"));
             await context.SaveChangesAsync();

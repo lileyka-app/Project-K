@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 

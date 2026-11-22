@@ -1,6 +1,6 @@
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Seeding;
+using ProjectK.Infrastructure.Persistence;
+using ProjectK.Infrastructure.Persistence.Seeding;
 using Spectre.Console;
 
 namespace ProjectK.API.Hosting;

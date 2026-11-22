@@ -5,8 +5,8 @@ using ProjectK.API.Extensions;
 using ProjectK.API.Hosting;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Seeding;
+using ProjectK.Infrastructure.Persistence;
+using ProjectK.Infrastructure.Persistence.Seeding;
 
 namespace ProjectK.API.Controllers.TestModule;
 

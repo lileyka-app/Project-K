@@ -5,9 +5,9 @@ using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.AgendaModule;
+using ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
 
 namespace ProjectK.API.Tests.AgendaModule;
 

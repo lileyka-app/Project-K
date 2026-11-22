@@ -1,4 +1,4 @@
-using ProjectK.Infrastructure.Services.Telemetry;
+using ProjectK.Infrastructure.Integrations.Telemetry;
 
 namespace ProjectK.API.Middleware;
 

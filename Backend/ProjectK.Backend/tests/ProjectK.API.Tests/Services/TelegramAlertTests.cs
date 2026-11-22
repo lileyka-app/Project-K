@@ -1,5 +1,5 @@
 using FluentAssertions;
-using ProjectK.Infrastructure.Logging.TelegramDevAlerts;
+using ProjectK.Infrastructure.Integrations.Logging.TelegramDevAlerts;
 using Serilog;
 using Serilog.Context;
 using Serilog.Core;

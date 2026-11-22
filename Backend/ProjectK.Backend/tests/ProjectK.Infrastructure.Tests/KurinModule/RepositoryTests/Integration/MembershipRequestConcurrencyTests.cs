@@ -2,9 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using InfraUnitOfWork = ProjectK.Infrastructure.UnitOfWork.UnitOfWork;
+using InfraUnitOfWork = ProjectK.Infrastructure.Persistence.UnitOfWork;
 
 namespace ProjectK.Infrastructure.Tests.KurinModule.RepositoryTests.Integration;
 

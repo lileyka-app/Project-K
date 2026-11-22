@@ -6,9 +6,9 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.MemberModule;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.IdentityModule;
+using ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
 
 namespace ProjectK.Infrastructure.Tests.IdentityModule;
 

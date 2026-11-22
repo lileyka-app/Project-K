@@ -4,9 +4,8 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectK.Common.Options.ProbesAndBadgesModule;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Services.Catalog;
-using ProjectK.Infrastructure.Stores;
+using ProjectK.Infrastructure.Integrations.Catalog;
+using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 

@@ -1,8 +1,0 @@
-ProjectK.Infrastructure/DbContexts/
-ProjectK.Infrastructure/Logging/
-ProjectK.Infrastructure/Migrations/
-ProjectK.Infrastructure/Repositories/
-ProjectK.Infrastructure/Seeding/
-ProjectK.Infrastructure/Services/
-ProjectK.Infrastructure/Stores/
-ProjectK.Infrastructure/UnitOfWork/

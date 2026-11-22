@@ -8,7 +8,7 @@ using ProjectK.Common.Entities.NotificationsModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Infrastructure.BackgroundServices;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
 
 namespace ProjectK.API.Tests.Services;

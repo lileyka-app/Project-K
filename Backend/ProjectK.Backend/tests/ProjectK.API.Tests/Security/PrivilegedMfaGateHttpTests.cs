@@ -13,7 +13,7 @@ using Microsoft.IdentityModel.Tokens;
 using Moq;
 using ProjectK.API.Middleware;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.Infrastructure.Services.Jwt;
+using ProjectK.Infrastructure.Integrations.Jwt;
 
 namespace ProjectK.API.Tests.Security;
 

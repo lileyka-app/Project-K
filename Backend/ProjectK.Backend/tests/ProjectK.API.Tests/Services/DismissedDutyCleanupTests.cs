@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Infrastructure.BackgroundServices;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
 
 namespace ProjectK.API.Tests.Services;

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectK.Common.Options.Shared;
-using ProjectK.Infrastructure.Services.Telemetry;
+using ProjectK.Infrastructure.Integrations.Telemetry;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 

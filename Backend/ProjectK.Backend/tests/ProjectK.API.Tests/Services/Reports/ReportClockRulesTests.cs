@@ -1,4 +1,4 @@
-using ProjectK.Infrastructure.Services.Reports;
+using ProjectK.Infrastructure.Integrations.Reports;
 
 namespace ProjectK.API.Tests.Services.Reports;
 

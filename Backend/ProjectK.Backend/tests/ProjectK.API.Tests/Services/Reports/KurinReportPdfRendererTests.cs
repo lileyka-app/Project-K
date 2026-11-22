@@ -1,6 +1,6 @@
-using ProjectK.Infrastructure.Services.Reports;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Records.KurinModule;
+using ProjectK.Infrastructure.Integrations.Reports;
 using QuestPDF.Infrastructure;
 
 namespace ProjectK.API.Tests.Services.Reports;

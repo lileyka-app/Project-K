@@ -22,7 +22,7 @@ sidebar:
 
 `CatalogSyncBackgroundService` під час старту читає копію з диска; якщо її немає, чекає першої
 відповіді сервісу, щоб API не відкрився з порожнім каталогом. Якщо й сервіс не відповів, API бере
-копію, вбудовану в збірку (`ProjectK.Infrastructure/Services/Catalog/Seed/catalog.json`). Ця копія
+копію, вбудовану в збірку (`ProjectK.Infrastructure/Integrations/Catalog/Seed/catalog.json`). Ця копія
 ніколи не пишеться на диск. Невдалий запит лишає те, що вже завантажено, а відповідь без жодної
 вмілості й проби не замінює наявний каталог.
 

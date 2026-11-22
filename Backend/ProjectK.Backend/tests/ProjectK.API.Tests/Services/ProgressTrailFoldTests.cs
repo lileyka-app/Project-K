@@ -9,10 +9,10 @@ using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Migrations;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.AuditModule;
+using ProjectK.Infrastructure.Persistence.Migrations;
+using ProjectK.Infrastructure.Persistence.Repositories.AuditModule;
 
 namespace ProjectK.API.Tests.Services;
 

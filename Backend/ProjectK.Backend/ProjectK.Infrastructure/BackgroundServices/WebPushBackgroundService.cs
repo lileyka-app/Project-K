@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using ProjectK.Infrastructure.Services.WebPush;
+using ProjectK.Infrastructure.Integrations.WebPush;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 

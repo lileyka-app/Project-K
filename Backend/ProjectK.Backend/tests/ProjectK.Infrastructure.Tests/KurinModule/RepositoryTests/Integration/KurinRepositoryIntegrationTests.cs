@@ -3,9 +3,8 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.UnitOfWork;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.RepositoryTests.Integration;
 
@@ -168,13 +167,13 @@ public class KurinRepositoryIntegrationTests
         context.Kurins.Add(senior);
         await context.SaveChangesAsync();
 
-        Assert.Null(await ProjectK.Infrastructure.Seeding.DataSeeder.FindSeederKurinAsync(context));
+        Assert.Null(await ProjectK.Infrastructure.Persistence.Seeding.DataSeeder.FindSeederKurinAsync(context));
 
         var youth = new Kurin(1);
         context.Kurins.Add(youth);
         await context.SaveChangesAsync();
 
-        Assert.Equal(youth.KurinKey, (await ProjectK.Infrastructure.Seeding.DataSeeder.FindSeederKurinAsync(context))!.KurinKey);
+        Assert.Equal(youth.KurinKey, (await ProjectK.Infrastructure.Persistence.Seeding.DataSeeder.FindSeederKurinAsync(context))!.KurinKey);
     }
 
     [Fact]

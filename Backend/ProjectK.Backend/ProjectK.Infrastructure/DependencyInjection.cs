@@ -20,27 +20,27 @@ using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Common.Options.ProbesAndBadgesModule;
 using ProjectK.Common.Options.Shared;
 using ProjectK.Infrastructure.BackgroundServices;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Logging;
+using ProjectK.Infrastructure.Integrations.Blobs;
+using ProjectK.Infrastructure.Integrations.Cards;
+using ProjectK.Infrastructure.Integrations.Catalog;
+using ProjectK.Infrastructure.Integrations.Email;
+using ProjectK.Infrastructure.Integrations.Feedback;
+using ProjectK.Infrastructure.Integrations.GeoIP;
+using ProjectK.Infrastructure.Integrations.Jwt;
+using ProjectK.Infrastructure.Integrations.Logging;
+using ProjectK.Infrastructure.Integrations.Qr;
+using ProjectK.Infrastructure.Integrations.Reports;
+using ProjectK.Infrastructure.Integrations.Spreadsheets;
+using ProjectK.Infrastructure.Integrations.Telemetry;
+using ProjectK.Infrastructure.Integrations.WebPush;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.AuditModule;
-using ProjectK.Infrastructure.Repositories.IdentityModule;
-using ProjectK.Infrastructure.Repositories.KurinModule;
-using ProjectK.Infrastructure.Seeding;
-using ProjectK.Infrastructure.Seeding.Demo;
-using ProjectK.Infrastructure.Services.Blobs;
-using ProjectK.Infrastructure.Services.Cards;
-using ProjectK.Infrastructure.Services.Catalog;
-using ProjectK.Infrastructure.Services.Email;
-using ProjectK.Infrastructure.Services.Feedback;
-using ProjectK.Infrastructure.Services.GeoIP;
-using ProjectK.Infrastructure.Services.Jwt;
-using ProjectK.Infrastructure.Services.Qr;
-using ProjectK.Infrastructure.Services.Reports;
-using ProjectK.Infrastructure.Services.Spreadsheets;
-using ProjectK.Infrastructure.Services.Telemetry;
-using ProjectK.Infrastructure.Services.WebPush;
-using ProjectK.Infrastructure.Stores;
+using ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
+using ProjectK.Infrastructure.Persistence.Repositories.AuditModule;
+using ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
+using ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
+using ProjectK.Infrastructure.Persistence.Seeding;
+using ProjectK.Infrastructure.Persistence.Seeding.Demo;
 using Resend;
 
 namespace ProjectK.Infrastructure;
@@ -68,16 +68,16 @@ public static class DependencyInjection
 
         // Data access. Repositories are reached only through IUnitOfWork, which owns their lifetime
         // and shares the request DbContext, so they are deliberately not registered individually.
-        services.AddScoped<UnitOfWork.UnitOfWork>();
-        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork.UnitOfWork>());
+        services.AddScoped<UnitOfWork>();
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
         // The member module's facade is the same instance, so its writes still commit with the rest
         // of the request. What it buys is that no one else can reach the member table at all.
-        services.AddScoped<IMemberUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork.UnitOfWork>());
+        services.AddScoped<IMemberUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
         // The same for money: only the dues module can reach its tables.
-        services.AddScoped<IDuesUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork.UnitOfWork>());
-        services.AddScoped<IScoreUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork.UnitOfWork>());
+        services.AddScoped<IDuesUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
+        services.AddScoped<IScoreUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
         // The journal writes on the request context and is saved by whoever saves the request.
-        services.AddScoped<IAuditUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork.UnitOfWork>());
+        services.AddScoped<IAuditUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
 
         services.AddScoped<IJwtService, JwtService>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();

@@ -26,7 +26,7 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Infrastructure.Services.Jwt;
+using ProjectK.Infrastructure.Integrations.Jwt;
 
 namespace ProjectK.API.Tests.Security;
 

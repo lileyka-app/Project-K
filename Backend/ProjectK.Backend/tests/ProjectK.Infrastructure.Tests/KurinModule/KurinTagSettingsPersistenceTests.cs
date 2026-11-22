@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.KurinModule.Tags;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
 
 namespace ProjectK.Infrastructure.Tests.KurinModule;

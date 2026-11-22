@@ -3,7 +3,7 @@ using System.Text;
 using FluentAssertions;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
-using ProjectK.Infrastructure.Services.GeoIP;
+using ProjectK.Infrastructure.Integrations.GeoIP;
 
 namespace ProjectK.API.Tests.Security;
 

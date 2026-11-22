@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectK.Common.Options.Shared;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Infrastructure.Services.Blobs;
+using ProjectK.Infrastructure.Integrations.Blobs;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 

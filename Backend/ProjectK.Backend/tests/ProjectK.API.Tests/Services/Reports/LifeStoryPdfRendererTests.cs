@@ -1,5 +1,5 @@
 using ProjectK.Common.Records.MemberModule;
-using ProjectK.Infrastructure.Services.Reports;
+using ProjectK.Infrastructure.Integrations.Reports;
 using QuestPDF.Infrastructure;
 
 namespace ProjectK.API.Tests.Services.Reports;
