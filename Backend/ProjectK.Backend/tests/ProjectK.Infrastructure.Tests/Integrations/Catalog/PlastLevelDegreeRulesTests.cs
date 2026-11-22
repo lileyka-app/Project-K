@@ -13,7 +13,7 @@ namespace ProjectK.Infrastructure.Tests.Integrations.Catalog;
 /// </summary>
 public class PlastLevelDegreeRulesTests
 {
-    private static IReadOnlyDictionary<string, CatalogHonour> SeedDegrees()
+    private static IReadOnlyDictionary<string, CatalogHonourDto> SeedDegrees()
     {
         using var stream = typeof(CatalogSyncBackgroundService).Assembly.GetManifestResourceStream(CatalogSyncBackgroundService.SeedResourceName)!;
         using var buffer = new MemoryStream();

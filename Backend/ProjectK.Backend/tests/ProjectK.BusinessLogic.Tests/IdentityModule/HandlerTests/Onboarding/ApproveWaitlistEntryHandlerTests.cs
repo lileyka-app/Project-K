@@ -16,8 +16,8 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Onboarding;
 
@@ -43,9 +43,9 @@ public class ApproveWaitlistEntryHandlerTests
             .Setup(x => x.Create(It.IsAny<Kurin>(), It.IsAny<CancellationToken>()))
             .Callback<Kurin, CancellationToken>((kurin, _) => _openedKurin = kurin);
         _provisioning
-            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<AccountProvisioningResult>(
-                ResultType.Success, new AccountProvisioningResult(Guid.NewGuid(), Guid.NewGuid(), "token")));
+            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ServiceResult<AccountProvisioningModel>(
+                ResultType.Success, new AccountProvisioningModel(Guid.NewGuid(), Guid.NewGuid(), "token")));
 
         _handler = new ApproveWaitlistEntryCommandHandler(
             _unitOfWork.Object,
@@ -147,7 +147,7 @@ public class ApproveWaitlistEntryHandlerTests
 
         result.Type.Should().Be(ResultType.BadRequest);
         result.ErrorCode.Should().Be("KraiNotFound");
-        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -183,7 +183,7 @@ public class ApproveWaitlistEntryHandlerTests
 
         result.Type.Should().Be(ResultType.Conflict);
         result.ErrorCode.Should().Be("KurinNumberTaken");
-        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()), Times.Never);
         _unitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 

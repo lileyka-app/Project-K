@@ -14,9 +14,9 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
@@ -158,7 +158,7 @@ public sealed class InviteKurinFounderCommandHandler
         // Identity saves the whole context when it creates the account, so the kurin and the entry
         // go in with it or, when the account is refused, not at all.
         var provisioned = await _accountProvisioning.ProvisionAsync(
-            new AccountProvisioningRequest(email, firstName, lastName, entry.WaitlistEntryKey, phoneNumber),
+            new AccountProvisioningRequestModel(email, firstName, lastName, entry.WaitlistEntryKey, phoneNumber),
             cancellationToken);
 
         if (provisioned.Type != ResultType.Success || provisioned.Data is null)

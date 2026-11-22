@@ -5,7 +5,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.NotificationsModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 

@@ -3,7 +3,7 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -17,12 +17,12 @@ public sealed class MembershipDirectory : IMembershipDirectory
         _unitOfWork = unitOfWork;
     }
 
-    public Task<IReadOnlyCollection<MembershipRecord>> GetForMemberAsync(
+    public Task<IReadOnlyCollection<MembershipDto>> GetForMemberAsync(
         Guid memberKey,
         CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken);
 
-    public Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipRecord>>> GetForMembersAsync(
+    public Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipDto>>> GetForMembersAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.GetRecordsForMembersAsync(memberKeys, cancellationToken);
@@ -36,29 +36,29 @@ public sealed class MembershipDirectory : IMembershipDirectory
             .Distinct()
             .ToList();
 
-    public Task<IReadOnlyCollection<KurinPerson>> GetPeopleInKurinAsync(
+    public Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.GetPeopleInKurinAsync(kurinKey, cancellationToken);
 
-    public async Task<IReadOnlyCollection<KurinPerson>> GetPeopleInKurinAsync(
+    public async Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(
         Guid kurinKey,
-        MemberSelection selection,
+        MemberSelectionModel selection,
         CancellationToken cancellationToken = default)
         => selection.IsEmpty
             ? []
             : await _unitOfWork.Memberships.GetPeopleInKurinAsync(kurinKey, selection, cancellationToken);
 
-    public Task<KurinPerson?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public Task<KurinPersonModel?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.FindInLatestKurinAsync(memberKey, cancellationToken);
 
-    public Task<KurinPerson?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public Task<KurinPersonModel?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.FindInYouthKurinAsync(memberKey, cancellationToken);
 
-    public Task<KurinPerson?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default)
+    public Task<KurinPersonModel?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.FindInLatestKurinByAccountAsync(userKey, cancellationToken);
 
-    public Task<KurinPerson?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default)
+    public Task<KurinPersonModel?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.FindInKurinByAccountAsync(userKey, kurinKey, cancellationToken);
 
     public Task<IReadOnlyCollection<Guid>> GetKurinKeysForAccountAsync(
@@ -66,12 +66,12 @@ public sealed class MembershipDirectory : IMembershipDirectory
         CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.GetKurinKeysForAccountAsync(userKey, cancellationToken);
 
-    public Task<IReadOnlyCollection<MembershipRecord>> GetCurrentForAccountAsync(
+    public Task<IReadOnlyCollection<MembershipDto>> GetCurrentForAccountAsync(
         Guid userKey,
         CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.GetCurrentRecordsForAccountAsync(userKey, cancellationToken);
 
-    public Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipRecord>>> GetCurrentForAccountsAsync(
+    public Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipDto>>> GetCurrentForAccountsAsync(
         IReadOnlyCollection<Guid> userKeys,
         CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.GetCurrentRecordsForAccountsAsync(userKeys, cancellationToken);
@@ -89,7 +89,7 @@ public sealed class MembershipDirectory : IMembershipDirectory
         CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.CountCurrentInKurinsAsync(kurinKeys, cancellationToken);
 
-    public Task<IReadOnlyCollection<KurinMembershipRecord>> GetInKurinAsync(
+    public Task<IReadOnlyCollection<KurinMembershipModel>> GetInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default)
         => _unitOfWork.Memberships.GetRecordsInKurinAsync(kurinKey, cancellationToken);

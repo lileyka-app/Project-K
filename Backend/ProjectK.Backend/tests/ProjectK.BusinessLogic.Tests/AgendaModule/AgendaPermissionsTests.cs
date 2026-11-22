@@ -2,8 +2,8 @@ using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
 using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -24,7 +24,7 @@ public class AgendaPermissionsTests
         Assignments = new List<AgendaAssignment> { new() { TargetType = type, TargetKey = key } }
     };
 
-    private AgendaViewerContext Viewer(bool wholeKurin = false, bool leadership = false, Guid[]? groups = null,
+    private AgendaViewerContextModel Viewer(bool wholeKurin = false, bool leadership = false, Guid[]? groups = null,
         Guid[]? leaderships = null, Guid? memberKey = null, Guid? ownGroup = null) =>
         new(_kurinKey, _userKey, memberKey, ownGroup, groups ?? Array.Empty<Guid>(),
             leaderships ?? Array.Empty<Guid>(), wholeKurin, leadership);

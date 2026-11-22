@@ -2,7 +2,7 @@ using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Records.ScoreModule;
+using ProjectK.Common.Models.ScoreModule;
 
 namespace ProjectK.BusinessLogic.Tests.ScoreModule;
 
@@ -18,9 +18,9 @@ public class ScoreLedgerTests
     private static readonly Guid Skhodyny = Guid.NewGuid();
     private static readonly Guid Tabir = Guid.NewGuid();
 
-    private static readonly ScorePeriod October = new(new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31));
+    private static readonly ScorePeriodModel October = new(new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31));
 
-    private readonly List<ScoreMember> _members = [];
+    private readonly List<ScoreMemberModel> _members = [];
     private readonly List<ScoreGroupMove> _moves = [];
     private readonly List<ScoreRule> _rules = [];
     private readonly List<ScoreAttendanceRate> _rates =
@@ -31,7 +31,7 @@ public class ScoreLedgerTests
     private readonly Dictionary<Guid, Guid?> _events = [];
     private readonly List<ScoreAttendance> _marks = [];
     private readonly List<ScoreEntry> _entries = [];
-    private readonly List<ScoreFact> _facts = [];
+    private readonly List<ScoreFactModel> _facts = [];
 
     private ScoreAlgorithm _algorithm = ScoreAlgorithm.Average;
     private DateOnly _today = new(2026, 10, 31);
@@ -42,7 +42,7 @@ public class ScoreLedgerTests
     private Guid Youth(Guid? group, DateOnly? joined = null, DateOnly? left = null)
     {
         var key = Guid.NewGuid();
-        _members.Add(new ScoreMember(key, group, joined ?? new DateOnly(2025, 9, 1), left));
+        _members.Add(new ScoreMemberModel(key, group, joined ?? new DateOnly(2025, 9, 1), left));
         return key;
     }
 
@@ -87,7 +87,7 @@ public class ScoreLedgerTests
             MovedAtUtc = new DateTime(2026, 10, day, 12, 0, 0, DateTimeKind.Utc)
         });
 
-    private ScoreGroupTotal Group(Guid key) => Ledger().Groups(October, [Sokoly, Levy]).Single(g => g.GroupKey == key);
+    private ScoreGroupTotalModel Group(Guid key) => Ledger().Groups(October, [Sokoly, Levy]).Single(g => g.GroupKey == key);
 
     [Fact]
     public void Attendance_IsWorthWhatItsGroupOfEventsIsWorth()
@@ -144,9 +144,9 @@ public class ScoreLedgerTests
         var youth = Youth(Sokoly);
         _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreSource.Skill, FromDate = new DateOnly(2026, 1, 1), Points = 2 });
         _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreSource.Skill, FromDate = new DateOnly(2026, 10, 15), Points = 4 });
-        _facts.Add(new ScoreFact(youth, ScoreSource.Skill, 0, new DateOnly(2026, 10, 10)));
-        _facts.Add(new ScoreFact(youth, ScoreSource.Skill, 0, new DateOnly(2026, 10, 20)));
-        _facts.Add(new ScoreFact(youth, ScoreSource.Probe, 0, new DateOnly(2026, 10, 20)));
+        _facts.Add(new ScoreFactModel(youth, ScoreSource.Skill, 0, new DateOnly(2026, 10, 10)));
+        _facts.Add(new ScoreFactModel(youth, ScoreSource.Skill, 0, new DateOnly(2026, 10, 20)));
+        _facts.Add(new ScoreFactModel(youth, ScoreSource.Probe, 0, new DateOnly(2026, 10, 20)));
 
         Ledger().People(October).Single().Total.Should().Be(6, "2 before the change, 4 after; a source with no rule is off");
     }
@@ -158,7 +158,7 @@ public class ScoreLedgerTests
         Give(youth, 5, 2);
         _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreSource.Warning, Variant = 1, FromDate = new DateOnly(2026, 1, 1), Points = -2 });
         _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreSource.Warning, Variant = 2, FromDate = new DateOnly(2026, 1, 1), Points = -5 });
-        _facts.Add(new ScoreFact(youth, ScoreSource.Warning, 2, new DateOnly(2026, 10, 9)));
+        _facts.Add(new ScoreFactModel(youth, ScoreSource.Warning, 2, new DateOnly(2026, 10, 9)));
 
         Ledger().People(October).Single().Total.Should().Be(0);
     }

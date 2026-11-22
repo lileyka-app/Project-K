@@ -1,7 +1,7 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Level;
 

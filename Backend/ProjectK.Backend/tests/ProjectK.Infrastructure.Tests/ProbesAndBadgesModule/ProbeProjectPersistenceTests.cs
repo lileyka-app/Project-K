@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.Shared;
 using ProjectK.Infrastructure.Integrations.Blobs;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Repositories.ProbesAndBadgesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.Infrastructure.Tests.ProbesAndBadgesModule;
 
@@ -31,9 +31,9 @@ public class ProbeProjectPersistenceTests
     [Fact]
     public void TheCleanupSweepsTheProjectFolder()
     {
-        Assert.Contains(BlobUploadFolderNames.ProbeProjectImages, BlobUploadFolderNames.ScenarioFolders);
-        Assert.StartsWith(BlobUploadFolderNames.ProbeProjectImages, BlobUploadContext.ProbeProjectImage.Folder);
-        Assert.Contains(BlobUploadFolderNames.ThirdProbeCertificates, BlobUploadFolderNames.ScenarioFolders);
+        Assert.Contains(BlobUploadFolderRules.ProbeProjectImages, BlobUploadFolderRules.ScenarioFolders);
+        Assert.StartsWith(BlobUploadFolderRules.ProbeProjectImages, BlobUploadContextModel.ProbeProjectImage.Folder);
+        Assert.Contains(BlobUploadFolderRules.ThirdProbeCertificates, BlobUploadFolderRules.ScenarioFolders);
     }
 
     [Fact]

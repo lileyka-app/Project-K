@@ -1,15 +1,15 @@
 using System.Globalization;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Records.AgendaModule;
 using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
 /// <summary>One occurrence of an event of the kurin, checked to be a day the series really falls on.</summary>
 /// <param name="OccurrenceKey">What answers to this occurrence are kept under: its start for a series, null for a one-off.</param>
 /// <param name="Zone">The kurin's zone, which the occurrence's day is named in.</param>
-public sealed record EventOccurrence(AgendaEventSummary Event, DateTime StartUtc, DateTime? EndUtc, DateTime? OccurrenceKey, TimeZoneInfo Zone)
+public sealed record EventOccurrence(AgendaEventSummaryModel Event, DateTime StartUtc, DateTime? EndUtc, DateTime? OccurrenceKey, TimeZoneInfo Zone)
 {
     /// <summary>The event and the day it met on, in the kurin's zone: «Сходини · 06.10.2026».</summary>
     public string Label =>

@@ -2,8 +2,8 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Entities.DuesModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
@@ -13,13 +13,13 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// </summary>
 public sealed class DuesNames
 {
-    private readonly IReadOnlyDictionary<Guid, KurinMembershipRecord> _memberships;
+    private readonly IReadOnlyDictionary<Guid, KurinMembershipModel> _memberships;
     private readonly IReadOnlyDictionary<Guid, string> _byMember;
     private readonly IReadOnlyDictionary<Guid, string> _byAccount;
     private readonly IReadOnlyDictionary<Guid, Guid> _accountOfMember;
 
     private DuesNames(
-        IReadOnlyDictionary<Guid, KurinMembershipRecord> memberships,
+        IReadOnlyDictionary<Guid, KurinMembershipModel> memberships,
         IReadOnlyDictionary<Guid, string> byMember,
         IReadOnlyDictionary<Guid, string> byAccount,
         IReadOnlyDictionary<Guid, Guid> accountOfMember,
@@ -38,7 +38,7 @@ public sealed class DuesNames
     /// <summary>Everyone in the kurin, for pickers.</summary>
     public IReadOnlyList<DuesPersonDto> People { get; }
 
-    public IReadOnlyDictionary<Guid, KurinMembershipRecord> Memberships => _memberships;
+    public IReadOnlyDictionary<Guid, KurinMembershipModel> Memberships => _memberships;
 
     public static async Task<DuesNames> LoadAsync(
         IMembershipDirectory memberships,
@@ -60,8 +60,8 @@ public sealed class DuesNames
 
         return new DuesNames(
             inKurin,
-            MemberSummaryNames.ByMember(named),
-            MemberSummaryNames.ByAccount(named),
+            MemberSummaryRules.ByMember(named),
+            MemberSummaryRules.ByAccount(named),
             named.Where(p => p.UserKey.HasValue).GroupBy(p => p.MemberKey).ToDictionary(g => g.Key, g => g.First().UserKey!.Value),
             people.OrderBy(p => p.FullName).Select(p => new DuesPersonDto { MemberKey = p.MemberKey, FullName = p.FullName }).ToList());
     }

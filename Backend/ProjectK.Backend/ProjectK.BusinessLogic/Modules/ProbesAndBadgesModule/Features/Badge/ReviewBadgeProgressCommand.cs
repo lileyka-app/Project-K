@@ -10,10 +10,10 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 
@@ -103,13 +103,13 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
         progress.ReviewNote = request.Note;
 
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Badge,
-                approved ? AuditActionNames.Badge.Confirmed
-                    : canRemoveConfirmed ? AuditActionNames.Badge.ConfirmationRemoved
-                    : AuditActionNames.Badge.Rejected,
+                approved ? AuditActionRules.Badge.Confirmed
+                    : canRemoveConfirmed ? AuditActionRules.Badge.ConfirmationRemoved
+                    : AuditActionRules.Badge.Rejected,
                 progress.BadgeProgressKey,
-                ProgressAuditNames.Badge(_badges, progress.BadgeId),
+                ProgressAuditRules.Badge(_badges, progress.BadgeId),
                 progress.MemberKey,
                 AuditChangeRules.Of(("status", fromStatus, targetStatus)),
                 request.Note),

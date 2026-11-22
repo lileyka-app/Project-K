@@ -1,5 +1,5 @@
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
@@ -21,7 +21,7 @@ public interface IKurinTagDirectory
     Task<CapabilityReach> GetCarrierReachAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's tags, by name, whether tags are on or not.</summary>
-    Task<IReadOnlyList<KurinTagSummary>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<KurinTagSummaryModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's tags one person carries now.</summary>
     Task<IReadOnlyList<Guid>> GetTagKeysOfMemberAsync(Guid kurinKey, Guid memberKey, CancellationToken cancellationToken = default);

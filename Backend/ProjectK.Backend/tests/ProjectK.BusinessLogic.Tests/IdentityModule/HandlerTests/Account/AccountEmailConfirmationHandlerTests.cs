@@ -14,7 +14,7 @@ using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Account;
 

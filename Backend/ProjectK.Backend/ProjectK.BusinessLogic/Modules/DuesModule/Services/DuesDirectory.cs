@@ -1,7 +1,6 @@
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
@@ -24,7 +23,7 @@ public sealed class DuesDirectory : IDuesDirectory
         _profiles = profiles;
     }
 
-    public async Task<IReadOnlyCollection<PaidQuarterRecord>> GetPaidQuartersAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyCollection<PaidQuarterModel>> GetPaidQuartersAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var ledger = await _ledgers.OpenAsync(kurinKey, cancellationToken);
 
@@ -32,7 +31,7 @@ public sealed class DuesDirectory : IDuesDirectory
         return ledger.Accounts()
             .SelectMany(account => account.Quarters
                 .Where(q => q.Quarter < current && q.Charged.Total > 0 && q.Balance >= 0)
-                .Select(q => new PaidQuarterRecord(account.MembershipKey, q.Quarter.Index, q.Quarter.Next().FirstDay.AddDays(-1))))
+                .Select(q => new PaidQuarterModel(account.MembershipKey, q.Quarter.Index, q.Quarter.Next().FirstDay.AddDays(-1))))
             .Distinct()
             .ToList();
     }

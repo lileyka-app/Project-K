@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.AuditModule;
+using ProjectK.Common.Models.AuditModule;
 
 namespace ProjectK.Common.Contracts.AuditModule;
 
@@ -11,5 +11,5 @@ namespace ProjectK.Common.Contracts.AuditModule;
 public interface IKurinAudit
 {
     /// <summary>Adds an entry to the request's pending changes. Writes nothing on its own.</summary>
-    Task RecordAsync(AuditRecord record, CancellationToken cancellationToken = default);
+    Task RecordAsync(AuditModel record, CancellationToken cancellationToken = default);
 }

@@ -4,8 +4,9 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
 
@@ -35,7 +36,7 @@ public sealed class GetUserQueryHandler : IRequestHandler<GetUserQuery, ServiceR
         var here = (await _memberships.GetCurrentForAccountAsync(user.Id, cancellationToken)).FirstOrDefault();
 
         // Only the system role is shown here; offices belong to a kurin and are asked for per kurin.
-        var isAdmin = await _userManager.IsInRoleAsync(user, SystemRoleNames.Admin);
+        var isAdmin = await _userManager.IsInRoleAsync(user, SystemRoleRules.Admin);
 
         var userDto = new UserDto
         {
@@ -47,7 +48,7 @@ public sealed class GetUserQueryHandler : IRequestHandler<GetUserQuery, ServiceR
             KurinNamedAfter = null,
             KurinKraiCode = null,
             Email = user.Email!,
-            Role = isAdmin ? SystemRoleNames.Admin : SystemRoleNames.Member,
+            Role = isAdmin ? SystemRoleRules.Admin : SystemRoleRules.Member,
             TwoFactorEnabled = user.TwoFactorEnabled,
             IsSuspended = !user.CanSignIn(),
             FirstName = user.FirstName,

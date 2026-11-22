@@ -129,7 +129,7 @@ public class KurinRepositoryIntegrationTests
     {
         using var context = CreateInMemoryDbContext();
         var unitOfWork = new UnitOfWork(context);
-        var order = Kurin.InBranches([new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20)]);
+        var order = Kurin.InBranches([new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20)]);
         unitOfWork.Kurins.Create(order);
         unitOfWork.Kurins.Create(new Kurin(5));
         await unitOfWork.SaveChangesAsync();
@@ -141,7 +141,7 @@ public class KurinRepositoryIntegrationTests
 
         context.ChangeTracker.Clear();
         var read = await unitOfWork.Kurins.GetByKeyAsync(order.KurinKey);
-        Assert.Equal([new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20)], read!.Numbering);
+        Assert.Equal([new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20)], read!.Numbering);
     }
 
     [Fact]

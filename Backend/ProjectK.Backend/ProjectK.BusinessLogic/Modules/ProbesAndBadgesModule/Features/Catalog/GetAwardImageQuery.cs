@@ -1,15 +1,15 @@
 using MediatR;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 
 /// <summary>The illustration for an award level, coloured or plain, as the catalogue publishes it.</summary>
-public sealed record GetAwardImageQuery(int Level, bool Colored) : IRequest<ServiceResult<CatalogImage>>;
+public sealed record GetAwardImageQuery(int Level, bool Colored) : IRequest<ServiceResult<CatalogImageModel>>;
 
-public sealed class GetAwardImageQueryHandler : IRequestHandler<GetAwardImageQuery, ServiceResult<CatalogImage>>
+public sealed class GetAwardImageQueryHandler : IRequestHandler<GetAwardImageQuery, ServiceResult<CatalogImageModel>>
 {
     private readonly IAwardImagesCatalog _images;
 
@@ -18,11 +18,11 @@ public sealed class GetAwardImageQueryHandler : IRequestHandler<GetAwardImageQue
         _images = images;
     }
 
-    public async Task<ServiceResult<CatalogImage>> Handle(GetAwardImageQuery request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<CatalogImageModel>> Handle(GetAwardImageQuery request, CancellationToken cancellationToken)
     {
         var image = await _images.GetAwardImageAsync(request.Level, request.Colored, cancellationToken);
         return image is null
-            ? ServiceResult<CatalogImage>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.AwardImageNotFound, "No award image exists for this level.")
-            : new ServiceResult<CatalogImage>(ResultType.Success, image);
+            ? ServiceResult<CatalogImageModel>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.AwardImageNotFound, "No award image exists for this level.")
+            : new ServiceResult<CatalogImageModel>(ResultType.Success, image);
     }
 }

@@ -14,9 +14,10 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Session;
 
@@ -59,7 +60,7 @@ public class LoginUserCommandHandlerTests
 
         _memberDirectoryMock = new Mock<IMemberDirectory>();
         _memberDirectoryMock.Setup(r => r.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummary?)null);
+            .ReturnsAsync((MemberSummaryModel?)null);
         _uowMock = new Mock<IUnitOfWork>();
 
         _refreshTokensMock = new Mock<IRefreshTokenStore>();
@@ -138,7 +139,7 @@ public class LoginUserCommandHandlerTests
         _jwtServiceMock.Setup(x => x.GenerateAccessToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<string?>(), It.IsAny<bool>()))
             .Returns("access");
         _jwtServiceMock.Setup(x => x.GenerateRefreshToken())
-            .Returns(new ProjectK.Common.Dtos.IdentityModule.RefreshToken { Token = "refresh", Expires = DateTime.UtcNow.AddDays(7) });
+            .Returns(new ProjectK.Common.Dtos.IdentityModule.RefreshTokenDto { Token = "refresh", Expires = DateTime.UtcNow.AddDays(7) });
 
         var handler = CreateHandler(BypassConfiguration(), "E2E");
 
@@ -171,7 +172,7 @@ public class LoginUserCommandHandlerTests
 
         var roles = new List<string> { "User" };
         var accessToken = "access-token";
-        var refreshToken = new ProjectK.Common.Dtos.IdentityModule.RefreshToken
+        var refreshToken = new ProjectK.Common.Dtos.IdentityModule.RefreshTokenDto
         {
             Token = "refresh-token",
             Expires = DateTime.UtcNow.AddDays(7),
@@ -183,7 +184,7 @@ public class LoginUserCommandHandlerTests
         _signInManagerMock.Setup(x => x.CheckPasswordSignInAsync(user, password, false))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
         _accessMock.Setup(x => x.ResolveAsync(user, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccessContext(user.Id, user.ResolveScopeKurinKey(), roles));
+            .ReturnsAsync(new AccessContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
         _userManagerMock.Setup(x => x.UpdateAsync(user))
             .ReturnsAsync(IdentityResult.Success);
         _jwtServiceMock.Setup(x => x.GenerateAccessToken(userId.ToString(), email, roles, kurinKey.ToString(), It.IsAny<bool>()))
@@ -192,7 +193,7 @@ public class LoginUserCommandHandlerTests
             .Returns(refreshToken);
 
         _memberDirectoryMock.Setup(x => x.FindByAccountAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(memberKey, userId, "A", "B", "a@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(memberKey, userId, "A", "B", "a@example.com", null));
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
@@ -234,7 +235,7 @@ public class LoginUserCommandHandlerTests
 
         var roles = new List<string> { "Admin" };
         var accessToken = "admin-access-token";
-        var refreshToken = new Common.Dtos.IdentityModule.RefreshToken
+        var refreshToken = new Common.Dtos.IdentityModule.RefreshTokenDto
         {
             Token = "admin-refresh-token",
             Expires = DateTime.UtcNow.AddDays(7),
@@ -246,7 +247,7 @@ public class LoginUserCommandHandlerTests
         _signInManagerMock.Setup(x => x.CheckPasswordSignInAsync(user, password, false))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
         _accessMock.Setup(x => x.ResolveAsync(user, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccessContext(user.Id, user.ResolveScopeKurinKey(), roles));
+            .ReturnsAsync(new AccessContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
         _userManagerMock.Setup(x => x.UpdateAsync(user))
             .ReturnsAsync(IdentityResult.Success);
         _jwtServiceMock.Setup(x => x.GenerateAccessToken(userId.ToString(), email, roles, null, It.IsAny<bool>()))
@@ -453,7 +454,7 @@ public class LoginUserCommandHandlerTests
 
         var roles = new List<string> { "Admin", "Manager", "User" };
         var accessToken = "multi-role-token";
-        var refreshToken = new Common.Dtos.IdentityModule.RefreshToken
+        var refreshToken = new Common.Dtos.IdentityModule.RefreshTokenDto
         {
             Token = "multi-role-refresh",
             Expires = DateTime.UtcNow.AddDays(7),
@@ -465,7 +466,7 @@ public class LoginUserCommandHandlerTests
         _signInManagerMock.Setup(x => x.CheckPasswordSignInAsync(user, password, false))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
         _accessMock.Setup(x => x.ResolveAsync(user, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccessContext(user.Id, user.ResolveScopeKurinKey(), roles));
+            .ReturnsAsync(new AccessContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
         _userManagerMock.Setup(x => x.UpdateAsync(user))
             .ReturnsAsync(IdentityResult.Success);
         _jwtServiceMock.Setup(x => x.GenerateAccessToken(userId.ToString(), email, roles, kurinKey.ToString(), It.IsAny<bool>()))
@@ -503,7 +504,7 @@ public class LoginUserCommandHandlerTests
         };
 
         var roles = new List<string> { "User" };
-        var newRefreshToken = new Common.Dtos.IdentityModule.RefreshToken
+        var newRefreshToken = new Common.Dtos.IdentityModule.RefreshTokenDto
         {
             Token = "new-refresh-token",
             Expires = DateTime.UtcNow.AddDays(14),
@@ -515,7 +516,7 @@ public class LoginUserCommandHandlerTests
         _signInManagerMock.Setup(x => x.CheckPasswordSignInAsync(user, password, false))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
         _accessMock.Setup(x => x.ResolveAsync(user, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccessContext(user.Id, user.ResolveScopeKurinKey(), roles));
+            .ReturnsAsync(new AccessContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
         _userManagerMock.Setup(x => x.UpdateAsync(user))
             .ReturnsAsync(IdentityResult.Success);
         _jwtServiceMock.Setup(x => x.GenerateAccessToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<string>(), It.IsAny<bool>()))
@@ -547,7 +548,7 @@ public class LoginUserCommandHandlerTests
     {
         var user = TwoFactorUser();
         user.SecurityStamp = "stamp-1";
-        _jwtServiceMock.Setup(x => x.ReadMfaTrust("trusted")).Returns(new MfaTrust(user.Id, "stamp-1"));
+        _jwtServiceMock.Setup(x => x.ReadMfaTrust("trusted")).Returns(new MfaTrustModel(user.Id, "stamp-1"));
 
         var result = await _handler.Handle(new LoginUserCommand(user.Email!, "password123") { MfaTrustToken = "trusted" }, CancellationToken.None);
 
@@ -566,7 +567,7 @@ public class LoginUserCommandHandlerTests
         _jwtServiceMock.Setup(x => x.GenerateMfaChallengeToken(user.Id)).Returns("challenge");
         _jwtServiceMock
             .Setup(x => x.ReadMfaTrust("trusted"))
-            .Returns(new MfaTrust(otherAccount ? Guid.NewGuid() : user.Id, stamp));
+            .Returns(new MfaTrustModel(otherAccount ? Guid.NewGuid() : user.Id, stamp));
 
         var result = await _handler.Handle(new LoginUserCommand(user.Email!, "password123") { MfaTrustToken = "trusted" }, CancellationToken.None);
 
@@ -593,7 +594,7 @@ public class LoginUserCommandHandlerTests
         _jwtServiceMock.Setup(x => x.GenerateAccessToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<string?>(), It.IsAny<bool>()))
             .Returns("access");
         _jwtServiceMock.Setup(x => x.GenerateRefreshToken())
-            .Returns(new ProjectK.Common.Dtos.IdentityModule.RefreshToken { Token = "refresh", Expires = DateTime.UtcNow.AddDays(7) });
+            .Returns(new ProjectK.Common.Dtos.IdentityModule.RefreshTokenDto { Token = "refresh", Expires = DateTime.UtcNow.AddDays(7) });
         return user;
     }
 

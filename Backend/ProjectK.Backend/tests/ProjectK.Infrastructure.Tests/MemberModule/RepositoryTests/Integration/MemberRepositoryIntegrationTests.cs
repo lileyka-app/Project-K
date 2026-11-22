@@ -3,10 +3,10 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
+using ProjectK.Common.Models.KurinModule;
 using InfraUnitOfWork = ProjectK.Infrastructure.Persistence.UnitOfWork;
 
 namespace ProjectK.Infrastructure.Tests.MemberModule.RepositoryTests.Integration;
@@ -84,7 +84,7 @@ public class MemberRepositoryIntegrationTests
         Placed(uow, BuildMember(group2, kurin, "B1", "L3"), kurin.KurinKey, group2.GroupKey);
         await uow.SaveChangesAsync();
 
-        var group1Members = (await uow.Memberships.GetPeopleInKurinAsync(kurin.KurinKey, new MemberSelection([], [group1.GroupKey], []))).ToList();
+        var group1Members = (await uow.Memberships.GetPeopleInKurinAsync(kurin.KurinKey, new MemberSelectionModel([], [group1.GroupKey], []))).ToList();
 
         Assert.Equal(2, group1Members.Count);
         Assert.All(group1Members, m => Assert.Contains(context.Memberships, ms => ms.MemberKey == m.MemberKey && ms.GroupKey == group1.GroupKey));
@@ -424,7 +424,7 @@ public class MemberRepositoryIntegrationTests
     }
 
     /// <summary>The shared staff rule over a row, as the member module applies it.</summary>
-    private static bool IsStaff(MemberListRow row) =>
+    private static bool IsStaff(MemberListRowModel row) =>
         row.Offices.Any(office => KurinRosterRules.IsStaffOffice(office.Type, office.OfficeKurinKey, office.OfficeEndDate, office.EndDate, row.KurinKey))
         || row.Assignments.Any(assignment => KurinRosterRules.IsStaffAssignment(assignment.RevokedAtUtc, assignment.GroupKurinKey, row.KurinKey));
 

@@ -27,6 +27,6 @@ public class KurinNumberRulesTests
     [InlineData(null, "pidhotovchyi")]
     public void InFileName_FallsBackToPidhotovchyi_WithoutANumber(int? number, string expected)
     {
-        KurinBranchNames.InFileName(number).Should().Be(expected);
+        KurinBranchRules.InFileName(number).Should().Be(expected);
     }
 }

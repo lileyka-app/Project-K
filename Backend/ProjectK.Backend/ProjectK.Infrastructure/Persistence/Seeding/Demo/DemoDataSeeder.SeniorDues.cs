@@ -7,8 +7,8 @@ using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.DuesModule;
 using ProjectK.Common.Rules.KraiModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 
@@ -47,8 +47,8 @@ public partial class DemoDataSeeder
         }
 
         var today = DateOnly.FromDateTime(_now);
-        var current = DuesQuarter.Of(today);
-        var first = DuesQuarter.FromIndex(current.Index - 3);
+        var current = DuesQuarterModel.Of(today);
+        var first = DuesQuarterModel.FromIndex(current.Index - 3);
         KurinDuesRate Rate(Guid? tagKey, params KurinDuesArticle[] articles)
         {
             var rate = new KurinDuesRate { KurinKey = orden.KurinKey, TagKey = tagKey, FromQuarter = first.Index, SetByUserKey = leader.UserKey };
@@ -82,7 +82,7 @@ public partial class DemoDataSeeder
 
         var keeper = new Person(treasurer, null, _now.AddYears(-4), 31);
         var verifier = new Person(leader, null, _now.AddYears(-6), 47);
-        void Pay(int member, decimal amount, DuesQuarter quarter, DuesPaymentMethod method, string? note = null) =>
+        void Pay(int member, decimal amount, DuesQuarterModel quarter, DuesPaymentMethod method, string? note = null) =>
             AddDuesEntry(orden.KurinKey, null, memberships[members[member].MemberKey], DuesEntryKind.Contribution, method,
                 amount, PaymentDay(quarter, today), keeper, note, today, verifier);
 
@@ -91,23 +91,23 @@ public partial class DemoDataSeeder
         Pay(0, 1800, current, DuesPaymentMethod.Card, "Наперед на наступний рік");
         // Ірина: two quarters of four, on the пільга.
         Pay(1, 300, first, DuesPaymentMethod.Cash);
-        Pay(1, 300, DuesQuarter.FromIndex(first.Index + 1), DuesPaymentMethod.Cash);
+        Pay(1, 300, DuesQuarterModel.FromIndex(first.Index + 1), DuesPaymentMethod.Cash);
         // Тарас: paid up, quarter by quarter.
         for (var i = 0; i < 4; i++)
         {
-            Pay(2, 350, DuesQuarter.FromIndex(first.Index + i), DuesPaymentMethod.Card);
+            Pay(2, 350, DuesQuarterModel.FromIndex(first.Index + i), DuesPaymentMethod.Card);
         }
 
         // Олена: one quarter, then nothing.
         Pay(3, 350, first, DuesPaymentMethod.Cash);
         // Андрій: three quarters; the running one is still to pay.
-        Pay(4, 1350, DuesQuarter.FromIndex(first.Index + 2), DuesPaymentMethod.Card);
+        Pay(4, 1350, DuesQuarterModel.FromIndex(first.Index + 2), DuesPaymentMethod.Card);
 
-        void Hand(DuesEntryKind kind, decimal amount, DuesQuarter quarter, string note) =>
+        void Hand(DuesEntryKind kind, decimal amount, DuesQuarterModel quarter, string note) =>
             AddDuesEntry(orden.KurinKey, null, null, kind, DuesPaymentMethod.Card, amount, PaymentDay(quarter, today), keeper, note, today, verifier);
 
-        Hand(DuesEntryKind.TransferToKrai, 1700, DuesQuarter.FromIndex(first.Index + 2), "За І–ІІ кв.");
-        Hand(DuesEntryKind.Expense, 300, DuesQuarter.FromIndex(first.Index + 1), "Оренда домівки");
+        Hand(DuesEntryKind.TransferToKrai, 1700, DuesQuarterModel.FromIndex(first.Index + 2), "За І–ІІ кв.");
+        Hand(DuesEntryKind.Expense, 300, DuesQuarterModel.FromIndex(first.Index + 1), "Оренда домівки");
     }
 
     /// <summary>
@@ -125,12 +125,12 @@ public partial class DemoDataSeeder
             ? new JsonObject()
             : JsonNode.Parse(latest.Json) as JsonObject ?? new JsonObject();
         var dues = profile["dues"] as JsonObject ?? new JsonObject();
-        if (dues["upstream"]?.GetValue<string>() is KraiDuesNames.Both or KraiDuesNames.Krai)
+        if (dues["upstream"]?.GetValue<string>() is KraiDuesRules.Both or KraiDuesRules.Krai)
         {
             return;
         }
 
-        dues["upstream"] = KraiDuesNames.Both;
+        dues["upstream"] = KraiDuesRules.Both;
         profile["dues"] = dues;
         _dbContext.KraiProfileRevisions.Add(new KraiProfileRevision
         {

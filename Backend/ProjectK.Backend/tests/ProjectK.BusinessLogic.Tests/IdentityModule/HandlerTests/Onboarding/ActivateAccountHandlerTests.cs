@@ -12,8 +12,8 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Onboarding;
 
@@ -60,7 +60,7 @@ public class ActivateAccountHandlerTests
         // The member side answers the activation by opening a person; read back, it is this one.
         _memberDirectory
             .Setup(x => x.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Guid userKey, CancellationToken _) => new MemberSummary(Guid.NewGuid(), userKey, "Ліна", "Лідер", "leader@example.com", null));
+            .ReturnsAsync((Guid userKey, CancellationToken _) => new MemberSummaryModel(Guid.NewGuid(), userKey, "Ліна", "Лідер", "leader@example.com", null));
 
         _handler = new ActivateAccountCommandHandler(_unitOfWork.Object, _memberDirectory.Object, _userManager.Object, _activation.Object, _clock, _loginResponses.Object, _events.Object);
     }
@@ -168,7 +168,7 @@ public class ActivateAccountHandlerTests
         var result = await _handler.Handle(new ActivateAccountCommand("token", "Password@1"), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
-        _userManager.Verify(x => x.AddToRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Member), Times.Once);
+        _userManager.Verify(x => x.AddToRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Member), Times.Once);
         _activation.Verify(x => x.SeatFounderAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
         invitation.UsedAtUtc.Should().NotBeNull();
         _events.Verify(x => x.PublishAsync(It.Is<AccountActivated>(e => e.Account.UserKey == userKey), It.IsAny<CancellationToken>()), Times.Once);
@@ -189,7 +189,7 @@ public class ActivateAccountHandlerTests
         GivenWaitlistEntry(invitation, isKurinLeaderCandidate: true, foundedKurinKey: kurinKey);
         _memberDirectory
             .Setup(x => x.FindByAccountAsync(userKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(memberKey, userKey, "Ліна", "Лідер", "leader@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(memberKey, userKey, "Ліна", "Лідер", "leader@example.com", null));
 
         var result = await _handler.Handle(new ActivateAccountCommand("token", "Password@1"), CancellationToken.None);
 

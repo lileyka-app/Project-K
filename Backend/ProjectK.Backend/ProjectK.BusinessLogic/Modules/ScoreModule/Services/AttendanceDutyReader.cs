@@ -4,9 +4,9 @@ using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
@@ -34,7 +34,7 @@ public sealed class AttendanceDutyReader : IDutySource
         _time = time;
     }
 
-    public async Task<IReadOnlyList<PendingDuty>> GetDutiesAsync(DutyViewer viewer, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default)
     {
         if (!viewer.Rights.ForAnyGroup(ResourceType.GroupScore, ResourceAction.Create)
             || !await _kurins.IsScoreEnabledAsync(viewer.KurinKey, cancellationToken))
@@ -54,14 +54,14 @@ public sealed class AttendanceDutyReader : IDutySource
         settled.UnionWith(book.NotHeld.Select(n => (n.AgendaItemKey, n.OccurrenceStartUtc)));
 
         var items = await _agenda.GetInWindowForViewerAsync(
-            viewer.Agenda, new AgendaWindow(from, now, zone, AgendaItemKind.Event), cancellationToken);
+            viewer.Agenda, new AgendaWindowModel(from, now, zone, AgendaItemKind.Event), cancellationToken);
 
         return items
             .Where(candidate => book.AttendancePoints(candidate.AgendaItemKey, candidate.AgendaCategoryKey) > 0)
             .SelectMany(item => item.Occurrences
                 .Select(occurrence => occurrence.StartUtc)
                 .Where(startUtc => startUtc <= now && !settled.Contains((item.AgendaItemKey, startUtc)))
-                .Select(startUtc => new PendingDuty(
+                .Select(startUtc => new PendingDutyModel(
                     MyDutyKind.EventWithoutAttendance,
                     1,
                     AgendaItemKey: item.AgendaItemKey,

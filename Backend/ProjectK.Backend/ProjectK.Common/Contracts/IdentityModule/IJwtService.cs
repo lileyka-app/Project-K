@@ -1,6 +1,6 @@
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.IdentityModule;
 
@@ -14,7 +14,7 @@ public interface IJwtService
     string GenerateArchiveDangerTicket(Guid userId, Guid kurinKey, Guid ticketId, string securityStamp, DateTime expiresUtc);
 
     /// <summary>The ticket read back, or <c>null</c> when it is not one, or expired.</summary>
-    ArchiveDangerTicket? ReadArchiveDangerTicket(string token);
+    ArchiveDangerTicketModel? ReadArchiveDangerTicket(string token);
 
     /// <summary>
     /// The token a request carries. <paramref name="hasSecondFactor"/> is written into it as
@@ -22,7 +22,7 @@ public interface IJwtService
     /// </summary>
     string GenerateAccessToken(string userId, string email, IEnumerable<string> roles, string? kurinKey, bool hasSecondFactor);
 
-    RefreshToken GenerateRefreshToken();
+    RefreshTokenDto GenerateRefreshToken();
 
     /// <summary>
     /// A short-lived proof that the password step passed for this account. The second-factor
@@ -51,8 +51,8 @@ public interface IJwtService
     /// Lives <c>Security:MfaTrustDays</c> (seven by default) and carries the account's security
     /// stamp: a password change or an MFA reset rotates the stamp and voids the trust.
     /// </summary>
-    MfaTrustGrant GenerateMfaTrustToken(Guid userId, string securityStamp);
+    MfaTrustGrantModel GenerateMfaTrustToken(Guid userId, string securityStamp);
 
     /// <summary>The account and stamp a trust token was issued for, or <c>null</c> when it is not one, or expired.</summary>
-    MfaTrust? ReadMfaTrust(string token);
+    MfaTrustModel? ReadMfaTrust(string token);
 }

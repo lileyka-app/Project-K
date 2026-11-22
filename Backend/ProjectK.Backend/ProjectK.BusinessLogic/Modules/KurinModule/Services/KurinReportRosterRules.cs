@@ -3,9 +3,9 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -17,7 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 public static class KurinReportRosterRules
 {
     /// <summary>Which гурток of this kurin the person is in — their membership says, not their record.</summary>
-    public static Guid? GroupOf(KurinReportSourceData source, Guid memberKey)
+    public static Guid? GroupOf(KurinReportSourceDataModel source, Guid memberKey)
         => source.MembershipByMemberKey.TryGetValue(memberKey, out var membership) ? membership.GroupKey : null;
 
     /// <summary>
@@ -26,7 +26,7 @@ public static class KurinReportRosterRules
     /// оновлюється записом, і звіт показував би не те, що реєстр, у кожного, кому ступінь додали
     /// заднім числом.
     /// </summary>
-    public static PlastLevel? LatestLevelOf(KurinReportSourceMember member)
+    public static PlastLevel? LatestLevelOf(KurinReportSourceMemberModel member)
         => member.Levels
             .OrderByDescending(history => history.DateAchieved)
             .Select(history => (PlastLevel?)history.PlastLevel)
@@ -41,7 +41,7 @@ public static class KurinReportRosterRules
     /// </para>
     /// </summary>
     public static bool BelongsToKurin(
-        KurinReportSourceOffice office,
+        KurinReportSourceOfficeModel office,
         Guid kurinKey,
         IReadOnlyDictionary<Guid, string> groupsHere)
         => office.Type == LeadershipType.Group
@@ -50,7 +50,7 @@ public static class KurinReportRosterRules
 
     /// <summary>The names of the гуртки each виховник is assigned to, by their account.</summary>
     public static Dictionary<Guid, IReadOnlyList<string>> MentoredGroupsByUser(
-        IEnumerable<KurinReportSourceMentor> mentorAssignments,
+        IEnumerable<KurinReportSourceMentorModel> mentorAssignments,
         IReadOnlyDictionary<Guid, string> groupNamesByKey)
     {
         // Де закріплений виховник — питається в закріплень, а не в його власного членства: воно
@@ -70,8 +70,8 @@ public static class KurinReportRosterRules
 
     /// <summary>The members of this kurin who count as кадра rather than youth.</summary>
     public static HashSet<Guid> StaffKeys(
-        IEnumerable<KurinReportSourceMember> members,
-        IReadOnlyList<KurinReportSourceMentor> mentorAssignments,
+        IEnumerable<KurinReportSourceMemberModel> members,
+        IReadOnlyList<KurinReportSourceMentorModel> mentorAssignments,
         IEnumerable<Group> groups,
         Guid kurinKey)
     {
@@ -102,14 +102,14 @@ public static class KurinReportRosterRules
     /// кадра, а не склад юнацтва; рядок «Без ступеня / інший» є завжди, коли є кого в нього
     /// покласти, інакше стовпчик не сходився б зі складом. Те саме, що показує реєстр.
     /// </summary>
-    public static IReadOnlyList<KurinReportLevelCount> LevelTally(
+    public static IReadOnlyList<KurinReportLevelCountModel> LevelTally(
         KurinBranch branch,
-        IReadOnlyList<KurinReportMember> youth)
+        IReadOnlyList<KurinReportMemberModel> youth)
     {
         var ladder = PlastLadderRules.TallyFor(branch);
         var rows = ladder
-            .Select(level => new KurinReportLevelCount(
-                PlastLevelNames.Of(level),
+            .Select(level => new KurinReportLevelCountModel(
+                PlastLevelRules.Of(level),
                 youth.Count(member => member.LatestPlastLevel == level)))
             .ToList();
 
@@ -118,18 +118,18 @@ public static class KurinReportRosterRules
             member.LatestPlastLevel is null || !onLadder.Contains(member.LatestPlastLevel.Value));
         if (rest > 0)
         {
-            rows.Add(new KurinReportLevelCount("Без ступеня / інший", rest));
+            rows.Add(new KurinReportLevelCountModel("Без ступеня / інший", rest));
         }
 
-        rows.Add(new KurinReportLevelCount("Разом", youth.Count));
+        rows.Add(new KurinReportLevelCountModel("Разом", youth.Count));
         return rows;
     }
 
     /// <summary>The виховники of a гурток by name: as a member if they are one here, else by their account.</summary>
     public static IReadOnlyList<string> MentorNames(
         Guid groupKey,
-        IEnumerable<KurinReportSourceMentor> mentorAssignments,
-        IReadOnlyDictionary<Guid, KurinReportSourceMember> memberByUserKey,
+        IEnumerable<KurinReportSourceMentorModel> mentorAssignments,
+        IReadOnlyDictionary<Guid, KurinReportSourceMemberModel> memberByUserKey,
         IReadOnlyDictionary<Guid, AppUser> usersByKey)
     {
         return mentorAssignments
@@ -138,12 +138,12 @@ public static class KurinReportRosterRules
             {
                 if (memberByUserKey.TryGetValue(assignment.MentorUserKey, out var member))
                 {
-                    return PersonNames.Full(member.FirstName, member.MiddleName, member.LastName);
+                    return PersonRules.Full(member.FirstName, member.MiddleName, member.LastName);
                 }
 
                 if (usersByKey.TryGetValue(assignment.MentorUserKey, out var user))
                 {
-                    return PersonNames.FirstLast(user.FirstName, user.LastName);
+                    return PersonRules.FirstLast(user.FirstName, user.LastName);
                 }
 
                 return assignment.MentorUserKey.ToString();
@@ -155,14 +155,14 @@ public static class KurinReportRosterRules
     }
 
     /// <summary>The first letters of the person's names, upper case.</summary>
-    public static string Initials(KurinReportSourceMember member)
+    public static string Initials(KurinReportSourceMemberModel member)
         => string.Concat(new[] { member.FirstName, member.MiddleName, member.LastName }
             .Where(part => !string.IsNullOrWhiteSpace(part))
             .Select(part => char.ToUpperInvariant(part![0])));
 
     /// <summary>What a role is held over, beside its type; null when the type already says it.</summary>
     public static string? LeadershipScopeName(
-        KurinReportSourceOffice leadership,
+        KurinReportSourceOfficeModel leadership,
         IReadOnlyDictionary<Guid, string> groupNamesByKey)
     {
         if (!string.IsNullOrWhiteSpace(leadership.Name))

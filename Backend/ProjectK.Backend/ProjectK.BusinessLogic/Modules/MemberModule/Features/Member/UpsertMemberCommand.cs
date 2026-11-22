@@ -8,9 +8,10 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Extensions;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
@@ -206,7 +207,7 @@ public sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberCom
         _events.PublishAsync(
             new MemberProfileWentStale(
                 member.MemberKey,
-                PersonNames.FirstLast(member.FirstName, member.LastName),
+                PersonRules.FirstLast(member.FirstName, member.LastName),
                 _currentUserContext.UserId),
             cancellationToken);
 

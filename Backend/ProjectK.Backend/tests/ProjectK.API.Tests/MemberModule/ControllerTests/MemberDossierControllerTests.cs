@@ -6,8 +6,8 @@ using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.MemberModule.ControllerTests;
 
@@ -34,7 +34,7 @@ public class MemberDossierControllerTests
         Profile: new MemberDossierProfileDto(
             Guid.NewGuid(), "PL-ABCDE-12345", null, "Оксана", null, "Тестова",
             null, null, null, MemberProfileVerificationStatus.Unverified, null),
-        Folders: [new(MemberDossierFolderNames.Warnings, 1)],
+        Folders: [new(MemberDossierFolderRules.Warnings, 1)],
         Memberships: [],
         Offices: null,
         Levels: null,
@@ -59,9 +59,9 @@ public class MemberDossierControllerTests
     [Fact]
     public async Task AFolderRoute_ShouldAskForThatFolderAndReturnOnlyIt()
     {
-        var result = await _controller.GetDossierFolder(Guid.NewGuid(), MemberDossierFolderNames.Warnings);
+        var result = await _controller.GetDossierFolder(Guid.NewGuid(), MemberDossierFolderRules.Warnings);
 
-        Assert.Equal([MemberDossierFolderNames.Warnings], _sent!.Include);
+        Assert.Equal([MemberDossierFolderRules.Warnings], _sent!.Include);
         var ok = Assert.IsType<OkObjectResult>(result);
         var warnings = Assert.IsAssignableFrom<IReadOnlyCollection<MemberWarningDto>>(ok.Value);
         Assert.Single(warnings);

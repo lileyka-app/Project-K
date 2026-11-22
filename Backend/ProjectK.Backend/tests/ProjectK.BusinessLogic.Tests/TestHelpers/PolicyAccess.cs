@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 
@@ -37,7 +37,7 @@ internal sealed class PolicyAccess
 
     public ICurrentUserContext User(Guid userKey, params string[] roles)
     {
-        var held = roles.Append(SystemRoleNames.Member).ToArray();
+        var held = roles.Append(SystemRoleRules.Member).ToArray();
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(x => x.IsAuthenticated).Returns(true);
         user.SetupGet(x => x.UserId).Returns(userKey);
@@ -52,7 +52,7 @@ internal sealed class PolicyAccess
     {
         var scopes = ScopeFacts.Repository();
         scopes.Setup(x => x.GetScopeAsync(It.IsAny<ResourceType>(), MemberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ResourceScope(KurinKey, GroupKey, MemberUserKey));
+            .ReturnsAsync(new ResourceScopeModel(KurinKey, GroupKey, MemberUserKey));
         scopes.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => ScopeFacts.Leading(LedGroups.ToArray()));
 
@@ -61,30 +61,30 @@ internal sealed class PolicyAccess
 
     public ICurrentPermissions PermissionsFor(ICurrentUserContext user) => new CurrentPermissions(user, Policies);
 
-    public static string Office(LeadershipType type, LeadershipRole role) => SystemRoleNames.ForOffice(type, role);
+    public static string Office(LeadershipType type, LeadershipRole role) => SystemRoleRules.ForOffice(type, role);
 
     public static readonly string Zvyazkovyi = Office(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
     public static readonly string Vykhovnyk = Office(LeadershipType.KV, LeadershipRole.Vykhovnyk);
     public static readonly string Hurtkovyy = Office(LeadershipType.Group, LeadershipRole.Hurtkoviy);
 
     /// <summary>A policy that sets the given cells and leaves the rest at their defaults.</summary>
-    public static KurinAccessPolicy With(params (KurinCapability Capability, PolicyAudience Audience, CapabilityReach Reach)[] cells)
+    public static KurinAccessPolicyModel With(params (KurinCapability Capability, PolicyAudience Audience, CapabilityReach Reach)[] cells)
     {
         var matrix = cells
             .GroupBy(cell => cell.Capability)
             .ToDictionary(
                 row => row.Key.ToString(),
                 row => (IReadOnlyDictionary<string, string?>)row.ToDictionary(cell => cell.Audience.ToString(), cell => (string?)cell.Reach.ToString()));
-        return KurinAccessPolicy.FromMatrix(matrix);
+        return KurinAccessPolicyModel.FromMatrix(matrix);
     }
 }
 
 /// <summary>A policy provider holding whatever policy the test last set.</summary>
 internal sealed class FixedKurinAccessPolicyProvider : IKurinAccessPolicyReader
 {
-    public KurinAccessPolicy Policy { get; set; } = KurinAccessPolicy.Default;
+    public KurinAccessPolicyModel Policy { get; set; } = KurinAccessPolicyModel.Default;
 
-    public Task<KurinAccessPolicy> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default) => Task.FromResult(Policy);
+    public Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default) => Task.FromResult(Policy);
 
     public void Invalidate()
     {

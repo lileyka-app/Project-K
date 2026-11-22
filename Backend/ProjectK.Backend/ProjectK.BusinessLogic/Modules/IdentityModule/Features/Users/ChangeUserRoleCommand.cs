@@ -5,8 +5,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
 
@@ -48,7 +49,7 @@ public sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserRol
         }
 
         var currentRoles = await _userManager.GetRolesAsync(targetUser);
-        var isCurrentlyAdmin = currentRoles.Contains(SystemRoleNames.Admin, StringComparer.OrdinalIgnoreCase);
+        var isCurrentlyAdmin = currentRoles.Contains(SystemRoleRules.Admin, StringComparer.OrdinalIgnoreCase);
 
         if (request.NewRole == UserRole.Admin)
         {
@@ -57,7 +58,7 @@ public sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserRol
                 return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
             }
 
-            var addResult = await _userManager.AddToRoleAsync(targetUser, SystemRoleNames.Admin);
+            var addResult = await _userManager.AddToRoleAsync(targetUser, SystemRoleRules.Admin);
             if (!addResult.Succeeded)
             {
                 return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.AdminRoleNotGranted, "Failed to grant admin role.");
@@ -67,16 +68,16 @@ public sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserRol
         {
             if (isCurrentlyAdmin)
             {
-                var removeResult = await _userManager.RemoveFromRoleAsync(targetUser, SystemRoleNames.Admin);
+                var removeResult = await _userManager.RemoveFromRoleAsync(targetUser, SystemRoleRules.Admin);
                 if (!removeResult.Succeeded)
                 {
                     return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.AdminRoleNotRevoked, "Failed to revoke admin role.");
                 }
             }
 
-            if (!currentRoles.Contains(SystemRoleNames.Member, StringComparer.OrdinalIgnoreCase))
+            if (!currentRoles.Contains(SystemRoleRules.Member, StringComparer.OrdinalIgnoreCase))
             {
-                await _userManager.AddToRoleAsync(targetUser, SystemRoleNames.Member);
+                await _userManager.AddToRoleAsync(targetUser, SystemRoleRules.Member);
             }
         }
 

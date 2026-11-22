@@ -1,7 +1,7 @@
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
 using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
@@ -11,19 +11,19 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// in the край's zone, not in UTC, so a kurin in Kyiv is not charged two hours late, nor one in
 /// Toronto five hours early.
 /// </summary>
-public sealed record DuesKrai(string Currency, string NumberLocale, TimeZoneInfo Zone, KraiDuesSettings Dues)
+public sealed record DuesKrai(string Currency, string NumberLocale, TimeZoneInfo Zone, KraiDuesSettingsDto Dues)
 {
     /// <summary>How Lilejka counted before краї had profiles.</summary>
-    public static DuesKrai Default { get; } = new("UAH", "uk-UA", AgendaRecurrenceRules.DefaultZone, KraiDuesSettings.Default);
+    public static DuesKrai Default { get; } = new("UAH", "uk-UA", AgendaRecurrenceRules.DefaultZone, KraiDuesSettingsDto.Default);
 
     /// <summary>The day it is in the край when the clock reads <paramref name="now"/>.</summary>
     public DateOnly Today(DateTimeOffset now) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, Zone).DateTime);
 
     /// <summary>The quarter it is in the край when the clock reads <paramref name="now"/>.</summary>
-    public DuesQuarter QuarterOf(DateTimeOffset now) => DuesQuarter.Of(Today(now));
+    public DuesQuarterModel QuarterOf(DateTimeOffset now) => DuesQuarterModel.Of(Today(now));
 
     /// <summary>The quarter a moment stored in UTC falls into in the край.</summary>
-    public DuesQuarter QuarterOf(DateTime utc) => QuarterOf(new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)));
+    public DuesQuarterModel QuarterOf(DateTime utc) => QuarterOf(new DateTimeOffset(DateTime.SpecifyKind(utc, DateTimeKind.Utc)));
 
     /// <summary>Whether a new стаття may send its money there. What is already set stays as it is.</summary>
     public bool Takes(DuesRecipient recipient) => recipient switch

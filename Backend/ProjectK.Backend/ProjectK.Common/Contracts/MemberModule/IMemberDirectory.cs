@@ -1,7 +1,7 @@
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Common.Contracts.MemberModule;
 
@@ -22,15 +22,15 @@ public interface IMemberDirectory
     /// The person a public code names, as a card to confirm against — or null when no code matches.
     /// The match is exact: this is how someone is found when they hand over their code, not a search.
     /// </summary>
-    Task<MemberCard?> FindByPublicIdAsync(string publicId, CancellationToken cancellationToken = default);
+    Task<MemberCardModel?> FindByPublicIdAsync(string publicId, CancellationToken cancellationToken = default);
 
     /// <summary>Whether this address already belongs to someone. Guards registration.</summary>
     Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
 
-    Task<MemberSummary?> FindAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<MemberSummaryModel?> FindAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>The person an account belongs to, or null when the account has no member yet.</summary>
-    Task<MemberSummary?> FindByAccountAsync(Guid userKey, CancellationToken cancellationToken = default);
+    Task<MemberSummaryModel?> FindByAccountAsync(Guid userKey, CancellationToken cancellationToken = default);
 
     /// <summary>The account a member is linked to. Null when the member has none, or does not exist.</summary>
     Task<Guid?> FindAccountKeyAsync(Guid memberKey, CancellationToken cancellationToken = default);
@@ -45,13 +45,13 @@ public interface IMemberDirectory
     /// The highest ступінь that counts for the person, with its catalogue entry; null without one. One that
     /// awaits the Звʼязковий's confirmation is left out, as in <see cref="GetLevelsAsync"/>.
     /// </summary>
-    Task<CurrentDegree?> GetCurrentDegreeAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<CurrentDegreeModel?> GetCurrentDegreeAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The senior ступені these people entered for themselves that still wait for the Звʼязковий, in one
     /// read; someone with none is absent. What the kurin's «мої обовʼязки» shows its Звʼязковий.
     /// </summary>
-    Task<IReadOnlyCollection<WaitingLevel>> GetWaitingLevelsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<WaitingLevelModel>> GetWaitingLevelsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default);
 
     /// <summary>The person's public code (<c>PL-…</c>); null when the person does not exist.</summary>
     Task<string?> GetPublicIdAsync(Guid memberKey, CancellationToken cancellationToken = default);
@@ -60,14 +60,14 @@ public interface IMemberDirectory
     Task<DateOnly?> GetDateOfBirthAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>The person's confirmed відзначення, УПЮ and senior alike, newest first.</summary>
-    Task<IReadOnlyList<ConfirmedAward>> GetConfirmedAwardsAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ConfirmedAwardModel>> GetConfirmedAwardsAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// These people, in one read, whether or not they still stand in any kurin. For naming someone a
     /// kurin's records still hold after they left it; who stands in a kurin now is the kurin's to say
     /// (<c>IMembershipDirectory.GetPeopleInKurinAsync</c>).
     /// </summary>
-    Task<IReadOnlyCollection<MemberSummary>> GetByKeysAsync(
+    Task<IReadOnlyCollection<MemberSummaryModel>> GetByKeysAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default);
 
@@ -75,7 +75,7 @@ public interface IMemberDirectory
     /// The перестороги a kurin issued that still stand at <paramref name="nowUtc"/> — not revoked,
     /// not expired. What точкування takes points for.
     /// </summary>
-    Task<IReadOnlyCollection<WarningRecord>> GetActiveWarningsInKurinAsync(
+    Task<IReadOnlyCollection<WarningModel>> GetActiveWarningsInKurinAsync(
         Guid kurinKey,
         DateTime nowUtc,
         CancellationToken cancellationToken = default);
@@ -93,7 +93,7 @@ public interface IMemberDirectory
     /// The people a roster's rows could be, in one read: anyone with one of these addresses or phone
     /// numbers, or one of these surnames. Deciding which row is whom is the caller's.
     /// </summary>
-    Task<IReadOnlyCollection<MemberIdentity>> FindPossibleMatchesAsync(
+    Task<IReadOnlyCollection<MemberIdentityModel>> FindPossibleMatchesAsync(
         IReadOnlyCollection<string> emails,
         IReadOnlyCollection<string> phoneNumbers,
         IReadOnlyCollection<string> lastNames,
@@ -103,5 +103,5 @@ public interface IMemberDirectory
     /// Every member in the instance. Exists for the migration preflight report, which has to reason
     /// about the whole table; nothing else should need it.
     /// </summary>
-    Task<IReadOnlyCollection<MemberSummary>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<MemberSummaryModel>> GetAllAsync(CancellationToken cancellationToken = default);
 }

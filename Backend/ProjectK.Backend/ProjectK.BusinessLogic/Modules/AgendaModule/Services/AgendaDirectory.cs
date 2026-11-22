@@ -3,8 +3,8 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
 using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
@@ -24,8 +24,8 @@ public sealed class AgendaDirectory : IAgendaDirectory
         _tags = tags;
     }
 
-    public async Task<IReadOnlyList<AgendaViewerItem>> GetTasksForViewerAsync(
-        AgendaViewerContext viewer,
+    public async Task<IReadOnlyList<AgendaViewerItemModel>> GetTasksForViewerAsync(
+        AgendaViewerContextModel viewer,
         CancellationToken cancellationToken = default)
     {
         var scope = viewer.ToScope();
@@ -34,9 +34,9 @@ public sealed class AgendaDirectory : IAgendaDirectory
         return items.Select(item => ToViewerItem(item, viewer, scope, roster, [])).ToList();
     }
 
-    public async Task<IReadOnlyList<AgendaViewerItem>> GetInWindowForViewerAsync(
-        AgendaViewerContext viewer,
-        AgendaWindow window,
+    public async Task<IReadOnlyList<AgendaViewerItemModel>> GetInWindowForViewerAsync(
+        AgendaViewerContextModel viewer,
+        AgendaWindowModel window,
         CancellationToken cancellationToken = default)
     {
         var scope = viewer.ToScope();
@@ -52,7 +52,7 @@ public sealed class AgendaDirectory : IAgendaDirectory
         var tasks = items.Where(item => item.Kind == AgendaItemKind.Task).ToList();
         var roster = tasks.Count > 0
             ? await AgendaRosterRules.LoadAsync(_memberships, _offices, _tags, viewer.KurinKey, tasks, cancellationToken)
-            : AgendaRoster.Empty;
+            : AgendaRosterModel.Empty;
 
         // The person's answers for the whole window in one read, then matched per occurrence: a
         // series' answers are keyed by occurrence start, a one-off's by null.
@@ -71,14 +71,14 @@ public sealed class AgendaDirectory : IAgendaDirectory
                     {
                         var key = AgendaOccurrenceRules.KeyOf(item, occurrence.StartUtc);
                         AgendaRsvpStatus? answer = answers.TryGetValue((item.AgendaItemKey, key), out var status) ? status : null;
-                        return new AgendaViewerOccurrence(occurrence.StartUtc, occurrence.EndUtc, key, answer);
+                        return new AgendaViewerOccurrenceModel(occurrence.StartUtc, occurrence.EndUtc, key, answer);
                     })
                     .ToList()
                 : []))
             .ToList();
     }
 
-    public async Task<IReadOnlyList<AgendaCategorySummary>> GetCategoriesAsync(
+    public async Task<IReadOnlyList<AgendaCategorySummaryModel>> GetCategoriesAsync(
         Guid kurinKey,
         bool includeArchived,
         CancellationToken cancellationToken = default)
@@ -86,17 +86,17 @@ public sealed class AgendaDirectory : IAgendaDirectory
             .Select(ToSummary)
             .ToList();
 
-    public async Task<AgendaCategorySummary?> FindCategoryAsync(Guid agendaCategoryKey, CancellationToken cancellationToken = default)
+    public async Task<AgendaCategorySummaryModel?> FindCategoryAsync(Guid agendaCategoryKey, CancellationToken cancellationToken = default)
         => await _uow.AgendaCategories.GetByKeyAsync(agendaCategoryKey, cancellationToken) is { } category
             ? ToSummary(category)
             : null;
 
-    public async Task<AgendaEventSummary?> FindEventAsync(Guid agendaItemKey, CancellationToken cancellationToken = default)
+    public async Task<AgendaEventSummaryModel?> FindEventAsync(Guid agendaItemKey, CancellationToken cancellationToken = default)
         => await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(agendaItemKey, cancellationToken) is { Kind: AgendaItemKind.Event } item
             ? ToEvent(item)
             : null;
 
-    public async Task<AgendaEventOccurrence?> FindOccurrenceAsync(
+    public async Task<AgendaEventOccurrenceModel?> FindOccurrenceAsync(
         Guid kurinKey,
         Guid agendaItemKey,
         DateTime occurrenceStartUtc,
@@ -118,7 +118,7 @@ public sealed class AgendaDirectory : IAgendaDirectory
         }
 
         DateTime? endUtc = occurrence.EndUtc is { } end ? DateTime.SpecifyKind(end, DateTimeKind.Utc) : null;
-        return new AgendaEventOccurrence(ToEvent(item), wanted, endUtc, AgendaOccurrenceRules.KeyOf(item, wanted));
+        return new AgendaEventOccurrenceModel(ToEvent(item), wanted, endUtc, AgendaOccurrenceRules.KeyOf(item, wanted));
     }
 
     public async Task<IReadOnlyDictionary<Guid, AgendaRsvpStatus>> GetAnswersAsync(
@@ -133,15 +133,15 @@ public sealed class AgendaDirectory : IAgendaDirectory
         CancellationToken cancellationToken = default)
         => _uow.AgendaItems.GetCategoryKeysAsync(agendaItemKeys, cancellationToken);
 
-    private static AgendaViewerItem ToViewerItem(
+    private static AgendaViewerItemModel ToViewerItem(
         AgendaItem item,
-        AgendaViewerContext viewer,
-        AgendaViewerScope scope,
-        AgendaRoster roster,
-        IReadOnlyList<AgendaViewerOccurrence> occurrences)
+        AgendaViewerContextModel viewer,
+        AgendaViewerScopeModel scope,
+        AgendaRosterModel roster,
+        IReadOnlyList<AgendaViewerOccurrenceModel> occurrences)
     {
         var isTask = item.Kind == AgendaItemKind.Task;
-        return new AgendaViewerItem(
+        return new AgendaViewerItemModel(
             AgendaItemKey: item.AgendaItemKey,
             KurinKey: item.KurinKey,
             Kind: item.Kind,
@@ -164,7 +164,7 @@ public sealed class AgendaDirectory : IAgendaDirectory
             Occurrences: occurrences);
     }
 
-    private static AgendaEventSummary ToEvent(AgendaItem item) => new(
+    private static AgendaEventSummaryModel ToEvent(AgendaItem item) => new(
         AgendaItemKey: item.AgendaItemKey,
         KurinKey: item.KurinKey,
         Title: item.Title,
@@ -179,7 +179,7 @@ public sealed class AgendaDirectory : IAgendaDirectory
     private static HashSet<Guid> TargetsOf(AgendaItem item, AgendaTargetType type) =>
         item.Assignments.Where(a => a.TargetType == type).Select(a => a.TargetKey).ToHashSet();
 
-    private static AgendaCategorySummary ToSummary(AgendaCategory category) => new(
+    private static AgendaCategorySummaryModel ToSummary(AgendaCategory category) => new(
         AgendaCategoryKey: category.AgendaCategoryKey,
         KurinKey: category.KurinKey,
         Name: category.Name,

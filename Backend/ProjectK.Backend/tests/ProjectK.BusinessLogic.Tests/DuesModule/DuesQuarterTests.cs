@@ -1,6 +1,6 @@
 using FluentAssertions;
-using ProjectK.Common.Records.DuesModule;
 using ProjectK.Common.Rules.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -15,32 +15,32 @@ public class DuesQuarterTests
     [InlineData(12, 4)]
     public void Of_PutsAMonthInItsCalendarQuarter(int month, int quarter)
     {
-        DuesQuarter.Of(new DateOnly(2025, month, 15)).Should().Be(new DuesQuarter(2025, quarter));
+        DuesQuarterModel.Of(new DateOnly(2025, month, 15)).Should().Be(new DuesQuarterModel(2025, quarter));
     }
 
     [Fact]
     public void Index_RoundTripsAndOrders()
     {
-        var q = new DuesQuarter(2025, 4);
+        var q = new DuesQuarterModel(2025, 4);
 
-        DuesQuarter.FromIndex(q.Index).Should().Be(q);
-        q.Next().Should().Be(new DuesQuarter(2026, 1));
+        DuesQuarterModel.FromIndex(q.Index).Should().Be(q);
+        q.Next().Should().Be(new DuesQuarterModel(2026, 1));
         (q < q.Next()).Should().BeTrue();
     }
 
     [Fact]
     public void PlastYear_TheThirdQuarterStaysWithTheYearThatEnds()
     {
-        PlastYearRules.Of(new DuesQuarter(2025, 3)).Should().Be(2024);
-        PlastYearRules.Of(new DuesQuarter(2025, 4)).Should().Be(2025);
-        PlastYearRules.Of(new DuesQuarter(2026, 3)).Should().Be(2025);
+        PlastYearRules.Of(new DuesQuarterModel(2025, 3)).Should().Be(2024);
+        PlastYearRules.Of(new DuesQuarterModel(2025, 4)).Should().Be(2025);
+        PlastYearRules.Of(new DuesQuarterModel(2026, 3)).Should().Be(2025);
     }
 
     [Fact]
     public void PlastYear_25_26_IsTheFourthOf2025AndTheFirstThreeOf2026()
     {
         PlastYearRules.QuartersOf(2025).Should().Equal(
-            new DuesQuarter(2025, 4), new DuesQuarter(2026, 1), new DuesQuarter(2026, 2), new DuesQuarter(2026, 3));
+            new DuesQuarterModel(2025, 4), new DuesQuarterModel(2026, 1), new DuesQuarterModel(2026, 2), new DuesQuarterModel(2026, 3));
         PlastYearRules.Label(2025).Should().Be("25–26");
     }
 }

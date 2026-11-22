@@ -11,8 +11,8 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.RegistryHandlers;
 
@@ -30,7 +30,7 @@ public class ExportRegistryHandlerTests
     private readonly ExportRegistryQueryHandler _handler;
 
     private readonly Guid _kurinKey = Guid.NewGuid();
-    private IReadOnlyList<SheetTable> _written = [];
+    private IReadOnlyList<SheetTableModel> _written = [];
 
     public ExportRegistryHandlerTests()
     {
@@ -40,8 +40,8 @@ public class ExportRegistryHandlerTests
         KurinOfBranch(KurinBranch.UPYu);
 
         _writer
-            .Setup(w => w.Write(It.IsAny<IReadOnlyList<SheetTable>>()))
-            .Callback<IReadOnlyList<SheetTable>>(sheets => _written = sheets)
+            .Setup(w => w.Write(It.IsAny<IReadOnlyList<SheetTableModel>>()))
+            .Callback<IReadOnlyList<SheetTableModel>>(sheets => _written = sheets)
             .Returns([1, 2, 3]);
 
         _handler = new ExportRegistryQueryHandler(

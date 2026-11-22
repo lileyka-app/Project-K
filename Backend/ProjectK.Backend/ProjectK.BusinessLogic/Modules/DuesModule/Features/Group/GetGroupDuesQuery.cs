@@ -9,8 +9,8 @@ using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Group;
 
@@ -90,7 +90,7 @@ public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery
 
         var box = ledger.GroupBox(group.GroupKey, accounts);
         var handover = ledger.KurinBox(accounts).Handovers.FirstOrDefault(h => h.GroupKey == group.GroupKey)
-            ?? new GroupHandover(group.GroupKey, 0, 0, 0);
+            ?? new GroupHandoverModel(group.GroupKey, 0, 0, 0);
 
         var canKeep = await _resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Create, group.GroupKey, cancellationToken);
         var canVerify = await _resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Manage, group.GroupKey, cancellationToken);
@@ -110,7 +110,7 @@ public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery
             KurinRates = kurinRates.Select(r => r.ToDto()).ToList(),
             GroupRates = groupRates.Where(r => r.GroupKey == group.GroupKey).Select(r => new GroupDuesRateDto
             {
-                FromQuarter = DuesQuarter.FromIndex(r.FromQuarter).ToDto(),
+                FromQuarter = DuesQuarterModel.FromIndex(r.FromQuarter).ToDto(),
                 GroupShare = r.GroupShare
             }).ToList(),
             Accounts = accountDtos,
@@ -140,6 +140,6 @@ public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery
     }
 
     /// <summary>Every пластовий рік from the first charge to today, newest first.</summary>
-    private static IReadOnlyList<PlastYearDto> Years(IReadOnlyList<DuesCharge> charges, DuesQuarter current) =>
-        DuesMapping.Years(charges.Count == 0 ? current : DuesQuarter.FromIndex(charges.Min(c => c.Quarter)), current);
+    private static IReadOnlyList<PlastYearDto> Years(IReadOnlyList<DuesCharge> charges, DuesQuarterModel current) =>
+        DuesMapping.Years(charges.Count == 0 ? current : DuesQuarterModel.FromIndex(charges.Min(c => c.Quarter)), current);
 }

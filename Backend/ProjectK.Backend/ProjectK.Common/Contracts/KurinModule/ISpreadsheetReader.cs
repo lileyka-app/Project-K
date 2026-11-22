@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Dtos.KurinModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
@@ -13,5 +13,5 @@ public interface ISpreadsheetReader
     /// The first sheet, up to <paramref name="maxRows"/> rows. A cell Excel considers a date comes
     /// back as <c>yyyy-MM-dd</c> so it cannot be misread as day-first or month-first.
     /// </summary>
-    IReadOnlyList<SheetRow> Read(Stream content, int maxRows);
+    IReadOnlyList<SheetRowDto> Read(Stream content, int maxRows);
 }

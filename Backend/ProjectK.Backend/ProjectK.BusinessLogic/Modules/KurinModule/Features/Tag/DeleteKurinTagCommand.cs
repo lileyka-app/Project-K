@@ -5,9 +5,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 
@@ -40,7 +40,7 @@ public sealed class DeleteKurinTagCommandHandler : IRequestHandler<DeleteKurinTa
         }
 
         await _audit.RecordAsync(
-            new AuditRecord(AuditArea.Tag, AuditActionNames.Tag.Deleted, tag.KurinTagKey, tag.Name,
+            new AuditModel(AuditArea.Tag, AuditActionRules.Tag.Deleted, tag.KurinTagKey, tag.Name,
                 Changes: AuditChangeRules.Removed(("name", tag.Name), ("carriedBy", tag.Members.Count)),
                 KurinKey: request.KurinKey),
             cancellationToken);

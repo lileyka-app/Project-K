@@ -8,8 +8,8 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
@@ -69,7 +69,7 @@ public sealed class GetMemberDossierQueryHandler
         }
 
         var unknown = request.Include
-            .Where(folder => !MemberDossierFolderNames.Exists(folder))
+            .Where(folder => !MemberDossierFolderRules.Exists(folder))
             .ToList();
 
         if (unknown.Count > 0)
@@ -77,7 +77,7 @@ public sealed class GetMemberDossierQueryHandler
             return ServiceResult<MemberDossierDto>.Failure(
                 ResultType.BadRequest,
                 MemberErrors.UnknownDossierFolder,
-                $"No such folder: {string.Join(", ", unknown)}. Known folders: {string.Join(", ", MemberDossierFolderNames.All)}.");
+                $"No such folder: {string.Join(", ", unknown)}. Known folders: {string.Join(", ", MemberDossierFolderRules.All)}.");
         }
 
         var person = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
@@ -93,7 +93,7 @@ public sealed class GetMemberDossierQueryHandler
 
         var wants = new HashSet<string>(request.Include, StringComparer.OrdinalIgnoreCase);
 
-        var memberships = wants.Contains(MemberDossierFolderNames.Memberships)
+        var memberships = wants.Contains(MemberDossierFolderRules.Memberships)
             ? await _memberships.GetForMemberAsync(request.MemberKey, cancellationToken)
             : null;
 
@@ -103,7 +103,7 @@ public sealed class GetMemberDossierQueryHandler
         var showsBirthDate = mask.Shows(MemberDataGroup.BirthDate, person.UserKey, null)
             || mask.Shows(MemberDataGroup.BirthDate, person.UserKey, await GroupHereAsync(person.MemberKey, memberships, cancellationToken));
 
-        var progress = wants.Contains(MemberDossierFolderNames.Progress)
+        var progress = wants.Contains(MemberDossierFolderRules.Progress)
             ? await _progress.GetForMemberAsync(request.MemberKey, cancellationToken)
             : null;
 
@@ -131,24 +131,24 @@ public sealed class GetMemberDossierQueryHandler
                     person.ProfileVerifiedAtUtc),
                 Folders:
                 [
-                    new(MemberDossierFolderNames.Memberships, membershipCount),
-                    new(MemberDossierFolderNames.Offices, mapped.LeadershipHistories.Count),
-                    new(MemberDossierFolderNames.Levels, mapped.PlastLevelHistories.Count),
-                    new(MemberDossierFolderNames.Awards, mapped.Awards.Count),
-                    new(MemberDossierFolderNames.Warnings, mapped.Warnings.Count),
-                    new(MemberDossierFolderNames.Progress, progressCount)
+                    new(MemberDossierFolderRules.Memberships, membershipCount),
+                    new(MemberDossierFolderRules.Offices, mapped.LeadershipHistories.Count),
+                    new(MemberDossierFolderRules.Levels, mapped.PlastLevelHistories.Count),
+                    new(MemberDossierFolderRules.Awards, mapped.Awards.Count),
+                    new(MemberDossierFolderRules.Warnings, mapped.Warnings.Count),
+                    new(MemberDossierFolderRules.Progress, progressCount)
                 ],
                 Memberships: memberships?.Select(m => m.InLineOf(LevelsOf(person))).ToList(),
-                Offices: wants.Contains(MemberDossierFolderNames.Offices)
+                Offices: wants.Contains(MemberDossierFolderRules.Offices)
                     ? [.. mapped.LeadershipHistories]
                     : null,
-                Levels: wants.Contains(MemberDossierFolderNames.Levels)
+                Levels: wants.Contains(MemberDossierFolderRules.Levels)
                     ? [.. mapped.PlastLevelHistories]
                     : null,
-                Awards: wants.Contains(MemberDossierFolderNames.Awards)
+                Awards: wants.Contains(MemberDossierFolderRules.Awards)
                     ? [.. mapped.Awards]
                     : null,
-                Warnings: wants.Contains(MemberDossierFolderNames.Warnings)
+                Warnings: wants.Contains(MemberDossierFolderRules.Warnings)
                     ? [.. mapped.Warnings]
                     : null,
                 Progress: progress));
@@ -169,7 +169,7 @@ public sealed class GetMemberDossierQueryHandler
     /// <summary>The гурток the person is placed in within the caller's kurin, which the mask is measured against.</summary>
     private async Task<Guid?> GroupHereAsync(
         Guid memberKey,
-        IReadOnlyCollection<MembershipRecord>? memberships,
+        IReadOnlyCollection<MembershipDto>? memberships,
         CancellationToken cancellationToken)
     {
         memberships ??= await _memberships.GetForMemberAsync(memberKey, cancellationToken);

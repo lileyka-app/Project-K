@@ -4,10 +4,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.MemberModule;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
@@ -83,7 +83,7 @@ public static class MemberMapping
     /// Masks the person's data for the viewer and clears their public code unless it is their own:
     /// leadership that knew it could sign them into another kurin without ever asking them.
     /// </summary>
-    public static MemberDto MaskFor(this MemberDto member, MemberFieldMask mask, Guid? groupKey)
+    public static MemberDto MaskFor(this MemberDto member, MemberFieldMaskModel mask, Guid? groupKey)
     {
         mask.Apply(member, member.UserKey, groupKey);
         if (!mask.IsSelf(member.UserKey))

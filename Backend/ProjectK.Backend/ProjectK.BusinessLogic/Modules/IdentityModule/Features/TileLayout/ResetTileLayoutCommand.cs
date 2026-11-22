@@ -2,8 +2,8 @@ using FluentValidation;
 using MediatR;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.TileLayout;
 
@@ -14,7 +14,7 @@ public sealed class ResetTileLayoutCommandValidator : AbstractValidator<ResetTil
     public ResetTileLayoutCommandValidator()
     {
         RuleFor(command => command.BoardKey)
-            .Must(TileBoardNames.All.Contains)
+            .Must(TileBoardRules.All.Contains)
             .WithMessage("Unknown board key.");
     }
 }

@@ -13,8 +13,8 @@ using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.ReportTests;
 
@@ -57,7 +57,7 @@ public sealed class KurinReportDataServiceTests
         // Nobody here has taken a проба; the report asks the module and is told so.
         _progress
             .Setup(p => p.GetDetailsForMembersAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, MemberProgressDetail>());
+            .ReturnsAsync(new Dictionary<Guid, MemberProgressDetailModel>());
 
         _uow.Setup(u => u.KurinTags).Returns(_tags.Object);
         TagsOn(false);
@@ -80,7 +80,7 @@ public sealed class KurinReportDataServiceTests
     {
         _tagVisibility
             .Setup(v => v.SettingsAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KurinTagSettingsState(enabled, EnabledByDefault: false, OwnTagsVisible: true));
+            .ReturnsAsync(new KurinTagSettingsStateModel(enabled, EnabledByDefault: false, OwnTagsVisible: true));
         _tagVisibility
             .Setup(v => v.ShowsTagsOfAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(shows ?? ((_, _) => enabled));
@@ -194,22 +194,22 @@ public sealed class KurinReportDataServiceTests
             RevokedAtUtc = revokedAtUtc
         });
 
-    private Task<Common.Records.KurinModule.KurinReportData?> Build(KurinBranch branch = KurinBranch.UPYu)
+    private Task<Common.Models.KurinModule.KurinReportDataModel?> Build(KurinBranch branch = KurinBranch.UPYu)
     {
-        _kurin.SetBranches([new KurinNumbering(branch, 7)]);
+        _kurin.SetBranches([new KurinNumberingDto(branch, 7)]);
         _source
             .Setup(s => s.LoadAsync(_kurinKey, It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KurinReportSourceData(
+            .ReturnsAsync(new KurinReportSourceDataModel(
                 _kurin,
                 [_alpha, _beta],
                 _mentorAssignments
-                    .Select(assignment => new KurinReportSourceMentor(assignment.MentorUserKey, assignment.GroupKey, assignment.RevokedAtUtc))
+                    .Select(assignment => new KurinReportSourceMentorModel(assignment.MentorUserKey, assignment.GroupKey, assignment.RevokedAtUtc))
                     .ToList(),
                 _members.Select(ToSource).ToList(),
                 new Dictionary<Guid, AppUser>(),
                 _memberships.ToDictionary(
                     membership => membership.MemberKey,
-                    membership => new KurinMembershipRecord(
+                    membership => new KurinMembershipModel(
                         membership.MembershipKey,
                         membership.MemberKey,
                         membership.GroupKey,
@@ -221,7 +221,7 @@ public sealed class KurinReportDataServiceTests
     }
 
     /// <summary>The person as the report's repository hands them over: values read off the entity.</summary>
-    private KurinReportSourceMember ToSource(Member member) => new(
+    private KurinReportSourceMemberModel ToSource(Member member) => new(
         member.MemberKey,
         member.UserKey,
         member.FirstName,
@@ -234,12 +234,12 @@ public sealed class KurinReportDataServiceTests
         member.School,
         member.ProfilePhotoBlobName,
         member.LatestPlastLevel,
-        member.PlastLevelHistory.Select(history => new KurinReportPlastLevel(history.PlastLevel, history.DateAchieved)).ToList(),
-        member.MemberWarnings.Select(warning => new KurinReportSourceWarning(warning.Level, warning.IssuedAtUtc, warning.ExpiresAtUtc, warning.RevokedAtUtc)).ToList(),
-        member.MemberAwards.Select(award => new KurinReportSourceAward(award.Level, award.CatalogId, award.DateAcquired, award.Note, award.Status)).ToList(),
+        member.PlastLevelHistory.Select(history => new KurinReportPlastLevelModel(history.PlastLevel, history.DateAchieved)).ToList(),
+        member.MemberWarnings.Select(warning => new KurinReportSourceWarningModel(warning.Level, warning.IssuedAtUtc, warning.ExpiresAtUtc, warning.RevokedAtUtc)).ToList(),
+        member.MemberAwards.Select(award => new KurinReportSourceAwardModel(award.Level, award.CatalogId, award.DateAcquired, award.Note, award.Status)).ToList(),
         _offices
             .Where(history => history.MemberKey == member.MemberKey)
-            .Select(history => new KurinReportSourceOffice(
+            .Select(history => new KurinReportSourceOfficeModel(
                 history.Leadership.Type,
                 history.Leadership.KurinKey,
                 history.Leadership.GroupKey,

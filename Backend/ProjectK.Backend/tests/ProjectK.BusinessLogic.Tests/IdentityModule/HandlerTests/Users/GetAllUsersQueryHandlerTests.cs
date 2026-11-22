@@ -51,18 +51,18 @@ public class GetAllUsersQueryHandlerTests
             .Setup(x => x.GetCurrentForAccountsAsync(
                 It.IsAny<IReadOnlyCollection<Guid>>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipRecord>>());
+            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipDto>>());
 
     private void Standing(Guid userKey, Guid kurinKey, int kurinNumber)
         => _membershipsMock
             .Setup(x => x.GetCurrentForAccountsAsync(
                 It.IsAny<IReadOnlyCollection<Guid>>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipRecord>>
+            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipDto>>
             {
                 [userKey] =
                 [
-                    new MembershipRecord(
+                    new MembershipDto(
                         Guid.NewGuid(), kurinKey, kurinNumber, KurinBranch.UPYu, null,
                         null, null, MembershipKind.Youth, DateTime.UtcNow, null)
                 ]
@@ -90,7 +90,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -113,14 +113,14 @@ public class GetAllUsersQueryHandlerTests
         SetupUserManagerUsers(new List<AppUser> { new() { Id = userId, Email = "orden@example.com", FirstName = "Остап", LastName = "Гнатюк" } }.AsQueryable());
         _membershipsMock
             .Setup(x => x.GetCurrentForAccountsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipRecord>>
+            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipDto>>
             {
                 [userId] =
                 [
-                    new MembershipRecord(
+                    new MembershipDto(
                         Guid.NewGuid(), kurinKey, 5, KurinBranch.USP, "Сторожі Горган",
                         null, null, MembershipKind.Staff, DateTime.UtcNow, null,
-                        [new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20)])
+                        [new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20)])
                 ]
             });
 
@@ -129,7 +129,7 @@ public class GetAllUsersQueryHandlerTests
         Assert.Equal(kurinKey, userDto.KurinKey);
         Assert.Equal(KurinBranch.USP, userDto.KurinBranch);
         Assert.Equal("Сторожі Горган", userDto.KurinNamedAfter);
-        Assert.Equal([new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20)], userDto.KurinBranches);
+        Assert.Equal([new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20)], userDto.KurinBranches);
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public class GetAllUsersQueryHandlerTests
         var userDto = (await _handler.Handle(new GetAllUsersQuery(), CancellationToken.None)).Data!.Single();
 
         Assert.Equal(KurinBranch.UPYu, userDto.KurinBranch);
-        Assert.Equal([new KurinNumbering(KurinBranch.UPYu, 5)], userDto.KurinBranches);
+        Assert.Equal([new KurinNumberingDto(KurinBranch.UPYu, 5)], userDto.KurinBranches);
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public class GetAllUsersQueryHandlerTests
         Assert.NotNull(result.Data);
         Assert.Empty(result.Data);
 
-        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin), Times.Never);
+        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin), Times.Never);
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == userId), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == userId), SystemRoleRules.Admin))
             .ReturnsAsync(true);
 
         // Act
@@ -228,7 +228,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -259,7 +259,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -307,11 +307,11 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user1Id), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user1Id), SystemRoleRules.Admin))
             .ReturnsAsync(true);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user2Id), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user2Id), SystemRoleRules.Admin))
             .ReturnsAsync(false);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user3Id), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user3Id), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -349,7 +349,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -400,14 +400,14 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
         await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin), Times.Exactly(3));
+        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin), Times.Exactly(3));
     }
 
     [Fact]
@@ -429,7 +429,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users.AsQueryable());
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -438,7 +438,7 @@ public class GetAllUsersQueryHandlerTests
         // Assert
         Assert.Equal(ResultType.Success, result.Type);
         Assert.Equal(100, result.Data.Count());
-        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin), Times.Exactly(100));
+        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin), Times.Exactly(100));
     }
 
     [Fact]

@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 
@@ -76,11 +76,11 @@ public sealed class UploadProbeProjectImageCommandHandler
             return StorageFull();
         }
 
-        PhotoUploadResult upload;
+        PhotoUploadModel upload;
         try
         {
             upload = await _photos.UploadPhotoAsync(
-                request.Content, request.FileName, BlobUploadContext.ProbeProjectImage, cancellationToken);
+                request.Content, request.FileName, BlobUploadContextModel.ProbeProjectImage, cancellationToken);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {

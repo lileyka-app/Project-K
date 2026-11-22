@@ -4,9 +4,9 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 
@@ -39,10 +39,10 @@ public sealed class GetRosterImportTemplateQueryHandler
         }
 
         var headings = RosterImportRules.TemplateColumnsFor(kurin.Branch).Select(column => column.Heading).ToList();
-        var content = _spreadsheet.Write([new SheetTable("Склад", headings, [])]);
+        var content = _spreadsheet.Write([new SheetTableModel("Склад", headings, [])]);
 
         return new ServiceResult<RegistryFile>(
             ResultType.Success,
-            new RegistryFile(content, $"import-kurin-{KurinBranchNames.InFileName(kurin.Number)}.xlsx"));
+            new RegistryFile(content, $"import-kurin-{KurinBranchRules.InFileName(kurin.Number)}.xlsx"));
     }
 }

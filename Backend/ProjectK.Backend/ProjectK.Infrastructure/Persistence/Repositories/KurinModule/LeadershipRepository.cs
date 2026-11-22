@@ -3,10 +3,9 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Infrastructure.Persistence;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
@@ -139,20 +138,20 @@ public class LeadershipRepository : ILeadershipRepository
         _context.LeadershipHistories.RemoveRange(histories);
     }
 
-    public async Task<IReadOnlyList<MemberOffice>> GetActiveOfficesForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<MemberOfficeModel>> GetActiveOfficesForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default)
     {
         return await _context.LeadershipHistories
                              .Where(h => h.MemberKey == memberKey && h.EndDate == null)
                              .Join(_context.Leaderships,
                                    h => h.LeadershipKey,
                                    l => l.LeadershipKey,
-                                   (h, l) => new MemberOffice(l.Type, h.Role))
+                                   (h, l) => new MemberOfficeModel(l.Type, h.Role))
                              .Distinct()
                              .AsNoTracking()
                              .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<MemberOffice>> GetActiveOfficesForAccountInKurinAsync(
+    public async Task<IReadOnlyList<MemberOfficeModel>> GetActiveOfficesForAccountInKurinAsync(
         Guid userKey,
         Guid kurinKey,
         CancellationToken cancellationToken = default)
@@ -172,7 +171,7 @@ public class LeadershipRepository : ILeadershipRepository
                           on ms.MemberKey equals history.MemberKey
                       join office in officesOfThisKurin
                           on history.LeadershipKey equals office.LeadershipKey
-                      select new MemberOffice(office.Type, history.Role))
+                      select new MemberOfficeModel(office.Type, history.Role))
             .Distinct()
             .AsNoTracking()
             .ToListAsync(cancellationToken);
@@ -207,7 +206,7 @@ public class LeadershipRepository : ILeadershipRepository
                      .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<MemberLookupRow>> GetOfficeHoldersAsync(
+    public async Task<IReadOnlyList<MemberLookupRowModel>> GetOfficeHoldersAsync(
         Guid kurinKey,
         LeadershipType type,
         CancellationToken cancellationToken = default)
@@ -226,18 +225,18 @@ public class LeadershipRepository : ILeadershipRepository
                                  .ToListAsync(cancellationToken);
 
         return rows
-            .Select(r => new MemberLookupRow(
+            .Select(r => new MemberLookupRowModel(
                 r.MemberKey,
                 r.UserKey,
                 r.FirstName,
                 r.MiddleName,
                 r.LastName,
                 r.ProfilePhotoBlobName,
-                new MemberOffice(type, r.Role)))
+                new MemberOfficeModel(type, r.Role)))
             .ToList();
     }
 
-    public async Task<IReadOnlyList<LeadershipRef>> GetLeadershipRefsForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<LeadershipRefModel>> GetLeadershipRefsForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var groupKeys = await _context.Groups
             .Where(g => g.KurinKey == kurinKey)
@@ -246,7 +245,7 @@ public class LeadershipRepository : ILeadershipRepository
 
         return await _context.Leaderships
             .Where(l => l.KurinKey == kurinKey || (l.GroupKey != null && groupKeys.Contains(l.GroupKey.Value)))
-            .Select(l => new LeadershipRef(l.LeadershipKey, l.Type, l.GroupKey))
+            .Select(l => new LeadershipRefModel(l.LeadershipKey, l.Type, l.GroupKey))
             .AsNoTracking()
             .ToListAsync(cancellationToken);
     }

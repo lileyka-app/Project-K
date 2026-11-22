@@ -8,7 +8,7 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Mfa;
 
@@ -150,7 +150,7 @@ public class MfaRecoveryCodesHandlerTests
         jwtServiceMock.Setup(x => x.ReadMfaChallenge("challenge-for-somebody-else")).Returns(Guid.NewGuid());
         jwtServiceMock
             .Setup(x => x.GenerateMfaTrustToken(challengeFor, It.IsAny<string>()))
-            .Returns(new MfaTrustGrant("device-trust", DateTime.UtcNow.AddDays(7)));
+            .Returns(new MfaTrustGrantModel("device-trust", DateTime.UtcNow.AddDays(7)));
 
         return new VerifyMfaLoginCommandHandler(
             _userManagerMock.Object,

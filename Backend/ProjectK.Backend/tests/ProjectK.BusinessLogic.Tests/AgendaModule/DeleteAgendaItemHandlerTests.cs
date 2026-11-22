@@ -13,10 +13,9 @@ using ProjectK.Common.Dtos.AuditModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -39,9 +38,9 @@ public class DeleteAgendaItemHandlerTests
     {
         _uow.Setup(u => u.AgendaItems).Returns(_agendaRepo.Object);
         _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPerson>());
-        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPerson>());
+            .ReturnsAsync(Array.Empty<KurinPersonModel>());
+        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<KurinPersonModel>());
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
         _journal = new JournalRecorder(_currentUser.Object);
         _handler = new DeleteAgendaItemCommandHandler(_uow.Object, _people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, _events.Object, _journal.Audit);
@@ -61,7 +60,7 @@ public class DeleteAgendaItemHandlerTests
     private void SetupViewer(bool canSeeWholeKurin, bool isLeadership, Guid? viewerUserKey)
     {
         _access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaViewerContext(
+            .ReturnsAsync(new AgendaViewerContextModel(
                 _kurinKey, viewerUserKey, null, null, Array.Empty<Guid>(), Array.Empty<Guid>(), canSeeWholeKurin, isLeadership));
     }
 
@@ -103,13 +102,13 @@ public class DeleteAgendaItemHandlerTests
         _uow.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Agenda.Deleted);
+        entry.Action.Should().Be(AuditActionRules.Agenda.Deleted);
         entry.SubjectKey.Should().Be(item.AgendaItemKey);
         entry.SubjectLabel.Should().Be("Подія");
         entry.Changes.Should().Equal(
-            new AuditChange("title", "Подія", null),
-            new AuditChange("kind", "Event", null),
-            new AuditChange("location", "Пласт-дім", null),
-            new AuditChange("targets", "Весь курінь", null));
+            new AuditChangeDto("title", "Подія", null),
+            new AuditChangeDto("kind", "Event", null),
+            new AuditChangeDto("location", "Пласт-дім", null),
+            new AuditChangeDto("targets", "Весь курінь", null));
     }
 }

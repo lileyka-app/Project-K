@@ -10,11 +10,11 @@ using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 
@@ -151,11 +151,11 @@ public sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbePr
         }
 
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Probe,
-                isNew ? AuditActionNames.Probe.ProjectAdded : AuditActionNames.Probe.ProjectEdited,
+                isNew ? AuditActionRules.Probe.ProjectAdded : AuditActionRules.Probe.ProjectEdited,
                 project.ProbeProjectKey,
-                ProgressAuditNames.Probe(_probes, probeId),
+                ProgressAuditRules.Probe(_probes, probeId),
                 request.MemberKey,
                 isNew ? AuditChangeRules.Added(("project", project.Title)) : AuditChangeRules.Of(("project", titleBefore, project.Title))),
             cancellationToken);

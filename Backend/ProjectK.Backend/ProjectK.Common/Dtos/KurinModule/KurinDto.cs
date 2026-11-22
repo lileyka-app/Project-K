@@ -22,7 +22,7 @@ public sealed record KurinDto(
     Guid KurinKey,
     int? Number,
     KurinBranch Branch,
-    IReadOnlyList<KurinNumbering> Branches,
+    IReadOnlyList<KurinNumberingDto> Branches,
     string KraiCode,
     string? Stanytsia,
     string? RegionOrCountry,

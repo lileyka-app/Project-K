@@ -12,8 +12,8 @@ using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
@@ -110,7 +110,7 @@ public class UpdateProbePointSignatureHandlerTests
             .ReturnsAsync(KurinPeople.In(memberKey, _kurinKey));
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(Guid.NewGuid(), _currentUserContextMock.Object.UserId, "Марта", "Впорядниця", "m@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(Guid.NewGuid(), _currentUserContextMock.Object.UserId, "Марта", "Впорядниця", "m@example.com", null));
         _probePointProgressRepositoryMock
             .Setup(x => x.GetByMemberAndProbeAsync(memberKey, "probe-1", It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
@@ -121,7 +121,7 @@ public class UpdateProbePointSignatureHandlerTests
 
         Assert.Equal(ResultType.Success, result.Type);
         var entry = Assert.Single(_journal.Entries);
-        Assert.Equal(AuditActionNames.Probe.PointSigned, entry.Action);
+        Assert.Equal(AuditActionRules.Probe.PointSigned, entry.Action);
         Assert.Equal(AuditArea.Probe, entry.Area);
         Assert.Equal(_kurinKey, entry.KurinKey);
         Assert.Equal("Марта Впорядниця", entry.ActorName);
@@ -132,7 +132,7 @@ public class UpdateProbePointSignatureHandlerTests
         Assert.Equal("probe-1", entry.SubjectLabel);
         Assert.Equal("на сходинах", entry.Note);
         var change = Assert.Single(entry.Changes);
-        Assert.Equal(new AuditChange("point", null, "point-1"), change);
+        Assert.Equal(new AuditChangeDto("point", null, "point-1"), change);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public class UpdateProbePointSignatureHandlerTests
 
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummary?)null);
+            .ReturnsAsync((MemberSummaryModel?)null);
 
         _probePointProgressRepositoryMock
             .Setup(x => x.GetByMemberProbePointAsync(memberKey, "probe-1", "point-1", It.IsAny<CancellationToken>()))
@@ -202,7 +202,7 @@ public class UpdateProbePointSignatureHandlerTests
 
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(actorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummary?)null);
+            .ReturnsAsync((MemberSummaryModel?)null);
 
         var pointProgress = new ProbePointProgress
         {
@@ -265,14 +265,14 @@ public class UpdateProbePointSignatureHandlerTests
             _journal.Entries,
             unsigned =>
             {
-                Assert.Equal(AuditActionNames.Probe.PointUnsigned, unsigned.Action);
-                Assert.Equal(new AuditChange("point", "point-1", null), Assert.Single(unsigned.Changes));
+                Assert.Equal(AuditActionRules.Probe.PointUnsigned, unsigned.Action);
+                Assert.Equal(new AuditChangeDto("point", "point-1", null), Assert.Single(unsigned.Changes));
                 Assert.Equal(progress.ProbeProgressKey, unsigned.SubjectKey);
             },
             reopened =>
             {
-                Assert.Equal(AuditActionNames.Probe.Reopened, reopened.Action);
-                Assert.Equal(new AuditChange("status", "Completed", "InProgress"), Assert.Single(reopened.Changes));
+                Assert.Equal(AuditActionRules.Probe.Reopened, reopened.Action);
+                Assert.Equal(new AuditChangeDto("status", "Completed", "InProgress"), Assert.Single(reopened.Changes));
                 Assert.Equal(progress.ProbeProgressKey, reopened.SubjectKey);
             });
     }

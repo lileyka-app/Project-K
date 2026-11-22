@@ -1,7 +1,7 @@
 using MediatR;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Feedback;
 
@@ -35,7 +35,7 @@ public sealed class UploadFeedbackScreenshotCommandHandler
             var upload = await _photoService.UploadPhotoAsync(
                 request.Content,
                 request.FileName,
-                BlobUploadContext.FeedbackScreenshot,
+                BlobUploadContextModel.FeedbackScreenshot,
                 cancellationToken);
 
             return new ServiceResult<string>(ResultType.Success, upload.Url);

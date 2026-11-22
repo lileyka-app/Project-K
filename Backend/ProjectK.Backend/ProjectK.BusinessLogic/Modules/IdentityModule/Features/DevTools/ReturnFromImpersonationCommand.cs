@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 
@@ -47,7 +47,7 @@ public sealed class ReturnFromImpersonationCommandHandler : IRequestHandler<Retu
         }
 
         var admin = await _userManager.FindByIdAsync(adminKey.Value.ToString());
-        if (admin is null || !await _userManager.IsInRoleAsync(admin, SystemRoleNames.Admin))
+        if (admin is null || !await _userManager.IsInRoleAsync(admin, SystemRoleRules.Admin))
         {
             return ServiceResult<LoginUserDto>.Failure(ResultType.Forbidden, IdentityErrors.NotAnAdministrator, "The ticket does not belong to an administrator.");
         }

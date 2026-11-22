@@ -17,9 +17,9 @@ using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberAwardHandlers;
 
@@ -61,16 +61,16 @@ public class MemberAwardHandlerTests
         _kurinDataMock.SetupGet(x => x.Memberships).Returns(_membershipsMock.Object);
         _kurinDataMock.SetupGet(x => x.Kurins).Returns(_kurins.Object);
         _honours.Setup(x => x.GetById("orden-sv-yuriia-bronza"))
-            .Returns(new CatalogHonour("orden-sv-yuriia-bronza", HonourKind.Award, "Орден святого Юрія в бронзі", "orden-sv-yuriia", "usp", 0, ""));
+            .Returns(new CatalogHonourDto("orden-sv-yuriia-bronza", HonourKind.Award, "Орден святого Юрія в бронзі", "orden-sv-yuriia", "usp", 0, ""));
         _honours.Setup(x => x.GetById("usp-starshyi-plastun"))
-            .Returns(new CatalogHonour("usp-starshyi-plastun", HonourKind.Degree, "Старший пластун", "usp", "usp", 1, ""));
+            .Returns(new CatalogHonourDto("usp-starshyi-plastun", HonourKind.Degree, "Старший пластун", "usp", "usp", 1, ""));
         _membershipsMock
             .Setup(x => x.GetActiveForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
 
         // Whatever the kurin's policy allows is the policy tests' business; here it allows all.
         _access.Setup(x => x.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         _upsertHandler = new UpsertMemberAwardCommandHandler(
             _unitOfWorkMock.Object,
@@ -95,7 +95,7 @@ public class MemberAwardHandlerTests
     private void Refuse(KurinCapability capability)
     {
         _access.Setup(x => x.CheckCapabilityAsync(capability, It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("Refused by the test."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Refused by the test."));
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public class MemberAwardHandlerTests
             .Setup(x => x.GetByKeyAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Member { MemberKey = memberKey });
         _access.Setup(x => x.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Create, memberKey, false, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("A senior does not enter their own youth record."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("A senior does not enter their own youth record."));
 
         var result = await _upsertHandler.Handle(new UpsertMemberAwardCommand
         {
@@ -211,16 +211,16 @@ public class MemberAwardHandlerTests
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Award);
-        entry.Action.Should().Be(AuditActionNames.Award.Added);
+        entry.Action.Should().Be(AuditActionRules.Award.Added);
         entry.KurinKey.Should().Be(kurinKey);
         entry.SubjectKey.Should().Be(created.MemberAwardKey);
         entry.SubjectMemberKey.Should().Be(memberKey);
         entry.SubjectLabel.Should().Be("1-е відзначення");
         entry.Changes.Should().Equal(
-            new AuditChange("level", null, "First"),
-            new AuditChange("dateAcquired", null, AuditChangeRules.Format(dateAcquired)),
-            new AuditChange("note", null, "Test"),
-            new AuditChange("status", null, "Submitted"));
+            new AuditChangeDto("level", null, "First"),
+            new AuditChangeDto("dateAcquired", null, AuditChangeRules.Format(dateAcquired)),
+            new AuditChangeDto("note", null, "Test"),
+            new AuditChangeDto("status", null, "Submitted"));
     }
 
     [Fact]
@@ -256,7 +256,7 @@ public class MemberAwardHandlerTests
 
         _currentUserContextMock
             .SetupGet(x => x.Roles)
-            .Returns(new[] { SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
+            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
 
         var result = await _upsertHandler.Handle(new UpsertMemberAwardCommand
         {
@@ -283,11 +283,11 @@ public class MemberAwardHandlerTests
 
         // Only what changed, from → to: the level stayed, and the edit un-confirmed it.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Award.Changed);
+        entry.Action.Should().Be(AuditActionRules.Award.Changed);
         entry.SubjectKey.Should().Be(awardKey);
         entry.Changes.Select(change => change.Field).Should().Equal("dateAcquired", "note", "status");
-        entry.Changes.Should().Contain(new AuditChange("note", "Old Note", "New Note"));
-        entry.Changes.Should().Contain(new AuditChange("status", "Confirmed", "Submitted"));
+        entry.Changes.Should().Contain(new AuditChangeDto("note", "Old Note", "New Note"));
+        entry.Changes.Should().Contain(new AuditChangeDto("status", "Confirmed", "Submitted"));
     }
 
     /// <summary>
@@ -383,7 +383,7 @@ public class MemberAwardHandlerTests
             .ReturnsAsync(award);
         _currentUserContextMock
             .SetupGet(x => x.Roles)
-            .Returns(new[] { SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
+            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
 
         var result = await _deleteHandler.Handle(
             new DeleteMemberAwardCommand { MemberKey = Guid.NewGuid(), MemberAwardKey = awardKey },
@@ -464,9 +464,9 @@ public class MemberAwardHandlerTests
             Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Award.Confirmed);
+        entry.Action.Should().Be(AuditActionRules.Award.Confirmed);
         entry.ActorUserKey.Should().Be(actorUserKey);
-        entry.Changes.Should().Equal(new AuditChange("status", "Submitted", "Confirmed"));
+        entry.Changes.Should().Equal(new AuditChangeDto("status", "Submitted", "Confirmed"));
     }
 
     [Fact]
@@ -524,7 +524,7 @@ public class MemberAwardHandlerTests
             .ReturnsAsync(confirmed);
         _currentUserContextMock
             .SetupGet(x => x.Roles)
-            .Returns(new[] { SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
+            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
 
         var result = await _deleteHandler.Handle(new DeleteMemberAwardCommand { MemberAwardKey = awardKey }, CancellationToken.None);
 
@@ -554,15 +554,15 @@ public class MemberAwardHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Award.Deleted);
+        entry.Action.Should().Be(AuditActionRules.Award.Deleted);
         entry.SubjectLabel.Should().Be("2-е відзначення");
         entry.SubjectMemberName.Should().Be("Олесь Юнак");
         entry.SubjectGroupKey.Should().Be(groupKey);
         entry.Changes.Should().Equal(
-            new AuditChange("level", "Second", null),
-            new AuditChange("dateAcquired", "2026-05-01", null),
-            new AuditChange("note", "за табір", null),
-            new AuditChange("status", "Confirmed", null));
+            new AuditChangeDto("level", "Second", null),
+            new AuditChangeDto("dateAcquired", "2026-05-01", null),
+            new AuditChangeDto("note", "за табір", null),
+            new AuditChangeDto("status", "Confirmed", null));
     }
 
     [Fact]

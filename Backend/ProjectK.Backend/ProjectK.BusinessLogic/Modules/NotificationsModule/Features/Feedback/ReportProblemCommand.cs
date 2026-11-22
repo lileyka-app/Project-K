@@ -5,9 +5,9 @@ using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.NotificationsModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.NotificationsModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Feedback;
 
@@ -24,10 +24,10 @@ public sealed record ReportProblemCommand(
     string? Route,
     string? AppVersion,
     string? UserAgent,
-    IReadOnlyCollection<string>? ScreenshotUrls) : IRequest<ServiceResult<ProblemReportReceipt>>;
+    IReadOnlyCollection<string>? ScreenshotUrls) : IRequest<ServiceResult<ProblemReportReceiptDto>>;
 
 public sealed class ReportProblemCommandHandler
-    : IRequestHandler<ReportProblemCommand, ServiceResult<ProblemReportReceipt>>
+    : IRequestHandler<ReportProblemCommand, ServiceResult<ProblemReportReceiptDto>>
 {
     public const int MaxTitleLength = 120;
     public const int MaxDescriptionLength = 8000;
@@ -51,29 +51,29 @@ public sealed class ReportProblemCommandHandler
         _logger = logger;
     }
 
-    public async Task<ServiceResult<ProblemReportReceipt>> Handle(ReportProblemCommand request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<ProblemReportReceiptDto>> Handle(ReportProblemCommand request, CancellationToken cancellationToken)
     {
         if (_currentUser.UserId is not { } reporterKey)
         {
-            return ServiceResult<ProblemReportReceipt>.Failure(ResultType.Unauthorized, NotificationsErrors.SignInRequired, "Sign in to report a problem.");
+            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.Unauthorized, NotificationsErrors.SignInRequired, "Sign in to report a problem.");
         }
 
         var description = request.Description?.Trim() ?? string.Empty;
         if (description.Length == 0)
         {
-            return ServiceResult<ProblemReportReceipt>.Failure(ResultType.BadRequest, NotificationsErrors.DescriptionRequired, "Describe what happened.");
+            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.BadRequest, NotificationsErrors.DescriptionRequired, "Describe what happened.");
         }
 
         if (description.Length > MaxDescriptionLength)
         {
-            return ServiceResult<ProblemReportReceipt>.Failure(ResultType.BadRequest, NotificationsErrors.DescriptionTooLong, $"The description must be {MaxDescriptionLength} characters or fewer.");
+            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.BadRequest, NotificationsErrors.DescriptionTooLong, $"The description must be {MaxDescriptionLength} characters or fewer.");
         }
 
         var steps = TextRules.TrimOrNull(request.Steps);
         var expected = TextRules.TrimOrNull(request.Expected);
         if (steps?.Length > MaxSecondaryLength || expected?.Length > MaxSecondaryLength)
         {
-            return ServiceResult<ProblemReportReceipt>.Failure(ResultType.BadRequest, NotificationsErrors.FieldTooLong, $"Steps and expectation must be {MaxSecondaryLength} characters or fewer each.");
+            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.BadRequest, NotificationsErrors.FieldTooLong, $"Steps and expectation must be {MaxSecondaryLength} characters or fewer each.");
         }
 
         var screenshots = (request.ScreenshotUrls ?? [])
@@ -82,10 +82,10 @@ public sealed class ReportProblemCommandHandler
             .ToArray();
         if (screenshots.Length > MaxScreenshots)
         {
-            return ServiceResult<ProblemReportReceipt>.Failure(ResultType.BadRequest, NotificationsErrors.TooManyScreenshots, $"Attach at most {MaxScreenshots} screenshots.");
+            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.BadRequest, NotificationsErrors.TooManyScreenshots, $"Attach at most {MaxScreenshots} screenshots.");
         }
 
-        var report = new ProblemReport(
+        var report = new ProblemReportModel(
             Title: TitleFor(request.Title, description),
             Description: description,
             Steps: steps,
@@ -98,7 +98,7 @@ public sealed class ReportProblemCommandHandler
             Roles: _currentUser.Roles,
             ScreenshotUrls: screenshots);
 
-        ProblemReportReceipt receipt;
+        ProblemReportReceiptDto receipt;
         try
         {
             receipt = await _reporter.ReportAsync(report, cancellationToken);
@@ -108,7 +108,7 @@ public sealed class ReportProblemCommandHandler
             // The text is not lost: it is in the log with the exception, and the person is told to
             // try again rather than shown a stack trace.
             _logger.LogError(ex, "Problem report from {UserKey} could not be delivered. Title: {Title}", reporterKey, report.Title);
-            return ServiceResult<ProblemReportReceipt>.Failure(ResultType.InternalServerError, NotificationsErrors.ReportNotDelivered, "The report could not be delivered. Try again in a minute.");
+            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.InternalServerError, NotificationsErrors.ReportNotDelivered, "The report could not be delivered. Try again in a minute.");
         }
 
         _activityLogger.LogAudit(
@@ -116,7 +116,7 @@ public sealed class ReportProblemCommandHandler
             actorUserId: reporterKey,
             reason: receipt.IssueUrl ?? "logged");
 
-        return new ServiceResult<ProblemReportReceipt>(ResultType.Success, receipt);
+        return new ServiceResult<ProblemReportReceiptDto>(ResultType.Success, receipt);
     }
 
     /// <summary>The first line of the description when no title was typed, cut to fit.</summary>
@@ -140,5 +140,5 @@ public sealed class ReportProblemCommandHandler
         !string.IsNullOrWhiteSpace(url)
         && Uri.TryCreate(url, UriKind.Absolute, out var uri)
         && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
-        && uri.AbsolutePath.Contains($"/{BlobUploadFolderNames.FeedbackScreenshots}/", StringComparison.Ordinal);
+        && uri.AbsolutePath.Contains($"/{BlobUploadFolderRules.FeedbackScreenshots}/", StringComparison.Ordinal);
 }

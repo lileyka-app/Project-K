@@ -1,6 +1,6 @@
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Rules.IdentityModule;
 
@@ -23,7 +23,7 @@ public static class KurinCapabilityRules
     public static readonly IReadOnlyList<PolicyAudience> Audiences = Enum.GetValues<PolicyAudience>();
 
     /// <summary>Every row, in the order the settings page shows them.</summary>
-    public static readonly IReadOnlyList<CapabilityDescriptor> All =
+    public static readonly IReadOnlyList<CapabilityDescriptorModel> All =
     [
         Data(KurinCapability.SeeContacts, ResourceType.MemberContacts, K, K, K, K, K, G, G, G),
         Data(KurinCapability.SeeBirthDate, ResourceType.MemberBirthDate, K, K, K, N, N, N, N, N),
@@ -68,14 +68,14 @@ public static class KurinCapabilityRules
             with { Reaches = NobodyOrKurin }
     ];
 
-    private static readonly Dictionary<KurinCapability, CapabilityDescriptor> ByKey =
+    private static readonly Dictionary<KurinCapability, CapabilityDescriptorModel> ByKey =
         All.ToDictionary(descriptor => descriptor.Key);
 
     private static readonly HashSet<(ResourceType, ResourceAction)> ConfigurablePairs =
         All.Select(descriptor => (descriptor.Resource, descriptor.Action)).ToHashSet();
 
     /// <summary>The row of a capability.</summary>
-    public static CapabilityDescriptor Get(KurinCapability capability) => ByKey[capability];
+    public static CapabilityDescriptorModel Get(KurinCapability capability) => ByKey[capability];
 
     /// <summary>The capability of giving a пересторога of <paramref name="level"/>.</summary>
     public static KurinCapability GiveWarning(MemberWarningLevel level) => level switch
@@ -103,14 +103,14 @@ public static class KurinCapabilityRules
     public static bool IsConfigurable(ResourceType resource, ResourceAction action) =>
         ConfigurablePairs.Contains((resource, action));
 
-    private static CapabilityDescriptor Data(
+    private static CapabilityDescriptorModel Data(
         KurinCapability key,
         ResourceType resource,
         params CapabilityReach[] reaches) =>
         new(key, CapabilityGroup.MemberData, resource, ResourceAction.Read, Defaults(reaches), YouthConfigurable: true, AnyReach);
 
     // Actions never reach the youth baseline, so their Youth cell is not written out.
-    private static CapabilityDescriptor Act(
+    private static CapabilityDescriptorModel Act(
         KurinCapability key,
         CapabilityGroup group,
         ResourceType resource,

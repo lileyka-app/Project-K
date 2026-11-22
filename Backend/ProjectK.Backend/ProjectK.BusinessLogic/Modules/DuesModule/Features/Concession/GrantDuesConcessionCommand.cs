@@ -8,9 +8,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule.Requests;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Concession;
 
@@ -79,7 +79,7 @@ public sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantDue
             return ServiceResult<Guid>.Failure(ResultType.BadRequest, DuesErrors.UnknownConcession, "The kurin's край has no such пільга.");
         }
 
-        var from = new DuesQuarter(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
+        var from = new DuesQuarterModel(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
         var to = DuesConcessionGrantRules.Index(request.Request.ToQuarter);
         if (to < from)
         {

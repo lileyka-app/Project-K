@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Contracts.IdentityModule;
 
@@ -9,7 +9,7 @@ namespace ProjectK.Common.Contracts.IdentityModule;
 public interface IKurinAccessPolicyReader
 {
     /// <summary>The kurin's policy; the defaults when it has set nothing or is not there.</summary>
-    Task<KurinAccessPolicy> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>Drops every cached policy, so a save is seen by the next request.</summary>
     void Invalidate();

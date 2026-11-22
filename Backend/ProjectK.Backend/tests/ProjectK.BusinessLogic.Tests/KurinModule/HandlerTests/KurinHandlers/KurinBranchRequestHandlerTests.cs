@@ -64,13 +64,13 @@ public class KurinBranchRequestHandlerTests
     [Fact]
     public void SetBranches_ShouldKeepTheMainBranchMirrored_AndOrderUspFirst()
     {
-        var kurin = Kurin.InBranches([new KurinNumbering(KurinBranch.UPS, 20), new KurinNumbering(KurinBranch.USP, 5)]);
+        var kurin = Kurin.InBranches([new KurinNumberingDto(KurinBranch.UPS, 20), new KurinNumberingDto(KurinBranch.USP, 5)]);
 
         kurin.Branch.Should().Be(KurinBranch.USP);
         kurin.Number.Should().Be(5);
-        kurin.Numbering.Should().Equal(new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20));
+        kurin.Numbering.Should().Equal(new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20));
 
-        kurin.SetBranches([new KurinNumbering(KurinBranch.UPS, 20)]);
+        kurin.SetBranches([new KurinNumberingDto(KurinBranch.UPS, 20)]);
 
         kurin.Branch.Should().Be(KurinBranch.UPS);
         kurin.Number.Should().Be(20);
@@ -135,7 +135,7 @@ public class KurinBranchRequestHandlerTests
         var result = await Submitter().Handle(new SubmitKurinBranchRequestCommand(kurin.KurinKey, 5, 20, "  Ми вже рік у УПС  "), default);
 
         result.Type.Should().Be(ResultType.Created);
-        result.Data!.WantedBranches.Should().Equal(new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20));
+        result.Data!.WantedBranches.Should().Equal(new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20));
         _requests.Verify(r => r.Create(
             It.Is<KurinBranchRequest>(request => request.UspNumber == 5 && request.UpsNumber == 20 && request.Note == "Ми вже рік у УПС" && request.RequestedByUserKey == _userKey),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -155,7 +155,7 @@ public class KurinBranchRequestHandlerTests
         var result = await Reviewer().Handle(new ReviewKurinBranchRequestCommand(pending.KurinBranchRequestKey, Approve: true), default);
 
         result.Type.Should().Be(ResultType.Success);
-        kurin.Numbering.Should().Equal(new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20));
+        kurin.Numbering.Should().Equal(new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20));
         pending.Status.Should().Be(KurinBranchRequestStatus.Approved);
         _events.Verify(e => e.PublishAsync(
             It.Is<KurinBranchRequestReviewed>(raised => raised.Approved && raised.RequesterUserKey == pending.RequestedByUserKey),
@@ -195,10 +195,10 @@ public class KurinBranchRequestHandlerTests
     [Fact]
     public void KraiCode_ShouldTravelToEveryBranchRow()
     {
-        var kurin = Kurin.InBranches([new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20)]);
+        var kurin = Kurin.InBranches([new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20)]);
 
         kurin.KraiCode = "cz";
-        kurin.SetBranches([new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 21)]);
+        kurin.SetBranches([new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 21)]);
 
         kurin.Branches.Should().OnlyContain(row => row.KraiCode == "cz");
     }
@@ -213,7 +213,7 @@ public class KurinBranchRequestHandlerTests
         var result = await Reviewer().Handle(new ReviewKurinBranchRequestCommand(pending.KurinBranchRequestKey, Approve: false), default);
 
         result.Type.Should().Be(ResultType.Success);
-        kurin.Numbering.Should().Equal(new KurinNumbering(KurinBranch.USP, 5));
+        kurin.Numbering.Should().Equal(new KurinNumberingDto(KurinBranch.USP, 5));
         pending.Status.Should().Be(KurinBranchRequestStatus.Rejected);
     }
 

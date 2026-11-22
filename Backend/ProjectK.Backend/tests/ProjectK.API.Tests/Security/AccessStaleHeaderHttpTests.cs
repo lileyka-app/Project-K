@@ -24,9 +24,9 @@ using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Infrastructure.Integrations.Jwt;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -103,11 +103,11 @@ public class AccessStaleHeaderHttpTests
 
 
         var assigner = new Mock<ICurrentUserContext>();
-        assigner.SetupGet(c => c.Roles).Returns([SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
+        assigner.SetupGet(c => c.Roles).Returns([SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
 
         var members = new Mock<IMemberDirectory>();
         members.Setup(m => m.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberSummary(memberKey, memberUserKey, "A", "B", "a@example.com", null)]);
+            .ReturnsAsync([new MemberSummaryModel(memberKey, memberUserKey, "A", "B", "a@example.com", null)]);
 
         var handler = new UpsertLeadershipCommandHandler(
             unitOfWork.Object, assigner.Object, members.Object, new Mock<IBackendCache>().Object, signal, new Mock<IKurinAudit>().Object);
@@ -131,10 +131,10 @@ public class AccessStaleHeaderHttpTests
 
     private static string MintedAMinuteAgo(Guid userKey, Guid? kurinKey = null) =>
         Jwt(new StoppedClock(DateTimeOffset.UtcNow.AddMinutes(-1))).GenerateAccessToken(
-            userKey.ToString(), "u@example.com", [SystemRoleNames.Member], kurinKey?.ToString(), hasSecondFactor: false);
+            userKey.ToString(), "u@example.com", [SystemRoleRules.Member], kurinKey?.ToString(), hasSecondFactor: false);
 
     private static string MintedNow(Guid userKey) =>
-        Jwt(TimeProvider.System).GenerateAccessToken(userKey.ToString(), "u@example.com", [SystemRoleNames.Member], null, hasSecondFactor: false);
+        Jwt(TimeProvider.System).GenerateAccessToken(userKey.ToString(), "u@example.com", [SystemRoleRules.Member], null, hasSecondFactor: false);
 
     private static JwtService Jwt(TimeProvider clock) => new(Configuration(), clock);
 

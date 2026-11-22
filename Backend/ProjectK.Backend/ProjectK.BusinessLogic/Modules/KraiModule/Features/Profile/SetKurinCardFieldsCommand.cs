@@ -6,10 +6,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KraiModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 
@@ -57,7 +57,7 @@ public sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKurinC
         if (changes.Count > 0)
         {
             await _audit.RecordAsync(
-                new AuditRecord(AuditArea.Settings, AuditActionNames.Settings.CardFieldsChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
+                new AuditModel(AuditArea.Settings, AuditActionRules.Settings.CardFieldsChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
                 cancellationToken);
         }
 
@@ -68,7 +68,7 @@ public sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKurinC
     }
 
     /// <summary>The hidden fields by the names the settings page shows, in its order; a key no longer offered is named by itself.</summary>
-    private static string HiddenLabels(KraiCardFieldsSettings card, string? hiddenJson)
+    private static string HiddenLabels(KraiCardFieldsSettingsDto card, string? hiddenJson)
     {
         var hidden = KurinHiddenCardFieldRules.Read(hiddenJson);
         var offered = card.Hideable();

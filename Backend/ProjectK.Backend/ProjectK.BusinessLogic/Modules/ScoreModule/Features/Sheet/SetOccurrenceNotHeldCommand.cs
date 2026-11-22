@@ -9,9 +9,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 
@@ -119,9 +120,9 @@ public sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOccu
     /// <summary>The journal entry for either way, also written when a mark takes «did not take place» back.</summary>
     internal static Task RecordAsync(IKurinAudit audit, Guid kurinKey, EventOccurrence occurrence, bool notHeld, CancellationToken cancellationToken) =>
         audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Agenda,
-                notHeld ? AuditActionNames.Agenda.OccurrenceNotHeld : AuditActionNames.Agenda.OccurrenceHeld,
+                notHeld ? AuditActionRules.Agenda.OccurrenceNotHeld : AuditActionRules.Agenda.OccurrenceHeld,
                 occurrence.Event.AgendaItemKey,
                 occurrence.Label,
                 KurinKey: kurinKey),

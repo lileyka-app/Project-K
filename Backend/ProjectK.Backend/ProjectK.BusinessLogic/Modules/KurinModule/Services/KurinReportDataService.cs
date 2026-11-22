@@ -2,10 +2,10 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -52,7 +52,7 @@ public sealed class KurinReportDataService
         _tags = tags;
     }
 
-    public async Task<KurinReportData?> BuildAsync(Guid kurinKey, CancellationToken cancellationToken)
+    public async Task<KurinReportDataModel?> BuildAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
         var source = await _source.LoadAsync(kurinKey, _currentUser.UserId, cancellationToken);
         if (source is null)
@@ -74,14 +74,14 @@ public sealed class KurinReportDataService
         var tags = await _tags.ReadAsync(kurinKey, source, cancellationToken);
 
         // A senior kurin's own names for its roles, as its screens show them: its Писар is its «Скриптор» here too.
-        var roleNames = KurinRoleNames.Read(kurin.RoleNames);
-        var reportMembers = new List<KurinReportMember>(members.Count);
+        var roleNames = KurinRoleRules.Read(kurin.RoleNames);
+        var reportMembers = new List<KurinReportMemberModel>(members.Count);
         foreach (var member in members)
         {
             reportMembers.Add(await BuildMemberReportAsync(
                 member,
                 source,
-                progressByMember.GetValueOrDefault(member.MemberKey) ?? MemberProgressDetail.Empty,
+                progressByMember.GetValueOrDefault(member.MemberKey) ?? MemberProgressDetailModel.Empty,
                 kurinKey,
                 groupNamesByKey,
                 mentoredGroupsByUserKey,
@@ -90,10 +90,10 @@ public sealed class KurinReportDataService
                 cancellationToken));
         }
 
-        var reportGroups = new List<KurinReportGroup>(groups.Count);
+        var reportGroups = new List<KurinReportGroupModel>(groups.Count);
         foreach (var group in groups)
         {
-            reportGroups.Add(new KurinReportGroup(
+            reportGroups.Add(new KurinReportGroupModel(
                 group.GroupKey,
                 group.Name,
                 group.Description,
@@ -104,9 +104,9 @@ public sealed class KurinReportDataService
                     .Where(member => KurinReportRosterRules.GroupOf(source, member.MemberKey) == group.GroupKey)
                     .OrderBy(member => member.LastName)
                     .ThenBy(member => member.FirstName)
-                    .Select(member => new KurinReportGroupMember(
+                    .Select(member => new KurinReportGroupMemberModel(
                         member.MemberKey,
-                        PersonNames.Full(member.FirstName, member.MiddleName, member.LastName),
+                        PersonRules.Full(member.FirstName, member.MiddleName, member.LastName),
                         member.Email,
                         member.PhoneNumber,
                         KurinReportRosterRules.LatestLevelOf(member)))
@@ -128,16 +128,16 @@ public sealed class KurinReportDataService
             .OrderBy(member => member.FullName, StringComparer.CurrentCulture)
             .ToArray();
 
-        return new KurinReportData(
+        return new KurinReportDataModel(
             _header.Read(usersByKey),
-            new KurinReportKurin(
+            new KurinReportKurinModel(
                 kurin.KurinKey,
                 kurin.Number,
                 kurin.Stanytsia,
                 kurin.RegionOrCountry,
                 kurin.NamedAfter,
                 kurin.Description,
-                KurinBranchSetRules.IsSenior(kurin.Branch) ? KurinBranchNames.DescribeSenior(kurin.Numbering) : null),
+                KurinBranchSetRules.IsSenior(kurin.Branch) ? KurinBranchRules.DescribeSenior(kurin.Numbering) : null),
             reportGroups,
             staff,
             youth,
@@ -146,10 +146,10 @@ public sealed class KurinReportDataService
             tags.Shown);
     }
 
-    private async Task<KurinReportMember> BuildMemberReportAsync(
-        KurinReportSourceMember member,
-        KurinReportSourceData source,
-        MemberProgressDetail progress,
+    private async Task<KurinReportMemberModel> BuildMemberReportAsync(
+        KurinReportSourceMemberModel member,
+        KurinReportSourceDataModel source,
+        MemberProgressDetailModel progress,
         Guid kurinKey,
         IReadOnlyDictionary<Guid, string> groupNamesByKey,
         IReadOnlyDictionary<Guid, IReadOnlyList<string>> mentoredGroupsByUserKey,
@@ -157,14 +157,14 @@ public sealed class KurinReportDataService
         IReadOnlyDictionary<LeadershipRole, string> roleNames,
         CancellationToken cancellationToken)
     {
-        return new KurinReportMember(
+        return new KurinReportMemberModel(
             member.MemberKey,
             member.UserKey,
             KurinReportRosterRules.GroupOf(source, member.MemberKey),
             KurinReportRosterRules.GroupOf(source, member.MemberKey) is Guid groupKey && groupNamesByKey.TryGetValue(groupKey, out var groupName)
                 ? groupName
                 : null,
-            PersonNames.Full(member.FirstName, member.MiddleName, member.LastName),
+            PersonRules.Full(member.FirstName, member.MiddleName, member.LastName),
             KurinReportRosterRules.Initials(member),
             member.Email,
             member.PhoneNumber,
@@ -180,18 +180,18 @@ public sealed class KurinReportDataService
                 : [],
             member.Levels
                 .OrderByDescending(item => item.DateAchieved)
-                .Select(item => new KurinReportPlastLevel(item.PlastLevel, item.DateAchieved))
+                .Select(item => new KurinReportPlastLevelModel(item.PlastLevel, item.DateAchieved))
                 .ToArray(),
             progress.Probes
                 .OrderBy(item => item.ProbeId)
                 .Select(item =>
                 {
                     var probe = _probesCatalogReader.GetGroupedProbeById(item.ProbeId);
-                    return new KurinReportProbe(
+                    return new KurinReportProbeModel(
                         item.ProbeId,
                         KurinReportProgressNames.ProbeTitle(item.ProbeId, probe),
                         item.Status,
-                        KurinReportNames.ProbeStatus(item.Status),
+                        KurinReportRules.ProbeStatus(item.Status),
                         item.CompletedAtUtc,
                         item.CompletedByName,
                         item.VerifiedAtUtc,
@@ -203,11 +203,11 @@ public sealed class KurinReportDataService
                 .Select(item =>
                 {
                     var badge = _badgesCatalogReader.GetBadgeById(item.BadgeId);
-                    return new KurinReportBadge(
+                    return new KurinReportBadgeModel(
                         item.BadgeId,
                         badge?.Title ?? item.BadgeId,
                         item.Status,
-                        KurinReportNames.BadgeStatus(item.Status),
+                        KurinReportRules.BadgeStatus(item.Status),
                         item.ReviewedAtUtc,
                         item.ReviewedByName,
                         item.ReviewedByRole);
@@ -216,31 +216,31 @@ public sealed class KurinReportDataService
             member.Warnings
                 .Where(item => item.RevokedAtUtc == null && item.ExpiresAtUtc >= DateTime.UtcNow)
                 .OrderByDescending(item => item.IssuedAtUtc)
-                .Select(item => new KurinReportWarning(
+                .Select(item => new KurinReportWarningModel(
                     item.Level,
-                    KurinReportNames.WarningLevel(item.Level),
+                    KurinReportRules.WarningLevel(item.Level),
                     item.IssuedAtUtc,
                     item.ExpiresAtUtc,
                     item.RevokedAtUtc.HasValue))
                 .ToArray(),
             member.Awards
                 .OrderByDescending(item => item.DateAcquired)
-                .Select(item => new KurinReportAward(
+                .Select(item => new KurinReportAwardModel(
                     item.Level,
-                    KurinReportNames.Award(item.Level, item.CatalogId, id => _honours.GetById(id)?.Title),
+                    KurinReportRules.Award(item.Level, item.CatalogId, id => _honours.GetById(id)?.Title),
                     item.DateAcquired,
                     item.Note,
                     item.Status,
-                    KurinReportNames.BadgeStatus(item.Status)))
+                    KurinReportRules.BadgeStatus(item.Status)))
                 .ToArray(),
             member.Offices
                 .Where(item => KurinReportRosterRules.BelongsToKurin(item, kurinKey, groupNamesByKey))
                 .OrderByDescending(item => item.StartDate)
-                .Select(item => new KurinReportLeadershipHistory(
+                .Select(item => new KurinReportLeadershipHistoryModel(
                     item.Type,
-                    KurinReportNames.LeadershipType(item.Type),
+                    KurinReportRules.LeadershipType(item.Type),
                     item.Role,
-                    roleNames.GetValueOrDefault(item.Role) ?? KurinReportNames.LeadershipRole(item.Role),
+                    roleNames.GetValueOrDefault(item.Role) ?? KurinReportRules.LeadershipRole(item.Role),
                     KurinReportRosterRules.LeadershipScopeName(item, groupNamesByKey),
                     item.StartDate,
                     item.EndDate))

@@ -6,7 +6,7 @@ using ProjectK.API.Controllers.ScoreModule;
 using ProjectK.API.Tests.TestHelpers;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.ScoreModule;
 

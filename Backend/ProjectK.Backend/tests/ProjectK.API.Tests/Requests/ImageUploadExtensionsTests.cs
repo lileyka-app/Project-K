@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using ProjectK.API.Requests;
 using ProjectK.API.Tests.TestHelpers;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.Requests;
 

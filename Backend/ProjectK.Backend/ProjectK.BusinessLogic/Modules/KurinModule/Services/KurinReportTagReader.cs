@@ -1,7 +1,7 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -21,7 +21,7 @@ public sealed class KurinReportTagReader
     }
 
     /// <summary>The tags of the people in <paramref name="source"/>, read only when the reader sees some.</summary>
-    public async Task<KurinReportTags> ReadAsync(Guid kurinKey, KurinReportSourceData source, CancellationToken cancellationToken)
+    public async Task<KurinReportTags> ReadAsync(Guid kurinKey, KurinReportSourceDataModel source, CancellationToken cancellationToken)
     {
         var showsTagsOf = await _tags.ShowsTagsOfAsync(kurinKey, cancellationToken);
         var tagsShown = source.Members.Any(member => showsTagsOf(member.UserKey, KurinReportRosterRules.GroupOf(source, member.MemberKey)));

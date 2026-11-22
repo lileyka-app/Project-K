@@ -5,7 +5,7 @@ using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Growth;
 
@@ -77,7 +77,7 @@ public sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery, 
     }
 
     /// <summary>The проба to show, with how far it has come and what is next in it.</summary>
-    private async Task<MyProbeDto?> ProbeAsync(Guid memberKey, IReadOnlyCollection<ProbeProgressRecord> progresses, CancellationToken cancellationToken)
+    private async Task<MyProbeDto?> ProbeAsync(Guid memberKey, IReadOnlyCollection<ProbeProgressSummaryDto> progresses, CancellationToken cancellationToken)
     {
         var byId = progresses.ToDictionary(p => p.ProbeId);
         var line = await _line.ForMemberAsync(memberKey, cancellationToken);
@@ -104,7 +104,7 @@ public sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery, 
         };
     }
 
-    private MyBadgesDto Badges(IReadOnlyCollection<BadgeProgressRecord> progresses)
+    private MyBadgesDto Badges(IReadOnlyCollection<BadgeProgressSummaryDto> progresses)
     {
         var rows = progresses.Select(p =>
         {

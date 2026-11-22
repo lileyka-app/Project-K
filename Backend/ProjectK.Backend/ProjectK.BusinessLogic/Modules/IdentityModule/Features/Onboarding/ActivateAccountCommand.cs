@@ -10,9 +10,9 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
@@ -98,7 +98,7 @@ public sealed class ActivateAccountCommandHandler : IRequestHandler<ActivateAcco
         var entry = await _unitOfWork.WaitlistEntries.GetByKeyAsync(invitation.WaitlistEntryKey, cancellationToken);
         bool isKurinLeaderCandidate = entry?.IsKurinLeaderCandidate ?? false;
 
-        await _userManager.AddToRoleAsync(user, SystemRoleNames.Member);
+        await _userManager.AddToRoleAsync(user, SystemRoleRules.Member);
 
         // 4. Mark Invitation as used, and the queue entry as one nobody is waiting on any more.
         // The entry keeps the only record of how this account came to be; leaving it looking
@@ -117,7 +117,7 @@ public sealed class ActivateAccountCommandHandler : IRequestHandler<ActivateAcco
         // The member module owns that decision — this handler no longer writes Member rows itself.
         // Published before the save, so the person commits with the activation.
         await _events.PublishAsync(
-            new AccountActivated(new MemberForAccount(
+            new AccountActivated(new MemberForAccountModel(
                 user.Id,
                 user.Email!,
                 user.FirstName,

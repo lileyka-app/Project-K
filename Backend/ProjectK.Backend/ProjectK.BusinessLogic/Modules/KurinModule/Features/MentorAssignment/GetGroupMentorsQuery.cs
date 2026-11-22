@@ -4,8 +4,8 @@ using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MentorAssignment;
 
@@ -29,7 +29,7 @@ public sealed class GetGroupMentorsQueryHandler : IRequestHandler<GetGroupMentor
         var assignments = await _unitOfWork.MentorAssignments.GetByGroupKeyAsync(request.GroupKey, cancellationToken);
         var activeAssignments = assignments.Where(a => a.RevokedAtUtc == null).ToList();
 
-        var mentorMembers = new List<MemberSummary>();
+        var mentorMembers = new List<MemberSummaryModel>();
         foreach (var assignment in activeAssignments)
         {
             var member = await _members.FindByAccountAsync(assignment.MentorUserKey, cancellationToken);

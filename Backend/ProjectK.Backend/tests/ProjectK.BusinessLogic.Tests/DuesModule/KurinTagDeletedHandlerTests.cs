@@ -3,7 +3,7 @@ using ProjectK.BusinessLogic.Modules.DuesModule.Events;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -19,6 +19,6 @@ public class KurinTagDeletedHandlerTests
         await new KurinTagDeletedEventHandler(accrual.Object)
             .Handle(new DomainEventNotification<KurinTagDeleted>(new KurinTagDeleted(kurinKey, Guid.NewGuid())), CancellationToken.None);
 
-        accrual.Verify(a => a.RepriceKurinAsync(kurinKey, DuesQuarter.FromIndex(0), It.IsAny<CancellationToken>()), Times.Once);
+        accrual.Verify(a => a.RepriceKurinAsync(kurinKey, DuesQuarterModel.FromIndex(0), It.IsAny<CancellationToken>()), Times.Once);
     }
 }

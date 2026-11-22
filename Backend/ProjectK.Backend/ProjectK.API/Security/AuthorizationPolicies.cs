@@ -35,7 +35,7 @@ public static class AuthorizationPolicies
     /// </summary>
     public static AuthorizationOptions AddProjectPolicies(this AuthorizationOptions options)
     {
-        options.AddPolicy(RequireAdmin, policy => policy.RequireRole(SystemRoleNames.Admin));
+        options.AddPolicy(RequireAdmin, policy => policy.RequireRole(SystemRoleRules.Admin));
 
 
         options.AddPolicy(RequireKurinManagement, ByRoles(RolePermissionRules.GrantsWholeKurinManagement));

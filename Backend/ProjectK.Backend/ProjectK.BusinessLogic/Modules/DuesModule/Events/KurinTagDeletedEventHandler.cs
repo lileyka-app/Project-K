@@ -2,7 +2,7 @@ using MediatR;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Events;
 
@@ -21,5 +21,5 @@ public sealed class KurinTagDeletedEventHandler : INotificationHandler<DomainEve
     }
 
     public Task Handle(DomainEventNotification<KurinTagDeleted> notification, CancellationToken cancellationToken) =>
-        _accrual.RepriceKurinAsync(notification.Event.KurinKey, DuesQuarter.FromIndex(0), cancellationToken);
+        _accrual.RepriceKurinAsync(notification.Event.KurinKey, DuesQuarterModel.FromIndex(0), cancellationToken);
 }

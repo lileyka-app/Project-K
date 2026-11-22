@@ -1,5 +1,5 @@
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Common.Contracts.MemberModule;
 
@@ -15,18 +15,18 @@ public interface ICurrentMember
     Guid? UserKey { get; }
 
     /// <summary>The person the account belongs to; null when nobody is signed in or no person stands behind the account.</summary>
-    Task<MemberSummary?> FindAsync(CancellationToken cancellationToken = default);
+    Task<MemberSummaryModel?> FindAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Their member key. Null when no person stands behind the account — an administrator without a card.</summary>
     Task<Guid?> MemberKeyAsync(CancellationToken cancellationToken = default);
 
     /// <summary>The person with their ступені and the memberships they hold now, for whatever the dashboard asks; null as above.</summary>
-    Task<CurrentPerson?> ReadPersonAsync(CancellationToken cancellationToken = default);
+    Task<CurrentPersonModel?> ReadPersonAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The actor's key, the name a person will read in the trail, and the office that authorised
     /// the action. Worked out once: every signature, trail row and journal entry of one request names
     /// the same person the same way.
     /// </summary>
-    Task<AuditActor> ActorAsync(CancellationToken cancellationToken = default);
+    Task<AuditActorModel> ActorAsync(CancellationToken cancellationToken = default);
 }

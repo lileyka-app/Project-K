@@ -2,15 +2,15 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
-/// <summary>Reads the <see cref="AgendaRoster"/> a page of items needs, and nobody it does not.</summary>
+/// <summary>Reads the <see cref="AgendaRosterModel"/> a page of items needs, and nobody it does not.</summary>
 public static class AgendaRosterRules
 {
     /// <summary>Reads the people the items stand for and the holders of every провід they aim at.</summary>
-    public static async Task<AgendaRoster> LoadAsync(
+    public static async Task<AgendaRosterModel> LoadAsync(
         IMembershipDirectory memberships,
         IOfficeDirectory offices,
         IKurinTagDirectory tags,
@@ -24,7 +24,7 @@ public static class AgendaRosterRules
     }
 
     /// <summary>The same, over a kurin's members already read for the page.</summary>
-    public static async Task<AgendaRoster> LoadAsync(
+    public static async Task<AgendaRosterModel> LoadAsync(
         IOfficeDirectory offices,
         IKurinTagDirectory tags,
         IReadOnlyDictionary<Guid, Guid?> memberGroups,
@@ -52,6 +52,6 @@ public static class AgendaRosterRules
             ? new Dictionary<Guid, IReadOnlyList<Guid>>()
             : await tags.GetCarriersAsync(tagKeys, cancellationToken);
 
-        return new AgendaRoster(memberGroups, leadershipMembers, tagMembers);
+        return new AgendaRosterModel(memberGroups, leadershipMembers, tagMembers);
     }
 }

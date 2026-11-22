@@ -22,7 +22,7 @@ public static class MemberCardFieldRules
     public sealed record Outcome(string? CardExtras, string? Error);
 
     public static Outcome Apply(
-        KraiCardFieldsSettings card,
+        KraiCardFieldsSettingsDto card,
         UpsertMemberProfileCommand request,
         MemberEntity? existing,
         IReadOnlySet<MemberDataGroup>? hiddenFromWriter = null)
@@ -43,14 +43,14 @@ public static class MemberCardFieldRules
             : new Outcome(existing?.CardExtras, error);
     }
 
-    private static void KeepWhatTheFormDidNotSend(KraiCardFieldsSettings card, UpsertMemberProfileCommand request, MemberEntity? existing)
+    private static void KeepWhatTheFormDidNotSend(KraiCardFieldsSettingsDto card, UpsertMemberProfileCommand request, MemberEntity? existing)
     {
-        if (card.ModeOf(KraiCardFieldNames.MiddleName) == KraiCardFieldNames.Hidden)
+        if (card.ModeOf(KraiCardFieldRules.MiddleName) == KraiCardFieldRules.Hidden)
         {
             request.MiddleName = existing?.MiddleName ?? string.Empty;
         }
 
-        if (card.ModeOf(KraiCardFieldNames.PhoneNumber) == KraiCardFieldNames.Hidden)
+        if (card.ModeOf(KraiCardFieldRules.PhoneNumber) == KraiCardFieldRules.Hidden)
         {
             request.PhoneNumber = existing?.PhoneNumber ?? string.Empty;
         }
@@ -60,12 +60,12 @@ public static class MemberCardFieldRules
 
         // Address and school are private: a form that never showed them sends nothing, and that keeps
         // what is stored. An empty value clears it.
-        if (card.ModeOf(KraiCardFieldNames.Address) == KraiCardFieldNames.Hidden || request.Address is null)
+        if (card.ModeOf(KraiCardFieldRules.Address) == KraiCardFieldRules.Hidden || request.Address is null)
         {
             request.Address = existing?.Address;
         }
 
-        if (card.ModeOf(KraiCardFieldNames.School) == KraiCardFieldNames.Hidden || request.School is null)
+        if (card.ModeOf(KraiCardFieldRules.School) == KraiCardFieldRules.Hidden || request.School is null)
         {
             request.School = existing?.School;
         }
@@ -74,7 +74,7 @@ public static class MemberCardFieldRules
         request.School = TextRules.TrimOrNull(request.School);
 
         // Parents' contacts are private the same way, each value on its own.
-        var parentsHidden = card.ModeOf(KraiCardFieldNames.Parents) == KraiCardFieldNames.Hidden;
+        var parentsHidden = card.ModeOf(KraiCardFieldRules.Parents) == KraiCardFieldRules.Hidden;
         foreach (var field in ParentContactRules.Fields)
         {
             var sent = field.Get(request);
@@ -88,46 +88,46 @@ public static class MemberCardFieldRules
         var parentNames = new[] { request.MotherFirstName, request.MotherLastName, request.FatherFirstName, request.FatherLastName };
         if (parentNames.Any(name => name?.Length > MaxValueLength))
         {
-            return $"Поле «{KraiCardFieldNames.Labels[KraiCardFieldNames.Parents]}» задовге.";
+            return $"Поле «{KraiCardFieldRules.Labels[KraiCardFieldRules.Parents]}» задовге.";
         }
 
         if (request.Address?.Length > MaxValueLength || request.School?.Length > MaxValueLength)
         {
-            var field = request.Address?.Length > MaxValueLength ? KraiCardFieldNames.Address : KraiCardFieldNames.School;
-            return $"Поле «{KraiCardFieldNames.Labels[field]}» задовге.";
+            var field = request.Address?.Length > MaxValueLength ? KraiCardFieldRules.Address : KraiCardFieldRules.School;
+            return $"Поле «{KraiCardFieldRules.Labels[field]}» задовге.";
         }
 
         return null;
     }
 
     private static string? MissingRequiredField(
-        KraiCardFieldsSettings card,
+        KraiCardFieldsSettingsDto card,
         UpsertMemberProfileCommand request,
         IReadOnlySet<MemberDataGroup> hiddenFromWriter)
     {
         var missing = new[]
             {
-                (Field: KraiCardFieldNames.MiddleName, Value: request.MiddleName, Group: (MemberDataGroup?)null),
-                (Field: KraiCardFieldNames.PhoneNumber, Value: request.PhoneNumber, Group: MemberDataGroup.Contacts),
-                (Field: KraiCardFieldNames.Address, Value: request.Address, Group: MemberDataGroup.Address),
-                (Field: KraiCardFieldNames.School, Value: request.School, Group: MemberDataGroup.Address)
+                (Field: KraiCardFieldRules.MiddleName, Value: request.MiddleName, Group: (MemberDataGroup?)null),
+                (Field: KraiCardFieldRules.PhoneNumber, Value: request.PhoneNumber, Group: MemberDataGroup.Contacts),
+                (Field: KraiCardFieldRules.Address, Value: request.Address, Group: MemberDataGroup.Address),
+                (Field: KraiCardFieldRules.School, Value: request.School, Group: MemberDataGroup.Address)
             }
             .Where(field => field.Group is not { } group || !hiddenFromWriter.Contains(group))
-            .FirstOrDefault(field => card.ModeOf(field.Field) == KraiCardFieldNames.Required && string.IsNullOrWhiteSpace(field.Value));
+            .FirstOrDefault(field => card.ModeOf(field.Field) == KraiCardFieldRules.Required && string.IsNullOrWhiteSpace(field.Value));
 
         // Required parents' contacts mean at least one parent the kurin can call.
-        if (missing.Field is null && card.ModeOf(KraiCardFieldNames.Parents) == KraiCardFieldNames.Required
+        if (missing.Field is null && card.ModeOf(KraiCardFieldRules.Parents) == KraiCardFieldRules.Required
             && !hiddenFromWriter.Contains(MemberDataGroup.Parents)
             && request.MotherPhone is null && request.FatherPhone is null)
         {
-            missing.Field = KraiCardFieldNames.Parents;
+            missing.Field = KraiCardFieldRules.Parents;
         }
 
-        return missing.Field is null ? null : $"Поле «{KraiCardFieldNames.Labels[missing.Field]}» обовʼязкове.";
+        return missing.Field is null ? null : $"Поле «{KraiCardFieldRules.Labels[missing.Field]}» обовʼязкове.";
     }
 
     private static string? MergeExtras(
-        KraiCardFieldsSettings card,
+        KraiCardFieldsSettingsDto card,
         UpsertMemberProfileCommand request,
         Dictionary<string, string> values,
         bool hiddenFromWriter)
@@ -142,7 +142,7 @@ public static class MemberCardFieldRules
                     return $"Поле «{field.Label}» задовге.";
                 }
 
-                if (value.Length > 0 && field.Type == KraiCardFieldNames.Date
+                if (value.Length > 0 && field.Type == KraiCardFieldRules.Date
                     && !DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
                 {
                     return $"Поле «{field.Label}» має бути датою.";

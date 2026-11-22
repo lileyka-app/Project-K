@@ -20,8 +20,9 @@ using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberAwardHandlers;
 
@@ -66,23 +67,23 @@ public class SeniorAwardHandlerTests
         _memberships.Setup(m => m.GetActiveForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _directory.Setup(d => d.FindAccountKeyAsync(_member.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(_ownerUserKey);
         _honours.Setup(h => h.GetById("orden-sv-yuriia-bronza"))
-            .Returns(new CatalogHonour("orden-sv-yuriia-bronza", HonourKind.Award, "Орден святого Юрія в бронзі", "orden-sv-yuriia", "usp", 0, ""));
+            .Returns(new CatalogHonourDto("orden-sv-yuriia-bronza", HonourKind.Award, "Орден святого Юрія в бронзі", "orden-sv-yuriia", "usp", 0, ""));
         _honours.Setup(h => h.GetById("usp-starshyi-plastun"))
-            .Returns(new CatalogHonour("usp-starshyi-plastun", HonourKind.Degree, "Старший пластун", "usp", "usp", 1, ""));
+            .Returns(new CatalogHonourDto("usp-starshyi-plastun", HonourKind.Degree, "Старший пластун", "usp", "usp", 1, ""));
         _access.Setup(a => a.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         InKurin(KurinBranch.USP);
     }
 
     private void InKurin(KurinBranch branch) =>
         _kurins.Setup(k => k.GetByKeyAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Kurin.InBranches([new KurinNumbering(branch, 5)]));
+            .ReturnsAsync(Kurin.InBranches([new KurinNumberingDto(branch, 5)]));
 
     private void ActAs(Guid userKey) => _currentUser.SetupGet(c => c.UserId).Returns(userKey);
 
     private void Refuse(KurinCapability capability) =>
         _access.Setup(a => a.CheckCapabilityAsync(capability, It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("Refused by the test."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Refused by the test."));
 
     private UpsertMemberAwardCommandHandler Upsert() => new(
         _unitOfWork.Object, _currentUser.Object, _events.Object, UnitOfWorks.WithScopes(_scope.Object, _kurinData), _access.Object,
@@ -92,7 +93,7 @@ public class SeniorAwardHandlerTests
         _unitOfWork.Object, _currentUser.Object, _directory.Object, _access.Object,
         (_journal = new JournalRecorder(_currentUser.Object)).Audit, _honours.Object, _kurinData.Object);
 
-    private Task<Common.Records.Shared.ServiceResult<MemberAwardDto>> Record(string? catalogId, MemberAwardLevel? level = null) =>
+    private Task<Common.Models.Shared.ServiceResult<MemberAwardDto>> Record(string? catalogId, MemberAwardLevel? level = null) =>
         Upsert().Handle(new UpsertMemberAwardCommand
         {
             MemberKey = _member.MemberKey,
@@ -244,9 +245,9 @@ public class SeniorAwardHandlerTests
     public async Task TheJournal_NamesTheSeniorAwardByItsCatalogueTitle()
     {
         _honours.Setup(h => h.GetById("orden-sv-yuriia-sribla"))
-            .Returns(new CatalogHonour("orden-sv-yuriia-sribla", HonourKind.Award, "Орден святого Юрія в сріблі", "orden-sv-yuriia", "usp", 1, ""));
+            .Returns(new CatalogHonourDto("orden-sv-yuriia-sribla", HonourKind.Award, "Орден святого Юрія в сріблі", "orden-sv-yuriia", "usp", 1, ""));
         await Record("orden-sv-yuriia-bronza");
-        _journal.Entries.Single().Changes.Should().Contain(new Common.Dtos.AuditModule.AuditChange("award", null, "Орден святого Юрія в бронзі"));
+        _journal.Entries.Single().Changes.Should().Contain(new Common.Dtos.AuditModule.AuditChangeDto("award", null, "Орден святого Юрія в бронзі"));
 
         await Upsert().Handle(new UpsertMemberAwardCommand
         {
@@ -257,7 +258,7 @@ public class SeniorAwardHandlerTests
         }, CancellationToken.None);
 
         _journal.Entries.Single().Changes.Should().Equal(
-            new Common.Dtos.AuditModule.AuditChange("award", "Орден святого Юрія в бронзі", "Орден святого Юрія в сріблі"));
+            new Common.Dtos.AuditModule.AuditChangeDto("award", "Орден святого Юрія в бронзі", "Орден святого Юрія в сріблі"));
         _journal.Entries.SelectMany(e => e.Changes).Should().NotContain(c => c.Field == "catalogId");
     }
 
@@ -327,7 +328,7 @@ public class SeniorAwardHandlerTests
         _stored.Add(new MemberAward { MemberKey = _member.MemberKey, CatalogId = "usp-hramota-podiaky" });
         _stored.Add(other);
         _directory.Setup(m => m.FindByAccountAsync(_ownerUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(_member.MemberKey, _ownerUserKey, "Ірина", "Федорів", "i@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(_member.MemberKey, _ownerUserKey, "Ірина", "Федорів", "i@example.com", null));
         _awards.Setup(a => a.GetByMemberKeyAsync(_member.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(() => _stored.ToList());
         var pin = new ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.PinMyAwardCommandHandler(_unitOfWork.Object, new CurrentMember(_currentUser.Object, _directory.Object, Mock.Of<IMembershipDirectory>()));
 

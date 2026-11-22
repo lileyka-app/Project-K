@@ -6,10 +6,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -63,14 +63,14 @@ public sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<DeleteA
             return ArchiveDeletionService.Closed();
         }
 
-        var role = KurinRoleNames.Label(office.Role, await _unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken));
+        var role = KurinRoleRules.Label(office.Role, await _unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken));
         var holder = (await _members.GetByKeysAsync([office.MemberKey], cancellationToken)).FirstOrDefault()?.FullName;
 
         await _unitOfWork.Archive.RemoveOfficeAsync(office.HistoryKey, cancellationToken);
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Archive,
-                AuditActionNames.Archive.OfficeDeleted,
+                AuditActionRules.Archive.OfficeDeleted,
                 office.HistoryKey,
                 office.GroupName is { } groupName ? $"{role} · {groupName}" : role,
                 office.MemberKey,

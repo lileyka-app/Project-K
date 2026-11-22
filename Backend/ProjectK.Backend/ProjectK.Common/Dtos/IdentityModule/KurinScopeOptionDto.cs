@@ -13,4 +13,4 @@ public sealed record KurinScopeOptionDto(
     KurinBranch Branch,
     string? NamedAfter,
     MembershipKind Kind,
-    IReadOnlyList<KurinNumbering> Branches);
+    IReadOnlyList<KurinNumberingDto> Branches);

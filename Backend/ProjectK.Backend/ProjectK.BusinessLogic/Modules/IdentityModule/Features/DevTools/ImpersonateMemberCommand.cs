@@ -8,8 +8,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 
@@ -69,7 +70,7 @@ public sealed class ImpersonateMemberCommandHandler : IRequestHandler<Impersonat
             return ServiceResult<DevImpersonationDto>.Failure(ResultType.NotFound, IdentityErrors.NoAccountForMember, $"{person.FullName} has no account to sign in as.");
         }
 
-        if (target.Id == actorKey || await _userManager.IsInRoleAsync(target, SystemRoleNames.Admin))
+        if (target.Id == actorKey || await _userManager.IsInRoleAsync(target, SystemRoleRules.Admin))
         {
             return ServiceResult<DevImpersonationDto>.Failure(ResultType.Conflict, IdentityErrors.AdminAccount, "That account is an administrator already.");
         }

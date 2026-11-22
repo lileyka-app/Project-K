@@ -22,7 +22,7 @@ public class HonoursCatalogController : ControllerBase
     }
 
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<CatalogHonour>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IEnumerable<CatalogHonourDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll()
     {
         var response = await _mediator.Send(new GetHonoursQuery());

@@ -13,9 +13,9 @@ using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
@@ -107,7 +107,7 @@ public class ProbeProjectHandlerTests
         project.Reach.Should().Be(ProbeProjectReach.GroupOrKurin | ProbeProjectReach.Stanytsia);
         project.CommandantName.Should().Be("Олена Коваль");
         result.Data!.ProjectKey.Should().Be(project.ProbeProjectKey);
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionNames.Probe.ProjectAdded);
+        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionRules.Probe.ProjectAdded);
     }
 
     [Fact]
@@ -212,7 +212,7 @@ public class ProbeProjectHandlerTests
             CancellationToken.None);
 
         result.ErrorCode.Should().Be("ImageTooLarge");
-        _photos.Verify(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<BlobUploadContext>(), It.IsAny<CancellationToken>()), Times.Never);
+        _photos.Verify(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<BlobUploadContextModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -230,8 +230,8 @@ public class ProbeProjectHandlerTests
     public async Task Upload_ShouldStoreThePicture_InTheProjectFolder()
     {
         var project = Given();
-        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContext.ProbeProjectImage, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("probe-project-images/new.jpg", "ignored", 3));
+        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContextModel.ProbeProjectImage, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PhotoUploadModel("probe-project-images/new.jpg", "ignored", 3));
 
         var result = await UploadHandler().Handle(
             new UploadProbeProjectImageCommand(_memberKey, ProbeId, project.ProbeProjectKey, [1, 2, 3], "a.png"), CancellationToken.None);
@@ -253,7 +253,7 @@ public class ProbeProjectHandlerTests
         _projects.Verify(r => r.Delete(project, It.IsAny<CancellationToken>()), Times.Once);
         _photos.Verify(p => p.DeletePhotoAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
         spare.IsSpare.Should().BeFalse();
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionNames.Probe.ProjectRemoved);
+        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionRules.Probe.ProjectRemoved);
     }
 
     [Fact]
@@ -282,7 +282,7 @@ public class ProbeProjectHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         (main.IsSpare, spare.IsSpare).Should().Be((true, false));
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionNames.Probe.ProjectsSwapped);
+        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionRules.Probe.ProjectsSwapped);
     }
 
     [Fact]
@@ -311,7 +311,7 @@ public class ProbeProjectHandlerTests
 
         project.CompletedAtUtc.Should().NotBeNull();
         project.CommandantComment.Should().Be("Взірцево");
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionNames.Probe.ProjectCompleted);
+        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionRules.Probe.ProjectCompleted);
     }
 
     [Fact]
@@ -404,7 +404,7 @@ public class ProbeProjectHandlerTests
             new UploadProbeProjectImageCommand(_memberKey, ProbeId, project.ProbeProjectKey, new byte[100], "a.png"), CancellationToken.None);
 
         result.ErrorCode.Should().Be("StorageFull");
-        _photos.Verify(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<BlobUploadContext>(), It.IsAny<CancellationToken>()), Times.Never);
+        _photos.Verify(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<BlobUploadContextModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -413,8 +413,8 @@ public class ProbeProjectHandlerTests
         var project = Given();
         _projects.Setup(r => r.GetStoredBytesAsync(_memberKey, ProbeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ProbeProjectRules.MaxStoredBytes - 10);
-        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContext.ProbeProjectImage, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("probe-project-images/big.jpg", "ignored", 100));
+        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContextModel.ProbeProjectImage, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PhotoUploadModel("probe-project-images/big.jpg", "ignored", 100));
 
         var result = await UploadHandler().Handle(
             new UploadProbeProjectImageCommand(_memberKey, ProbeId, project.ProbeProjectKey, new byte[100], "a.png"), CancellationToken.None);
@@ -430,8 +430,8 @@ public class ProbeProjectHandlerTests
         var project = Given();
         _projects.Setup(r => r.GetStoredBytesAsync(_memberKey, ProbeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ProbeProjectRules.MaxStoredBytes - 50);
-        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContext.ProbeProjectImage, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("probe-project-images/small.jpg", "ignored", 40));
+        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContextModel.ProbeProjectImage, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PhotoUploadModel("probe-project-images/small.jpg", "ignored", 40));
 
         var result = await UploadHandler().Handle(
             new UploadProbeProjectImageCommand(_memberKey, ProbeId, project.ProbeProjectKey, new byte[1000], "a.png"), CancellationToken.None);
@@ -483,7 +483,7 @@ public class ProbeProjectHandlerTests
         result.Type.Should().Be(ResultType.Success);
         _file!.ApplicationSubmittedOn.Should().Be(new DateOnly(2025, 10, 1));
         _file.OpenedOn.Should().Be(new DateOnly(2025, 11, 1));
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionNames.Probe.StagesChanged);
+        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionRules.Probe.StagesChanged);
     }
 
     private static DateOnly? Day(string? day) => day is null ? null : DateOnly.Parse(day);
@@ -560,7 +560,7 @@ public class ProbeProjectHandlerTests
     [Fact]
     public async Task Certificate_ShouldRefuseAFileThatIsNotAPictureOrAPdf()
     {
-        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), BlobUploadContext.ThirdProbeCertificatePdf, It.IsAny<CancellationToken>()))
+        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), BlobUploadContextModel.ThirdProbeCertificatePdf, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("not a PDF"));
 
         var result = await CertificateHandler().Handle(
@@ -574,8 +574,8 @@ public class ProbeProjectHandlerTests
     public async Task Certificate_ShouldReplaceThePreviousOne_AndDeleteItsFile()
     {
         _file = new ThirdProbeFile { MemberKey = _memberKey, ProbeId = ProbeId, CampCertificateBlobName = "third-probe-certificates/old.jpg" };
-        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "posvidka.pdf", BlobUploadContext.ThirdProbeCertificatePdf, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("third-probe-certificates/new.pdf", "ignored"));
+        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "posvidka.pdf", BlobUploadContextModel.ThirdProbeCertificatePdf, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PhotoUploadModel("third-probe-certificates/new.pdf", "ignored"));
 
         var result = await CertificateHandler().Handle(
             new UploadCampCertificateCommand(_memberKey, ProbeId, [37, 80, 68, 70, 45, 49], "posvidka.pdf", IsPdf: true), CancellationToken.None);

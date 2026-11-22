@@ -16,12 +16,12 @@ using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
@@ -167,7 +167,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
                 ("status", before.Status, existingAward.Status));
             if (changes.Count > 0)
             {
-                await RecordAsync(AuditActionNames.Award.Changed, existingAward, changes, cancellationToken);
+                await RecordAsync(AuditActionRules.Award.Changed, existingAward, changes, cancellationToken);
             }
         }
         else
@@ -189,7 +189,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
             existingAward = newAward;
 
             await RecordAsync(
-                AuditActionNames.Award.Added,
+                AuditActionRules.Award.Added,
                 newAward,
                 AuditChangeRules.Added(
                     ("level", newAward.Level),
@@ -258,7 +258,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
                 ("note", before.Note, existingAward.Note));
             if (changes.Count > 0)
             {
-                await RecordAsync(AuditActionNames.Award.Changed, existingAward, changes, cancellationToken);
+                await RecordAsync(AuditActionRules.Award.Changed, existingAward, changes, cancellationToken);
             }
         }
         else
@@ -278,7 +278,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
             _unitOfWork.MemberAwards.Create(existingAward, cancellationToken);
 
             await RecordAsync(
-                AuditActionNames.Award.Added,
+                AuditActionRules.Award.Added,
                 existingAward,
                 AuditChangeRules.Added(
                     ("award", HonourTitle(existingAward.CatalogId)),
@@ -310,14 +310,14 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
     private Task RecordAsync(
         string action,
         ProjectK.Common.Entities.MemberModule.MemberAward award,
-        IReadOnlyList<AuditChange> changes,
+        IReadOnlyList<AuditChangeDto> changes,
         CancellationToken cancellationToken) =>
         _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Award,
                 action,
                 award.MemberAwardKey,
-                KurinReportNames.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title),
+                KurinReportRules.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title),
                 award.MemberKey,
                 changes),
             cancellationToken);
@@ -333,7 +333,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
             new MemberAwardSubmitted(
                 award.MemberAwardKey,
                 member.MemberKey,
-                PersonNames.FirstLast(member.FirstName, member.LastName),
+                PersonRules.FirstLast(member.FirstName, member.LastName),
                 kurinKey,
                 groupKey,
                 _currentUserContext.UserId),

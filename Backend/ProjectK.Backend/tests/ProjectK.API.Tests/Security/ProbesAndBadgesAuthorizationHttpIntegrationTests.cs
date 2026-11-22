@@ -78,7 +78,7 @@ public class ProbesAndBadgesAuthorizationHttpIntegrationTests
             var badgesCatalogReader = new Mock<IBadgesCatalogReader>();
             var probesCatalogReader = new Mock<IProbesCatalogReader>();
 
-            var testBadge = new Badge(
+            var testBadge = new BadgeDto(
                 Id: "badge-1",
                 Title: "Badge 1",
                 ImagePath: "https://catalog.example.invalid/v1/images/badge-1.png",
@@ -90,12 +90,12 @@ public class ProbesAndBadgesAuthorizationHttpIntegrationTests
                 SeekerRequirements: "Do requirements",
                 InstructorRequirements: "Confirm requirements",
                 FixNotes: [],
-                Requirements: [new BadgeRequirement("1", "Do requirements")],
+                Requirements: [new BadgeRequirementDto("1", "Do requirements")],
                 Author: string.Empty,
                 Ulady: ["УПЮ"]);
 
             badgesCatalogReader.Setup(x => x.GetBadgesMetadata())
-                .Returns(new BadgesMetadata(
+                .Returns(new BadgesMetadataDto(
                     ParserVersion: "1.0",
                     ToolAuthor: "tests",
                     ParserComment: "catalog",

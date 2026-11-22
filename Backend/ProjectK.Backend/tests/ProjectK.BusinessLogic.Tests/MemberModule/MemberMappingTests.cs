@@ -8,9 +8,9 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule;
 
@@ -205,8 +205,8 @@ public class MemberMappingTests
         var member = Stored();
         var everything = MemberDataFieldRules.All.ToDictionary(info => info.Group, _ => CapabilityReach.Kurin);
 
-        var own = member.ToDto(FakeBlobReadLinks.Instance, []).MaskFor(new MemberFieldMask(member.UserKey, everything, []), null);
-        var other = member.ToDto(FakeBlobReadLinks.Instance, []).MaskFor(new MemberFieldMask(Guid.NewGuid(), everything, []), null);
+        var own = member.ToDto(FakeBlobReadLinks.Instance, []).MaskFor(new MemberFieldMaskModel(member.UserKey, everything, []), null);
+        var other = member.ToDto(FakeBlobReadLinks.Instance, []).MaskFor(new MemberFieldMaskModel(Guid.NewGuid(), everything, []), null);
 
         own.PublicId.Should().Be(member.PublicId);
         other.PublicId.Should().BeNull();

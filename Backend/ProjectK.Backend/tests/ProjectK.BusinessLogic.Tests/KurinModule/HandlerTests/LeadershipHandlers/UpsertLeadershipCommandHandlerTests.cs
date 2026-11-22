@@ -14,8 +14,8 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.LeadershipHandlers;
 
@@ -36,14 +36,14 @@ public class UpsertLeadershipHandlerTests
         _unitOfWorkMock.Setup(u => u.Kurins).Returns(_kurinsMock.Object);
         _currentUserContextMock.Setup(x => x.Roles).Returns(new[]
         {
-            ProjectK.Common.Rules.IdentityModule.SystemRoleNames.ForOffice(
+            ProjectK.Common.Rules.IdentityModule.SystemRoleRules.ForOffice(
                 ProjectK.Common.Enums.KurinModule.LeadershipType.KV,
                 ProjectK.Common.Enums.KurinModule.LeadershipRole.Zvyazkovyi)
         });
         _membersMock
             .Setup(m => m.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> keys, CancellationToken _) => keys
-                .Select(key => new MemberSummary(key, AccountOf(key), _firstNames.GetValueOrDefault(key, "A"), "B", "a@example.com", null))
+                .Select(key => new MemberSummaryModel(key, AccountOf(key), _firstNames.GetValueOrDefault(key, "A"), "B", "a@example.com", null))
                 .ToList());
         _membersMock
             .Setup(m => m.GetLookupsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
@@ -432,12 +432,12 @@ public class UpsertLeadershipHandlerTests
 
         var entry = Assert.Single(_journal.Entries);
         Assert.Equal(AuditArea.Office, entry.Area);
-        Assert.Equal(AuditActionNames.Office.Assigned, entry.Action);
+        Assert.Equal(AuditActionRules.Office.Assigned, entry.Action);
         Assert.Equal(existing.KurinKey, entry.KurinKey);
         Assert.Equal(existing.LeadershipKey, entry.SubjectKey);
         Assert.Equal("Курінний", entry.SubjectLabel);
         Assert.Equal(newMemberKey, entry.SubjectMemberKey);
-        Assert.Equal(new[] { new AuditChange("holder", "Тарас B", "Ореста B") }, entry.Changes);
+        Assert.Equal(new[] { new AuditChangeDto("holder", "Тарас B", "Ореста B") }, entry.Changes);
     }
 
     [Fact]
@@ -451,10 +451,10 @@ public class UpsertLeadershipHandlerTests
         await _handler.Handle(command, CancellationToken.None);
 
         var entry = Assert.Single(_journal.Entries);
-        Assert.Equal(AuditActionNames.Office.Ended, entry.Action);
+        Assert.Equal(AuditActionRules.Office.Ended, entry.Action);
         Assert.Equal("Писар", entry.SubjectLabel);
         Assert.Equal(memberKey, entry.SubjectMemberKey);
-        Assert.Equal(new[] { new AuditChange("holder", "A B", null) }, entry.Changes);
+        Assert.Equal(new[] { new AuditChangeDto("holder", "A B", null) }, entry.Changes);
     }
 
     [Fact]

@@ -1,5 +1,5 @@
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Contracts.IdentityModule;
 
@@ -15,7 +15,7 @@ public interface IPermissionResolver
     /// The permissions <paramref name="roles"/> add up to in <paramref name="kurinKey"/>. Without a
     /// kurin there is no policy to read, so the defaults apply.
     /// </summary>
-    Task<IReadOnlyCollection<Permission>> ResolveAsync(
+    Task<IReadOnlyCollection<PermissionModel>> ResolveAsync(
         IEnumerable<string> roles,
         Guid? kurinKey,
         CancellationToken cancellationToken = default);

@@ -3,6 +3,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -15,7 +16,7 @@ public class CurrentUserPermissionExtensionsTests
     private static ICurrentUserContext Zvyazkovyi()
     {
         var user = new Mock<ICurrentUserContext>();
-        user.SetupGet(x => x.Roles).Returns([SystemRoleNames.Member, SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
+        user.SetupGet(x => x.Roles).Returns([SystemRoleRules.Member, SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
         return user.Object;
     }
 

@@ -10,6 +10,7 @@ using ProjectK.Common.Options.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
 using Serilog.Context;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.Infrastructure.Integrations.Logging;
 

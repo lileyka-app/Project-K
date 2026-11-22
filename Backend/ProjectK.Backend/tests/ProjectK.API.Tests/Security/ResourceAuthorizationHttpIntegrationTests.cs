@@ -20,7 +20,7 @@ using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -92,7 +92,7 @@ public class ResourceAuthorizationHttpIntegrationTests
             var scopeReader = ScopeFacts.Repository();
             scopeReader
                 .Setup(x => x.GetScopeAsync(ResourceType.Member, memberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ResourceScope(memberKurinKey, null, null));
+                .ReturnsAsync(new ResourceScopeModel(memberKurinKey, null, null));
 
             builder.Services.AddScoped(_ => Mock.Of<ProjectK.Common.Contracts.Shared.IUnitOfWork>(u => u.ResourceScopes == scopeReader.Object));
             builder.Services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();

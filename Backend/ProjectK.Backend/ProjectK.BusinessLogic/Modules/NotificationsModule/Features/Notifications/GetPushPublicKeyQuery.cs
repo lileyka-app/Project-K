@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 

@@ -3,9 +3,9 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 using LeadershipEntity = ProjectK.Common.Entities.KurinModule.Leadership;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Leadership;
@@ -50,7 +50,7 @@ public static class LeadershipMapping
     /// A person the member module handed back as a summary. The summary carries no middle name and no
     /// verification, so the picker shows neither.
     /// </summary>
-    public static MemberLookupDto ToLookupDto(this MemberSummary member, IBlobReadLinks links) => new()
+    public static MemberLookupDto ToLookupDto(this MemberSummaryModel member, IBlobReadLinks links) => new()
     {
         MemberKey = member.MemberKey,
         UserKey = member.UserKey,
@@ -64,7 +64,7 @@ public static class LeadershipMapping
     /// A person in a picker, named by the office the read found them in. The photo stays a blob name
     /// until the caller signs it (<c>MemberLookupPhotoRules</c>); verification is not read.
     /// </summary>
-    public static MemberLookupDto ToLookupDto(this MemberLookupRow row) => new()
+    public static MemberLookupDto ToLookupDto(this MemberLookupRowModel row) => new()
     {
         MemberKey = row.MemberKey,
         UserKey = row.UserKey,
@@ -72,6 +72,6 @@ public static class LeadershipMapping
         MiddleName = row.MiddleName,
         LastName = row.LastName,
         ProfilePhotoBlobName = row.ProfilePhotoBlobName,
-        UserRole = row.Office is null ? null : SystemRoleNames.ForOffice(row.Office.Type, row.Office.Role)
+        UserRole = row.Office is null ? null : SystemRoleRules.ForOffice(row.Office.Type, row.Office.Role)
     };
 }

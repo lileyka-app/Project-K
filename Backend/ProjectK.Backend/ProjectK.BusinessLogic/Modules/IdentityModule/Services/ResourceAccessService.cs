@@ -2,14 +2,15 @@ using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <summary>
 /// The single authorization decision point. It answers two orthogonal questions: <b>what</b> the
-/// user may do (their <see cref="Permission"/> set, resolved from roles and the kurin's policy by
+/// user may do (their <see cref="PermissionModel"/> set, resolved from roles and the kurin's policy by
 /// <see cref="ICurrentPermissions"/>) and <b>where</b> it applies (the <see cref="AccessScope"/> of
 /// the widest matching permission, checked against the resource's kurin/group/owner by
 /// <see cref="ResourceScopeService"/>). On top come two refusals: nobody signs off their own work
@@ -44,14 +45,14 @@ public class ResourceAccessService : IResourceAccessService
         _seniorYouthRecord = new SeniorYouthRecordService(_scopeReader, _scopes);
     }
 
-    public Task<ResourceAccessDecision> CheckAccessAsync(
+    public Task<ResourceAccessDecisionModel> CheckAccessAsync(
         ResourceType resourceType,
         ResourceAction action,
         Guid resourceKey,
         CancellationToken cancellationToken = default)
         => CheckAccessAsync(resourceType, action, resourceType, resourceKey, cancellationToken);
 
-    public async Task<ResourceAccessDecision> CheckAccessAsync(
+    public async Task<ResourceAccessDecisionModel> CheckAccessAsync(
         ResourceType resourceType,
         ResourceAction action,
         ResourceType scopeResourceType,
@@ -66,12 +67,12 @@ public class ResourceAccessService : IResourceAccessService
         var grantedScope = await _permissions.WidestScopeAsync(resourceType, action, cancellationToken);
         if (grantedScope is null)
         {
-            return ResourceAccessDecision.Deny($"No permission for {action} on {resourceType}.");
+            return ResourceAccessDecisionModel.Deny($"No permission for {action} on {resourceType}.");
         }
 
         if (SignOffRules.SignsOff(resourceType, action) && await _scopes.IsCallersOwnAsync(scopeResourceType, scopeResourceKey, cancellationToken))
         {
-            return ResourceAccessDecision.Deny(SignOffRules.OwnSignOff);
+            return ResourceAccessDecisionModel.Deny(SignOffRules.OwnSignOff);
         }
 
         var decision = await _scopes.CheckAsync(grantedScope.Value, scopeResourceType, scopeResourceKey, cancellationToken);
@@ -90,11 +91,11 @@ public class ResourceAccessService : IResourceAccessService
         // and every scope above is a kurin's. Their own record they still read: the history is
         // theirs, not the kurin's. Reading only; changing it is the kurin's again once they stand in one.
         return await _scopes.IsCallersOwnAsync(scopeResourceType, scopeResourceKey, cancellationToken)
-            ? ResourceAccessDecision.Allow("Own record, read outside any kurin scope.")
+            ? ResourceAccessDecisionModel.Allow("Own record, read outside any kurin scope.")
             : decision;
     }
 
-    public async Task<ResourceAccessDecision> CheckCapabilityAsync(
+    public async Task<ResourceAccessDecisionModel> CheckCapabilityAsync(
         KurinCapability capability,
         ResourceType scopeResourceType,
         Guid scopeResourceKey,
@@ -108,12 +109,12 @@ public class ResourceAccessService : IResourceAccessService
         var grantedScope = (await _permissions.ReachAsync(capability, cancellationToken)).ToScope();
         if (grantedScope is null)
         {
-            return ResourceAccessDecision.Deny($"The kurin's policy does not give {capability}.");
+            return ResourceAccessDecisionModel.Deny($"The kurin's policy does not give {capability}.");
         }
 
         if (SignOffRules.Capabilities.Contains(capability) && await _scopes.IsCallersOwnAsync(scopeResourceType, scopeResourceKey, cancellationToken))
         {
-            return ResourceAccessDecision.Deny(SignOffRules.OwnSignOff);
+            return ResourceAccessDecisionModel.Deny(SignOffRules.OwnSignOff);
         }
 
         var decision = await _scopes.CheckAsync(grantedScope.Value, scopeResourceType, scopeResourceKey, cancellationToken);
@@ -127,7 +128,7 @@ public class ResourceAccessService : IResourceAccessService
         return decision;
     }
 
-    public async Task<ResourceAccessDecision> CheckSeniorYouthRecordAsync(
+    public async Task<ResourceAccessDecisionModel> CheckSeniorYouthRecordAsync(
         ResourceType resourceType,
         ResourceAction action,
         Guid memberKey,
@@ -145,7 +146,7 @@ public class ResourceAccessService : IResourceAccessService
             ? (await _permissions.ReachAsync(named, cancellationToken)).ToScope()
             : await _permissions.WidestScopeAsync(resourceType, action, cancellationToken);
         return await _seniorYouthRecord.RefusalAsync(resourceType, grantedScope ?? AccessScope.Own, ResourceType.Member, memberKey, ownerMayChange, cancellationToken)
-               ?? ResourceAccessDecision.Allow("Not a senior's youth record, or a change it allows.");
+               ?? ResourceAccessDecisionModel.Allow("Not a senior's youth record, or a change it allows.");
     }
 
     public async Task<IReadOnlySet<KurinCapability>> ReachableCapabilitiesAsync(
@@ -201,19 +202,19 @@ public class ResourceAccessService : IResourceAccessService
     /// The answer reached before any permission is looked at: deny for nobody, allow for an admin
     /// with no kurin, null to go on.
     /// </summary>
-    private ResourceAccessDecision? Precheck()
+    private ResourceAccessDecisionModel? Precheck()
     {
         if (!_currentUserContext.IsAuthenticated)
         {
-            return ResourceAccessDecision.Deny("User is not authenticated.");
+            return ResourceAccessDecisionModel.Deny("User is not authenticated.");
         }
 
         // An unscoped admin is system-wide: that is the /panel view, where there is no kurin to
         // check against. Once they step into a kurin the claim is re-issued and they are held to
         // that scope like anyone else — otherwise browser history reaches other kurins' data.
-        if (_currentUserContext.IsInRole(SystemRoleNames.Admin) && _currentUserContext.KurinKey is null)
+        if (_currentUserContext.IsInRole(SystemRoleRules.Admin) && _currentUserContext.KurinKey is null)
         {
-            return ResourceAccessDecision.Allow("Admin bypass: no kurin scope selected.");
+            return ResourceAccessDecisionModel.Allow("Admin bypass: no kurin scope selected.");
         }
 
         return null;

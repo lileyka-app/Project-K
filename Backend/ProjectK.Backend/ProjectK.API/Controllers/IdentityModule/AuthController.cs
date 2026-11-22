@@ -155,7 +155,7 @@ public class AuthController : ControllerBase
     /// </remarks>
     [AllowAnonymous]
     [HttpPost("refresh")]
-    [ProducesResponseType(typeof(RefreshTokenResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(RefreshTokenResponseDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Refresh()
     {
         var refreshTokens = RefreshTokenCookie.Read(Request);

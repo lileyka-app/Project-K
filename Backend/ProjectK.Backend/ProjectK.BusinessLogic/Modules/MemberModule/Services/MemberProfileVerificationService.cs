@@ -9,11 +9,12 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Extensions;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
@@ -75,7 +76,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
         member.UpdatedDate = DateTime.UtcNow;
 
         // Checking a profile again is an act of its own, so it is recorded even when it was already current.
-        await RecordAsync(AuditActionNames.Member.ProfileVerified, member, statusBefore, member.ProfileVerificationNote, cancellationToken);
+        await RecordAsync(AuditActionRules.Member.ProfileVerified, member, statusBefore, member.ProfileVerificationNote, cancellationToken);
 
         var result = await SaveAsync(member, groupKey, cancellationToken);
         if (result.Type == ResultType.Success)
@@ -106,7 +107,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
 
         if (statusBefore != MemberProfileVerificationStatus.Unverified)
         {
-            await RecordAsync(AuditActionNames.Member.VerificationReset, member, statusBefore, null, cancellationToken);
+            await RecordAsync(AuditActionRules.Member.VerificationReset, member, statusBefore, null, cancellationToken);
         }
 
         return await SaveAsync(member, groupKey, cancellationToken);
@@ -212,7 +213,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
         string? note,
         CancellationToken cancellationToken) =>
         _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Member,
                 action,
                 member.MemberKey,

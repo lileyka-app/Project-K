@@ -14,8 +14,8 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -25,8 +25,8 @@ public class DuesEntryHandlerTests
     private readonly Kurin _kurin = new(7);
     private readonly Group _group;
     private readonly Group _otherGroup;
-    private readonly KurinMembershipRecord _youth;
-    private readonly KurinMembershipRecord _moved;
+    private readonly KurinMembershipModel _youth;
+    private readonly KurinMembershipModel _moved;
 
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 5, 10, 12, 0, 0, TimeSpan.Zero));
     private readonly List<DuesEntry> _entries = [];
@@ -38,8 +38,8 @@ public class DuesEntryHandlerTests
     {
         _group = new Group("Alpha", _kurin.KurinKey);
         _otherGroup = new Group("Bravo", _kurin.KurinKey);
-        _youth = new KurinMembershipRecord(Guid.NewGuid(), Guid.NewGuid(), _group.GroupKey, MembershipKind.Youth, DateTime.UtcNow, null);
-        _moved = new KurinMembershipRecord(Guid.NewGuid(), Guid.NewGuid(), _otherGroup.GroupKey, MembershipKind.Youth, DateTime.UtcNow, null);
+        _youth = new KurinMembershipModel(Guid.NewGuid(), Guid.NewGuid(), _group.GroupKey, MembershipKind.Youth, DateTime.UtcNow, null);
+        _moved = new KurinMembershipModel(Guid.NewGuid(), Guid.NewGuid(), _otherGroup.GroupKey, MembershipKind.Youth, DateTime.UtcNow, null);
 
         var entries = new Mock<IDuesEntryRepository>();
         entries.Setup(r => r.Create(It.IsAny<DuesEntry>(), It.IsAny<CancellationToken>()))

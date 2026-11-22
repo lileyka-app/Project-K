@@ -2,7 +2,7 @@ using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -17,9 +17,9 @@ public class DuesLedgerTests
     private static readonly Guid GroupB = Guid.NewGuid();
     private static readonly Guid Youth = Guid.NewGuid();
 
-    private static readonly DuesQuarter Q1 = new(2026, 1);
-    private static readonly DuesQuarter Q2 = new(2026, 2);
-    private static readonly DuesQuarter Q3 = new(2026, 3);
+    private static readonly DuesQuarterModel Q1 = new(2026, 1);
+    private static readonly DuesQuarterModel Q2 = new(2026, 2);
+    private static readonly DuesQuarterModel Q3 = new(2026, 3);
 
     private readonly List<KurinDuesRate> _kurinRates =
         [new() { KurinKey = Kurin, FromQuarter = Q1.Index, StanytsiaFull = 240, StanytsiaReduced = 180, KurinShare = 15 }];
@@ -36,7 +36,7 @@ public class DuesLedgerTests
 
     private DuesLedger Ledger() => new(_kurinRates, _groupRates, _concessions, _charges, _entries);
 
-    private void Charge(Guid group, params DuesQuarter[] quarters) =>
+    private void Charge(Guid group, params DuesQuarterModel[] quarters) =>
         _charges.AddRange(quarters.Select(q => new DuesCharge { KurinKey = Kurin, GroupKey = group, MembershipKey = Youth, Quarter = q.Index }));
 
     private DuesEntry Entry(DuesEntryKind kind, decimal amount, Guid? group = null, DuesPaymentMethod method = DuesPaymentMethod.Cash, Guid? membership = null)
@@ -58,7 +58,7 @@ public class DuesLedgerTests
     private DuesEntry Pay(decimal amount, Guid? group = null, DuesPaymentMethod method = DuesPaymentMethod.Cash) =>
         Entry(DuesEntryKind.Contribution, amount, group ?? GroupA, method, Youth);
 
-    private DuesAccount Account(Guid group) => Ledger().Accounts().Single(a => a.GroupKey == group);
+    private DuesAccountModel Account(Guid group) => Ledger().Accounts().Single(a => a.GroupKey == group);
 
     [Fact]
     public void FullPayment_ClosesTheQuarter()
@@ -69,7 +69,7 @@ public class DuesLedgerTests
         var quarter = Account(GroupA).Quarters.Single();
 
         quarter.Charged.Total.Should().Be(300);
-        quarter.Paid.Should().Be(new DuesAmount(240, 15, 45));
+        quarter.Paid.Should().Be(new DuesAmountModel(240, 15, 45));
         quarter.Balance.Should().Be(0);
     }
 
@@ -79,11 +79,11 @@ public class DuesLedgerTests
         Charge(GroupA, Q1);
         Pay(150);
 
-        Account(GroupA).Quarters.Single().Paid.Should().Be(new DuesAmount(150, 0, 0));
+        Account(GroupA).Quarters.Single().Paid.Should().Be(new DuesAmountModel(150, 0, 0));
 
         Pay(100);
 
-        Account(GroupA).Quarters.Single().Paid.Should().Be(new DuesAmount(240, 10, 0));
+        Account(GroupA).Quarters.Single().Paid.Should().Be(new DuesAmountModel(240, 10, 0));
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public class DuesLedgerTests
         var account = Account(GroupA);
 
         account.Quarters[0].Balance.Should().Be(0);
-        account.Quarters[1].Paid.Should().Be(new DuesAmount(100, 0, 0));
+        account.Quarters[1].Paid.Should().Be(new DuesAmountModel(100, 0, 0));
         account.Balance.Should().Be(-200);
     }
 
@@ -110,7 +110,7 @@ public class DuesLedgerTests
         Charge(GroupA, Q2);
 
         var account = Account(GroupA);
-        account.Quarters[1].Paid.Should().Be(new DuesAmount(100, 0, 0));
+        account.Quarters[1].Paid.Should().Be(new DuesAmountModel(100, 0, 0));
         account.Balance.Should().Be(-200);
     }
 
@@ -122,8 +122,8 @@ public class DuesLedgerTests
 
         var quarters = Account(GroupA).Quarters;
 
-        quarters[0].Charged.Should().Be(new DuesAmount(240, 15, 45));
-        quarters[1].Charged.Should().Be(new DuesAmount(180, 15, 45));
+        quarters[0].Charged.Should().Be(new DuesAmountModel(240, 15, 45));
+        quarters[1].Charged.Should().Be(new DuesAmountModel(180, 15, 45));
         quarters[1].IsConcession.Should().BeTrue();
     }
 
@@ -143,8 +143,8 @@ public class DuesLedgerTests
 
         var quarters = Account(GroupA).Quarters;
 
-        quarters[0].Charged.Should().Be(new DuesAmount(240, 15, 45));
-        quarters[1].Charged.Should().Be(new DuesAmount(180, 40, 45));
+        quarters[0].Charged.Should().Be(new DuesAmountModel(240, 15, 45));
+        quarters[1].Charged.Should().Be(new DuesAmountModel(180, 40, 45));
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public class DuesLedgerTests
         var accounts = Ledger().Accounts();
 
         accounts.Single(a => a.GroupKey == GroupA).Balance.Should().Be(-300);
-        accounts.Single(a => a.GroupKey == GroupB).Quarters.Single().Paid.Should().Be(new DuesAmount(240, 15, 45));
+        accounts.Single(a => a.GroupKey == GroupB).Quarters.Single().Paid.Should().Be(new DuesAmountModel(240, 15, 45));
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public class DuesLedgerTests
         kurinBox.Box.Total.Should().Be(255);
         kurinBox.Box.ToForward.Should().Be(240);
         kurinBox.Box.Own.Should().Be(15);
-        kurinBox.Handovers.Single().Should().Be(new GroupHandover(GroupA, 255, 255, 255));
+        kurinBox.Handovers.Single().Should().Be(new GroupHandoverModel(GroupA, 255, 255, 255));
     }
 
     [Fact]
@@ -295,8 +295,8 @@ public class DuesLedgerTests
 
         var quarter = Account(GroupA).Quarters.Single();
 
-        quarter.Charged.Should().Be(new DuesAmount(240, 15, 45, 60));
-        quarter.Paid.Should().Be(new DuesAmount(240, 0, 0, 30));
+        quarter.Charged.Should().Be(new DuesAmountModel(240, 15, 45, 60));
+        quarter.Paid.Should().Be(new DuesAmountModel(240, 0, 0, 30));
     }
 
     [Fact]
@@ -306,7 +306,7 @@ public class DuesLedgerTests
         Charge(GroupA, Q1);
         _concessions.Add(new DuesConcession { KurinKey = Kurin, MembershipKey = Youth, FromQuarter = Q1.Index, IsConcession = true });
 
-        Account(GroupA).Quarters.Single().Charged.Should().Be(new DuesAmount(180, 15, 45, 30));
+        Account(GroupA).Quarters.Single().Charged.Should().Be(new DuesAmountModel(180, 15, 45, 30));
     }
 
     [Fact]

@@ -42,7 +42,7 @@ public class MemberDuesWithoutAccountTests
             Mock.Of<IResourceAccessService>(),
             user.Object,
             new FixedTimeProvider(new DateTimeOffset(2026, 10, 6, 12, 0, 0, TimeSpan.Zero)),
-            KraiProfiles.Paying(Kurin, KraiDuesNames.Stanytsia));
+            KraiProfiles.Paying(Kurin, KraiDuesRules.Stanytsia));
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public class MemberDuesWithoutAccountTests
     {
         _memberships.Setup(m => m.GetForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new MembershipRecord(Guid.NewGuid(), Kurin, 7, KurinBranch.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddMonths(-1), null)
+            new MembershipDto(Guid.NewGuid(), Kurin, 7, KurinBranch.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddMonths(-1), null)
         ]);
 
         var result = await Handler().Handle(new GetMemberDuesQuery(Person), CancellationToken.None);

@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Common.Contracts.ProbesAndBadgesModule;
 
@@ -9,7 +9,7 @@ namespace ProjectK.Common.Contracts.ProbesAndBadgesModule;
 public interface IProbeEditionHolds
 {
     /// <summary>Only people with a probe closed or under way; someone with nothing started is absent.</summary>
-    Task<IReadOnlyDictionary<Guid, ProbeEditionHold>> ForMembersAsync(
+    Task<IReadOnlyDictionary<Guid, ProbeEditionHoldModel>> ForMembersAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default);
 }

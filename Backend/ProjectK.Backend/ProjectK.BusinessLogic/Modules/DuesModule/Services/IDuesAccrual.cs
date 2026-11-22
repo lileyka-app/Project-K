@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
@@ -24,5 +24,5 @@ public interface IDuesAccrual
     /// In a senior kurin, prices every quarter from <paramref name="from"/> on that is not paid in full
     /// at the rate of the person's tags as they are now — after the kurin's rates changed from it.
     /// </summary>
-    Task RepriceKurinAsync(Guid kurinKey, DuesQuarter from, CancellationToken cancellationToken = default);
+    Task RepriceKurinAsync(Guid kurinKey, DuesQuarterModel from, CancellationToken cancellationToken = default);
 }

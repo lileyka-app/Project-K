@@ -6,7 +6,6 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule.Requests;
@@ -16,9 +15,9 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -38,16 +37,16 @@ public class CreateAgendaItemHandlerTests
     {
         _uow.Setup(u => u.AgendaItems).Returns(_agendaRepo.Object);
         _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPerson>());
-        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPerson>());
+            .ReturnsAsync(Array.Empty<KurinPersonModel>());
+        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<KurinPersonModel>());
         _uow.Setup(u => u.Groups).Returns(Mock.Of<IGroupRepository>());
         _access.Setup(a => a.CanAuthorAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _journal = new JournalRecorder(_currentUser.Object);
         _handler = new CreateAgendaItemCommandHandler(_uow.Object, _people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, _events.Object, _journal.Audit);
     }
 
-    private static CreateAgendaItemCommand CommandWith(Guid kurinKey, params AgendaTargetInput[] targets) => new()
+    private static CreateAgendaItemCommand CommandWith(Guid kurinKey, params AgendaTargetRequest[] targets) => new()
     {
         KurinKey = kurinKey,
         Kind = AgendaItemKind.Task,
@@ -70,10 +69,10 @@ public class CreateAgendaItemHandlerTests
     public async Task Handle_WhenAnyTargetDenied_ReturnsForbiddenAndDoesNotSave()
     {
         var kurinKey = Guid.NewGuid();
-        var group = new AgendaTargetInput { TargetType = AgendaTargetType.Group, TargetKey = Guid.NewGuid() };
+        var group = new AgendaTargetRequest { TargetType = AgendaTargetType.Group, TargetKey = Guid.NewGuid() };
         _currentUser.Setup(c => c.UserId).Returns(Guid.NewGuid());
         _access.Setup(a => a.AuthorizeTargetAsync(group, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("Mentor has access only to assigned groups."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Mentor has access only to assigned groups."));
 
         var result = await _handler.Handle(CommandWith(kurinKey, group), default);
 
@@ -93,11 +92,11 @@ public class CreateAgendaItemHandlerTests
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetAllAsync(kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([group]);
         _uow.Setup(u => u.Groups).Returns(groups.Object);
-        _people.Setup(r => r.GetPeopleInKurinAsync(kurinKey, It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>()))
+        _people.Setup(r => r.GetPeopleInKurinAsync(kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([KurinPeople.Of(memberKey, null, kurinKey, null, "Олесь", "Юнак", "o@x", null)]);
         _currentUser.Setup(c => c.UserId).Returns(Guid.NewGuid());
-        _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetInput>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+        _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         var command = new CreateAgendaItemCommand
         {
             KurinKey = kurinKey,
@@ -108,9 +107,9 @@ public class CreateAgendaItemHandlerTests
             EndUtc = new DateTime(2026, 8, 14, 0, 0, 0, DateTimeKind.Utc),
             Targets =
             [
-                new AgendaTargetInput { TargetType = AgendaTargetType.Member, TargetKey = memberKey },
-                new AgendaTargetInput { TargetType = AgendaTargetType.Group, TargetKey = group.GroupKey },
-                new AgendaTargetInput { TargetType = AgendaTargetType.Kurin, TargetKey = kurinKey }
+                new AgendaTargetRequest { TargetType = AgendaTargetType.Member, TargetKey = memberKey },
+                new AgendaTargetRequest { TargetType = AgendaTargetType.Group, TargetKey = group.GroupKey },
+                new AgendaTargetRequest { TargetType = AgendaTargetType.Kurin, TargetKey = kurinKey }
             ]
         };
 
@@ -118,27 +117,27 @@ public class CreateAgendaItemHandlerTests
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Agenda);
-        entry.Action.Should().Be(AuditActionNames.Agenda.Created);
+        entry.Action.Should().Be(AuditActionRules.Agenda.Created);
         entry.KurinKey.Should().Be(kurinKey);
         entry.SubjectKey.Should().Be(result.Data);
         entry.SubjectLabel.Should().Be("Табір");
         entry.Changes.Should().Equal(
-            new AuditChange("title", null, "Табір"),
-            new AuditChange("kind", null, "Event"),
-            new AuditChange("start", null, "2026-08-10"),
-            new AuditChange("end", null, "2026-08-14"),
-            new AuditChange("location", null, "Карпати"),
-            new AuditChange("targets", null, "Весь курінь, Соколи, Олесь Юнак"));
+            new AuditChangeDto("title", null, "Табір"),
+            new AuditChangeDto("kind", null, "Event"),
+            new AuditChangeDto("start", null, "2026-08-10"),
+            new AuditChangeDto("end", null, "2026-08-14"),
+            new AuditChangeDto("location", null, "Карпати"),
+            new AuditChangeDto("targets", null, "Весь курінь, Соколи, Олесь Юнак"));
     }
 
     [Fact]
     public async Task Handle_WhenAllTargetsAllowed_CreatesAndReturnsCreated()
     {
         var kurinKey = Guid.NewGuid();
-        var target = new AgendaTargetInput { TargetType = AgendaTargetType.Group, TargetKey = Guid.NewGuid() };
+        var target = new AgendaTargetRequest { TargetType = AgendaTargetType.Group, TargetKey = Guid.NewGuid() };
         _currentUser.Setup(c => c.UserId).Returns(Guid.NewGuid());
-        _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetInput>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+        _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         var result = await _handler.Handle(CommandWith(kurinKey, target), default);
 
@@ -154,13 +153,13 @@ public class CreateAgendaItemHandlerTests
     {
         _currentUser.Setup(c => c.UserId).Returns(Guid.NewGuid());
         _access.Setup(a => a.CanAuthorAsync(It.IsAny<CancellationToken>())).ReturnsAsync(false);
-        var target = new AgendaTargetInput { TargetType = AgendaTargetType.Group, TargetKey = Guid.NewGuid() };
+        var target = new AgendaTargetRequest { TargetType = AgendaTargetType.Group, TargetKey = Guid.NewGuid() };
 
         var result = await _handler.Handle(CommandWith(Guid.NewGuid(), target), default);
 
         result.Type.Should().Be(ResultType.Forbidden);
         result.ErrorCode.Should().Be("AgendaAuthorForbidden");
-        _access.Verify(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetInput>(), It.IsAny<CancellationToken>()), Times.Never);
+        _access.Verify(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetRequest>(), It.IsAny<CancellationToken>()), Times.Never);
         _agendaRepo.Verify(r => r.Create(It.IsAny<AgendaItem>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

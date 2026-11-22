@@ -11,11 +11,11 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 
@@ -78,7 +78,7 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
         // being theirs, and a new one is turned away as not offered rather than as nobody's.
         var member = await _memberships.FindInYouthKurinAsync(request.MemberKey, cancellationToken)
             ?? (await _members.FindAsync(request.MemberKey, cancellationToken) is { } person
-                ? new KurinPerson(person, Guid.Empty, null)
+                ? new KurinPersonModel(person, Guid.Empty, null)
                 : null);
         if (member is null)
         {
@@ -134,11 +134,11 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
         }
 
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Badge,
-                previousStatus is null ? AuditActionNames.Badge.Submitted : AuditActionNames.Badge.Resubmitted,
+                previousStatus is null ? AuditActionRules.Badge.Submitted : AuditActionRules.Badge.Resubmitted,
                 progress.BadgeProgressKey,
-                ProgressAuditNames.Badge(_badges, progress.BadgeId),
+                ProgressAuditRules.Badge(_badges, progress.BadgeId),
                 request.MemberKey,
                 AuditChangeRules.Of(("status", previousStatus, progress.Status)),
                 request.Note),
@@ -168,7 +168,7 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
     }
 
     private async Task PublishSubmittedAsync(
-        KurinPerson member,
+        KurinPersonModel member,
         BadgeProgress progress,
         CancellationToken cancellationToken)
     {

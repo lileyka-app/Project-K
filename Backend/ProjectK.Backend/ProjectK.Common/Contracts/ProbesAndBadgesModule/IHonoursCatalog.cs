@@ -8,7 +8,7 @@ public interface IHonoursCatalog
     /// <summary>Whether a catalogue has been read at all; until then nothing can be checked against it.</summary>
     bool IsLoaded { get; }
 
-    IReadOnlyList<CatalogHonour> GetAll();
+    IReadOnlyList<CatalogHonourDto> GetAll();
 
-    CatalogHonour? GetById(string id);
+    CatalogHonourDto? GetById(string id);
 }

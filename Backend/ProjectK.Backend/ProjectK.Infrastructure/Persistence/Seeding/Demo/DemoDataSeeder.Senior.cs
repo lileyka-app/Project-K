@@ -30,7 +30,7 @@ public partial class DemoDataSeeder
     private async Task SeedSeniorKurinsAsync(CancellationToken cancellationToken)
     {
         var orden = await EnsureSeniorKurinAsync(
-            [new KurinNumbering(KurinBranch.USP, 187), new KurinNumbering(KurinBranch.UPS, 173)],
+            [new KurinNumberingDto(KurinBranch.USP, 187), new KurinNumberingDto(KurinBranch.UPS, 173)],
             "Сторожі Горган",
             "Львів",
             "Старший курінь у двох уладах: 187-й курінь УСП і 173-й курінь УПС. Один склад, одна домівка, "
@@ -44,7 +44,7 @@ public partial class DemoDataSeeder
         }
 
         // The Order calls its писар «Скриптор»: same role, same rights, its own word.
-        orden.RoleNames = KurinRoleNames.Normalize(new Dictionary<string, string?> { [nameof(LeadershipRole.Pysar)] = "Скриптор" }, out _);
+        orden.RoleNames = KurinRoleRules.Normalize(new Dictionary<string, string?> { [nameof(LeadershipRole.Pysar)] = "Скриптор" }, out _);
         var ordenLeadership = await EnsureLeadershipAsync(LeadershipType.Kurin, orden.KurinKey, null, new DateOnly(2025, 9, 1), cancellationToken);
         SeatOffice(ordenLeadership, ordenMembers[1].MemberKey, LeadershipRole.Pysar, new DateOnly(2025, 9, 1));
         await SeedOrdenCardsAsync(orden.KurinKey, ordenMembers, cancellationToken);
@@ -53,7 +53,7 @@ public partial class DemoDataSeeder
         await SeedSeniorDuesAsync(orden, ordenLeader, ordenMembers, ordenLeadership, cancellationToken);
 
         var chorty = await EnsureSeniorKurinAsync(
-            [new KurinNumbering(KurinBranch.USP, 191)],
+            [new KurinNumberingDto(KurinBranch.USP, 191)],
             "Вітролови",
             "Тернопіль",
             "Курінь УСП. Від минулого року частина куреня вже сеньйори, тож курінь просить і числа в УПС.",
@@ -108,7 +108,7 @@ public partial class DemoDataSeeder
     private async Task SeedSameNumberYouthKurinAsync(CancellationToken cancellationToken)
     {
         var kurin = await EnsureSeniorKurinAsync(
-            [new KurinNumbering(KurinBranch.UPYu, 187)],
+            [new KurinNumberingDto(KurinBranch.UPYu, 187)],
             "Ярини Березняк",
             "Львів",
             "Курінь УПЮ. Сходини щосуботи в домівці на Личаківській.",
@@ -260,7 +260,7 @@ public partial class DemoDataSeeder
     ];
 
     private async Task<Kurin> EnsureSeniorKurinAsync(
-        IReadOnlyCollection<KurinNumbering> branches,
+        IReadOnlyCollection<KurinNumberingDto> branches,
         string name,
         string stanytsia,
         string description,

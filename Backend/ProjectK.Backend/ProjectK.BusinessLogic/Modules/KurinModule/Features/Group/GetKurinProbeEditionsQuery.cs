@@ -9,8 +9,8 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 
@@ -85,7 +85,7 @@ public sealed class GetKurinProbeEditionsQueryHandler : IRequestHandler<GetKurin
         return new ServiceResult<KurinProbeEditionsDto>(ResultType.Success, new KurinProbeEditionsDto(editions, rows));
     }
 
-    private static GroupMemberStandingDto Standing(Guid memberKey, string fullName, ProbeEditionHold? hold) =>
+    private static GroupMemberStandingDto Standing(Guid memberKey, string fullName, ProbeEditionHoldModel? hold) =>
         hold is null
             ? new GroupMemberStandingDto(memberKey, fullName, HasStarted: false, Edition: null, ProbeTitle: null, IsHeld: false)
             : new GroupMemberStandingDto(memberKey, fullName, HasStarted: true, hold.Edition, hold.ProbeTitle, hold.IsHeld);

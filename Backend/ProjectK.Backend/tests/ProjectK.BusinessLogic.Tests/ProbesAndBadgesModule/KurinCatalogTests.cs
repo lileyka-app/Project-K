@@ -29,16 +29,16 @@ public class KurinCatalogTests
         _catalog = new KurinCatalog(_profiles.Object, _badges.Object);
     }
 
-    private static Badge Badge(string id, string krai) =>
+    private static BadgeDto Badge(string id, string krai) =>
         new(id, id, "", "", "", "", null, "", "", "", [], [], "", []) { KraiCode = krai };
 
     private void Given(IReadOnlyList<string> badgeSources, IReadOnlyList<string>? hiddenBadges = null)
     {
-        _profiles.Setup(p => p.GetForKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(new KraiProfile(
+        _profiles.Setup(p => p.GetForKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(new KraiProfileDto(
             "ua", "Україна", 1,
-            new KraiCatalogSettings(badgeSources, hiddenBadges ?? []),
-            new KraiLocaleSettings("UAH", "Europe/Kyiv", "uk-UA"),
-            KraiCardFieldsSettings.Default, KraiDuesSettings.Default));
+            new KraiCatalogSettingsDto(badgeSources, hiddenBadges ?? []),
+            new KraiLocaleSettingsDto("UAH", "Europe/Kyiv", "uk-UA"),
+            KraiCardFieldsSettingsDto.Default, KraiDuesSettingsDto.Default));
     }
 
     [Fact]

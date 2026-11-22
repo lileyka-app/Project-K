@@ -12,8 +12,8 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.MemberModule;
 using MentorAssignmentEntity = ProjectK.Common.Entities.KurinModule.MentorAssignment;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MentorAssignment;
@@ -65,7 +65,7 @@ public class AssignMentorCommandHandlerTests
         // The summary names the kurin they joined last, not the one this гурток is in.
         _memberDirectory
             .Setup(d => d.FindByAccountAsync(mentorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(member.MemberKey, mentorUserKey, "A", "B", "a@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(member.MemberKey, mentorUserKey, "A", "B", "a@example.com", null));
         BelongsTo(kurinKey, member.MemberKey, mentorUserKey);
         var handler = new AssignMentorCommandHandler(_uowMock.Object, _memberDirectory.Object, _cacheMock.Object, _accessChanges.Object, _journal.Audit);
 
@@ -78,12 +78,12 @@ public class AssignMentorCommandHandlerTests
         // Filed under the гурток's kurin, not the one the person joined last.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Office);
-        entry.Action.Should().Be(AuditActionNames.Office.MentorAssigned);
+        entry.Action.Should().Be(AuditActionRules.Office.MentorAssigned);
         entry.KurinKey.Should().Be(kurinKey);
         entry.SubjectKey.Should().Be(result.Data);
         entry.SubjectMemberKey.Should().Be(member.MemberKey);
         entry.SubjectLabel.Should().Be("Впорядник");
-        entry.Changes.Should().Equal(new AuditChange("group", null, "G"));
+        entry.Changes.Should().Equal(new AuditChangeDto("group", null, "G"));
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class AssignMentorCommandHandlerTests
         _groupRepoMock.Setup(x => x.GetByKeyAsync(groupKey, It.IsAny<CancellationToken>())).ReturnsAsync(group);
         _memberDirectory
             .Setup(d => d.FindByAccountAsync(mentorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(member.MemberKey, mentorUserKey, "A", "B", "a@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(member.MemberKey, mentorUserKey, "A", "B", "a@example.com", null));
         var handler = new AssignMentorCommandHandler(_uowMock.Object, _memberDirectory.Object, _cacheMock.Object, _accessChanges.Object, _journal.Audit);
 
         var result = await handler.Handle(new AssignMentorCommand(mentorUserKey, groupKey), CancellationToken.None);
@@ -119,7 +119,7 @@ public class AssignMentorCommandHandlerTests
         _mentorAssignmentRepoMock.Setup(x => x.GetSpecificAssignmentAsync(mentorUserKey, groupKey, It.IsAny<CancellationToken>())).ReturnsAsync((MentorAssignmentEntity?)null);
         _memberDirectory
             .Setup(d => d.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(member.MemberKey, mentorUserKey, "A", "B", "a@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(member.MemberKey, mentorUserKey, "A", "B", "a@example.com", null));
         BelongsTo(kurinKey, member.MemberKey, mentorUserKey);
         var handler = new AssignMentorCommandHandler(_uowMock.Object, _memberDirectory.Object, _cacheMock.Object, _accessChanges.Object, _journal.Audit);
         var result = await handler.Handle(new AssignMentorCommand(mentorUserKey, groupKey), CancellationToken.None);
@@ -144,7 +144,7 @@ public class AssignMentorCommandHandlerTests
             .ReturnsAsync(new MentorAssignmentEntity { MentorAssignmentKey = Guid.NewGuid(), MentorUserKey = mentorUserKey, GroupKey = groupKey, AssignedAtUtc = DateTime.UtcNow });
         _memberDirectory
             .Setup(d => d.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(member.MemberKey, mentorUserKey, "A", "B", "a@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(member.MemberKey, mentorUserKey, "A", "B", "a@example.com", null));
         BelongsTo(kurinKey, member.MemberKey, mentorUserKey);
         var handler = new AssignMentorCommandHandler(_uowMock.Object, _memberDirectory.Object, _cacheMock.Object, _accessChanges.Object, _journal.Audit);
         var result = await handler.Handle(new AssignMentorCommand(mentorUserKey, groupKey), CancellationToken.None);
@@ -176,7 +176,7 @@ public class AssignMentorCommandHandlerTests
             .ReturnsAsync(revoked);
         _memberDirectory
             .Setup(d => d.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(member.MemberKey, mentorUserKey, "A", "B", "a@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(member.MemberKey, mentorUserKey, "A", "B", "a@example.com", null));
         BelongsTo(kurinKey, member.MemberKey, mentorUserKey);
         var handler = new AssignMentorCommandHandler(_uowMock.Object, _memberDirectory.Object, _cacheMock.Object, _accessChanges.Object, _journal.Audit);
 

@@ -74,7 +74,7 @@ public class KurinMembershipsController : ControllerBase
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("former")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Create, "route:kurinKey", ResourceType.Kurin)]
-    [ProducesResponseType(typeof(IReadOnlyCollection<FormerMember>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IReadOnlyCollection<FormerMemberDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> FormerMembers(Guid kurinKey)
     {

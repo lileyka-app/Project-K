@@ -1,5 +1,5 @@
-using ProjectK.Common.Records.NotificationsModule;
 using ProjectK.Infrastructure.Integrations.Feedback;
+using ProjectK.Common.Models.NotificationsModule;
 
 namespace ProjectK.Infrastructure.Tests.Integrations;
 
@@ -9,7 +9,7 @@ namespace ProjectK.Infrastructure.Tests.Integrations;
 /// </summary>
 public class GitHubIssueBodyRulesTests
 {
-    private static ProblemReport Report(string description = "Не зберігається", string? steps = "1. Натиснути", string? expected = null, params string[] screenshots) =>
+    private static ProblemReportModel Report(string description = "Не зберігається", string? steps = "1. Натиснути", string? expected = null, params string[] screenshots) =>
         new("Заголовок", description, steps, expected, "/member/1", "v1.0.0", "Mozilla | Chrome", Guid.Parse("11111111-1111-1111-1111-111111111111"),
             Guid.Parse("22222222-2222-2222-2222-222222222222"), ["Manager", "Member"], screenshots);
 

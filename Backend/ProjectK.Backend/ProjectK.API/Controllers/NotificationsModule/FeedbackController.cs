@@ -34,7 +34,7 @@ public class FeedbackController : ControllerBase
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [EnableRateLimiting("AccountSecurityLimit")]
     [HttpPost("problems")]
-    [ProducesResponseType(typeof(ProblemReportReceipt), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemReportReceiptDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]

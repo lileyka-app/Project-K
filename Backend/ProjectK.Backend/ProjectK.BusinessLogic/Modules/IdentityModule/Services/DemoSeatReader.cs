@@ -9,6 +9,7 @@ using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -104,7 +105,7 @@ public sealed class DemoSeatReader
             }
 
             var user = await _userManager.FindByIdAsync(accountKey.ToString());
-            if (user is null || !user.CanSignIn() || await _userManager.IsInRoleAsync(user, SystemRoleNames.Admin))
+            if (user is null || !user.CanSignIn() || await _userManager.IsInRoleAsync(user, SystemRoleRules.Admin))
             {
                 continue;
             }

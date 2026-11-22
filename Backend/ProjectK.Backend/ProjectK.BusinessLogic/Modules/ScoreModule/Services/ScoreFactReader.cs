@@ -4,8 +4,8 @@ using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.ScoreModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.ScoreModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
@@ -38,14 +38,14 @@ public sealed class ScoreFactReader : IScoreFactReader
         _time = time;
     }
 
-    public async Task<IReadOnlyList<ScoreFact>> ForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ScoreFactModel>> ForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var now = _time.GetUtcNow().UtcDateTime;
         var stays = (await _memberships.GetInKurinAsync(kurinKey, cancellationToken))
             .Where(m => m.Kind == MembershipKind.Youth)
             .ToLookup(m => m.MemberKey);
 
-        var facts = new List<ScoreFact>();
+        var facts = new List<ScoreFactModel>();
 
         var progress = await _progress.GetFactsForKurinAsync(kurinKey, cancellationToken);
         foreach (var badge in progress.Badges)
@@ -70,13 +70,13 @@ public sealed class ScoreFactReader : IScoreFactReader
 
         foreach (var quarter in await _dues.GetPaidQuartersAsync(kurinKey, cancellationToken))
         {
-            facts.Add(new ScoreFact(quarter.MembershipKey, ScoreSource.Dues, 0, quarter.LastDay));
+            facts.Add(new ScoreFactModel(quarter.MembershipKey, ScoreSource.Dues, 0, quarter.LastDay));
         }
 
         return facts;
     }
 
-    private static void Add(List<ScoreFact> facts, ILookup<Guid, KurinMembershipRecord> stays, Guid memberKey, ScoreSource source, int variant, DateTime onUtc)
+    private static void Add(List<ScoreFactModel> facts, ILookup<Guid, KurinMembershipModel> stays, Guid memberKey, ScoreSource source, int variant, DateTime onUtc)
     {
         var day = DateOnly.FromDateTime(onUtc);
         var membership = stays[memberKey]
@@ -85,7 +85,7 @@ public sealed class ScoreFactReader : IScoreFactReader
 
         if (membership is not null)
         {
-            facts.Add(new ScoreFact(membership.MembershipKey, source, variant, day));
+            facts.Add(new ScoreFactModel(membership.MembershipKey, source, variant, day));
         }
     }
 }

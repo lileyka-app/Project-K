@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Records.ScoreModule;
 using ProjectK.Common.Rules.MemberModule;
+using ProjectK.Common.Models.ScoreModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
@@ -73,7 +73,7 @@ public sealed class ScoreBookReader
             .Where(m => m.Kind == MembershipKind.Youth)
             // A youth who left keeps the гурток they left from: what they earned before leaving, and
             // the days they were there, still count for it. LeftOn bounds the days.
-            .Select(m => new ScoreMember(
+            .Select(m => new ScoreMemberModel(
                 m.MembershipKey,
                 m.GroupKey,
                 DateOnly.FromDateTime(m.JoinedAtUtc),
@@ -92,7 +92,7 @@ public sealed class ScoreBookReader
         return new ScoreBook(
             kurinKey, today, algorithm, ledger, inKurin,
             people.ToDictionary(p => p.MemberKey),
-            MemberSummaryNames.ByAccount(people),
+            MemberSummaryRules.ByAccount(people),
             groupNames, rules, rates, items, stages, entries, attendances, firstDay);
     }
 

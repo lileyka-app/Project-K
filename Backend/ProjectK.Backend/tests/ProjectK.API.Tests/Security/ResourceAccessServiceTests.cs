@@ -8,8 +8,8 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -17,10 +17,10 @@ public class ResourceAccessServiceTests
 {
     // System roles that reproduce the historic tiers: Зв'язковий = whole-kurin manager,
     // Гуртковий = group leader, Member = plain user.
-    private static readonly string AdminRole = SystemRoleNames.Admin;
-    private static readonly string ManagerRole = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    private static readonly string MentorRole = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
-    private static readonly string MemberRole = SystemRoleNames.Member;
+    private static readonly string AdminRole = SystemRoleRules.Admin;
+    private static readonly string ManagerRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+    private static readonly string MentorRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly string MemberRole = SystemRoleRules.Member;
 
     [Fact]
     public async Task UnauthenticatedUser_ShouldBeDenied()
@@ -52,7 +52,7 @@ public class ResourceAccessServiceTests
         var memberKey = Guid.NewGuid();
 
         var fixture = CreateFixture(true, scopedKurinKey, null, AdminRole);
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(otherKurinKey, null, null));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(otherKurinKey, null, null));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Member, ResourceAction.Read, memberKey);
 
@@ -67,7 +67,7 @@ public class ResourceAccessServiceTests
         var memberKey = Guid.NewGuid();
 
         var fixture = CreateFixture(true, scopedKurinKey, null, AdminRole);
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(scopedKurinKey, null, null));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(scopedKurinKey, null, null));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Member, ResourceAction.Manage, memberKey);
 
@@ -81,7 +81,7 @@ public class ResourceAccessServiceTests
         var memberKey = Guid.NewGuid();
 
         var fixture = CreateFixture(true, kurinKey, null, ManagerRole);
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(kurinKey, null, null));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(kurinKey, null, null));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Member, ResourceAction.Delete, memberKey);
 
@@ -96,7 +96,7 @@ public class ResourceAccessServiceTests
         var memberKey = Guid.NewGuid();
 
         var fixture = CreateFixture(true, userKurinKey, null, ManagerRole);
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(resourceKurinKey, null, null));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(resourceKurinKey, null, null));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey);
 
@@ -120,7 +120,7 @@ public class ResourceAccessServiceTests
     {
         var kurinKey = Guid.NewGuid();
         var fixture = CreateFixture(true, kurinKey, null, ManagerRole);
-        fixture.Scope(ResourceType.Kurin, kurinKey, new ResourceScope(kurinKey, null, null));
+        fixture.Scope(ResourceType.Kurin, kurinKey, new ResourceScopeModel(kurinKey, null, null));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Kurin, ResourceAction.Update, kurinKey);
 
@@ -133,7 +133,7 @@ public class ResourceAccessServiceTests
         var kurinKey = Guid.NewGuid();
         var groupKey = Guid.NewGuid();
         var fixture = CreateFixture(true, kurinKey, null, ManagerRole);
-        fixture.Scope(ResourceType.Group, groupKey, new ResourceScope(kurinKey, groupKey, null));
+        fixture.Scope(ResourceType.Group, groupKey, new ResourceScopeModel(kurinKey, groupKey, null));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Group, ResourceAction.Read, groupKey);
 
@@ -170,7 +170,7 @@ public class ResourceAccessServiceTests
         var memberKey = Guid.NewGuid();
 
         var fixture = CreateFixture(true, kurinKey, null, new[] { MemberRole }, userId);
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(kurinKey, null, userId));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(kurinKey, null, userId));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey);
 
@@ -185,7 +185,7 @@ public class ResourceAccessServiceTests
         var memberKey = Guid.NewGuid();
 
         var fixture = CreateFixture(true, kurinKey, null, new[] { MemberRole }, userId);
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(kurinKey, null, Guid.NewGuid()));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(kurinKey, null, Guid.NewGuid()));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey);
 
@@ -202,7 +202,7 @@ public class ResourceAccessServiceTests
         var memberKey = Guid.NewGuid();
 
         var fixture = CreateFixture(true, kurinKey, mentorGroupKey, new[] { MentorRole }, mentorUserId);
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(kurinKey, mentorGroupKey, null));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(kurinKey, mentorGroupKey, null));
 
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey);
@@ -220,7 +220,7 @@ public class ResourceAccessServiceTests
         var memberKey = Guid.NewGuid();
 
         var fixture = CreateFixture(true, kurinKey, mentorGroupKey, new[] { MentorRole }, mentorUserId);
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(kurinKey, foreignGroupKey, null));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(kurinKey, foreignGroupKey, null));
 
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey);
@@ -242,7 +242,7 @@ public class ResourceAccessServiceTests
 
         fixture.MentorGroups(assignedSecondaryGroupKey);
 
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(kurinKey, assignedSecondaryGroupKey, null));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(kurinKey, assignedSecondaryGroupKey, null));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey);
 
@@ -257,7 +257,7 @@ public class ResourceAccessServiceTests
         var groupKey = Guid.NewGuid();
 
         var fixture = CreateFixture(true, kurinKey, null, MemberRole);
-        fixture.Scope(ResourceType.Leadership, leadershipKey, new ResourceScope(kurinKey, groupKey, null));
+        fixture.Scope(ResourceType.Leadership, leadershipKey, new ResourceScopeModel(kurinKey, groupKey, null));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Leadership, ResourceAction.Read, leadershipKey);
 
@@ -269,7 +269,7 @@ public class ResourceAccessServiceTests
     {
         var memberKey = Guid.NewGuid();
         var fixture = CreateFixture(true, null, null, ManagerRole);
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(Guid.NewGuid(), null, null));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(Guid.NewGuid(), null, null));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.Member, ResourceAction.Read, memberKey);
 
@@ -330,7 +330,7 @@ public class ResourceAccessServiceTests
         foreach (var role in new[] { MentorRole, ManagerRole })
         {
             var fixture = CreateFixture(true, kurinKey, groupKey, new[] { role }, userId);
-            fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(kurinKey, groupKey, userId));
+            fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(kurinKey, groupKey, userId));
             fixture.Owner(ResourceType.Member, memberKey, userId);
 
             var decision = await fixture.Service.CheckAccessAsync(resourceType, action, ResourceType.Member, memberKey);
@@ -349,7 +349,7 @@ public class ResourceAccessServiceTests
         var memberKey = Guid.NewGuid();
         var memberUserId = Guid.NewGuid();
         var fixture = CreateFixture(true, kurinKey, groupKey, new[] { MentorRole }, userId);
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(kurinKey, groupKey, memberUserId));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(kurinKey, groupKey, memberUserId));
         fixture.Owner(ResourceType.Member, memberKey, memberUserId);
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.ProbeProgress, ResourceAction.Update, ResourceType.Member, memberKey);
@@ -365,7 +365,7 @@ public class ResourceAccessServiceTests
         var userId = Guid.NewGuid();
         var memberKey = Guid.NewGuid();
         var fixture = CreateFixture(true, kurinKey, groupKey, new[] { ManagerRole }, userId);
-        fixture.Scope(ResourceType.Member, memberKey, new ResourceScope(kurinKey, groupKey, userId));
+        fixture.Scope(ResourceType.Member, memberKey, new ResourceScopeModel(kurinKey, groupKey, userId));
         fixture.Owner(ResourceType.Member, memberKey, userId);
 
         var reachable = await fixture.Service.ReachableCapabilitiesAsync(ResourceType.Member, memberKey);
@@ -400,7 +400,7 @@ public class ResourceAccessServiceTests
 
         var fixture = CreateFixture(true, kurinKey, null, ManagerRole);
 
-        fixture.Scope(ResourceType.ProbeProgress, probeProgressKey, new ResourceScope(kurinKey, null, null));
+        fixture.Scope(ResourceType.ProbeProgress, probeProgressKey, new ResourceScopeModel(kurinKey, null, null));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.ProbeProgress, ResourceAction.Read, probeProgressKey);
 
@@ -417,7 +417,7 @@ public class ResourceAccessServiceTests
 
         var fixture = CreateFixture(true, userKurinKey, null, ManagerRole);
 
-        fixture.Scope(ResourceType.BadgeProgress, badgeProgressKey, new ResourceScope(foreignKurinKey, null, null));
+        fixture.Scope(ResourceType.BadgeProgress, badgeProgressKey, new ResourceScopeModel(foreignKurinKey, null, null));
 
         var decision = await fixture.Service.CheckAccessAsync(ResourceType.BadgeProgress, ResourceAction.Read, badgeProgressKey);
 
@@ -436,7 +436,7 @@ public class ResourceAccessServiceTests
         var (service, scopeReader, _) = CreateCachingFixture(kurinKey, groupKey, mentorUserId);
         scopeReader
             .Setup(x => x.GetScopeAsync(ResourceType.Member, memberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ResourceScope(kurinKey, groupKey, null));
+            .ReturnsAsync(new ResourceScopeModel(kurinKey, groupKey, null));
 
         await service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey);
         await service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey);
@@ -457,7 +457,7 @@ public class ResourceAccessServiceTests
         var (service, scopeReader, cache) = CreateCachingFixture(kurinKey, groupKey, mentorUserId);
         scopeReader
             .Setup(x => x.GetScopeAsync(ResourceType.Member, memberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ResourceScope(kurinKey, groupKey, null));
+            .ReturnsAsync(new ResourceScopeModel(kurinKey, groupKey, null));
 
         await service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey);
         cache.Invalidate(BackendCacheRules.MentorScopeReads);
@@ -524,7 +524,7 @@ public class ResourceAccessServiceTests
         var scopeReader = ScopeFacts.Repository();
         scopeReader
             .Setup(x => x.GetScopeAsync(It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((ResourceScope?)null);
+            .ReturnsAsync((ResourceScopeModel?)null);
 
         // A mentor covers the group they belong to unless a test says otherwise.
         scopeReader
@@ -551,7 +551,7 @@ public class ResourceAccessServiceTests
         ResourceAccessService Service,
         Mock<IResourceScopeRepository> ScopeReader)
     {
-        public void Scope(ResourceType resourceType, Guid resourceKey, ResourceScope? scope)
+        public void Scope(ResourceType resourceType, Guid resourceKey, ResourceScopeModel? scope)
         {
             ScopeReader
                 .Setup(x => x.GetScopeAsync(resourceType, resourceKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))

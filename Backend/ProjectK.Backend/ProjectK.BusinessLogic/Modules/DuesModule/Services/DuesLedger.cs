@@ -1,6 +1,6 @@
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
@@ -42,22 +42,22 @@ public sealed class DuesLedger
     }
 
     /// <summary>Whether the membership pays the пільгові amounts of the статті in that quarter.</summary>
-    public bool IsConcession(Guid membershipKey, DuesQuarter quarter) =>
+    public bool IsConcession(Guid membershipKey, DuesQuarterModel quarter) =>
         _concessions[membershipKey].LastOrDefault(c => c.FromQuarter <= quarter.Index)?.IsConcession ?? false;
 
     /// <summary>The пільги of the край a membership holds in that quarter.</summary>
-    public IReadOnlyList<DuesConcessionGrant> GrantsIn(Guid membershipKey, DuesQuarter quarter) =>
+    public IReadOnlyList<DuesConcessionGrant> GrantsIn(Guid membershipKey, DuesQuarterModel quarter) =>
         _grants[membershipKey].Where(g => g.AppliesTo(quarter)).ToList();
 
     /// <summary>What one quarter costs a membership in a гурток, or in the kurin's box.</summary>
-    public DuesAmount AmountFor(Guid membershipKey, Guid? groupKey, DuesQuarter quarter, Guid? rateTagKey = null) =>
+    public DuesAmountModel AmountFor(Guid membershipKey, Guid? groupKey, DuesQuarterModel quarter, Guid? rateTagKey = null) =>
         Priced(membershipKey, groupKey, quarter, rateTagKey).Amount;
 
     /// <summary>
     /// Which tag's rate a person with these tags pays in a quarter: the highest of those in force, or
     /// null — the rate for everyone — when none of their tags has one.
     /// </summary>
-    public static Guid? RateTagFor(IEnumerable<KurinDuesRate> rates, IReadOnlyCollection<Guid> tagKeys, DuesQuarter quarter)
+    public static Guid? RateTagFor(IEnumerable<KurinDuesRate> rates, IReadOnlyCollection<Guid> tagKeys, DuesQuarterModel quarter)
     {
         if (tagKeys.Count == 0)
         {
@@ -79,17 +79,17 @@ public sealed class DuesLedger
     /// край's пільги. The full вкладка, the kurin's пільга and each of the край's пільги the person
     /// holds are worked out apart; the cheapest counts, and on a tie the kurin's own price stands.
     /// </summary>
-    public DuesPrice Priced(Guid membershipKey, Guid? groupKey, DuesQuarter quarter, Guid? rateTagKey = null)
+    public DuesPrice Priced(Guid membershipKey, Guid? groupKey, DuesQuarterModel quarter, Guid? rateTagKey = null)
     {
         var kurin = RateIn(quarter, rateTagKey);
         var group = groupKey is { } key ? _groupRates[key].LastOrDefault(r => r.FromQuarter <= quarter.Index) : null;
         var groupShare = group?.GroupShare ?? 0;
 
         var full = kurin is null
-            ? new DuesAmount(0, 0, groupShare)
-            : new DuesAmount(kurin.StanytsiaFull, kurin.KurinShare, groupShare, kurin.KraiFull);
+            ? new DuesAmountModel(0, 0, groupShare)
+            : new DuesAmountModel(kurin.StanytsiaFull, kurin.KurinShare, groupShare, kurin.KraiFull);
         var price = kurin is not null && IsConcession(membershipKey, quarter)
-            ? new DuesAmount(kurin.StanytsiaReduced, kurin.KurinReduced ?? kurin.KurinShare, groupShare, kurin.KraiReduced)
+            ? new DuesAmountModel(kurin.StanytsiaReduced, kurin.KurinReduced ?? kurin.KurinShare, groupShare, kurin.KraiReduced)
             : full;
 
         var withoutGrants = price;
@@ -111,13 +111,13 @@ public sealed class DuesLedger
     /// The tag a membership's quarter is priced by: that of its charge for the quarter, or of the latest
     /// one before it while the quarter is not charged yet. Null for the rate for everyone.
     /// </summary>
-    public Guid? RateTagOf(Guid membershipKey, DuesQuarter quarter) => _charges
+    public Guid? RateTagOf(Guid membershipKey, DuesQuarterModel quarter) => _charges
         .Where(c => c.MembershipKey == membershipKey && c.Quarter <= quarter.Index)
         .OrderBy(c => c.Quarter)
         .LastOrDefault()?.RateTagKey;
 
     /// <summary>The kurin's rate in force for a tag, falling back to the one for everyone while the tag has none.</summary>
-    private KurinDuesRate? RateIn(DuesQuarter quarter, Guid? tagKey)
+    private KurinDuesRate? RateIn(DuesQuarterModel quarter, Guid? tagKey)
     {
         var rate = _kurinRates.LastOrDefault(r => r.TagKey == tagKey && r.FromQuarter <= quarter.Index);
         return rate is null && tagKey is not null ? RateIn(quarter, null) : rate;
@@ -127,7 +127,7 @@ public sealed class DuesLedger
     /// Every account in the kurin, one per membership per гурток it was charged or paid in — or per
     /// membership in the kurin's box, for a kurin without гуртки.
     /// </summary>
-    public IReadOnlyList<DuesAccount> Accounts()
+    public IReadOnlyList<DuesAccountModel> Accounts()
     {
         var payments = _entries
             .Where(e => e.MembershipKey.HasValue)
@@ -143,7 +143,7 @@ public sealed class DuesLedger
             .ToList();
     }
 
-    public GroupDuesBox GroupBox(Guid groupKey, IReadOnlyList<DuesAccount>? accounts = null)
+    public GroupDuesBoxModel GroupBox(Guid groupKey, IReadOnlyList<DuesAccountModel>? accounts = null)
     {
         accounts ??= Accounts();
         var entries = _entries.Where(e => e.GroupKey == groupKey).ToList();
@@ -154,14 +154,14 @@ public sealed class DuesLedger
             .Sum(a => a.Allocated.Up);
         var transfers = entries.Where(e => e.Kind == DuesEntryKind.TransferToKurin).ToList();
 
-        return new GroupDuesBox(
+        return new GroupDuesBoxModel(
             groupKey,
-            new DuesCashBox(cash, card, allocatedUp - transfers.Sum(t => t.Amount)),
+            new DuesCashBoxModel(cash, card, allocatedUp - transfers.Sum(t => t.Amount)),
             transfers.Where(t => t.ReceivedAtUtc is null).Sum(t => t.Amount));
     }
 
     /// <summary>The kurin's own box, fed by the transfers it has confirmed.</summary>
-    public KurinDuesBox KurinBox(IReadOnlyList<DuesAccount>? accounts = null)
+    public KurinDuesBoxModel KurinBox(IReadOnlyList<DuesAccountModel>? accounts = null)
     {
         accounts ??= Accounts();
 
@@ -170,7 +170,7 @@ public sealed class DuesLedger
             .Distinct()
             .ToList();
 
-        var handovers = new List<GroupHandover>();
+        var handovers = new List<GroupHandoverModel>();
         // The kurin's own accounts are paid into its box: their share for others is owed on at once.
         var direct = accounts.Where(a => a.GroupKey is null).Select(a => a.Allocated).ToList();
         decimal receivedForStanytsia = direct.Sum(a => a.Stanytsia), receivedForKrai = direct.Sum(a => a.Krai);
@@ -182,7 +182,7 @@ public sealed class DuesLedger
             var allocated = accounts.Where(a => a.GroupKey == groupKey).Select(a => a.Allocated).ToList();
             var received = transfers.Where(t => t.ReceivedAtUtc.HasValue).Sum(t => t.Amount);
 
-            handovers.Add(new GroupHandover(
+            handovers.Add(new GroupHandoverModel(
                 groupKey,
                 allocated.Sum(a => a.Up),
                 transfers.Sum(t => t.Amount),
@@ -203,32 +203,32 @@ public sealed class DuesLedger
         var toStanytsia = receivedForStanytsia - Sent(DuesEntryKind.TransferToStanytsia);
         var toKrai = receivedForKrai - Sent(DuesEntryKind.TransferToKrai);
         var ahead = accounts.Where(a => a.GroupKey is null).Sum(a => Math.Max(a.Balance, 0));
-        return new KurinDuesBox(new DuesCashBox(cash, card, toStanytsia + toKrai) { Ahead = ahead }, handovers, toStanytsia, toKrai);
+        return new KurinDuesBoxModel(new DuesCashBoxModel(cash, card, toStanytsia + toKrai) { Ahead = ahead }, handovers, toStanytsia, toKrai);
     }
 
     /// <summary>What the kurin's own box has handed on with one kind of transfer.</summary>
     public decimal Sent(DuesEntryKind transfer) =>
         _entries.Where(e => e.GroupKey is null && e.Kind == transfer).Sum(e => e.Amount);
 
-    private DuesAccount Account(Guid membershipKey, Guid? groupKey, decimal payments)
+    private DuesAccountModel Account(Guid membershipKey, Guid? groupKey, decimal payments)
     {
         var remaining = Math.Max(payments, 0);
-        var quarters = new List<DuesAccountQuarter>();
+        var quarters = new List<DuesAccountQuarterModel>();
         foreach (var charge in _charges
             .Where(c => c.MembershipKey == membershipKey && c.GroupKey == groupKey)
             .OrderBy(c => c.Quarter))
         {
-            var quarter = DuesQuarter.FromIndex(charge.Quarter);
+            var quarter = DuesQuarterModel.FromIndex(charge.Quarter);
             var priced = Priced(membershipKey, groupKey, quarter, charge.RateTagKey);
             var due = priced.Amount;
             var stanytsia = Take(ref remaining, due.Stanytsia);
             var krai = Take(ref remaining, due.Krai);
             var kurin = Take(ref remaining, due.Kurin);
             var group = Take(ref remaining, due.Group);
-            quarters.Add(new DuesAccountQuarter(
+            quarters.Add(new DuesAccountQuarterModel(
                 quarter,
                 due,
-                new DuesAmount(stanytsia, kurin, group, krai),
+                new DuesAmountModel(stanytsia, kurin, group, krai),
                 IsConcession(membershipKey, quarter))
             {
                 ConcessionName = priced.Grant?.Name,
@@ -236,7 +236,7 @@ public sealed class DuesLedger
             });
         }
 
-        return new DuesAccount(membershipKey, groupKey, quarters, payments);
+        return new DuesAccountModel(membershipKey, groupKey, quarters, payments);
     }
 
     private static decimal Take(ref decimal remaining, decimal due)

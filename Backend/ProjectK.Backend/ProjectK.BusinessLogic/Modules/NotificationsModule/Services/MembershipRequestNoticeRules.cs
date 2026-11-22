@@ -1,7 +1,7 @@
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 
@@ -18,7 +18,7 @@ internal static class MembershipRequestNoticeRules
 
     public static async Task<IReadOnlyCollection<Guid>> ZvyazkoviAsync(IUnitOfWork unitOfWork, Guid kurinKey, CancellationToken cancellationToken)
     {
-        var office = new MemberOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+        var office = new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
         return (await unitOfWork.Leaderships.GetOfficeHoldersAsync(kurinKey, LeadershipType.KV, cancellationToken))
             .Where(holder => holder.UserKey.HasValue && holder.Office == office)
             .Select(holder => holder.UserKey!.Value)
@@ -29,6 +29,6 @@ internal static class MembershipRequestNoticeRules
     public static async Task<string> KurinAsync(IUnitOfWork unitOfWork, Guid kurinKey, CancellationToken cancellationToken)
     {
         var kurin = await unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
-        return kurin is null ? "інший курінь" : KurinBranchNames.InText(kurin);
+        return kurin is null ? "інший курінь" : KurinBranchRules.InText(kurin);
     }
 }

@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -9,14 +9,14 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 public interface ISavedSessionList
 {
     /// <summary>The tokens that still name a live session, in the order given.</summary>
-    Task<IReadOnlyList<SavedSession>> ReadAsync(IEnumerable<string> tokens, CancellationToken cancellationToken);
+    Task<IReadOnlyList<SavedSessionModel>> ReadAsync(IEnumerable<string> tokens, CancellationToken cancellationToken);
 
     /// <summary>
     /// The list to write back: one session per account, the newest of each, none for the account now
     /// in use, and at most <see cref="SavedSessionList.MaxAccounts"/>. Every session left out is ended
     /// rather than dropped, so nothing stays alive that no cookie can reach any more.
     /// </summary>
-    Task<IReadOnlyList<SavedSession>> TidyAsync(
+    Task<IReadOnlyList<SavedSessionModel>> TidyAsync(
         IEnumerable<string> tokens,
         Guid activeUserKey,
         CancellationToken cancellationToken);

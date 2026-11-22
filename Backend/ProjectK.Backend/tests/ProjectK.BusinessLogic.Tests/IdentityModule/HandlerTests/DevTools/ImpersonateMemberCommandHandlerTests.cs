@@ -10,8 +10,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.DevTools;
 
@@ -37,7 +37,7 @@ public class ImpersonateMemberCommandHandlerTests
         _userManager.Setup(m => m.UpdateAsync(It.IsAny<AppUser>())).ReturnsAsync(IdentityResult.Success);
         _currentUser.SetupGet(c => c.UserId).Returns(_adminKey);
         _currentUser.SetupGet(c => c.KurinKey).Returns(_onScreenKurin);
-        _currentUser.Setup(c => c.IsInRole(SystemRoleNames.Admin)).Returns(true);
+        _currentUser.Setup(c => c.IsInRole(SystemRoleRules.Admin)).Returns(true);
         _jwt.Setup(j => j.GenerateDevReturnTicket(_adminKey)).Returns("ticket");
         _loginResponses
             .Setup(f => f.CreateAsync(It.IsAny<AppUser>(), It.IsAny<CancellationToken>()))
@@ -52,13 +52,13 @@ public class ImpersonateMemberCommandHandlerTests
     {
         var user = new AppUser { Id = Guid.NewGuid(), Email = email, OnboardingStatus = OnboardingStatus.Active };
         _userManager.Setup(m => m.FindByIdAsync(user.Id.ToString())).ReturnsAsync(user);
-        _userManager.Setup(m => m.IsInRoleAsync(user, SystemRoleNames.Admin)).ReturnsAsync(admin);
+        _userManager.Setup(m => m.IsInRoleAsync(user, SystemRoleRules.Admin)).ReturnsAsync(admin);
         return user;
     }
 
-    private MemberSummary Person(AppUser? account, Guid ownKurin, params Guid[] standsIn)
+    private MemberSummaryModel Person(AppUser? account, Guid ownKurin, params Guid[] standsIn)
     {
-        var summary = new MemberSummary(Guid.NewGuid(), account?.Id, "Марта", "Сова", "m@example.com", null);
+        var summary = new MemberSummaryModel(Guid.NewGuid(), account?.Id, "Марта", "Сова", "m@example.com", null);
         _members.Setup(d => d.FindAsync(summary.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(summary);
         if (account is not null)
         {
@@ -113,7 +113,7 @@ public class ImpersonateMemberCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldSayWhenThereIsNoSuchMember()
     {
-        _members.Setup(d => d.FindAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync((MemberSummary?)null);
+        _members.Setup(d => d.FindAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync((MemberSummaryModel?)null);
 
         var result = await Handler().Handle(new ImpersonateMemberCommand(Guid.NewGuid()), CancellationToken.None);
 
@@ -137,7 +137,7 @@ public class ImpersonateMemberCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldRefuseAnyoneWhoIsNotAnAdministrator()
     {
-        _currentUser.Setup(c => c.IsInRole(SystemRoleNames.Admin)).Returns(false);
+        _currentUser.Setup(c => c.IsInRole(SystemRoleRules.Admin)).Returns(false);
 
         var result = await Handler().Handle(new ImpersonateMemberCommand(Guid.NewGuid()), CancellationToken.None);
 

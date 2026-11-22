@@ -7,10 +7,11 @@ using ProjectK.Common.Dtos.AgendaModule.Requests;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
@@ -49,7 +50,7 @@ public sealed class AgendaAccess : IAgendaAccess
         _permissions = permissions;
     }
 
-    public async Task<AgendaViewerContext> BuildViewerAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<AgendaViewerContextModel> BuildViewerAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var userKey = _currentUser.UserId;
 
@@ -90,7 +91,7 @@ public sealed class AgendaAccess : IAgendaAccess
 
         // A гуртковий answers for tasks set to their гурток even where their office grants no right to
         // manage it (a youth гуртковий of УПЮ), so any group office counts here, not only leadership.
-        var holdsGroupOffice = (_currentUser.Roles ?? Array.Empty<string>()).Any(SystemRoleNames.IsGroupOffice);
+        var holdsGroupOffice = (_currentUser.Roles ?? Array.Empty<string>()).Any(SystemRoleRules.IsGroupOffice);
         IReadOnlyCollection<Guid> ledGroups = Array.Empty<Guid>();
         if ((isLeadership || holdsGroupOffice) && !canSeeWholeKurin && userKey.HasValue)
         {
@@ -101,7 +102,7 @@ public sealed class AgendaAccess : IAgendaAccess
             }
         }
 
-        return new AgendaViewerContext(
+        return new AgendaViewerContextModel(
             KurinKey: kurinKey,
             ViewerUserKey: userKey,
             ViewerMemberKey: memberKey,
@@ -115,15 +116,15 @@ public sealed class AgendaAccess : IAgendaAccess
             TagCarriersReach: await _tags.GetCarrierReachAsync(kurinKey, cancellationToken));
     }
 
-    public async Task<ResourceAccessDecision> AuthorizeTargetAsync(
-        AgendaTargetInput target,
+    public async Task<ResourceAccessDecisionModel> AuthorizeTargetAsync(
+        AgendaTargetRequest target,
         CancellationToken cancellationToken = default)
     {
         // A kurin with tags off takes no new tag targets; those it already has stay (only new ones come here).
         if (target.TargetType == AgendaTargetType.Tag
             && (_currentUser.KurinKey is not { } kurinKey || !await _tags.IsEnabledAsync(kurinKey, cancellationToken)))
         {
-            return ResourceAccessDecision.Deny("The kurin has tags turned off.");
+            return ResourceAccessDecisionModel.Deny("The kurin has tags turned off.");
         }
 
         (KurinCapability Capability, ResourceType Scope)? right = target.TargetType switch
@@ -140,7 +141,7 @@ public sealed class AgendaAccess : IAgendaAccess
         // so an own-group reach covers the провід of a гурток one leads and never a kurin-level one.
         return right is { } known
             ? await _resourceAccess.CheckCapabilityAsync(known.Capability, known.Scope, target.TargetKey, cancellationToken)
-            : ResourceAccessDecision.Deny($"Unknown target type {target.TargetType}.");
+            : ResourceAccessDecisionModel.Deny($"Unknown target type {target.TargetType}.");
     }
 
     public async Task<bool> CanAuthorAsync(CancellationToken cancellationToken = default)
@@ -179,7 +180,7 @@ public sealed class AgendaAccess : IAgendaAccess
     /// over an already-loaded item, shared by the update, delete and status handlers, so no extra
     /// queries run; whether a viewer may move a task is <see cref="AgendaCompletionRules.CanChangeStatus"/>.
     /// </summary>
-    public static bool CanManage(AgendaItem item, AgendaViewerContext viewer)
+    public static bool CanManage(AgendaItem item, AgendaViewerContextModel viewer)
     {
         if (viewer.CanSeeWholeKurin)
         {
@@ -204,6 +205,6 @@ public sealed class AgendaAccess : IAgendaAccess
     /// Whether the item is visible to the viewer — mirrors the repository's feed filter so an RSVP is
     /// only accepted on events the user could actually see. Requires <see cref="AgendaItem.Assignments"/>.
     /// </summary>
-    public static bool IsVisibleTo(AgendaItem item, AgendaViewerContext viewer)
+    public static bool IsVisibleTo(AgendaItem item, AgendaViewerContextModel viewer)
         => AgendaVisibilityRules.IsVisible(item, viewer.ToScope());
 }

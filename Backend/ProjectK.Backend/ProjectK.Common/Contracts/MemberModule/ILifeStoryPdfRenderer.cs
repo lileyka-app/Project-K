@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Common.Contracts.MemberModule;
 
@@ -6,5 +6,5 @@ namespace ProjectK.Common.Contracts.MemberModule;
 public interface ILifeStoryPdfRenderer
 {
     /// <summary>The PDF bytes; the time it was made is printed in <paramref name="timeZoneId"/>, or UTC.</summary>
-    byte[] Render(LifeStoryData story, string? timeZoneId = null);
+    byte[] Render(LifeStoryDataModel story, string? timeZoneId = null);
 }

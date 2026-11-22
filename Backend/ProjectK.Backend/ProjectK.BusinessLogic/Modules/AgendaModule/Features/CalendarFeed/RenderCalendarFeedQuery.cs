@@ -11,11 +11,12 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 
@@ -122,7 +123,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
     }
 
     private async Task<IReadOnlyList<IcsEvent>> EventsOfAsync(
-        AgendaKurinViewer context,
+        AgendaKurinViewerModel context,
         ProjectK.Common.Entities.AgendaModule.CalendarFeed feed,
         TimeZoneInfo zone,
         DateTime now,
@@ -135,7 +136,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
 
         var items = (await _agenda.GetInWindowForViewerAsync(
                 context.Viewer,
-                new AgendaWindow(from, to, zone, feed.IncludeTasks ? null : AgendaItemKind.Event, IncludeKurinSchedules: feed.IncludeSchedules, WithAnswers: true),
+                new AgendaWindowModel(from, to, zone, feed.IncludeTasks ? null : AgendaItemKind.Event, IncludeKurinSchedules: feed.IncludeSchedules, WithAnswers: true),
                 cancellationToken))
             .Where(item => IsOwn(item) || feed.IncludeSchedules)
             .ToList();
@@ -192,10 +193,10 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
         return rows;
     }
 
-    private static bool IsOwn(AgendaViewerItem item) => item.IsAddressedToViewer || item.IsByViewer;
+    private static bool IsOwn(AgendaViewerItemModel item) => item.IsAddressedToViewer || item.IsByViewer;
 
     /// <summary>A dated task the person still has to do, as an all-day event on its due day.</summary>
-    private IcsEvent? TaskRow(AgendaViewerItem item, AgendaCategorySummary? category, string? kurinLine)
+    private IcsEvent? TaskRow(AgendaViewerItemModel item, AgendaCategorySummaryModel? category, string? kurinLine)
     {
         if (item.ViewerStatus is null or AgendaItemStatus.Done
             || (item.EndUtc ?? item.StartUtc) is not { } due)
@@ -216,7 +217,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
     }
 
     /// <summary>The same naming as the web calendar: six «Сходини» on one day say nothing.</summary>
-    private static string ScheduleTitle(AgendaViewerItem item, IReadOnlyDictionary<Guid, string> groupNames)
+    private static string ScheduleTitle(AgendaViewerItemModel item, IReadOnlyDictionary<Guid, string> groupNames)
     {
         var groups = item.GroupTargetKeys
             .Select(groupKey => groupNames.GetValueOrDefault(groupKey))
@@ -231,7 +232,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
         return $"{groups[0]}{more} · {item.Title}";
     }
 
-    private static DateTime EndOf(AgendaViewerItem item, AgendaViewerOccurrence occurrence, AgendaCategorySummary? category)
+    private static DateTime EndOf(AgendaViewerItemModel item, AgendaViewerOccurrenceModel occurrence, AgendaCategorySummaryModel? category)
     {
         if (item.IsAllDay)
         {
@@ -243,7 +244,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
             : occurrence.StartUtc.AddMinutes(category?.DefaultDurationMinutes ?? DefaultDurationMinutes);
     }
 
-    private string Describe(AgendaViewerItem item, Guid kurinKey, AgendaRsvpStatus? answer, string? kurinLine)
+    private string Describe(AgendaViewerItemModel item, Guid kurinKey, AgendaRsvpStatus? answer, string? kurinLine)
     {
         var lines = new List<string>();
         if (!string.IsNullOrWhiteSpace(item.Description))
@@ -259,7 +260,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
         {
             lines.Add(kurinLine);
         }
-        lines.Add($"Відкрити в Лілейці: {_siteUrl}{AgendaRouteNames.For(item.Kind, kurinKey)}");
+        lines.Add($"Відкрити в Лілейці: {_siteUrl}{AgendaLinkRules.For(item.Kind, kurinKey)}");
         return string.Join('\n', lines);
     }
 
@@ -281,7 +282,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
         var description =
             $"Посилання, за яким цей календар брав події з Лілейки, вимкнено: {ReasonText(reason)}. Нові події сюди більше не приходять.\n\n" +
             $"Створи нове посилання в Лілейці (Налаштування → Календар у Google, Apple, Outlook), додай його в календар, а цю підписку видали.\n\n" +
-            $"{_siteUrl}{CalendarFeedNames.SettingsRoute}";
+            $"{_siteUrl}{CalendarFeedRules.SettingsRoute}";
 
         for (var day = first; day <= last; day = day.AddDays(7))
         {

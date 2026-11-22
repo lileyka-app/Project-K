@@ -29,9 +29,9 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -41,7 +41,7 @@ namespace ProjectK.API.Tests.Security;
 /// </summary>
 public class KurinPolicyHttpIntegrationTests
 {
-    private static readonly string Vykhovnyk = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
 
     [Fact]
     public async Task Unsigning_ShouldBeRefused_WhenTheKurinKeepsUnsignProbe_WhileSigningStillWorks()
@@ -79,7 +79,7 @@ public class KurinPolicyHttpIntegrationTests
     [Fact]
     public async Task APolicyGivingMore_ShouldOpenTheEndpoint_ToAnOfficeTheStaticMapLeavesOut()
     {
-        var hurtkovyy = SystemRoleNames.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy);
+        var hurtkovyy = SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy);
         await using var host = await PolicyTestHost.StartAsync(hurtkovyy);
         var route = $"/api/member/{host.MemberKey}/probes/probe-1/points/p-1/sign";
 
@@ -91,8 +91,8 @@ public class KurinPolicyHttpIntegrationTests
         Assert.Equal(HttpStatusCode.OK, after.StatusCode);
     }
 
-    private static KurinAccessPolicy PolicyOf(KurinCapability capability, PolicyAudience audience, CapabilityReach reach) =>
-        KurinAccessPolicy.FromMatrix(Matrix(capability, audience, reach));
+    private static KurinAccessPolicyModel PolicyOf(KurinCapability capability, PolicyAudience audience, CapabilityReach reach) =>
+        KurinAccessPolicyModel.FromMatrix(Matrix(capability, audience, reach));
 
     private static Dictionary<string, IReadOnlyDictionary<string, string?>> Matrix(
         KurinCapability capability, PolicyAudience audience, CapabilityReach reach) =>
@@ -156,7 +156,7 @@ public class KurinPolicyHttpIntegrationTests
             var scopeReader = ScopeFacts.Repository();
             scopeReader
                 .Setup(x => x.GetScopeAsync(ResourceType.Member, memberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ResourceScope(kurin.KurinKey, groupKey, Guid.NewGuid()));
+                .ReturnsAsync(new ResourceScopeModel(kurin.KurinKey, groupKey, Guid.NewGuid()));
             scopeReader
                 .Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(ScopeFacts.Leading(new[] { groupKey }));
@@ -220,7 +220,7 @@ public class KurinPolicyHttpIntegrationTests
                 new(ClaimTypes.NameIdentifier, authState.UserId.ToString()),
                 new("sub", authState.UserId.ToString()),
                 new("kurinKey", authState.KurinKey.ToString()),
-                new(ClaimTypes.Role, SystemRoleNames.Member),
+                new(ClaimTypes.Role, SystemRoleRules.Member),
                 new(ClaimTypes.Role, authState.Role)
             };
 

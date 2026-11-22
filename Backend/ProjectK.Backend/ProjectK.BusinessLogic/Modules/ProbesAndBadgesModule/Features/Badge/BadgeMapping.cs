@@ -2,7 +2,7 @@ using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.AuditModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 
@@ -16,7 +16,7 @@ internal static class BadgeMapping
     public static BadgeProgressDto ToDto(
         this BadgeProgress entity,
         IEnumerable<KurinAuditEvent> journal,
-        MemberSummary? member = null,
+        MemberSummaryModel? member = null,
         string? memberPhotoUrl = null) => new()
         {
             BadgeProgressKey = entity.BadgeProgressKey,

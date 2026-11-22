@@ -6,8 +6,8 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -19,8 +19,8 @@ namespace ProjectK.API.Tests.Security;
 /// </summary>
 public class SeniorYouthRecordAccessTests
 {
-    private static readonly string Zvyazkovyi = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    private static readonly string Vykhovnyk = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly string Zvyazkovyi = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
 
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly Guid _groupKey = Guid.NewGuid();
@@ -39,7 +39,7 @@ public class SeniorYouthRecordAccessTests
 
         var reader = ScopeFacts.Repository();
         reader.Setup(x => x.GetScopeAsync(ResourceType.Member, _memberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(inKurin ? new ResourceScope(_kurinKey, _groupKey, _ownerUserKey) : null);
+            .ReturnsAsync(inKurin ? new ResourceScopeModel(_kurinKey, _groupKey, _ownerUserKey) : null);
         reader.Setup(x => x.GetPersonAccountKeyAsync(ResourceType.Member, _memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(_ownerUserKey);
         reader.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Leading([_groupKey]));
         reader.Setup(x => x.GetOpenMembershipBranchesAsync(It.IsAny<ResourceType>(), _memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(senior));
@@ -99,7 +99,7 @@ public class SeniorYouthRecordAccessTests
     [Fact]
     public async Task TheSeniorThemself_EntersTheirStupeni_ButNotTheirVmilostiOrYouthAwards()
     {
-        var (service, _) = Arrange(SystemRoleNames.Member, senior: true, callerUserKey: _ownerUserKey);
+        var (service, _) = Arrange(SystemRoleRules.Member, senior: true, callerUserKey: _ownerUserKey);
 
         var badge = await service.CheckAccessAsync(ResourceType.BadgeProgress, ResourceAction.Create, ResourceType.Member, _memberKey);
         var award = await service.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Create, _memberKey);
@@ -125,7 +125,7 @@ public class SeniorYouthRecordAccessTests
     [Fact]
     public async Task AYouth_StillSubmitsTheirOwnVmilist()
     {
-        var (service, _) = Arrange(SystemRoleNames.Member, senior: false, callerUserKey: _ownerUserKey);
+        var (service, _) = Arrange(SystemRoleRules.Member, senior: false, callerUserKey: _ownerUserKey);
 
         Assert.True((await service.CheckAccessAsync(ResourceType.BadgeProgress, ResourceAction.Create, ResourceType.Member, _memberKey)).IsAllowed);
     }

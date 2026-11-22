@@ -1,5 +1,5 @@
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
@@ -12,24 +12,24 @@ namespace ProjectK.Common.Contracts.KurinModule;
 /// </summary>
 public interface IKurinArchiveRepository
 {
-    Task<IReadOnlyList<ArchivedOffice>> GetOfficesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<ArchivedMembership>> GetFormerMembershipsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<DissolvedGroup>> GetDissolvedGroupsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ArchivedOfficeModel>> GetOfficesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ArchivedMembershipModel>> GetFormerMembershipsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<DissolvedGroupModel>> GetDissolvedGroupsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's own names for its roles; a role it did not rename is left out.</summary>
     Task<IReadOnlyDictionary<LeadershipRole, string>> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The holding with its office's гурток, dissolved or not; null unless it is this kurin's.</summary>
-    Task<ArchivedOffice?> FindOfficeAsync(Guid kurinKey, Guid historyKey, CancellationToken cancellationToken = default);
+    Task<ArchivedOfficeModel?> FindOfficeAsync(Guid kurinKey, Guid historyKey, CancellationToken cancellationToken = default);
 
     /// <summary>The membership, ended or not; null unless it is in this kurin.</summary>
-    Task<MembershipPeriod?> FindMembershipAsync(Guid kurinKey, Guid membershipKey, CancellationToken cancellationToken = default);
+    Task<MembershipPeriodModel?> FindMembershipAsync(Guid kurinKey, Guid membershipKey, CancellationToken cancellationToken = default);
 
     /// <summary>Every гурток the membership was ever in, its current one included.</summary>
     Task<IReadOnlyList<Guid>> GetStintGroupKeysAsync(Guid membershipKey, CancellationToken cancellationToken = default);
 
     /// <summary>The dissolved гурток; null unless it is this kurin's.</summary>
-    Task<DissolvedGroup?> FindDissolvedGroupAsync(Guid kurinKey, Guid groupKey, CancellationToken cancellationToken = default);
+    Task<DissolvedGroupModel?> FindDissolvedGroupAsync(Guid kurinKey, Guid groupKey, CancellationToken cancellationToken = default);
 
     /// <summary>Gives a holding its corrected role and dates.</summary>
     Task CorrectOfficeAsync(Guid historyKey, LeadershipRole role, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);

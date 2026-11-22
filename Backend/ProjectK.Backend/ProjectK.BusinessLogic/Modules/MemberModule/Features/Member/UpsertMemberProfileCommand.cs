@@ -12,11 +12,12 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Extensions;
 using GroupEntity = ProjectK.Common.Entities.KurinModule.Group;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
@@ -26,7 +27,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// The member's own data — who they are and where they are placed. Carries no photo and no
 /// account: those are separate use cases, so this one owns exactly the member row.
 /// </summary>
-public sealed class UpsertMemberProfileCommand : IRequest<ServiceResult<MemberProfileWriteResult>>, IHasParentContacts
+public sealed class UpsertMemberProfileCommand : IRequest<ServiceResult<MemberProfileWriteModel>>, IHasParentContacts
 {
     public Guid MemberKey { get; set; }
     public Guid? KurinKey { get; set; }
@@ -59,7 +60,7 @@ public sealed class UpsertMemberProfileCommand : IRequest<ServiceResult<MemberPr
 }
 
 public sealed class UpsertMemberProfileCommandHandler
-    : IRequestHandler<UpsertMemberProfileCommand, ServiceResult<MemberProfileWriteResult>>
+    : IRequestHandler<UpsertMemberProfileCommand, ServiceResult<MemberProfileWriteModel>>
 {
     private readonly IMemberUnitOfWork _unitOfWork;
     // Placement is the kurin's to record, so writing a member still means asking the kurin
@@ -97,7 +98,7 @@ public sealed class UpsertMemberProfileCommandHandler
         _events = events;
     }
 
-    public async Task<ServiceResult<MemberProfileWriteResult>> Handle(
+    public async Task<ServiceResult<MemberProfileWriteModel>> Handle(
         UpsertMemberProfileCommand request,
         CancellationToken cancellationToken)
     {
@@ -133,7 +134,7 @@ public sealed class UpsertMemberProfileCommandHandler
 
         if (string.IsNullOrWhiteSpace(request.Email))
         {
-            return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.BadRequest, MemberErrors.EmailRequired, "An email is required.");
+            return ServiceResult<MemberProfileWriteModel>.Failure(ResultType.BadRequest, MemberErrors.EmailRequired, "An email is required.");
         }
 
         GroupEntity? group = null;
@@ -144,7 +145,7 @@ public sealed class UpsertMemberProfileCommandHandler
 
         if (group == null && (!request.KurinKey.HasValue || request.KurinKey.Value == Guid.Empty))
         {
-            return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.NotFound, MemberErrors.KurinNotFound, "There is no group or kurin to place the member in.");
+            return ServiceResult<MemberProfileWriteModel>.Failure(ResultType.NotFound, MemberErrors.KurinNotFound, "There is no group or kurin to place the member in.");
         }
 
         // Where they are to stand once this is written.
@@ -157,7 +158,7 @@ public sealed class UpsertMemberProfileCommandHandler
             var card = MemberCardFieldRules.Apply(profile.CardFields, request, existing, hiddenFromWriter);
             if (card.Error is not null)
             {
-                return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.BadRequest, MemberErrors.CardFieldRequired, card.Error);
+                return ServiceResult<MemberProfileWriteModel>.Failure(ResultType.BadRequest, MemberErrors.CardFieldRequired, card.Error);
             }
 
             cardExtras = card.CardExtras;
@@ -173,7 +174,7 @@ public sealed class UpsertMemberProfileCommandHandler
 
         if (!MemberProfileWriteRules.TryNormalizePhones(request, existing))
         {
-            return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.BadRequest, PhoneNumberRules.ErrorCode, PhoneNumberRules.InvalidMessage);
+            return ServiceResult<MemberProfileWriteModel>.Failure(ResultType.BadRequest, PhoneNumberRules.ErrorCode, PhoneNumberRules.InvalidMessage);
         }
 
         var wasProfileVerifiedCurrent =
@@ -218,7 +219,7 @@ public sealed class UpsertMemberProfileCommandHandler
                 && PlastLevelHistoryRules.Differs(request.PlastLevelHistories, existing.PlastLevelHistory)
                 && await _access.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, existing.MemberKey, ownerMayChange: true, cancellationToken) is { IsAllowed: false } senior)
             {
-                return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
+                return ServiceResult<MemberProfileWriteModel>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
             }
 
             var shouldMarkProfileStale = wasProfileVerifiedCurrent
@@ -235,7 +236,7 @@ public sealed class UpsertMemberProfileCommandHandler
 
                 if ((emailChanged || phoneChanged) && !CanEditRestrictedFields() && !IsCurrentUserOwner(existing))
                 {
-                    return ServiceResult<MemberProfileWriteResult>.Failure(
+                    return ServiceResult<MemberProfileWriteModel>.Failure(
                         ResultType.BadRequest,
                         MemberErrors.ContactInfoLinked,
                         "Cannot change email or phone number for a member linked to an active user account. The user must update this via their account settings.");
@@ -254,7 +255,7 @@ public sealed class UpsertMemberProfileCommandHandler
                     if (accountEmailToFollow
                         && await _accounts.CheckAvailabilityAsync(request.Email, cancellationToken) != AccountAvailability.Available)
                     {
-                        return ServiceResult<MemberProfileWriteResult>.Failure(
+                        return ServiceResult<MemberProfileWriteModel>.Failure(
                             ResultType.Conflict,
                             MemberErrors.EmailTaken,
                             "This email is already used by another account or registration.");
@@ -317,12 +318,12 @@ public sealed class UpsertMemberProfileCommandHandler
         var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The member could not be saved.");
+            return ServiceResult<MemberProfileWriteModel>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The member could not be saved.");
         }
 
-        return new ServiceResult<MemberProfileWriteResult>(
+        return new ServiceResult<MemberProfileWriteModel>(
             ResultType.Success,
-            new MemberProfileWriteResult(
+            new MemberProfileWriteModel(
                 existing.MemberKey,
                 isCreated,
                 wasProfileVerifiedCurrent,

@@ -4,9 +4,9 @@ namespace ProjectK.Common.Contracts.ProbesAndBadgesModule;
 
 public interface IBadgesCatalogReader
 {
-    BadgesMetadata GetBadgesMetadata();
+    BadgesMetadataDto GetBadgesMetadata();
 
-    IReadOnlyList<Badge> GetBadges(int take);
+    IReadOnlyList<BadgeDto> GetBadges(int take);
 
-    Badge? GetBadgeById(string id);
+    BadgeDto? GetBadgeById(string id);
 }

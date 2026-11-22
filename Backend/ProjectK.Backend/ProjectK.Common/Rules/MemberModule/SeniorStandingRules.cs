@@ -1,6 +1,6 @@
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Rules.MemberModule;
 
@@ -15,7 +15,7 @@ public static class SeniorStandingRules
     /// Whether the open memberships make the person a senior. While they are still a юнак in an УПЮ
     /// kurin, they are a юнак, whatever else they are too.
     /// </summary>
-    public static bool StandsInSeniorKurin(IReadOnlyCollection<MembershipBranchRow> open)
+    public static bool StandsInSeniorKurin(IReadOnlyCollection<MembershipBranchRowModel> open)
         => open.Any(row => KurinBranchSetRules.IsSenior(row.Branch))
            && !open.Any(row => row.Branch == KurinBranch.UPYu && row.Kind == MembershipKind.Youth);
 }

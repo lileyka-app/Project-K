@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.API.Security;
 
@@ -16,7 +16,7 @@ public static class SavedSessionsCookie
     public const string Name = "savedSessions";
     private const char Separator = ',';
 
-    public static void Write(HttpContext context, IReadOnlyCollection<SavedSession> sessions)
+    public static void Write(HttpContext context, IReadOnlyCollection<SavedSessionModel> sessions)
     {
         if (sessions.Count == 0)
         {

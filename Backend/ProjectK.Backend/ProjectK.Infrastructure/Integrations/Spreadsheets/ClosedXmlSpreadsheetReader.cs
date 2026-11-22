@@ -1,14 +1,14 @@
 using System.Globalization;
 using ClosedXML.Excel;
 using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Dtos.KurinModule;
 
 namespace ProjectK.Infrastructure.Integrations.Spreadsheets;
 
 /// <inheritdoc />
 public sealed class ClosedXmlSpreadsheetReader : ISpreadsheetReader
 {
-    public IReadOnlyList<SheetRow> Read(Stream content, int maxRows)
+    public IReadOnlyList<SheetRowDto> Read(Stream content, int maxRows)
     {
         using var workbook = new XLWorkbook(content);
         var sheet = workbook.Worksheets.FirstOrDefault();
@@ -24,7 +24,7 @@ public sealed class ClosedXmlSpreadsheetReader : ISpreadsheetReader
         }
 
         var width = used.ColumnCount();
-        var rows = new List<SheetRow>();
+        var rows = new List<SheetRowDto>();
 
         foreach (var row in used.Rows())
         {
@@ -45,7 +45,7 @@ public sealed class ClosedXmlSpreadsheetReader : ISpreadsheetReader
                 continue;
             }
 
-            rows.Add(new SheetRow(row.WorksheetRow().RowNumber(), cells));
+            rows.Add(new SheetRowDto(row.WorksheetRow().RowNumber(), cells));
         }
 
         return rows;

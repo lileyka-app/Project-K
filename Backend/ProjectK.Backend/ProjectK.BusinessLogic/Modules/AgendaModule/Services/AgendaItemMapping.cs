@@ -1,8 +1,8 @@
 using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
 using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
@@ -14,14 +14,14 @@ public static class AgendaItemMapping
 {
     public static AgendaItemDto Create(
         AgendaItem item,
-        AgendaViewerContext viewer,
+        AgendaViewerContextModel viewer,
         string kurinLabel,
         IReadOnlyDictionary<Guid, string> groupNames,
         IReadOnlyDictionary<Guid, string> memberNames,
         IReadOnlyDictionary<Guid, string> creatorNames,
         IReadOnlyDictionary<Guid, string> targetLabels,
         IReadOnlyDictionary<Guid, AgendaCategory> categories,
-        AgendaRoster roster,
+        AgendaRosterModel roster,
         DateTime? occurrenceStartUtc = null,
         DateTime? occurrenceEndUtc = null)
     {
@@ -88,8 +88,8 @@ public static class AgendaItemMapping
     private static AgendaAssignmentDto ToDto(
         AgendaItem item,
         AgendaAssignment assignment,
-        AgendaViewerContext viewer,
-        AgendaRoster roster,
+        AgendaViewerContextModel viewer,
+        AgendaRosterModel roster,
         string kurinLabel,
         IReadOnlyDictionary<Guid, string> groupNames,
         IReadOnlyDictionary<Guid, string> memberNames,

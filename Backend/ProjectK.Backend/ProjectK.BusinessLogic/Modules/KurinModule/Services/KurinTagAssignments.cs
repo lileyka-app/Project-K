@@ -3,9 +3,9 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Records.AuditModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -77,7 +77,7 @@ internal sealed class KurinTagAssignments
     {
         _uow.KurinTags.AddAssignment(new MemberTag { KurinTagKey = tag.KurinTagKey, MemberKey = memberKey });
         await _audit.RecordAsync(
-            new AuditRecord(AuditArea.Tag, AuditActionNames.Tag.Put, tag.KurinTagKey, tag.Name,
+            new AuditModel(AuditArea.Tag, AuditActionRules.Tag.Put, tag.KurinTagKey, tag.Name,
                 SubjectMemberKey: memberKey, KurinKey: tag.KurinKey),
             cancellationToken);
     }
@@ -86,7 +86,7 @@ internal sealed class KurinTagAssignments
     {
         _uow.KurinTags.RemoveAssignment(assignment);
         await _audit.RecordAsync(
-            new AuditRecord(AuditArea.Tag, AuditActionNames.Tag.TakenOff, tag.KurinTagKey, tag.Name,
+            new AuditModel(AuditArea.Tag, AuditActionRules.Tag.TakenOff, tag.KurinTagKey, tag.Name,
                 SubjectMemberKey: assignment.MemberKey, KurinKey: tag.KurinKey),
             cancellationToken);
     }

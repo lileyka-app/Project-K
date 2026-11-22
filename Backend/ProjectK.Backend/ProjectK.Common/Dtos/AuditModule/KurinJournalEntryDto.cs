@@ -18,5 +18,5 @@ public sealed record KurinJournalEntryDto(
     string? SubjectMemberName,
     Guid SubjectKey,
     string SubjectLabel,
-    IReadOnlyList<AuditChange> Changes,
+    IReadOnlyList<AuditChangeDto> Changes,
     string? Note);

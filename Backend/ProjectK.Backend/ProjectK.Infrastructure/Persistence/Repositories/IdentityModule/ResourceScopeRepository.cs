@@ -4,9 +4,9 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Infrastructure.Persistence;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
 
@@ -19,7 +19,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
         _context = context;
     }
 
-    public async Task<ResourceScope?> GetScopeAsync(
+    public async Task<ResourceScopeModel?> GetScopeAsync(
         ResourceType resourceType,
         Guid resourceKey,
         Guid inKurinKey,
@@ -42,43 +42,43 @@ public class ResourceScopeRepository : IResourceScopeRepository
             // A tag is the kurin's; addressed by its own key when an agenda item is aimed at it.
             ResourceType.MemberTag => await _context.KurinTags
                 .Where(t => t.KurinTagKey == resourceKey)
-                .Select(t => new ResourceScope(t.KurinKey, null, null))
+                .Select(t => new ResourceScopeModel(t.KurinKey, null, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
             ResourceType.Group => await _context.Groups
                 .Where(g => g.GroupKey == resourceKey)
-                .Select(g => new ResourceScope(g.KurinKey, g.GroupKey, null))
+                .Select(g => new ResourceScopeModel(g.KurinKey, g.GroupKey, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
             ResourceType.Kurin => await _context.Kurins
                 .Where(k => k.KurinKey == resourceKey)
-                .Select(k => new ResourceScope(k.KurinKey, null, null))
+                .Select(k => new ResourceScopeModel(k.KurinKey, null, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
             // A box is addressed by what owns it: a гурток's by the гурток, the kurin's by the kurin.
             ResourceType.GroupDues => await _context.Groups
                 .Where(g => g.GroupKey == resourceKey)
-                .Select(g => new ResourceScope(g.KurinKey, g.GroupKey, null))
+                .Select(g => new ResourceScopeModel(g.KurinKey, g.GroupKey, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
             ResourceType.GroupScore or ResourceType.GroupProbeEdition => await _context.Groups
                 .Where(g => g.GroupKey == resourceKey)
-                .Select(g => new ResourceScope(g.KurinKey, g.GroupKey, null))
+                .Select(g => new ResourceScopeModel(g.KurinKey, g.GroupKey, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
             ResourceType.KurinScore or ResourceType.KurinScorePrivate or ResourceType.KurinSettings => await _context.Kurins
                 .Where(k => k.KurinKey == resourceKey)
-                .Select(k => new ResourceScope(k.KurinKey, null, null))
+                .Select(k => new ResourceScopeModel(k.KurinKey, null, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
             ResourceType.KurinDues => await _context.Kurins
                 .Where(k => k.KurinKey == resourceKey)
-                .Select(k => new ResourceScope(k.KurinKey, null, null))
+                .Select(k => new ResourceScopeModel(k.KurinKey, null, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
             ResourceType.PlanningSession => await _context.PlanningSessions
                 .Where(p => p.PlanningSessionKey == resourceKey)
-                .Select(p => new ResourceScope(p.KurinKey, null, p.CreatedByUserKey))
+                .Select(p => new ResourceScopeModel(p.KurinKey, null, p.CreatedByUserKey))
                 .FirstOrDefaultAsync(cancellationToken),
 
             ResourceType.Leadership => await GetLeadershipScopeAsync(resourceKey, cancellationToken),
@@ -105,7 +105,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
         };
     }
 
-    public async Task<IReadOnlyList<MembershipBranchRow>> GetOpenMembershipBranchesAsync(
+    public async Task<IReadOnlyList<MembershipBranchRowModel>> GetOpenMembershipBranchesAsync(
         ResourceType resourceType,
         Guid resourceKey,
         CancellationToken cancellationToken = default)
@@ -119,7 +119,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
                 from membership in _context.Memberships
                 where membership.MemberKey == memberKey && membership.LeftAtUtc == null
                 join branch in _context.Set<KurinBranchNumber>() on membership.KurinKey equals branch.KurinKey
-                select new MembershipBranchRow(membership.Kind, branch.Branch))
+                select new MembershipBranchRowModel(membership.Kind, branch.Branch))
             .ToListAsync(cancellationToken);
     }
 
@@ -161,7 +161,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
         };
     }
 
-    private Task<ResourceScope?> MembershipScopeAsync(
+    private Task<ResourceScopeModel?> MembershipScopeAsync(
         Guid memberKey,
         Guid inKurinKey,
         CancellationToken cancellationToken)
@@ -169,10 +169,10 @@ public class ResourceScopeRepository : IResourceScopeRepository
             .Where(ms => ms.MemberKey == memberKey
                          && ms.KurinKey == inKurinKey
                          && ms.LeftAtUtc == null)
-            .Select(ms => new ResourceScope(ms.KurinKey, ms.GroupKey, ms.UserKey))
+            .Select(ms => new ResourceScopeModel(ms.KurinKey, ms.GroupKey, ms.UserKey))
             .FirstOrDefaultAsync(cancellationToken);
 
-    private async Task<ResourceScope?> ProgressScopeAsync(
+    private async Task<ResourceScopeModel?> ProgressScopeAsync(
         IQueryable<Guid> memberKeys,
         Guid inKurinKey,
         CancellationToken cancellationToken)
@@ -183,7 +183,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
             : await MembershipScopeAsync(memberKey, inKurinKey, cancellationToken);
     }
 
-    public async Task<LedGroupSourcesRow> GetLedGroupSourcesAsync(
+    public async Task<LedGroupSourcesRowModel> GetLedGroupSourcesAsync(
         Guid userKey,
         Guid kurinKey,
         CancellationToken cancellationToken = default)
@@ -217,14 +217,14 @@ public class ResourceScopeRepository : IResourceScopeRepository
             .Select(ms => ms.GroupKey)
             .FirstOrDefaultAsync(cancellationToken);
 
-        return new LedGroupSourcesRow(officeGroups, assigned, ownGroupKey);
+        return new LedGroupSourcesRowModel(officeGroups, assigned, ownGroupKey);
     }
 
     /// <summary>
     /// An agenda item is owned by its author and reaches every гурток it is assigned to, so a
     /// Виховник moderates anything targeting a group he leads.
     /// </summary>
-    private async Task<ResourceScope?> GetAgendaItemScopeAsync(Guid agendaItemKey, CancellationToken cancellationToken)
+    private async Task<ResourceScopeModel?> GetAgendaItemScopeAsync(Guid agendaItemKey, CancellationToken cancellationToken)
     {
         var item = await _context.AgendaItems
             .Where(a => a.AgendaItemKey == agendaItemKey)
@@ -242,7 +242,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
             .Distinct()
             .ToListAsync(cancellationToken);
 
-        return new ResourceScope(item.KurinKey, null, item.CreatedByUserKey, groupKeys);
+        return new ResourceScopeModel(item.KurinKey, null, item.CreatedByUserKey, groupKeys);
     }
 
     /// <summary>
@@ -250,7 +250,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
     /// any of them may open it, and the read itself narrows the entries to his гуртки. A scope of
     /// the kurin alone would refuse every own-group reader at the door.
     /// </summary>
-    private async Task<ResourceScope?> GetJournalScopeAsync(Guid kurinKey, CancellationToken cancellationToken)
+    private async Task<ResourceScopeModel?> GetJournalScopeAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
         if (!await _context.Kurins.AnyAsync(k => k.KurinKey == kurinKey, cancellationToken))
         {
@@ -262,10 +262,10 @@ public class ResourceScopeRepository : IResourceScopeRepository
             .Select(g => g.GroupKey)
             .ToListAsync(cancellationToken);
 
-        return new ResourceScope(kurinKey, null, null, groupKeys);
+        return new ResourceScopeModel(kurinKey, null, null, groupKeys);
     }
 
-    private async Task<ResourceScope?> GetLeadershipScopeAsync(Guid leadershipKey, CancellationToken cancellationToken)
+    private async Task<ResourceScopeModel?> GetLeadershipScopeAsync(Guid leadershipKey, CancellationToken cancellationToken)
     {
         var leadership = await _context.Leaderships
             .Where(l => l.LeadershipKey == leadershipKey)
@@ -279,7 +279,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
 
         if (leadership.KurinKey.HasValue)
         {
-            return new ResourceScope(leadership.KurinKey.Value, leadership.GroupKey, null);
+            return new ResourceScopeModel(leadership.KurinKey.Value, leadership.GroupKey, null);
         }
 
         if (!leadership.GroupKey.HasValue)
@@ -289,7 +289,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
 
         return await _context.Groups
             .Where(g => g.GroupKey == leadership.GroupKey.Value)
-            .Select(g => new ResourceScope(g.KurinKey, g.GroupKey, null))
+            .Select(g => new ResourceScopeModel(g.KurinKey, g.GroupKey, null))
             .FirstOrDefaultAsync(cancellationToken);
     }
 }

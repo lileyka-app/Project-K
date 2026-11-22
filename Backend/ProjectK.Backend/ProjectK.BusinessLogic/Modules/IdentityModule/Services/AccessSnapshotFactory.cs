@@ -1,6 +1,6 @@
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -14,12 +14,12 @@ public sealed class AccessSnapshotFactory : IAccessSnapshotFactory
         _permissions = permissions;
     }
 
-    public async Task<AccessSnapshot> CreateAsync(AccessContext access, CancellationToken cancellationToken = default)
+    public async Task<AccessSnapshotDto> CreateAsync(AccessContextModel access, CancellationToken cancellationToken = default)
     {
         // The kurin's own policy, so the client hides exactly what the server would refuse.
         var permissions = await _permissions.ResolveAsync(access.Roles, access.KurinKey, cancellationToken);
 
-        return new AccessSnapshot
+        return new AccessSnapshotDto
         {
             IsAdmin = access.IsAdmin,
             Roles = [.. access.Roles],

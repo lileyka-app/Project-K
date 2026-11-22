@@ -6,7 +6,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
 
@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
 /// Adds a край, such as one Plast registers after this instance was set up. The code is the
 /// country's ISO 3166 code where there is one: the phone field takes its country from it.
 /// </summary>
-public sealed record CreateKraiCommand(string Code, string Name, KraiProfileDocument? Document) : IRequest<ServiceResult<KraiDto>>;
+public sealed record CreateKraiCommand(string Code, string Name, KraiProfileDocumentDto? Document) : IRequest<ServiceResult<KraiDto>>;
 
 public sealed class CreateKraiCommandHandler : IRequestHandler<CreateKraiCommand, ServiceResult<KraiDto>>
 {
@@ -57,7 +57,7 @@ public sealed class CreateKraiCommandHandler : IRequestHandler<CreateKraiCommand
         // Left to the defaults, a край offers the вмілості marked with its own code, and the
         // catalogue marks only ua and pl: a new край would see none.
         var document = KraiProfileJsonRules.Normalize(request.Document
-            ?? new KraiProfileDocument { Catalog = new KraiCatalogDocument { BadgeSources = [Krai.Ukraine] } });
+            ?? new KraiProfileDocumentDto { Catalog = new KraiCatalogDocumentDto { BadgeSources = [Krai.Ukraine] } });
         var errors = KraiProfileJsonRules.Validate(document);
         if (errors.Count > 0)
         {
@@ -77,7 +77,7 @@ public sealed class CreateKraiCommandHandler : IRequestHandler<CreateKraiCommand
         {
             KraiCode = code,
             Revision = 1,
-            SchemaVersion = KraiProfileDocument.CurrentSchemaVersion,
+            SchemaVersion = KraiProfileDocumentDto.CurrentSchemaVersion,
             Json = json,
             CreatedAtUtc = now,
             CreatedByUserKey = _currentUser.UserId,

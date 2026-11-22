@@ -33,7 +33,7 @@ public class LoginResponseService : ILoginResponseService
         // Sign in, refresh and switching kurin all ask the same question here.
         var access = await _access.ResolveAsync(user, cancellationToken);
 
-        var jwt = new JwtResponse
+        var jwt = new JwtResponseDto
         {
             AccessToken = _jwtService.GenerateAccessToken(user.Id.ToString(), user.Email!, access.Roles, access.KurinKey?.ToString(), user.TwoFactorEnabled),
             RefreshToken = _jwtService.GenerateRefreshToken()

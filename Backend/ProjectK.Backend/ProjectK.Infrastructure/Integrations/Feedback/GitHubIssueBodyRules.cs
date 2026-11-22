@@ -1,5 +1,5 @@
 using System.Text;
-using ProjectK.Common.Records.NotificationsModule;
+using ProjectK.Common.Models.NotificationsModule;
 
 namespace ProjectK.Infrastructure.Integrations.Feedback;
 
@@ -13,7 +13,7 @@ public static class GitHubIssueBodyRules
     /// <summary>Zero-width joiner after the at-sign: reads the same, no longer a mention.</summary>
     private const string DefusedAt = "@\u200D";
 
-    public static string Compose(ProblemReport report, string? apiVersion)
+    public static string Compose(ProblemReportModel report, string? apiVersion)
     {
         var body = new StringBuilder();
 

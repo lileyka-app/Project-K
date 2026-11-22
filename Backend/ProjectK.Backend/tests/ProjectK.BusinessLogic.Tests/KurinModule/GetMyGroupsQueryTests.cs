@@ -10,8 +10,8 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule;
 
@@ -37,11 +37,11 @@ public class GetMyGroupsQueryTests
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new MembershipRecord(Guid.NewGuid(), Kurin, 51, KurinBranch.UPYu, null, ownGroup, null, MembershipKind.Youth, DateTime.UtcNow, null)
+            new MembershipDto(Guid.NewGuid(), Kurin, 51, KurinBranch.UPYu, null, ownGroup, null, MembershipKind.Youth, DateTime.UtcNow, null)
         ]);
         var members = new Mock<IMemberDirectory>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(Person, User, "Оксана", "Паливода", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));
         members.Setup(m => m.GetLevelsAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         var scopes = ScopeFacts.Repository();
@@ -57,7 +57,7 @@ public class GetMyGroupsQueryTests
 
         var offices = new Mock<IOfficeDirectory>();
         offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(holdsOffice ? [new MemberOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy)] : []);
+            .ReturnsAsync(holdsOffice ? [new MemberOfficeModel(LeadershipType.Group, LeadershipRole.Hurtkoviy)] : []);
 
         return new GetMyGroupsQueryHandler(
             new CurrentMember(user.Object, members.Object, memberships.Object), offices.Object, UnitOfWorks.WithScopes(scopes.Object, unitOfWork), links.Object, user.Object, ScopeFacts.Reader(scopes.Object));

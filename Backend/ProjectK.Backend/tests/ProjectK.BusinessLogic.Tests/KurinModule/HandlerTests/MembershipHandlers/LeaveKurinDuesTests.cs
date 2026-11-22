@@ -51,7 +51,7 @@ public class LeaveKurinDuesTests
             ]);
     }
 
-    private static MembershipRecord Stretch(Guid key, Guid kurinKey, DateTime? leftAtUtc) =>
+    private static MembershipDto Stretch(Guid key, Guid kurinKey, DateTime? leftAtUtc) =>
         new(key, kurinKey, 1, KurinBranch.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-3), leftAtUtc);
 
     private LeaveKurinCommandHandler Handler() =>

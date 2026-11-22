@@ -2,7 +2,7 @@ using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -45,7 +45,7 @@ public sealed class ResourceScopeService
     /// Whether <paramref name="grantedScope"/> reaches the resource, which must also stand in the kurin
     /// the current user acts in.
     /// </summary>
-    public async Task<ResourceAccessDecision> CheckAsync(
+    public async Task<ResourceAccessDecisionModel> CheckAsync(
         AccessScope grantedScope,
         ResourceType scopeResourceType,
         Guid scopeResourceKey,
@@ -54,13 +54,13 @@ public sealed class ResourceScopeService
         var currentKurinKey = _currentUserContext.KurinKey;
         if (currentKurinKey is null)
         {
-            return ResourceAccessDecision.Deny("Current user does not have kurin scope claim.");
+            return ResourceAccessDecisionModel.Deny("Current user does not have kurin scope claim.");
         }
 
         var scope = await _scopeRepository.GetScopeAsync(scopeResourceType, scopeResourceKey, currentKurinKey.Value, cancellationToken);
         if (scope is null)
         {
-            return ResourceAccessDecision.Deny("Resource was not found or has no resolvable scope.");
+            return ResourceAccessDecisionModel.Deny("Resource was not found or has no resolvable scope.");
         }
 
         var scopeDecision = await EvaluateAsync(grantedScope, scope, currentKurinKey.Value, cancellationToken);
@@ -71,26 +71,26 @@ public sealed class ResourceScopeService
 
         if (scope.KurinKey != currentKurinKey.Value)
         {
-            return ResourceAccessDecision.Deny("Resource belongs to a different kurin scope.");
+            return ResourceAccessDecisionModel.Deny("Resource belongs to a different kurin scope.");
         }
 
-        return ResourceAccessDecision.Allow("Permission and resource scope checks passed.");
+        return ResourceAccessDecisionModel.Allow("Permission and resource scope checks passed.");
     }
 
     /// <summary>
     /// Whether <paramref name="grantedScope"/> reaches a resource already resolved to
     /// <paramref name="scope"/>; the kurin it stands in is the caller's to compare.
     /// </summary>
-    public async Task<ResourceAccessDecision> EvaluateAsync(
+    public async Task<ResourceAccessDecisionModel> EvaluateAsync(
         AccessScope grantedScope,
-        ResourceScope scope,
+        ResourceScopeModel scope,
         Guid currentKurinKey,
         CancellationToken cancellationToken)
     {
         switch (grantedScope)
         {
             case AccessScope.KurinWide:
-                return ResourceAccessDecision.Allow("Kurin-wide permission; validating kurin scope.");
+                return ResourceAccessDecisionModel.Allow("Kurin-wide permission; validating kurin scope.");
 
             case AccessScope.Own:
                 return ValidateOwnership(scope);
@@ -99,41 +99,41 @@ public sealed class ResourceScopeService
                 return await ValidateOwnGroupsAsync(scope, currentKurinKey, cancellationToken);
 
             default:
-                return ResourceAccessDecision.Deny("Unknown access scope.");
+                return ResourceAccessDecisionModel.Deny("Unknown access scope.");
         }
     }
 
-    private ResourceAccessDecision ValidateOwnership(ResourceScope scope)
+    private ResourceAccessDecisionModel ValidateOwnership(ResourceScopeModel scope)
     {
         var currentUserId = _currentUserContext.UserId;
         if (currentUserId is null)
         {
-            return ResourceAccessDecision.Deny("Current user id claim is missing.");
+            return ResourceAccessDecisionModel.Deny("Current user id claim is missing.");
         }
 
         if (!scope.MemberUserKey.HasValue || scope.MemberUserKey.Value != currentUserId.Value)
         {
-            return ResourceAccessDecision.Deny("Permission is limited to own resources.");
+            return ResourceAccessDecisionModel.Deny("Permission is limited to own resources.");
         }
 
-        return ResourceAccessDecision.Allow("Ownership check passed.");
+        return ResourceAccessDecisionModel.Allow("Ownership check passed.");
     }
 
-    private async Task<ResourceAccessDecision> ValidateOwnGroupsAsync(
-        ResourceScope scope,
+    private async Task<ResourceAccessDecisionModel> ValidateOwnGroupsAsync(
+        ResourceScopeModel scope,
         Guid currentKurinKey,
         CancellationToken cancellationToken)
     {
         var currentUserId = _currentUserContext.UserId;
         if (currentUserId is null)
         {
-            return ResourceAccessDecision.Deny("Current user id claim is missing.");
+            return ResourceAccessDecisionModel.Deny("Current user id claim is missing.");
         }
 
         // Managing one's own record is always allowed within a group-scoped grant.
         if (scope.MemberUserKey.HasValue && scope.MemberUserKey.Value == currentUserId.Value)
         {
-            return ResourceAccessDecision.Allow("Own record within group-scoped permission.");
+            return ResourceAccessDecisionModel.Allow("Own record within group-scoped permission.");
         }
 
         var ledGroupKeys = await _cache.GetOrCreateAsync(
@@ -145,7 +145,7 @@ public sealed class ResourceScopeService
 
         if (ledGroupKeys.Count == 0)
         {
-            return ResourceAccessDecision.Deny("No groups are led by the current user.");
+            return ResourceAccessDecisionModel.Deny("No groups are led by the current user.");
         }
 
         var reachesLedGroup =
@@ -154,9 +154,9 @@ public sealed class ResourceScopeService
 
         if (!reachesLedGroup)
         {
-            return ResourceAccessDecision.Deny("Permission is limited to led groups.");
+            return ResourceAccessDecisionModel.Deny("Permission is limited to led groups.");
         }
 
-        return ResourceAccessDecision.Allow("Led-group scope check passed.");
+        return ResourceAccessDecisionModel.Allow("Led-group scope check passed.");
     }
 }

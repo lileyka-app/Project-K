@@ -10,11 +10,11 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 
@@ -99,11 +99,11 @@ public sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemb
         _unitOfWork.MemberAwards.Update(award, cancellationToken);
 
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Award,
-                approved ? AuditActionNames.Award.Confirmed : AuditActionNames.Award.Rejected,
+                approved ? AuditActionRules.Award.Confirmed : AuditActionRules.Award.Rejected,
                 award.MemberAwardKey,
-                KurinReportNames.AwardLevel(awardLevel),
+                KurinReportRules.AwardLevel(awardLevel),
                 award.MemberKey,
                 AuditChangeRules.Of(("status", fromStatus, award.Status))),
             cancellationToken);

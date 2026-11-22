@@ -47,7 +47,7 @@ public sealed class AccountSessionsEndedEventHandler : INotificationHandler<Doma
             Severity = AppNotificationSeverity.Warn,
             Title = "Посилання на календар вимкнено",
             Body = "Після зміни в безпеці акаунта старе посилання більше не оновлює твій календар. Створи нове в налаштуваннях і додай його в календар знову.",
-            Route = CalendarFeedNames.SettingsRoute,
+            Route = CalendarFeedRules.SettingsRoute,
             DeduplicationKey = $"calendar-feed-revoked:{userKey}"
         }, cancellationToken);
     }

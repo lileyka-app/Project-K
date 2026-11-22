@@ -1,8 +1,8 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
-using CatalogBadge = ProjectK.Common.Dtos.ProbesAndBadgesModule.Badge;
+using ProjectK.Common.Models.Shared;
+using CatalogBadge = ProjectK.Common.Dtos.ProbesAndBadgesModule.BadgeDto;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 

@@ -4,6 +4,7 @@ using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.KraiModule;
 
@@ -15,8 +16,8 @@ public class KurinLocaleTests
     private static Mock<IKraiProfileDirectory> Profile(string timeZone)
     {
         var profiles = new Mock<IKraiProfileDirectory>();
-        profiles.Setup(p => p.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(new KraiProfile(
-            "cz", "Чехія", 1, new KraiCatalogSettings(["cz"], []), new KraiLocaleSettings("CZK", timeZone, "cs-CZ"), KraiCardFieldsSettings.Default, KraiDuesSettings.Default));
+        profiles.Setup(p => p.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(new KraiProfileDto(
+            "cz", "Чехія", 1, new KraiCatalogSettingsDto(["cz"], []), new KraiLocaleSettingsDto("CZK", timeZone, "cs-CZ"), KraiCardFieldsSettingsDto.Default, KraiDuesSettingsDto.Default));
         return profiles;
     }
 
@@ -54,8 +55,8 @@ public class KurinLocaleTests
         var toronto = await Profile("America/Toronto").Object.DuesKraiForKurinAsync(Kurin, default);
         var lateOn31March = new DateTimeOffset(2026, 3, 31, 23, 30, 0, TimeSpan.Zero);
 
-        prague.QuarterOf(lateOn31March).Should().Be(new Common.Records.DuesModule.DuesQuarter(2026, 2));
-        toronto.QuarterOf(lateOn31March).Should().Be(new Common.Records.DuesModule.DuesQuarter(2026, 1));
+        prague.QuarterOf(lateOn31March).Should().Be(new Common.Models.DuesModule.DuesQuarterModel(2026, 2));
+        toronto.QuarterOf(lateOn31March).Should().Be(new Common.Models.DuesModule.DuesQuarterModel(2026, 1));
         prague.Today(lateOn31March).Should().Be(new DateOnly(2026, 4, 1));
     }
 

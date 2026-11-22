@@ -12,8 +12,8 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
@@ -108,7 +108,7 @@ public sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Approve
 
         // 2. Create the inactive account and its invitation
         var provisioned = await _accountProvisioning.ProvisionAsync(
-            new AccountProvisioningRequest(
+            new AccountProvisioningRequestModel(
                 entry.Email,
                 entry.FirstName,
                 entry.LastName,

@@ -1,5 +1,5 @@
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.Common.Contracts.AgendaModule;
 
@@ -22,7 +22,7 @@ public interface IAgendaRsvpWriter
     /// occurrence starting at <paramref name="occurrenceStartUtc"/> (null for a one-off).
     /// </summary>
     Task<AgendaRsvpOutcome> AnswerAsync(
-        IReadOnlyCollection<AgendaViewerContext> viewers,
+        IReadOnlyCollection<AgendaViewerContextModel> viewers,
         Guid agendaItemKey,
         DateTime? occurrenceStartUtc,
         AgendaRsvpStatus status,

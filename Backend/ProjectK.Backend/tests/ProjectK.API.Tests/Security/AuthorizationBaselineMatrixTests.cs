@@ -165,8 +165,8 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<KurinDuesController, Guid, Guid>>(nameof(KurinDuesController.DeleteConcessionGrant), "RequireUser");
 
         // Score: the table is every member's; who scores which гурток is asked per person in the handler.
-        yield return Row<Action<KurinScoreController, Guid, ScorePeriodQuery>>(nameof(KurinScoreController.Get), "RequireUser");
-        yield return Row<Action<KurinScoreController, Guid, Guid, ScorePeriodQuery>>(nameof(KurinScoreController.GetGroup), "RequireUser");
+        yield return Row<Action<KurinScoreController, Guid, ScorePeriodRequest>>(nameof(KurinScoreController.Get), "RequireUser");
+        yield return Row<Action<KurinScoreController, Guid, Guid, ScorePeriodRequest>>(nameof(KurinScoreController.GetGroup), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid, string>>(nameof(KurinScoreController.GetSheet), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid, string, MarkAttendanceRequest>>(nameof(KurinScoreController.MarkAttendance), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid, string, Guid>>(nameof(KurinScoreController.UnmarkAttendance), "RequireUser");
@@ -184,7 +184,7 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<KurinScoreController, Guid, UpsertScoreStageRequest>>(nameof(KurinScoreController.CreateStage), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid, UpsertScoreStageRequest>>(nameof(KurinScoreController.UpdateStage), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid>>(nameof(KurinScoreController.DeleteStage), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, ScorePeriodQuery>>(nameof(PrivateScoreController.Get), "RequireUser");
+        yield return Row<Action<PrivateScoreController, Guid, ScorePeriodRequest>>(nameof(PrivateScoreController.Get), "RequireUser");
         yield return Row<Action<PrivateScoreController, Guid, UpsertPrivateScoreEntryRequest>>(nameof(PrivateScoreController.CreateEntry), "RequireUser");
         yield return Row<Action<PrivateScoreController, Guid, Guid, UpsertPrivateScoreEntryRequest>>(nameof(PrivateScoreController.UpdateEntry), "RequireUser");
         yield return Row<Action<PrivateScoreController, Guid, Guid>>(nameof(PrivateScoreController.DeleteEntry), "RequireUser");

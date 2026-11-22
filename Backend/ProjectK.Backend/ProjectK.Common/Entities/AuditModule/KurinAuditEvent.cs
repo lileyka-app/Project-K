@@ -8,7 +8,7 @@ namespace ProjectK.Common.Entities.AuditModule;
 /// One entry of a kurin's journal: who did what to whom, and what changed. Append-only and held by
 /// key, with no foreign keys: the actor and the subject are kept as they were named at the time, so
 /// an entry outlives the person, the гурток and the record it describes. A person's private data is
-/// never stored here — see <see cref="AuditChange.Redacted"/>.
+/// never stored here — see <see cref="AuditChangeDto.Redacted"/>.
 /// </summary>
 public class KurinAuditEvent
 {
@@ -33,7 +33,7 @@ public class KurinAuditEvent
 
     public AuditArea Area { get; set; }
 
-    /// <summary>One of <see cref="AuditActionNames"/>.</summary>
+    /// <summary>One of <see cref="AuditActionRules"/>.</summary>
     public string Action { get; set; } = string.Empty;
 
     /// <summary>The person the entry is about, when it is about a person.</summary>
@@ -54,6 +54,6 @@ public class KurinAuditEvent
     /// <summary>What that record was called at the time.</summary>
     public string SubjectLabel { get; set; } = string.Empty;
 
-    public List<AuditChange> Changes { get; set; } = [];
+    public List<AuditChangeDto> Changes { get; set; } = [];
     public string? Note { get; set; }
 }

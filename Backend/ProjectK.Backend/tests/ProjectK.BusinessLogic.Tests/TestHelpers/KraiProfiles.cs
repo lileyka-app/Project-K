@@ -10,9 +10,9 @@ public static class KraiProfiles
     public static IKraiProfileDirectory Paying(Guid kurinKey, string upstream)
     {
         var profiles = new Mock<IKraiProfileDirectory>();
-        profiles.Setup(p => p.GetForKurinAsync(kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(new KraiProfile(
-            "cz", "Чехія", 1, new KraiCatalogSettings(["cz"], []), new KraiLocaleSettings("CZK", "Europe/Prague", "cs-CZ"),
-            KraiCardFieldsSettings.Default, new KraiDuesSettings(upstream)));
+        profiles.Setup(p => p.GetForKurinAsync(kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(new KraiProfileDto(
+            "cz", "Чехія", 1, new KraiCatalogSettingsDto(["cz"], []), new KraiLocaleSettingsDto("CZK", "Europe/Prague", "cs-CZ"),
+            KraiCardFieldsSettingsDto.Default, new KraiDuesSettingsDto(upstream)));
         return profiles.Object;
     }
 }

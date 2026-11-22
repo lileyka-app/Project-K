@@ -2,8 +2,8 @@ using MediatR;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
 

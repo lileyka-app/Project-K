@@ -10,10 +10,10 @@ namespace ProjectK.Common.Dtos.MemberModule;
 /// </summary>
 public sealed record MemberDossierDto(
     MemberDossierProfileDto Profile,
-    IReadOnlyCollection<MemberDossierFolder> Folders,
-    IReadOnlyCollection<MembershipRecord>? Memberships,
+    IReadOnlyCollection<MemberDossierFolderDto> Folders,
+    IReadOnlyCollection<MembershipDto>? Memberships,
     IReadOnlyCollection<LeadershipHistoryDto>? Offices,
     IReadOnlyCollection<PlastLevelHistoryDto>? Levels,
     IReadOnlyCollection<MemberAwardDto>? Awards,
     IReadOnlyCollection<MemberWarningDto>? Warnings,
-    MemberProgress? Progress);
+    MemberProgressDto? Progress);

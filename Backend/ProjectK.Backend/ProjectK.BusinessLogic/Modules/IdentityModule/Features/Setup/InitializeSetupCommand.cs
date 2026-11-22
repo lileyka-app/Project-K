@@ -6,9 +6,9 @@ using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Setup;
 
@@ -48,7 +48,7 @@ public sealed class InitializeSetupCommandHandler : IRequestHandler<InitializeSe
         await InitializationLock.WaitAsync(cancellationToken);
         try
         {
-            var adminUsers = await _userManager.GetUsersInRoleAsync(SystemRoleNames.Admin);
+            var adminUsers = await _userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
             if (adminUsers.Any())
             {
                 return ServiceResult<LoginUserDto>.Failure(
@@ -76,10 +76,10 @@ public sealed class InitializeSetupCommandHandler : IRequestHandler<InitializeSe
                     string.Join(", ", result.Errors.Select(e => e.Description)));
             }
 
-            await _userManager.AddToRoleAsync(user, SystemRoleNames.Admin);
+            await _userManager.AddToRoleAsync(user, SystemRoleRules.Admin);
 
             await _systemSettings.SetValueAsync(
-                SystemSettingNames.EnforcePrivilegedMfa,
+                SystemSettingRules.EnforcePrivilegedMfa,
                 request.EnforcePrivilegedMfa ? "true" : "false",
                 cancellationToken);
 

@@ -6,9 +6,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.MemberModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -54,7 +54,7 @@ public sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiv
         var people = offices.Select(office => office.MemberKey).Concat(memberships.Select(membership => membership.MemberKey)).Distinct().ToList();
         var names = people.Count == 0
             ? new Dictionary<Guid, string>()
-            : MemberSummaryNames.ByMember(await _members.GetByKeysAsync(people, cancellationToken));
+            : MemberSummaryRules.ByMember(await _members.GetByKeysAsync(people, cancellationToken));
 
         return new ServiceResult<KurinArchiveDto>(
             ResultType.Success,
@@ -65,7 +65,7 @@ public sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiv
                 deleting?.KurinWide == true));
     }
 
-    private static ArchivedOfficeDto ToDto(ArchivedOffice office, IReadOnlyDictionary<Guid, string> names, ArchiveReachResult reach, ArchiveReachResult? correcting)
+    private static ArchivedOfficeDto ToDto(ArchivedOfficeModel office, IReadOnlyDictionary<Guid, string> names, ArchiveReachResult reach, ArchiveReachResult? correcting)
     {
         var own = reach.IsOwn(office.MemberKey);
         return new ArchivedOfficeDto(
@@ -83,7 +83,7 @@ public sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiv
             own);
     }
 
-    private static ArchivedMembershipDto ToDto(ArchivedMembership membership, IReadOnlyDictionary<Guid, string> names, ArchiveReachResult reach, ArchiveReachResult? correcting)
+    private static ArchivedMembershipDto ToDto(ArchivedMembershipModel membership, IReadOnlyDictionary<Guid, string> names, ArchiveReachResult reach, ArchiveReachResult? correcting)
     {
         var own = reach.IsOwn(membership.MemberKey);
         return new ArchivedMembershipDto(

@@ -1,5 +1,5 @@
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.Common.Contracts.MemberModule;
 
@@ -17,11 +17,11 @@ namespace ProjectK.Common.Contracts.MemberModule;
 public interface IMemberImportWriter
 {
     /// <summary>Opens a member record and places the person. The new member's key; null when it could not be written.</summary>
-    Task<Guid?> CreateAsync(ImportedMember person, CancellationToken cancellationToken = default);
+    Task<Guid?> CreateAsync(ImportedMemberModel person, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Opens an account and sends the activation letter. Conflict when the person already has an
     /// account; the result says whether the letter went out.
     /// </summary>
-    Task<ServiceResult<MemberInvitation>> InviteAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<ServiceResult<MemberInvitationModel>> InviteAsync(Guid memberKey, CancellationToken cancellationToken = default);
 }

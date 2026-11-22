@@ -28,28 +28,28 @@ public static class PolicyAudienceRules
 
     private static PolicyAudience? Of(string role)
     {
-        if (role.Equals(SystemRoleNames.Admin, StringComparison.OrdinalIgnoreCase)
-            || role == SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi))
+        if (role.Equals(SystemRoleRules.Admin, StringComparison.OrdinalIgnoreCase)
+            || role == SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi))
         {
             return PolicyAudience.Zvyazkovyi;
         }
 
-        if (role == SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk))
         {
             return PolicyAudience.Vykhovnyk;
         }
 
-        if (role == SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Instruktor))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Instruktor))
         {
             return PolicyAudience.Instruktor;
         }
 
-        if (role == SystemRoleNames.ForOffice(LeadershipType.Kurin, LeadershipRole.Kurinnuy))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.Kurin, LeadershipRole.Kurinnuy))
         {
             return PolicyAudience.Kurinnyy;
         }
 
-        if (role == SystemRoleNames.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy))
         {
             return PolicyAudience.Hurtkovyy;
         }
@@ -63,5 +63,5 @@ public static class PolicyAudienceRules
     }
 
     private static bool HoldsOfficeIn(string role, LeadershipType type) =>
-        LeadershipOfficeRules.Grouping[type].Any(office => role == SystemRoleNames.ForOffice(type, office));
+        LeadershipOfficeRules.Grouping[type].Any(office => role == SystemRoleRules.ForOffice(type, office));
 }

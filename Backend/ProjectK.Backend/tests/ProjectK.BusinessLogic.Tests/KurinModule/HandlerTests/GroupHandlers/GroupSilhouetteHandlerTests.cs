@@ -7,7 +7,7 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.GroupHandlers;
 
@@ -46,9 +46,9 @@ public sealed class GroupSilhouetteHandlerTests
             .Setup(p => p.UploadPhotoAsync(
                 It.IsAny<byte[]>(),
                 "silhouette.jpg",
-                BlobUploadContext.GroupSilhouette,
+                BlobUploadContextModel.GroupSilhouette,
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("group-silhouettes/2026/05/27/new.png", "https://cdn/new.png"));
+            .ReturnsAsync(new PhotoUploadModel("group-silhouettes/2026/05/27/new.png", "https://cdn/new.png"));
         _unitOfWorkMock
             .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
@@ -78,7 +78,7 @@ public sealed class GroupSilhouetteHandlerTests
             .Setup(p => p.UploadPhotoAsync(
                 It.IsAny<byte[]>(),
                 It.IsAny<string>(),
-                BlobUploadContext.GroupSilhouette,
+                BlobUploadContextModel.GroupSilhouette,
                 It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("bad image"));
 

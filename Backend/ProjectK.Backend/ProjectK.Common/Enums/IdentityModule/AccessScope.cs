@@ -1,9 +1,9 @@
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Enums.IdentityModule;
 
 /// <summary>
-/// The breadth at which a <see cref="Permission"/> applies. This is the "where" axis of
+/// The breadth at which a <see cref="PermissionModel"/> applies. This is the "where" axis of
 /// authorization, orthogonal to the "what" (resource + action): a role may manage groups
 /// across the whole kurin, only within the groups it leads, or only records it owns.
 /// Wider tiers subsume narrower ones (<see cref="KurinWide"/> beats <see cref="OwnGroups"/>

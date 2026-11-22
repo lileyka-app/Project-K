@@ -7,11 +7,11 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -86,7 +86,7 @@ public sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<Correc
 
         var kurinNames = await _unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken);
         var changes = AuditChangeRules.Of(
-            ("role", KurinRoleNames.Label(office.Role, kurinNames), KurinRoleNames.Label(request.Role, kurinNames)),
+            ("role", KurinRoleRules.Label(office.Role, kurinNames), KurinRoleRules.Label(request.Role, kurinNames)),
             ("startDate", office.StartDate, request.StartDate),
             ("endDate", office.EndDate, request.EndDate));
         if (changes.Count == 0)
@@ -97,11 +97,11 @@ public sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<Correc
         await _unitOfWork.Archive.CorrectOfficeAsync(office.HistoryKey, request.Role, request.StartDate, request.EndDate, cancellationToken);
 
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Office,
-                AuditActionNames.Office.Corrected,
+                AuditActionRules.Office.Corrected,
                 office.HistoryKey,
-                office.GroupName is { } correctedGroup ? $"{KurinRoleNames.Label(request.Role, kurinNames)} · {correctedGroup}" : KurinRoleNames.Label(request.Role, kurinNames),
+                office.GroupName is { } correctedGroup ? $"{KurinRoleRules.Label(request.Role, kurinNames)} · {correctedGroup}" : KurinRoleRules.Label(request.Role, kurinNames),
                 office.MemberKey,
                 changes,
                 KurinKey: request.KurinKey),

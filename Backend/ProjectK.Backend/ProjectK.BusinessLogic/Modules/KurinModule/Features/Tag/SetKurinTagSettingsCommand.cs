@@ -7,9 +7,9 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 
@@ -61,7 +61,7 @@ public sealed class SetKurinTagSettingsCommandHandler : IRequestHandler<SetKurin
         if (changes.Count > 0)
         {
             await _audit.RecordAsync(
-                new AuditRecord(AuditArea.Settings, AuditActionNames.Settings.TagSettingsChanged, request.KurinKey, Label,
+                new AuditModel(AuditArea.Settings, AuditActionRules.Settings.TagSettingsChanged, request.KurinKey, Label,
                     Changes: changes, KurinKey: request.KurinKey),
                 cancellationToken);
         }

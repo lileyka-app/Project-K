@@ -6,9 +6,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
@@ -50,7 +50,7 @@ public sealed class SetMemberPhotoCommandHandler
 
         if (request.Content is not null && !string.IsNullOrWhiteSpace(request.FileName))
         {
-            PhotoUploadResult upload;
+            PhotoUploadModel upload;
             try
             {
                 upload = await _photoService.UploadPhotoAsync(request.Content, request.FileName, cancellationToken);
@@ -93,9 +93,9 @@ public sealed class SetMemberPhotoCommandHandler
 
         // Where the photo is stored is not the journal's business: it says only that it changed.
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Member,
-                member.ProfilePhotoBlobName is null ? AuditActionNames.Member.PhotoRemoved : AuditActionNames.Member.PhotoChanged,
+                member.ProfilePhotoBlobName is null ? AuditActionRules.Member.PhotoRemoved : AuditActionRules.Member.PhotoChanged,
                 member.MemberKey,
                 MemberTrail.LabelOf(member),
                 member.MemberKey,

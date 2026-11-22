@@ -5,4 +5,4 @@ namespace ProjectK.Common.Dtos.IdentityModule;
 /// replaces the ones just ended: minted after the change, so its <c>amr</c> already says so and the
 /// browser carries on without signing in again.
 /// </summary>
-public record MfaEnableResponseDto(bool Enabled, IEnumerable<string> RecoveryCodes, JwtResponse? Tokens = null);
+public record MfaEnableResponseDto(bool Enabled, IEnumerable<string> RecoveryCodes, JwtResponseDto? Tokens = null);

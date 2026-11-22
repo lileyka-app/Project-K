@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
@@ -13,5 +13,5 @@ public interface IKurinReportPdfRenderer
     /// The PDF bytes. <paramref name="timeZoneId"/> is the reader's IANA zone, so the document
     /// prints the hours their own clock showed; absent or unknown prints UTC.
     /// </summary>
-    byte[] Render(KurinReportData report, string? timeZoneId = null);
+    byte[] Render(KurinReportDataModel report, string? timeZoneId = null);
 }

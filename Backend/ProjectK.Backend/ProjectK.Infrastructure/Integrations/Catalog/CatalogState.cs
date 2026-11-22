@@ -1,4 +1,5 @@
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Integrations.Catalog;
 
@@ -7,16 +8,16 @@ internal sealed class CatalogState
 {
     public static readonly CatalogState Empty = new(
         0,
-        new BadgesMetadata(string.Empty, string.Empty, string.Empty, null, string.Empty, false, string.Empty, 0),
+        new BadgesMetadataDto(string.Empty, string.Empty, string.Empty, null, string.Empty, false, string.Empty, 0),
         [],
         [],
         new Dictionary<int, CatalogImages>());
 
     public CatalogState(
         long revision,
-        BadgesMetadata metadata,
-        IReadOnlyList<Badge> badges,
-        IReadOnlyList<Probe> probes,
+        BadgesMetadataDto metadata,
+        IReadOnlyList<BadgeDto> badges,
+        IReadOnlyList<ProbeModel> probes,
         IReadOnlyDictionary<int, CatalogImages> awardImages)
     {
         Revision = revision;
@@ -29,15 +30,15 @@ internal sealed class CatalogState
     }
 
     public long Revision { get; }
-    public BadgesMetadata Metadata { get; }
-    public IReadOnlyList<Badge> Badges { get; }
-    public IReadOnlyList<Probe> Probes { get; }
+    public BadgesMetadataDto Metadata { get; }
+    public IReadOnlyList<BadgeDto> Badges { get; }
+    public IReadOnlyList<ProbeModel> Probes { get; }
     public IReadOnlyDictionary<int, CatalogImages> AwardImages { get; }
-    public IReadOnlyDictionary<string, Badge> BadgesById { get; }
-    public IReadOnlyDictionary<string, Probe> ProbesById { get; }
+    public IReadOnlyDictionary<string, BadgeDto> BadgesById { get; }
+    public IReadOnlyDictionary<string, ProbeModel> ProbesById { get; }
 
     /// <summary>The ступені and senior відзначення, ступені first.</summary>
-    public IReadOnlyList<CatalogHonour> Honours
+    public IReadOnlyList<CatalogHonourDto> Honours
     {
         get => _honours;
         init
@@ -47,8 +48,8 @@ internal sealed class CatalogState
         }
     }
 
-    public IReadOnlyDictionary<string, CatalogHonour> HonoursById { get; private init; } =
-        new Dictionary<string, CatalogHonour>();
+    public IReadOnlyDictionary<string, CatalogHonourDto> HonoursById { get; private init; } =
+        new Dictionary<string, CatalogHonourDto>();
 
-    private readonly IReadOnlyList<CatalogHonour> _honours = [];
+    private readonly IReadOnlyList<CatalogHonourDto> _honours = [];
 }

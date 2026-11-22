@@ -8,10 +8,11 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 
@@ -64,7 +65,7 @@ public sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurinTa
             tag = new KurinTag { KurinKey = request.KurinKey, Name = name, ColorHex = color };
             _uow.KurinTags.Create(tag, cancellationToken);
             await _audit.RecordAsync(
-                new AuditRecord(AuditArea.Tag, AuditActionNames.Tag.Created, tag.KurinTagKey, name,
+                new AuditModel(AuditArea.Tag, AuditActionRules.Tag.Created, tag.KurinTagKey, name,
                     Changes: AuditChangeRules.Added(("name", name), ("color", color)), KurinKey: request.KurinKey),
                 cancellationToken);
         }
@@ -84,7 +85,7 @@ public sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurinTa
             if (changes.Count > 0)
             {
                 await _audit.RecordAsync(
-                    new AuditRecord(AuditArea.Tag, AuditActionNames.Tag.Changed, tag.KurinTagKey, name, Changes: changes, KurinKey: request.KurinKey),
+                    new AuditModel(AuditArea.Tag, AuditActionRules.Tag.Changed, tag.KurinTagKey, name, Changes: changes, KurinKey: request.KurinKey),
                     cancellationToken);
             }
         }

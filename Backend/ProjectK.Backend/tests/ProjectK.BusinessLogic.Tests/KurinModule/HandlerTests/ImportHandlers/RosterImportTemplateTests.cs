@@ -6,7 +6,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.ImportHandlers;
 
@@ -22,14 +23,14 @@ public class RosterImportTemplateTests
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<ISpreadsheetWriter> _writer = new();
     private readonly Mock<ISpreadsheetReader> _reader = new();
-    private IReadOnlyList<SheetTable> _written = [];
+    private IReadOnlyList<SheetTableModel> _written = [];
 
     public RosterImportTemplateTests()
     {
         _kurinData.Setup(u => u.Kurins).Returns(_kurins.Object);
         _writer
-            .Setup(w => w.Write(It.IsAny<IReadOnlyList<SheetTable>>()))
-            .Callback<IReadOnlyList<SheetTable>>(sheets => _written = sheets)
+            .Setup(w => w.Write(It.IsAny<IReadOnlyList<SheetTableModel>>()))
+            .Callback<IReadOnlyList<SheetTableModel>>(sheets => _written = sheets)
             .Returns([1]);
     }
 
@@ -51,7 +52,7 @@ public class RosterImportTemplateTests
     {
         _reader
             .Setup(r => r.Read(It.IsAny<Stream>(), It.IsAny<int>()))
-            .Returns([new SheetRow(1, [.. headings]), new SheetRow(2, [.. headings.Select(_ => "x")])]);
+            .Returns([new SheetRowDto(1, [.. headings]), new SheetRowDto(2, [.. headings.Select(_ => "x")])]);
 
         var result = await new PreviewRosterImportQueryHandler(_reader.Object, _kurinData.Object)
             .Handle(new PreviewRosterImportQuery(KurinKey, Stream.Null), CancellationToken.None);

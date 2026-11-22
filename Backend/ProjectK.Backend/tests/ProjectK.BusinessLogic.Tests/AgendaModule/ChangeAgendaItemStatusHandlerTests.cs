@@ -14,10 +14,9 @@ using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -41,7 +40,7 @@ public class ChangeAgendaItemStatusHandlerTests
         _uow.Setup(u => u.AgendaItems).Returns(_agendaRepo.Object);
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
         _people.Setup(d => d.GetPeopleInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        _people.Setup(d => d.GetPeopleInKurinAsync(_kurinKey, It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        _people.Setup(d => d.GetPeopleInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _journal = new JournalRecorder(_currentUser.Object);
         _handler = new ChangeAgendaItemStatusCommandHandler(_uow.Object, _people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, _events.Object, TimeProvider.System, _journal.Audit, new AgendaStatusWriter(_uow.Object, _journal.Audit, _events.Object));
     }
@@ -67,7 +66,7 @@ public class ChangeAgendaItemStatusHandlerTests
     private void SetupViewer(bool canSeeWholeKurin, bool isLeadership, Guid? viewerMemberKey)
     {
         _access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaViewerContext(
+            .ReturnsAsync(new AgendaViewerContextModel(
                 KurinKey: _kurinKey,
                 ViewerUserKey: _actorUserKey,
                 ViewerMemberKey: viewerMemberKey,
@@ -93,13 +92,13 @@ public class ChangeAgendaItemStatusHandlerTests
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Agenda);
-        entry.Action.Should().Be(AuditActionNames.Agenda.StatusChanged);
+        entry.Action.Should().Be(AuditActionRules.Agenda.StatusChanged);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectKey.Should().Be(item.AgendaItemKey);
         entry.SubjectLabel.Should().Be("Прибирання");
         entry.Changes.Should().Equal(
-            new AuditChange("status", "Todo", "Done"),
-            new AuditChange("taskStatus", "Todo", "Done"));
+            new AuditChangeDto("status", "Todo", "Done"),
+            new AuditChangeDto("taskStatus", "Todo", "Done"));
     }
 
     [Fact]
@@ -125,7 +124,7 @@ public class ChangeAgendaItemStatusHandlerTests
 
         await _handler.Handle(new ChangeAgendaItemStatusCommand(item.AgendaItemKey, AgendaItemStatus.InProgress), default);
 
-        _journal.Entries.Single().Changes.Should().Equal(new AuditChange("status", "Todo", "InProgress"));
+        _journal.Entries.Single().Changes.Should().Equal(new AuditChangeDto("status", "Todo", "InProgress"));
     }
 
     [Fact]

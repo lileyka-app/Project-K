@@ -3,8 +3,8 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 
@@ -26,7 +26,7 @@ public sealed record RosterColumnPreview(
 /// </summary>
 public sealed record RosterPreview(
     IReadOnlyList<RosterColumnPreview> Columns,
-    IReadOnlyList<SheetRow> Rows,
+    IReadOnlyList<SheetRowDto> Rows,
     RosterImportShape Shape);
 
 public sealed class PreviewRosterImportQueryHandler
@@ -57,7 +57,7 @@ public sealed class PreviewRosterImportQueryHandler
             return KurinErrors.NotFound<RosterPreview>();
         }
 
-        IReadOnlyList<SheetRow> rows;
+        IReadOnlyList<SheetRowDto> rows;
         try
         {
             rows = _reader.Read(request.Content, MaxRows + 1);
@@ -101,7 +101,7 @@ public sealed class PreviewRosterImportQueryHandler
     /// The first thing actually written in a column, shown next to its heading. A heading alone
     /// is often not enough to tell a date of birth from a date of заприсяження; one real value is.
     /// </summary>
-    private static string? FirstValueIn(IReadOnlyList<SheetRow> rows, int index)
+    private static string? FirstValueIn(IReadOnlyList<SheetRowDto> rows, int index)
         => rows
             .Select(row => index < row.Cells.Count ? row.Cells[index] : null)
             .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));

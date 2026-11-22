@@ -4,9 +4,9 @@ using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.Shared;
 using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Krai;
@@ -51,7 +51,7 @@ public sealed class GetKraiConcessionReportQueryHandler
         }
 
         var quarter = request is { Year: int year, Number: int number }
-            ? new DuesQuarter(year, number)
+            ? new DuesQuarterModel(year, number)
             : profile.ToDuesKrai().QuarterOf(_time.GetUtcNow());
 
         // Each ledger is opened in turn: they share one DbContext, and opening one brings its
@@ -119,7 +119,7 @@ public sealed class GetKraiConcessionReportQueryHandler
         public string Key { get; } = key;
         public string? Name { get; set; }
 
-        public void Add(KurinEntity where, Guid membershipKey, DuesAmount without, DuesAmount with)
+        public void Add(KurinEntity where, Guid membershipKey, DuesAmountModel without, DuesAmountModel with)
         {
             _people.Add(membershipKey);
             _stanytsia += without.Stanytsia - with.Stanytsia;

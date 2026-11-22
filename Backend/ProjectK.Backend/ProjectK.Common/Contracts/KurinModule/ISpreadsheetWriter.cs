@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
@@ -14,5 +14,5 @@ public interface ISpreadsheetWriter
     /// different questions and have different columns, and stacking them on one sheet would make
     /// every one of them unsortable.
     /// </summary>
-    byte[] Write(IReadOnlyList<SheetTable> sheets);
+    byte[] Write(IReadOnlyList<SheetTableModel> sheets);
 }

@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -24,7 +24,7 @@ public sealed class KurinAccessPolicyReader : IKurinAccessPolicyReader
         _logger = logger;
     }
 
-    public Task<KurinAccessPolicy> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         return _cache.GetOrCreateAsync(
             BackendCacheRules.KurinAccessPolicyReads,
@@ -38,10 +38,10 @@ public sealed class KurinAccessPolicyReader : IKurinAccessPolicyReader
         _cache.Invalidate(BackendCacheRules.KurinAccessPolicyReads);
     }
 
-    private async Task<KurinAccessPolicy> ReadAsync(Guid kurinKey, CancellationToken cancellationToken)
+    private async Task<KurinAccessPolicyModel> ReadAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
         var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
-        return KurinAccessPolicy.Read(
+        return KurinAccessPolicyModel.Read(
             kurin?.AccessPolicy,
             problem => _logger.LogWarning("Access policy of kurin {KurinKey}: {Problem}", kurinKey, problem));
     }

@@ -1,5 +1,5 @@
 using ProjectK.Common.Entities.AuditModule;
-using ProjectK.Common.Records.AuditModule;
+using ProjectK.Common.Models.AuditModule;
 
 namespace ProjectK.Common.Contracts.AuditModule;
 
@@ -8,7 +8,7 @@ public interface IKurinJournalRepository
 {
     /// <summary>The entries <paramref name="filter"/> selects, newest first, one page of them.</summary>
     Task<IReadOnlyList<KurinAuditEvent>> ReadAsync(
-        KurinJournalFilter filter,
+        KurinJournalFilterModel filter,
         int skip,
         int take,
         CancellationToken cancellationToken = default);

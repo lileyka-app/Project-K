@@ -1,10 +1,10 @@
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Common.Contracts.MemberModule;
 
 /// <summary>
-/// A shape that carries a person's personal data out of the API, so <see cref="MemberFieldMask"/>
+/// A shape that carries a person's personal data out of the API, so <see cref="MemberFieldMaskModel"/>
 /// can blank what the viewer may not see. A shape that also carries the parents' contacts says so
 /// with <see cref="IHasParentContacts"/>, and one that carries the край's own fields with
 /// <see cref="IHasCardExtras"/>.

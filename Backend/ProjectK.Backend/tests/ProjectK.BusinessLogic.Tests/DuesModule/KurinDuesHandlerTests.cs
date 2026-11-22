@@ -12,9 +12,9 @@ using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.KraiModule;
 using ProjectK.BusinessLogic.Modules.DuesModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -29,7 +29,7 @@ public class KurinDuesHandlerTests
     private readonly Mock<IDuesUnitOfWork> _dues = new();
     private readonly Mock<IDuesKurinShape> _shape = new();
     private readonly Mock<ICurrentUserContext> _user = new();
-    private string _upstream = KraiDuesNames.Stanytsia;
+    private string _upstream = KraiDuesRules.Stanytsia;
 
     public KurinDuesHandlerTests()
     {
@@ -165,11 +165,11 @@ public class KurinDuesHandlerTests
     }
 
     [Theory]
-    [InlineData(KraiDuesNames.Stanytsia, DuesEntryKind.TransferToKrai, false)]
-    [InlineData(KraiDuesNames.Krai, DuesEntryKind.TransferToStanytsia, false)]
-    [InlineData(KraiDuesNames.Krai, DuesEntryKind.TransferToKrai, true)]
-    [InlineData(KraiDuesNames.Both, DuesEntryKind.TransferToStanytsia, true)]
-    [InlineData(KraiDuesNames.Both, DuesEntryKind.TransferToKrai, true)]
+    [InlineData(KraiDuesRules.Stanytsia, DuesEntryKind.TransferToKrai, false)]
+    [InlineData(KraiDuesRules.Krai, DuesEntryKind.TransferToStanytsia, false)]
+    [InlineData(KraiDuesRules.Krai, DuesEntryKind.TransferToKrai, true)]
+    [InlineData(KraiDuesRules.Both, DuesEntryKind.TransferToStanytsia, true)]
+    [InlineData(KraiDuesRules.Both, DuesEntryKind.TransferToKrai, true)]
     public async Task TheKurin_HandsMoneyOnOnlyTheWayItsKraiTakesIt(string upstream, DuesEntryKind kind, bool taken)
     {
         _upstream = upstream;
@@ -189,7 +189,7 @@ public class KurinDuesHandlerTests
         var membershipKey = Guid.NewGuid();
         var directory = new Mock<IMembershipDirectory>();
         directory.Setup(m => m.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new KurinMembershipRecord(membershipKey, Guid.NewGuid(), null, MembershipKind.Staff, new DateTime(2026, 9, 1), null)]);
+            .ReturnsAsync([new KurinMembershipModel(membershipKey, Guid.NewGuid(), null, MembershipKind.Staff, new DateTime(2026, 9, 1), null)]);
         _dues.SetupGet(d => d.DuesCharges).Returns(Mock.Of<IDuesChargeRepository>(r =>
             r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<DuesCharge>>(new List<DuesCharge>())));
         _shape.Setup(s => s.IsSeniorAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(true);

@@ -1,3 +1,5 @@
+using ProjectK.Common.Models.Shared;
+
 namespace ProjectK.Architecture.Tests;
 
 /// <summary>
@@ -28,7 +30,7 @@ public class RoleRules
     /// <summary>Named in CONTRIBUTING itself: the one result type, the caller from the token, the event bus.</summary>
     private static readonly string[] NamedInTheRules =
     [
-        "ProjectK.Common.Records.Shared.ServiceResult",
+        "ProjectK.Common.Models.Shared.ServiceResult",
         "ProjectK.Common.Models.Shared.ServiceResult",
         "ProjectK.Common.Contracts.Shared.ICurrentUserContext",
         "ProjectK.Common.Contracts.Shared.IDomainEventPublisher",

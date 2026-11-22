@@ -2,6 +2,7 @@ using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.Shared;
 using ProjectK.Infrastructure.Persistence;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Integrations.Catalog;
 
@@ -51,7 +52,7 @@ internal static class CatalogMapping
 
         var honours = Honours(document);
 
-        var metadata = new BadgesMetadata(
+        var metadata = new BadgesMetadataDto(
             ParserVersion: $"schema {document.SchemaVersion}, revision {document.Revision}",
             ToolAuthor: string.Empty,
             ParserComment: string.Empty,
@@ -73,12 +74,12 @@ internal static class CatalogMapping
     // The УПЮ відзначення stay out: they are recorded by level, with their pictures by level.
     private const string YouthAwardGroup = "upyu-vidznachennia";
 
-    private static List<CatalogHonour> Honours(CatalogDocument document)
+    private static List<CatalogHonourDto> Honours(CatalogDocument document)
     {
         var degrees = (document.Degrees ?? [])
             .OrderBy(degree => UladRank(degree.Ulad))
             .ThenBy(degree => degree.Order)
-            .Select(degree => new CatalogHonour(
+            .Select(degree => new CatalogHonourDto(
                 degree.Id,
                 HonourKind.Degree,
                 degree.Title,
@@ -89,7 +90,7 @@ internal static class CatalogMapping
 
         var awards = (document.Awards ?? [])
             .Where(award => award.Group != YouthAwardGroup && !TrainingGroups.Contains(award.Group) && !string.IsNullOrWhiteSpace(award.Title))
-            .Select((award, index) => new CatalogHonour(
+            .Select((award, index) => new CatalogHonourDto(
                 award.Id,
                 HonourKind.Award,
                 award.Title!,
@@ -110,7 +111,7 @@ internal static class CatalogMapping
         _ => 3
     };
 
-    private static Badge ToBadge(CatalogBadge badge, IReadOnlyDictionary<string, string> categories)
+    private static BadgeDto ToBadge(CatalogBadge badge, IReadOnlyDictionary<string, string> categories)
     {
         var requirements = string.Join("\n", (badge.Requirements ?? []).Select(r => $"{r.Id}. {r.Text}"));
         if (!string.IsNullOrWhiteSpace(badge.Author))
@@ -118,7 +119,7 @@ internal static class CatalogMapping
             requirements += $"\n\nАвтор: {badge.Author}";
         }
 
-        return new Badge(
+        return new BadgeDto(
             badge.Id,
             badge.Title,
             badge.Images?.Color ?? badge.Images?.Bw ?? string.Empty,
@@ -130,7 +131,7 @@ internal static class CatalogMapping
             requirements,
             badge.InstructorRequirements ?? string.Empty,
             [],
-            [.. (badge.Requirements ?? []).Select(r => new BadgeRequirement(r.Id, r.Text))],
+            [.. (badge.Requirements ?? []).Select(r => new BadgeRequirementDto(r.Id, r.Text))],
             badge.Author ?? string.Empty,
             [.. (badge.Ulady ?? []).Select(ulad => UladNames.GetValueOrDefault(ulad, ulad.ToUpperInvariant()))])
         {
@@ -138,16 +139,16 @@ internal static class CatalogMapping
         };
     }
 
-    private static Probe ToProbe(CatalogProbe probe, IReadOnlyDictionary<string, string> editions)
+    private static ProbeModel ToProbe(CatalogProbe probe, IReadOnlyDictionary<string, string> editions)
     {
         var sections = (probe.Sections ?? [])
-            .Select(section => new ProbeSection(section.Id, section.Code, section.Title, ToPoints(section.Points)))
+            .Select(section => new ProbeSectionDto(section.Id, section.Code, section.Title, ToPoints(section.Points)))
             .ToList();
         var own = ToPoints(probe.Points);
 
         var edition = TextRules.TrimOrNull(probe.Edition);
 
-        return new Probe(probe.Id, probe.Title, own.Count > 0 ? own : [.. sections.SelectMany(s => s.Points)], sections)
+        return new ProbeModel(probe.Id, probe.Title, own.Count > 0 ? own : [.. sections.SelectMany(s => s.Points)], sections)
         {
             Edition = edition,
             EditionTitle = edition is null ? null : editions.GetValueOrDefault(edition),
@@ -159,6 +160,6 @@ internal static class CatalogMapping
 
     private static string KraiCode(string? krai) => krai?.Trim().ToLowerInvariant() ?? string.Empty;
 
-    private static List<ProbePoint> ToPoints(IReadOnlyList<CatalogRequirement>? points)
-        => [.. (points ?? []).Select(point => new ProbePoint(point.Id, point.Text))];
+    private static List<ProbePointDto> ToPoints(IReadOnlyList<CatalogRequirement>? points)
+        => [.. (points ?? []).Select(point => new ProbePointDto(point.Id, point.Text))];
 }

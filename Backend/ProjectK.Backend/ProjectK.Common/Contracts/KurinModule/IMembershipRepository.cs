@@ -1,58 +1,58 @@
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
 public interface IMembershipRepository : IBaseEntityRepository<Membership>
 {
     /// <summary>
-    /// A kurin's roster, one row per open membership, read as stored (<see cref="MemberListRow"/>):
+    /// A kurin's roster, one row per open membership, read as stored (<see cref="MemberListRowModel"/>):
     /// the membership joined with the person behind it in one query.
     /// </summary>
-    Task<IReadOnlyList<MemberListRow>> GetRosterRowsByKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MemberListRowModel>> GetRosterRowsByKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>A гурток's roster, one row per open membership in it, read as stored.</summary>
-    Task<IReadOnlyList<MemberListRow>> GetRosterRowsByGroupAsync(Guid groupKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MemberListRowModel>> GetRosterRowsByGroupAsync(Guid groupKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The people standing in a kurin now, each placed by their membership there: the membership
     /// joined with the person behind it in one query.
     /// </summary>
-    Task<IReadOnlyCollection<KurinPerson>> GetPeopleInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The same, narrowed to the members, гуртки and accounts the selection names; still one query.
     /// </summary>
-    Task<IReadOnlyCollection<KurinPerson>> GetPeopleInKurinAsync(Guid kurinKey, MemberSelection selection, CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(Guid kurinKey, MemberSelectionModel selection, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// A person placed by the open membership they joined most recently, in one query; null when
     /// they have none or do not exist.
     /// </summary>
-    Task<KurinPerson?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<KurinPersonModel?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>The same for the person behind an account.</summary>
-    Task<KurinPerson?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default);
+    Task<KurinPersonModel?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// A person placed by the open membership in an УПЮ kurin they joined most recently, or, standing in
     /// none, by the one they joined most recently at all; in one query. Null when they stand nowhere.
     /// </summary>
-    Task<KurinPerson?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<KurinPersonModel?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The person behind an account, placed by their open membership in this kurin, in one query; null
     /// when they do not stand in it.
     /// </summary>
-    Task<KurinPerson?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<KurinPersonModel?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The kurin's people who have an account, each with the first office they hold in this kurin
     /// (by провід, then role), or none.
     /// </summary>
-    Task<IReadOnlyList<MemberLookupRow>> GetMentorCandidatesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MemberLookupRowModel>> GetMentorCandidatesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurins a person currently belongs to, newest first.</summary>
     Task<IReadOnlyCollection<Membership>> GetActiveForMemberAsync(
@@ -64,11 +64,11 @@ public interface IMembershipRepository : IBaseEntityRepository<Membership>
     /// named rather than only keyed. Read for the dossier, which is composed across modules and
     /// cannot join to the kurin's tables to fill the names in.
     /// </summary>
-    Task<IReadOnlyCollection<MembershipRecord>> GetRecordsForMemberAsync(
+    Task<IReadOnlyCollection<MembershipDto>> GetRecordsForMemberAsync(
         Guid memberKey,
         CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipRecord>>> GetRecordsForMembersAsync(
+    Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipDto>>> GetRecordsForMembersAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default);
 
@@ -81,7 +81,7 @@ public interface IMembershipRepository : IBaseEntityRepository<Membership>
     /// Anyone whose membership here is open again is not former and is absent.
     /// </para>
     /// </summary>
-    Task<IReadOnlyCollection<FormerMember>> GetFormerInKurinAsync(
+    Task<IReadOnlyCollection<FormerMemberDto>> GetFormerInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default);
 
@@ -97,7 +97,7 @@ public interface IMembershipRepository : IBaseEntityRepository<Membership>
     /// The same kurins, named. Read when an account has to be shown where it may stand, which
     /// takes more than a key: a person recognises their kurin by its number, not its guid.
     /// </summary>
-    Task<IReadOnlyCollection<MembershipRecord>> GetCurrentRecordsForAccountAsync(
+    Task<IReadOnlyCollection<MembershipDto>> GetCurrentRecordsForAccountAsync(
         Guid userKey,
         CancellationToken cancellationToken = default);
 
@@ -106,7 +106,7 @@ public interface IMembershipRepository : IBaseEntityRepository<Membership>
     /// membership is absent from the result. Exists so a list of accounts costs one read rather
     /// than one per row.
     /// </summary>
-    Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipRecord>>> GetCurrentRecordsForAccountsAsync(
+    Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipDto>>> GetCurrentRecordsForAccountsAsync(
         IReadOnlyCollection<Guid> userKeys,
         CancellationToken cancellationToken = default);
 
@@ -129,7 +129,7 @@ public interface IMembershipRepository : IBaseEntityRepository<Membership>
         CancellationToken cancellationToken = default);
 
     /// <summary>Every membership the kurin has had, current and closed.</summary>
-    Task<IReadOnlyCollection<KurinMembershipRecord>> GetRecordsInKurinAsync(
+    Task<IReadOnlyCollection<KurinMembershipModel>> GetRecordsInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default);
 

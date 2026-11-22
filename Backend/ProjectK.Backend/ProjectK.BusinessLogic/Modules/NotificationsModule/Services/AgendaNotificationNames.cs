@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 internal static class AgendaNotificationNames
 {
     public static string RouteFor(AgendaItemKind kind, Guid kurinKey) =>
-        AgendaRouteNames.For(kind, kurinKey);
+        AgendaLinkRules.For(kind, kurinKey);
 
     public static string KindWord(AgendaItemKind kind) =>
         kind == AgendaItemKind.Task ? "Задачу" : "Подію";

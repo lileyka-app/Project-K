@@ -11,8 +11,8 @@ using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -127,20 +127,20 @@ public class DeleteMemberHandlerTests
         _journal.Knows(memberKey, _kurinKey, groupKey, "Олесь", "Юнак");
         _memberDirectory
             .Setup(d => d.FindAsync(memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(memberKey, null, "Олесь", "Юнак", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(memberKey, null, "Олесь", "Юнак", "o@x", null));
 
         await _handler.Handle(new DeleteMemberCommand(memberKey), CancellationToken.None);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Member);
-        entry.Action.Should().Be(AuditActionNames.Member.Deleted);
+        entry.Action.Should().Be(AuditActionRules.Member.Deleted);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectKey.Should().Be(memberKey);
         entry.SubjectLabel.Should().Be("Олесь Юнак");
         entry.SubjectMemberName.Should().Be("Олесь Юнак");
         entry.SubjectGroupKey.Should().Be(groupKey);
         entry.Changes.Should().Equal(
-            new AuditChange("firstName", "Олесь", null),
-            new AuditChange("lastName", "Юнак", null));
+            new AuditChangeDto("firstName", "Олесь", null),
+            new AuditChangeDto("lastName", "Юнак", null));
     }
 }

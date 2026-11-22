@@ -2,7 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Records.NotificationsModule;
+using ProjectK.Common.Models.NotificationsModule;
 
 namespace ProjectK.Infrastructure.Integrations.Feedback;
 
@@ -21,13 +21,13 @@ public sealed class LogProblemReporter : IProblemReporter
         _apiVersion = configuration["ReleaseInfo:Version"];
     }
 
-    public Task<ProblemReportReceipt> ReportAsync(ProblemReport report, CancellationToken cancellationToken)
+    public Task<ProblemReportReceiptDto> ReportAsync(ProblemReportModel report, CancellationToken cancellationToken)
     {
         _logger.LogWarning(
             "Problem report (no tracker configured): {Title}\n{Body}",
             report.Title,
             GitHubIssueBodyRules.Compose(report, _apiVersion));
 
-        return Task.FromResult(new ProblemReportReceipt(null, null));
+        return Task.FromResult(new ProblemReportReceiptDto(null, null));
     }
 }

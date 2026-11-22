@@ -7,7 +7,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -42,7 +42,7 @@ public class AgendaTargetCleanupEventHandlerTests
     {
         var groupProvid = Guid.NewGuid();
         _offices.Setup(o => o.GetLeadershipsInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new LeadershipRef(groupProvid, LeadershipType.Group, Group), new LeadershipRef(Guid.NewGuid(), LeadershipType.KV, null)]);
+            .ReturnsAsync([new LeadershipRefModel(groupProvid, LeadershipType.Group, Group), new LeadershipRefModel(Guid.NewGuid(), LeadershipType.KV, null)]);
 
         await _handler.Handle(new DomainEventNotification<GroupDissolved>(new GroupDissolved(Kurin, Group, DateTime.UtcNow)), default);
 

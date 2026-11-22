@@ -12,9 +12,9 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.ImportHandlers;
 
@@ -35,8 +35,8 @@ public class ImportRosterHandlerTests
     private readonly Mock<ISender> _sender = new();
     private readonly ImportRosterCommandHandler _handler;
 
-    private List<MemberIdentity> _knownPeople = [];
-    private List<KurinMembershipRecord> _peopleHere = [];
+    private List<MemberIdentityModel> _knownPeople = [];
+    private List<KurinMembershipModel> _peopleHere = [];
     private readonly Mock<IMembershipRepository> _memberships = new();
 
     public ImportRosterHandlerTests()
@@ -79,7 +79,7 @@ public class ImportRosterHandlerTests
         new(7, RosterField.Email)
     ];
 
-    private static SheetRow Row(int number, params string[] cells) => new(number, cells);
+    private static SheetRowDto Row(int number, params string[] cells) => new(number, cells);
 
     /// <summary>
     /// A senior kurin has no гуртки: a row needs none, goes into the kurin itself, and a гурток the
@@ -90,14 +90,14 @@ public class ImportRosterHandlerTests
     {
         _kurins.Setup(r => r.GetByKeyAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Kurin(5, KurinBranch.USP) { KurinKey = KurinKey });
-        ImportedMember? written = null;
+        ImportedMemberModel? written = null;
         _people
-            .Setup(p => p.CreateAsync(It.IsAny<ImportedMember>(), It.IsAny<CancellationToken>()))
-            .Callback<ImportedMember, CancellationToken>((person, _) => written = person)
+            .Setup(p => p.CreateAsync(It.IsAny<ImportedMemberModel>(), It.IsAny<CancellationToken>()))
+            .Callback<ImportedMemberModel, CancellationToken>((person, _) => written = person)
             .ReturnsAsync(Guid.NewGuid());
         _people
             .Setup(p => p.InviteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitation>(ResultType.Success, new MemberInvitation(Guid.NewGuid(), true)));
+            .ReturnsAsync(new ServiceResult<MemberInvitationModel>(ResultType.Success, new MemberInvitationModel(Guid.NewGuid(), true)));
 
         var report = await _handler.Handle(
             new ImportRosterCommand(
@@ -130,14 +130,14 @@ public class ImportRosterHandlerTests
         var memberKey = Guid.NewGuid();
         _kurins.Setup(r => r.GetByKeyAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Kurin(5, KurinBranch.USP) { KurinKey = KurinKey });
-        _knownPeople = [new MemberIdentity(memberKey, "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2008, 1, 1))];
+        _knownPeople = [new MemberIdentityModel(memberKey, "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2008, 1, 1))];
         _members.Setup(m => m.FindAsync(memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(memberKey, Guid.NewGuid(), "Іван", "Петренко", "ivan@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(memberKey, Guid.NewGuid(), "Іван", "Петренко", "ivan@example.com", null));
         _members.Setup(m => m.GetLevelsAsync(memberKey, It.IsAny<CancellationToken>())).ReturnsAsync([level]);
         _members.Setup(m => m.GetWaitingLevelsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _memberships.Setup(r => r.GetRecordsForMemberAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(standsIn is { } branch
-                ? [new MembershipRecord(Guid.NewGuid(), Guid.NewGuid(), 12, branch, null, null, null, MembershipKind.Youth, DateTime.UtcNow, null)]
+                ? [new MembershipDto(Guid.NewGuid(), Guid.NewGuid(), 12, branch, null, null, null, MembershipKind.Youth, DateTime.UtcNow, null)]
                 : []);
 
         var report = await _handler.Handle(
@@ -187,11 +187,11 @@ public class ImportRosterHandlerTests
     {
         var memberKey = Guid.NewGuid();
         _people
-            .Setup(p => p.CreateAsync(It.IsAny<ImportedMember>(), It.IsAny<CancellationToken>()))
+            .Setup(p => p.CreateAsync(It.IsAny<ImportedMemberModel>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(memberKey);
         _people
             .Setup(p => p.InviteAsync(memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitation>(ResultType.Success, new MemberInvitation(Guid.NewGuid(), true)));
+            .ReturnsAsync(new ServiceResult<MemberInvitationModel>(ResultType.Success, new MemberInvitationModel(Guid.NewGuid(), true)));
 
         var report = await _handler.Handle(
             new ImportRosterCommand(
@@ -211,11 +211,11 @@ public class ImportRosterHandlerTests
     public async Task AConfirmedImport_NotesWhenTheAccountCouldNotBeOpened_ButKeepsThePerson()
     {
         _people
-            .Setup(p => p.CreateAsync(It.IsAny<ImportedMember>(), It.IsAny<CancellationToken>()))
+            .Setup(p => p.CreateAsync(It.IsAny<ImportedMemberModel>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Guid.NewGuid());
         _people
             .Setup(p => p.InviteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitation>(ResultType.InternalServerError));
+            .ReturnsAsync(new ServiceResult<MemberInvitationModel>(ResultType.InternalServerError));
 
         var report = await _handler.Handle(
             new ImportRosterCommand(
@@ -233,7 +233,7 @@ public class ImportRosterHandlerTests
     }
 
     private Task<ServiceResult<RosterImportReport>> RunAsync(
-        IReadOnlyList<SheetRow> rows,
+        IReadOnlyList<SheetRowDto> rows,
         bool createMissingGroups = false)
         => _handler.Handle(
             new ImportRosterCommand(KurinKey, rows, FullMapping, createMissingGroups, DryRun: true),
@@ -303,7 +303,7 @@ public class ImportRosterHandlerTests
     {
         _knownPeople =
         [
-            new MemberIdentity(Guid.NewGuid(), "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2010, 1, 1))
+            new MemberIdentityModel(Guid.NewGuid(), "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2010, 1, 1))
         ];
 
         var report = await RunAsync([Row(2, "Петренко", "Іван", "01.01.2010", "скоб", "22.04.2024", "Ведмеді", "2", "ivan@example.com")]);
@@ -319,7 +319,7 @@ public class ImportRosterHandlerTests
         var memberKey = Guid.NewGuid();
         _knownPeople =
         [
-            new MemberIdentity(memberKey, "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2010, 1, 1))
+            new MemberIdentityModel(memberKey, "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2010, 1, 1))
         ];
         _memberships.Setup(r => r.GetActiveForMemberAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([new Membership { MemberKey = memberKey, KurinKey = Guid.NewGuid(), Kind = MembershipKind.Youth }]);
@@ -337,7 +337,7 @@ public class ImportRosterHandlerTests
     {
         _knownPeople =
         [
-            new MemberIdentity(Guid.NewGuid(), "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2005, 6, 6))
+            new MemberIdentityModel(Guid.NewGuid(), "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2005, 6, 6))
         ];
 
         var report = await RunAsync([Row(2, "Петренко", "Іван", "01.01.2010", "скоб", "22.04.2024", "Ведмеді", "2", "ivan.jr@example.com")]);
@@ -351,11 +351,11 @@ public class ImportRosterHandlerTests
         var memberKey = Guid.NewGuid();
         _knownPeople =
         [
-            new MemberIdentity(memberKey, "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2010, 1, 1))
+            new MemberIdentityModel(memberKey, "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2010, 1, 1))
         ];
         _peopleHere =
         [
-            new KurinMembershipRecord(Guid.NewGuid(), memberKey, GroupKey, MembershipKind.Youth, DateTime.UtcNow, null)
+            new KurinMembershipModel(Guid.NewGuid(), memberKey, GroupKey, MembershipKind.Youth, DateTime.UtcNow, null)
         ];
 
         var report = await RunAsync([Row(2, "Петренко", "Іван", "01.01.2010", "скоб", "22.04.2024", "Ведмеді", "2", "ivan@example.com")]);
@@ -446,7 +446,7 @@ public class ImportRosterHandlerTests
         await RunAsync([Row(2, "Петренко", "Іван", "01.01.2010", "скоб", "22.04.2024", "Соколи", "2", "ivan@example.com")], createMissingGroups: true);
 
         _people.Verify(
-            p => p.CreateAsync(It.IsAny<ImportedMember>(), It.IsAny<CancellationToken>()),
+            p => p.CreateAsync(It.IsAny<ImportedMemberModel>(), It.IsAny<CancellationToken>()),
             Times.Never);
         _sender.Verify(
             s => s.Send(It.IsAny<JoinKurinCommand>(), It.IsAny<CancellationToken>()),
@@ -464,11 +464,11 @@ public class ImportRosterHandlerTests
     public async Task AConfirmedImport_OpensTheGurtokAndWritesThePerson()
     {
         _people
-            .Setup(p => p.CreateAsync(It.IsAny<ImportedMember>(), It.IsAny<CancellationToken>()))
+            .Setup(p => p.CreateAsync(It.IsAny<ImportedMemberModel>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Guid.NewGuid());
         _people
             .Setup(p => p.InviteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitation>(ResultType.Success, new MemberInvitation(Guid.NewGuid(), true)));
+            .ReturnsAsync(new ServiceResult<MemberInvitationModel>(ResultType.Success, new MemberInvitationModel(Guid.NewGuid(), true)));
 
         var report = await _handler.Handle(
             new ImportRosterCommand(
@@ -482,7 +482,7 @@ public class ImportRosterHandlerTests
         report.Data!.CreatedCount.Should().Be(1);
         _groups.Verify(r => r.Create(It.IsAny<Group>(), It.IsAny<CancellationToken>()), Times.Once);
         _people.Verify(
-            p => p.CreateAsync(It.IsAny<ImportedMember>(), It.IsAny<CancellationToken>()),
+            p => p.CreateAsync(It.IsAny<ImportedMemberModel>(), It.IsAny<CancellationToken>()),
             Times.Once);
     }
 

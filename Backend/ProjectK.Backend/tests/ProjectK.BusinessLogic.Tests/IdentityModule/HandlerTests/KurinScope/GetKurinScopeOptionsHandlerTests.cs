@@ -47,12 +47,12 @@ public class GetKurinScopeOptionsHandlerTests
         result.Data.Should().BeEmpty();
     }
 
-    private void Current(params MembershipRecord[] memberships)
+    private void Current(params MembershipDto[] memberships)
         => _memberships
             .Setup(d => d.GetCurrentForAccountAsync(_userKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(memberships);
 
-    private static MembershipRecord Membership(
+    private static MembershipDto Membership(
         int number,
         KurinBranch branch,
         MembershipKind kind = MembershipKind.Youth)

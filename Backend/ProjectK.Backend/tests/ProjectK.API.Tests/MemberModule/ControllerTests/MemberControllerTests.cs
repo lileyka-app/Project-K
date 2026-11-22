@@ -9,7 +9,7 @@ using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Dtos.MemberModule.Requests;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.MemberModule.ControllerTests;
 

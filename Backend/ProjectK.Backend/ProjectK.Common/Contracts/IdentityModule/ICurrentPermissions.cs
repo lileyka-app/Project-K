@@ -1,5 +1,5 @@
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Contracts.IdentityModule;
 
@@ -11,7 +11,7 @@ namespace ProjectK.Common.Contracts.IdentityModule;
 public interface ICurrentPermissions
 {
     /// <summary>Every permission the caller holds here.</summary>
-    Task<IReadOnlyCollection<Permission>> GetAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<PermissionModel>> GetAsync(CancellationToken cancellationToken = default);
 
     /// <summary>The widest scope at which the caller holds (resource, action), if any.</summary>
     Task<AccessScope?> WidestScopeAsync(ResourceType resource, ResourceAction action, CancellationToken cancellationToken = default);

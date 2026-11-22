@@ -28,8 +28,8 @@ using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -134,7 +134,7 @@ public class MemberAwardRouteMemberHttpIntegrationTests
             var scopeReader = ScopeFacts.Repository();
             scopeReader
                 .Setup(x => x.GetScopeAsync(ResourceType.Member, routeMemberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ResourceScope(kurinKey, groupKey, routeMemberUserKey));
+                .ReturnsAsync(new ResourceScopeModel(kurinKey, groupKey, routeMemberUserKey));
             scopeReader
                 .Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(ScopeFacts.Leading(new[] { groupKey }));

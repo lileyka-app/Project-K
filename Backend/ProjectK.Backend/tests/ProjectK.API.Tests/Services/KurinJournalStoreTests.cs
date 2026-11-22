@@ -9,12 +9,12 @@ using ProjectK.Common.Entities.AuditModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.AuditModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Infrastructure.BackgroundServices;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Repositories.AuditModule;
+using ProjectK.Common.Models.AuditModule;
 using InfraUnitOfWork = ProjectK.Infrastructure.Persistence.UnitOfWork;
 
 namespace ProjectK.API.Tests.Services;
@@ -55,12 +55,12 @@ public class KurinJournalStoreTests : IDisposable
             ActorName = "Марта",
             ActorRole = "KV:Vykhovnyk",
             Area = area,
-            Action = AuditActionNames.Award.Added,
+            Action = AuditActionRules.Award.Added,
             SubjectMemberKey = subjectMemberKey,
             SubjectGroupKey = subjectGroupKey,
             SubjectKey = Guid.NewGuid(),
             SubjectLabel = "1-е відзначення",
-            Changes = [new AuditChange("level", null, "First"), new AuditChange("phoneNumber", null, null, Redacted: true)]
+            Changes = [new AuditChangeDto("level", null, "First"), new AuditChangeDto("phoneNumber", null, null, Redacted: true)]
         };
 
     private async Task SeedAsync(params KurinAuditEvent[] entries)
@@ -70,7 +70,7 @@ public class KurinJournalStoreTests : IDisposable
         await context.SaveChangesAsync();
     }
 
-    private async Task<IReadOnlyList<KurinAuditEvent>> ReadAsync(KurinJournalFilter filter, int skip = 0, int take = 50)
+    private async Task<IReadOnlyList<KurinAuditEvent>> ReadAsync(KurinJournalFilterModel filter, int skip = 0, int take = 50)
     {
         await using var context = new AppDbContext(_options);
         return await new KurinJournalRepository(context).ReadAsync(filter, skip, take);
@@ -91,7 +91,7 @@ public class KurinJournalStoreTests : IDisposable
         var stored = Assert.Single(await check.KurinAuditEvents.ToListAsync());
         Assert.Equal(1, await check.WaitlistEntries.CountAsync());
         Assert.Equal(
-            [new AuditChange("level", null, "First"), new AuditChange("phoneNumber", null, null, Redacted: true)],
+            [new AuditChangeDto("level", null, "First"), new AuditChangeDto("phoneNumber", null, null, Redacted: true)],
             stored.Changes);
     }
 
@@ -127,8 +127,8 @@ public class KurinJournalStoreTests : IDisposable
             Entry(now.AddMinutes(-2)),
             Entry(now, kurinKey: Guid.NewGuid()));
 
-        var firstPage = await ReadAsync(new KurinJournalFilter(_kurinKey), 0, 2);
-        var secondPage = await ReadAsync(new KurinJournalFilter(_kurinKey), 2, 2);
+        var firstPage = await ReadAsync(new KurinJournalFilterModel(_kurinKey), 0, 2);
+        var secondPage = await ReadAsync(new KurinJournalFilterModel(_kurinKey), 2, 2);
 
         Assert.Equal(new[] { now.AddMinutes(-1), now.AddMinutes(-2) }, firstPage.Select(e => e.OccurredAtUtc));
         Assert.Equal(new[] { now.AddMinutes(-3) }, secondPage.Select(e => e.OccurredAtUtc));
@@ -149,7 +149,7 @@ public class KurinJournalStoreTests : IDisposable
             Entry(now.AddDays(-10), subjectMemberKey: memberKey, area: AuditArea.Warning, actorUserKey: actorKey),
             Entry(now, subjectMemberKey: memberKey, area: AuditArea.Warning, actorUserKey: actorKey));
 
-        var read = await ReadAsync(new KurinJournalFilter(
+        var read = await ReadAsync(new KurinJournalFilterModel(
             _kurinKey, AuditArea.Warning, memberKey, actorKey, now.AddDays(-3), now.AddDays(-1)));
 
         Assert.Equal(match.KurinAuditEventKey, Assert.Single(read).KurinAuditEventKey);
@@ -169,8 +169,8 @@ public class KurinJournalStoreTests : IDisposable
             Entry(now.AddMinutes(-3), subjectMemberKey: Guid.NewGuid(), subjectGroupKey: Guid.NewGuid()),
             Entry(now.AddMinutes(-4), area: AuditArea.Settings));
 
-        var read = await ReadAsync(new KurinJournalFilter(_kurinKey, Visibility: new JournalVisibility([ledGroup], ownMember)));
-        var withoutAPerson = await ReadAsync(new KurinJournalFilter(_kurinKey, Visibility: new JournalVisibility([ledGroup], null)));
+        var read = await ReadAsync(new KurinJournalFilterModel(_kurinKey, Visibility: new JournalVisibilityModel([ledGroup], ownMember)));
+        var withoutAPerson = await ReadAsync(new KurinJournalFilterModel(_kurinKey, Visibility: new JournalVisibilityModel([ledGroup], null)));
 
         Assert.Equal(new[] { inHisGroup.KurinAuditEventKey, aboutHim.KurinAuditEventKey }, read.Select(e => e.KurinAuditEventKey));
         Assert.Equal(new[] { inHisGroup.KurinAuditEventKey }, withoutAPerson.Select(e => e.KurinAuditEventKey));

@@ -10,9 +10,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -38,8 +37,8 @@ public class SetAgendaResponseHandlerTests
         _uow.Setup(u => u.AgendaCategories).Returns(_categories.Object);
         _currentUser.Setup(c => c.UserId).Returns(_userKey);
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
-        _people.Setup(m => m.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinPerson>());
-        _people.Setup(m => m.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinPerson>());
+        _people.Setup(m => m.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinPersonModel>());
+        _people.Setup(m => m.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinPersonModel>());
         _responses.Setup(r => r.GetForItemAsync(It.IsAny<Guid>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<AgendaResponse>());
         _handler = new SetAgendaResponseCommandHandler(_uow.Object, _people.Object, _access.Object, _currentUser.Object, Mock.Of<IKraiProfileDirectory>(), new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiProfileDirectory>()));
@@ -56,7 +55,7 @@ public class SetAgendaResponseHandlerTests
     private void SetupVisible(Guid kurinKey, bool visible)
     {
         _access.Setup(a => a.BuildViewerAsync(kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaViewerContext(kurinKey, _userKey, null, null,
+            .ReturnsAsync(new AgendaViewerContextModel(kurinKey, _userKey, null, null,
                 Array.Empty<Guid>(), Array.Empty<Guid>(), CanSeeWholeKurin: visible, IsLeadership: visible));
     }
 

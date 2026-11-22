@@ -12,7 +12,7 @@ using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Session;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule.Requests;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.Controllers;
 
@@ -55,10 +55,10 @@ public class AuthControllerTests
         // Arrange
         var request = new LoginUserRequest { Email = "test@test.com", Password = "pass" };
 
-        var tokens = new JwtResponse
+        var tokens = new JwtResponseDto
         {
             AccessToken = "AccessToken",
-            RefreshToken = new RefreshToken
+            RefreshToken = new RefreshTokenDto
             {
                 Token = "RefreshToken",
                 Expires = DateTime.UtcNow.AddDays(7),
@@ -91,10 +91,10 @@ public class AuthControllerTests
         // Arrange
         _controller.Request.Scheme = "https";
         var request = new LoginUserRequest { Email = "test@test.com", Password = "pass" };
-        var tokens = new JwtResponse
+        var tokens = new JwtResponseDto
         {
             AccessToken = "AccessToken",
-            RefreshToken = new RefreshToken
+            RefreshToken = new RefreshTokenDto
             {
                 Token = "RefreshToken",
                 Expires = DateTime.UtcNow.AddDays(7),
@@ -154,7 +154,7 @@ public class AuthControllerTests
         // Arrange
         _controller.Request.Headers.Cookie = "refreshToken=invalid-token";
         _mediatorMock.Setup(m => m.Send(It.IsAny<RefreshTokenCommand>(), default))
-            .ReturnsAsync(new ServiceResult<RefreshTokenResponse>(ResultType.Unauthorized));
+            .ReturnsAsync(new ServiceResult<RefreshTokenResponseDto>(ResultType.Unauthorized));
 
         // Act
         var result = await _controller.Refresh();
@@ -172,10 +172,10 @@ public class AuthControllerTests
     {
         // Arrange
         _controller.Request.Headers.Cookie = "refreshToken=stale-token; refreshToken=valid-token";
-        var refreshedJwt = new RefreshTokenResponse
+        var refreshedJwt = new RefreshTokenResponseDto
         {
             AccessToken = "new-access-token",
-            RefreshToken = new RefreshToken
+            RefreshToken = new RefreshTokenDto
             {
                 Token = "new-refresh-token",
                 Expires = DateTime.UtcNow.AddDays(7),
@@ -186,11 +186,11 @@ public class AuthControllerTests
         _mediatorMock.Setup(m => m.Send(
                 It.Is<RefreshTokenCommand>(c => c.RefreshToken == "stale-token"),
                 default))
-            .ReturnsAsync(new ServiceResult<RefreshTokenResponse>(ResultType.Unauthorized));
+            .ReturnsAsync(new ServiceResult<RefreshTokenResponseDto>(ResultType.Unauthorized));
         _mediatorMock.Setup(m => m.Send(
                 It.Is<RefreshTokenCommand>(c => c.RefreshToken == "valid-token"),
                 default))
-            .ReturnsAsync(new ServiceResult<RefreshTokenResponse>(ResultType.Success, refreshedJwt));
+            .ReturnsAsync(new ServiceResult<RefreshTokenResponseDto>(ResultType.Success, refreshedJwt));
 
         // Act
         var result = await _controller.Refresh();
@@ -285,10 +285,10 @@ public class AuthControllerTests
     {
         // Arrange
         SetCurrentUser(Guid.NewGuid());
-        var tokens = new JwtResponse
+        var tokens = new JwtResponseDto
         {
             AccessToken = "fresh-access",
-            RefreshToken = new RefreshToken { Token = "fresh-refresh", Expires = DateTime.UtcNow.AddDays(7) }
+            RefreshToken = new RefreshTokenDto { Token = "fresh-refresh", Expires = DateTime.UtcNow.AddDays(7) }
         };
         _mediatorMock.Setup(m => m.Send(It.IsAny<EnableMfaCommand>(), default))
             .ReturnsAsync(new ServiceResult<MfaEnableResponseDto>(ResultType.Success, new MfaEnableResponseDto(true, [], tokens)));
@@ -330,10 +330,10 @@ public class AuthControllerTests
     {
         // Arrange
         var request = new MfaLoginRequest("user@example.com", "123456", true);
-        var tokens = new JwtResponse
+        var tokens = new JwtResponseDto
         {
             AccessToken = "AccessToken",
-            RefreshToken = new RefreshToken
+            RefreshToken = new RefreshTokenDto
             {
                 Token = "MfaRefreshToken",
                 Expires = DateTime.UtcNow.AddDays(7),

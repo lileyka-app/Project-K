@@ -6,7 +6,7 @@ using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -16,9 +16,9 @@ public class DuesDirectoryTests
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Group = Guid.NewGuid();
     private static readonly Guid Youth = Guid.NewGuid();
-    private static readonly DuesQuarter Q1 = new(2026, 1);
-    private static readonly DuesQuarter Q2 = new(2026, 2);
-    private static readonly DuesQuarter Q3 = new(2026, 3);
+    private static readonly DuesQuarterModel Q1 = new(2026, 1);
+    private static readonly DuesQuarterModel Q2 = new(2026, 2);
+    private static readonly DuesQuarterModel Q3 = new(2026, 3);
 
     // Now is the fourth quarter: Q1–Q3 are over.
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 10, 7, 12, 0, 0, TimeSpan.Zero));
@@ -32,7 +32,7 @@ public class DuesDirectoryTests
         IReadOnlyList<KurinDuesRate> kurinRates = [new KurinDuesRate { KurinKey = Kurin, FromQuarter = Q1.Index, StanytsiaFull = 240, StanytsiaReduced = 180, KurinShare = 15 }];
         IReadOnlyList<GroupDuesRate> groupRates = [new GroupDuesRate { KurinKey = Kurin, GroupKey = Group, FromQuarter = Q1.Index, GroupShare = 45 }];
         IReadOnlyList<DuesConcession> concessions = [];
-        IReadOnlyList<DuesCharge> charges = new[] { Q1, Q2, Q3, new DuesQuarter(2026, 4) }
+        IReadOnlyList<DuesCharge> charges = new[] { Q1, Q2, Q3, new DuesQuarterModel(2026, 4) }
             .Select(q => new DuesCharge { KurinKey = Kurin, GroupKey = _group, MembershipKey = Youth, Quarter = q.Index })
             .ToList();
         IReadOnlyList<DuesEntry> entries = _entries;

@@ -6,13 +6,13 @@ public sealed class KurinCatalogView
 {
     private readonly HashSet<string> _badgeIds;
 
-    public KurinCatalogView(IReadOnlyList<Badge> badges)
+    public KurinCatalogView(IReadOnlyList<BadgeDto> badges)
     {
         Badges = badges;
         _badgeIds = badges.Select(b => b.Id).ToHashSet(StringComparer.Ordinal);
     }
 
-    public IReadOnlyList<Badge> Badges { get; }
+    public IReadOnlyList<BadgeDto> Badges { get; }
 
     public bool OffersBadge(string badgeId) => _badgeIds.Contains(badgeId);
 }

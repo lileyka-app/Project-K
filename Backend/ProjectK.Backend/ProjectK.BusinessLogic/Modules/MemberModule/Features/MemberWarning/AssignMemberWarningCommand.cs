@@ -9,11 +9,11 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
 
@@ -116,11 +116,11 @@ public sealed class AssignMemberWarningCommandHandler : IRequestHandler<AssignMe
         _unitOfWork.MemberWarnings.Create(warningEntity, cancellationToken);
 
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Warning,
-                AuditActionNames.Warning.Given,
+                AuditActionRules.Warning.Given,
                 warningEntity.MemberWarningKey,
-                KurinReportNames.WarningLevel(warningEntity.Level),
+                KurinReportRules.WarningLevel(warningEntity.Level),
                 warningEntity.MemberKey,
                 AuditChangeRules.Added(
                     ("level", warningEntity.Level),

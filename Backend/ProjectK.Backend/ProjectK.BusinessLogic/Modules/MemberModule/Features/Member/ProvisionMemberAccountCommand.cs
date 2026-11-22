@@ -7,9 +7,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
@@ -18,10 +18,10 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// recorded as already approved, and the invitation email. Answers with the account's key and
 /// whether the letter went out — a failed send does not undo the account.
 /// </summary>
-public sealed record ProvisionMemberAccountCommand(Guid MemberKey) : IRequest<ServiceResult<MemberInvitation>>;
+public sealed record ProvisionMemberAccountCommand(Guid MemberKey) : IRequest<ServiceResult<MemberInvitationModel>>;
 
 public sealed class ProvisionMemberAccountCommandHandler
-    : IRequestHandler<ProvisionMemberAccountCommand, ServiceResult<MemberInvitation>>
+    : IRequestHandler<ProvisionMemberAccountCommand, ServiceResult<MemberInvitationModel>>
 {
     private readonly IMemberUnitOfWork _unitOfWork;
     private readonly IAccountProvisioningService _accountProvisioning;
@@ -43,29 +43,29 @@ public sealed class ProvisionMemberAccountCommandHandler
         _emailService = emailService;
     }
 
-    public async Task<ServiceResult<MemberInvitation>> Handle(
+    public async Task<ServiceResult<MemberInvitationModel>> Handle(
         ProvisionMemberAccountCommand request,
         CancellationToken cancellationToken)
     {
         var member = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<MemberInvitation>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
+            return ServiceResult<MemberInvitationModel>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
         }
 
         if (member.UserKey.HasValue)
         {
-            return ServiceResult<MemberInvitation>.Failure(ResultType.Conflict, MemberErrors.AccountAlreadyLinked, "This member already has an account.");
+            return ServiceResult<MemberInvitationModel>.Failure(ResultType.Conflict, MemberErrors.AccountAlreadyLinked, "This member already has an account.");
         }
 
         var availability = await _accountProvisioning.CheckAvailabilityAsync(member.Email, cancellationToken);
         if (availability != AccountAvailability.Available)
         {
-            return ServiceResult<MemberInvitation>.Failure(ResultType.Conflict, MemberErrors.AccountEmailTaken, "This email is already used by another account or registration.");
+            return ServiceResult<MemberInvitationModel>.Failure(ResultType.Conflict, MemberErrors.AccountEmailTaken, "This email is already used by another account or registration.");
         }
 
         var provisioned = await _accountProvisioning.ProvisionAsync(
-            new AccountProvisioningRequest(
+            new AccountProvisioningRequestModel(
                 member.Email,
                 member.FirstName,
                 member.LastName,
@@ -76,7 +76,7 @@ public sealed class ProvisionMemberAccountCommandHandler
 
         if (provisioned.Type != ResultType.Success || provisioned.Data is null)
         {
-            return ServiceResult<MemberInvitation>.Failure(
+            return ServiceResult<MemberInvitationModel>.Failure(
                 provisioned.Type,
                 provisioned.ErrorCode ?? MemberErrors.UserNotCreated,
                 provisioned.ErrorMessage ?? "Failed to create user account for member.");
@@ -91,7 +91,7 @@ public sealed class ProvisionMemberAccountCommandHandler
         var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<MemberInvitation>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The account link could not be saved.");
+            return ServiceResult<MemberInvitationModel>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The account link could not be saved.");
         }
 
         // Everything above is already committed, so a send that throws must not turn into a
@@ -108,13 +108,13 @@ public sealed class ProvisionMemberAccountCommandHandler
         catch (Exception exception)
         {
             _logger.LogError(exception, "An account was opened for a member, but the invitation letter could not be sent.");
-            return new ServiceResult<MemberInvitation>(
+            return new ServiceResult<MemberInvitationModel>(
                 ResultType.Success,
-                new MemberInvitation(provisioned.Data.UserKey, Sent: false));
+                new MemberInvitationModel(provisioned.Data.UserKey, Sent: false));
         }
 
-        return new ServiceResult<MemberInvitation>(
+        return new ServiceResult<MemberInvitationModel>(
             ResultType.Success,
-            new MemberInvitation(provisioned.Data.UserKey, Sent: true));
+            new MemberInvitationModel(provisioned.Data.UserKey, Sent: true));
     }
 }

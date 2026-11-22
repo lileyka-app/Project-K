@@ -12,11 +12,11 @@ using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.AgendaModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -36,7 +36,7 @@ public sealed record UpdateAgendaItemCommand : IRequest<ServiceResult<Unit>>
     public int RecurrenceByWeekday { get; init; }
     public DateTime? RecurrenceEndUtc { get; init; }
     public int? RecurrenceCount { get; init; }
-    public List<AgendaTargetInput> Targets { get; init; } = [];
+    public List<AgendaTargetRequest> Targets { get; init; } = [];
 }
 
 public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgendaItemCommand, ServiceResult<Unit>>
@@ -183,13 +183,13 @@ public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgend
         }
 
         await _audit.RecordAsync(
-            new AuditRecord(AuditArea.Agenda, AuditActionNames.Agenda.Changed, item.AgendaItemKey, item.Title, Changes: changes, KurinKey: item.KurinKey),
+            new AuditModel(AuditArea.Agenda, AuditActionRules.Agenda.Changed, item.AgendaItemKey, item.Title, Changes: changes, KurinKey: item.KurinKey),
             cancellationToken);
     }
 
     private void ReconcileTargets(
         AgendaItem item,
-        List<AgendaTargetInput> targets,
+        List<AgendaTargetRequest> targets,
         Dictionary<(AgendaTargetType, Guid), AgendaCompletionMode> requestedModes)
     {
         var desired = targets

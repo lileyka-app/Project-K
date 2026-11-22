@@ -11,28 +11,28 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Life;
 
 /// <summary>The caller's own life story as a PDF. <paramref name="TimeZone"/> is the reader's IANA zone.</summary>
-public sealed record ExportMyLifePdfQuery(string? TimeZone) : IRequest<ServiceResult<LifeStoryPdf>>;
+public sealed record ExportMyLifePdfQuery(string? TimeZone) : IRequest<ServiceResult<LifeStoryPdfModel>>;
 
 /// <summary>
 /// Reads the person's dossier — memberships, offices, ступені, відзначення, проби and вмілості — and
 /// what they wrote themself, and lays it out oldest first. The dossier is the same one a card reads;
 /// for its own owner it hides nothing.
 /// </summary>
-public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePdfQuery, ServiceResult<LifeStoryPdf>>
+public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePdfQuery, ServiceResult<LifeStoryPdfModel>>
 {
     private static readonly IReadOnlyCollection<string> Folders =
     [
-        MemberDossierFolderNames.Memberships, MemberDossierFolderNames.Offices, MemberDossierFolderNames.Levels,
-        MemberDossierFolderNames.Awards, MemberDossierFolderNames.Progress
+        MemberDossierFolderRules.Memberships, MemberDossierFolderRules.Offices, MemberDossierFolderRules.Levels,
+        MemberDossierFolderRules.Awards, MemberDossierFolderRules.Progress
     ];
 
     private readonly ICurrentMember _owner;
@@ -67,17 +67,17 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
         _time = time;
     }
 
-    public async Task<ServiceResult<LifeStoryPdf>> Handle(ExportMyLifePdfQuery request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<LifeStoryPdfModel>> Handle(ExportMyLifePdfQuery request, CancellationToken cancellationToken)
     {
         if (await _owner.MemberKeyAsync(cancellationToken) is not { } memberKey)
         {
-            return ServiceResult<LifeStoryPdf>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
+            return ServiceResult<LifeStoryPdfModel>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
         }
 
         var dossier = await _sender.Send(new GetMemberDossierQuery(memberKey, Folders), cancellationToken);
         if (dossier.Type != ResultType.Success || dossier.Data is not { } box)
         {
-            return ServiceResult<LifeStoryPdf>.Failure(
+            return ServiceResult<LifeStoryPdfModel>.Failure(
                 dossier.Type == ResultType.Success ? ResultType.NotFound : dossier.Type,
                 dossier.ErrorCode ?? MemberErrors.MemberNotFound,
                 dossier.ErrorMessage ?? "Your record could not be read.");
@@ -87,7 +87,7 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
         var entries = await _members.MemberLifeEntries.GetForMemberAsync(memberKey, cancellationToken);
         var roleNames = await RoleNamesAsync(box.Offices ?? [], cancellationToken);
 
-        var sections = new List<LifeStorySection>
+        var sections = new List<LifeStorySectionModel>
         {
             new("Членства", memberships.OrderBy(m => m.JoinedAtUtc).Select(MembershipRow).ToList()),
             new("Ступені", LevelRows(box.Levels ?? [])),
@@ -110,12 +110,12 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
         };
 
         var profile = box.Profile;
-        var fullName = PersonNames.Full(profile.FirstName, profile.MiddleName, profile.LastName);
+        var fullName = PersonRules.Full(profile.FirstName, profile.MiddleName, profile.LastName);
         var now = _time.GetUtcNow();
-        var story = new LifeStoryData(fullName, now.UtcDateTime, sections.Where(s => s.Rows.Count > 0).ToList());
+        var story = new LifeStoryDataModel(fullName, now.UtcDateTime, sections.Where(s => s.Rows.Count > 0).ToList());
 
         var bytes = _renderer.Render(story, request.TimeZone);
-        return new ServiceResult<LifeStoryPdf>(ResultType.Success, new LifeStoryPdf(bytes, $"zhyttiepys-{now:yyyyMMdd}.pdf"));
+        return new ServiceResult<LifeStoryPdfModel>(ResultType.Success, new LifeStoryPdfModel(bytes, $"zhyttiepys-{now:yyyyMMdd}.pdf"));
     }
 
     /// <summary>Each kurin's own names for its roles, for the kurins the person held one in.</summary>
@@ -134,7 +134,7 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
         return names;
     }
 
-    private static LifeStoryRow MembershipRow(MembershipRecord membership)
+    private static LifeStoryRowModel MembershipRow(MembershipDto membership)
     {
         var detail = new[]
         {
@@ -142,68 +142,68 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
             membership.Kind == MembershipKind.Staff ? "виховний склад" : null
         }.Where(part => part is not null);
 
-        return new LifeStoryRow(
+        return new LifeStoryRowModel(
             Period(DateOnly.FromDateTime(membership.JoinedAtUtc), membership.LeftAtUtc is { } left ? DateOnly.FromDateTime(left) : null, open: true),
             KurinName(membership),
             Join(detail));
     }
 
-    private List<LifeStoryRow> LevelRows(IEnumerable<PlastLevelHistoryDto> levels)
+    private List<LifeStoryRowModel> LevelRows(IEnumerable<PlastLevelHistoryDto> levels)
     {
         var counted = levels.Where(l => !l.AwaitsConfirmation).OrderBy(l => l.DateAchieved).ToList();
         var skob = PlastLevelDegreeRules.CarriedSkob(counted.Select(l => l.PlastLevel));
         return counted.Select(level => LevelRow(level, skob)).ToList();
     }
 
-    private LifeStoryRow LevelRow(PlastLevelHistoryDto level, PlastLevel? carriedSkob)
+    private LifeStoryRowModel LevelRow(PlastLevelHistoryDto level, PlastLevel? carriedSkob)
     {
         // The day of joining has no ступінь of its own to name; the card calls it the same.
         var title = level.PlastLevel == PlastLevel.Entry ? "Вступ до Пласту"
             : level.CatalogId is { } id && _honours.GetById(id) is { } honour ? honour.Title
-            : PlastLevelNames.Of(level.PlastLevel);
+            : PlastLevelRules.Of(level.PlastLevel);
         if (level.PlastLevel == PlastLevel.Starshoplastun && carriedSkob is { } skob)
         {
             title = $"{title} {PlastLevelDegreeRules.CarriedSkobName(skob, level.IsPlastunka)}";
         }
 
-        return new LifeStoryRow(Day(level.DateAchieved), title, KurinBranchNames.Label(PlastLadderRules.BranchOf(level.PlastLevel)));
+        return new LifeStoryRowModel(Day(level.DateAchieved), title, KurinBranchRules.Label(PlastLadderRules.BranchOf(level.PlastLevel)));
     }
 
-    private static LifeStoryRow OfficeRow(
+    private static LifeStoryRowModel OfficeRow(
         LeadershipHistoryDto office,
-        IReadOnlyCollection<MembershipRecord> memberships,
+        IReadOnlyCollection<MembershipDto> memberships,
         IReadOnlyDictionary<Guid, IReadOnlyDictionary<LeadershipRole, string>> roleNames)
     {
         var role = office.KurinKey is { } key && roleNames.TryGetValue(key, out var names) && names.TryGetValue(office.Role, out var own)
             ? own
-            : KurinReportNames.LeadershipRole(office.Role);
+            : KurinReportRules.LeadershipRole(office.Role);
         var kurin = memberships.FirstOrDefault(m => m.KurinKey == office.KurinKey) is { } membership ? KurinName(membership) : null;
         var where = Join([kurin, office.GroupName is { } group ? $"гурток {group}" : null]);
-        return new LifeStoryRow(Period(office.StartDate, office.EndDate, open: true), role, where);
+        return new LifeStoryRowModel(Period(office.StartDate, office.EndDate, open: true), role, where);
     }
 
-    private LifeStoryRow AwardRow(MemberAwardDto award)
+    private LifeStoryRowModel AwardRow(MemberAwardDto award)
     {
-        var title = KurinReportNames.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title);
+        var title = KurinReportRules.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title);
         var line = award.Level is null ? "УСП/УПС" : "УПЮ";
-        return new LifeStoryRow(Day(DateOnly.FromDateTime(award.DateAcquired)), title, Join([line, award.Note]));
+        return new LifeStoryRowModel(Day(DateOnly.FromDateTime(award.DateAcquired)), title, Join([line, award.Note]));
     }
 
-    private LifeStoryRow ProbeRow(ProbeProgressRecord probe)
+    private LifeStoryRowModel ProbeRow(ProbeProgressSummaryDto probe)
     {
         var title = _probes.GetGroupedProbeById(probe.ProbeId)?.Title is { Length: > 0 } named ? named : probe.ProbeId;
         var at = probe.VerifiedAtUtc ?? probe.CompletedAtUtc;
-        return new LifeStoryRow(at is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title,
+        return new LifeStoryRowModel(at is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title,
             probe.Status == ProbeProgressStatus.Verified ? "підтверджено" : "підписано");
     }
 
-    private LifeStoryRow BadgeRow(BadgeProgressRecord badge)
+    private LifeStoryRowModel BadgeRow(BadgeProgressSummaryDto badge)
     {
         var title = _badges.GetBadgeById(badge.BadgeId)?.Title ?? badge.BadgeId;
-        return new LifeStoryRow(badge.ReviewedAtUtc is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title, null);
+        return new LifeStoryRowModel(badge.ReviewedAtUtc is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title, null);
     }
 
-    private static LifeStoryRow EntryRow(ProjectK.Common.Entities.MemberModule.MemberLifeEntry entry)
+    private static LifeStoryRowModel EntryRow(ProjectK.Common.Entities.MemberModule.MemberLifeEntry entry)
     {
         var what = entry.Kind == LifeEntryKind.Training ? TrainingName(entry.Course, entry.Title, entry.Number) : entry.Title ?? "-";
         var detail = Join([
@@ -211,7 +211,7 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
             entry.Commandant is { } commandant ? $"комендант: {commandant}" : null,
             entry.Role
         ]);
-        return new LifeStoryRow(Period(entry.StartDate, entry.EndDate, open: false), what, detail);
+        return new LifeStoryRowModel(Period(entry.StartDate, entry.EndDate, open: false), what, detail);
     }
 
     /// <summary>«12-й КВЗ», «ЛШ», or the name the person gave a course the list does not know.</summary>
@@ -231,11 +231,11 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
     }
 
     /// <summary>A senior kurin by its name and гілки, an УПЮ one by its number and patron.</summary>
-    private static string KurinName(MembershipRecord membership)
+    private static string KurinName(MembershipDto membership)
     {
         if (KurinBranchSetRules.IsSenior(membership.Branch))
         {
-            var branches = KurinBranchNames.DescribeSenior(membership.Numbering);
+            var branches = KurinBranchRules.DescribeSenior(membership.Numbering);
             return membership.KurinNamedAfter is { } name ? $"«{name}» · {branches}" : branches;
         }
 

@@ -12,7 +12,7 @@ public static class RefreshTokenCookie
     public const string Name = "refreshToken";
 
     /// <summary>Hands out the session a sign-in, refresh or switch just issued.</summary>
-    public static void Set(HttpContext context, RefreshToken token) => Set(context, token.Token, token.Expires);
+    public static void Set(HttpContext context, RefreshTokenDto token) => Set(context, token.Token, token.Expires);
 
     public static void Set(HttpContext context, string token, DateTime expires)
     {

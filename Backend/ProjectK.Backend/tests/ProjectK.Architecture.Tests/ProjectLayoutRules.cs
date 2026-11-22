@@ -1,3 +1,5 @@
+using ProjectK.Common.Models.Shared;
+
 namespace ProjectK.Architecture.Tests;
 
 /// <summary>

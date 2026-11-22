@@ -1,11 +1,10 @@
 using Microsoft.AspNetCore.Identity;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
@@ -20,8 +19,8 @@ public static class AgendaCreatorNames
     /// The members' names by the account they sign in with — the cheap first pass that
     /// <see cref="ResolveAsync"/> fills in. An empty account key is never an author, so it is left out.
     /// </summary>
-    public static IReadOnlyDictionary<Guid, string> FromMembers(IEnumerable<MemberSummary> members)
-        => MemberSummaryNames.ByAccount(members.Where(member => member.UserKey != Guid.Empty));
+    public static IReadOnlyDictionary<Guid, string> FromMembers(IEnumerable<MemberSummaryModel> members)
+        => MemberSummaryRules.ByAccount(members.Where(member => member.UserKey != Guid.Empty));
 
     public static async Task<IReadOnlyDictionary<Guid, string>> ResolveAsync(
         UserManager<AppUser> userManager,
@@ -40,7 +39,7 @@ public static class AgendaCreatorNames
                 continue;
             }
 
-            var fullName = PersonNames.FirstLast(user.FirstName, user.LastName);
+            var fullName = PersonRules.FirstLast(user.FirstName, user.LastName);
             names[key] = string.IsNullOrWhiteSpace(fullName) ? (user.Email ?? "—") : fullName;
         }
 

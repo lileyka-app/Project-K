@@ -9,5 +9,5 @@ public static class MembershipRequestMapping
 {
     /// <summary>The kurin as read, or one nobody can find any more: a key and no name.</summary>
     public static MembershipRequestKurinDto ToRequestKurinDto(this KurinEntity? kurin, Guid kurinKey)
-        => new(kurinKey, kurin?.Number, kurin?.NamedAfter, kurin is null ? [] : KurinBranchNames.NumberingOf(kurin));
+        => new(kurinKey, kurin?.Number, kurin?.NamedAfter, kurin is null ? [] : KurinBranchRules.NumberingOf(kurin));
 }

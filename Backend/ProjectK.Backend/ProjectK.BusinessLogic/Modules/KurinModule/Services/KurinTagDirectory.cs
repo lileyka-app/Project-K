@@ -1,7 +1,7 @@
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -23,9 +23,9 @@ public sealed class KurinTagDirectory : IKurinTagDirectory
     public Task<CapabilityReach> GetCarrierReachAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => _visibility.CarrierReachAsync(kurinKey, cancellationToken);
 
-    public async Task<IReadOnlyList<KurinTagSummary>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<KurinTagSummaryModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => (await _unitOfWork.KurinTags.GetForKurinAsync(kurinKey, cancellationToken))
-            .Select(tag => new KurinTagSummary(tag.KurinTagKey, tag.Name, tag.ColorHex))
+            .Select(tag => new KurinTagSummaryModel(tag.KurinTagKey, tag.Name, tag.ColorHex))
             .ToList();
 
     public async Task<IReadOnlyList<Guid>> GetTagKeysOfMemberAsync(Guid kurinKey, Guid memberKey, CancellationToken cancellationToken = default)

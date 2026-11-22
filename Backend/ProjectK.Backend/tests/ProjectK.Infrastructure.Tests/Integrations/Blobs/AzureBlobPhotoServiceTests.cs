@@ -2,12 +2,12 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Options.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Infrastructure.Integrations.Blobs;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.Infrastructure.Tests.Integrations.Blobs;
 
@@ -128,7 +128,7 @@ public class AzureBlobPhotoServiceTests
         var result = await _service.PrepareUploadAsync(
             originalBytes,
             "avatar.png",
-            BlobUploadContext.MemberPhoto,
+            BlobUploadContextModel.MemberPhoto,
             CancellationToken.None);
 
         // Assert
@@ -153,7 +153,7 @@ public class AzureBlobPhotoServiceTests
         var result = await _service.PrepareUploadAsync(
             originalBytes,
             "silhouette.jpg",
-            BlobUploadContext.GroupSilhouette,
+            BlobUploadContextModel.GroupSilhouette,
             CancellationToken.None);
 
         // Assert
@@ -171,8 +171,8 @@ public class AzureBlobPhotoServiceTests
         var utcNow = new DateTime(2026, 5, 27, 10, 30, 0, DateTimeKind.Utc);
 
         // Act
-        var memberBlobName = AzureBlobPhotoService.BuildBlobName(BlobUploadContext.MemberPhoto, ".jpg", utcNow);
-        var silhouetteBlobName = AzureBlobPhotoService.BuildBlobName(BlobUploadContext.GroupSilhouette, ".png", utcNow);
+        var memberBlobName = AzureBlobPhotoService.BuildBlobName(BlobUploadContextModel.MemberPhoto, ".jpg", utcNow);
+        var silhouetteBlobName = AzureBlobPhotoService.BuildBlobName(BlobUploadContextModel.GroupSilhouette, ".png", utcNow);
 
         // Assert
         Assert.Matches(@"^member-photos/2026/05/27/[a-f0-9]{32}\.jpg$", memberBlobName);
@@ -189,7 +189,7 @@ public class AzureBlobPhotoServiceTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => _service.PrepareUploadAsync(
                 invalidImageBytes,
                 "broken.webp",
-                BlobUploadContext.GroupSilhouette,
+                BlobUploadContextModel.GroupSilhouette,
                 CancellationToken.None));
     }
 

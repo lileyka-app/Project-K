@@ -10,11 +10,11 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 
@@ -126,18 +126,18 @@ public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinComma
 
             // A УПЮ kurin keeps the usual names: an empty map from a client that sends the whole
             // record is no change, and only an actual name is refused.
-            if (request.RoleNames is { } refusedNames && !KurinRoleNames.IsAvailableFor(existing.Branch)
+            if (request.RoleNames is { } refusedNames && !KurinRoleRules.IsAvailableFor(existing.Branch)
                 && refusedNames.Values.Any(name => !string.IsNullOrWhiteSpace(name)))
             {
-                return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinRoleNames.NotAvailableCode, "This kurin keeps the usual role names.");
+                return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinRoleRules.NotAvailableCode, "This kurin keeps the usual role names.");
             }
 
-            if (request.RoleNames is { } roleNames && KurinRoleNames.IsAvailableFor(existing.Branch))
+            if (request.RoleNames is { } roleNames && KurinRoleRules.IsAvailableFor(existing.Branch))
             {
-                var stored = KurinRoleNames.Normalize(roleNames, out var valid);
+                var stored = KurinRoleRules.Normalize(roleNames, out var valid);
                 if (!valid)
                 {
-                    return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinRoleNames.InvalidCode, $"A role name is one of the kurin's roles and up to {KurinRoleNames.MaxLength} characters.");
+                    return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinRoleRules.InvalidCode, $"A role name is one of the kurin's roles and up to {KurinRoleRules.MaxLength} characters.");
                 }
 
                 existing.RoleNames = stored;
@@ -149,7 +149,7 @@ public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinComma
             if (recorded.Count > 0)
             {
                 await _audit.RecordAsync(
-                    new AuditRecord(AuditArea.Settings, AuditActionNames.Settings.KurinChanged, existing.KurinKey, Label, Changes: recorded, KurinKey: existing.KurinKey),
+                    new AuditModel(AuditArea.Settings, AuditActionRules.Settings.KurinChanged, existing.KurinKey, Label, Changes: recorded, KurinKey: existing.KurinKey),
                     cancellationToken);
             }
         }

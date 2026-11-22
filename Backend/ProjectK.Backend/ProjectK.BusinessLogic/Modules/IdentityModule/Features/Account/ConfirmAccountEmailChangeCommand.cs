@@ -8,7 +8,8 @@ using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Extensions;
 
 using ProjectK.Common.Rules.IdentityModule;
 

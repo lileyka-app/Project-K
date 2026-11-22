@@ -4,10 +4,10 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule;
 
@@ -21,8 +21,8 @@ public class RosterMappingTests
         var row = Row(kurinKey) with
         {
             ProfilePhotoBlobName = "row.jpg",
-            Assignments = [new MemberListAssignment("Соколи", kurinKey, null)],
-            Warnings = [new MemberListWarning(Guid.NewGuid(), Guid.NewGuid(), default, default, default, Guid.NewGuid(), null, null)]
+            Assignments = [new MemberListAssignmentModel("Соколи", kurinKey, null)],
+            Warnings = [new MemberListWarningModel(Guid.NewGuid(), Guid.NewGuid(), default, default, default, Guid.NewGuid(), null, null)]
         };
 
         var dto = row.ToDto(FakeBlobReadLinks.Instance);
@@ -47,12 +47,12 @@ public class RosterMappingTests
     public void ToDto_FromARosterRow_ShouldDecideStaffAndRole_ByTheSharedRules()
     {
         var kurinKey = Guid.NewGuid();
-        MemberListOffice Office(LeadershipType type, LeadershipRole role, Guid? officeKurin, DateOnly? until = null) =>
+        MemberListOfficeModel Office(LeadershipType type, LeadershipRole role, Guid? officeKurin, DateOnly? until = null) =>
             new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), role, type, officeKurin, null, new DateOnly(2024, 1, 1), until, null);
 
         var hurtkovyi = Row(kurinKey) with { Offices = [Office(LeadershipType.Group, LeadershipRole.Hurtkoviy, null)] };
         var kurinnyi = Row(kurinKey) with { Offices = [Office(LeadershipType.Kurin, LeadershipRole.Kurinnuy, kurinKey)] };
-        var handedOver = Row(kurinKey) with { Assignments = [new MemberListAssignment("Соколи", kurinKey, DateTime.UtcNow)] };
+        var handedOver = Row(kurinKey) with { Assignments = [new MemberListAssignmentModel("Соколи", kurinKey, DateTime.UtcNow)] };
         var vykhovnyk = Row(kurinKey) with
         {
             Offices =
@@ -71,9 +71,9 @@ public class RosterMappingTests
         var vykhovnykDto = vykhovnyk.ToDto(FakeBlobReadLinks.Instance);
         vykhovnykDto.IsStaff.Should().BeTrue();
         // Named by the first провід, then role: Kurin, Group, KV in that order.
-        vykhovnykDto.UserRole.Should().Be(SystemRoleNames.ForOffice(LeadershipType.Group, LeadershipRole.Pysar));
+        vykhovnykDto.UserRole.Should().Be(SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Pysar));
         vykhovnykDto.LeadershipHistories.Should().HaveCount(2).And.OnlyContain(history => history.KurinKey == kurinKey);
-        hurtkovyi.ToDto(FakeBlobReadLinks.Instance).UserRole.Should().Be(SystemRoleNames.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy));
+        hurtkovyi.ToDto(FakeBlobReadLinks.Instance).UserRole.Should().Be(SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy));
         Row(kurinKey).ToDto(FakeBlobReadLinks.Instance).UserRole.Should().BeNull();
     }
 
@@ -85,8 +85,8 @@ public class RosterMappingTests
             StoredPlastLevel = PlastLevel.Uchasnyk,
             PlastLevels =
             [
-                new MemberListLevel(Guid.NewGuid(), Guid.Empty, PlastLevel.Prykhylnyk, new DateOnly(2022, 1, 1), false),
-                new MemberListLevel(Guid.NewGuid(), Guid.Empty, PlastLevel.Rozviduvach, new DateOnly(2024, 1, 1), false)
+                new MemberListLevelModel(Guid.NewGuid(), Guid.Empty, PlastLevel.Prykhylnyk, new DateOnly(2022, 1, 1), false),
+                new MemberListLevelModel(Guid.NewGuid(), Guid.Empty, PlastLevel.Rozviduvach, new DateOnly(2024, 1, 1), false)
             ]
         };
 
@@ -101,18 +101,18 @@ public class RosterMappingTests
     [Fact]
     public void ToLookupDto_FromARow_ShouldNameThePersonByTheirOffice()
     {
-        var row = new MemberLookupRow(Guid.NewGuid(), Guid.NewGuid(), "Ірина", "Петрівна", "Нова", "l.jpg",
-            new MemberOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi));
+        var row = new MemberLookupRowModel(Guid.NewGuid(), Guid.NewGuid(), "Ірина", "Петрівна", "Нова", "l.jpg",
+            new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi));
 
         var dto = row.ToLookupDto();
 
-        dto.UserRole.Should().Be(SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi));
+        dto.UserRole.Should().Be(SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi));
         dto.MiddleName.Should().Be("Петрівна");
         dto.ProfilePhotoBlobName.Should().Be("l.jpg");
         (row with { Office = null }).ToLookupDto().UserRole.Should().BeNull();
     }
 
-    private static MemberListRow Row(Guid kurinKey) => new()
+    private static MemberListRowModel Row(Guid kurinKey) => new()
     {
         MemberKey = Guid.NewGuid(),
         GroupKey = null,
@@ -142,7 +142,7 @@ public class RosterMappingTests
     [Fact]
     public void ToLookupDto_FromASummary_ShouldSignThePhoto()
     {
-        var summary = new MemberSummary(Guid.NewGuid(), Guid.NewGuid(), "Ірина", "Нова", "i@example.com", "s.jpg");
+        var summary = new MemberSummaryModel(Guid.NewGuid(), Guid.NewGuid(), "Ірина", "Нова", "i@example.com", "s.jpg");
 
         var dto = summary.ToLookupDto(FakeBlobReadLinks.Instance);
 

@@ -71,7 +71,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 **Примус для проводу:** `PrivilegedMfaEnforcementMiddleware` + `IMfaEnforcementReader` вимагають
 другий фактор для адміністратора і Звʼязкового на `Production` і `Staging`; `Security:EnforcePrivilegedMFA`
 керує цим на self-host. Ключ `E2E:BypassPrivilegedMfa` читається лише на тестових тирах. Гейт не ходить
-у базу: access-токен несе клейм `amr` (`mfa` / `pwd`, `AccessTokenClaimNames`), записаний при видачі —
+у базу: access-токен несе клейм `amr` (`mfa` / `pwd`, `AccessTokenClaimRules`), записаний при видачі —
 `login`, `refresh`, активація. Увімкнення MFA (`mfa/enable`) обриває всі сесії й одразу віддає нову
 (`Tokens` у відповіді + cookie), тож старий токен «лише пароль» не доживає до відмови; вимкнення теж
 обриває всі сесії, і токен без другого фактора живе щонайбільше `Jwt:ExpiresInMinutes`. Фронтенд:
@@ -111,7 +111,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
   звідси, а не з назв ролей.
 - Звʼязковий і адміністратор закріплені на повний доступ; сервер відхиляє політику, що це міняє
   (400 `AccessPolicyInvalid`). Так само відхиляється значення, якого рядок не пропонує
-  (`CapabilityDescriptor.Reaches`): `AssignKurin` буває лише «—» або «Увесь курінь».
+  (`CapabilityDescriptorModel.Reaches`): `AssignKurin` буває лише «—» або «Увесь курінь».
 - **Події й задачі.** Кому призначати — чотири рядки на одну пару `AgendaItem:Create`:
   `AssignKurin`, `AssignGroups`, `AssignMembers`, `AssignProvid` (провід гуртка — за його гуртком,
   провід куреня й КВ — лише за «Увесь курінь»). `IAgendaAccess.AuthorizeTargetAsync` перевіряє
@@ -155,7 +155,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 батьків і поля краю (`CardExtras`) — шість груп з `MemberDataFieldRules`. Хто бачить кожну, вирішує
 політика куреня (`See*`): нікому, свій гурток (гуртки, які людина веде, і її власний) чи увесь курінь.
 
-- Маска одна — `MemberFieldMask` з `IMemberFieldAccess.ForViewerAsync`. Її накладають картка
+- Маска одна — `MemberFieldMaskModel` з `IMemberFieldAccess.ForViewerAsync`. Її накладають картка
   (`GetMemberByKeyQuery`), списки (`GetMembersQuery`, звідти й вивантаження реєстру), досьє,
   верифікація профілю й відповідь на збереження. Маскування в SQL немає.
 - Приховане приходить порожнім, а відповідь несе `hiddenData` (назви груп) і `birthday` (`MM-dd`) —
@@ -201,7 +201,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 
 `KurinAuditEvent` — хто, що й коли змінив у курені. Обробник пише запис через
 `IKurinAudit.RecordAsync` перед власним `SaveChangesAsync`, тож запис і зміна комітяться разом. Дія —
-рядок з `AuditActionNames`, розділ — `AuditArea`; зміни — `AuditChangeRules` (лише змінене, особисті поля як
+рядок з `AuditActionRules`, розділ — `AuditArea`; зміни — `AuditChangeRules` (лише змінене, особисті поля як
 «змінено» без значень). Історія на картці проби й вмілості читається з того ж журналу
 (`IAuditUnitOfWork.KurinJournal`). Строк — 365 днів, див. [зберігання](/dev/operations/data-retention/).
 

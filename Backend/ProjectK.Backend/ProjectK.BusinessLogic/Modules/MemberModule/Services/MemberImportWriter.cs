@@ -2,8 +2,8 @@ using MediatR;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
@@ -17,7 +17,7 @@ public sealed class MemberImportWriter : IMemberImportWriter
         _sender = sender;
     }
 
-    public async Task<Guid?> CreateAsync(ImportedMember person, CancellationToken cancellationToken = default)
+    public async Task<Guid?> CreateAsync(ImportedMemberModel person, CancellationToken cancellationToken = default)
     {
         var result = await _sender.Send(new UpsertMemberProfileCommand
         {
@@ -40,6 +40,6 @@ public sealed class MemberImportWriter : IMemberImportWriter
             : null;
     }
 
-    public Task<ServiceResult<MemberInvitation>> InviteAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public Task<ServiceResult<MemberInvitationModel>> InviteAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => _sender.Send(new ProvisionMemberAccountCommand(memberKey), cancellationToken);
 }

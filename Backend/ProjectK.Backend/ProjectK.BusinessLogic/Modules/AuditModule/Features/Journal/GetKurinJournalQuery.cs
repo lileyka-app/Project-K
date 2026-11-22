@@ -9,10 +9,10 @@ using ProjectK.Common.Entities.AuditModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AuditModule.Features.Journal;
 
@@ -83,7 +83,7 @@ public sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJourna
                 "The kurin's policy does not let you read the journal.");
         }
 
-        JournalVisibility? visibility = null;
+        JournalVisibilityModel? visibility = null;
         if (reach == CapabilityReach.OwnGroup)
         {
             if (_currentUser.UserId is not { } userKey)
@@ -93,11 +93,11 @@ public sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJourna
 
             var ledGroups = await _scopeReader.GetLedGroupKeysAsync(userKey, request.KurinKey, cancellationToken);
             var self = await _currentMember.FindAsync(cancellationToken);
-            visibility = new JournalVisibility(ledGroups, self?.MemberKey);
+            visibility = new JournalVisibilityModel(ledGroups, self?.MemberKey);
         }
 
         var take = PagingRules.Take(request.Take, GetKurinJournalQuery.MaxTake);
-        var filter = new KurinJournalFilter(
+        var filter = new KurinJournalFilterModel(
             request.KurinKey,
             request.Area,
             request.MemberKey,
@@ -119,8 +119,8 @@ public sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJourna
     // History folded in from the old probe and badge trails carries the catalogue id, not the title.
     private string Label(KurinAuditEvent entry) => entry.Area switch
     {
-        AuditArea.Probe => ProgressAuditNames.Probe(_probes, entry.SubjectLabel),
-        AuditArea.Badge => ProgressAuditNames.Badge(_badges, entry.SubjectLabel),
+        AuditArea.Probe => ProgressAuditRules.Probe(_probes, entry.SubjectLabel),
+        AuditArea.Badge => ProgressAuditRules.Badge(_badges, entry.SubjectLabel),
         _ => entry.SubjectLabel
     };
 }

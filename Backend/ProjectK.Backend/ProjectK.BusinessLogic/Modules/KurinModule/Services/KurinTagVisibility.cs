@@ -4,9 +4,9 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -38,7 +38,7 @@ public sealed class KurinTagVisibility : IKurinTagVisibility
     }
 
     /// <summary>The kurin's switches with its defaults filled in; null when there is no such kurin.</summary>
-    public async Task<KurinTagSettingsState?> SettingsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<KurinTagSettingsStateModel?> SettingsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
         if (kurin is null)
@@ -48,7 +48,7 @@ public sealed class KurinTagVisibility : IKurinTagVisibility
 
         var stored = await _unitOfWork.KurinTags.GetSettingsAsync(kurinKey, cancellationToken);
         var byDefault = KurinTagRules.EnabledByDefault(kurin.Branch);
-        return new KurinTagSettingsState(stored?.Enabled ?? byDefault, byDefault, stored?.OwnTagsVisible ?? true);
+        return new KurinTagSettingsStateModel(stored?.Enabled ?? byDefault, byDefault, stored?.OwnTagsVisible ?? true);
     }
 
     /// <summary>
@@ -172,5 +172,5 @@ public sealed class KurinTagVisibility : IKurinTagVisibility
         }
     }
 
-    private bool IsUnscopedAdmin() => _currentUser.IsInRole(SystemRoleNames.Admin) && _currentUser.KurinKey is null;
+    private bool IsUnscopedAdmin() => _currentUser.IsInRole(SystemRoleRules.Admin) && _currentUser.KurinKey is null;
 }

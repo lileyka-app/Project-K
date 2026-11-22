@@ -31,13 +31,12 @@ using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -77,26 +76,26 @@ public class CalendarFeedTests
 
     private void AsZvyazkovyi() =>
         _offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
+            .ReturnsAsync([new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
 
     private RenderCalendarFeedQueryHandler Handler()
     {
         var currentUser = new Mock<ICurrentUserContext>();
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(
-            [new MembershipRecord(Guid.NewGuid(), Kurin, 12, KurinBranch.UPYu, null, Sokoly, "Соколи", MembershipKind.Youth, DateTime.UtcNow, null)]);
+            [new MembershipDto(Guid.NewGuid(), Kurin, 12, KurinBranch.UPYu, null, Sokoly, "Соколи", MembershipKind.Youth, DateTime.UtcNow, null)]);
         var members = new Mock<IMemberDirectory>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(Person, User, "Оксана", "Паливода", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));
         var scopeReader = ScopeFacts.Repository();
         scopeReader.Setup(r => r.GetLedGroupSourcesAsync(User, Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Leading([]));
 
         var leaderships = new Mock<ILeadershipRepository>();
         leaderships.Setup(l => l.GetActiveLeadershipKeysForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var agenda = new Mock<IAgendaItemRepository>();
-        agenda.Setup(a => a.GetForViewerAsync(It.IsAny<AgendaViewerScope>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), true,
+        agenda.Setup(a => a.GetForViewerAsync(It.IsAny<AgendaViewerScopeModel>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), true,
                 It.IsAny<AgendaItemKind?>(), It.IsAny<CancellationToken>(), false, It.IsAny<bool>()))
-            .ReturnsAsync((AgendaViewerScope _, DateTime? _, DateTime? _, bool _, AgendaItemKind? kind, CancellationToken _, bool _, bool _) =>
+            .ReturnsAsync((AgendaViewerScopeModel _, DateTime? _, DateTime? _, bool _, AgendaItemKind? kind, CancellationToken _, bool _, bool _) =>
                 _items.Where(i => kind is null || i.Kind == kind).ToList());
         var categories = new Mock<IAgendaCategoryRepository>();
         categories.Setup(c => c.GetForKurinAsync(Kurin, true, It.IsAny<CancellationToken>())).ReturnsAsync([Skhodyny]);
@@ -246,7 +245,7 @@ public class CalendarFeedTests
         await handler.Handle(new DomainEventNotification<AccountSessionsEnded>(new AccountSessionsEnded(User, SessionEndReason.SecurityChange)), CancellationToken.None);
 
         notifications.Verify(n => n.NotifyAsync(
-            It.Is<NotificationRequest>(r => r.RecipientUserKey == User && r.Type == AppNotificationType.CalendarFeedRevoked && r.Route == CalendarFeedNames.SettingsRoute),
+            It.Is<NotificationRequest>(r => r.RecipientUserKey == User && r.Type == AppNotificationType.CalendarFeedRevoked && r.Route == CalendarFeedRules.SettingsRoute),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 

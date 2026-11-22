@@ -7,9 +7,9 @@ using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -52,7 +52,7 @@ public sealed class GetMyEventsQueryHandler : IRequestHandler<GetMyEventsQuery, 
             var kurin = MyKurinRefDto.Of(context.Membership, _currentUser.KurinKey);
             var zone = await _profiles.ForKurinAsync(context.Membership.KurinKey, cancellationToken);
             var items = await _agenda.GetInWindowForViewerAsync(
-                context.Viewer, new AgendaWindow(now, until, zone, AgendaItemKind.Event, WithAnswers: true), cancellationToken);
+                context.Viewer, new AgendaWindowModel(now, until, zone, AgendaItemKind.Event, WithAnswers: true), cancellationToken);
             var categories = (await _agenda.GetCategoriesAsync(context.Membership.KurinKey, includeArchived: true, cancellationToken))
                 .ToDictionary(c => c.AgendaCategoryKey);
 
@@ -70,7 +70,7 @@ public sealed class GetMyEventsQueryHandler : IRequestHandler<GetMyEventsQuery, 
         return new ServiceResult<IReadOnlyList<MyEventDto>>(ResultType.Success, rows.OrderBy(r => r.StartUtc).ThenBy(r => r.Title).ToList());
     }
 
-    private static MyEventDto ToDto(AgendaViewerItem item, MyKurinRefDto kurin, AgendaCategorySummary? category, AgendaViewerOccurrence occurrence) => new()
+    private static MyEventDto ToDto(AgendaViewerItemModel item, MyKurinRefDto kurin, AgendaCategorySummaryModel? category, AgendaViewerOccurrenceModel occurrence) => new()
     {
         AgendaItemKey = item.AgendaItemKey,
         Kurin = kurin,

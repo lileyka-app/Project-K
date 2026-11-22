@@ -17,7 +17,7 @@ public class AuditChangeRulesTests
             ("note", "та сама", "та сама"),
             ("dateAcquired", new DateTime(2026, 5, 1), new DateTime(2026, 5, 1)));
 
-        changes.Should().Equal(new AuditChange("level", "First", "Second"));
+        changes.Should().Equal(new AuditChangeDto("level", "First", "Second"));
     }
 
     [Fact]
@@ -42,9 +42,9 @@ public class AuditChangeRulesTests
     public void AddedAndRemoved_RecordOnlyFieldsWithAValue()
     {
         AuditChangeRules.Added(("level", MemberWarningLevel.Level1), ("note", null))
-            .Should().Equal(new AuditChange("level", null, "Level1"));
+            .Should().Equal(new AuditChangeDto("level", null, "Level1"));
         AuditChangeRules.Removed(("level", MemberWarningLevel.Level1), ("note", null))
-            .Should().Equal(new AuditChange("level", "Level1", null));
+            .Should().Equal(new AuditChangeDto("level", "Level1", null));
     }
 
     [Fact]
@@ -58,11 +58,11 @@ public class AuditChangeRulesTests
     [Fact]
     public void AChange_SerializesWithoutItsEmptyParts()
     {
-        JsonSerializer.Serialize(new AuditChange("phoneNumber", null, null, Redacted: true))
+        JsonSerializer.Serialize(new AuditChangeDto("phoneNumber", null, null, Redacted: true))
             .Should().Be("""{"field":"phoneNumber","redacted":true}""");
-        JsonSerializer.Serialize(new AuditChange("level", null, "First"))
+        JsonSerializer.Serialize(new AuditChangeDto("level", null, "First"))
             .Should().Be("""{"field":"level","to":"First"}""");
-        JsonSerializer.Deserialize<AuditChange>("""{"field":"note","from":"a","to":"b"}""")
-            .Should().Be(new AuditChange("note", "a", "b"));
+        JsonSerializer.Deserialize<AuditChangeDto>("""{"field":"note","from":"a","to":"b"}""")
+            .Should().Be(new AuditChangeDto("note", "a", "b"));
     }
 }

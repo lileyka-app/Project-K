@@ -9,8 +9,8 @@ using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -29,7 +29,7 @@ public class AgendaViewerDirectoryTests
 
     private readonly Mock<IOfficeDirectory> _offices = new();
     private readonly Mock<IResourceScopeRepository> _scopeReader = ScopeFacts.Repository();
-    private readonly List<MembershipRecord> _memberships = [];
+    private readonly List<MembershipDto> _memberships = [];
 
     // The fallbacks go first so a test's own setup for one kurin wins over them.
     public AgendaViewerDirectoryTests()
@@ -46,7 +46,7 @@ public class AgendaViewerDirectoryTests
         memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
         var members = new Mock<IMemberDirectory>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(Person, User, "Оксана", "Паливода", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));
         var leaderships = new Mock<ILeadershipRepository>();
         leaderships.Setup(l => l.GetActiveLeadershipKeysForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var unitOfWork = new Mock<IUnitOfWork>();
@@ -56,7 +56,7 @@ public class AgendaViewerDirectoryTests
     }
 
     private void StandIn(Guid kurin, int number, Guid? group, MembershipKind kind = MembershipKind.Youth) =>
-        _memberships.Add(new MembershipRecord(Guid.NewGuid(), kurin, number, KurinBranch.UPYu, null, group, null, kind, DateTime.UtcNow, null));
+        _memberships.Add(new MembershipDto(Guid.NewGuid(), kurin, number, KurinBranch.UPYu, null, group, null, kind, DateTime.UtcNow, null));
 
     [Fact]
     public async Task AYouth_SeesTheirOwnGurtok_InEachKurin_AndNothingMore()
@@ -79,7 +79,7 @@ public class AgendaViewerDirectoryTests
         StandIn(KurinA, 1, GroupA);
         StandIn(KurinB, 7, null, MembershipKind.Staff);
         _offices.Setup(o => o.GetForAccountInKurinAsync(User, KurinB, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
+            .ReturnsAsync([new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
 
         var contexts = await Scopes().GetForCurrentAccountAsync(CancellationToken.None);
 
@@ -92,7 +92,7 @@ public class AgendaViewerDirectoryTests
     {
         StandIn(KurinB, 7, null, MembershipKind.Staff);
         _offices.Setup(o => o.GetForAccountInKurinAsync(User, KurinB, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk)]);
+            .ReturnsAsync([new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Vykhovnyk)]);
         _scopeReader.Setup(r => r.GetLedGroupSourcesAsync(User, KurinB, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Leading([LedInB]));
 
         var contexts = await Scopes().GetForCurrentAccountAsync(CancellationToken.None);

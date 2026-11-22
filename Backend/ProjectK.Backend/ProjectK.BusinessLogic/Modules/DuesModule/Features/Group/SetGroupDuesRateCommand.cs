@@ -6,8 +6,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule.Requests;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Group;
 
@@ -45,7 +45,7 @@ public sealed class SetGroupDuesRateCommandHandler : IRequestHandler<SetGroupDue
             return failure!;
         }
 
-        var from = new DuesQuarter(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
+        var from = new DuesQuarterModel(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
         var existing = (await _dues.GroupDuesRates.GetForKurinAsync(group.KurinKey, cancellationToken))
             .FirstOrDefault(r => r.GroupKey == group.GroupKey && r.FromQuarter == from);
 

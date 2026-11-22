@@ -7,8 +7,8 @@ using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -45,9 +45,9 @@ public class ResendMemberInvitationCommandHandlerTests
         var member = GivenMember(Guid.NewGuid());
         _accountsMock
             .Setup(a => a.ReissueInvitationAsync(member.UserKey!.Value, "fixed@example.com", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<AccountProvisioningResult>(
+            .ReturnsAsync(new ServiceResult<AccountProvisioningModel>(
                 ResultType.Success,
-                new AccountProvisioningResult(member.UserKey!.Value, Guid.NewGuid(), "new-token")));
+                new AccountProvisioningModel(member.UserKey!.Value, Guid.NewGuid(), "new-token")));
 
         var result = await _handler.Handle(new ResendMemberInvitationCommand(member.MemberKey), CancellationToken.None);
 
@@ -62,9 +62,9 @@ public class ResendMemberInvitationCommandHandlerTests
         var member = GivenMember(Guid.NewGuid());
         _accountsMock
             .Setup(a => a.ReissueInvitationAsync(member.UserKey!.Value, "fixed@example.com", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<AccountProvisioningResult>(
+            .ReturnsAsync(new ServiceResult<AccountProvisioningModel>(
                 ResultType.Success,
-                new AccountProvisioningResult(member.UserKey!.Value, Guid.NewGuid(), "new-token")));
+                new AccountProvisioningModel(member.UserKey!.Value, Guid.NewGuid(), "new-token")));
         _emailServiceMock
             .Setup(e => e.SendInvitationEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("API key is invalid"));
@@ -81,7 +81,7 @@ public class ResendMemberInvitationCommandHandlerTests
         var member = GivenMember(Guid.NewGuid());
         _accountsMock
             .Setup(a => a.ReissueInvitationAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ServiceResult<AccountProvisioningResult>.Failure(ResultType.Conflict, "AccountNotPending", "active"));
+            .ReturnsAsync(ServiceResult<AccountProvisioningModel>.Failure(ResultType.Conflict, "AccountNotPending", "active"));
 
         var result = await _handler.Handle(new ResendMemberInvitationCommand(member.MemberKey), CancellationToken.None);
 

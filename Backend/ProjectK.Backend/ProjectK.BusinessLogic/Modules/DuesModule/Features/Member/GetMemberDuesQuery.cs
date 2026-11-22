@@ -10,8 +10,8 @@ using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Member;
 
@@ -155,7 +155,7 @@ public sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQue
     private async Task<IReadOnlyList<MemberDuesElsewhereDto>> ElsewhereAsync(
         Guid memberKey,
         Guid kurinKey,
-        IReadOnlyCollection<MembershipRecord> everywhere,
+        IReadOnlyCollection<MembershipDto> everywhere,
         CancellationToken cancellationToken)
     {
         var others = everywhere.Where(m => m.IsCurrent && m.KurinKey != kurinKey).ToList();
@@ -201,7 +201,7 @@ public sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQue
     /// The card of someone never charged here, counted in the kurin's край all the same: the zero
     /// it shows is in the money the kurin would charge them in.
     /// </summary>
-    private static MemberDuesDto NoAccount(Guid kurinKey, DuesKrai krai, DuesQuarter current, IReadOnlyList<MemberDuesElsewhereDto> elsewhere) => new()
+    private static MemberDuesDto NoAccount(Guid kurinKey, DuesKrai krai, DuesQuarterModel current, IReadOnlyList<MemberDuesElsewhereDto> elsewhere) => new()
     {
         HasAccount = false,
         KurinKey = kurinKey,

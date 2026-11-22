@@ -8,8 +8,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -40,7 +40,7 @@ public class SetAgendaItemArchivedHandlerTests
     }
 
     private void Viewer(Guid userKey) => _access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))
-        .ReturnsAsync(new AgendaViewerContext(_kurinKey, userKey, null, null, [], [], false, false));
+        .ReturnsAsync(new AgendaViewerContextModel(_kurinKey, userKey, null, null, [], [], false, false));
 
     [Fact]
     public async Task TheAuthor_ArchivesATask_AndTheArchiveRemembersWho()
@@ -54,7 +54,7 @@ public class SetAgendaItemArchivedHandlerTests
         item.ArchivedByUserKey.Should().Be(_author);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Agenda.Archived);
+        entry.Action.Should().Be(AuditActionRules.Agenda.Archived);
         entry.SubjectKey.Should().Be(item.AgendaItemKey);
         entry.SubjectLabel.Should().Be("Прибрати");
 
@@ -76,7 +76,7 @@ public class SetAgendaItemArchivedHandlerTests
 
         item.ArchivedAtUtc.Should().BeNull();
         item.CompletedAtUtc.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
-        _journal.Entries.Single().Action.Should().Be(AuditActionNames.Agenda.Restored);
+        _journal.Entries.Single().Action.Should().Be(AuditActionRules.Agenda.Restored);
     }
 
     [Fact]

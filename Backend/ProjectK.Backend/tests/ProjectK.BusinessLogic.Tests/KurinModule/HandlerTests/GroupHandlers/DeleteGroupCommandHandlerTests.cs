@@ -10,8 +10,8 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.GroupHandlers;
 
@@ -71,7 +71,7 @@ public class DeleteGroupHandlerTests
         _groupRepositoryMock.Verify(r => r.Delete(It.IsAny<Group>(), It.IsAny<CancellationToken>()), Times.Never);
         _membershipRepositoryMock.Verify(r => r.DetachFromGroupAsync(groupKey, default), Times.Once);
         _auditMock.Verify(a => a.RecordAsync(
-            It.Is<AuditRecord>(record => record.Action == AuditActionNames.Archive.GroupDissolved && record.SubjectKey == groupKey),
+            It.Is<AuditModel>(record => record.Action == AuditActionRules.Archive.GroupDissolved && record.SubjectKey == groupKey),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 

@@ -1,5 +1,5 @@
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Contracts.IdentityModule;
 
@@ -18,11 +18,11 @@ public interface IAccessContextResolver
     /// The account's roles and scope as things stand. The kurin is the one the account is scoped
     /// into; offices held elsewhere do not count towards it.
     /// </summary>
-    Task<AccessContext> ResolveAsync(Guid userKey, CancellationToken cancellationToken = default);
+    Task<AccessContextModel> ResolveAsync(Guid userKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The same for an account already loaded. The sign-in paths have one in hand and would
     /// otherwise fetch it a second time to answer a question they could already answer.
     /// </summary>
-    Task<AccessContext> ResolveAsync(AppUser user, CancellationToken cancellationToken = default);
+    Task<AccessContextModel> ResolveAsync(AppUser user, CancellationToken cancellationToken = default);
 }

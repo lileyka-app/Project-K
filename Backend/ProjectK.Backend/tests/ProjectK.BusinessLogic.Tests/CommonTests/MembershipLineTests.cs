@@ -10,14 +10,14 @@ namespace ProjectK.BusinessLogic.Tests.CommonTests;
 /// <summary>In a kurin of both senior гілки, the person's ступінь says which one they stand in.</summary>
 public class MembershipLineTests
 {
-    private static MembershipRecord InOrden(params KurinNumbering[] branches) => new(
+    private static MembershipDto InOrden(params KurinNumberingDto[] branches) => new(
         Guid.NewGuid(), Guid.NewGuid(), 5, KurinBranch.USP, "Сторожі Горган", null, null,
         MembershipKind.Youth, DateTime.UtcNow, null, branches);
 
     [Fact]
     public void ASenior_StandsInTheUps_OfAKurinWhoseMainBranchIsUsp()
     {
-        var line = InOrden(new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20))
+        var line = InOrden(new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20))
             .InLineOf([PlastLevel.Starshoplastun, PlastLevel.Senior]);
 
         line.Branch.Should().Be(KurinBranch.UPS);
@@ -26,18 +26,18 @@ public class MembershipLineTests
 
     [Fact]
     public void AStarshyiPlastun_StaysInTheUsp() =>
-        InOrden(new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20))
+        InOrden(new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20))
             .InLineOf([PlastLevel.Starshoplastun]).Branch.Should().Be(KurinBranch.USP);
 
     [Fact]
     public void ASenior_InAKurinWithoutAUps_KeepsTheKurinsBranch() =>
-        InOrden(new KurinNumbering(KurinBranch.USP, 5))
+        InOrden(new KurinNumberingDto(KurinBranch.USP, 5))
             .InLineOf([PlastLevel.Senior]).Branch.Should().Be(KurinBranch.USP);
 
     [Fact]
     public void AYouthKurin_IsNeverRenamed_ByASeniorStupin()
     {
-        var youth = new MembershipRecord(
+        var youth = new MembershipDto(
             Guid.NewGuid(), Guid.NewGuid(), 1, KurinBranch.UPYu, null, null, null,
             MembershipKind.Staff, DateTime.UtcNow, null, [new(KurinBranch.UPYu, 1)]);
 

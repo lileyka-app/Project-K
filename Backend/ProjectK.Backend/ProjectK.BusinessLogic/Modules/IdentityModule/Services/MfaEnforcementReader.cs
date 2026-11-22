@@ -31,7 +31,7 @@ public class MfaEnforcementReader : IMfaEnforcementReader
                 || _configuration.GetValue<bool>("E2E:BypassPrivilegedMfa", false)
                 || (_environment.EnvironmentName == "SelfHost"
                     && !await _systemSettings.GetBoolAsync(
-                        SystemSettingNames.EnforcePrivilegedMfa,
+                        SystemSettingRules.EnforcePrivilegedMfa,
                         defaultValue: false,
                         cancellationToken)));
 

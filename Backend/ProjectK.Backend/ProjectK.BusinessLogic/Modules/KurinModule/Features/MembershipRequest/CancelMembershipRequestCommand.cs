@@ -2,7 +2,8 @@ using MediatR;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
 

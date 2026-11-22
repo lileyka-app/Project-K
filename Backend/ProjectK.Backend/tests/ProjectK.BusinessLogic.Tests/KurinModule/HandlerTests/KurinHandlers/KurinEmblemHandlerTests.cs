@@ -10,7 +10,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.KurinHandlers;
 
@@ -25,8 +25,8 @@ public class KurinEmblemHandlerTests
     {
         _unitOfWork.Setup(u => u.Kurins).Returns(_kurins.Object);
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
-        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), BlobUploadContext.KurinEmblem, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("kurin-emblems/new.png", "image/png"));
+        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), BlobUploadContextModel.KurinEmblem, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PhotoUploadModel("kurin-emblems/new.png", "image/png"));
         _links = FakeBlobReadLinks.Instance;
     }
 
@@ -47,7 +47,7 @@ public class KurinEmblemHandlerTests
 
         result.ErrorCode.Should().Be(KurinErrors.EmblemForSeniorKurins);
         youth.EmblemBlobName.Should().BeNull();
-        _photos.Verify(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<BlobUploadContext>(), It.IsAny<CancellationToken>()), Times.Never);
+        _photos.Verify(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<BlobUploadContextModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

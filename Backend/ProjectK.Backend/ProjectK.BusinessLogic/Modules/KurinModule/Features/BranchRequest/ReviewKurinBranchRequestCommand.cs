@@ -7,10 +7,10 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 
@@ -74,16 +74,16 @@ public sealed class ReviewKurinBranchRequestCommandHandler : IRequestHandler<Rev
                 }
             }
 
-            var before = KurinBranchNames.DescribeSenior(kurin.Numbering);
+            var before = KurinBranchRules.DescribeSenior(kurin.Numbering);
             kurin.SetBranches(pending.WantedBranches);
             _unitOfWork.Kurins.Update(kurin, cancellationToken);
             await _audit.RecordAsync(
-                new AuditRecord(
+                new AuditModel(
                     AuditArea.Settings,
-                    AuditActionNames.Settings.KurinChanged,
+                    AuditActionRules.Settings.KurinChanged,
                     kurin.KurinKey,
                     Label,
-                    Changes: AuditChangeRules.Of(("branches", before, KurinBranchNames.DescribeSenior(kurin.Numbering))),
+                    Changes: AuditChangeRules.Of(("branches", before, KurinBranchRules.DescribeSenior(kurin.Numbering))),
                     KurinKey: kurin.KurinKey),
                 cancellationToken);
         }
@@ -107,7 +107,7 @@ public sealed class ReviewKurinBranchRequestCommandHandler : IRequestHandler<Rev
                 pending.KurinBranchRequestKey,
                 kurin.KurinKey,
                 request.Approve,
-                KurinBranchNames.DescribeSenior(request.Approve ? kurin.Numbering : pending.WantedBranches),
+                KurinBranchRules.DescribeSenior(request.Approve ? kurin.Numbering : pending.WantedBranches),
                 pending.RequestedByUserKey,
                 _currentUser.UserId),
             cancellationToken);

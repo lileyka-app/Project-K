@@ -64,7 +64,7 @@ public sealed class MembershipAskRouting
         return route with { StillYouth = UladRules.Of(levels, open.Select(m => m.Branch)) == KurinBranch.UPYu };
     }
 
-    private static MembershipAskRoute Route(bool toSenior, bool hasAccount, List<MembershipRecord> open)
+    private static MembershipAskRoute Route(bool toSenior, bool hasAccount, List<MembershipDto> open)
     {
         if (open.Count == 0)
         {

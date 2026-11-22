@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.API.Hosting;
 

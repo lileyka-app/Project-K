@@ -1,5 +1,5 @@
 using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -15,28 +15,28 @@ public class SavedSessionList : ISavedSessionList
         _refreshTokens = refreshTokens;
     }
 
-    public async Task<IReadOnlyList<SavedSession>> ReadAsync(IEnumerable<string> tokens, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<SavedSessionModel>> ReadAsync(IEnumerable<string> tokens, CancellationToken cancellationToken)
     {
-        var sessions = new List<SavedSession>();
+        var sessions = new List<SavedSessionModel>();
         foreach (var token in tokens.Where(token => !string.IsNullOrWhiteSpace(token)).Distinct(StringComparer.Ordinal))
         {
             var session = await _refreshTokens.FindActiveAsync(token, cancellationToken);
             if (session is not null)
             {
-                sessions.Add(new SavedSession(session.Token, session.UserId, session.ExpiresAtUtc));
+                sessions.Add(new SavedSessionModel(session.Token, session.UserId, session.ExpiresAtUtc));
             }
         }
 
         return sessions;
     }
 
-    public async Task<IReadOnlyList<SavedSession>> TidyAsync(
+    public async Task<IReadOnlyList<SavedSessionModel>> TidyAsync(
         IEnumerable<string> tokens,
         Guid activeUserKey,
         CancellationToken cancellationToken)
     {
         var live = await ReadAsync(tokens, cancellationToken);
-        var kept = new List<SavedSession>();
+        var kept = new List<SavedSessionModel>();
         var accounts = new HashSet<Guid> { activeUserKey };
 
         // Newest last in the cookie, so walking backwards keeps the latest session of each account.

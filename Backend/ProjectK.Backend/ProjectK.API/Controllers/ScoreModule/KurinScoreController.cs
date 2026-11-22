@@ -15,7 +15,7 @@ using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Controllers.ScoreModule;
 
@@ -40,7 +40,7 @@ public class KurinScoreController : ControllerBase
     [HttpGet]
     [ResourceAuthorize(ResourceType.KurinScore, ResourceAction.Read, "route:kurinKey")]
     [ProducesResponseType(typeof(KurinScoreDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> Get(Guid kurinKey, [FromQuery] ScorePeriodQuery period)
+    public async Task<IActionResult> Get(Guid kurinKey, [FromQuery] ScorePeriodRequest period)
     {
         var result = await _mediator.Send(new GetKurinScoreQuery(kurinKey, period));
         return result.ToActionResult(this);
@@ -49,7 +49,7 @@ public class KurinScoreController : ControllerBase
     [HttpGet("groups/{groupKey:guid}")]
     [ResourceAuthorize(ResourceType.GroupScore, ResourceAction.Read, "route:groupKey")]
     [ProducesResponseType(typeof(GroupScoreDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetGroup(Guid kurinKey, Guid groupKey, [FromQuery] ScorePeriodQuery period)
+    public async Task<IActionResult> GetGroup(Guid kurinKey, Guid groupKey, [FromQuery] ScorePeriodRequest period)
     {
         var result = await _mediator.Send(new GetGroupScoreQuery(groupKey, period));
         return result.ToActionResult(this);

@@ -5,8 +5,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
@@ -105,7 +106,7 @@ public sealed class DuesAccrual : IDuesAccrual
         }
     }
 
-    public async Task RepriceKurinAsync(Guid kurinKey, DuesQuarter from, CancellationToken cancellationToken = default)
+    public async Task RepriceKurinAsync(Guid kurinKey, DuesQuarterModel from, CancellationToken cancellationToken = default)
     {
         var rates = await _dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
         if (rates.Count == 0)
@@ -144,15 +145,15 @@ public sealed class DuesAccrual : IDuesAccrual
     }
 
     /// <summary>A УПЮ kurin charges its youth in гуртки; a senior kurin charges everyone in it.</summary>
-    private static bool IsCharged(KurinMembershipRecord membership, Guid? groupKey, Pricing pricing) =>
+    private static bool IsCharged(KurinMembershipModel membership, Guid? groupKey, Pricing pricing) =>
         pricing.IsSenior || (membership.Kind == MembershipKind.Youth && groupKey.HasValue);
 
     private bool Charge(
         Guid kurinKey,
-        KurinMembershipRecord membership,
+        KurinMembershipModel membership,
         Guid? groupKey,
         Pricing pricing,
-        DuesQuarter last,
+        DuesQuarterModel last,
         HashSet<(Guid Membership, int Quarter)> charged,
         DuesKrai krai,
         IReadOnlySet<Guid> keptElsewhere)
@@ -171,7 +172,7 @@ public sealed class DuesAccrual : IDuesAccrual
         var to = last;
         if (membership.LeftAtUtc is { } left && krai.QuarterOf(left) <= to)
         {
-            to = DuesQuarter.FromIndex(krai.QuarterOf(left).Index - 1);
+            to = DuesQuarterModel.FromIndex(krai.QuarterOf(left).Index - 1);
         }
 
         var tags = pricing.Tags.GetValueOrDefault(membership.MemberKey) ?? [];
@@ -202,9 +203,9 @@ public sealed class DuesAccrual : IDuesAccrual
     /// </summary>
     private async Task<IReadOnlySet<Guid>> ArrivalsKeptElsewhereAsync(
         Guid kurinKey,
-        IEnumerable<KurinMembershipRecord> memberships,
+        IEnumerable<KurinMembershipModel> memberships,
         Pricing pricing,
-        DuesQuarter last,
+        DuesQuarterModel last,
         HashSet<(Guid Membership, int Quarter)> charged,
         DuesKrai krai,
         CancellationToken cancellationToken)
@@ -251,8 +252,8 @@ public sealed class DuesAccrual : IDuesAccrual
     private async Task<bool> RepriceAsync(
         Guid kurinKey,
         Pricing pricing,
-        IReadOnlyCollection<KurinMembershipRecord> memberships,
-        DuesQuarter from,
+        IReadOnlyCollection<KurinMembershipModel> memberships,
+        DuesQuarterModel from,
         CancellationToken cancellationToken)
     {
         // Whoever has left stays out: their tags are no longer read, and that must not move their debt.
@@ -260,7 +261,7 @@ public sealed class DuesAccrual : IDuesAccrual
         Guid? TagNow(DuesCharge charge) => DuesLedger.RateTagFor(
             pricing.Rates,
             pricing.Tags.GetValueOrDefault(members[charge.MembershipKey]) ?? [],
-            DuesQuarter.FromIndex(charge.Quarter));
+            DuesQuarterModel.FromIndex(charge.Quarter));
 
         // Nearly every read finds nothing to change: the whole ledger is built only when something would.
         var charges = await _dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
@@ -302,7 +303,7 @@ public sealed class DuesAccrual : IDuesAccrual
         var tags = isSenior
             ? await _shape.TagsByMemberAsync(kurinKey, cancellationToken)
             : new Dictionary<Guid, IReadOnlyCollection<Guid>>();
-        return new Pricing(DuesQuarter.FromIndex(rates.Min(r => r.FromQuarter)), rates, isSenior, tags);
+        return new Pricing(DuesQuarterModel.FromIndex(rates.Min(r => r.FromQuarter)), rates, isSenior, tags);
     }
 
     private async Task<HashSet<(Guid Membership, int Quarter)>> ChargedAsync(Guid kurinKey, CancellationToken cancellationToken)
@@ -312,17 +313,17 @@ public sealed class DuesAccrual : IDuesAccrual
     }
 
     /// <summary>The last quarter that has fallen due today, by the kurin's choice of when it pays.</summary>
-    private async Task<DuesQuarter> LastDueQuarterAsync(Guid kurinKey, DuesKrai krai, CancellationToken cancellationToken)
+    private async Task<DuesQuarterModel> LastDueQuarterAsync(Guid kurinKey, DuesKrai krai, CancellationToken cancellationToken)
     {
         var current = krai.QuarterOf(_time.GetUtcNow());
         var settings = await _dues.KurinDuesSettings.GetForKurinAsync(kurinKey, cancellationToken);
         return settings?.ChargeTiming == DuesChargeTiming.InArrears
-            ? DuesQuarter.FromIndex(current.Index - 1)
+            ? DuesQuarterModel.FromIndex(current.Index - 1)
             : current;
     }
 
     private sealed record Pricing(
-        DuesQuarter FirstQuarter,
+        DuesQuarterModel FirstQuarter,
         IReadOnlyCollection<KurinDuesRate> Rates,
         bool IsSenior,
         IReadOnlyDictionary<Guid, IReadOnlyCollection<Guid>> Tags);

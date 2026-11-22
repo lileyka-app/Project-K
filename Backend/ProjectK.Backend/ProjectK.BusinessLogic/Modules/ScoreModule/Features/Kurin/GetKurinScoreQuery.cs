@@ -7,8 +7,8 @@ using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ScoreModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.ScoreModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.ScoreModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Kurin;
 
@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Kurin;
 /// The kurin's table for a period — what the whole kurin sees: the гуртки, or, in a senior kurin that
 /// has none, its people.
 /// </summary>
-public sealed record GetKurinScoreQuery(Guid KurinKey, ScorePeriodQuery Period) : IRequest<ServiceResult<KurinScoreDto>>;
+public sealed record GetKurinScoreQuery(Guid KurinKey, ScorePeriodRequest Period) : IRequest<ServiceResult<KurinScoreDto>>;
 
 public sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQuery, ServiceResult<KurinScoreDto>>
 {
@@ -77,7 +77,7 @@ public sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQue
     }
 
     /// <summary>Everyone in the kurin now, and anyone who has left but earned something in the period.</summary>
-    private static List<ScorePersonRowDto> People(ScoreBook book, ScorePeriod period)
+    private static List<ScorePersonRowDto> People(ScoreBook book, ScorePeriodModel period)
     {
         var scored = book.Ledger.People(period).ToDictionary(p => p.MembershipKey);
         return book.CurrentYouths()

@@ -1,18 +1,18 @@
 using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
 using ProjectK.Common.Rules.DuesModule;
 using ProjectK.Common.Rules.KraiModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
 /// <summary>The dues read models as every box shows them: a гурток's, the kurin's and a person's own.</summary>
 internal static class DuesMapping
 {
-    public static QuarterDto ToDto(this DuesQuarter quarter) => new() { Year = quarter.Year, Number = quarter.Number };
+    public static QuarterDto ToDto(this DuesQuarterModel quarter) => new() { Year = quarter.Year, Number = quarter.Number };
 
-    public static DuesAmountDto ToDto(this DuesAmount amount) => new()
+    public static DuesAmountDto ToDto(this DuesAmountModel amount) => new()
     {
         Stanytsia = amount.Stanytsia,
         Krai = amount.Krai,
@@ -24,7 +24,7 @@ internal static class DuesMapping
     /// <summary>A rate with its статті; a rate set before статті existed shows the three standard ones.</summary>
     public static KurinDuesRateDto ToDto(this KurinDuesRate rate) => new()
     {
-        FromQuarter = DuesQuarter.FromIndex(rate.FromQuarter).ToDto(),
+        FromQuarter = DuesQuarterModel.FromIndex(rate.FromQuarter).ToDto(),
         TagKey = rate.TagKey,
         Articles = (rate.Articles.Count > 0
                 ? rate.Articles
@@ -45,7 +45,7 @@ internal static class DuesMapping
         KraiReduced = rate.KraiReduced
     };
 
-    public static KraiConcessionDto ToDto(this DuesConcessionRule rule) => new()
+    public static KraiConcessionDto ToDto(this DuesConcessionRuleDto rule) => new()
     {
         Key = rule.Key,
         Name = rule.Name,
@@ -54,7 +54,7 @@ internal static class DuesMapping
         AppliesTo = PartNames(rule.Parts)
     };
 
-    public static DuesConcessionGrantDto ToDto(this DuesConcessionGrant grant, DuesQuarter current) => new()
+    public static DuesConcessionGrantDto ToDto(this DuesConcessionGrant grant, DuesQuarterModel current) => new()
     {
         GrantKey = grant.DuesConcessionGrantKey,
         ConcessionKey = grant.ConcessionKey,
@@ -62,14 +62,14 @@ internal static class DuesMapping
         Kind = grant.Kind,
         Value = grant.Value,
         AppliesTo = PartNames(grant.Parts),
-        FromQuarter = DuesQuarter.FromIndex(grant.FromQuarter).ToDto(),
-        ToQuarter = grant.ToQuarter is { } end ? DuesQuarter.FromIndex(end).ToDto() : null,
+        FromQuarter = DuesQuarterModel.FromIndex(grant.FromQuarter).ToDto(),
+        ToQuarter = grant.ToQuarter is { } end ? DuesQuarterModel.FromIndex(end).ToDto() : null,
         Reason = grant.Reason,
         IsActiveNow = grant.AppliesTo(current)
     };
 
     /// <summary>Every пластовий рік from the one <paramref name="first"/> falls in to today's, newest first.</summary>
-    public static IReadOnlyList<PlastYearDto> Years(DuesQuarter first, DuesQuarter current)
+    public static IReadOnlyList<PlastYearDto> Years(DuesQuarterModel first, DuesQuarterModel current)
     {
         var years = new List<PlastYearDto>();
         for (var year = PlastYearRules.Of(current); year >= PlastYearRules.Of(first); year--)
@@ -87,9 +87,9 @@ internal static class DuesMapping
 
     private static IReadOnlyList<string> PartNames(DuesParts parts) =>
     [
-        .. (parts & DuesParts.Stanytsia) != 0 ? [KraiDuesNames.PartStanytsia] : Array.Empty<string>(),
-        .. (parts & DuesParts.Krai) != 0 ? [KraiDuesNames.PartKrai] : Array.Empty<string>(),
-        .. (parts & DuesParts.Kurin) != 0 ? [KraiDuesNames.PartKurin] : Array.Empty<string>(),
-        .. (parts & DuesParts.Group) != 0 ? [KraiDuesNames.PartGroup] : Array.Empty<string>()
+        .. (parts & DuesParts.Stanytsia) != 0 ? [KraiDuesRules.PartStanytsia] : Array.Empty<string>(),
+        .. (parts & DuesParts.Krai) != 0 ? [KraiDuesRules.PartKrai] : Array.Empty<string>(),
+        .. (parts & DuesParts.Kurin) != 0 ? [KraiDuesRules.PartKurin] : Array.Empty<string>(),
+        .. (parts & DuesParts.Group) != 0 ? [KraiDuesRules.PartGroup] : Array.Empty<string>()
     ];
 }

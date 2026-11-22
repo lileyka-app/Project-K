@@ -7,10 +7,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MentorAssignment;
 
@@ -76,11 +76,11 @@ public sealed class AssignMentorCommandHandler : IRequestHandler<AssignMentorCom
 
         _unitOfWork.MentorAssignments.Create(assignment, cancellationToken);
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Office,
-                AuditActionNames.Office.MentorAssigned,
+                AuditActionRules.Office.MentorAssigned,
                 assignment.MentorAssignmentKey,
-                KurinReportNames.LeadershipRole(LeadershipRole.Vykhovnyk),
+                KurinReportRules.LeadershipRole(LeadershipRole.Vykhovnyk),
                 mentorMember.MemberKey,
                 AuditChangeRules.Added(("group", group.Name)),
                 KurinKey: group.KurinKey),

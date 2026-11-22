@@ -2,8 +2,8 @@ using FluentAssertions;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 
@@ -13,8 +13,8 @@ public class DutyRightsTests
     private static readonly Guid Led = Guid.NewGuid();
     private static readonly Guid Other = Guid.NewGuid();
 
-    private static DutyRights Of(LeadershipType type, LeadershipRole role, params Guid[] led) =>
-        new(RolePermissionRules.Resolve([SystemRoleNames.ForOffice(type, role)]), led.ToHashSet());
+    private static DutyRightsModel Of(LeadershipType type, LeadershipRole role, params Guid[] led) =>
+        new(RolePermissionRules.Resolve([SystemRoleRules.ForOffice(type, role)]), led.ToHashSet());
 
     [Fact]
     public void TheZvyazkovyi_SeesEverything_InTheKurin()
@@ -57,7 +57,7 @@ public class DutyRightsTests
     [Fact]
     public void AYouth_HasNoDuties()
     {
-        var rights = new DutyRights([], new HashSet<Guid>());
+        var rights = new DutyRightsModel([], new HashSet<Guid>());
 
         rights.ForAnyGroup(ResourceType.BadgeProgress, ResourceAction.Update).Should().BeFalse();
         rights.ForAnyGroup(ResourceType.GroupDues, ResourceAction.Update).Should().BeFalse();
@@ -69,7 +69,7 @@ public class DutyRightsTests
     public void ABadgeDuty_FollowsTheKurinsPolicy()
     {
         var policy = PolicyAccess.With((KurinCapability.ReviewBadge, PolicyAudience.Vykhovnyk, CapabilityReach.None));
-        var rights = new DutyRights(RolePermissionRules.Resolve([PolicyAccess.Vykhovnyk], policy), new HashSet<Guid> { Led });
+        var rights = new DutyRightsModel(RolePermissionRules.Resolve([PolicyAccess.Vykhovnyk], policy), new HashSet<Guid> { Led });
 
         rights.ForAnyGroup(ResourceType.BadgeProgress, ResourceAction.Update).Should().BeFalse();
         Of(LeadershipType.KV, LeadershipRole.Vykhovnyk, Led).ForGroup(ResourceType.BadgeProgress, ResourceAction.Update, Led).Should().BeTrue();

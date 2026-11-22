@@ -12,8 +12,8 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberWarningHandlers;
 
@@ -50,9 +50,9 @@ public class MemberWarningHandlerTests
 
         // A впорядник by default: every level is his to give, someone else's is not his to cancel.
         _access.Setup(x => x.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         _access.Setup(x => x.CheckCapabilityAsync(KurinCapability.CancelWarning, It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("Not his to cancel."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Not his to cancel."));
 
         _assignHandler = new AssignMemberWarningCommandHandler(
             _unitOfWorkMock.Object,
@@ -99,14 +99,14 @@ public class MemberWarningHandlerTests
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Warning);
-        entry.Action.Should().Be(AuditActionNames.Warning.Given);
+        entry.Action.Should().Be(AuditActionRules.Warning.Given);
         entry.ActorUserKey.Should().Be(userKey);
         entry.SubjectKey.Should().Be(created.MemberWarningKey);
         entry.SubjectMemberKey.Should().Be(memberKey);
         entry.SubjectLabel.Should().Be("1-а пересторога");
         entry.Changes.Should().Equal(
-            new AuditChange("level", null, "Level1"),
-            new AuditChange("expiresAtUtc", null, AuditChangeRules.Format(created.ExpiresAtUtc)));
+            new AuditChangeDto("level", null, "Level1"),
+            new AuditChangeDto("expiresAtUtc", null, AuditChangeRules.Format(created.ExpiresAtUtc)));
     }
 
     [Fact]
@@ -289,7 +289,7 @@ public class MemberWarningHandlerTests
         _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Warning.Cancelled);
+        entry.Action.Should().Be(AuditActionRules.Warning.Cancelled);
         entry.SubjectKey.Should().Be(warningKey);
         entry.Changes.Select(change => change.Field).Should().Equal("level", "issuedAtUtc", "expiresAtUtc");
         entry.Changes.Should().OnlyContain(change => change.To == null);

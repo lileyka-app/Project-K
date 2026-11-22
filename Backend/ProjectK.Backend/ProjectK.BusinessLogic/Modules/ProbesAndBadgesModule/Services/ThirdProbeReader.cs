@@ -6,9 +6,9 @@ using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
@@ -74,7 +74,7 @@ public sealed class ThirdProbeReader : IThirdProbeReader
 
     private async Task<ThirdProbeMentorOptionsDto> MentorOptionsAsync(Guid memberKey, CancellationToken cancellationToken)
     {
-        var zvyazkovyi = new MemberOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+        var zvyazkovyi = new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
         var zvyazkovi = new List<string>();
         var ownGroup = new List<string>();
         var kurinWide = new List<string>();
@@ -82,7 +82,7 @@ public sealed class ThirdProbeReader : IThirdProbeReader
         {
             zvyazkovi.AddRange((await _unitOfWork.Leaderships.GetOfficeHoldersAsync(membership.KurinKey, LeadershipType.KV, cancellationToken))
                 .Where(holder => holder.Office == zvyazkovyi && holder.MemberKey != memberKey)
-                .Select(holder => PersonNames.FirstLast(holder.FirstName, holder.LastName)));
+                .Select(holder => PersonRules.FirstLast(holder.FirstName, holder.LastName)));
 
             foreach (var assignment in (await _unitOfWork.MentorAssignments.GetByKurinKeyAsync(membership.KurinKey, cancellationToken))
                          .Where(assignment => assignment.RevokedAtUtc is null))

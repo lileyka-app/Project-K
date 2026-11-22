@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Dtos.IdentityModule;
 
@@ -25,12 +25,12 @@ public sealed record LoginUserDto
     /// </summary>
     public string? MfaToken { get; init; }
 
-    public required JwtResponse? Tokens { get; init; }
+    public required JwtResponseDto? Tokens { get; init; }
 
     /// <summary>
     /// Issued when the second factor just passed. The controller turns it into an HttpOnly cookie
     /// and it never reaches the JSON body: a script must not be able to read what makes a device trusted.
     /// </summary>
     [JsonIgnore]
-    public MfaTrustGrant? MfaTrust { get; init; }
+    public MfaTrustGrantModel? MfaTrust { get; init; }
 }

@@ -4,9 +4,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
@@ -42,6 +42,6 @@ public abstract class CampCertificateHandlerBase
 
     protected Task RecordAsync(string action, ThirdProbeFile file, Guid memberKey, string probeId, CancellationToken cancellationToken) =>
         Audit.RecordAsync(
-            new AuditRecord(AuditArea.Probe, action, file.ThirdProbeFileKey, ProgressAuditNames.Probe(Probes, probeId), memberKey),
+            new AuditModel(AuditArea.Probe, action, file.ThirdProbeFileKey, ProgressAuditRules.Probe(Probes, probeId), memberKey),
             cancellationToken);
 }

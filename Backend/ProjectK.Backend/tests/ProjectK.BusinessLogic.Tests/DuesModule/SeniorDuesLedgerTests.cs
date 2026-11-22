@@ -2,7 +2,7 @@ using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -17,8 +17,8 @@ public class SeniorDuesLedgerTests
     private static readonly Guid Usp = Guid.NewGuid();
     private static readonly Guid Person = Guid.NewGuid();
 
-    private static readonly DuesQuarter Q1 = new(2026, 1);
-    private static readonly DuesQuarter Q2 = new(2026, 2);
+    private static readonly DuesQuarterModel Q1 = new(2026, 1);
+    private static readonly DuesQuarterModel Q2 = new(2026, 2);
 
     private readonly List<KurinDuesRate> _rates = [];
     private readonly List<DuesConcession> _concessions = [];
@@ -40,7 +40,7 @@ public class SeniorDuesLedgerTests
 
     private DuesLedger Ledger() => new(_rates, [], _concessions, _charges, _entries);
 
-    private void Charge(Guid? tag, params DuesQuarter[] quarters) =>
+    private void Charge(Guid? tag, params DuesQuarterModel[] quarters) =>
         _charges.AddRange(quarters.Select(q => new DuesCharge { KurinKey = Kurin, MembershipKey = Person, Quarter = q.Index, RateTagKey = tag }));
 
     private void Entry(DuesEntryKind kind, decimal amount, Guid? membership = null) =>
@@ -159,7 +159,7 @@ public class SeniorDuesLedgerTests
         var grant = new DuesConcessionGrant
         {
             KurinKey = Kurin, MembershipKey = Person, ConcessionKey = "large", Name = "Багатодітна родина",
-            Kind = ProjectK.Common.Rules.KraiModule.KraiDuesNames.Exempt, Parts = DuesParts.Krai, FromQuarter = Q1.Index
+            Kind = ProjectK.Common.Rules.KraiModule.KraiDuesRules.Exempt, Parts = DuesParts.Krai, FromQuarter = Q1.Index
         };
 
         var quarter = new DuesLedger(_rates, [], _concessions, _charges, _entries, [grant]).Accounts().Single().Quarters.Single();

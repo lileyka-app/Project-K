@@ -2,9 +2,9 @@ using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
@@ -39,15 +39,15 @@ public sealed class AgendaViewerDirectory : IAgendaViewerDirectory
         _tags = tags;
     }
 
-    public async Task<IReadOnlyList<AgendaKurinViewer>> GetForCurrentAccountAsync(CancellationToken cancellationToken = default) =>
+    public async Task<IReadOnlyList<AgendaKurinViewerModel>> GetForCurrentAccountAsync(CancellationToken cancellationToken = default) =>
         _currentMember.UserKey is { } userKey
             ? await BuildAsync(userKey, await _currentMember.FindAsync(cancellationToken), cancellationToken)
             : [];
 
-    public async Task<IReadOnlyList<AgendaKurinViewer>> GetForAccountAsync(Guid userKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<AgendaKurinViewerModel>> GetForAccountAsync(Guid userKey, CancellationToken cancellationToken = default)
         => await BuildAsync(userKey, await _members.FindByAccountAsync(userKey, cancellationToken), cancellationToken);
 
-    private async Task<IReadOnlyList<AgendaKurinViewer>> BuildAsync(Guid userKey, MemberSummary? person, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<AgendaKurinViewerModel>> BuildAsync(Guid userKey, MemberSummaryModel? person, CancellationToken cancellationToken)
     {
         if (person is null)
         {
@@ -55,12 +55,12 @@ public sealed class AgendaViewerDirectory : IAgendaViewerDirectory
         }
 
         var leadershipKeys = await _offices.GetLeadershipKeysForMemberAsync(person.MemberKey, cancellationToken);
-        var contexts = new List<AgendaKurinViewer>();
+        var contexts = new List<AgendaKurinViewerModel>();
 
         foreach (var membership in (await _memberships.GetCurrentForAccountAsync(userKey, cancellationToken)).OrderBy(m => m.KurinNumber))
         {
             var offices = await _offices.GetForAccountInKurinAsync(userKey, membership.KurinKey, cancellationToken);
-            var roles = offices.Select(o => SystemRoleNames.ForOffice(o.Type, o.Role)).ToList();
+            var roles = offices.Select(o => SystemRoleRules.ForOffice(o.Type, o.Role)).ToList();
             var canSeeWholeKurin = RolePermissionRules.GrantsWholeKurinManagement(roles);
 
             var led = roles.Count > 0 && !canSeeWholeKurin
@@ -76,7 +76,7 @@ public sealed class AgendaViewerDirectory : IAgendaViewerDirectory
                 groups.Add(ownGroup);
             }
 
-            contexts.Add(new AgendaKurinViewer(membership, new AgendaViewerContext(
+            contexts.Add(new AgendaKurinViewerModel(membership, new AgendaViewerContextModel(
                 KurinKey: membership.KurinKey,
                 ViewerUserKey: userKey,
                 ViewerMemberKey: person.MemberKey,

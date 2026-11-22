@@ -35,9 +35,9 @@ public class KurinBranchRequest : Entity
     public Guid? ReviewedByUserKey { get; set; }
 
     /// <summary>The гілки the kurin asks to have, УСП first.</summary>
-    public IReadOnlyList<KurinNumbering> WantedBranches =>
+    public IReadOnlyList<KurinNumberingDto> WantedBranches =>
     [
-        .. UspNumber is int usp ? [new KurinNumbering(KurinBranch.USP, usp)] : Array.Empty<KurinNumbering>(),
-        .. UpsNumber is int ups ? [new KurinNumbering(KurinBranch.UPS, ups)] : Array.Empty<KurinNumbering>()
+        .. UspNumber is int usp ? [new KurinNumberingDto(KurinBranch.USP, usp)] : Array.Empty<KurinNumberingDto>(),
+        .. UpsNumber is int ups ? [new KurinNumberingDto(KurinBranch.UPS, ups)] : Array.Empty<KurinNumberingDto>()
     ];
 }

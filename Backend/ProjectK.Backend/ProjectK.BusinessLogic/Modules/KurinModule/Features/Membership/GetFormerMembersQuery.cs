@@ -2,7 +2,7 @@ using MediatR;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 
@@ -17,10 +17,10 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 /// </para>
 /// </summary>
 public sealed record GetFormerMembersQuery(Guid KurinKey)
-    : IRequest<ServiceResult<IReadOnlyCollection<FormerMember>>>;
+    : IRequest<ServiceResult<IReadOnlyCollection<FormerMemberDto>>>;
 
 public sealed class GetFormerMembersQueryHandler
-    : IRequestHandler<GetFormerMembersQuery, ServiceResult<IReadOnlyCollection<FormerMember>>>
+    : IRequestHandler<GetFormerMembersQuery, ServiceResult<IReadOnlyCollection<FormerMemberDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
 
@@ -29,25 +29,25 @@ public sealed class GetFormerMembersQueryHandler
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<ServiceResult<IReadOnlyCollection<FormerMember>>> Handle(
+    public async Task<ServiceResult<IReadOnlyCollection<FormerMemberDto>>> Handle(
         GetFormerMembersQuery request,
         CancellationToken cancellationToken)
     {
         if (request.KurinKey == Guid.Empty)
         {
-            return ServiceResult<IReadOnlyCollection<FormerMember>>.Failure(
+            return ServiceResult<IReadOnlyCollection<FormerMemberDto>>.Failure(
                 ResultType.BadRequest, KurinErrors.KurinKeyRequired, "A kurin is required.");
         }
 
         var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
-            return ServiceResult<IReadOnlyCollection<FormerMember>>.Failure(
+            return ServiceResult<IReadOnlyCollection<FormerMemberDto>>.Failure(
                 ResultType.NotFound, KurinErrors.KurinNotFound, "No such kurin.");
         }
 
         var former = await _unitOfWork.Memberships.GetFormerInKurinAsync(request.KurinKey, cancellationToken);
 
-        return new ServiceResult<IReadOnlyCollection<FormerMember>>(ResultType.Success, former);
+        return new ServiceResult<IReadOnlyCollection<FormerMemberDto>>(ResultType.Success, former);
     }
 }

@@ -4,8 +4,8 @@ using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -39,7 +39,7 @@ public sealed class EndArchiveDangerZoneCommandHandler : IRequestHandler<EndArch
 
         var reason = timedOut ? "time" : request.Reason == ArchiveDangerZoneEnd.Left ? "left" : "manual";
         await _audit.RecordAsync(
-            ArchiveDangerZoneService.JournalEntry(AuditActionNames.Archive.DangerZoneEnded, userKey, request.KurinKey, "reason", reason),
+            ArchiveDangerZoneService.JournalEntry(AuditActionRules.Archive.DangerZoneEnded, userKey, request.KurinKey, "reason", reason),
             cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

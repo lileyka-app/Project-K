@@ -1,8 +1,7 @@
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Rules.KurinModule;
 
@@ -20,20 +19,20 @@ namespace ProjectK.Common.Rules.KurinModule;
 public static class MentorOfficeRules
 {
     /// <summary>The office an assignment in force counts as.</summary>
-    public static readonly MemberOffice Office = new(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    public static readonly MemberOfficeModel Office = new(LeadershipType.KV, LeadershipRole.Vykhovnyk);
 
     /// <summary>
     /// The offices an account holds in a kurin: its seats, and <see cref="Office"/> once when it runs
     /// a гурток there and is not seated as that already.
     /// </summary>
-    public static IReadOnlyList<MemberOffice> WithAssignment(IReadOnlyCollection<MemberOffice> seated, bool runsAGroup)
+    public static IReadOnlyList<MemberOfficeModel> WithAssignment(IReadOnlyCollection<MemberOfficeModel> seated, bool runsAGroup)
         => runsAGroup && !seated.Contains(Office) ? [.. seated, Office] : [.. seated];
 
     /// <summary>
     /// The КВ of a kurin as it is shown: everyone seated in it, then every виховник not seated, as
     /// <see cref="Office"/>. A person seated in the КВ keeps the office they are seated in.
     /// </summary>
-    public static IReadOnlyList<MemberLookupRow> KvWithMentors(IReadOnlyList<MemberLookupRow> seated, IEnumerable<MemberLookupRow> mentors)
+    public static IReadOnlyList<MemberLookupRowModel> KvWithMentors(IReadOnlyList<MemberLookupRowModel> seated, IEnumerable<MemberLookupRowModel> mentors)
     {
         var listed = seated.Select(holder => holder.MemberKey).ToHashSet();
         return

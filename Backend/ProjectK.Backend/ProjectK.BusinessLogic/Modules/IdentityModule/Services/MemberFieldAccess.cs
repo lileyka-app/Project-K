@@ -3,8 +3,8 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -21,7 +21,7 @@ public sealed class MemberFieldAccess : IMemberFieldAccess
     private readonly ResourceScopeReader _scopeReader;
     private readonly IBackendCache _cache;
 
-    private MemberFieldMask? _mask;
+    private MemberFieldMaskModel? _mask;
 
     public MemberFieldAccess(
         ICurrentUserContext currentUser,
@@ -35,7 +35,7 @@ public sealed class MemberFieldAccess : IMemberFieldAccess
         _cache = cache;
     }
 
-    public async Task<MemberFieldMask> ForViewerAsync(CancellationToken cancellationToken = default)
+    public async Task<MemberFieldMaskModel> ForViewerAsync(CancellationToken cancellationToken = default)
     {
         if (_mask is not null)
         {
@@ -61,7 +61,7 @@ public sealed class MemberFieldAccess : IMemberFieldAccess
                 CacheScopeContext.From(_currentUser));
         }
 
-        _mask = new MemberFieldMask(_currentUser.UserId, reach, ownGroups);
+        _mask = new MemberFieldMaskModel(_currentUser.UserId, reach, ownGroups);
         return _mask;
     }
 }

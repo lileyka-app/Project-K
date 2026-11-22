@@ -1,6 +1,7 @@
 using ProjectK.Common.Entities.Shared;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Dtos.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.Common.Entities.DuesModule;
 
@@ -37,8 +38,8 @@ public class DuesConcessionGrant : Entity
 
     public Guid? SetByUserKey { get; set; }
 
-    public bool AppliesTo(DuesQuarter quarter) =>
+    public bool AppliesTo(DuesQuarterModel quarter) =>
         FromQuarter <= quarter.Index && (ToQuarter is not { } to || quarter.Index <= to);
 
-    public DuesConcessionRule Rule => new(ConcessionKey, Name, Kind, Value, Parts);
+    public DuesConcessionRuleDto Rule => new(ConcessionKey, Name, Kind, Value, Parts);
 }

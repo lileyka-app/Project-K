@@ -12,8 +12,8 @@ using ProjectK.Common.Dtos.AgendaModule.Requests;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -42,28 +42,28 @@ public class AgendaAccessAuthorizeTargetTests
 
     public AgendaAccessAuthorizeTargetTests()
     {
-        Scope(ResourceType.Kurin, _kurinKey, new ResourceScope(_kurinKey, null, null));
-        Scope(ResourceType.Group, _ledGroup, new ResourceScope(_kurinKey, _ledGroup, null));
-        Scope(ResourceType.Group, _otherGroup, new ResourceScope(_kurinKey, _otherGroup, null));
-        Scope(ResourceType.Group, _elsewhereGroup, new ResourceScope(Guid.NewGuid(), _elsewhereGroup, null));
-        Scope(ResourceType.Member, _inLedGroup, new ResourceScope(_kurinKey, _ledGroup, _otherUserKey));
-        Scope(ResourceType.Member, _inOtherGroup, new ResourceScope(_kurinKey, _otherGroup, Guid.NewGuid()));
-        Scope(ResourceType.Member, _self, new ResourceScope(_kurinKey, _otherGroup, _userKey));
-        Scope(ResourceType.Leadership, _ledGroupProvid, new ResourceScope(_kurinKey, _ledGroup, null));
-        Scope(ResourceType.Leadership, _otherGroupProvid, new ResourceScope(_kurinKey, _otherGroup, null));
-        Scope(ResourceType.Leadership, _kv, new ResourceScope(_kurinKey, null, null));
+        Scope(ResourceType.Kurin, _kurinKey, new ResourceScopeModel(_kurinKey, null, null));
+        Scope(ResourceType.Group, _ledGroup, new ResourceScopeModel(_kurinKey, _ledGroup, null));
+        Scope(ResourceType.Group, _otherGroup, new ResourceScopeModel(_kurinKey, _otherGroup, null));
+        Scope(ResourceType.Group, _elsewhereGroup, new ResourceScopeModel(Guid.NewGuid(), _elsewhereGroup, null));
+        Scope(ResourceType.Member, _inLedGroup, new ResourceScopeModel(_kurinKey, _ledGroup, _otherUserKey));
+        Scope(ResourceType.Member, _inOtherGroup, new ResourceScopeModel(_kurinKey, _otherGroup, Guid.NewGuid()));
+        Scope(ResourceType.Member, _self, new ResourceScopeModel(_kurinKey, _otherGroup, _userKey));
+        Scope(ResourceType.Leadership, _ledGroupProvid, new ResourceScopeModel(_kurinKey, _ledGroup, null));
+        Scope(ResourceType.Leadership, _otherGroupProvid, new ResourceScopeModel(_kurinKey, _otherGroup, null));
+        Scope(ResourceType.Leadership, _kv, new ResourceScopeModel(_kurinKey, null, null));
         _scopes.Setup(x => x.GetLedGroupSourcesAsync(_userKey, _kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ScopeFacts.Leading(new[] { _ledGroup }));
     }
 
     private readonly Mock<IKurinTagDirectory> _tags = new();
 
-    private void Scope(ResourceType type, Guid key, ResourceScope scope) =>
+    private void Scope(ResourceType type, Guid key, ResourceScopeModel scope) =>
         _scopes.Setup(x => x.GetScopeAsync(type, key, It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(scope);
 
     private AgendaAccess AccessFor(string role)
     {
-        var roles = role == SystemRoleNames.Member ? new[] { SystemRoleNames.Member } : new[] { role, SystemRoleNames.Member };
+        var roles = role == SystemRoleRules.Member ? new[] { SystemRoleRules.Member } : new[] { role, SystemRoleRules.Member };
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(x => x.IsAuthenticated).Returns(true);
         user.SetupGet(x => x.UserId).Returns(_userKey);
@@ -76,10 +76,10 @@ public class AgendaAccessAuthorizeTargetTests
         return new AgendaAccess(user.Object, UnitOfWorks.WithScopes(_scopes.Object), Mock.Of<IMembershipDirectory>(), resourceAccess, permissions, _tags.Object, Mock.Of<IOfficeDirectory>(), ScopeFacts.Reader(_scopes.Object));
     }
 
-    private static AgendaTargetInput Target(AgendaTargetType type, Guid key) => new() { TargetType = type, TargetKey = key };
+    private static AgendaTargetRequest Target(AgendaTargetType type, Guid key) => new() { TargetType = type, TargetKey = key };
 
     /// <summary>The probes, in the order the expectation strings below spell them.</summary>
-    private IReadOnlyList<(AgendaTargetInput Target, Guid? GroupKey, Guid? UserKey)> Probes() =>
+    private IReadOnlyList<(AgendaTargetRequest Target, Guid? GroupKey, Guid? UserKey)> Probes() =>
     [
         (Target(AgendaTargetType.Kurin, _kurinKey), null, null),
         (Target(AgendaTargetType.Group, _ledGroup), _ledGroup, null),
@@ -91,9 +91,9 @@ public class AgendaAccessAuthorizeTargetTests
         (Target(AgendaTargetType.Leadership, _kv), null, null)
     ];
 
-    private static readonly string Zvyazkovyi = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    private static readonly string Vykhovnyk = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
-    private static readonly string Hurtkovyy = SystemRoleNames.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy);
+    private static readonly string Zvyazkovyi = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly string Hurtkovyy = SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy);
 
     // Kurin · led гурток · other гурток · person in led · person in other · led провід · other провід · КВ.
     [Theory]
@@ -127,7 +127,7 @@ public class AgendaAccessAuthorizeTargetTests
     public async Task ATagTarget_IsTakenOnlyWhileTheKurinUsesTags(bool tagsOn, bool allowed)
     {
         var tagKey = Guid.NewGuid();
-        Scope(ResourceType.MemberTag, tagKey, new ResourceScope(_kurinKey, null, null));
+        Scope(ResourceType.MemberTag, tagKey, new ResourceScopeModel(_kurinKey, null, null));
         _tags.Setup(v => v.IsEnabledAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tagsOn);
 
@@ -169,7 +169,7 @@ public class AgendaAccessAuthorizeTargetTests
     [Fact]
     public async Task TheKurinny_MayAssignToEveryProvid_AndTheKv()
     {
-        var access = AccessFor(SystemRoleNames.ForOffice(LeadershipType.Kurin, LeadershipRole.Kurinnuy));
+        var access = AccessFor(SystemRoleRules.ForOffice(LeadershipType.Kurin, LeadershipRole.Kurinnuy));
 
         (await access.AuthorizeTargetAsync(Target(AgendaTargetType.Leadership, _kv))).IsAllowed.Should().BeTrue();
         (await access.AuthorizeTargetAsync(Target(AgendaTargetType.Leadership, _otherGroupProvid))).IsAllowed.Should().BeTrue();

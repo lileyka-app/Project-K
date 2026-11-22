@@ -8,11 +8,11 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 
@@ -119,11 +119,11 @@ public sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdProb
         }
 
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Probe,
-                AuditActionNames.Probe.ThirdProbe(request.Part.ToString(), request.Sign),
+                AuditActionRules.Probe.ThirdProbe(request.Part.ToString(), request.Sign),
                 subjectKey,
-                ProgressAuditNames.Probe(_probes, probeId),
+                ProgressAuditRules.Probe(_probes, probeId),
                 memberKey,
                 request.Sign ? AuditChangeRules.Added((Field(request.Part), subject)) : AuditChangeRules.Removed((Field(request.Part), subject)),
                 comment),

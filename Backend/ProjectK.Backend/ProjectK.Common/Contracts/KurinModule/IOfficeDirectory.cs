@@ -1,5 +1,5 @@
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
@@ -20,7 +20,7 @@ public interface IOfficeDirectory
     /// held under a membership that has since ended, is not among them. Running a гурток of the
     /// kurin as виховник counts as the КВ's Виховник (<c>MentorOfficeRules</c>).
     /// </summary>
-    Task<IReadOnlyCollection<MemberOffice>> GetForAccountInKurinAsync(
+    Task<IReadOnlyCollection<MemberOfficeModel>> GetForAccountInKurinAsync(
         Guid userKey,
         Guid kurinKey,
         CancellationToken cancellationToken = default);
@@ -39,7 +39,7 @@ public interface IOfficeDirectory
         CancellationToken cancellationToken = default);
 
     /// <summary>Every провід and КВ of a kurin: the курінний and the КВ by the kurin, a гуртковий by its гурток.</summary>
-    Task<IReadOnlyList<LeadershipRef>> GetLeadershipsInKurinAsync(
+    Task<IReadOnlyList<LeadershipRefModel>> GetLeadershipsInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default);
 

@@ -12,9 +12,9 @@ namespace ProjectK.Common.Rules.AuditModule;
 public static class AuditChangeRules
 {
     /// <summary>The fields among <paramref name="fields"/> whose value differs, as changes.</summary>
-    public static IReadOnlyList<AuditChange> Of(params (string Field, object? From, object? To)[] fields)
+    public static IReadOnlyList<AuditChangeDto> Of(params (string Field, object? From, object? To)[] fields)
     {
-        var changes = new List<AuditChange>();
+        var changes = new List<AuditChangeDto>();
         foreach (var (field, from, to) in fields)
         {
             var before = Format(from);
@@ -24,18 +24,18 @@ public static class AuditChangeRules
                 continue;
             }
 
-            changes.Add(new AuditChange(field, before, after).Sanitized());
+            changes.Add(new AuditChangeDto(field, before, after).Sanitized());
         }
 
         return changes;
     }
 
     /// <summary>What something was made with: every field that has a value, from nothing.</summary>
-    public static IReadOnlyList<AuditChange> Added(params (string Field, object? Value)[] fields) =>
+    public static IReadOnlyList<AuditChangeDto> Added(params (string Field, object? Value)[] fields) =>
         Of(fields.Select(field => (field.Field, (object?)null, field.Value)).ToArray());
 
     /// <summary>What something held when it was removed: every field that had a value, to nothing.</summary>
-    public static IReadOnlyList<AuditChange> Removed(params (string Field, object? Value)[] fields) =>
+    public static IReadOnlyList<AuditChangeDto> Removed(params (string Field, object? Value)[] fields) =>
         Of(fields.Select(field => (field.Field, field.Value, (object?)null)).ToArray());
 
     /// <summary>Whether <paramref name="field"/> is a person's private data, which the journal never holds.</summary>

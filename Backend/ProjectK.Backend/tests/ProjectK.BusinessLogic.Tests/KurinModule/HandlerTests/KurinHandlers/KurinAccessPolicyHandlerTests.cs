@@ -13,8 +13,8 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.KurinHandlers;
 
@@ -33,10 +33,10 @@ public class KurinAccessPolicyHandlerTests
         _cache.Setup(c => c.GetOrCreateAsync(
                 It.IsAny<CachePolicy>(),
                 It.IsAny<string>(),
-                It.IsAny<Func<CancellationToken, Task<KurinAccessPolicy>>>(),
+                It.IsAny<Func<CancellationToken, Task<KurinAccessPolicyModel>>>(),
                 It.IsAny<CancellationToken>(),
                 It.IsAny<CacheScopeContext?>()))
-            .Returns((CachePolicy _, string _, Func<CancellationToken, Task<KurinAccessPolicy>> factory, CancellationToken token, CacheScopeContext? _) => factory(token));
+            .Returns((CachePolicy _, string _, Func<CancellationToken, Task<KurinAccessPolicyModel>> factory, CancellationToken token, CacheScopeContext? _) => factory(token));
 
         _unitOfWork.Setup(u => u.Kurins).Returns(_kurins.Object);
         _kurins.Setup(r => r.GetByKeyAsync(_kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(_kurin);
@@ -119,7 +119,7 @@ public class KurinAccessPolicyHandlerTests
         // One change per cell that moved, from the reach it had to the new one; filed under the kurin.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Settings);
-        entry.Action.Should().Be(AuditActionNames.Settings.AccessPolicyChanged);
+        entry.Action.Should().Be(AuditActionRules.Settings.AccessPolicyChanged);
         entry.KurinKey.Should().Be(_kurin.KurinKey);
         entry.SubjectLabel.Should().Be(SetKurinAccessPolicyCommandHandler.Label);
         entry.Changes.Should().HaveCount(2).And.OnlyContain(change => change.From != null && !change.Redacted);
@@ -161,7 +161,7 @@ public class KurinAccessPolicyHandlerTests
             new SetKurinAccessPolicyCommand(_kurin.KurinKey, Matrix((capability, audience, reach))), default);
 
         result.Type.Should().Be(ResultType.BadRequest);
-        result.ErrorCode.Should().Be(KurinAccessPolicy.InvalidErrorCode);
+        result.ErrorCode.Should().Be(KurinAccessPolicyModel.InvalidErrorCode);
         _kurin.AccessPolicy.Should().BeNull();
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         _cache.Verify(c => c.Invalidate(It.IsAny<CachePolicy>()), Times.Never);
@@ -189,7 +189,7 @@ public class KurinAccessPolicyHandlerTests
         _cache.Verify(c => c.GetOrCreateAsync(
             BackendCacheRules.KurinAccessPolicyReads,
             _kurin.KurinKey.ToString(),
-            It.IsAny<Func<CancellationToken, Task<KurinAccessPolicy>>>(),
+            It.IsAny<Func<CancellationToken, Task<KurinAccessPolicyModel>>>(),
             It.IsAny<CancellationToken>(),
             It.IsAny<CacheScopeContext?>()), Times.Once);
     }

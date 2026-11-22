@@ -15,7 +15,7 @@ public sealed record UserDto
     /// 5-й курінь УПЮ and 5-й курінь УСП under one heading.
     /// </summary>
     public required KurinBranch? KurinBranch { get; init; }
-    public required IReadOnlyList<KurinNumbering>? KurinBranches { get; init; }
+    public required IReadOnlyList<KurinNumberingDto>? KurinBranches { get; init; }
     public required string? KurinNamedAfter { get; init; }
 
     /// <summary>The kurin's край: numbers are the kurin's own per край too, so two УПЮ kurins may share one.</summary>

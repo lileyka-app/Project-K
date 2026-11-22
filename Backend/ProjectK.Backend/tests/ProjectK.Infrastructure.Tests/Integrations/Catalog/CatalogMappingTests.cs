@@ -31,7 +31,7 @@ public class CatalogMappingTests
     {
         var badge = Map().BadgesById["plavets"];
 
-        Assert.Equal([new BadgeRequirement("1", "Пропливти 100 м"), new BadgeRequirement("2", "Знати правила")], badge.Requirements);
+        Assert.Equal([new BadgeRequirementDto("1", "Пропливти 100 м"), new BadgeRequirementDto("2", "Знати правила")], badge.Requirements);
         Assert.Equal("Ольга", badge.Author);
         Assert.Equal(["УПЮ"], badge.Ulady);
 
@@ -99,7 +99,7 @@ public class CatalogMappingTests
         Assert.Equal(
             [HonourKind.Degree, HonourKind.Degree, HonourKind.Degree, HonourKind.Award],
             items.Select(i => i.Kind));
-        Assert.Equal(new CatalogHonour("ups-senior-pratsi", HonourKind.Degree, "Пластун сеніор праці", "ups", "ups", 2,
+        Assert.Equal(new CatalogHonourDto("ups-senior-pratsi", HonourKind.Degree, "Пластун сеніор праці", "ups", "ups", 2,
             "https://catalog.test/v1/images/sp.svg?v=1"), Map().HonoursById["ups-senior-pratsi"]);
         Assert.False(Map().HonoursById.ContainsKey("lsh-absolvent"));
     }

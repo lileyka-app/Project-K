@@ -4,8 +4,8 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
 
@@ -41,7 +41,7 @@ public sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, Se
 
     public async Task<ServiceResult<IEnumerable<MemberDto>>> Handle(GetMembersQuery request, CancellationToken cancellationToken)
     {
-        IReadOnlyList<MemberListRow> rows;
+        IReadOnlyList<MemberListRowModel> rows;
         if (request.KurinKey == Guid.Empty)
         {
             rows = await _unitOfWork.Memberships.GetRosterRowsByGroupAsync(request.GroupKey, cancellationToken);

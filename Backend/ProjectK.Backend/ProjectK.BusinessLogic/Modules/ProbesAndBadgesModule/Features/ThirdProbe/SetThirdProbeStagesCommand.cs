@@ -8,10 +8,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 
@@ -84,11 +84,11 @@ public sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThird
         file.StagesUpdatedByName = actor.Name;
 
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Probe,
-                AuditActionNames.Probe.StagesChanged,
+                AuditActionRules.Probe.StagesChanged,
                 file.ThirdProbeFileKey,
-                ProgressAuditNames.Probe(_probes, probeId),
+                ProgressAuditRules.Probe(_probes, probeId),
                 memberKey,
                 AuditChangeRules.Of(
                     ("motivationLetter", before.MotivationLetterOn, stages.MotivationLetterOn),

@@ -11,7 +11,7 @@ public sealed record MemberDuesElsewhereDto
     public required string? KurinNamedAfter { get; init; }
     /// <summary>The person's own line in that kurin: УПС for a сеніор in a kurin of both senior гілки.</summary>
     public required KurinBranch Branch { get; init; }
-    public required IReadOnlyList<KurinNumbering> Numbering { get; init; }
+    public required IReadOnlyList<KurinNumberingDto> Numbering { get; init; }
     public required string Currency { get; init; }
     public required string NumberLocale { get; init; }
     /// <summary>Negative is debt, positive a surplus.</summary>

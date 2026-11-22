@@ -27,9 +27,9 @@ public class CarriedSkobRulesTests
     [Fact]
     public void TheShortName_JoinsTheSkob_OnlyToAStarshyiPlastun()
     {
-        PlastLevelNames.Of(PlastLevel.Starshoplastun, PlastLevel.Skob).Should().Be("ст. пл. скоб");
-        PlastLevelNames.Of(PlastLevel.Starshoplastun, PlastLevel.HetmanskiySkob).Should().Be("ст. пл. гетьм. скоб");
-        PlastLevelNames.Of(PlastLevel.Starshoplastun, null).Should().Be("ст. пл.");
-        PlastLevelNames.Of(PlastLevel.Senior, PlastLevel.Skob).Should().Be("пл. сен.");
+        PlastLevelRules.Of(PlastLevel.Starshoplastun, PlastLevel.Skob).Should().Be("ст. пл. скоб");
+        PlastLevelRules.Of(PlastLevel.Starshoplastun, PlastLevel.HetmanskiySkob).Should().Be("ст. пл. гетьм. скоб");
+        PlastLevelRules.Of(PlastLevel.Starshoplastun, null).Should().Be("ст. пл.");
+        PlastLevelRules.Of(PlastLevel.Senior, PlastLevel.Skob).Should().Be("пл. сен.");
     }
 }

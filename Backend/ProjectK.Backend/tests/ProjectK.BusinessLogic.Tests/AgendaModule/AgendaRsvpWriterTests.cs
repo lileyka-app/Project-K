@@ -6,7 +6,7 @@ using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -121,7 +121,7 @@ public class AgendaRsvpWriterTests
         _rows.Should().BeEmpty();
     }
 
-    private Task<AgendaRsvpOutcome> Answer(AgendaViewerContext viewer)
+    private Task<AgendaRsvpOutcome> Answer(AgendaViewerContextModel viewer)
     {
         var items = new Mock<IAgendaItemRepository>();
         items.Setup(r => r.GetByKeyWithAssignmentsAsync(_item.AgendaItemKey, It.IsAny<CancellationToken>())).ReturnsAsync(_item);
@@ -130,6 +130,6 @@ public class AgendaRsvpWriterTests
             .AnswerAsync([viewer], _item.AgendaItemKey, null, AgendaRsvpStatus.Going, Now, default);
     }
 
-    private AgendaViewerContext Viewer(Guid kurinKey, bool wholeKurin) =>
+    private AgendaViewerContextModel Viewer(Guid kurinKey, bool wholeKurin) =>
         new(kurinKey, _user, Guid.NewGuid(), null, new HashSet<Guid>(), [], CanSeeWholeKurin: wholeKurin, IsLeadership: wholeKurin);
 }

@@ -2,7 +2,7 @@ using System.Text.Json;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 
@@ -23,8 +23,8 @@ public partial class DemoDataSeeder
         IReadOnlyDictionary<Guid, Guid> memberships)
     {
         var today = DateOnly.FromDateTime(_now);
-        var current = DuesQuarter.Of(today);
-        var first = DuesQuarter.FromIndex(current.Index - 3);
+        var current = DuesQuarterModel.Of(today);
+        var first = DuesQuarterModel.FromIndex(current.Index - 3);
 
         var rate = new KurinDuesRate { KurinKey = kurinKey, FromQuarter = first.Index, SetByUserKey = zvyazkovyi.UserKey };
         rate.SetArticles(new[]
@@ -80,7 +80,7 @@ public partial class DemoDataSeeder
             var quartersPaid = QuartersPaid(_random.NextDouble());
             for (var i = 0; i < quartersPaid; i++)
             {
-                var quarter = DuesQuarter.FromIndex(first.Index + i);
+                var quarter = DuesQuarterModel.FromIndex(first.Index + i);
                 var byCard = _random.NextDouble() >= 0.7;
                 AddDuesEntry(kurinKey, groupKey, memberships[person.Key], DuesEntryKind.Contribution,
                     byCard ? DuesPaymentMethod.Card : DuesPaymentMethod.Cash,
@@ -105,7 +105,7 @@ public partial class DemoDataSeeder
         decimal kurinCash = 0, kurinCard = 0;
         for (var index = first.Index; index < current.Index; index++)
         {
-            var quarter = DuesQuarter.FromIndex(index);
+            var quarter = DuesQuarterModel.FromIndex(index);
             foreach (var groupKey in groupShares.Keys)
             {
                 if (upward.TryGetValue((groupKey, index), out var sum))
@@ -197,7 +197,7 @@ public partial class DemoDataSeeder
     }
 
     /// <summary>A day early in the quarter, never later than today.</summary>
-    private DateOnly PaymentDay(DuesQuarter quarter, DateOnly today)
+    private DateOnly PaymentDay(DuesQuarterModel quarter, DateOnly today)
     {
         var day = quarter.FirstDay.AddDays(_random.Next(2, 40));
         return day > today ? today.AddDays(-_random.Next(0, Math.Max(1, today.DayNumber - quarter.FirstDay.DayNumber))) : day;

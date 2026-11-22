@@ -1,6 +1,6 @@
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.Common.Contracts.IdentityModule;
 
@@ -24,12 +24,12 @@ public interface IAccountProvisioningService
     /// Creates the pending account and its invitation. Failure carries the identity store's own
     /// reason, so the caller can decide between reporting it and treating it as a broken invariant.
     /// </summary>
-    Task<ServiceResult<AccountProvisioningResult>> ProvisionAsync(
-        AccountProvisioningRequest request,
+    Task<ServiceResult<AccountProvisioningModel>> ProvisionAsync(
+        AccountProvisioningRequestModel request,
         CancellationToken cancellationToken = default);
 
     /// <summary>The account as it stands now, or <c>null</c> when there is none under this key.</summary>
-    Task<AccountSnapshot?> FindAsync(
+    Task<AccountSnapshotModel?> FindAsync(
         Guid userKey,
         CancellationToken cancellationToken = default);
 
@@ -42,7 +42,7 @@ public interface IAccountProvisioningService
     /// A new address is persisted immediately; the invitation is only added to the unit of work.
     /// </para>
     /// </summary>
-    Task<ServiceResult<AccountProvisioningResult>> ReissueInvitationAsync(
+    Task<ServiceResult<AccountProvisioningModel>> ReissueInvitationAsync(
         Guid userKey,
         string email,
         CancellationToken cancellationToken = default);

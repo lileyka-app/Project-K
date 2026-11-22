@@ -425,7 +425,7 @@ work. Так `MembersRemoved`, `GroupDissolved` і `KurinTagRemoved` приби�
 ### Дані людини назовні — лише через маску
 
 Пошта, телефон, дата народження, адреса й школа, контакти батьків і поля краю виходять з API
-**тільки** через `MemberFieldMask` (`IMemberFieldAccess.ForViewerAsync`). Яке поле до якої групи
+**тільки** через `MemberFieldMaskModel` (`IMemberFieldAccess.ForViewerAsync`). Яке поле до якої групи
 належить, каже одна таблиця — `MemberDataFieldRules`; її ж читає журнал, щоб не записати значень.
 
 - Маска накладається в пам'яті після читання, в одному місці. Не маскуй у SQL і не заводь
@@ -446,7 +446,7 @@ work. Так `MembersRemoved`, `GroupDissolved` і `KurinTagRemoved` приби�
 закомітитись разом із дією (`MembersRemoved`, `KurinDeleted`, `GroupDissolved`, `KurinTagRemoved`): їх публікують **до**
 `SaveChangesAsync`, і модуль-власник змінює свої дані в тій самій транзакції.
 
-- Дія — рядок з `AuditActionNames`; розділ — `AuditArea` (числа заморожені). Клієнт будує з них речення,
+- Дія — рядок з `AuditActionRules`; розділ — `AuditArea` (числа заморожені). Клієнт будує з них речення,
   тож нову дію додавай і в таблицю підписів на фронті.
 - Зміни пиши через `AuditChangeRules.Of/Added/Removed`: вони лишають тільки змінене і самі ховають
   поля з `MemberDataFieldRules` — у журналі буде «змінено», а не значення.
@@ -466,7 +466,8 @@ work. Так `MembersRemoved`, `GroupDissolved` і `KurinTagRemoved` приби�
 | `…Model` | усе внутрішнє: рядки з репозиторію, відповіді `I<M>Module`, збережені JSON-документи, дані модуля | `Common/Models/<M>/`, коли перетинає шар чи модуль; інакше — `Modules/<M>/Models/` |
 
 `Record`, `Row`, `Summary`, `Snapshot`, `Document`, `Settings`, `Result` (крім `ServiceResult`) —
-це `…Model` (зараз ще `Common/Records/` зі 124 файлами).
+це `…Model` (у назвах Common ці слова ще стоять перед закінченням: `MemberListRowModel`,
+`KraiProfileDocumentDto`).
 
 - **Усе, що перетинає межу API, — `…Dto` чи `…Request`, і тільки в `Common/Dtos/`.** Не в
   контролері й не в `Models/` модуля: Infrastructure теж проєктує запити просто в DTO, а
@@ -548,7 +549,7 @@ Enum із `HasConversion<int>()` лежить у базі числами, тож
 і «Заприсяження», і «Учасник», і «пл. уч.». Провід, що читає реєстр поруч зі звітом, мусив
 здогадуватись, що це один рядок драбини.
 
-Тепер підпис живе в одному місці на весь бекенд (`PlastLevelNames`), а фронт його дзеркалить.
+Тепер підпис живе в одному місці на весь бекенд (`PlastLevelRules`), а фронт його дзеркалить.
 Заводити локальну табличку підписів для нового екрана не можна — беріть наявну.
 
 Виняток, який лишається навмисно: `PLAST_LEVEL_DISPLAY_MAP` на фронті — це **префікс перед іменем**
@@ -557,8 +558,8 @@ Enum із `HasConversion<int>()` лежить у базі числами, тож
 Так само з правилами, а не лише з підписами: де проходить межа між юнацтвом і кадрою, сказано в
 `KurinRosterRules`. Колись реєстр рахував це в SQL, а звіт — у пам'яті, і два місця давали дві різні
 відповіді. Тепер обидва вирішують у пам'яті тим самим правилом: репозиторій віддає реєстру лише
-збережені факти (`MemberListRow`), а кадру, роль і останній ступінь з них виводить `MemberMapping`
-через `KurinRosterRules` і `SystemRoleNames`; звіт робить те саме в `KurinReportRosterRules`. Тест
+збережені факти (`MemberListRowModel`), а кадру, роль і останній ступінь з них виводить `MemberMapping`
+через `KurinRosterRules` і `SystemRoleRules`; звіт робить те саме в `KurinReportRosterRules`. Тест
 `GetListRowsByKurinKeyAsync_ShouldAgreeWithTheSharedStaffRule` тримає реєстр і правило разом. Так
 само «закріплений за гуртком виховник — це Виховник КВ» сказано раз, у `MentorOfficeRules`
 (`Common/Rules/MemberModule`): його читають `OfficeDirectory` (звідти права), список КВ і отримувачі
@@ -656,11 +657,11 @@ Enum із `HasConversion<int>()` лежить у базі числами, тож
 краю, а не в перевірках `if (kraiCode == "cz")`. Читати профіль — лише через `IKraiProfileDirectory`.
 Нове налаштування додається в три кроки:
 
-1. необовʼязкове (nullable) поле в `KraiProfileDocument` (`ProjectK.Common/Dtos/KraiModule`) —
+1. необовʼязкове (nullable) поле в `KraiProfileDocumentDto` (`ProjectK.Common/Dtos/KraiModule`) —
    так профіль, збережений раніше, читається й далі;
 2. значення за замовчуванням у `KraiProfileDirectory.Resolve` — те, як Лілейка працювала без
    налаштування, тож порожній профіль нічого не змінює;
-3. місце в `KraiProfile` (уже з заповненим значенням) — це читає решта коду.
+3. місце в `KraiProfileDto` (уже з заповненим значенням) — це читає решта коду.
 
 Перевірка значення при збереженні — у `KraiProfileJsonRules`. Поле, яке змінює зміст чи назву
 наявного, — нова `SchemaVersion` і перетворення в `KraiProfileDirectory.Read`.

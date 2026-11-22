@@ -9,7 +9,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 
@@ -94,7 +94,7 @@ public class MemberProbeLineTests
 
         var holds = await ((IProbeEditionHolds)_line).ForMembersAsync([_memberKey]);
 
-        holds[_memberKey].Should().Be(new ProbeEditionHold(_memberKey, null, "probe-1", IsHeld: true));
+        holds[_memberKey].Should().Be(new ProbeEditionHoldModel(_memberKey, null, "probe-1", IsHeld: true));
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class MemberProbeLineTests
 
         var holds = await ((IProbeEditionHolds)_line).ForMembersAsync([_memberKey]);
 
-        holds[_memberKey].Should().Be(new ProbeEditionHold(_memberKey, null, "probe-1", IsHeld: false));
+        holds[_memberKey].Should().Be(new ProbeEditionHoldModel(_memberKey, null, "probe-1", IsHeld: false));
     }
 
     [Fact]

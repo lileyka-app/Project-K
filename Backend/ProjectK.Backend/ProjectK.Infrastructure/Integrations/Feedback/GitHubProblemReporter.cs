@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.NotificationsModule;
+using ProjectK.Common.Models.NotificationsModule;
 
 namespace ProjectK.Infrastructure.Integrations.Feedback;
 
@@ -41,7 +41,7 @@ public sealed class GitHubProblemReporter : IProblemReporter
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _options.Token);
     }
 
-    public async Task<ProblemReportReceipt> ReportAsync(ProblemReport report, CancellationToken cancellationToken)
+    public async Task<ProblemReportReceiptDto> ReportAsync(ProblemReportModel report, CancellationToken cancellationToken)
     {
         var labels = _options.Labels
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -58,7 +58,7 @@ public sealed class GitHubProblemReporter : IProblemReporter
 
         var issue = await response.Content.ReadFromJsonAsync<CreatedIssue>(cancellationToken);
         _logger.LogInformation("Problem report became issue #{Number}.", issue?.Number);
-        return new ProblemReportReceipt(issue?.HtmlUrl, issue?.Number);
+        return new ProblemReportReceiptDto(issue?.HtmlUrl, issue?.Number);
     }
 
     private static string Truncate(string text) => text.Length <= 500 ? text : text[..500] + "…";

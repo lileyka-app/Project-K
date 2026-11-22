@@ -9,8 +9,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -34,10 +34,10 @@ public class ProvisionMemberAccountCommandHandlerTests
             .Setup(x => x.CheckAvailabilityAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(AccountAvailability.Available);
         _accountProvisioningMock
-            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<AccountProvisioningResult>(
+            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ServiceResult<AccountProvisioningModel>(
                 ResultType.Success,
-                new AccountProvisioningResult(Guid.NewGuid(), Guid.NewGuid(), "invitation-token")));
+                new AccountProvisioningModel(Guid.NewGuid(), Guid.NewGuid(), "invitation-token")));
 
         _kurinDataMock.SetupGet(x => x.Memberships).Returns(_membershipsMock.Object);
         _kurinDataMock.SetupGet(x => x.Kurins).Returns(_kurinsMock.Object);
@@ -85,7 +85,7 @@ public class ProvisionMemberAccountCommandHandlerTests
         result.Data.Sent.Should().BeTrue();
         _accountProvisioningMock.Verify(
             x => x.ProvisionAsync(
-                It.Is<AccountProvisioningRequest>(r => r.Email == member.Email),
+                It.Is<AccountProvisioningRequestModel>(r => r.Email == member.Email),
                 It.IsAny<CancellationToken>()),
             Times.Once);
         _emailServiceMock.Verify(
@@ -122,7 +122,7 @@ public class ProvisionMemberAccountCommandHandlerTests
 
         result.Type.Should().Be(ResultType.Conflict);
         _accountProvisioningMock.Verify(
-            x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()),
+            x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 

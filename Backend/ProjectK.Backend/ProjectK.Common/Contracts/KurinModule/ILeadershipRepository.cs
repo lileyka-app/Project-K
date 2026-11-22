@@ -1,9 +1,8 @@
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
@@ -50,7 +49,7 @@ public interface ILeadershipRepository
     void LeadershipHistoriesRemoveRange(IEnumerable<LeadershipHistory> histories);
 
     /// <summary>The offices a member currently holds (active <see cref="LeadershipHistory"/>), each with its провід.</summary>
-    Task<IReadOnlyList<MemberOffice>> GetActiveOfficesForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MemberOfficeModel>> GetActiveOfficesForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The offices an account currently holds <b>inside one kurin</b> — the question access
@@ -64,7 +63,7 @@ public interface ILeadershipRepository
     /// Only the seats: a mentor assignment, which also counts as an office, is folded in by the
     /// kurin module (<c>MentorOfficeRules</c>), which answers through <see cref="IOfficeDirectory"/>.
     /// </summary>
-    Task<IReadOnlyList<MemberOffice>> GetActiveOfficesForAccountInKurinAsync(
+    Task<IReadOnlyList<MemberOfficeModel>> GetActiveOfficesForAccountInKurinAsync(
         Guid userKey,
         Guid kurinKey,
         CancellationToken cancellationToken = default);
@@ -84,13 +83,13 @@ public interface ILeadershipRepository
     /// office. A виховник closed over a гурток but never seated is not among them; the КВ as the
     /// screen shows it adds those through <c>MentorOfficeRules.KvWithMentors</c>.
     /// </summary>
-    Task<IReadOnlyList<MemberLookupRow>> GetOfficeHoldersAsync(
+    Task<IReadOnlyList<MemberLookupRowModel>> GetOfficeHoldersAsync(
         Guid kurinKey,
         LeadershipType type,
         CancellationToken cancellationToken = default);
 
     /// <summary>Every провід/КВ that belongs to the kurin (курінь/КВ by kurin, гуртковий by its group).</summary>
-    Task<IReadOnlyList<LeadershipRef>> GetLeadershipRefsForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<LeadershipRefModel>> GetLeadershipRefsForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>User keys of the members who currently hold an office in the given провід (active history).</summary>
     Task<IReadOnlyList<Guid>> GetActiveMemberUserKeysForLeadershipAsync(Guid leadershipKey, CancellationToken cancellationToken = default);

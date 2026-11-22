@@ -302,9 +302,9 @@ public class UpsertKurinHandlerTests
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Settings);
-        entry.Action.Should().Be(AuditActionNames.Settings.KurinChanged);
+        entry.Action.Should().Be(AuditActionRules.Settings.KurinChanged);
         entry.KurinKey.Should().Be(kurinKey);
-        entry.Changes.Should().Equal(new AuditChange("stanytsia", null, "Lviv"));
+        entry.Changes.Should().Equal(new AuditChangeDto("stanytsia", null, "Lviv"));
     }
 
     [Fact]
@@ -319,8 +319,8 @@ public class UpsertKurinHandlerTests
         await _handler.Handle(new UpsertKurinCommand(kurinKey, 48, profileVerificationEnabled: true), default);
 
         _journal.Entries.Should().ContainSingle().Which.Changes.Should().Equal(
-            new AuditChange("number", "47", "48"),
-            new AuditChange("profileVerificationEnabled", "false", "true"));
+            new AuditChangeDto("number", "47", "48"),
+            new AuditChangeDto("profileVerificationEnabled", "false", "true"));
     }
 
     [Fact]
@@ -338,8 +338,8 @@ public class UpsertKurinHandlerTests
         var unknown = await _handler.Handle(new UpsertKurinCommand(senior.KurinKey, 5) { RoleNames = new Dictionary<string, string?> { ["Hurtkoviy"] = "Ватажок" } }, default);
 
         renamed.Data!.RoleNames.Should().Equal(new Dictionary<string, string> { ["Pysar"] = "Скриптор" });
-        refused.ErrorCode.Should().Be(KurinRoleNames.NotAvailableCode);
-        unknown.ErrorCode.Should().Be(KurinRoleNames.InvalidCode);
+        refused.ErrorCode.Should().Be(KurinRoleRules.NotAvailableCode);
+        unknown.ErrorCode.Should().Be(KurinRoleRules.InvalidCode);
         youth.RoleNames.Should().BeNull();
 
         var wholeRecord = await _handler.Handle(new UpsertKurinCommand(youth.KurinKey, 47, "Lviv") { RoleNames = new Dictionary<string, string?>() }, default);

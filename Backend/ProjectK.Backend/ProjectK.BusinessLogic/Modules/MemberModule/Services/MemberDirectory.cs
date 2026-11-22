@@ -4,9 +4,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
@@ -28,16 +28,16 @@ public sealed class MemberDirectory : IMemberDirectory
     public Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default)
         => _unitOfWork.Members.ExistsByEmailAsync(email, cancellationToken);
 
-    public Task<MemberCard?> FindByPublicIdAsync(string publicId, CancellationToken cancellationToken = default)
+    public Task<MemberCardModel?> FindByPublicIdAsync(string publicId, CancellationToken cancellationToken = default)
         => string.IsNullOrWhiteSpace(publicId)
-            ? Task.FromResult<MemberCard?>(null)
+            ? Task.FromResult<MemberCardModel?>(null)
             : _unitOfWork.Members.GetCardByPublicIdAsync(
                 publicId.Trim().ToUpperInvariant(), cancellationToken);
 
-    public Task<MemberSummary?> FindAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public Task<MemberSummaryModel?> FindAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => _unitOfWork.Members.GetSummaryByKeyAsync(memberKey, cancellationToken);
 
-    public Task<MemberSummary?> FindByAccountAsync(Guid userKey, CancellationToken cancellationToken = default)
+    public Task<MemberSummaryModel?> FindByAccountAsync(Guid userKey, CancellationToken cancellationToken = default)
         => _unitOfWork.Members.GetSummaryByUserKeyAsync(userKey, cancellationToken);
 
     public Task<Guid?> FindAccountKeyAsync(Guid memberKey, CancellationToken cancellationToken = default)
@@ -49,7 +49,7 @@ public sealed class MemberDirectory : IMemberDirectory
         return member?.PlastLevelHistory.Where(h => !h.AwaitsConfirmation).Select(h => h.PlastLevel).ToList() ?? [];
     }
 
-    public async Task<CurrentDegree?> GetCurrentDegreeAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public async Task<CurrentDegreeModel?> GetCurrentDegreeAsync(Guid memberKey, CancellationToken cancellationToken = default)
     {
         var member = await _unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
         var counted = member?.PlastLevelHistory.Where(h => !h.AwaitsConfirmation).ToList() ?? [];
@@ -63,13 +63,13 @@ public sealed class MemberDirectory : IMemberDirectory
             && PlastLevelDegreeRules.CarriedSkob(counted.Select(h => h.PlastLevel)) is { } skob)
         {
             var skobEntry = counted.First(h => h.PlastLevel == skob);
-            return new CurrentDegree(highest, PlastLevelDegreeRules.CatalogId(skob, skobEntry.IsPlastunka), skob);
+            return new CurrentDegreeModel(highest, PlastLevelDegreeRules.CatalogId(skob, skobEntry.IsPlastunka), skob);
         }
 
-        return new CurrentDegree(highest, PlastLevelDegreeRules.CatalogId(highest, entry.IsPlastunka));
+        return new CurrentDegreeModel(highest, PlastLevelDegreeRules.CatalogId(highest, entry.IsPlastunka));
     }
 
-    public Task<IReadOnlyCollection<WaitingLevel>> GetWaitingLevelsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyCollection<WaitingLevelModel>> GetWaitingLevelsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default)
         => _unitOfWork.Members.GetWaitingLevelsAsync(memberKeys, cancellationToken);
 
     public async Task<string?> GetPublicIdAsync(Guid memberKey, CancellationToken cancellationToken = default)
@@ -78,24 +78,24 @@ public sealed class MemberDirectory : IMemberDirectory
     public async Task<DateOnly?> GetDateOfBirthAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => (await _unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken))?.DateOfBirth is { } born && born != default ? born : null;
 
-    public async Task<IReadOnlyList<ConfirmedAward>> GetConfirmedAwardsAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ConfirmedAwardModel>> GetConfirmedAwardsAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => (await _unitOfWork.MemberAwards.GetByMemberKeyAsync(memberKey, cancellationToken))
             .Where(a => a.Status == BadgeProgressStatus.Confirmed)
             .OrderByDescending(a => a.DateAcquired)
-            .Select(a => new ConfirmedAward(a.Level, a.CatalogId, a.DateAcquired))
+            .Select(a => new ConfirmedAwardModel(a.Level, a.CatalogId, a.DateAcquired))
             .ToList();
 
-    public Task<IReadOnlyCollection<MemberSummary>> GetByKeysAsync(
+    public Task<IReadOnlyCollection<MemberSummaryModel>> GetByKeysAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default)
         => _unitOfWork.Members.GetSummariesByKeysAsync(memberKeys, cancellationToken);
 
-    public async Task<IReadOnlyCollection<WarningRecord>> GetActiveWarningsInKurinAsync(
+    public async Task<IReadOnlyCollection<WarningModel>> GetActiveWarningsInKurinAsync(
         Guid kurinKey,
         DateTime nowUtc,
         CancellationToken cancellationToken = default)
         => (await _unitOfWork.MemberWarnings.GetActiveByKurinKeyAsync(kurinKey, nowUtc, cancellationToken))
-            .Select(w => new WarningRecord(w.MemberKey, w.Level, w.IssuedAtUtc))
+            .Select(w => new WarningModel(w.MemberKey, w.Level, w.IssuedAtUtc))
             .ToList();
 
     public async Task<IReadOnlyDictionary<Guid, MemberLookupDto>> GetLookupsAsync(
@@ -106,13 +106,13 @@ public sealed class MemberDirectory : IMemberDirectory
             : (await _unitOfWork.Members.GetManyAsync(memberKeys, cancellationToken))
                 .ToDictionary(member => member.MemberKey, member => member.ToLookupDto(_links));
 
-    public Task<IReadOnlyCollection<MemberIdentity>> FindPossibleMatchesAsync(
+    public Task<IReadOnlyCollection<MemberIdentityModel>> FindPossibleMatchesAsync(
         IReadOnlyCollection<string> emails,
         IReadOnlyCollection<string> phoneNumbers,
         IReadOnlyCollection<string> lastNames,
         CancellationToken cancellationToken = default)
         => _unitOfWork.Members.FindPossibleMatchesAsync(emails, phoneNumbers, lastNames, cancellationToken);
 
-    public Task<IReadOnlyCollection<MemberSummary>> GetAllAsync(CancellationToken cancellationToken = default)
+    public Task<IReadOnlyCollection<MemberSummaryModel>> GetAllAsync(CancellationToken cancellationToken = default)
         => _unitOfWork.Members.GetAllSummariesAsync(cancellationToken);
 }

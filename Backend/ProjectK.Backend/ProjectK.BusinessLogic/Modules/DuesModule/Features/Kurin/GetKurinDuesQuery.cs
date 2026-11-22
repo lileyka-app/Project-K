@@ -10,8 +10,8 @@ using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 
@@ -125,7 +125,7 @@ public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery
         var canVerify = await _resourceAccess.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Manage, kurinKey, cancellationToken);
         var canSetRates = await _resourceAccess.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Update, kurinKey, cancellationToken);
 
-        var first = entries.Select(e => DuesQuarter.Of(e.OccurredOn).Index)
+        var first = entries.Select(e => DuesQuarterModel.Of(e.OccurredOn).Index)
             .Concat(charges.Select(c => c.Quarter))
             .DefaultIfEmpty(current.Index)
             .Min();
@@ -138,7 +138,7 @@ public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery
             Upstream = krai.Dues.Upstream,
             CurrentQuarter = current.ToDto(),
             ChargeTiming = (await _dues.KurinDuesSettings.GetForKurinAsync(kurinKey, cancellationToken))?.ChargeTiming ?? DuesChargeTiming.InAdvance,
-            Years = DuesMapping.Years(DuesQuarter.FromIndex(first), current),
+            Years = DuesMapping.Years(DuesQuarterModel.FromIndex(first), current),
             // With tags off, everyone pays the rate for everyone: the tags' rates stand idle and are not shown.
             Rates = rates.Where(r => r.TagKey is null || tags.All.Count > 0).Select(r => r.ToDto()).ToList(),
             Box = new DuesBoxDto
@@ -177,7 +177,7 @@ public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery
     /// The гуртки's quarterly tables folded into the kurin's: per quarter, per гурток, how many youth
     /// were charged, what they owe up and what of it is paid — and the станиця's and край's parts on their own.
     /// </summary>
-    private static IReadOnlyList<KurinDuesQuarterDto> Quarters(IReadOnlyList<DuesAccount> accounts, IReadOnlyDictionary<Guid, string> groupNames)
+    private static IReadOnlyList<KurinDuesQuarterDto> Quarters(IReadOnlyList<DuesAccountModel> accounts, IReadOnlyDictionary<Guid, string> groupNames)
     {
         var cells = accounts
             .SelectMany(a => a.Quarters.Select(q => (GroupKey: a.GroupKey!.Value, q)))
@@ -194,7 +194,7 @@ public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery
                 .ToList();
             result.Add(new KurinDuesQuarterDto
             {
-                Quarter = DuesQuarter.FromIndex(quarter.Key).ToDto(),
+                Quarter = DuesQuarterModel.FromIndex(quarter.Key).ToDto(),
                 Groups = groups,
                 Total = Row(Guid.Empty, "Разом", quarter.Select(x => x.q).ToList())
             });
@@ -203,7 +203,7 @@ public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery
         return result;
     }
 
-    private static KurinDuesQuarterGroupDto Row(Guid groupKey, string name, IReadOnlyList<DuesAccountQuarter> quarters)
+    private static KurinDuesQuarterGroupDto Row(Guid groupKey, string name, IReadOnlyList<DuesAccountQuarterModel> quarters)
     {
         var expected = quarters.Sum(q => q.Charged.Up);
         var collected = quarters.Sum(q => q.Paid.Up);

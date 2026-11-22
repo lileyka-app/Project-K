@@ -13,10 +13,10 @@ using ProjectK.Common.Entities.AuditModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.AuditModule;
 
@@ -32,20 +32,20 @@ public class GetKurinJournalQueryTests
     private readonly Mock<IProbesCatalogReader> _probes = new();
     private readonly Mock<IBadgesCatalogReader> _badges = new();
     private readonly Guid _ownMemberKey = Guid.NewGuid();
-    private KurinJournalFilter? _filter;
+    private KurinJournalFilterModel? _filter;
     private (int Skip, int Take) _page;
 
     public GetKurinJournalQueryTests()
     {
-        _reader.Setup(x => x.ReadAsync(It.IsAny<KurinJournalFilter>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .Callback<KurinJournalFilter, int, int, CancellationToken>((filter, skip, take, _) =>
+        _reader.Setup(x => x.ReadAsync(It.IsAny<KurinJournalFilterModel>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .Callback<KurinJournalFilterModel, int, int, CancellationToken>((filter, skip, take, _) =>
             {
                 _filter = filter;
                 _page = (skip, take);
             })
             .ReturnsAsync([]);
         _members.Setup(x => x.FindByAccountAsync(_access.ActorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(_ownMemberKey, _access.ActorUserKey, "Марта", "Впорядниця", "m@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(_ownMemberKey, _access.ActorUserKey, "Марта", "Впорядниця", "m@example.com", null));
     }
 
     private Task<ServiceResult<ProjectK.Common.Dtos.AuditModule.KurinJournalPageDto>> ReadAsync(
@@ -93,7 +93,7 @@ public class GetKurinJournalQueryTests
 
         result.Type.Should().Be(ResultType.Forbidden);
         result.ErrorCode.Should().Be("JournalReadNotAllowed");
-        _reader.Verify(x => x.ReadAsync(It.IsAny<KurinJournalFilter>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+        _reader.Verify(x => x.ReadAsync(It.IsAny<KurinJournalFilterModel>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -119,7 +119,7 @@ public class GetKurinJournalQueryTests
             _access.Actor(PolicyAccess.Zvyazkovyi),
             new GetKurinJournalQuery(_access.KurinKey, AuditArea.Award, memberKey, actorKey, from, to, 40, 20));
 
-        _filter.Should().Be(new KurinJournalFilter(_access.KurinKey, AuditArea.Award, memberKey, actorKey, from, to, null));
+        _filter.Should().Be(new KurinJournalFilterModel(_access.KurinKey, AuditArea.Award, memberKey, actorKey, from, to, null));
     }
 
     [Theory]
@@ -137,10 +137,10 @@ public class GetKurinJournalQueryTests
     public async Task HasMore_IsTrue_OnlyWhenTheReadReturnedMoreThanAPage()
     {
         var entries = Enumerable.Range(0, 3)
-            .Select(i => new KurinAuditEvent { Action = AuditActionNames.Award.Added, OccurredAtUtc = DateTime.UtcNow.AddMinutes(-i) })
+            .Select(i => new KurinAuditEvent { Action = AuditActionRules.Award.Added, OccurredAtUtc = DateTime.UtcNow.AddMinutes(-i) })
             .ToList();
-        _reader.Setup(x => x.ReadAsync(It.IsAny<KurinJournalFilter>(), 0, 3, It.IsAny<CancellationToken>())).ReturnsAsync(entries);
-        _reader.Setup(x => x.ReadAsync(It.IsAny<KurinJournalFilter>(), 2, 3, It.IsAny<CancellationToken>())).ReturnsAsync(entries.Take(1).ToList());
+        _reader.Setup(x => x.ReadAsync(It.IsAny<KurinJournalFilterModel>(), 0, 3, It.IsAny<CancellationToken>())).ReturnsAsync(entries);
+        _reader.Setup(x => x.ReadAsync(It.IsAny<KurinJournalFilterModel>(), 2, 3, It.IsAny<CancellationToken>())).ReturnsAsync(entries.Take(1).ToList());
 
         var first = await ReadAsync(_access.Actor(PolicyAccess.Zvyazkovyi), Query(skip: 0, take: 2));
         var last = await ReadAsync(_access.Actor(PolicyAccess.Zvyazkovyi), Query(skip: 2, take: 2));
@@ -156,12 +156,12 @@ public class GetKurinJournalQueryTests
     {
         _probes.Setup(x => x.GetGroupedProbeById("probe-1"))
             .Returns(new GroupedProbeDto("probe-1", "Перша проба", 0, 0, []));
-        _reader.Setup(x => x.ReadAsync(It.IsAny<KurinJournalFilter>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        _reader.Setup(x => x.ReadAsync(It.IsAny<KurinJournalFilterModel>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
-                new KurinAuditEvent { Area = AuditArea.Probe, Action = AuditActionNames.Probe.Verified, SubjectLabel = "probe-1" },
-                new KurinAuditEvent { Area = AuditArea.Probe, Action = AuditActionNames.Probe.Verified, SubjectLabel = "Друга проба" },
-                new KurinAuditEvent { Area = AuditArea.Award, Action = AuditActionNames.Award.Added, SubjectLabel = "probe-1" }
+                new KurinAuditEvent { Area = AuditArea.Probe, Action = AuditActionRules.Probe.Verified, SubjectLabel = "probe-1" },
+                new KurinAuditEvent { Area = AuditArea.Probe, Action = AuditActionRules.Probe.Verified, SubjectLabel = "Друга проба" },
+                new KurinAuditEvent { Area = AuditArea.Award, Action = AuditActionRules.Award.Added, SubjectLabel = "probe-1" }
             ]);
 
         var result = await ReadAsync(_access.Actor(PolicyAccess.Zvyazkovyi));

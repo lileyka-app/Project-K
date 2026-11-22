@@ -5,10 +5,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.NotificationsModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 
@@ -70,7 +70,7 @@ public sealed class ReviewNotificationRecipientReader : IReviewNotificationRecip
     private async Task AddKurinOfficeHoldersAsync(
         HashSet<Guid> reviewers,
         ReviewSubject subject,
-        KurinAccessPolicy policy,
+        KurinAccessPolicyModel policy,
         Guid kurinKey,
         Guid? groupKey,
         CancellationToken cancellationToken)
@@ -81,7 +81,7 @@ public sealed class ReviewNotificationRecipientReader : IReviewNotificationRecip
         var holders = kv
             .Concat(await _unitOfWork.Leaderships.GetOfficeHoldersAsync(kurinKey, LeadershipType.Kurin, cancellationToken))
             .Where(holder => holder.UserKey.HasValue && holder.Office is not null)
-            .Select(holder => (UserKey: holder.UserKey!.Value, Reach: ReachOf(subject, policy, SystemRoleNames.ForOffice(holder.Office!.Type, holder.Office.Role))))
+            .Select(holder => (UserKey: holder.UserKey!.Value, Reach: ReachOf(subject, policy, SystemRoleRules.ForOffice(holder.Office!.Type, holder.Office.Role))))
             .ToList();
 
         reviewers.UnionWith(holders.Where(holder => holder.Reach == CapabilityReach.Kurin).Select(holder => holder.UserKey));
@@ -105,13 +105,13 @@ public sealed class ReviewNotificationRecipientReader : IReviewNotificationRecip
     private async Task AddGroupOfficeHoldersAsync(
         HashSet<Guid> reviewers,
         ReviewSubject subject,
-        KurinAccessPolicy policy,
+        KurinAccessPolicyModel policy,
         Guid kurinKey,
         Guid? groupKey,
         CancellationToken cancellationToken)
     {
         var offices = LeadershipOfficeRules.Grouping[LeadershipType.Group]
-            .Select(office => (Office: office, Reach: ReachOf(subject, policy, SystemRoleNames.ForOffice(LeadershipType.Group, office))))
+            .Select(office => (Office: office, Reach: ReachOf(subject, policy, SystemRoleRules.ForOffice(LeadershipType.Group, office))))
             .ToList();
         var wholeKurin = offices.Where(o => o.Reach == CapabilityReach.Kurin).Select(o => o.Office).ToList();
         var ownGroup = offices.Where(o => o.Reach == CapabilityReach.OwnGroup).Select(o => o.Office).ToList();
@@ -145,7 +145,7 @@ public sealed class ReviewNotificationRecipientReader : IReviewNotificationRecip
         reviewers.UnionWith(memberKeys.Where(memberToUser.ContainsKey).Select(memberKey => memberToUser[memberKey]));
     }
 
-    private static CapabilityReach ReachOf(ReviewSubject subject, KurinAccessPolicy policy, string role)
+    private static CapabilityReach ReachOf(ReviewSubject subject, KurinAccessPolicyModel policy, string role)
     {
         if (subject == ReviewSubject.Profile)
         {

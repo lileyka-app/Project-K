@@ -26,11 +26,11 @@ public sealed class BadgesCatalogReader : IBadgesCatalogReader
         _logger = logger;
     }
 
-    public BadgesMetadata GetBadgesMetadata()
+    public BadgesMetadataDto GetBadgesMetadata()
     {
         var cacheKey = $"catalog:badges:metadata:{_badgesCatalog.Version}";
 
-        if (_cache.TryGetValue(cacheKey, out BadgesMetadata? cachedMetadata))
+        if (_cache.TryGetValue(cacheKey, out BadgesMetadataDto? cachedMetadata))
         {
             _logger.LogDebug("Badges cache hit. Key={CacheKey}", cacheKey);
             return cachedMetadata!;
@@ -49,12 +49,12 @@ public sealed class BadgesCatalogReader : IBadgesCatalogReader
         return metadata;
     }
 
-    public IReadOnlyList<Badge> GetBadges(int take)
+    public IReadOnlyList<BadgeDto> GetBadges(int take)
     {
         var safeTake = PagingRules.Take(take, 1000);
         var cacheKey = $"catalog:badges:list:{_badgesCatalog.Version}:{safeTake}";
 
-        if (_cache.TryGetValue(cacheKey, out IReadOnlyList<Badge>? cachedBadges))
+        if (_cache.TryGetValue(cacheKey, out IReadOnlyList<BadgeDto>? cachedBadges))
         {
             _logger.LogDebug(
                 "Badges cache hit. Key={CacheKey}, Take={Take}",
@@ -80,11 +80,11 @@ public sealed class BadgesCatalogReader : IBadgesCatalogReader
         return badges;
     }
 
-    public Badge? GetBadgeById(string id)
+    public BadgeDto? GetBadgeById(string id)
     {
         var cacheKey = $"catalog:badges:by-id:{_badgesCatalog.Version}:{id}";
 
-        if (_cache.TryGetValue(cacheKey, out Badge? cachedBadge))
+        if (_cache.TryGetValue(cacheKey, out BadgeDto? cachedBadge))
         {
             _logger.LogDebug("Badges cache hit. Key={CacheKey}, Id={BadgeId}", cacheKey, id);
             return cachedBadge;

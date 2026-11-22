@@ -2,10 +2,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.IdentityModule;
 using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
@@ -29,9 +29,9 @@ internal static class KurinMapping
         CurrentUserCount: currentUserCount,
         ProfileVerificationEnabled: kurin.ProfileVerificationEnabled,
         ScoreEnabled: kurin.IsScoreEnabled,
-        RoleNames: KurinRoleNames.Read(kurin.RoleNames).ToDictionary(pair => pair.Key.ToString(), pair => pair.Value),
+        RoleNames: KurinRoleRules.Read(kurin.RoleNames).ToDictionary(pair => pair.Key.ToString(), pair => pair.Value),
         EmblemUrl: links.For(kurin.EmblemBlobName),
-        CanRenameRoles: KurinRoleNames.IsAvailableFor(kurin.Branch));
+        CanRenameRoles: KurinRoleRules.IsAvailableFor(kurin.Branch));
 
     /// <summary>What the kurin lets its people under 18 share. A kurin that never set it lets them share nothing.</summary>
     public static KurinCardSharingDto ToDto(this KurinCardSharing? settings) =>
@@ -40,7 +40,7 @@ internal static class KurinMapping
             : new KurinCardSharingDto(settings.MinorsMayShare, settings.MinorFields, settings.MinorsMayLink);
 
     /// <summary>Every capability with each audience's reach, its default and whether the cell is locked.</summary>
-    public static KurinAccessPolicyDto ToDto(this KurinAccessPolicy policy)
+    public static KurinAccessPolicyDto ToDto(this KurinAccessPolicyModel policy)
     {
         var rows = KurinCapabilityRules.All
             .Select(descriptor => new KurinCapabilityDto(

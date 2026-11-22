@@ -15,7 +15,9 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MembershipHandlers;
 
@@ -68,7 +70,7 @@ public class MembershipRequestTests
         _memberships.Setup(r => r.GetActiveAsync(_person, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid _, Guid kurin, CancellationToken _) => _standing.FirstOrDefault(m => m.KurinKey == kurin && m.LeftAtUtc is null));
         _memberships.Setup(r => r.GetRecordsForMemberAsync(_person, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => _standing.Select(m => new MembershipRecord(m.MembershipKey, m.KurinKey, 1, _branches.GetValueOrDefault(m.KurinKey, KurinBranch.UPYu), null, m.GroupKey, null, m.Kind, m.JoinedAtUtc, m.LeftAtUtc)).ToList());
+            .ReturnsAsync(() => _standing.Select(m => new MembershipDto(m.MembershipKey, m.KurinKey, 1, _branches.GetValueOrDefault(m.KurinKey, KurinBranch.UPYu), null, m.GroupKey, null, m.Kind, m.JoinedAtUtc, m.LeftAtUtc)).ToList());
         _memberships.Setup(r => r.Open(It.IsAny<Membership>())).Callback<Membership>(m => { _opened.Add(m); _standing.Add(m); });
 
         _requests.Setup(r => r.Create(It.IsAny<MembershipRequest>(), It.IsAny<CancellationToken>()))
@@ -77,12 +79,12 @@ public class MembershipRequestTests
         _requests.Setup(r => r.GetPendingFromAsync(_person, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid _, Guid from, CancellationToken _) => _asked.Where(r => r.FromKurinKey == from && r.Status == MembershipRequestStatus.Pending).ToList());
 
-        var summary = new MemberSummary(_person, _account, "Назар", "Коваль", "n@x", null);
+        var summary = new MemberSummaryModel(_person, _account, "Назар", "Коваль", "n@x", null);
         _members.Setup(d => d.FindAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(summary);
         _members.Setup(d => d.GetLevelsAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _members.Setup(d => d.GetWaitingLevelsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _members.Setup(d => d.FindByPublicIdAsync(Code, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberCard(_person, Code, "Назар", "Коваль", null));
+            .ReturnsAsync(new MemberCardModel(_person, Code, "Назар", "Коваль", null));
     }
 
     private void ActingIn(Guid kurinKey) => _user.SetupGet(u => u.KurinKey).Returns(kurinKey);
@@ -407,8 +409,8 @@ public class MembershipRequestTests
         var nowhere = Guid.NewGuid();
         _memberships.Setup(r => r.GetFormerInKurinAsync(_kurinB, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new FormerMember(_person, "Назар", null, "Коваль", null, null, Now.UtcDateTime.AddYears(-3), Now.UtcDateTime.AddYears(-1)),
-            new FormerMember(nowhere, "Віталій", null, "Бойко", null, null, Now.UtcDateTime.AddYears(-3), Now.UtcDateTime.AddMonths(-2))
+            new FormerMemberDto(_person, "Назар", null, "Коваль", null, null, Now.UtcDateTime.AddYears(-3), Now.UtcDateTime.AddYears(-1)),
+            new FormerMemberDto(nowhere, "Віталій", null, "Бойко", null, null, Now.UtcDateTime.AddYears(-3), Now.UtcDateTime.AddMonths(-2))
         ]);
         _memberships.Setup(r => r.GetActiveForMemberAsync(nowhere, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _memberships.Setup(r => r.GetRecordsForMemberAsync(nowhere, It.IsAny<CancellationToken>())).ReturnsAsync([]);
@@ -439,7 +441,7 @@ public class MembershipRequestTests
     private void HoldsASeniorLevel() =>
         _members.Setup(d => d.GetLevelsAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync([PlastLevel.Uchasnyk, PlastLevel.Starshoplastun]);
 
-    private Task<ProjectK.Common.Records.Shared.ServiceResult<ProjectK.Common.Dtos.KurinModule.MembershipRequestSentDto>> AskFromB(
+    private Task<ProjectK.Common.Models.Shared.ServiceResult<ProjectK.Common.Dtos.KurinModule.MembershipRequestSentDto>> AskFromB(
         MembershipRequestKind kind, MembershipKind as_ = MembershipKind.Youth, Guid? from = null) =>
         Create().Handle(new CreateMembershipRequestCommand(_kurinB, Code, null, kind, as_, from), default);
 
@@ -472,7 +474,7 @@ public class MembershipRequestTests
         Senior(_kurinB);
         ActingIn(_kurinB);
         _members.Setup(d => d.GetWaitingLevelsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new WaitingLevel(_person, Guid.NewGuid(), PlastLevel.Starshoplastun, new DateOnly(2025, 5, 1))]);
+            .ReturnsAsync([new WaitingLevelModel(_person, Guid.NewGuid(), PlastLevel.Starshoplastun, new DateOnly(2025, 5, 1))]);
 
         var result = await AskFromB(MembershipRequestKind.AlsoJoin);
 
@@ -665,7 +667,7 @@ public class MembershipRequestTests
         request.FromKurinKey = null;
         _user.SetupGet(u => u.UserId).Returns(_account);
         _members.Setup(d => d.FindByAccountAsync(_account, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(_person, _account, "Назар", "Коваль", "n@x", null));
+            .ReturnsAsync(new MemberSummaryModel(_person, _account, "Назар", "Коваль", "n@x", null));
         return request;
     }
 

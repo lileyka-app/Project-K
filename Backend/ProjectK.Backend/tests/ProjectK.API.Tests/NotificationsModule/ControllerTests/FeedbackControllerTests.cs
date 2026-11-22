@@ -8,7 +8,7 @@ using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Feedback;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule.Requests;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.NotificationsModule.ControllerTests;
 
@@ -34,15 +34,15 @@ public class FeedbackControllerTests
         ReportProblemCommand? sent = null;
         _mediator
             .Setup(m => m.Send(It.IsAny<ReportProblemCommand>(), It.IsAny<CancellationToken>()))
-            .Callback((IRequest<ServiceResult<ProblemReportReceipt>> c, CancellationToken _) => sent = (ReportProblemCommand)c)
-            .ReturnsAsync(new ServiceResult<ProblemReportReceipt>(ResultType.Success, new ProblemReportReceipt("https://github.com/x/y/issues/3", 3)));
+            .Callback((IRequest<ServiceResult<ProblemReportReceiptDto>> c, CancellationToken _) => sent = (ReportProblemCommand)c)
+            .ReturnsAsync(new ServiceResult<ProblemReportReceiptDto>(ResultType.Success, new ProblemReportReceiptDto("https://github.com/x/y/issues/3", 3)));
 
         var result = await _controller.ReportProblem(
             new ReportProblemRequest("T", "D", null, null, "/kurin", "v1", null),
             CancellationToken.None);
 
         var ok = Assert.IsType<OkObjectResult>(result);
-        Assert.Equal(3, Assert.IsType<ProblemReportReceipt>(ok.Value).IssueNumber);
+        Assert.Equal(3, Assert.IsType<ProblemReportReceiptDto>(ok.Value).IssueNumber);
         Assert.Equal("Mozilla/5.0 Test", sent!.UserAgent);
         Assert.Equal("/kurin", sent.Route);
     }

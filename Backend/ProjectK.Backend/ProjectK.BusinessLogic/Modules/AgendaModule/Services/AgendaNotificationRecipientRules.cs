@@ -2,7 +2,7 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
@@ -51,9 +51,9 @@ public static class AgendaNotificationRecipientRules
 
                 case AgendaTargetType.Tag:
                     var carriers = (await tags.GetCarriersAsync([assignment.TargetKey], cancellationToken))[assignment.TargetKey];
-                    IReadOnlyCollection<KurinPerson> carrierAccounts = carriers.Count == 0
+                    IReadOnlyCollection<KurinPersonModel> carrierAccounts = carriers.Count == 0
                         ? []
-                        : await memberships.GetPeopleInKurinAsync(item.KurinKey, new MemberSelection(carriers.ToList(), [], []), cancellationToken);
+                        : await memberships.GetPeopleInKurinAsync(item.KurinKey, new MemberSelectionModel(carriers.ToList(), [], []), cancellationToken);
                     foreach (var carrier in carrierAccounts)
                     {
                         AddIfLinked(recipients, carrier.UserKey);

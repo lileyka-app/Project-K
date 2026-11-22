@@ -16,11 +16,10 @@ using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.ScoreModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.ScoreModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.ScoreModule;
 
@@ -38,8 +37,8 @@ public class PrivateScoreTests
     private readonly List<PrivateScoreCriterion> _criteria = [];
     private readonly List<PrivateScoreEntry> _entries = [];
     private readonly List<ScoreEntry> _publicEntries = [];
-    private readonly List<KurinMembershipRecord> _memberships = [];
-    private readonly List<KurinPerson> _people = [];
+    private readonly List<KurinMembershipModel> _memberships = [];
+    private readonly List<KurinPersonModel> _people = [];
     private readonly Mock<IScoreUnitOfWork> _score = new();
     private readonly Mock<IResourceAccessService> _resourceAccess = new();
     private readonly Guid _oksana;
@@ -78,7 +77,7 @@ public class PrivateScoreTests
 
         // The Звʼязковий: everything.
         _resourceAccess.Setup(r => r.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
     }
 
     private static IReadOnlyList<T> None<T>() => [];
@@ -87,7 +86,7 @@ public class PrivateScoreTests
     {
         var membership = Guid.NewGuid();
         var member = Guid.NewGuid();
-        _memberships.Add(new KurinMembershipRecord(membership, member, Sokoly, MembershipKind.Youth, new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc), null));
+        _memberships.Add(new KurinMembershipModel(membership, member, Sokoly, MembershipKind.Youth, new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc), null));
         _people.Add(KurinPeople.Of(member, Guid.NewGuid(), Kurin, Sokoly, name, "Пластун", $"{name}@x", null));
         return membership;
     }
@@ -118,7 +117,7 @@ public class PrivateScoreTests
         unitOfWork.SetupGet(u => u.Groups).Returns(Mock.Of<IGroupRepository>(g =>
             g.GetAllAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult<IEnumerable<Group>>(new[] { new Group("Соколи", Kurin, null) { GroupKey = Sokoly } })));
         unitOfWork.SetupGet(u => u.AgendaItems).Returns(new Mock<IAgendaItemRepository>().Object);
-        IReadOnlyList<ScoreFact> none = [];
+        IReadOnlyList<ScoreFactModel> none = [];
         var facts = Mock.Of<IScoreFactReader>(f => f.ForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(none));
         return new ScoreBookReader(_score.Object, Agendas.Over(unitOfWork.Object), KurinDirectories.Over(unitOfWork.Object), memberships.Object, members.Object, facts, _time);
     }
@@ -136,7 +135,7 @@ public class PrivateScoreTests
             CancellationToken.None);
 
     private Task<ServiceResult<PrivateScoreDto>> Read() =>
-        new GetPrivateScoreQueryHandler(Access(), Books(), _score.Object).Handle(new GetPrivateScoreQuery(Kurin, new ScorePeriodQuery()), CancellationToken.None);
+        new GetPrivateScoreQueryHandler(Access(), Books(), _score.Object).Handle(new GetPrivateScoreQuery(Kurin, new ScorePeriodRequest()), CancellationToken.None);
 
     [Fact]
     public async Task TheBook_TotalsByCriterion_WithThePublicPointsAsTheGround()
@@ -167,7 +166,7 @@ public class PrivateScoreTests
     public async Task WhoeverLacksTheGrant_SeesNothing_AndWritesNothing()
     {
         _resourceAccess.Setup(r => r.CheckAccessAsync(ResourceType.KurinScorePrivate, It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("not КВ"));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("not КВ"));
 
         (await Read()).Type.Should().Be(ResultType.Forbidden);
         (await Write(3, _leadership.PrivateScoreCriterionKey)).Type.Should().Be(ResultType.Forbidden);
@@ -182,6 +181,6 @@ public class PrivateScoreTests
 
         var book = await Books().OpenAsync(Kurin, CancellationToken.None);
 
-        book.Ledger.People(new ScorePeriod(new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31))).Should().BeEmpty();
+        book.Ledger.People(new ScorePeriodModel(new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31))).Should().BeEmpty();
     }
 }

@@ -6,8 +6,8 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AuditModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 
@@ -17,12 +17,12 @@ namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 /// </summary>
 internal sealed class JournalRecorder : IKurinAuditRepository, IAuditUnitOfWork
 {
-    private readonly List<KurinPerson> _people = [];
+    private readonly List<KurinPersonModel> _people = [];
 
     public JournalRecorder(ICurrentUserContext user, CurrentMember? actors = null)
     {
-        Placements.Setup(x => x.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Guid kurinKey, MemberSelection selection, CancellationToken _) =>
+        Placements.Setup(x => x.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid kurinKey, MemberSelectionModel selection, CancellationToken _) =>
                 _people.Where(p => p.KurinKey == kurinKey && selection.MemberKeys.Contains(p.MemberKey)).ToList());
         Placements.Setup(x => x.FindInLatestKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid memberKey, CancellationToken _) => _people.FirstOrDefault(p => p.MemberKey == memberKey));
@@ -71,7 +71,7 @@ internal sealed class JournalRecorder : IKurinAuditRepository, IAuditUnitOfWork
     private sealed class RecordedJournal(JournalRecorder recorder) : IKurinJournalRepository
     {
         public Task<IReadOnlyList<KurinAuditEvent>> ReadAsync(
-            KurinJournalFilter filter, int skip, int take, CancellationToken cancellationToken = default) =>
+            KurinJournalFilterModel filter, int skip, int take, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<KurinAuditEvent>>(recorder.Entries
                 .Where(entry => entry.KurinKey == filter.KurinKey)
                 .OrderByDescending(entry => entry.OccurredAtUtc)

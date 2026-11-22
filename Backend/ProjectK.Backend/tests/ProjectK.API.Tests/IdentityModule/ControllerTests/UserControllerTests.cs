@@ -11,7 +11,7 @@ using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule.Requests;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.IdentityModule.ControllerTests;
 

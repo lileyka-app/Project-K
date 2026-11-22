@@ -13,8 +13,9 @@ using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 
@@ -102,7 +103,7 @@ public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanc
     private async Task<ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>> MarkAsync(
         MarkAttendanceCommand request,
         EventOccurrence occurrence,
-        IReadOnlyDictionary<Guid, KurinMembershipRecord> youths,
+        IReadOnlyDictionary<Guid, KurinMembershipModel> youths,
         CancellationToken cancellationToken)
     {
         var occurrenceStartUtc = occurrence.StartUtc;

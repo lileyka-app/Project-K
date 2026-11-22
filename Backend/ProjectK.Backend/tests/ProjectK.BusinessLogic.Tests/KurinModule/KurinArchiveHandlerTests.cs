@@ -15,11 +15,11 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule;
 
@@ -48,17 +48,17 @@ public class KurinArchiveHandlerTests
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IKurinArchiveRepository> _archive = new();
     private readonly ArchiveDangerZoneStore _zones = new();
-    private readonly List<AuditRecord> _journal = [];
+    private readonly List<AuditModel> _journal = [];
 
     public KurinArchiveHandlerTests()
     {
         _user.Setup(u => u.UserId).Returns(_userKey);
         _user.Setup(u => u.KurinKey).Returns(_kurinKey);
         _members.Setup(m => m.FindByAccountAsync(_userKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(_selfMemberKey, _userKey, "Ірина", "Звʼязкова", "z@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(_selfMemberKey, _userKey, "Ірина", "Звʼязкова", "z@example.com", null));
         _members.Setup(m => m.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> keys, CancellationToken _) =>
-                keys.Select(key => new MemberSummary(key, null, "Марко", "Бойко", "m@example.com", null)).ToList());
+                keys.Select(key => new MemberSummaryModel(key, null, "Марко", "Бойко", "m@example.com", null)).ToList());
         _scopes.Setup(s => s.GetLedGroupSourcesAsync(_userKey, _kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Leading([_ledGroup]));
         _reauth.Setup(r => r.GetSecurityStampAsync(_userKey, It.IsAny<CancellationToken>())).ReturnsAsync(Stamp);
         _jwt.Setup(j => j.GenerateArchiveDangerTicket(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<DateTime>()))
@@ -67,10 +67,10 @@ public class KurinArchiveHandlerTests
             .Returns((string token) =>
             {
                 var parts = token.Split('|');
-                return parts.Length == 4 ? new ArchiveDangerTicket(Guid.Parse(parts[0]), Guid.Parse(parts[1]), Guid.Parse(parts[2]), parts[3]) : null;
+                return parts.Length == 4 ? new ArchiveDangerTicketModel(Guid.Parse(parts[0]), Guid.Parse(parts[1]), Guid.Parse(parts[2]), parts[3]) : null;
             });
-        _audit.Setup(a => a.RecordAsync(It.IsAny<AuditRecord>(), It.IsAny<CancellationToken>()))
-            .Callback((AuditRecord record, CancellationToken _) => _journal.Add(record))
+        _audit.Setup(a => a.RecordAsync(It.IsAny<AuditModel>(), It.IsAny<CancellationToken>()))
+            .Callback((AuditModel record, CancellationToken _) => _journal.Add(record))
             .Returns(Task.CompletedTask);
         _unitOfWork.Setup(u => u.Archive).Returns(_archive.Object);
         _archive.Setup(a => a.GetRoleNamesAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<LeadershipRole, string>());
@@ -94,7 +94,7 @@ public class KurinArchiveHandlerTests
 
     private string OpenZone() => Zone().Open(_userKey, _kurinKey, Stamp).Ticket;
 
-    private static ArchivedOffice FormerOffice(Guid? memberKey = null, Guid? groupKey = null, DateOnly? end = null) => new(
+    private static ArchivedOfficeModel FormerOffice(Guid? memberKey = null, Guid? groupKey = null, DateOnly? end = null) => new(
         Guid.NewGuid(),
         Guid.NewGuid(),
         groupKey is null ? LeadershipType.Kurin : LeadershipType.Group,
@@ -133,7 +133,7 @@ public class KurinArchiveHandlerTests
         result.Data!.DeletionsLeft.Should().Be(ArchiveDangerZoneService.Deletions - 1);
         _archive.Verify(a => a.RemoveOfficeAsync(office.HistoryKey, It.IsAny<CancellationToken>()), Times.Once);
         var entry = _journal.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Archive.OfficeDeleted);
+        entry.Action.Should().Be(AuditActionRules.Archive.OfficeDeleted);
         entry.Changes!.Select(change => change.Field).Should().Contain(["holder", "role", "startDate", "endDate"]);
         entry.Changes!.Should().OnlyContain(change => change.To == null);
     }
@@ -196,14 +196,14 @@ public class KurinArchiveHandlerTests
         var result = await DeleteOffice().Handle(new DeleteArchivedOfficeCommand(_kurinKey, eleventh.HistoryKey, ticket), default);
 
         result.ErrorCode.Should().Be(KurinErrors.DangerZoneClosed);
-        _journal.Should().ContainSingle(entry => entry.Action == AuditActionNames.Archive.DangerZoneEnded);
+        _journal.Should().ContainSingle(entry => entry.Action == AuditActionRules.Archive.DangerZoneEnded);
     }
 
     [Fact]
     public async Task AWrongPassword_IsJournalled_AndOpensNothing()
     {
         _reauth.Setup(r => r.VerifyAsync(_userKey, "nope", null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ReauthenticationResult(ReauthenticationOutcome.Wrong, ReauthenticationMethod.Password));
+            .ReturnsAsync(new ReauthenticationModel(ReauthenticationOutcome.Wrong, ReauthenticationMethod.Password));
         var events = new Mock<IDomainEventPublisher>();
         var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMember(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), _audit.Object, events.Object);
 
@@ -211,7 +211,7 @@ public class KurinArchiveHandlerTests
 
         result.Type.Should().Be(ResultType.BadRequest);
         result.ErrorCode.Should().Be(KurinErrors.WrongCredentials);
-        _journal.Should().ContainSingle(entry => entry.Action == AuditActionNames.Archive.DangerZoneRefused);
+        _journal.Should().ContainSingle(entry => entry.Action == AuditActionRules.Archive.DangerZoneRefused);
         _zones.Close(_userKey, _kurinKey).Should().BeNull();
         events.Verify(e => e.PublishAsync(It.IsAny<ArchiveDangerZoneEntered>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -220,7 +220,7 @@ public class KurinArchiveHandlerTests
     public async Task TheRightPassword_OpensTheZone_AndTellsTheLeadership()
     {
         _reauth.Setup(r => r.VerifyAsync(_userKey, "right", null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ReauthenticationResult(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, Stamp));
+            .ReturnsAsync(new ReauthenticationModel(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, Stamp));
         var events = new Mock<IDomainEventPublisher>();
         var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMember(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), _audit.Object, events.Object);
 
@@ -229,16 +229,16 @@ public class KurinArchiveHandlerTests
         result.Type.Should().Be(ResultType.Success);
         result.Data!.DeletionsLeft.Should().Be(ArchiveDangerZoneService.Deletions);
         result.Data.ExpiresAtUtc.Should().Be(Now.UtcDateTime.Add(ArchiveDangerZoneService.Lifetime));
-        _journal.Should().ContainSingle(entry => entry.Action == AuditActionNames.Archive.DangerZoneEntered);
+        _journal.Should().ContainSingle(entry => entry.Action == AuditActionRules.Archive.DangerZoneEntered);
         events.Verify(e => e.PublishAsync(It.Is<ArchiveDangerZoneEntered>(raised => raised.KurinKey == _kurinKey), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
     public async Task AnAdministratorWithNoMemberCard_IsNamedByTheAccount_WhenTheLeadershipIsTold()
     {
-        _members.Setup(m => m.FindByAccountAsync(_userKey, It.IsAny<CancellationToken>())).ReturnsAsync((MemberSummary?)null);
+        _members.Setup(m => m.FindByAccountAsync(_userKey, It.IsAny<CancellationToken>())).ReturnsAsync((MemberSummaryModel?)null);
         _reauth.Setup(r => r.VerifyAsync(_userKey, "right", null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ReauthenticationResult(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, Stamp, "Олена Адмін"));
+            .ReturnsAsync(new ReauthenticationModel(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, Stamp, "Олена Адмін"));
         var events = new Mock<IDomainEventPublisher>();
         var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMember(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), _audit.Object, events.Object);
 
@@ -276,7 +276,7 @@ public class KurinArchiveHandlerTests
         corrected.Type.Should().Be(ResultType.Success);
         _archive.Verify(a => a.CorrectOfficeAsync(theirs.HistoryKey, LeadershipRole.Skarbnyk, new DateOnly(2021, 10, 1), new DateOnly(2023, 8, 31), It.IsAny<CancellationToken>()), Times.Once);
         var entry = _journal.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Office.Corrected);
+        entry.Action.Should().Be(AuditActionRules.Office.Corrected);
         entry.Changes!.Select(change => change.Field).Should().BeEquivalentTo(["role", "startDate"]);
         refused.ErrorCode.Should().Be(KurinErrors.ArchiveOutOfReach);
     }
@@ -295,7 +295,7 @@ public class KurinArchiveHandlerTests
     private readonly Mock<IDuesDirectory> _dues = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
 
-    private static MembershipPeriod FormerMembership(Guid? memberKey = null) => new(
+    private static MembershipPeriodModel FormerMembership(Guid? memberKey = null) => new(
         Guid.NewGuid(),
         memberKey ?? Guid.NewGuid(),
         null,

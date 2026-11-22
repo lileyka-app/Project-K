@@ -10,13 +10,13 @@ using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 using LeadershipEntity = ProjectK.Common.Entities.KurinModule.Leadership;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Leadership;
@@ -140,7 +140,7 @@ public sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLeade
             // though none of them was seated or unseated.
             touchedHolders.UnionWith(existing.LeadershipHistories.Where(history => history.EndDate == null).Select(history => history.MemberKey));
         }
-        IReadOnlyCollection<MemberSummary> holders = touchedHolders.Count == 0
+        IReadOnlyCollection<MemberSummaryModel> holders = touchedHolders.Count == 0
             ? []
             : await _members.GetByKeysAsync(touchedHolders, cancellationToken);
         await RecordAsync(existing, officeChanges, holders, cancellationToken);
@@ -168,7 +168,7 @@ public sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLeade
             : new ServiceResult<LeadershipDto>(ResultType.Success, response);
     }
 
-    private void MarkHolders(IReadOnlyCollection<MemberSummary> holders)
+    private void MarkHolders(IReadOnlyCollection<MemberSummaryModel> holders)
     {
         foreach (var userKey in holders.Select(holder => holder.UserKey).OfType<Guid>().Distinct())
         {
@@ -183,7 +183,7 @@ public sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLeade
     private async Task RecordAsync(
         LeadershipEntity leadership,
         IReadOnlyList<OfficeChange> officeChanges,
-        IReadOnlyCollection<MemberSummary> holders,
+        IReadOnlyCollection<MemberSummaryModel> holders,
         CancellationToken cancellationToken)
     {
         if (officeChanges.Count == 0)
@@ -191,21 +191,21 @@ public sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLeade
             return;
         }
 
-        var names = MemberSummaryNames.ByMember(holders);
+        var names = MemberSummaryRules.ByMember(holders);
         // The entry lands in the провід's kurin, or the acting one for a гурток's: name the role as that kurin does.
         var kurinKey = leadership.KurinKey ?? _currentUserContext.KurinKey;
         var kurin = kurinKey is { } key ? await _unitOfWork.Kurins.GetByKeyAsync(key, cancellationToken) : null;
-        var kurinNames = KurinRoleNames.Read(kurin?.RoleNames);
+        var kurinNames = KurinRoleRules.Read(kurin?.RoleNames);
         foreach (var change in officeChanges)
         {
             var seated = change.Seated.Count > 0;
             var subject = seated ? change.Seated : change.Ended;
             await _audit.RecordAsync(
-                new AuditRecord(
+                new AuditModel(
                     AuditArea.Office,
-                    seated ? AuditActionNames.Office.Assigned : AuditActionNames.Office.Ended,
+                    seated ? AuditActionRules.Office.Assigned : AuditActionRules.Office.Ended,
                     leadership.LeadershipKey,
-                    KurinRoleNames.Label(change.Role, kurinNames),
+                    KurinRoleRules.Label(change.Role, kurinNames),
                     subject.Count == 1 ? subject[0] : null,
                     AuditChangeRules.Of(("holder", NamesOf(change.Ended, names), NamesOf(change.Seated, names))),
                     KurinKey: leadership.KurinKey),

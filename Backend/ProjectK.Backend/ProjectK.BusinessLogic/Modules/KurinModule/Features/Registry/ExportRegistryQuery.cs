@@ -6,10 +6,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
 
@@ -88,8 +88,8 @@ public sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistryQ
 
         // A senior kurin has no гуртки, so nobody in it is a виховник: one sheet of its члени.
         var sheets = KurinBranchSetRules.IsSenior(kurin.Branch)
-            ? new List<SheetTable> { People("Члени", chosen, people, tagNames), Tally(kurin.Branch, people) }
-            : new List<SheetTable>
+            ? new List<SheetTableModel> { People("Члени", chosen, people, tagNames), Tally(kurin.Branch, people) }
+            : new List<SheetTableModel>
             {
                 People("Юнаки", chosen, youth, tagNames),
                 // The виховник's own гурток column is dropped: it says where they are placed, which
@@ -104,11 +104,11 @@ public sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistryQ
 
         return new ServiceResult<RegistryFile>(
             ResultType.Success,
-            new RegistryFile(content, $"reyestr-kurin-{KurinBranchNames.InFileName(kurin.Number)}-{stamp}.xlsx"));
+            new RegistryFile(content, $"reyestr-kurin-{KurinBranchRules.InFileName(kurin.Number)}-{stamp}.xlsx"));
     }
 
     /// <summary>One sheet of people, in the columns asked for, name first.</summary>
-    private static SheetTable People(
+    private static SheetTableModel People(
         string name,
         IReadOnlyList<string> columnIds,
         IReadOnlyList<MemberDto> people,
@@ -120,13 +120,13 @@ public sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistryQ
         var rows = people
             .Select(member =>
             {
-                var cells = new List<SheetCell> { SheetCell.Of(FullName(member)) };
+                var cells = new List<SheetCellModel> { SheetCellModel.Of(FullName(member)) };
                 cells.AddRange(columnIds.Select(id => RegistryColumnRules.Read(id, member, tagNames)));
-                return (IReadOnlyList<SheetCell>)cells;
+                return (IReadOnlyList<SheetCellModel>)cells;
             })
             .ToList();
 
-        return new SheetTable(name, headers, rows);
+        return new SheetTableModel(name, headers, rows);
     }
 
     /// <summary>The same columns, with placement swapped for закріплення and pulled to the front.</summary>
@@ -139,15 +139,15 @@ public sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistryQ
     /// the roster above it. Впорядники are left out: they are counted as кадра, not as юнацтво;
     /// a senior kurin has none and counts all its члени.
     /// </summary>
-    private static SheetTable Tally(KurinBranch branch, IReadOnlyList<MemberDto> youth)
+    private static SheetTableModel Tally(KurinBranch branch, IReadOnlyList<MemberDto> youth)
     {
-        var rows = new List<IReadOnlyList<SheetCell>>();
+        var rows = new List<IReadOnlyList<SheetCellModel>>();
 
         foreach (var level in PlastLadderRules.TallyFor(branch))
         {
             rows.Add([
-                SheetCell.Of(RegistryColumnRules.HeaderFor($"level:{level}")),
-                SheetCell.Count(youth.Count(member => member.LatestPlastLevel == level))
+                SheetCellModel.Of(RegistryColumnRules.HeaderFor($"level:{level}")),
+                SheetCellModel.Count(youth.Count(member => member.LatestPlastLevel == level))
             ]);
         }
 
@@ -158,14 +158,14 @@ public sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistryQ
         var rest = youth.Count(member => member.LatestPlastLevel is null || !counted.Contains(member.LatestPlastLevel.Value));
         if (rest > 0)
         {
-            rows.Add([SheetCell.Of("Без ступеня / інший"), SheetCell.Count(rest)]);
+            rows.Add([SheetCellModel.Of("Без ступеня / інший"), SheetCellModel.Count(rest)]);
         }
 
-        rows.Add([SheetCell.Of("Разом"), SheetCell.Count(youth.Count)]);
+        rows.Add([SheetCellModel.Of("Разом"), SheetCellModel.Count(youth.Count)]);
 
-        return new SheetTable("Чисельність", ["Ступінь", "Кількість"], rows);
+        return new SheetTableModel("Чисельність", ["Ступінь", "Кількість"], rows);
     }
 
     private static string FullName(MemberDto member)
-        => PersonNames.SurnameFirst(member.LastName, member.FirstName, member.MiddleName);
+        => PersonRules.SurnameFirst(member.LastName, member.FirstName, member.MiddleName);
 }

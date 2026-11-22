@@ -165,11 +165,11 @@ public partial class DemoDataSeeder
             ActorName = zvyazkovyi.FullName,
             ActorRole = ZvyazkovyiRole,
             Area = AuditArea.Settings,
-            Action = AuditActionNames.Settings.AccessPolicyChanged,
+            Action = AuditActionRules.Settings.AccessPolicyChanged,
             SubjectKey = kurin.KurinKey,
             SubjectLabel = "Права й видимість",
             Changes = narrowed
-                .Select(cell => new AuditChange($"{cell.Capability}/{cell.Audience}", CapabilityReach.OwnGroup.ToString(), CapabilityReach.None.ToString()))
+                .Select(cell => new AuditChangeDto($"{cell.Capability}/{cell.Audience}", CapabilityReach.OwnGroup.ToString(), CapabilityReach.None.ToString()))
                 .ToList(),
             Note = "Старші рівні — за рішенням ради куреня"
         });

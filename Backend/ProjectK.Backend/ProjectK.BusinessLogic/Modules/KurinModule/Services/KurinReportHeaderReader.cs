@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -21,7 +21,7 @@ public sealed class KurinReportHeaderReader
     }
 
     /// <summary>The header for a report made now by the current user, named from <paramref name="usersByKey"/>.</summary>
-    public KurinReportHeader Read(IReadOnlyDictionary<Guid, AppUser> usersByKey)
+    public KurinReportHeaderModel Read(IReadOnlyDictionary<Guid, AppUser> usersByKey)
         => new(
             DateTime.UtcNow,
             ResolveCurrentUserName(usersByKey),
@@ -34,7 +34,7 @@ public sealed class KurinReportHeaderReader
     {
         if (_currentUser.UserId is Guid userKey && usersByKey.TryGetValue(userKey, out var user))
         {
-            var fullName = PersonNames.FirstLast(user.FirstName, user.LastName);
+            var fullName = PersonRules.FirstLast(user.FirstName, user.LastName);
             return string.IsNullOrWhiteSpace(fullName) ? user.Email ?? user.UserName ?? user.Id.ToString() : fullName;
         }
 

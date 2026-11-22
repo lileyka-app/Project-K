@@ -1,6 +1,6 @@
 using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Entities.ScoreModule;
-using ProjectK.Common.Records.ScoreModule;
+using ProjectK.Common.Models.ScoreModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
@@ -41,7 +41,7 @@ internal static class ScoreMapping
     };
 
     /// <summary>A гурток's row in the kurin's table, at <paramref name="place"/>.</summary>
-    public static ScoreGroupRowDto ToDto(this ScoreGroupTotal total, int place, string name, bool canOpen) => new()
+    public static ScoreGroupRowDto ToDto(this ScoreGroupTotalModel total, int place, string name, bool canOpen) => new()
     {
         GroupKey = total.GroupKey,
         GroupName = name,

@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
@@ -14,7 +14,7 @@ public interface IKurinReportRepository
     /// <paramref name="currentUserKey"/> is included in the account lookup so the report can name
     /// whoever asked for it.
     /// </summary>
-    Task<KurinReportSourceData?> LoadAsync(
+    Task<KurinReportSourceDataModel?> LoadAsync(
         Guid kurinKey,
         Guid? currentUserKey,
         CancellationToken cancellationToken = default);

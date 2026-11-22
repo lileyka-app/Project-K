@@ -2,9 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Infrastructure.Persistence;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
@@ -21,7 +21,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
     private IQueryable<Group> AllGroupsOf(Guid kurinKey) =>
         _context.Groups.IgnoreQueryFilters().Where(group => group.KurinKey == kurinKey);
 
-    public async Task<IReadOnlyList<ArchivedOffice>> GetOfficesAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ArchivedOfficeModel>> GetOfficesAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var groups = AllGroupsOf(kurinKey);
         return await (
@@ -31,7 +31,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
                 from groupRow in inGroup.DefaultIfEmpty()
                 where leadership.KurinKey == kurinKey || groupRow != null
                 orderby history.StartDate descending
-                select new ArchivedOffice(
+                select new ArchivedOfficeModel(
                     history.LeadershipHistoryKey,
                     leadership.LeadershipKey,
                     leadership.Type,
@@ -46,7 +46,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<ArchivedMembership>> GetFormerMembershipsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ArchivedMembershipModel>> GetFormerMembershipsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var memberships = await _context.Memberships
             .Where(membership => membership.KurinKey == kurinKey && membership.LeftAtUtc != null)
@@ -63,13 +63,13 @@ public class KurinArchiveRepository : IKurinArchiveRepository
                 from stint in _context.MembershipGroupStints.Where(stint => keys.Contains(stint.MembershipKey))
                 join groupRow in AllGroupsOf(kurinKey) on stint.GroupKey equals groupRow.GroupKey into inGroup
                 from groupRow in inGroup.DefaultIfEmpty()
-                select new { stint.MembershipKey, Stint = new ArchivedStint(stint.GroupKey, groupRow == null ? null : groupRow.Name, stint.FromUtc, stint.ToUtc) })
+                select new { stint.MembershipKey, Stint = new ArchivedStintModel(stint.GroupKey, groupRow == null ? null : groupRow.Name, stint.FromUtc, stint.ToUtc) })
             .AsNoTracking()
             .ToListAsync(cancellationToken);
         var byMembership = stints.ToLookup(row => row.MembershipKey, row => row.Stint);
 
         return memberships
-            .Select(membership => new ArchivedMembership(
+            .Select(membership => new ArchivedMembershipModel(
                 membership.MembershipKey,
                 membership.MemberKey,
                 membership.UserKey,
@@ -80,21 +80,21 @@ public class KurinArchiveRepository : IKurinArchiveRepository
             .ToList();
     }
 
-    public async Task<IReadOnlyList<DissolvedGroup>> GetDissolvedGroupsAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
+    public async Task<IReadOnlyList<DissolvedGroupModel>> GetDissolvedGroupsAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         await AllGroupsOf(kurinKey)
             .Where(group => group.DissolvedAtUtc != null)
             .OrderByDescending(group => group.DissolvedAtUtc)
-            .Select(group => new DissolvedGroup(group.GroupKey, group.Name, group.DissolvedAtUtc!.Value))
+            .Select(group => new DissolvedGroupModel(group.GroupKey, group.Name, group.DissolvedAtUtc!.Value))
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyDictionary<LeadershipRole, string>> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        KurinRoleNames.Read(await _context.Kurins
+        KurinRoleRules.Read(await _context.Kurins
             .Where(kurin => kurin.KurinKey == kurinKey)
             .Select(kurin => kurin.RoleNames)
             .FirstOrDefaultAsync(cancellationToken));
 
-    public async Task<ArchivedOffice?> FindOfficeAsync(Guid kurinKey, Guid historyKey, CancellationToken cancellationToken = default)
+    public async Task<ArchivedOfficeModel?> FindOfficeAsync(Guid kurinKey, Guid historyKey, CancellationToken cancellationToken = default)
     {
         var history = await _context.LeadershipHistories
             .Include(found => found.Leadership)
@@ -113,7 +113,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
             return null;
         }
 
-        return new ArchivedOffice(
+        return new ArchivedOfficeModel(
             history.LeadershipHistoryKey,
             leadership.LeadershipKey,
             leadership.Type,
@@ -126,12 +126,12 @@ public class KurinArchiveRepository : IKurinArchiveRepository
             group?.DissolvedAtUtc is not null);
     }
 
-    public async Task<MembershipPeriod?> FindMembershipAsync(Guid kurinKey, Guid membershipKey, CancellationToken cancellationToken = default)
+    public async Task<MembershipPeriodModel?> FindMembershipAsync(Guid kurinKey, Guid membershipKey, CancellationToken cancellationToken = default)
     {
         var membership = await _context.Memberships.FirstOrDefaultAsync(found => found.MembershipKey == membershipKey, cancellationToken);
         return membership is null || membership.KurinKey != kurinKey
             ? null
-            : new MembershipPeriod(
+            : new MembershipPeriodModel(
                 membership.MembershipKey,
                 membership.MemberKey,
                 membership.GroupKey,
@@ -147,12 +147,12 @@ public class KurinArchiveRepository : IKurinArchiveRepository
             .Distinct()
             .ToListAsync(cancellationToken);
 
-    public async Task<DissolvedGroup?> FindDissolvedGroupAsync(Guid kurinKey, Guid groupKey, CancellationToken cancellationToken = default)
+    public async Task<DissolvedGroupModel?> FindDissolvedGroupAsync(Guid kurinKey, Guid groupKey, CancellationToken cancellationToken = default)
     {
         var group = await FindDissolvedGroupRowAsync(groupKey, cancellationToken);
         return group is null || group.KurinKey != kurinKey
             ? null
-            : new DissolvedGroup(group.GroupKey, group.Name, group.DissolvedAtUtc!.Value);
+            : new DissolvedGroupModel(group.GroupKey, group.Name, group.DissolvedAtUtc!.Value);
     }
 
     private Task<Group?> FindDissolvedGroupRowAsync(Guid groupKey, CancellationToken cancellationToken) =>

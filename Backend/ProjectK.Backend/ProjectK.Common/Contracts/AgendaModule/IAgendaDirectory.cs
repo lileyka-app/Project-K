@@ -1,5 +1,5 @@
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.Common.Contracts.AgendaModule;
 
@@ -14,37 +14,37 @@ public interface IAgendaDirectory
     /// The live tasks the viewer sees in their kurin, dated or not, each with the viewer's state and
     /// whether they may move it.
     /// </summary>
-    Task<IReadOnlyList<AgendaViewerItem>> GetTasksForViewerAsync(
-        AgendaViewerContext viewer,
+    Task<IReadOnlyList<AgendaViewerItemModel>> GetTasksForViewerAsync(
+        AgendaViewerContextModel viewer,
         CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The dated items the viewer sees in their kurin within <paramref name="window"/>, events with their
     /// occurrences in it.
     /// </summary>
-    Task<IReadOnlyList<AgendaViewerItem>> GetInWindowForViewerAsync(
-        AgendaViewerContext viewer,
-        AgendaWindow window,
+    Task<IReadOnlyList<AgendaViewerItemModel>> GetInWindowForViewerAsync(
+        AgendaViewerContextModel viewer,
+        AgendaWindowModel window,
         CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's groups of events, by name, archived ones too when asked.</summary>
-    Task<IReadOnlyList<AgendaCategorySummary>> GetCategoriesAsync(
+    Task<IReadOnlyList<AgendaCategorySummaryModel>> GetCategoriesAsync(
         Guid kurinKey,
         bool includeArchived,
         CancellationToken cancellationToken = default);
 
     /// <summary>One group of events, of any kurin; null when there is none.</summary>
-    Task<AgendaCategorySummary?> FindCategoryAsync(Guid agendaCategoryKey, CancellationToken cancellationToken = default);
+    Task<AgendaCategorySummaryModel?> FindCategoryAsync(Guid agendaCategoryKey, CancellationToken cancellationToken = default);
 
     /// <summary>One event, of any kurin; null when there is none or it is a task.</summary>
-    Task<AgendaEventSummary?> FindEventAsync(Guid agendaItemKey, CancellationToken cancellationToken = default);
+    Task<AgendaEventSummaryModel?> FindEventAsync(Guid agendaItemKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// One occurrence of an event of the kurin. Null when there is no such event here, it has no date,
     /// or the series has no occurrence starting at <paramref name="occurrenceStartUtc"/> in
     /// <paramref name="zone"/>.
     /// </summary>
-    Task<AgendaEventOccurrence?> FindOccurrenceAsync(
+    Task<AgendaEventOccurrenceModel?> FindOccurrenceAsync(
         Guid kurinKey,
         Guid agendaItemKey,
         DateTime occurrenceStartUtc,

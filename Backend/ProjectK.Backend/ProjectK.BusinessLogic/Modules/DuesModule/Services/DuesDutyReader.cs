@@ -3,7 +3,7 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
@@ -22,7 +22,7 @@ public sealed class DuesDutyReader : IDutySource
         _kurins = kurins;
     }
 
-    public async Task<IReadOnlyList<PendingDuty>> GetDutiesAsync(DutyViewer viewer, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default)
     {
         var rights = viewer.Rights;
         var keepsKurinBox = rights.WholeKurin(ResourceType.KurinDues, ResourceAction.Update);
@@ -31,7 +31,7 @@ public sealed class DuesDutyReader : IDutySource
             return [];
         }
 
-        var duties = new List<PendingDuty>();
+        var duties = new List<PendingDutyModel>();
         var entries = await _dues.DuesEntries.GetForKurinAsync(viewer.KurinKey, cancellationToken);
 
         if (keepsKurinBox)
@@ -39,13 +39,13 @@ public sealed class DuesDutyReader : IDutySource
             var transfers = entries.Count(e => e.GroupKey.HasValue && e.Kind == DuesEntryKind.TransferToKurin && e.ReceivedAtUtc is null);
             if (transfers > 0)
             {
-                duties.Add(new PendingDuty(MyDutyKind.TransfersToConfirm, transfers));
+                duties.Add(new PendingDutyModel(MyDutyKind.TransfersToConfirm, transfers));
             }
 
             var own = entries.Count(e => e.GroupKey is null && !e.IsVerified);
             if (own > 0)
             {
-                duties.Add(new PendingDuty(MyDutyKind.EntriesToVerify, own));
+                duties.Add(new PendingDutyModel(MyDutyKind.EntriesToVerify, own));
             }
         }
 
@@ -60,7 +60,7 @@ public sealed class DuesDutyReader : IDutySource
         }
 
         var groupNames = await _kurins.GetGroupNamesAsync(viewer.KurinKey, cancellationToken);
-        duties.AddRange(unverified.Select(group => new PendingDuty(
+        duties.AddRange(unverified.Select(group => new PendingDutyModel(
             MyDutyKind.EntriesToVerify,
             group.Count(),
             GroupKey: group.Key,

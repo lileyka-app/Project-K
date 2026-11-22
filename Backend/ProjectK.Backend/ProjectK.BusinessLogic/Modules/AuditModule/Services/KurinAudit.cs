@@ -3,8 +3,8 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AuditModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.AuditModule.Services;
 
@@ -41,7 +41,7 @@ public sealed class KurinAudit : IKurinAudit
         _writer = audit.KurinAudit;
     }
 
-    public async Task RecordAsync(AuditRecord record, CancellationToken cancellationToken = default)
+    public async Task RecordAsync(AuditModel record, CancellationToken cancellationToken = default)
     {
         var kurinKey = record.KurinKey ?? _currentUser.KurinKey;
 
@@ -90,10 +90,10 @@ public sealed class KurinAudit : IKurinAudit
             return known;
         }
 
-        KurinPerson? standing = null;
+        KurinPersonModel? standing = null;
         if (kurinKey is { } inKurin)
         {
-            var found = await _memberships.GetPeopleInKurinAsync(inKurin, new MemberSelection([memberKey], [], []), cancellationToken);
+            var found = await _memberships.GetPeopleInKurinAsync(inKurin, new MemberSelectionModel([memberKey], [], []), cancellationToken);
             standing = found.FirstOrDefault(member => member.MemberKey == memberKey);
         }
 

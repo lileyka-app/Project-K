@@ -2,8 +2,8 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -48,7 +48,7 @@ public sealed class OfficeDirectory : IOfficeDirectory
         };
     }
 
-    public async Task<IReadOnlyCollection<MemberOffice>> GetForAccountInKurinAsync(
+    public async Task<IReadOnlyCollection<MemberOfficeModel>> GetForAccountInKurinAsync(
         Guid userKey,
         Guid kurinKey,
         CancellationToken cancellationToken = default)
@@ -61,7 +61,7 @@ public sealed class OfficeDirectory : IOfficeDirectory
         CancellationToken cancellationToken = default)
         => _unitOfWork.Leaderships.GetActiveLeadershipKeysForMemberAsync(memberKey, cancellationToken);
 
-    public Task<IReadOnlyList<LeadershipRef>> GetLeadershipsInKurinAsync(
+    public Task<IReadOnlyList<LeadershipRefModel>> GetLeadershipsInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default)
         => _unitOfWork.Leaderships.GetLeadershipRefsForKurinAsync(kurinKey, cancellationToken);

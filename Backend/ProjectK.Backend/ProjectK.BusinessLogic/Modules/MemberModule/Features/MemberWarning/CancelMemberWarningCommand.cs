@@ -7,11 +7,11 @@ using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
 
@@ -77,11 +77,11 @@ public sealed class CancelMemberWarningCommandHandler : IRequestHandler<CancelMe
         warning.UpdatedDate = warning.RevokedAtUtc.Value;
 
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Warning,
-                AuditActionNames.Warning.Cancelled,
+                AuditActionRules.Warning.Cancelled,
                 warning.MemberWarningKey,
-                KurinReportNames.WarningLevel(warning.Level),
+                KurinReportRules.WarningLevel(warning.Level),
                 warning.MemberKey,
                 AuditChangeRules.Removed(
                     ("level", warning.Level),

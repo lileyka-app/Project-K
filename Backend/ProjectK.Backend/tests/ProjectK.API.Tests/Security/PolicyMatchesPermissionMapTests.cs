@@ -92,8 +92,8 @@ public class PolicyMatchesPermissionMapTests
             _ => _ => false
         };
 
-        return SystemRoleNames.All()
-            .Where(role => role != SystemRoleNames.Admin)
+        return SystemRoleRules.All()
+            .Where(role => role != SystemRoleRules.Admin)
             .Where(role => admits([role]))
             .Where(role => RolePermissionRules.WidestScope(
                 RolePermissionRules.Resolve([role]), resource, action) is not null)

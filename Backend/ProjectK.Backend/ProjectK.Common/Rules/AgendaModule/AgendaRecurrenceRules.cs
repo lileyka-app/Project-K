@@ -1,6 +1,6 @@
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.Common.Rules.AgendaModule;
 
@@ -34,7 +34,7 @@ public static class AgendaRecurrenceRules
             ? zone
             : TimeZoneInfo.Utc;
 
-    public static IEnumerable<AgendaOccurrence> Expand(AgendaItem item, DateTime windowFrom, DateTime windowTo, TimeZoneInfo zone)
+    public static IEnumerable<AgendaOccurrenceModel> Expand(AgendaItem item, DateTime windowFrom, DateTime windowTo, TimeZoneInfo zone)
     {
         if (!item.StartUtc.HasValue)
         {
@@ -47,7 +47,7 @@ public static class AgendaRecurrenceRules
 
         if (item.RecurrenceFrequency == RecurrenceFrequency.None)
         {
-            yield return new AgendaOccurrence(item.StartUtc.Value, item.EndUtc);
+            yield return new AgendaOccurrenceModel(item.StartUtc.Value, item.EndUtc);
             yield break;
         }
 
@@ -73,7 +73,7 @@ public static class AgendaRecurrenceRules
             var occEnd = occStart + duration;
             if (occEnd >= windowFrom && occStart <= windowTo)
             {
-                yield return new AgendaOccurrence(occStart, hasEnd ? occEnd : null);
+                yield return new AgendaOccurrenceModel(occStart, hasEnd ? occEnd : null);
             }
         }
     }

@@ -4,15 +4,15 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Dtos.DuesModule.Requests;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
 internal static class DuesConcessionGrantRules
 {
     public static int? Index(QuarterRequest? quarter) =>
-        quarter is null ? null : new DuesQuarter(quarter.Year, quarter.Number).Index;
+        quarter is null ? null : new DuesQuarterModel(quarter.Year, quarter.Number).Index;
 
     /// <summary>Whether the person already holds this пільга in any of the quarters from..to, leaving out one grant.</summary>
     public static async Task<bool> OverlapsAsync(

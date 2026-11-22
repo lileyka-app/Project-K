@@ -16,8 +16,8 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KraiModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Onboarding;
 
@@ -36,7 +36,7 @@ public class InviteKurinFounderHandlerTests
     private readonly InviteKurinFounderCommandHandler _handler;
     private Kurin? _openedKurin;
     private WaitlistEntry? _entry;
-    private AccountProvisioningRequest? _provisioned;
+    private AccountProvisioningRequestModel? _provisioned;
 
     public InviteKurinFounderHandlerTests()
     {
@@ -56,10 +56,10 @@ public class InviteKurinFounderHandlerTests
             .Setup(x => x.CheckAvailabilityAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(AccountAvailability.Available);
         _provisioning
-            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()))
-            .Callback<AccountProvisioningRequest, CancellationToken>((request, _) => _provisioned = request)
-            .ReturnsAsync(new ServiceResult<AccountProvisioningResult>(
-                ResultType.Success, new AccountProvisioningResult(_accountKey, Guid.NewGuid(), "token")));
+            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()))
+            .Callback<AccountProvisioningRequestModel, CancellationToken>((request, _) => _provisioned = request)
+            .ReturnsAsync(new ServiceResult<AccountProvisioningModel>(
+                ResultType.Success, new AccountProvisioningModel(_accountKey, Guid.NewGuid(), "token")));
 
         _handler = new InviteKurinFounderCommandHandler(
             _unitOfWork.Object,
@@ -140,7 +140,7 @@ public class InviteKurinFounderHandlerTests
         result.Type.Should().Be(ResultType.Conflict);
         result.ErrorCode.Should().Be("KurinNumberTaken");
         _openedKurin.Should().BeNull();
-        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -167,15 +167,15 @@ public class InviteKurinFounderHandlerTests
         result.Type.Should().Be(ResultType.Conflict);
         result.ErrorCode.Should().Be(errorCode);
         _openedKurin.Should().BeNull();
-        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
     public async Task Handle_PassesOnARefusedAccount_WithoutSaving()
     {
         _provisioning
-            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ServiceResult<AccountProvisioningResult>.Failure(ResultType.BadRequest, "UserNotCreated", "Invalid email."));
+            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ServiceResult<AccountProvisioningModel>.Failure(ResultType.BadRequest, "UserNotCreated", "Invalid email."));
 
         var result = await _handler.Handle(Command(), CancellationToken.None);
 

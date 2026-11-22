@@ -43,7 +43,7 @@ public sealed record MemberDto : IHasParentContacts, IMemberPersonalData, IHasCa
     public ICollection<string> MentoredGroupNames { get; set; } = [];
 
     /// <summary>The same гуртки with their keys, so the card can open them. Filled only by the read of one person.</summary>
-    public ICollection<GroupRef> MentoredGroups { get; set; } = [];
+    public ICollection<GroupRefDto> MentoredGroups { get; set; } = [];
     public required Guid? UserKey { get; set; }
 
     /// <summary>

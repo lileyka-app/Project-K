@@ -1,8 +1,8 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Dtos.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 
@@ -41,7 +41,7 @@ internal sealed class RosterRow
     /// <summary>Dates of other ступені the file happened to carry.</summary>
     public Dictionary<PlastLevel, DateOnly> LevelDates { get; } = [];
 
-    public string DisplayName => PersonNames.SurnameFirst(LastName, FirstName);
+    public string DisplayName => PersonRules.SurnameFirst(LastName, FirstName);
 
     /// <summary>
     /// Why this row cannot be imported, or null when it can. The required set is IMPORT-01's:
@@ -87,7 +87,7 @@ internal sealed class RosterRow
     }
 
     /// <summary>Reads one row of the file through the mapping the провід confirmed.</summary>
-    public static RosterRow From(SheetRow row, IReadOnlyList<ColumnMapping> mapping)
+    public static RosterRow From(SheetRowDto row, IReadOnlyList<ColumnMapping> mapping)
     {
         string? At(int index) => index >= 0 && index < row.Cells.Count
             ? TextRules.TrimOrNull(row.Cells[index])

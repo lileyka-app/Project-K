@@ -6,7 +6,7 @@ using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 
@@ -28,7 +28,7 @@ public class ProbesAndBadgesAccessTests
     {
         _user.SetupGet(u => u.UserId).Returns(_userKey);
         _rights.Setup(r => r.CheckCapabilityAsync(KurinCapability.SignProbe, ResourceType.Member, _memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("no"));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("no"));
         _line.Setup(l => l.ForMemberAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             new ProbeSummaryDto("upyu-2026-0", "Прихильник", 3, 1, "upyu-2026", 0, "", ""),
@@ -60,7 +60,7 @@ public class ProbesAndBadgesAccessTests
     public async Task WhoeverMaySignTheProbe_MayEdit()
     {
         _rights.Setup(r => r.CheckCapabilityAsync(KurinCapability.SignProbe, ResourceType.Member, _memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         (await _access.CanEditAsync(_memberKey)).Should().BeTrue();
     }

@@ -1,5 +1,5 @@
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
@@ -15,11 +15,11 @@ public sealed class ProgressCatalogReader : IProgressCatalogReader
         _badges = badges;
     }
 
-    public IReadOnlyList<CatalogProbe> GetProbes()
+    public IReadOnlyList<CatalogProbeModel> GetProbes()
     {
         return _probes
             .GetAll()
-            .Select(probe => new CatalogProbe(
+            .Select(probe => new CatalogProbeModel(
                 probe.Id,
                 probe.Title,
                 probe.Points.Select(point => point.Id).ToList()))

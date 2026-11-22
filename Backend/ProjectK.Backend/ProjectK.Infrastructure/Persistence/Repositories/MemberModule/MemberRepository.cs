@@ -1,9 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Infrastructure.Persistence;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.MemberModule;
 
@@ -48,7 +47,7 @@ public class MemberRepository : BaseEntityRepository<Member>, IMemberRepository
             .Where(m => memberKeys.Contains(m.MemberKey))
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyCollection<MemberIdentity>> FindPossibleMatchesAsync(
+    public async Task<IReadOnlyCollection<MemberIdentityModel>> FindPossibleMatchesAsync(
         IReadOnlyCollection<string> emails,
         IReadOnlyCollection<string> phoneNumbers,
         IReadOnlyCollection<string> lastNames,
@@ -68,7 +67,7 @@ public class MemberRepository : BaseEntityRepository<Member>, IMemberRepository
             .Where(member => addresses.Contains(member.Email)
                 || phones.Contains(member.PhoneNumber)
                 || surnames.Contains(member.LastName))
-            .Select(member => new MemberIdentity(
+            .Select(member => new MemberIdentityModel(
                 member.MemberKey,
                 member.FirstName,
                 member.LastName,
@@ -85,8 +84,8 @@ public class MemberRepository : BaseEntityRepository<Member>, IMemberRepository
             .FirstOrDefaultAsync(cancellationToken);
 
     /// <summary>People as another module sees them: named and linked to their account, nothing more.</summary>
-    private static IQueryable<MemberSummary> SummariesOf(IQueryable<Member> people)
-        => people.Select(m => new MemberSummary(
+    private static IQueryable<MemberSummaryModel> SummariesOf(IQueryable<Member> people)
+        => people.Select(m => new MemberSummaryModel(
             m.MemberKey,
             m.UserKey,
             m.FirstName,
@@ -94,18 +93,18 @@ public class MemberRepository : BaseEntityRepository<Member>, IMemberRepository
             m.Email,
             m.ProfilePhotoBlobName));
 
-    public Task<MemberSummary?> GetSummaryByKeyAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public Task<MemberSummaryModel?> GetSummaryByKeyAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => SummariesOf(Context.Members.Where(m => m.MemberKey == memberKey))
             .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<MemberSummary?> GetSummaryByUserKeyAsync(Guid userKey, CancellationToken cancellationToken = default)
+    public Task<MemberSummaryModel?> GetSummaryByUserKeyAsync(Guid userKey, CancellationToken cancellationToken = default)
         => SummariesOf(Context.Members.Where(m => m.UserKey == userKey))
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<IReadOnlyCollection<MemberSummary>> GetAllSummariesAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyCollection<MemberSummaryModel>> GetAllSummariesAsync(CancellationToken cancellationToken = default)
         => await SummariesOf(Context.Members).ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyCollection<MemberSummary>> GetSummariesByKeysAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyCollection<MemberSummaryModel>> GetSummariesByKeysAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default)
         => memberKeys.Count == 0
             ? []
             : await SummariesOf(Context.Members.Where(m => memberKeys.Contains(m.MemberKey))).ToListAsync(cancellationToken);
@@ -113,10 +112,10 @@ public class MemberRepository : BaseEntityRepository<Member>, IMemberRepository
     public Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default)
         => Context.Members.AnyAsync(m => m.Email == email, cancellationToken);
 
-    public Task<MemberCard?> GetCardByPublicIdAsync(string publicId, CancellationToken cancellationToken = default)
+    public Task<MemberCardModel?> GetCardByPublicIdAsync(string publicId, CancellationToken cancellationToken = default)
         => Context.Members
             .Where(m => m.PublicId == publicId)
-            .Select(m => new MemberCard(
+            .Select(m => new MemberCardModel(
                 m.MemberKey,
                 m.PublicId,
                 m.FirstName,
@@ -124,10 +123,10 @@ public class MemberRepository : BaseEntityRepository<Member>, IMemberRepository
                 m.ProfilePhotoBlobName))
             .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<MemberAccountLink?> GetAccountLinkAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public Task<MemberAccountLinkModel?> GetAccountLinkAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => Context.Members
             .Where(m => m.MemberKey == memberKey)
-            .Select(m => new MemberAccountLink(m.MemberKey, m.UserKey))
+            .Select(m => new MemberAccountLinkModel(m.MemberKey, m.UserKey))
             .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<Member?> GetByUserKeyAsync(Guid userKey, CancellationToken cancellationToken = default)
@@ -159,13 +158,13 @@ public class MemberRepository : BaseEntityRepository<Member>, IMemberRepository
 
     #region PlastLevelHistory Methods
 
-    public async Task<IReadOnlyCollection<WaitingLevel>> GetWaitingLevelsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyCollection<WaitingLevelModel>> GetWaitingLevelsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default)
         => memberKeys.Count == 0
             ? []
             : await Context.PlastLevelHistories
                 .AsNoTracking()
                 .Where(h => h.AwaitsConfirmation && memberKeys.Contains(h.MemberKey))
-                .Select(h => new WaitingLevel(h.MemberKey, h.PlastLevelHistoryKey, h.PlastLevel, h.DateAchieved))
+                .Select(h => new WaitingLevelModel(h.MemberKey, h.PlastLevelHistoryKey, h.PlastLevel, h.DateAchieved))
                 .ToListAsync(cancellationToken);
 
     #endregion

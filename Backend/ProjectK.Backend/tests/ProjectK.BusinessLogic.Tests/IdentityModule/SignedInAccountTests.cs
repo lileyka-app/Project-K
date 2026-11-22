@@ -6,6 +6,7 @@ using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 

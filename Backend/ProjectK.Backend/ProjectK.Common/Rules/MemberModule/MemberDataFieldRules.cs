@@ -2,7 +2,7 @@ using System.Globalization;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Common.Rules.MemberModule;
 
@@ -13,7 +13,7 @@ namespace ProjectK.Common.Rules.MemberModule;
 public static class MemberDataFieldRules
 {
     /// <summary>Every group, in the order the card shows them.</summary>
-    public static readonly IReadOnlyList<MemberDataGroupInfo> All =
+    public static readonly IReadOnlyList<MemberDataGroupInfoModel> All =
     [
         new(MemberDataGroup.Contacts, "contacts", KurinCapability.SeeContacts, ["email", "phoneNumber"]),
         new(MemberDataGroup.BirthDate, "birthDate", KurinCapability.SeeBirthDate, ["dateOfBirth"]),
@@ -24,7 +24,7 @@ public static class MemberDataFieldRules
         new(MemberDataGroup.Extras, "extras", KurinCapability.SeeCardExtras, ["cardExtras"])
     ];
 
-    private static readonly Dictionary<MemberDataGroup, MemberDataGroupInfo> ByGroup =
+    private static readonly Dictionary<MemberDataGroup, MemberDataGroupInfoModel> ByGroup =
         All.ToDictionary(info => info.Group);
 
     private static readonly Dictionary<string, MemberDataGroup> ByField =
@@ -32,7 +32,7 @@ public static class MemberDataFieldRules
             .ToDictionary(pair => pair.field, pair => pair.Group, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The row of a group.</summary>
-    public static MemberDataGroupInfo Of(MemberDataGroup group) => ByGroup[group];
+    public static MemberDataGroupInfoModel Of(MemberDataGroup group) => ByGroup[group];
 
     /// <summary>The group a response field belongs to, or null for a field nobody hides.</summary>
     public static MemberDataGroup? GroupOf(string field) =>

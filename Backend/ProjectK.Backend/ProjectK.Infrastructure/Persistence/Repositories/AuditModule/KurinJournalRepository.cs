@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Entities.AuditModule;
-using ProjectK.Common.Records.AuditModule;
 using ProjectK.Infrastructure.Persistence;
+using ProjectK.Common.Models.AuditModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.AuditModule;
 
@@ -16,7 +16,7 @@ public sealed class KurinJournalRepository : IKurinJournalRepository
     }
 
     public async Task<IReadOnlyList<KurinAuditEvent>> ReadAsync(
-        KurinJournalFilter filter,
+        KurinJournalFilterModel filter,
         int skip,
         int take,
         CancellationToken cancellationToken = default)

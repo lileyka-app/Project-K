@@ -4,10 +4,10 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Infrastructure.Persistence;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
@@ -20,10 +20,10 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
     /// <summary>Every membership that is still open.</summary>
     private IQueryable<Membership> OpenMemberships => Context.Memberships.Where(ms => ms.LeftAtUtc == null);
 
-    public Task<IReadOnlyList<MemberListRow>> GetRosterRowsByKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<MemberListRowModel>> GetRosterRowsByKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => ProjectRosterRowsAsync(OpenMemberships.Where(ms => ms.KurinKey == kurinKey), cancellationToken);
 
-    public Task<IReadOnlyList<MemberListRow>> GetRosterRowsByGroupAsync(Guid groupKey, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<MemberListRowModel>> GetRosterRowsByGroupAsync(Guid groupKey, CancellationToken cancellationToken = default)
         => ProjectRosterRowsAsync(OpenMemberships.Where(ms => ms.GroupKey == groupKey), cancellationToken);
 
     // Single projection shared by the kurin- and group-scoped roster reads. It reads a list of
@@ -31,7 +31,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
     // entries, each placed by its own membership. One SQL, no Include graph. Every field is read as
     // stored: who is кадра and which office names them is RegistryMapping's to say, what the caller
     // may see is GetMembersQuery's to mask.
-    private async Task<IReadOnlyList<MemberListRow>> ProjectRosterRowsAsync(
+    private async Task<IReadOnlyList<MemberListRowModel>> ProjectRosterRowsAsync(
         IQueryable<Membership> memberships,
         CancellationToken cancellationToken)
     {
@@ -40,7 +40,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
                      select new { Placement = ms, Person = person };
 
         return await source
-            .Select(x => new MemberListRow
+            .Select(x => new MemberListRowModel
             {
                 MemberKey = x.Person.MemberKey,
                 GroupKey = x.Placement.GroupKey,
@@ -63,7 +63,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
                 ProfileVerificationNote = x.Person.ProfileVerificationNote,
                 PlastLevels = x.Person.PlastLevelHistory
                     .Where(h => !h.AwaitsConfirmation)
-                    .Select(h => new MemberListLevel(h.PlastLevelHistoryKey, h.MemberKey, h.PlastLevel, h.DateAchieved, h.IsPlastunka))
+                    .Select(h => new MemberListLevelModel(h.PlastLevelHistoryKey, h.MemberKey, h.PlastLevel, h.DateAchieved, h.IsPlastunka))
                     .ToList(),
                 // Offices of this kurin only: a role held in another kurin is not this kurin's to
                 // show, and would be named by this kurin's own role names.
@@ -73,7 +73,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
                         && h.Leadership.EndDate == null
                         && (h.Leadership.KurinKey == x.Placement.KurinKey
                             || Context.Groups.Any(g => g.GroupKey == h.Leadership.GroupKey && g.KurinKey == x.Placement.KurinKey)))
-                    .Select(h => new MemberListOffice(
+                    .Select(h => new MemberListOfficeModel(
                         h.LeadershipHistoryKey,
                         h.MemberKey,
                         h.LeadershipKey,
@@ -93,11 +93,11 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
                                    && assignment.MentorUserKey == x.Person.UserKey
                                    && assigned.KurinKey == x.Placement.KurinKey
                                orderby assigned.Name
-                               select new MemberListAssignment(assigned.Name, assigned.KurinKey, assignment.RevokedAtUtc))
+                               select new MemberListAssignmentModel(assigned.Name, assigned.KurinKey, assignment.RevokedAtUtc))
                     .ToList(),
                 Warnings = x.Person.MemberWarnings
                     .Where(w => w.RevokedAtUtc == null)
-                    .Select(w => new MemberListWarning(
+                    .Select(w => new MemberListWarningModel(
                         w.MemberWarningKey, w.MemberKey, w.Level, w.IssuedAtUtc, w.ExpiresAtUtc, w.IssuedByUserKey, w.RevokedByUserKey, w.RevokedAtUtc))
                     .ToList()
             })
@@ -105,60 +105,60 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
             .ToListAsync(cancellationToken);
     }
 
-    public Task<KurinPerson?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public Task<KurinPersonModel?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => InLatestKurin(Context.Members.Where(m => m.MemberKey == memberKey)).FirstOrDefaultAsync(cancellationToken);
 
-    public Task<KurinPerson?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default)
+    public Task<KurinPersonModel?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default)
         => InLatestKurin(Context.Members.Where(m => m.UserKey == userKey)).FirstOrDefaultAsync(cancellationToken);
 
-    public Task<KurinPerson?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public Task<KurinPersonModel?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => (from m in Context.Members.Where(m => m.MemberKey == memberKey)
             from ms in OpenMemberships
                 .Where(candidate => candidate.MemberKey == m.MemberKey)
                 .OrderByDescending(candidate => Context.Kurins.Any(k => k.KurinKey == candidate.KurinKey && k.Branch == KurinBranch.UPYu))
                 .ThenByDescending(candidate => candidate.JoinedAtUtc)
                 .Take(1)
-            select new KurinPerson(
-                new MemberSummary(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+            select new KurinPersonModel(
+                new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
                 ms.KurinKey,
                 ms.GroupKey))
             .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<KurinPerson?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default)
+    public Task<KurinPersonModel?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default)
         => (from m in Context.Members.Where(m => m.UserKey == userKey)
             from ms in OpenMemberships
                 .Where(candidate => candidate.MemberKey == m.MemberKey && candidate.KurinKey == kurinKey)
                 .OrderByDescending(candidate => candidate.JoinedAtUtc)
                 .Take(1)
-            select new KurinPerson(
-                new MemberSummary(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+            select new KurinPersonModel(
+                new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
                 ms.KurinKey,
                 ms.GroupKey))
             .FirstOrDefaultAsync(cancellationToken);
 
-    private IQueryable<KurinPerson> InLatestKurin(IQueryable<Member> people)
+    private IQueryable<KurinPersonModel> InLatestKurin(IQueryable<Member> people)
         => from m in people
            from ms in OpenMemberships
                .Where(candidate => candidate.MemberKey == m.MemberKey)
                .OrderByDescending(candidate => candidate.JoinedAtUtc)
                .Take(1)
-           select new KurinPerson(
-               new MemberSummary(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+           select new KurinPersonModel(
+               new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
                ms.KurinKey,
                ms.GroupKey);
 
     // Read across the module line, like the roster: the placement and the person in one SQL, so a
     // kurin's people cost one round trip and not one per membership.
-    public async Task<IReadOnlyCollection<KurinPerson>> GetPeopleInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await (from ms in OpenMemberships.Where(ms => ms.KurinKey == kurinKey)
                   join m in Context.Members on ms.MemberKey equals m.MemberKey
-                  select new KurinPerson(
-                      new MemberSummary(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+                  select new KurinPersonModel(
+                      new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
                       ms.KurinKey,
                       ms.GroupKey))
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyCollection<KurinPerson>> GetPeopleInKurinAsync(Guid kurinKey, MemberSelection selection, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(Guid kurinKey, MemberSelectionModel selection, CancellationToken cancellationToken = default)
     {
         var memberKeys = selection.MemberKeys.ToList();
         var groupKeys = selection.GroupKeys.ToList();
@@ -169,14 +169,14 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
                       where memberKeys.Contains(m.MemberKey)
                           || (ms.GroupKey != null && groupKeys.Contains(ms.GroupKey.Value))
                           || (m.UserKey != null && accountKeys.Contains(m.UserKey.Value))
-                      select new KurinPerson(
-                          new MemberSummary(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+                      select new KurinPersonModel(
+                          new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
                           ms.KurinKey,
                           ms.GroupKey))
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<MemberLookupRow>> GetMentorCandidatesAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<MemberLookupRowModel>> GetMentorCandidatesAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         // One row per candidate, with the first office they hold in this kurin. It used to fan out
         // over the identity store's roles and collapse them again, which also meant showing an
@@ -208,14 +208,14 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
             .ToListAsync(cancellationToken);
 
         return rows
-            .Select(row => new MemberLookupRow(
+            .Select(row => new MemberLookupRowModel(
                 row.MemberKey,
                 row.UserKey,
                 row.FirstName,
                 row.MiddleName,
                 row.LastName,
                 row.ProfilePhotoBlobName,
-                row.Office is null ? null : new MemberOffice(row.Office.Type, row.Office.Role)))
+                row.Office is null ? null : new MemberOfficeModel(row.Office.Type, row.Office.Role)))
             .ToList();
     }
 
@@ -229,13 +229,13 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
             .OrderByDescending(m => m.JoinedAtUtc)
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyCollection<MembershipRecord>> GetRecordsForMemberAsync(
+    public async Task<IReadOnlyCollection<MembershipDto>> GetRecordsForMemberAsync(
         Guid memberKey,
         CancellationToken cancellationToken = default)
         => await AsRecords(Context.Memberships.Where(m => m.MemberKey == memberKey))
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipRecord>>> GetRecordsForMembersAsync(
+    public async Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipDto>>> GetRecordsForMembersAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default)
     {
@@ -244,10 +244,10 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
         var records = await AsRecords(rows).ToListAsync(cancellationToken);
         return records
             .GroupBy(record => owners[record.MembershipKey])
-            .ToDictionary(group => group.Key, group => (IReadOnlyCollection<MembershipRecord>)group.ToList());
+            .ToDictionary(group => group.Key, group => (IReadOnlyCollection<MembershipDto>)group.ToList());
     }
 
-    public async Task<IReadOnlyCollection<FormerMember>> GetFormerInKurinAsync(
+    public async Task<IReadOnlyCollection<FormerMemberDto>> GetFormerInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default)
     {
@@ -281,7 +281,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
         return rows
             .GroupBy(row => row.MemberKey)
             .Select(spells => spells.OrderByDescending(row => row.LeftAtUtc).First())
-            .Select(row => new FormerMember(
+            .Select(row => new FormerMemberDto(
                 row.MemberKey,
                 row.FirstName,
                 row.MiddleName,
@@ -294,19 +294,19 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
             .ToList();
     }
 
-    public async Task<IReadOnlyCollection<MembershipRecord>> GetCurrentRecordsForAccountAsync(
+    public async Task<IReadOnlyCollection<MembershipDto>> GetCurrentRecordsForAccountAsync(
         Guid userKey,
         CancellationToken cancellationToken = default)
         => await AsRecords(Context.Memberships.Where(m => m.UserKey == userKey && m.LeftAtUtc == null))
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipRecord>>> GetCurrentRecordsForAccountsAsync(
+    public async Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipDto>>> GetCurrentRecordsForAccountsAsync(
         IReadOnlyCollection<Guid> userKeys,
         CancellationToken cancellationToken = default)
     {
         if (userKeys.Count == 0)
         {
-            return new Dictionary<Guid, IReadOnlyCollection<MembershipRecord>>();
+            return new Dictionary<Guid, IReadOnlyCollection<MembershipDto>>();
         }
 
         var keys = userKeys.Distinct().ToList();
@@ -317,7 +317,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
             .Select(x => new
             {
                 UserKey = x.m.UserKey!.Value,
-                Record = new MembershipRecord(
+                Record = new MembershipDto(
                     x.m.MembershipKey,
                     x.m.KurinKey,
                     x.kurin.Number,
@@ -328,7 +328,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
                     x.m.Kind,
                     x.m.JoinedAtUtc,
                     x.m.LeftAtUtc,
-                    x.kurin.Branches.Select(b => new KurinNumbering(b.Branch, b.Number)).ToList())
+                    x.kurin.Branches.Select(b => new KurinNumberingDto(b.Branch, b.Number)).ToList())
             })
             .AsNoTracking()
             .ToListAsync(cancellationToken);
@@ -337,7 +337,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
             .GroupBy(row => row.UserKey)
             .ToDictionary(
                 group => group.Key,
-                group => (IReadOnlyCollection<MembershipRecord>)group.Select(row => row.Record).ToList());
+                group => (IReadOnlyCollection<MembershipDto>)group.Select(row => row.Record).ToList());
     }
 
     public async Task<IReadOnlyCollection<Guid>> GetAccountKeysInKurinAsync(
@@ -369,23 +369,23 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
             .ToDictionaryAsync(row => row.KurinKey, row => row.Count, cancellationToken);
     }
 
-    public async Task<IReadOnlyCollection<KurinMembershipRecord>> GetRecordsInKurinAsync(
+    public async Task<IReadOnlyCollection<KurinMembershipModel>> GetRecordsInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default)
         => await Context.Memberships
             .AsNoTracking()
             .Where(m => m.KurinKey == kurinKey)
-            .Select(m => new KurinMembershipRecord(m.MembershipKey, m.MemberKey, m.GroupKey, m.Kind, m.JoinedAtUtc, m.LeftAtUtc))
+            .Select(m => new KurinMembershipModel(m.MembershipKey, m.MemberKey, m.GroupKey, m.Kind, m.JoinedAtUtc, m.LeftAtUtc))
             .ToListAsync(cancellationToken);
 
     /// <summary>Current memberships first, then the ones already closed, newest joined first.</summary>
-    private IQueryable<MembershipRecord> AsRecords(IQueryable<Membership> memberships)
+    private IQueryable<MembershipDto> AsRecords(IQueryable<Membership> memberships)
         => memberships
             .AsNoTracking()
             .Join(Context.Kurins, m => m.KurinKey, kurin => kurin.KurinKey, (m, kurin) => new { m, kurin })
             .OrderBy(x => x.m.LeftAtUtc == null ? 0 : 1)
             .ThenByDescending(x => x.m.JoinedAtUtc)
-            .Select(x => new MembershipRecord(
+            .Select(x => new MembershipDto(
                 x.m.MembershipKey,
                 x.m.KurinKey,
                 x.kurin.Number,
@@ -396,7 +396,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
                 x.m.Kind,
                 x.m.JoinedAtUtc,
                 x.m.LeftAtUtc,
-                x.kurin.Branches.Select(b => new KurinNumbering(b.Branch, b.Number)).ToList()));
+                x.kurin.Branches.Select(b => new KurinNumberingDto(b.Branch, b.Number)).ToList()));
 
     public Task<int> CountForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => Context.Memberships.CountAsync(m => m.MemberKey == memberKey, cancellationToken);

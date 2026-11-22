@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Common.Contracts.DuesModule;
 
@@ -12,7 +12,7 @@ public interface IDuesDirectory
     /// Every quarter already over that a membership of the kurin closed with nothing owed — paid in
     /// full by the end of it, surplus or not. The running quarter is never among them.
     /// </summary>
-    Task<IReadOnlyCollection<PaidQuarterRecord>> GetPaidQuartersAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<PaidQuarterModel>> GetPaidQuartersAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// What the given memberships of the kurin still owe it for quarters already behind them, all

@@ -3,7 +3,8 @@ using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Dtos.NotificationsModule.Requests;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 
@@ -33,7 +34,7 @@ public sealed class GetNotificationsQueryHandler
         }
 
         var inbox = await _notificationService.GetInboxAsync(
-            new NotificationQuery
+            new NotificationListRequest
             {
                 UnreadOnly = request.UnreadOnly,
                 Take = request.Take

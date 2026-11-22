@@ -7,9 +7,9 @@ using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -103,7 +103,7 @@ public sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<Cha
 
         var before = item.Status;
         var actor = viewer.ViewerUserKey ?? Guid.Empty;
-        var stake = new AgendaStake(assignment, request.MemberKey);
+        var stake = new AgendaStakeModel(assignment, request.MemberKey);
         var movedFrom = AgendaCompletionRules.StatusOf(stake);
         _statuses.Apply(item, stake, request.Status, actor, roster, _time.GetUtcNow().UtcDateTime);
 

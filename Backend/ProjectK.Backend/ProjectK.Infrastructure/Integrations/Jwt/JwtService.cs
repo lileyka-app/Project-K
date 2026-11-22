@@ -7,9 +7,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Integrations.Jwt;
 
@@ -51,15 +51,15 @@ public class JwtService : IJwtService
         {
             new Claim(JwtRegisteredClaimNames.Sub, userId),
             new Claim(JwtRegisteredClaimNames.Email, email),
-            new Claim(AccessTokenClaimNames.AuthenticationMethods, hasSecondFactor ? AccessTokenClaimNames.Mfa : AccessTokenClaimNames.Password),
-            new Claim(AccessTokenClaimNames.IssuedAt, now.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), ClaimValueTypes.Integer64)
+            new Claim(AccessTokenClaimRules.AuthenticationMethods, hasSecondFactor ? AccessTokenClaimRules.Mfa : AccessTokenClaimRules.Password),
+            new Claim(AccessTokenClaimRules.IssuedAt, now.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), ClaimValueTypes.Integer64)
         };
 
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
         if (kurinKey != null)
         {
-            claims.Add(new Claim(AccessTokenClaimNames.KurinKey, kurinKey));
+            claims.Add(new Claim(AccessTokenClaimRules.KurinKey, kurinKey));
         }
 
         var creds = new SigningCredentials(SigningKey, SecurityAlgorithms.HmacSha256);
@@ -78,13 +78,13 @@ public class JwtService : IJwtService
     /// <summary>
     /// Генерує refresh token
     /// </summary>
-    public RefreshToken GenerateRefreshToken()
+    public RefreshTokenDto GenerateRefreshToken()
     {
         var randomBytes = new byte[64];
         using var rng = RandomNumberGenerator.Create();
         rng.GetBytes(randomBytes);
 
-        return new RefreshToken
+        return new RefreshTokenDto
         {
             Token = Convert.ToBase64String(randomBytes),
             Expires = _timeProvider.GetUtcNow().UtcDateTime.AddDays(int.Parse(_config["Jwt:RefreshTokenExpiresInDays"])),
@@ -115,7 +115,7 @@ public class JwtService : IJwtService
                 new Claim(SecurityStampClaim, securityStamp)
             ]);
 
-    public ArchiveDangerTicket? ReadArchiveDangerTicket(string token)
+    public ArchiveDangerTicketModel? ReadArchiveDangerTicket(string token)
     {
         var principal = ReadPurposePrincipal(token, ArchiveDangerPurpose);
         if (principal is null
@@ -127,20 +127,20 @@ public class JwtService : IJwtService
             return null;
         }
 
-        return new ArchiveDangerTicket(userId, kurinKey, ticketId, stamp);
+        return new ArchiveDangerTicketModel(userId, kurinKey, ticketId, stamp);
     }
 
-    public MfaTrustGrant GenerateMfaTrustToken(Guid userId, string securityStamp)
+    public MfaTrustGrantModel GenerateMfaTrustToken(Guid userId, string securityStamp)
     {
         var days = int.TryParse(_config["Security:MfaTrustDays"], out var configured) && configured > 0
             ? configured
             : DefaultMfaTrustDays;
         var lifetime = TimeSpan.FromDays(days);
         var token = GeneratePurposeToken(userId, MfaTrustPurpose, lifetime, [new Claim(SecurityStampClaim, securityStamp)]);
-        return new MfaTrustGrant(token, _timeProvider.GetUtcNow().UtcDateTime.Add(lifetime));
+        return new MfaTrustGrantModel(token, _timeProvider.GetUtcNow().UtcDateTime.Add(lifetime));
     }
 
-    public MfaTrust? ReadMfaTrust(string token)
+    public MfaTrustModel? ReadMfaTrust(string token)
     {
         var principal = ReadPurposePrincipal(token, MfaTrustPurpose);
         if (principal is null || !Guid.TryParse(principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var userId))
@@ -149,7 +149,7 @@ public class JwtService : IJwtService
         }
 
         var stamp = principal.FindFirst(SecurityStampClaim)?.Value;
-        return stamp is null ? null : new MfaTrust(userId, stamp);
+        return stamp is null ? null : new MfaTrustModel(userId, stamp);
     }
 
     /// <summary>

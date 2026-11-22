@@ -1,7 +1,7 @@
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
@@ -20,7 +20,7 @@ public interface IMentorAssignmentRepository : IBaseEntityRepository<MentorAssig
     /// The гуртки this account runs as виховник in one kurin right now, by name. Revoked
     /// assignments are history and do not count.
     /// </summary>
-    Task<IReadOnlyList<GroupRef>> GetActiveGroupsAsync(Guid mentorUserKey, Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<GroupRefDto>> GetActiveGroupsAsync(Guid mentorUserKey, Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>Whether this account runs any гурток of the kurin as виховник right now.</summary>
     Task<bool> HasActiveInKurinAsync(Guid mentorUserKey, Guid kurinKey, CancellationToken cancellationToken = default);
@@ -29,5 +29,5 @@ public interface IMentorAssignmentRepository : IBaseEntityRepository<MentorAssig
     /// The people who run a гурток of the kurin as виховник right now, once each and without an
     /// office: whether the assignment counts as one is <c>MentorOfficeRules</c>' to say.
     /// </summary>
-    Task<IReadOnlyList<MemberLookupRow>> GetActiveMentorsInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MemberLookupRowModel>> GetActiveMentorsInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 }

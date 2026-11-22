@@ -1,11 +1,11 @@
 using System.Globalization;
 using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Integrations.Reports;
 
@@ -24,7 +24,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
     /// An IANA zone the caller sends (the browser knows its own). Unknown or absent means UTC: the
     /// value comes from a request and must never be able to fail the report.
     /// </param>
-    public byte[] Render(KurinReportData report, string? timeZoneId = null)
+    public byte[] Render(KurinReportDataModel report, string? timeZoneId = null)
     {
         var zone = ReportClockRules.Resolve(timeZoneId);
 
@@ -45,7 +45,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
     }
 
 
-    private static void ComposeSummaryPage(IDocumentContainer document, KurinReportData report, TimeZoneInfo zone)
+    private static void ComposeSummaryPage(IDocumentContainer document, KurinReportDataModel report, TimeZoneInfo zone)
     {
         document.Page(page =>
         {
@@ -75,7 +75,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
         });
     }
 
-    private static void ComposeGroupPage(IDocumentContainer document, KurinReportData report, KurinReportGroup group, TimeZoneInfo zone)
+    private static void ComposeGroupPage(IDocumentContainer document, KurinReportDataModel report, KurinReportGroupModel group, TimeZoneInfo zone)
     {
         document.Page(page =>
         {
@@ -100,7 +100,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
         });
     }
 
-    private static void ComposeMemberPage(IDocumentContainer document, KurinReportData report, KurinReportMember member, TimeZoneInfo zone)
+    private static void ComposeMemberPage(IDocumentContainer document, KurinReportDataModel report, KurinReportMemberModel member, TimeZoneInfo zone)
     {
         document.Page(page =>
         {
@@ -131,7 +131,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
 
     // A person's facts on their картотека page; tags only when the kurin uses them, and no гурток or школа in a
     // senior kurin, whose people are adults outside any гурток.
-    private static List<(string Label, string Value)> MemberFacts(KurinReportData report, KurinReportMember member)
+    private static List<(string Label, string Value)> MemberFacts(KurinReportDataModel report, KurinReportMemberModel member)
     {
         var youth = !report.Kurin.IsSenior;
         var facts = new List<(string Label, string Value)> { ("Ініціали", member.Initials) };
@@ -149,7 +149,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
             facts.Add(("Школа", member.School ?? "-"));
         }
 
-        facts.Add((LevelLabel, KurinReportNames.PlastLevel(member.LatestPlastLevel)));
+        facts.Add((LevelLabel, KurinReportRules.PlastLevel(member.LatestPlastLevel)));
         facts.Add(("Діловодство", FormatList(CurrentOffices(member))));
         if (report.ShowsTags)
         {
@@ -159,7 +159,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
         return facts;
     }
 
-    private static void ConfigurePage(PageDescriptor page, KurinReportData report, TimeZoneInfo zone)
+    private static void ConfigurePage(PageDescriptor page, KurinReportDataModel report, TimeZoneInfo zone)
     {
         page.Size(PageSizes.A4);
         page.Margin(32);
@@ -180,7 +180,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
         });
     }
 
-    private static void ComposePageHeader(IContainer container, KurinReportData report, TimeZoneInfo zone)
+    private static void ComposePageHeader(IContainer container, KurinReportDataModel report, TimeZoneInfo zone)
     {
         container.PaddingBottom(8).BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Row(row =>
         {
@@ -210,7 +210,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
         });
     }
 
-    private static void ComposeKurinSummary(IContainer container, KurinReportData report)
+    private static void ComposeKurinSummary(IContainer container, KurinReportDataModel report)
     {
         container.Column(column =>
         {
@@ -247,7 +247,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
 
     /// <summary>The kurin's plaque; a підготовчий курінь has no number yet, so its plaque is blank.</summary>
     /// <summary>«Курінь #47»; a senior kurin by its own name, else its гілки.</summary>
-    private static string Title(KurinReportKurin kurin)
+    private static string Title(KurinReportKurinModel kurin)
         => kurin.IsSenior
             ? kurin.NamedAfter ?? kurin.SeniorBranches!
             : kurin.Number is int number ? $"Курінь #{number}" : "Підготовчий курінь";
@@ -268,7 +268,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
             .FontColor(Colors.Blue.Darken2);
     }
 
-    private static void ComposePhotoPlaceholder(IContainer container, KurinReportMember member)
+    private static void ComposePhotoPlaceholder(IContainer container, KurinReportMemberModel member)
     {
         if (member.ProfilePhotoBytes is { Length: > 0 })
         {
@@ -288,7 +288,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
             string.IsNullOrWhiteSpace(member.ProfilePhotoUrl) ? "Фото не завантажено" : "Фото недоступне"));
     }
 
-    private static void ComposeGroupSilhouette(IContainer container, KurinReportGroup group)
+    private static void ComposeGroupSilhouette(IContainer container, KurinReportGroupModel group)
     {
         if (group.SilhouetteBytes is { Length: > 0 })
         {
@@ -325,7 +325,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
             });
     }
 
-    private static void ComposeGroupsTable(IContainer container, IReadOnlyList<KurinReportGroup> groups)
+    private static void ComposeGroupsTable(IContainer container, IReadOnlyList<KurinReportGroupModel> groups)
     {
         container.Column(column =>
         {
@@ -365,7 +365,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
         });
     }
 
-    private static void ComposeYouthSection(IContainer container, IReadOnlyList<KurinReportMember> members, bool showsTags, bool senior)
+    private static void ComposeYouthSection(IContainer container, IReadOnlyList<KurinReportMemberModel> members, bool showsTags, bool senior)
     {
         container.Column(column =>
         {
@@ -417,7 +417,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
                         BodyCell(table, member.GroupName ?? "-");
                     }
 
-                    BodyCell(table, KurinReportNames.PlastLevel(member.LatestPlastLevel));
+                    BodyCell(table, KurinReportRules.PlastLevel(member.LatestPlastLevel));
                     BodyCell(table, member.PhoneNumber);
                     if (showsTags)
                     {
@@ -432,7 +432,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
     /// Кадра виховників. Замість власного гуртка — закріплення: виховника членство ставить у курінь
     /// і зазвичай у жоден гурток, тож та колонка в них порожня.
     /// </summary>
-    private static void ComposeStaffSection(IContainer container, IReadOnlyList<KurinReportMember> members, bool showsTags)
+    private static void ComposeStaffSection(IContainer container, IReadOnlyList<KurinReportMemberModel> members, bool showsTags)
     {
         container.Column(column =>
         {
@@ -486,7 +486,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
         });
     }
 
-    private static void ComposeLevelTally(IContainer container, IReadOnlyList<KurinReportLevelCount> rows, bool senior)
+    private static void ComposeLevelTally(IContainer container, IReadOnlyList<KurinReportLevelCountModel> rows, bool senior)
     {
         container.Column(column =>
         {
@@ -522,7 +522,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
         });
     }
 
-    private static void ComposeGroupMembersTable(IContainer container, IReadOnlyList<KurinReportGroupMember> members)
+    private static void ComposeGroupMembersTable(IContainer container, IReadOnlyList<KurinReportGroupMemberModel> members)
     {
         container.Column(column =>
         {
@@ -555,7 +555,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
                     BodyCell(table, member.FullName);
                     BodyCell(table, member.Email);
                     BodyCell(table, member.PhoneNumber ?? "-");
-                    BodyCell(table, KurinReportNames.PlastLevel(member.LatestPlastLevel));
+                    BodyCell(table, KurinReportRules.PlastLevel(member.LatestPlastLevel));
                 }
             });
         });
@@ -563,7 +563,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
 
     // One line per проба: its state and who signed it. The signed points are not listed — the звіт
     // is a summary, and a проба in progress would otherwise fill a page with its точки.
-    private static void ComposeProbeState(IContainer container, KurinReportMember member)
+    private static void ComposeProbeState(IContainer container, KurinReportMemberModel member)
     {
         container.Column(column =>
         {
@@ -583,7 +583,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
         });
     }
 
-    private static void ComposeBadges(IContainer container, KurinReportMember member)
+    private static void ComposeBadges(IContainer container, KurinReportMemberModel member)
     {
         container.Column(column =>
         {
@@ -603,7 +603,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
         });
     }
 
-    private static void ComposeWarningsAndAwards(IContainer container, KurinReportMember member, TimeZoneInfo zone, bool withAwards)
+    private static void ComposeWarningsAndAwards(IContainer container, KurinReportMemberModel member, TimeZoneInfo zone, bool withAwards)
     {
         container.Column(column =>
         {
@@ -641,7 +641,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
         });
     }
 
-    private static void ComposeLeadershipHistory(IContainer container, KurinReportMember member)
+    private static void ComposeLeadershipHistory(IContainer container, KurinReportMemberModel member)
     {
         container.Column(column =>
         {
@@ -716,7 +716,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
     /// Один рядок історії: «КВ/Впорядник, 2026-09-10 — дотепер», з гуртком, коли він щось звужує.
     /// Порожній сегмент не друкується — «КВ/Впорядник; -; …» читалося як загублене поле.
     /// </summary>
-    private static string OfficeLine(KurinReportLeadershipHistory history)
+    private static string OfficeLine(KurinReportLeadershipHistoryModel history)
     {
         var office = string.IsNullOrWhiteSpace(history.ScopeName)
             ? $"{history.TypeLabel}/{history.RoleLabel}"
@@ -734,7 +734,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
     /// Курінь уже врахований: <c>LeadershipHistory</c> звіту звужена до нього при збиранні.
     /// </para>
     /// </summary>
-    private static IReadOnlyCollection<string> CurrentOffices(KurinReportMember member)
+    private static IReadOnlyCollection<string> CurrentOffices(KurinReportMemberModel member)
         => member.LeadershipHistory
             .Where(history => history.EndDate is null)
             .Select(history => history.RoleLabel)

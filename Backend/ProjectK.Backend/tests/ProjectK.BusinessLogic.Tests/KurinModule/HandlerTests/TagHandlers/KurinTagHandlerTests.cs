@@ -12,11 +12,12 @@ using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.TagHandlers;
 
@@ -30,7 +31,7 @@ public class KurinTagHandlerTests
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IKurinTagVisibility> _visibility = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
-    private readonly List<AuditRecord> _journal = [];
+    private readonly List<AuditModel> _journal = [];
     private readonly Mock<IKurinAudit> _audit = new();
     private readonly Mock<IUnitOfWorkTransaction> _transaction = new();
     private readonly List<string> _order = [];
@@ -40,8 +41,8 @@ public class KurinTagHandlerTests
         _uow.Setup(u => u.KurinTags).Returns(_tags.Object);
         _uow.Setup(u => u.Memberships).Returns(_memberships.Object);
         _currentUser.Setup(c => c.KurinKey).Returns(KurinKey);
-        _audit.Setup(a => a.RecordAsync(It.IsAny<AuditRecord>(), It.IsAny<CancellationToken>()))
-            .Callback<AuditRecord, CancellationToken>((record, _) => _journal.Add(record))
+        _audit.Setup(a => a.RecordAsync(It.IsAny<AuditModel>(), It.IsAny<CancellationToken>()))
+            .Callback<AuditModel, CancellationToken>((record, _) => _journal.Add(record))
             .Returns(Task.CompletedTask);
         _uow.Setup(u => u.BeginTransactionAsync(It.IsAny<CancellationToken>()))
             .Callback(() => _order.Add("begin"))
@@ -149,8 +150,8 @@ public class KurinTagHandlerTests
         _tags.Verify(t => t.RemoveAssignment(It.Is<MemberTag>(a => a.KurinTagKey == gone.KurinTagKey)), Times.Once);
         _journal.Select(entry => (entry.Action, entry.SubjectLabel, entry.SubjectMemberKey)).Should().BeEquivalentTo(new[]
         {
-            (AuditActionNames.Tag.Put, "Рада куреня", (Guid?)MemberKey),
-            (AuditActionNames.Tag.TakenOff, "Табір 2026", (Guid?)MemberKey)
+            (AuditActionRules.Tag.Put, "Рада куреня", (Guid?)MemberKey),
+            (AuditActionRules.Tag.TakenOff, "Табір 2026", (Guid?)MemberKey)
         });
         _uow.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -159,7 +160,7 @@ public class KurinTagHandlerTests
     public async Task SetMemberTags_AnAdminOutsideAnyKurin_SetsThemInTheKurinNamed_OrThePersonsOnlyOne()
     {
         _currentUser.Setup(c => c.KurinKey).Returns((Guid?)null);
-        _currentUser.Setup(c => c.IsInRole(SystemRoleNames.Admin)).Returns(true);
+        _currentUser.Setup(c => c.IsInRole(SystemRoleRules.Admin)).Returns(true);
         var tag = Tag("Табір 2026");
         _tags.Setup(t => t.GetForKurinAsync(KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([tag]);
         _tags.Setup(t => t.GetTrackedForMemberAsync(KurinKey, MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
@@ -178,7 +179,7 @@ public class KurinTagHandlerTests
     public async Task SetMemberTags_AnAdminOutsideAnyKurin_MustNameItForSomeoneInSeveral()
     {
         _currentUser.Setup(c => c.KurinKey).Returns((Guid?)null);
-        _currentUser.Setup(c => c.IsInRole(SystemRoleNames.Admin)).Returns(true);
+        _currentUser.Setup(c => c.IsInRole(SystemRoleRules.Admin)).Returns(true);
         _memberships.Setup(m => m.GetRecordsForMemberAsync(MemberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([CurrentIn(KurinKey), CurrentIn(Guid.NewGuid())]);
 
@@ -258,7 +259,7 @@ public class KurinTagHandlerTests
 
         result.Data!.MemberCount.Should().Be(1);
         _tags.Verify(t => t.RemoveAssignment(It.Is<MemberTag>(a => a.MemberKey == other)), Times.Once);
-        _journal.Select(entry => entry.Action).Should().BeEquivalentTo([AuditActionNames.Tag.Put, AuditActionNames.Tag.TakenOff]);
+        _journal.Select(entry => entry.Action).Should().BeEquivalentTo([AuditActionRules.Tag.Put, AuditActionRules.Tag.TakenOff]);
     }
 
     /// <summary>Who left the kurin is not in the list sent back from the screen; their tag waits for a return.</summary>
@@ -275,14 +276,14 @@ public class KurinTagHandlerTests
         await TagMembersHandler().Handle(new SetTagMembersCommand(KurinKey, tag.KurinTagKey, [MemberKey]), default);
 
         _tags.Verify(t => t.RemoveAssignment(It.IsAny<MemberTag>()), Times.Never);
-        _journal.Select(entry => entry.Action).Should().Equal(AuditActionNames.Tag.Put);
+        _journal.Select(entry => entry.Action).Should().Equal(AuditActionRules.Tag.Put);
     }
 
     [Fact]
     public async Task SetSettings_StoresTheBranchDefaultAsNoChoice()
     {
         _visibility.Setup(v => v.SettingsAsync(KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KurinTagSettingsState(Enabled: true, EnabledByDefault: true, OwnTagsVisible: true));
+            .ReturnsAsync(new KurinTagSettingsStateModel(Enabled: true, EnabledByDefault: true, OwnTagsVisible: true));
         var stored = new KurinTagSettings { KurinKey = KurinKey, Enabled = false };
         _tags.Setup(t => t.GetSettingsAsync(KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(stored);
 
@@ -291,7 +292,7 @@ public class KurinTagHandlerTests
 
         stored.Enabled.Should().BeNull("on is what a senior kurin has anyway, so it keeps following its branch");
         stored.OwnTagsVisible.Should().BeFalse();
-        _journal.Single().Action.Should().Be(AuditActionNames.Settings.TagSettingsChanged);
+        _journal.Single().Action.Should().Be(AuditActionRules.Settings.TagSettingsChanged);
     }
 
     private SetMemberTagsCommandHandler MemberTagsHandler() =>
@@ -300,17 +301,17 @@ public class KurinTagHandlerTests
     private SetTagMembersCommandHandler TagMembersHandler() =>
         new(_uow.Object, _visibility.Object, _audit.Object, new MembershipDirectory(_uow.Object));
 
-    private static MembershipRecord CurrentIn(Guid kurinKey) =>
+    private static MembershipDto CurrentIn(Guid kurinKey) =>
         new(Guid.NewGuid(), kurinKey, 1, KurinBranch.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-1), null);
 
     private void TagsAre(bool enabled) =>
         _visibility.Setup(v => v.SettingsAsync(KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KurinTagSettingsState(enabled, EnabledByDefault: false, OwnTagsVisible: true));
+            .ReturnsAsync(new KurinTagSettingsStateModel(enabled, EnabledByDefault: false, OwnTagsVisible: true));
 
     private void InKurin(params Guid[] memberKeys) =>
         _memberships.Setup(m => m.GetRecordsInKurinAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(memberKeys
-                .Select(key => new KurinMembershipRecord(Guid.NewGuid(), key, null, MembershipKind.Youth, DateTime.UtcNow, null))
+                .Select(key => new KurinMembershipModel(Guid.NewGuid(), key, null, MembershipKind.Youth, DateTime.UtcNow, null))
                 .ToList());
 
     private static KurinTag Tag(string name) => new() { KurinKey = KurinKey, Name = name, ColorHex = KurinTagRules.Palette[0] };

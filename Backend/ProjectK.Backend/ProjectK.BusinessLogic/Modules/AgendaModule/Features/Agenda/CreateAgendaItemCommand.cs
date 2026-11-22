@@ -12,10 +12,10 @@ using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.AgendaModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -35,7 +35,7 @@ public sealed record CreateAgendaItemCommand : IRequest<ServiceResult<Guid>>
     public int RecurrenceByWeekday { get; init; }
     public DateTime? RecurrenceEndUtc { get; init; }
     public int? RecurrenceCount { get; init; }
-    public List<AgendaTargetInput> Targets { get; init; } = [];
+    public List<AgendaTargetRequest> Targets { get; init; } = [];
 }
 
 public sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAgendaItemCommand, ServiceResult<Guid>>
@@ -124,9 +124,9 @@ public sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAgend
         var targets = AgendaTrail.TargetsOf(item);
         var names = await AgendaTargetNames.LoadAsync(_memberships, _offices, _kurins, _tags, item.KurinKey, targets, cancellationToken);
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Agenda,
-                AuditActionNames.Agenda.Created,
+                AuditActionRules.Agenda.Created,
                 item.AgendaItemKey,
                 item.Title,
                 Changes: AuditChangeRules.Added([.. AgendaTrail.Of(item), (AgendaTrail.Targets, names.Describe(targets))]),

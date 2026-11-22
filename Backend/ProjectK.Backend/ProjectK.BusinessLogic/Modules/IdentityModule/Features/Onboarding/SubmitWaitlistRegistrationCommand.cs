@@ -13,10 +13,10 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
@@ -209,10 +209,10 @@ public sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<S
     {
         try
         {
-            var admins = await _userManager.GetUsersInRoleAsync(SystemRoleNames.Admin);
+            var admins = await _userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
             var applicant = $"{entry.FirstName} {entry.LastName}";
             var kurin = entry.IsSeniorKurin
-                ? KurinBranchNames.DescribeSenior(entry.ClaimedSeniorBranches)
+                ? KurinBranchRules.DescribeSenior(entry.ClaimedSeniorBranches)
                 : entry.IsPreparatoryKurin ? "підготовчий курінь"
                 : string.IsNullOrWhiteSpace(entry.ClaimedKurinNameOrNumber) ? null : $"курінь {entry.ClaimedKurinNameOrNumber}";
 

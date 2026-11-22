@@ -15,15 +15,15 @@ public class ArchiveDangerZoneJournalTests
         var userKey = Guid.NewGuid();
         var kurinKey = Guid.NewGuid();
 
-        var entry = ArchiveDangerZoneService.JournalEntry(AuditActionNames.Archive.DangerZoneEnded, userKey, kurinKey, "reason", "spent");
+        var entry = ArchiveDangerZoneService.JournalEntry(AuditActionRules.Archive.DangerZoneEnded, userKey, kurinKey, "reason", "spent");
 
         entry.Area.Should().Be(AuditArea.Archive);
-        entry.Action.Should().Be(AuditActionNames.Archive.DangerZoneEnded);
+        entry.Action.Should().Be(AuditActionRules.Archive.DangerZoneEnded);
         entry.SubjectKey.Should().Be(userKey);
         entry.SubjectLabel.Should().Be("Небезпечний режим");
         entry.SubjectMemberKey.Should().BeNull();
         entry.Note.Should().BeNull();
         entry.KurinKey.Should().Be(kurinKey);
-        entry.Changes.Should().BeEquivalentTo([new AuditChange("reason", null, "spent")]);
+        entry.Changes.Should().BeEquivalentTo([new AuditChangeDto("reason", null, "spent")]);
     }
 }

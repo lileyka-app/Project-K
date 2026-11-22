@@ -5,8 +5,8 @@ using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -56,7 +56,7 @@ public sealed class GetMyTasksQueryHandler : IRequestHandler<GetMyTasksQuery, Se
             .ToList());
     }
 
-    private static MyTaskDto ToRow(AgendaViewerItem item, MyKurinRefDto kurin, AgendaItemStatus status) => new()
+    private static MyTaskDto ToRow(AgendaViewerItemModel item, MyKurinRefDto kurin, AgendaItemStatus status) => new()
     {
         AgendaItemKey = item.AgendaItemKey,
         Kurin = kurin,

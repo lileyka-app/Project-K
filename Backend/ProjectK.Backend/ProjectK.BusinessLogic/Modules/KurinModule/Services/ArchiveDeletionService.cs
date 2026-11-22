@@ -4,8 +4,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -55,7 +55,7 @@ public sealed class ArchiveDeletionService
         if (left == 0 && _currentUser.UserId is { } userKey && _zone.Close(userKey, kurinKey) is not null)
         {
             await _audit.RecordAsync(
-                ArchiveDangerZoneService.JournalEntry(AuditActionNames.Archive.DangerZoneEnded, userKey, kurinKey, "reason", "spent"),
+                ArchiveDangerZoneService.JournalEntry(AuditActionRules.Archive.DangerZoneEnded, userKey, kurinKey, "reason", "spent"),
                 cancellationToken);
         }
 

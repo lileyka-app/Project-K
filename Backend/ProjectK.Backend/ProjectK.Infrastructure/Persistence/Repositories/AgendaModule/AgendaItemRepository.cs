@@ -2,9 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Infrastructure.Persistence;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
 
@@ -79,7 +79,7 @@ public class AgendaItemRepository : BaseEntityRepository<AgendaItem>, IAgendaIte
     }
 
     public async Task<IEnumerable<AgendaItem>> GetForViewerAsync(
-        AgendaViewerScope viewer,
+        AgendaViewerScopeModel viewer,
         DateTime? fromUtc,
         DateTime? toUtc,
         bool onlyDated,

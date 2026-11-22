@@ -2,6 +2,7 @@ using System.Security.Claims;
 using ProjectK.BusinessLogic.Modules.IdentityModule;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.API.Middleware;
 

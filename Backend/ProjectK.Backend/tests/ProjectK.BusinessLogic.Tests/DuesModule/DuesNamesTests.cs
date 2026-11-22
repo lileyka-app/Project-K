@@ -4,8 +4,8 @@ using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -15,10 +15,10 @@ public class DuesNamesTests
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Group = Guid.NewGuid();
 
-    private static readonly KurinMembershipRecord Staying =
+    private static readonly KurinMembershipModel Staying =
         new(Guid.NewGuid(), Guid.NewGuid(), Group, MembershipKind.Youth, new DateTime(2025, 9, 1), null);
 
-    private static readonly KurinMembershipRecord Left =
+    private static readonly KurinMembershipModel Left =
         new(Guid.NewGuid(), Guid.NewGuid(), Group, MembershipKind.Youth, new DateTime(2024, 9, 1), new DateTime(2026, 6, 1));
 
     private readonly Mock<IMemberDirectory> _members = new();
@@ -29,11 +29,11 @@ public class DuesNamesTests
         memberships.Setup(m => m.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync([Staying, Left]);
         memberships.Setup(m => m.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new KurinPerson(Person(Staying.MemberKey, "Остап", "Бондаренко"), Kurin, null)]);
+            .ReturnsAsync([new KurinPersonModel(Person(Staying.MemberKey, "Остап", "Бондаренко"), Kurin, null)]);
         return DuesNames.LoadAsync(memberships.Object, _members.Object, Kurin, CancellationToken.None);
     }
 
-    private static MemberSummary Person(Guid memberKey, string first, string last) =>
+    private static MemberSummaryModel Person(Guid memberKey, string first, string last) =>
         new(memberKey, Guid.NewGuid(), first, last, $"{memberKey}@example.org", null);
 
     [Fact]

@@ -6,11 +6,11 @@ using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Private;
 
-public sealed record GetPrivateScoreQuery(Guid KurinKey, ScorePeriodQuery Period) : IRequest<ServiceResult<PrivateScoreDto>>;
+public sealed record GetPrivateScoreQuery(Guid KurinKey, ScorePeriodRequest Period) : IRequest<ServiceResult<PrivateScoreDto>>;
 
 public sealed class GetPrivateScoreQueryHandler : IRequestHandler<GetPrivateScoreQuery, ServiceResult<PrivateScoreDto>>
 {

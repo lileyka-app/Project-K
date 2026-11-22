@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Contracts.IdentityModule;
 
@@ -15,5 +15,5 @@ namespace ProjectK.Common.Contracts.IdentityModule;
 public interface IDutySource
 {
     /// <summary>What waits on the viewer in their kurin from this source; empty when nothing does or nothing is theirs to do.</summary>
-    Task<IReadOnlyList<PendingDuty>> GetDutiesAsync(DutyViewer viewer, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default);
 }

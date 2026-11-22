@@ -7,7 +7,7 @@ using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
 
@@ -46,8 +46,8 @@ public sealed class ArchiveDangerZoneEnteredEventHandler : INotificationHandler<
 
     private async Task NotifyAsync(ArchiveDangerZoneEntered raised, CancellationToken cancellationToken)
     {
-        var zvyazkovyi = new MemberOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-        var kurinnyi = new MemberOffice(LeadershipType.Kurin, LeadershipRole.Kurinnuy);
+        var zvyazkovyi = new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+        var kurinnyi = new MemberOfficeModel(LeadershipType.Kurin, LeadershipRole.Kurinnuy);
         var holders = (await _unitOfWork.Leaderships.GetOfficeHoldersAsync(raised.KurinKey, LeadershipType.KV, cancellationToken))
             .Where(holder => holder.Office == zvyazkovyi)
             .Concat((await _unitOfWork.Leaderships.GetOfficeHoldersAsync(raised.KurinKey, LeadershipType.Kurin, cancellationToken))

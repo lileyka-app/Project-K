@@ -11,11 +11,11 @@ using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
@@ -186,7 +186,7 @@ public sealed class MemberCardService
         if (fields.HasFlag(CardField.Level)
             && await _members.GetCurrentDegreeAsync(memberKey, cancellationToken) is { } degree)
         {
-            level = PlastLevelNames.Of(degree.Level, degree.CarriedSkob);
+            level = PlastLevelRules.Of(degree.Level, degree.CarriedSkob);
             levelImage = degree.CatalogId is { } id ? _honours.GetById(id)?.ImageUrl : null;
         }
 
@@ -242,11 +242,11 @@ public sealed class MemberCardService
             checkedAtUtc);
     }
 
-    private PublicCardAwardDto ToPublic(ConfirmedAward award)
+    private PublicCardAwardDto ToPublic(ConfirmedAwardModel award)
     {
         if (award.Level is { } level)
         {
-            return new PublicCardAwardDto((int)level, KurinReportNames.AwardLevel(level), null, award.DateAcquired, "UPYu");
+            return new PublicCardAwardDto((int)level, KurinReportRules.AwardLevel(level), null, award.DateAcquired, "UPYu");
         }
 
         var item = _honours.GetById(award.CatalogId!);

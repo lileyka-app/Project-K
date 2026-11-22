@@ -132,10 +132,10 @@ public class SavedAccountHandlerTests
             {
                 UserKey = user.Id,
                 Email = user.Email!,
-                Tokens = new JwtResponse
+                Tokens = new JwtResponseDto
                 {
                     AccessToken = "access",
-                    RefreshToken = new ProjectK.Common.Dtos.IdentityModule.RefreshToken { Token = "issued", Expires = DateTime.UtcNow.AddDays(7) }
+                    RefreshToken = new ProjectK.Common.Dtos.IdentityModule.RefreshTokenDto { Token = "issued", Expires = DateTime.UtcNow.AddDays(7) }
                 }
             });
 

@@ -1,6 +1,6 @@
 using ClosedXML.Excel;
 using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Integrations.Spreadsheets;
 
@@ -12,7 +12,7 @@ public sealed class ClosedXmlSpreadsheetWriter : ISpreadsheetWriter
     /// Excel reads it in the system codepage unless it finds a BOM, so Ukrainian names arrive as
     /// mojibake on most machines, and dates come out as text.
     /// </summary>
-    public byte[] Write(IReadOnlyList<SheetTable> sheets)
+    public byte[] Write(IReadOnlyList<SheetTableModel> sheets)
     {
         using var workbook = new XLWorkbook();
 
@@ -25,7 +25,7 @@ public sealed class ClosedXmlSpreadsheetWriter : ISpreadsheetWriter
         // was empty, and an empty реєстр is still an answer — so it gets a sheet saying so.
         if (!workbook.Worksheets.Any())
         {
-            WriteSheet(workbook, new SheetTable("Порожньо", ["Немає даних"], []));
+            WriteSheet(workbook, new SheetTableModel("Порожньо", ["Немає даних"], []));
         }
 
         using var stream = new MemoryStream();
@@ -33,7 +33,7 @@ public sealed class ClosedXmlSpreadsheetWriter : ISpreadsheetWriter
         return stream.ToArray();
     }
 
-    private static void WriteSheet(XLWorkbook workbook, SheetTable table)
+    private static void WriteSheet(XLWorkbook workbook, SheetTableModel table)
     {
         var sheet = workbook.AddWorksheet(SafeSheetName(table.Name));
 

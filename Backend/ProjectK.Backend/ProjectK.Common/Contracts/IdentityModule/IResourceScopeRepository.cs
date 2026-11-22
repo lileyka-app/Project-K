@@ -1,6 +1,6 @@
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.IdentityModule;
 
@@ -17,7 +17,7 @@ public interface IResourceScopeRepository
     /// whether they are reachable at all, is only meaningful within one of them. Null means the
     /// resource does not exist there, which is the same answer as it not existing.
     /// </summary>
-    Task<ResourceScope?> GetScopeAsync(
+    Task<ResourceScopeModel?> GetScopeAsync(
         ResourceType resourceType,
         Guid resourceKey,
         Guid inKurinKey,
@@ -28,7 +28,7 @@ public interface IResourceScopeRepository
     /// one row per гілка of each kurin; empty for anything else. Whether they make the person a
     /// senior is <c>SeniorStandingRules</c>' to say.
     /// </summary>
-    Task<IReadOnlyList<MembershipBranchRow>> GetOpenMembershipBranchesAsync(
+    Task<IReadOnlyList<MembershipBranchRowModel>> GetOpenMembershipBranchesAsync(
         ResourceType resourceType,
         Guid resourceKey,
         CancellationToken cancellationToken = default);
@@ -48,7 +48,7 @@ public interface IResourceScopeRepository
     /// mentor assignments in force and the group they are a member of. Which of them the "own groups"
     /// tier counts is <c>LedGroupRules</c>' to say.
     /// </summary>
-    Task<LedGroupSourcesRow> GetLedGroupSourcesAsync(
+    Task<LedGroupSourcesRowModel> GetLedGroupSourcesAsync(
         Guid userKey,
         Guid kurinKey,
         CancellationToken cancellationToken = default);

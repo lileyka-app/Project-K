@@ -3,10 +3,10 @@ using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.ScoreModule;
 using ProjectK.Common.Rules.DuesModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.ScoreModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
@@ -17,7 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 /// </summary>
 public sealed class ScoreBook
 {
-    private readonly IReadOnlyDictionary<Guid, MemberSummary> _byMember;
+    private readonly IReadOnlyDictionary<Guid, MemberSummaryModel> _byMember;
     private readonly IReadOnlyDictionary<Guid, string> _byAccount;
 
     internal ScoreBook(
@@ -25,8 +25,8 @@ public sealed class ScoreBook
         DateOnly today,
         ScoreAlgorithm algorithm,
         ScoreLedger ledger,
-        IReadOnlyDictionary<Guid, KurinMembershipRecord> memberships,
-        IReadOnlyDictionary<Guid, MemberSummary> byMember,
+        IReadOnlyDictionary<Guid, KurinMembershipModel> memberships,
+        IReadOnlyDictionary<Guid, MemberSummaryModel> byMember,
         IReadOnlyDictionary<Guid, string> byAccount,
         IReadOnlyDictionary<Guid, string> groupNames,
         IReadOnlyList<ScoreRule> rules,
@@ -60,7 +60,7 @@ public sealed class ScoreBook
     public ScoreLedger Ledger { get; }
 
     /// <summary>Every membership the kurin has had, youths and not, by key.</summary>
-    public IReadOnlyDictionary<Guid, KurinMembershipRecord> Memberships { get; }
+    public IReadOnlyDictionary<Guid, KurinMembershipModel> Memberships { get; }
 
     public IReadOnlyDictionary<Guid, string> GroupNames { get; }
     public IReadOnlyList<ScoreRule> Rules { get; }
@@ -74,16 +74,16 @@ public sealed class ScoreBook
     public DateOnly FirstDay { get; }
 
     /// <summary>The days a request asks about; null when it names a stage that is not here.</summary>
-    public (ScorePeriod Period, ScorePeriodDto Dto)? ResolvePeriod(ScorePeriodQuery query)
+    public (ScorePeriodModel Period, ScorePeriodDto Dto)? ResolvePeriod(ScorePeriodRequest query)
     {
         if (query.StageKey is { } stageKey)
         {
             var stage = Stages.FirstOrDefault(s => s.ScoreStageKey == stageKey);
-            return stage is null ? null : (new ScorePeriod(stage.FromDate, stage.ToDate), StageDto(stage));
+            return stage is null ? null : (new ScorePeriodModel(stage.FromDate, stage.ToDate), StageDto(stage));
         }
 
         var year = query.Year ?? PlastYearRules.Of(Today);
-        return (new ScorePeriod(PlastYearRules.FirstDay(year), PlastYearRules.LastDay(year)), YearDto(year));
+        return (new ScorePeriodModel(PlastYearRules.FirstDay(year), PlastYearRules.LastDay(year)), YearDto(year));
     }
 
     /// <summary>Every пластовий рік from the first scored day to today, newest first, then the stages.</summary>
@@ -125,10 +125,10 @@ public sealed class ScoreBook
 
     public string GroupName(Guid? groupKey) => groupKey is { } key ? GroupNames.GetValueOrDefault(key, "—") : "—";
 
-    public MemberSummary? Person(Guid memberKey) => _byMember.GetValueOrDefault(memberKey);
+    public MemberSummaryModel? Person(Guid memberKey) => _byMember.GetValueOrDefault(memberKey);
 
     /// <summary>Everyone currently in the kurin's youth body, with the account they answer invitations from.</summary>
-    public IEnumerable<(KurinMembershipRecord Membership, MemberSummary Person)> CurrentYouths() =>
+    public IEnumerable<(KurinMembershipModel Membership, MemberSummaryModel Person)> CurrentYouths() =>
         Memberships.Values
             .Where(m => m.Kind == MembershipKind.Youth && m.LeftAtUtc is null)
             .Select(m => (m, _byMember.GetValueOrDefault(m.MemberKey)))

@@ -1,5 +1,6 @@
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.API.Middleware;
 

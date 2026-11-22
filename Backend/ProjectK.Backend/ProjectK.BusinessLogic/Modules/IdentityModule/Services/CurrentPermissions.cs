@@ -1,8 +1,8 @@
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -15,8 +15,8 @@ public sealed class CurrentPermissions : ICurrentPermissions
     private readonly ICurrentUserContext _currentUser;
     private readonly IKurinAccessPolicyReader _policies;
 
-    private KurinAccessPolicy? _policy;
-    private IReadOnlyCollection<Permission>? _permissions;
+    private KurinAccessPolicyModel? _policy;
+    private IReadOnlyCollection<PermissionModel>? _permissions;
 
     public CurrentPermissions(ICurrentUserContext currentUser, IKurinAccessPolicyReader policies)
     {
@@ -24,7 +24,7 @@ public sealed class CurrentPermissions : ICurrentPermissions
         _policies = policies;
     }
 
-    public async Task<IReadOnlyCollection<Permission>> GetAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyCollection<PermissionModel>> GetAsync(CancellationToken cancellationToken = default)
     {
         return _permissions ??= RolePermissionRules.Resolve(Roles(), await PolicyAsync(cancellationToken));
     }
@@ -45,7 +45,7 @@ public sealed class CurrentPermissions : ICurrentPermissions
 
     private IReadOnlyCollection<string> Roles() => _currentUser.Roles ?? [];
 
-    private async Task<KurinAccessPolicy> PolicyAsync(CancellationToken cancellationToken)
+    private async Task<KurinAccessPolicyModel> PolicyAsync(CancellationToken cancellationToken)
     {
         if (_policy is not null)
         {
@@ -54,7 +54,7 @@ public sealed class CurrentPermissions : ICurrentPermissions
 
         _policy = _currentUser.KurinKey is { } kurinKey
             ? await _policies.GetAsync(kurinKey, cancellationToken)
-            : KurinAccessPolicy.Default;
+            : KurinAccessPolicyModel.Default;
         return _policy;
     }
 }

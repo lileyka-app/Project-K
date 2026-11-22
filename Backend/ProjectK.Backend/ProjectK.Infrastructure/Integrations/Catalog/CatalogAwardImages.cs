@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Integrations.Catalog;
 
@@ -14,7 +14,7 @@ internal sealed class CatalogAwardImages : IAwardImagesCatalog
     private readonly CatalogStore _store;
     private readonly IHttpClientFactory _httpClients;
     private readonly ILogger<CatalogAwardImages> _logger;
-    private readonly ConcurrentDictionary<string, CatalogImage> _cache = new();
+    private readonly ConcurrentDictionary<string, CatalogImageModel> _cache = new();
 
     public CatalogAwardImages(CatalogStore store, IHttpClientFactory httpClients, ILogger<CatalogAwardImages> logger)
     {
@@ -23,7 +23,7 @@ internal sealed class CatalogAwardImages : IAwardImagesCatalog
         _logger = logger;
     }
 
-    public async Task<CatalogImage?> GetAwardImageAsync(int level, bool colored, CancellationToken cancellationToken = default)
+    public async Task<CatalogImageModel?> GetAwardImageAsync(int level, bool colored, CancellationToken cancellationToken = default)
     {
         if (!_store.State.AwardImages.TryGetValue(level, out var images))
         {
@@ -45,7 +45,7 @@ internal sealed class CatalogAwardImages : IAwardImagesCatalog
         {
             using var response = await _httpClients.CreateClient(CatalogClient.HttpClientName).GetAsync(url, cancellationToken);
             response.EnsureSuccessStatusCode();
-            var image = new CatalogImage(
+            var image = new CatalogImageModel(
                 await response.Content.ReadAsByteArrayAsync(cancellationToken),
                 response.Content.Headers.ContentType?.MediaType ?? "image/png");
             return _cache.GetOrAdd(url, image);

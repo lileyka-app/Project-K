@@ -5,9 +5,9 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 using GroupEntity = ProjectK.Common.Entities.KurinModule.Group;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
@@ -24,7 +24,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 /// </param>
 public sealed record ImportRosterCommand(
     Guid KurinKey,
-    IReadOnlyList<SheetRow> Rows,
+    IReadOnlyList<SheetRowDto> Rows,
     IReadOnlyList<ColumnMapping> Mapping,
     bool CreateMissingGroups,
     bool DryRun) : IRequest<ServiceResult<RosterImportReport>>, ITransactionalRequest;
@@ -281,7 +281,7 @@ public sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterCom
     /// its own; a name is not, and is trusted only together with a birthday — two juniors called
     /// Іван Петренко in one станиця is not a hypothetical.
     /// </summary>
-    private static MemberIdentity? MatchFor(RosterRow row, IReadOnlyCollection<MemberIdentity> candidates)
+    private static MemberIdentityModel? MatchFor(RosterRow row, IReadOnlyCollection<MemberIdentityModel> candidates)
     {
         if (row.Email is not null)
         {
@@ -316,7 +316,7 @@ public sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterCom
         Action<Guid> created,
         CancellationToken cancellationToken)
     {
-        var memberKey = await _people.CreateAsync(new ImportedMember(
+        var memberKey = await _people.CreateAsync(new ImportedMemberModel(
             kurinKey,
             groupKey == Guid.Empty ? null : groupKey,
             row.FirstName!,
@@ -362,7 +362,7 @@ public sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterCom
     }
 
     private async Task<string?> AttachAsync(
-        MemberIdentity person,
+        MemberIdentityModel person,
         Guid kurinKey,
         Guid groupKey,
         CancellationToken cancellationToken)

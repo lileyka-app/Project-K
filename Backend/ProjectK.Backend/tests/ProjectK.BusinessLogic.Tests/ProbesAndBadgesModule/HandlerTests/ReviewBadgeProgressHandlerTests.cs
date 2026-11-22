@@ -11,8 +11,8 @@ using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
@@ -60,9 +60,9 @@ public class ReviewBadgeProgressHandlerTests
     }
 
     [Theory]
-    [InlineData(BadgeProgressStatus.Submitted, true, AuditActionNames.Badge.Confirmed, "Confirmed")]
-    [InlineData(BadgeProgressStatus.Submitted, false, AuditActionNames.Badge.Rejected, "Rejected")]
-    [InlineData(BadgeProgressStatus.Confirmed, false, AuditActionNames.Badge.ConfirmationRemoved, "Rejected")]
+    [InlineData(BadgeProgressStatus.Submitted, true, AuditActionRules.Badge.Confirmed, "Confirmed")]
+    [InlineData(BadgeProgressStatus.Submitted, false, AuditActionRules.Badge.Rejected, "Rejected")]
+    [InlineData(BadgeProgressStatus.Confirmed, false, AuditActionRules.Badge.ConfirmationRemoved, "Rejected")]
     public async Task Handle_ShouldRecordTheDecisionInTheJournal(BadgeProgressStatus from, bool approved, string action, string to)
     {
         var memberKey = Guid.NewGuid();
@@ -81,7 +81,7 @@ public class ReviewBadgeProgressHandlerTests
         Assert.Equal("badge-1", entry.SubjectLabel);
         Assert.Equal(groupKey, entry.SubjectGroupKey);
         Assert.Equal("так", entry.Note);
-        Assert.Equal(new AuditChange("status", from.ToString(), to), Assert.Single(entry.Changes));
+        Assert.Equal(new AuditChangeDto("status", from.ToString(), to), Assert.Single(entry.Changes));
     }
 
     /// <summary>
@@ -99,7 +99,7 @@ public class ReviewBadgeProgressHandlerTests
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(reviewerUserKey);
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(reviewerUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(
+            .ReturnsAsync(new MemberSummaryModel(
                 Guid.NewGuid(), reviewerUserKey,
                 "Іван", "Петренко", "ivan@example.com", null));
 
@@ -129,7 +129,7 @@ public class ReviewBadgeProgressHandlerTests
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(reviewerUserKey);
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(reviewerUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummary?)null);
+            .ReturnsAsync((MemberSummaryModel?)null);
 
         var progress = CreateProgress(memberKey, badgeId, BadgeProgressStatus.Submitted);
         _badgeProgressRepositoryMock

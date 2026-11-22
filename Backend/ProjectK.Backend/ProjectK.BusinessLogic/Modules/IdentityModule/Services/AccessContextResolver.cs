@@ -3,8 +3,9 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -28,11 +29,11 @@ public sealed class AccessContextResolver : IAccessContextResolver
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<AccessContext> ResolveAsync(Guid userKey, CancellationToken cancellationToken = default)
+    public async Task<AccessContextModel> ResolveAsync(Guid userKey, CancellationToken cancellationToken = default)
     {
         var user = await _userManager.FindByIdAsync(userKey.ToString());
         return user is null
-            ? AccessContext.None(userKey)
+            ? AccessContextModel.None(userKey)
             : await ResolveAsync(user, cancellationToken);
     }
 
@@ -40,15 +41,15 @@ public sealed class AccessContextResolver : IAccessContextResolver
     /// The same for a user already in hand — the sign-in paths have just loaded one, and looking it
     /// up again by key would be a second round trip for an answer they are holding.
     /// </summary>
-    public async Task<AccessContext> ResolveAsync(AppUser user, CancellationToken cancellationToken = default)
+    public async Task<AccessContextModel> ResolveAsync(AppUser user, CancellationToken cancellationToken = default)
     {
-        var roles = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { SystemRoleNames.Member };
+        var roles = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { SystemRoleRules.Member };
 
         // The identity store is down to one role that means anything: Admin is granted to a person,
         // not to a person-in-a-kurin, and is the only thing that outlives the kurin they are in.
-        if (await _userManager.IsInRoleAsync(user, SystemRoleNames.Admin))
+        if (await _userManager.IsInRoleAsync(user, SystemRoleRules.Admin))
         {
-            roles.Add(SystemRoleNames.Admin);
+            roles.Add(SystemRoleRules.Admin);
         }
 
         // The account's choice is a bare key with no foreign key behind it, so it can outlive the
@@ -68,10 +69,10 @@ public sealed class AccessContextResolver : IAccessContextResolver
 
         foreach (var office in offices)
         {
-            roles.Add(SystemRoleNames.ForOffice(office.Type, office.Role));
+            roles.Add(SystemRoleRules.ForOffice(office.Type, office.Role));
         }
 
-        return new AccessContext(user.Id, kurinKey, [.. roles]);
+        return new AccessContextModel(user.Id, kurinKey, [.. roles]);
     }
 
     /// <summary>
@@ -87,7 +88,7 @@ public sealed class AccessContextResolver : IAccessContextResolver
     /// remembered on the account and never reaches this method again.
     /// </para>
     /// </summary>
-    private async Task<(Guid? KurinKey, IReadOnlyCollection<MemberOffice> Offices)> WhereTheyStandAsync(
+    private async Task<(Guid? KurinKey, IReadOnlyCollection<MemberOfficeModel> Offices)> WhereTheyStandAsync(
         Guid userKey,
         CancellationToken cancellationToken)
     {

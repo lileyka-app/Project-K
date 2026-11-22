@@ -3,9 +3,9 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 
@@ -42,7 +42,7 @@ public partial class DemoDataSeeder
         }
     }
 
-    private void SeedProbesFor(Person person, IReadOnlyList<CatalogProbe> probes, Person mentor, Person zvyazkovyi, Guid kurinKey)
+    private void SeedProbesFor(Person person, IReadOnlyList<CatalogProbeModel> probes, Person mentor, Person zvyazkovyi, Guid kurinKey)
     {
         switch (person.Level)
         {
@@ -93,7 +93,7 @@ public partial class DemoDataSeeder
     /// </summary>
     private void SignPoints(
         Person person,
-        CatalogProbe probe,
+        CatalogProbeModel probe,
         double fraction,
         Person mentor,
         Guid kurinKey,
@@ -111,7 +111,7 @@ public partial class DemoDataSeeder
             ? total
             : Math.Clamp((int)Math.Round(total * fraction), 1, Math.Max(1, total));
 
-        var mentorRole = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        var mentorRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
         var firstSignature = window?.From ?? Later(person.JoinedAtUtc.AddDays(30), DaysAgo(540));
         var lastSignature = window?.To ?? DaysAgo(_random.Next(3, 40));
         if (lastSignature <= firstSignature)
@@ -153,20 +153,20 @@ public partial class DemoDataSeeder
             progress.CompletedByName = mentor.FullName;
             progress.CompletedByRole = mentorRole;
             AddJournalEntry(
-                person, kurinKey, AuditArea.Probe, AuditActionNames.Probe.Completed, progress.ProbeProgressKey, probe.Title,
+                person, kurinKey, AuditArea.Probe, AuditActionRules.Probe.Completed, progress.ProbeProgressKey, probe.Title,
                 ProbeProgressStatus.InProgress, ProbeProgressStatus.Completed, mentor, mentorRole, completedAt, "Усі точки підписані");
         }
 
         if (status == ProbeProgressStatus.Verified && verifier is not null)
         {
             var verifiedAt = Earlier(progress.CompletedAtUtc!.Value.AddDays(_random.Next(2, 14)), _now.AddHours(-1));
-            var verifierRole = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+            var verifierRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
             progress.VerifiedAtUtc = verifiedAt;
             progress.VerifiedByUserKey = verifier.UserKey;
             progress.VerifiedByName = verifier.FullName;
             progress.VerifiedByRole = verifierRole;
             AddJournalEntry(
-                person, kurinKey, AuditArea.Probe, AuditActionNames.Probe.Verified, progress.ProbeProgressKey, probe.Title,
+                person, kurinKey, AuditArea.Probe, AuditActionRules.Probe.Verified, progress.ProbeProgressKey, probe.Title,
                 ProbeProgressStatus.Completed, ProbeProgressStatus.Verified, verifier, verifierRole, verifiedAt, "Перевірено на сходинах куреня");
         }
 
@@ -191,7 +191,7 @@ public partial class DemoDataSeeder
         };
 
         var taken = new HashSet<string>();
-        var mentorRole = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        var mentorRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
 
         for (var i = 0; i < confirmedCount; i++)
         {
@@ -221,7 +221,7 @@ public partial class DemoDataSeeder
             };
             AddSubmittedEntry(progress, person, submittedAt);
             AddJournalEntry(
-                person, kurinKey, AuditArea.Badge, AuditActionNames.Badge.Confirmed, progress.BadgeProgressKey, _catalog.GetBadgeTitle(badgeId),
+                person, kurinKey, AuditArea.Badge, AuditActionRules.Badge.Confirmed, progress.BadgeProgressKey, _catalog.GetBadgeTitle(badgeId),
                 BadgeProgressStatus.Submitted, BadgeProgressStatus.Confirmed, mentor, mentorRole, reviewedAt, note);
             _dbContext.BadgeProgresses.Add(progress);
         }
@@ -269,7 +269,7 @@ public partial class DemoDataSeeder
                 };
                 AddSubmittedEntry(progress, person, submittedAt);
                 AddJournalEntry(
-                    person, kurinKey, AuditArea.Badge, AuditActionNames.Badge.Rejected, progress.BadgeProgressKey, _catalog.GetBadgeTitle(badgeId),
+                    person, kurinKey, AuditArea.Badge, AuditActionRules.Badge.Rejected, progress.BadgeProgressKey, _catalog.GetBadgeTitle(badgeId),
                     BadgeProgressStatus.Submitted, BadgeProgressStatus.Rejected, mentor, mentorRole, reviewedAt, note);
                 _dbContext.BadgeProgresses.Add(progress);
             }
@@ -278,6 +278,6 @@ public partial class DemoDataSeeder
 
     private void AddSubmittedEntry(BadgeProgress progress, Person person, DateTime submittedAt, string? note = null) =>
         AddJournalEntry(
-            person, progress.KurinKey, AuditArea.Badge, AuditActionNames.Badge.Submitted, progress.BadgeProgressKey, _catalog.GetBadgeTitle(progress.BadgeId),
-            null, BadgeProgressStatus.Submitted, person, SystemRoleNames.Member, submittedAt, note);
+            person, progress.KurinKey, AuditArea.Badge, AuditActionRules.Badge.Submitted, progress.BadgeProgressKey, _catalog.GetBadgeTitle(progress.BadgeId),
+            null, BadgeProgressStatus.Submitted, person, SystemRoleRules.Member, submittedAt, note);
 }

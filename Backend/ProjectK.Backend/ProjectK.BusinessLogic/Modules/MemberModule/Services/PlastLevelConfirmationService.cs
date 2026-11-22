@@ -9,9 +9,9 @@ using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
@@ -64,7 +64,7 @@ public sealed class PlastLevelConfirmationService
         member!.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(member.PlastLevelHistory);
         member.UpdatedDate = level.ConfirmedAtUtc.Value;
 
-        await SaveAsync(AuditActionNames.Member.LevelConfirmed, member, before, cancellationToken);
+        await SaveAsync(AuditActionRules.Member.LevelConfirmed, member, before, cancellationToken);
         return new ServiceResult<PlastLevelHistoryDto>(ResultType.Success, level.ToDto());
     }
 
@@ -82,7 +82,7 @@ public sealed class PlastLevelConfirmationService
         member.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(member.PlastLevelHistory);
         member.UpdatedDate = _time.GetUtcNow().UtcDateTime;
 
-        await SaveAsync(AuditActionNames.Member.LevelRejected, member, before, cancellationToken);
+        await SaveAsync(AuditActionRules.Member.LevelRejected, member, before, cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 
@@ -133,7 +133,7 @@ public sealed class PlastLevelConfirmationService
     private async Task SaveAsync(string action, MemberEntity member, (string Field, object? Value)[] before, CancellationToken cancellationToken)
     {
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Member,
                 action,
                 member.MemberKey,

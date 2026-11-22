@@ -2,8 +2,9 @@ using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
 using ProjectK.Common.Rules.KraiModule;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Dtos.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -17,9 +18,9 @@ public class DuesConcessionGrantLedgerTests
     private static readonly Guid Group = Guid.NewGuid();
     private static readonly Guid Youth = Guid.NewGuid();
 
-    private static readonly DuesQuarter Q1 = new(2026, 1);
-    private static readonly DuesQuarter Q2 = new(2026, 2);
-    private static readonly DuesQuarter Q3 = new(2026, 3);
+    private static readonly DuesQuarterModel Q1 = new(2026, 1);
+    private static readonly DuesQuarterModel Q2 = new(2026, 2);
+    private static readonly DuesQuarterModel Q3 = new(2026, 3);
 
     private readonly List<KurinDuesRate> _kurinRates =
         [new() { KurinKey = Kurin, FromQuarter = Q1.Index, StanytsiaFull = 240, StanytsiaReduced = 180, KurinShare = 15 }];
@@ -33,10 +34,10 @@ public class DuesConcessionGrantLedgerTests
 
     private DuesLedger Ledger() => new(_kurinRates, _groupRates, _concessions, _charges, [], _grants);
 
-    private void Charge(params DuesQuarter[] quarters) =>
+    private void Charge(params DuesQuarterModel[] quarters) =>
         _charges.AddRange(quarters.Select(q => new DuesCharge { KurinKey = Kurin, GroupKey = Group, MembershipKey = Youth, Quarter = q.Index }));
 
-    private DuesConcessionGrant Grant(string name, string kind, decimal value, DuesParts parts, DuesQuarter from, DuesQuarter? to = null)
+    private DuesConcessionGrant Grant(string name, string kind, decimal value, DuesParts parts, DuesQuarterModel from, DuesQuarterModel? to = null)
     {
         var grant = new DuesConcessionGrant
         {
@@ -54,45 +55,45 @@ public class DuesConcessionGrantLedgerTests
         return grant;
     }
 
-    private IReadOnlyList<DuesAccountQuarter> Quarters() => Ledger().Accounts().Single().Quarters;
+    private IReadOnlyList<DuesAccountQuarterModel> Quarters() => Ledger().Accounts().Single().Quarters;
 
     [Fact]
     public void Percent_LowersOnlyTheNamedParts()
     {
-        Grant("Брат", KraiDuesNames.Percent, 50, DuesParts.Stanytsia | DuesParts.Group, Q1);
+        Grant("Брат", KraiDuesRules.Percent, 50, DuesParts.Stanytsia | DuesParts.Group, Q1);
         Charge(Q1);
 
         var quarter = Quarters().Single();
 
-        quarter.Charged.Should().Be(new DuesAmount(120, 15, 22.5m));
+        quarter.Charged.Should().Be(new DuesAmountModel(120, 15, 22.5m));
         quarter.ConcessionName.Should().Be("Брат");
     }
 
     [Fact]
     public void Amount_IsSharedBetweenThePartsInProportion()
     {
-        Grant("Знижка", KraiDuesNames.Amount, 100, DuesParts.Stanytsia | DuesParts.Kurin | DuesParts.Group, Q1);
+        Grant("Знижка", KraiDuesRules.Amount, 100, DuesParts.Stanytsia | DuesParts.Kurin | DuesParts.Group, Q1);
         Charge(Q1);
 
         var charged = Quarters().Single().Charged;
 
         charged.Total.Should().Be(200);
-        charged.Should().Be(new DuesAmount(160, 10, 30));
+        charged.Should().Be(new DuesAmountModel(160, 10, 30));
     }
 
     [Fact]
     public void Amount_NeverGoesBelowZero()
     {
-        Grant("Знижка", KraiDuesNames.Amount, 1000, DuesParts.Kurin, Q1);
+        Grant("Знижка", KraiDuesRules.Amount, 1000, DuesParts.Kurin, Q1);
         Charge(Q1);
 
-        Quarters().Single().Charged.Should().Be(new DuesAmount(240, 0, 45));
+        Quarters().Single().Charged.Should().Be(new DuesAmountModel(240, 0, 45));
     }
 
     [Fact]
     public void Exempt_FreesTheWholeQuarter()
     {
-        Grant("Звільнення", KraiDuesNames.Exempt, 0, DuesParts.Stanytsia | DuesParts.Krai | DuesParts.Kurin | DuesParts.Group, Q1);
+        Grant("Звільнення", KraiDuesRules.Exempt, 0, DuesParts.Stanytsia | DuesParts.Krai | DuesParts.Kurin | DuesParts.Group, Q1);
         Charge(Q1);
 
         Quarters().Single().Charged.Total.Should().Be(0);
@@ -102,25 +103,25 @@ public class DuesConcessionGrantLedgerTests
     public void TheCheapest_OfTheKurinsPilhaAndTheKraisPilhy_Counts()
     {
         _concessions.Add(new DuesConcession { KurinKey = Kurin, MembershipKey = Youth, FromQuarter = Q1.Index, IsConcession = true });
-        Grant("Мала", KraiDuesNames.Percent, 10, DuesParts.Stanytsia, Q1);
-        Grant("Велика", KraiDuesNames.Percent, 50, DuesParts.Stanytsia, Q2);
+        Grant("Мала", KraiDuesRules.Percent, 10, DuesParts.Stanytsia, Q1);
+        Grant("Велика", KraiDuesRules.Percent, 50, DuesParts.Stanytsia, Q2);
         Charge(Q1, Q2);
 
         var quarters = Quarters();
 
         // Q1: the kurin's пільга (180) beats 10 % off (216).
-        quarters[0].Charged.Should().Be(new DuesAmount(180, 15, 45));
+        quarters[0].Charged.Should().Be(new DuesAmountModel(180, 15, 45));
         quarters[0].ConcessionName.Should().BeNull();
         quarters[0].IsConcession.Should().BeTrue();
         // Q2: 50 % off the full станиця part (120) beats both.
-        quarters[1].Charged.Should().Be(new DuesAmount(120, 15, 45));
+        quarters[1].Charged.Should().Be(new DuesAmountModel(120, 15, 45));
         quarters[1].ConcessionName.Should().Be("Велика");
     }
 
     [Fact]
     public void Grant_CoversOnlyItsQuarters()
     {
-        Grant("Брат", KraiDuesNames.Exempt, 0, DuesParts.Group, Q2, Q2);
+        Grant("Брат", KraiDuesRules.Exempt, 0, DuesParts.Group, Q2, Q2);
         Charge(Q1, Q2, Q3);
 
         Quarters().Select(q => q.Charged.Group).Should().Equal(45, 0, 45);
@@ -130,28 +131,28 @@ public class DuesConcessionGrantLedgerTests
     public void Priced_KeepsThePriceWithoutTheKraisPilhy_ForTheReport()
     {
         _concessions.Add(new DuesConcession { KurinKey = Kurin, MembershipKey = Youth, FromQuarter = Q1.Index, IsConcession = true });
-        var grant = Grant("Звільнення", KraiDuesNames.Exempt, 0, DuesParts.Stanytsia, Q1);
+        var grant = Grant("Звільнення", KraiDuesRules.Exempt, 0, DuesParts.Stanytsia, Q1);
         Charge(Q1);
 
         var price = Ledger().Priced(Youth, Group, Q1);
 
         price.Grant.Should().BeSameAs(grant);
-        price.WithoutGrants.Should().Be(new DuesAmount(180, 15, 45));
-        price.Amount.Should().Be(new DuesAmount(0, 15, 45));
+        price.WithoutGrants.Should().Be(new DuesAmountModel(180, 15, 45));
+        price.Amount.Should().Be(new DuesAmountModel(0, 15, 45));
     }
 
     [Fact]
     public void Rule_RoundsToCents_AndTheCentsAddUp()
     {
-        var rule = new DuesConcessionRule("x", "x", KraiDuesNames.Amount, 10, DuesParts.Stanytsia | DuesParts.Kurin | DuesParts.Group);
+        var rule = new DuesConcessionRuleDto("x", "x", KraiDuesRules.Amount, 10, DuesParts.Stanytsia | DuesParts.Kurin | DuesParts.Group);
 
-        var result = rule.Apply(new DuesAmount(1, 1, 1));
+        var result = rule.Apply(new DuesAmountModel(1, 1, 1));
 
         (3 - result.Total).Should().Be(3);
-        result.Should().Be(new DuesAmount(0, 0, 0));
+        result.Should().Be(new DuesAmountModel(0, 0, 0));
 
-        var third = new DuesConcessionRule("y", "y", KraiDuesNames.Amount, 1, DuesParts.Stanytsia | DuesParts.Kurin | DuesParts.Group)
-            .Apply(new DuesAmount(10, 10, 10));
+        var third = new DuesConcessionRuleDto("y", "y", KraiDuesRules.Amount, 1, DuesParts.Stanytsia | DuesParts.Kurin | DuesParts.Group)
+            .Apply(new DuesAmountModel(10, 10, 10));
         third.Total.Should().Be(29);
     }
 }

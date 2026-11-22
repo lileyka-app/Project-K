@@ -9,7 +9,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 
@@ -27,10 +27,10 @@ public class GetThirdProbersQueryTests
     private readonly Mock<IMemberProbeLine> _line = new();
     private readonly Mock<IProbesAndBadgesAccess> _access = new();
     private readonly Guid _kurinKey = Guid.NewGuid();
-    private readonly KurinPerson _withFile;
-    private readonly KurinPerson _justClosed;
-    private readonly KurinPerson _stillOnSecond;
-    private readonly KurinPerson _notMine;
+    private readonly KurinPersonModel _withFile;
+    private readonly KurinPersonModel _justClosed;
+    private readonly KurinPersonModel _stillOnSecond;
+    private readonly KurinPersonModel _notMine;
 
     public GetThirdProbersQueryTests()
     {
@@ -79,7 +79,7 @@ public class GetThirdProbersQueryTests
         ]);
     }
 
-    private KurinPerson Person(string first, string last) => KurinPeople.Of(Guid.NewGuid(), null, _kurinKey, null, first, last, "x@example.com", null);
+    private KurinPersonModel Person(string first, string last) => KurinPeople.Of(Guid.NewGuid(), null, _kurinKey, null, first, last, "x@example.com", null);
 
     [Fact]
     public async Task ListsTheThirdProbersTheCallerMaySign_WithStagesAndCounts()

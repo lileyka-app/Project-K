@@ -6,4 +6,4 @@ public sealed record GroupedProbeDto(
     string Title,
     int PointsCount,
     int SectionsCount,
-    IReadOnlyList<ProbeSection> Sections);
+    IReadOnlyList<ProbeSectionDto> Sections);

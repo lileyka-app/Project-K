@@ -1,4 +1,5 @@
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Common.Contracts.ProbesAndBadgesModule;
 
@@ -8,7 +9,7 @@ public interface IProbesCatalog
     /// <summary>The same counter as <see cref="IBadgesCatalog.Version"/>.</summary>
     long Version { get; }
 
-    IReadOnlyList<Probe> GetAll();
+    IReadOnlyList<ProbeModel> GetAll();
 
-    Probe? GetById(string id);
+    ProbeModel? GetById(string id);
 }

@@ -26,11 +26,11 @@ internal sealed class KurinAuditEventConfiguration : IEntityTypeConfiguration<Ku
         builder.Property(e => e.Changes)
             .HasConversion(
                 changes => JsonSerializer.Serialize(changes, (JsonSerializerOptions?)null),
-                json => JsonSerializer.Deserialize<List<AuditChange>>(json, (JsonSerializerOptions?)null) ?? new List<AuditChange>(),
-                new ValueComparer<List<AuditChange>>(
+                json => JsonSerializer.Deserialize<List<AuditChangeDto>>(json, (JsonSerializerOptions?)null) ?? new List<AuditChangeDto>(),
+                new ValueComparer<List<AuditChangeDto>>(
                     (a, b) => JsonSerializer.Serialize(a, (JsonSerializerOptions?)null) == JsonSerializer.Serialize(b, (JsonSerializerOptions?)null),
                     changes => JsonSerializer.Serialize(changes, (JsonSerializerOptions?)null).GetHashCode(),
-                    changes => JsonSerializer.Deserialize<List<AuditChange>>(JsonSerializer.Serialize(changes, (JsonSerializerOptions?)null), (JsonSerializerOptions?)null)!))
+                    changes => JsonSerializer.Deserialize<List<AuditChangeDto>>(JsonSerializer.Serialize(changes, (JsonSerializerOptions?)null), (JsonSerializerOptions?)null)!))
             .IsRequired();
         builder.HasIndex(e => new { e.KurinKey, e.OccurredAtUtc }).IsDescending(false, true);
         builder.HasIndex(e => new { e.SubjectMemberKey, e.OccurredAtUtc });

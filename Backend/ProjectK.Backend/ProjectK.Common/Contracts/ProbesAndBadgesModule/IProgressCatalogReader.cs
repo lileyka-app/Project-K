@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Common.Contracts.ProbesAndBadgesModule;
 
@@ -11,7 +11,7 @@ namespace ProjectK.Common.Contracts.ProbesAndBadgesModule;
 public interface IProgressCatalogReader
 {
     /// <summary>Every probe with its point ids, in catalogue order.</summary>
-    IReadOnlyList<CatalogProbe> GetProbes();
+    IReadOnlyList<CatalogProbeModel> GetProbes();
 
     /// <summary>Every вмілість id, in catalogue order.</summary>
     IReadOnlyList<string> GetBadgeIds();

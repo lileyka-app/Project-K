@@ -6,7 +6,7 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 
 internal static class ProfileMapping
 {
-    public static KraiProfileEditorDto ToEditorDto(this Krai krai, int revision, KraiProfileDocument document) => new(
+    public static KraiProfileEditorDto ToEditorDto(this Krai krai, int revision, KraiProfileDocumentDto document) => new(
         KraiCode: krai.Code,
         KraiName: krai.Name,
         Revision: revision,
@@ -20,7 +20,7 @@ internal static class ProfileMapping
         Note: revision.Note);
 
     /// <summary>The fields a kurin may hide, in the profile's order, each marked as it stands in <paramref name="hiddenJson"/>.</summary>
-    public static IReadOnlyList<KurinCardFieldDto> ToCardFieldDtos(this KraiCardFieldsSettings card, string? hiddenJson)
+    public static IReadOnlyList<KurinCardFieldDto> ToCardFieldDtos(this KraiCardFieldsSettingsDto card, string? hiddenJson)
     {
         var hidden = KurinHiddenCardFieldRules.Read(hiddenJson);
         return card.Hideable().Select(field => new KurinCardFieldDto(field.Key, field.Label, hidden.Contains(field.Key))).ToList();

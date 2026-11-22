@@ -7,8 +7,8 @@ using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Duties;
 
@@ -56,10 +56,10 @@ public sealed class GetMyDutiesQueryHandler : IRequestHandler<GetMyDutiesQuery, 
 
             var kurinKey = context.Membership.KurinKey;
             var permissions = await _permissions.ResolveAsync(context.Roles, kurinKey, cancellationToken);
-            var viewer = new DutyViewer(kurinKey, context.Viewer, new DutyRights(permissions, context.LedGroupKeys));
+            var viewer = new DutyViewerModel(kurinKey, context.Viewer, new DutyRightsModel(permissions, context.LedGroupKeys));
             var kurin = MyKurinRefDto.Of(context.Membership, _currentUser.KurinKey);
 
-            var found = new List<PendingDuty>();
+            var found = new List<PendingDutyModel>();
             foreach (var source in _sources)
             {
                 found.AddRange(await source.GetDutiesAsync(viewer, cancellationToken));
@@ -81,7 +81,7 @@ public sealed class GetMyDutiesQueryHandler : IRequestHandler<GetMyDutiesQuery, 
         });
     }
 
-    private static MyDutyDto ToDto(PendingDuty duty, MyKurinRefDto kurin)
+    private static MyDutyDto ToDto(PendingDutyModel duty, MyKurinRefDto kurin)
     {
         var dto = new MyDutyDto
         {

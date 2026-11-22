@@ -4,9 +4,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.MemberModule;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
@@ -67,9 +67,9 @@ public sealed class MembershipMoves
             ? await _unitOfWork.Groups.GetByKeyAsync(groupKey, cancellationToken)
             : null;
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Membership,
-                AuditActionNames.Membership.Left,
+                AuditActionRules.Membership.Left,
                 membership.MembershipKey,
                 personName,
                 membership.MemberKey,
@@ -85,7 +85,7 @@ public sealed class MembershipMoves
     }
 
     /// <summary>Opens a membership in a kurin, outside any гурток.</summary>
-    public async Task<MembershipEntity> OpenAsync(MemberSummary person, Guid kurinKey, MembershipKind kind, CancellationToken cancellationToken)
+    public async Task<MembershipEntity> OpenAsync(MemberSummaryModel person, Guid kurinKey, MembershipKind kind, CancellationToken cancellationToken)
     {
         var membership = new MembershipEntity
         {
@@ -98,9 +98,9 @@ public sealed class MembershipMoves
 
         _unitOfWork.Memberships.Open(membership);
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Membership,
-                AuditActionNames.Membership.Joined,
+                AuditActionRules.Membership.Joined,
                 membership.MembershipKey,
                 person.FullName,
                 person.MemberKey,

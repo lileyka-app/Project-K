@@ -2,12 +2,12 @@ using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Infrastructure.Tests.KurinModule.RepositoryTests.Integration;
 
@@ -23,8 +23,8 @@ public class OfficesAreKurinScopedTests
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options);
 
-    private static readonly MemberOffice Vykhovnyk = new(LeadershipType.KV, LeadershipRole.Vykhovnyk);
-    private static readonly MemberOffice Zvyazkovyi = new(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+    private static readonly MemberOfficeModel Vykhovnyk = new(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly MemberOfficeModel Zvyazkovyi = new(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
 
     private sealed record Person(Guid MemberKey, Guid UserKey);
 
@@ -186,7 +186,7 @@ public class OfficesAreKurinScopedTests
     }
 
     /// <summary>What the member module answers for an account in a kurin: its seats, with an assignment counted.</summary>
-    private static async Task<IReadOnlyList<MemberOffice>> OfficesInAsync(AppDbContext context, Person person, Guid kurinKey) =>
+    private static async Task<IReadOnlyList<MemberOfficeModel>> OfficesInAsync(AppDbContext context, Person person, Guid kurinKey) =>
         MentorOfficeRules.WithAssignment(
             await new LeadershipRepository(context).GetActiveOfficesForAccountInKurinAsync(person.UserKey, kurinKey),
             await new MentorAssignmentRepository(context).HasActiveInKurinAsync(person.UserKey, kurinKey));

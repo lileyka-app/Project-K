@@ -1,5 +1,5 @@
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Common.Contracts.ProbesAndBadgesModule;
 
@@ -14,7 +14,7 @@ namespace ProjectK.Common.Contracts.ProbesAndBadgesModule;
 public interface IMemberProgressDirectory
 {
     /// <summary>Everything one person has taken and earned, in one call.</summary>
-    Task<MemberProgress> GetForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<MemberProgressDto> GetForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>How many вмілості of these people are handed in and waiting to be confirmed.</summary>
     Task<int> CountSubmittedBadgesAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default);
@@ -32,14 +32,14 @@ public interface IMemberProgressDirectory
     /// Everything earned in one kurin that is worth points: вмілості confirmed, points of проби
     /// signed, проби verified — each with its day. One call for the whole kurin.
     /// </summary>
-    Task<KurinProgressFacts> GetFactsForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<KurinProgressFactsModel> GetFactsForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// What the звіт куреня prints for each of these people, keyed by member. One call for the
     /// whole roster: the report used to read the progress tables itself, which was the last place
     /// outside this module to do so.
     /// </summary>
-    Task<IReadOnlyDictionary<Guid, MemberProgressDetail>> GetDetailsForMembersAsync(
+    Task<IReadOnlyDictionary<Guid, MemberProgressDetailModel>> GetDetailsForMembersAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default);
 }

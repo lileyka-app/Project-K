@@ -34,14 +34,14 @@ public static partial class KraiProfileJsonRules
     };
 
     /// <summary>Reads a stored document; throws <see cref="JsonException"/> when it is not one.</summary>
-    public static KraiProfileDocument Parse(string? json)
+    public static KraiProfileDocumentDto Parse(string? json)
     {
         return string.IsNullOrWhiteSpace(json)
-            ? new KraiProfileDocument()
-            : JsonSerializer.Deserialize<KraiProfileDocument>(json, ReadOptions) ?? new KraiProfileDocument();
+            ? new KraiProfileDocumentDto()
+            : JsonSerializer.Deserialize<KraiProfileDocumentDto>(json, ReadOptions) ?? new KraiProfileDocumentDto();
     }
 
-    public static string Serialize(KraiProfileDocument document)
+    public static string Serialize(KraiProfileDocumentDto document)
     {
         return JsonSerializer.Serialize(document, WriteOptions);
     }
@@ -50,32 +50,32 @@ public static partial class KraiProfileJsonRules
     /// The document as it is saved: codes lower-cased, blanks and repeats dropped, empty lists
     /// left out so they keep meaning "not set".
     /// </summary>
-    public static KraiProfileDocument Normalize(KraiProfileDocument document)
+    public static KraiProfileDocumentDto Normalize(KraiProfileDocumentDto document)
     {
         var catalog = document.Catalog;
         var locale = document.Locale;
         var card = document.CardFields;
         var dues = document.Dues;
 
-        return new KraiProfileDocument
+        return new KraiProfileDocumentDto
         {
-            Catalog = catalog is null ? null : Empty(new KraiCatalogDocument
+            Catalog = catalog is null ? null : Empty(new KraiCatalogDocumentDto
             {
                 BadgeSources = List(catalog.BadgeSources?.Select(code => code?.Trim().ToLowerInvariant())),
                 HiddenBadges = List(catalog.HiddenBadges?.Select(id => id?.Trim()))
             }),
-            Locale = locale is null ? null : Empty(new KraiLocaleDocument
+            Locale = locale is null ? null : Empty(new KraiLocaleDocumentDto
             {
                 Currency = TextRules.TrimOrNull(locale.Currency)?.ToUpperInvariant(),
                 TimeZone = TextRules.TrimOrNull(locale.TimeZone),
                 NumberLocale = TextRules.TrimOrNull(locale.NumberLocale)
             }),
-            CardFields = card is null ? null : Empty(new KraiCardFieldsDocument
+            CardFields = card is null ? null : Empty(new KraiCardFieldsDocumentDto
             {
                 Fields = Modes(card.Fields),
                 Extra = Extra(card.Extra)
             }),
-            Dues = dues is null ? null : Empty(new KraiDuesDocument
+            Dues = dues is null ? null : Empty(new KraiDuesDocumentDto
             {
                 Upstream = TextRules.TrimOrNull(dues.Upstream)?.ToLowerInvariant(),
                 Concessions = Concessions(dues.Concessions)
@@ -87,7 +87,7 @@ public static partial class KraiProfileJsonRules
     /// <summary>Whether <paramref name="code"/> can name a край: 2 to 8 lowercase latin letters.</summary>
     public static bool IsKraiCode(string code) => KraiCodePattern().IsMatch(code);
 
-    public static IReadOnlyList<string> Validate(KraiProfileDocument document)
+    public static IReadOnlyList<string> Validate(KraiProfileDocumentDto document)
     {
         var errors = new List<string>();
 
@@ -126,7 +126,7 @@ public static partial class KraiProfileJsonRules
             errors.AddRange(CardFieldErrors(card));
         }
 
-        if (document.Dues?.Upstream is { } upstream && !KraiDuesNames.Upstreams.Contains(upstream))
+        if (document.Dues?.Upstream is { } upstream && !KraiDuesRules.Upstreams.Contains(upstream))
         {
             errors.Add($"Dues go upstream to stanytsia, krai or both, not '{upstream}'.");
         }
@@ -139,15 +139,15 @@ public static partial class KraiProfileJsonRules
         return errors;
     }
 
-    private static IEnumerable<string> CardFieldErrors(KraiCardFieldsDocument card)
+    private static IEnumerable<string> CardFieldErrors(KraiCardFieldsDocumentDto card)
     {
         foreach (var (field, mode) in card.Fields ?? new Dictionary<string, string>())
         {
-            if (!KraiCardFieldNames.Configurable.ContainsKey(field))
+            if (!KraiCardFieldRules.Configurable.ContainsKey(field))
             {
                 yield return $"Card field '{field}' is not configurable.";
             }
-            else if (!KraiCardFieldNames.Modes.Contains(mode))
+            else if (!KraiCardFieldRules.Modes.Contains(mode))
             {
                 yield return $"Card field '{field}' is required, optional or hidden, not '{mode}'.";
             }
@@ -171,7 +171,7 @@ public static partial class KraiProfileJsonRules
                 yield return $"Field '{field.Key}' needs a label of 1 to {MaxLabelLength} characters.";
             }
 
-            if (!KraiCardFieldNames.Types.Contains(field.Type))
+            if (!KraiCardFieldRules.Types.Contains(field.Type))
             {
                 yield return $"Field '{field.Key}' is text or date, not '{field.Type}'.";
             }
@@ -192,38 +192,38 @@ public static partial class KraiProfileJsonRules
         return modes is { Count: > 0 } ? modes : null;
     }
 
-    private static IReadOnlyList<KraiCardExtraField>? Extra(IReadOnlyList<KraiCardExtraField>? fields)
+    private static IReadOnlyList<KraiCardExtraFieldDto>? Extra(IReadOnlyList<KraiCardExtraFieldDto>? fields)
     {
         var list = fields?
             .Where(field => field is not null && !string.IsNullOrWhiteSpace(field.Key))
-            .Select(field => new KraiCardExtraField
+            .Select(field => new KraiCardExtraFieldDto
             {
                 Key = field.Key.Trim(),
                 Label = field.Label?.Trim() ?? string.Empty,
-                Type = TextRules.TrimOrNull(field.Type)?.ToLowerInvariant() ?? KraiCardFieldNames.Text,
+                Type = TextRules.TrimOrNull(field.Type)?.ToLowerInvariant() ?? KraiCardFieldRules.Text,
                 Required = field.Required
             })
             .ToList();
         return list is { Count: > 0 } ? list : null;
     }
 
-    private static IReadOnlyList<KraiConcessionDocument>? Concessions(IReadOnlyList<KraiConcessionDocument>? concessions)
+    private static IReadOnlyList<KraiConcessionDocumentDto>? Concessions(IReadOnlyList<KraiConcessionDocumentDto>? concessions)
     {
         var list = concessions?
             .Where(c => c is not null)
-            .Select(c => new KraiConcessionDocument
+            .Select(c => new KraiConcessionDocumentDto
             {
                 Key = c.Key?.Trim() ?? string.Empty,
                 Name = c.Name?.Trim() ?? string.Empty,
                 Kind = c.Kind?.Trim().ToLowerInvariant() ?? string.Empty,
-                Value = c.Kind?.Trim().ToLowerInvariant() == KraiDuesNames.Exempt ? null : c.Value,
+                Value = c.Kind?.Trim().ToLowerInvariant() == KraiDuesRules.Exempt ? null : c.Value,
                 AppliesTo = List(c.AppliesTo?.Select(part => part?.Trim().ToLowerInvariant()))
             })
             .ToList();
         return list is { Count: > 0 } ? list : null;
     }
 
-    private static IEnumerable<string> ConcessionErrors(IReadOnlyList<KraiConcessionDocument> concessions)
+    private static IEnumerable<string> ConcessionErrors(IReadOnlyList<KraiConcessionDocumentDto> concessions)
     {
         if (concessions.Count > MaxConcessions)
         {
@@ -248,15 +248,15 @@ public static partial class KraiProfileJsonRules
                 yield return $"Concession '{concession.Key}' needs a name of 1 to 80 characters.";
             }
 
-            if (!KraiDuesNames.ConcessionKinds.Contains(concession.Kind))
+            if (!KraiDuesRules.ConcessionKinds.Contains(concession.Kind))
             {
                 yield return $"Concession '{name}' is percent, amount or exempt, not '{concession.Kind}'.";
             }
-            else if (concession.Kind == KraiDuesNames.Percent && concession.Value is not (> 0 and <= 100))
+            else if (concession.Kind == KraiDuesRules.Percent && concession.Value is not (> 0 and <= 100))
             {
                 yield return $"Concession '{name}' takes off more than 0 and at most 100 percent.";
             }
-            else if (concession.Kind == KraiDuesNames.Amount && concession.Value is not > 0)
+            else if (concession.Kind == KraiDuesRules.Amount && concession.Value is not > 0)
             {
                 yield return $"Concession '{name}' must take off more than zero.";
             }
@@ -267,7 +267,7 @@ public static partial class KraiProfileJsonRules
             }
             else
             {
-                foreach (var part in parts.Where(part => !KraiDuesNames.Parts.Contains(part)))
+                foreach (var part in parts.Where(part => !KraiDuesRules.Parts.Contains(part)))
                 {
                     yield return $"Concession '{name}' names an unknown part of the dues '{part}'.";
                 }

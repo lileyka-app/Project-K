@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Infrastructure.Persistence;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
@@ -34,7 +34,7 @@ public class MentorAssignmentRepository : BaseEntityRepository<MentorAssignment>
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<GroupRef>> GetActiveGroupsAsync(Guid mentorUserKey, Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<GroupRefDto>> GetActiveGroupsAsync(Guid mentorUserKey, Guid kurinKey, CancellationToken cancellationToken = default)
     {
         // A record cannot be translated under Distinct/OrderBy, so the pair is read flat and wrapped after.
         var groups = await Context.MentorAssignments
@@ -44,7 +44,7 @@ public class MentorAssignmentRepository : BaseEntityRepository<MentorAssignment>
             .Distinct()
             .OrderBy(group => group.Name)
             .ToListAsync(cancellationToken);
-        return groups.Select(group => new GroupRef(group.GroupKey, group.Name)).ToList();
+        return groups.Select(group => new GroupRefDto(group.GroupKey, group.Name)).ToList();
     }
 
     public Task<bool> HasActiveInKurinAsync(Guid mentorUserKey, Guid kurinKey, CancellationToken cancellationToken = default)
@@ -56,7 +56,7 @@ public class MentorAssignmentRepository : BaseEntityRepository<MentorAssignment>
             select assignment)
             .AnyAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<MemberLookupRow>> GetActiveMentorsInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<MemberLookupRowModel>> GetActiveMentorsInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var mentors = await (from assignment in Context.MentorAssignments
                              join assigned in Context.Groups on assignment.GroupKey equals assigned.GroupKey
@@ -68,7 +68,7 @@ public class MentorAssignmentRepository : BaseEntityRepository<MentorAssignment>
             .ToListAsync(cancellationToken);
 
         return mentors
-            .Select(mentor => new MemberLookupRow(
+            .Select(mentor => new MemberLookupRowModel(
                 mentor.MemberKey,
                 mentor.UserKey,
                 mentor.FirstName,

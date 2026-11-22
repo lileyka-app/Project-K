@@ -6,10 +6,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Dtos.DuesModule;
 
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Services;
 
@@ -30,7 +30,7 @@ public sealed class KraiProfileDirectory : IKraiProfileDirectory
         _logger = logger;
     }
 
-    public Task<KraiProfile?> GetForKraiAsync(string kraiCode, CancellationToken cancellationToken = default)
+    public Task<KraiProfileDto?> GetForKraiAsync(string kraiCode, CancellationToken cancellationToken = default)
     {
         return _cache.GetOrCreateAsync(
             BackendCacheRules.KraiProfileReads,
@@ -39,7 +39,7 @@ public sealed class KraiProfileDirectory : IKraiProfileDirectory
             cancellationToken);
     }
 
-    public async Task<KraiProfile?> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<KraiProfileDto?> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
         if (kurin is null || await GetForKraiAsync(kurin.KraiCode, cancellationToken) is not { } profile)
@@ -52,7 +52,7 @@ public sealed class KraiProfileDirectory : IKraiProfileDirectory
         return hidden.Count == 0 ? profile : profile with { CardFields = profile.CardFields.HidingFor(hidden) };
     }
 
-    private async Task<KraiProfile?> BuildAsync(string kraiCode, CancellationToken cancellationToken)
+    private async Task<KraiProfileDto?> BuildAsync(string kraiCode, CancellationToken cancellationToken)
     {
         var krai = await _unitOfWork.Krais.GetAsync(kraiCode, cancellationToken);
         if (krai is null)
@@ -64,11 +64,11 @@ public sealed class KraiProfileDirectory : IKraiProfileDirectory
         return Resolve(krai, revision, Read(revision));
     }
 
-    private KraiProfileDocument Read(KraiProfileRevision? revision)
+    private KraiProfileDocumentDto Read(KraiProfileRevision? revision)
     {
         if (revision is null)
         {
-            return new KraiProfileDocument();
+            return new KraiProfileDocumentDto();
         }
 
         // A revision newer than this Lilejka understands is still read: fields it does not know
@@ -83,53 +83,53 @@ public sealed class KraiProfileDirectory : IKraiProfileDirectory
             // A broken profile must not take the kurins of its край down with it; they work on
             // the values in code until an admin saves a good one.
             _logger.LogError(exception, "Profile revision {Revision} of край {Krai} is not valid JSON; using the defaults.", revision.Revision, revision.KraiCode);
-            return new KraiProfileDocument();
+            return new KraiProfileDocumentDto();
         }
     }
 
-    private static KraiProfile Resolve(Krai krai, KraiProfileRevision? revision, KraiProfileDocument document)
+    private static KraiProfileDto Resolve(Krai krai, KraiProfileRevision? revision, KraiProfileDocumentDto document)
     {
         var catalog = document.Catalog;
         var locale = document.Locale;
 
-        return new KraiProfile(
+        return new KraiProfileDto(
             krai.Code,
             krai.Name,
             revision?.Revision ?? 0,
-            new KraiCatalogSettings(
+            new KraiCatalogSettingsDto(
                 BadgeSources: Codes(catalog?.BadgeSources) ?? [krai.Code],
                 HiddenBadges: Ids(catalog?.HiddenBadges)),
-            new KraiLocaleSettings(
+            new KraiLocaleSettingsDto(
                 Currency: TextRules.TrimOrNull(locale?.Currency)?.ToUpperInvariant() ?? "UAH",
                 TimeZone: TextRules.TrimOrNull(locale?.TimeZone) ?? AgendaRecurrenceRules.DefaultZone.Id,
                 NumberLocale: TextRules.TrimOrNull(locale?.NumberLocale) ?? "uk-UA"),
             CardFields(document.CardFields),
-            new KraiDuesSettings(TextRules.TrimOrNull(document.Dues?.Upstream)?.ToLowerInvariant() is { } upstream && KraiDuesNames.Upstreams.Contains(upstream)
+            new KraiDuesSettingsDto(TextRules.TrimOrNull(document.Dues?.Upstream)?.ToLowerInvariant() is { } upstream && KraiDuesRules.Upstreams.Contains(upstream)
                 ? upstream
-                : KraiDuesNames.Stanytsia)
+                : KraiDuesRules.Stanytsia)
             {
                 Concessions = Concessions(document.Dues?.Concessions)
             });
     }
 
     // Only a rule this Lilejka can work out is offered; a broken one is left out, not guessed at.
-    private static IReadOnlyList<DuesConcessionRule> Concessions(IReadOnlyList<KraiConcessionDocument>? concessions)
+    private static IReadOnlyList<DuesConcessionRuleDto> Concessions(IReadOnlyList<KraiConcessionDocumentDto>? concessions)
     {
         return (concessions ?? [])
-            .Select(c => new DuesConcessionRule(
+            .Select(c => new DuesConcessionRuleDto(
                 TextRules.TrimOrNull(c.Key) ?? string.Empty,
                 TextRules.TrimOrNull(c.Name) ?? string.Empty,
                 TextRules.TrimOrNull(c.Kind)?.ToLowerInvariant() ?? string.Empty,
                 c.Value ?? 0,
-                DuesConcessionRule.PartsOf(c.AppliesTo)))
+                DuesConcessionRuleDto.PartsOf(c.AppliesTo)))
             .Where(rule => rule.Key.Length > 0
                 && rule.Name.Length > 0
                 && rule.Parts != DuesParts.None
                 && rule.Kind switch
                 {
-                    KraiDuesNames.Exempt => true,
-                    KraiDuesNames.Percent => rule.Value is > 0 and <= 100,
-                    KraiDuesNames.Amount => rule.Value > 0,
+                    KraiDuesRules.Exempt => true,
+                    KraiDuesRules.Percent => rule.Value is > 0 and <= 100,
+                    KraiDuesRules.Amount => rule.Value > 0,
                     _ => false
                 })
             .DistinctBy(rule => rule.Key)
@@ -138,24 +138,24 @@ public sealed class KraiProfileDirectory : IKraiProfileDirectory
 
     // The card as it was before profiles, with whatever the край changed over it. A mode or a
     // field this Lilejka does not know is left out rather than guessed at.
-    private static KraiCardFieldsSettings CardFields(KraiCardFieldsDocument? document)
+    private static KraiCardFieldsSettingsDto CardFields(KraiCardFieldsDocumentDto? document)
     {
-        var fields = KraiCardFieldNames.Configurable.ToDictionary(
+        var fields = KraiCardFieldRules.Configurable.ToDictionary(
             field => field.Key,
             field => document?.Fields is { } set
                 && set.TryGetValue(field.Key, out var mode)
-                && KraiCardFieldNames.Modes.Contains(mode)
+                && KraiCardFieldRules.Modes.Contains(mode)
                     ? mode
                     : field.Value);
 
         var extra = (document?.Extra ?? [])
             .Where(field => !string.IsNullOrWhiteSpace(field.Key)
                 && !string.IsNullOrWhiteSpace(field.Label)
-                && KraiCardFieldNames.Types.Contains(field.Type))
+                && KraiCardFieldRules.Types.Contains(field.Type))
             .DistinctBy(field => field.Key)
             .ToList();
 
-        return new KraiCardFieldsSettings(fields, extra);
+        return new KraiCardFieldsSettingsDto(fields, extra);
     }
 
     // An empty list of sources is read as "not set", never as "show nothing".

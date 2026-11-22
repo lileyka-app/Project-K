@@ -20,7 +20,7 @@ using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule;
 
@@ -56,13 +56,13 @@ public class MemberCardServiceTests
         _unitOfWork.SetupGet(u => u.MemberCardShares).Returns(_shares.Object);
         _memberships.Setup(r => r.GetActiveForMemberAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(() => _standing);
         _memberships.Setup(r => r.GetRecordsForMemberAsync(_person, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => _standing.Select(m => new MembershipRecord(m.MembershipKey, m.KurinKey, 15, KurinBranch.UPYu, null, null, "Соколи", m.Kind, m.JoinedAtUtc, null)).ToList());
+            .ReturnsAsync(() => _standing.Select(m => new MembershipDto(m.MembershipKey, m.KurinKey, 15, KurinBranch.UPYu, null, null, "Соколи", m.Kind, m.JoinedAtUtc, null)).ToList());
         _kurinSharing.Setup(r => r.GetForKurinsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> keys, CancellationToken _) => _settings.Where(s => keys.Contains(s.KurinKey)).ToList());
         _shares.Setup(r => r.GetForMemberAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(() => _share);
         _members.Setup(m => m.FindAsync(_person, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(_person, null, "Назар", "Коваль", "n@x", "photo.jpg"));
-        _members.Setup(m => m.GetCurrentDegreeAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(new CurrentDegree(PlastLevel.Uchasnyk, "upyu-uchasnyk"));
+            .ReturnsAsync(new MemberSummaryModel(_person, null, "Назар", "Коваль", "n@x", "photo.jpg"));
+        _members.Setup(m => m.GetCurrentDegreeAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(new CurrentDegreeModel(PlastLevel.Uchasnyk, "upyu-uchasnyk"));
     }
 
     private void Born(int yearsAgo) =>
@@ -79,7 +79,7 @@ public class MemberCardServiceTests
         new MembershipDirectory(_unitOfWork.Object),
         new KurinDirectory(_unitOfWork.Object),
         _members.Object,
-        Mock.Of<IMemberProgressDirectory>(p => p.GetForMemberAsync(_person, It.IsAny<CancellationToken>()) == Task.FromResult(MemberProgress.Empty)),
+        Mock.Of<IMemberProgressDirectory>(p => p.GetForMemberAsync(_person, It.IsAny<CancellationToken>()) == Task.FromResult(MemberProgressDto.Empty)),
         Mock.Of<IProbesCatalogReader>(),
         Mock.Of<IBadgesCatalogReader>(),
         new FakeBlobReadLinks(),
@@ -218,11 +218,11 @@ public class MemberCardServiceTests
     {
         _members.Setup(m => m.GetConfirmedAwardsAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new ConfirmedAward(null, "usp-hramota-zaslugy", new DateTime(2025, 5, 1)),
-            new ConfirmedAward(MemberAwardLevel.Second, null, new DateTime(2019, 5, 1))
+            new ConfirmedAwardModel(null, "usp-hramota-zaslugy", new DateTime(2025, 5, 1)),
+            new ConfirmedAwardModel(MemberAwardLevel.Second, null, new DateTime(2019, 5, 1))
         ]);
         _honours.Setup(h => h.GetById("usp-hramota-zaslugy"))
-            .Returns(new CatalogHonour("usp-hramota-zaslugy", HonourKind.Award, "Грамота заслуги", "usp-vidznachennia", "usp", 0, "https://catalog.test/hramota.png"));
+            .Returns(new CatalogHonourDto("usp-hramota-zaslugy", HonourKind.Award, "Грамота заслуги", "usp-vidznachennia", "usp", 0, "https://catalog.test/hramota.png"));
     }
 
     /// <summary>The ступінь comes with the catalogue's picture of it, as the відзначення do.</summary>
@@ -231,7 +231,7 @@ public class MemberCardServiceTests
     {
         Born(18);
         _honours.Setup(h => h.GetById("upyu-uchasnyk"))
-            .Returns(new CatalogHonour("upyu-uchasnyk", HonourKind.Degree, "Пластун учасник", "upyu", "upyu", 2, "https://catalog.test/uchasnyk.svg"));
+            .Returns(new CatalogHonourDto("upyu-uchasnyk", HonourKind.Degree, "Пластун учасник", "upyu", "upyu", 2, "https://catalog.test/uchasnyk.svg"));
 
         var card = await Cards().ReadAsync(_person, CardField.Level, null, default);
 
@@ -245,9 +245,9 @@ public class MemberCardServiceTests
     {
         Born(18);
         _members.Setup(m => m.GetCurrentDegreeAsync(_person, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new CurrentDegree(PlastLevel.Starshoplastun, "upyu-skob", PlastLevel.Skob));
+            .ReturnsAsync(new CurrentDegreeModel(PlastLevel.Starshoplastun, "upyu-skob", PlastLevel.Skob));
         _honours.Setup(h => h.GetById("upyu-skob"))
-            .Returns(new CatalogHonour("upyu-skob", HonourKind.Degree, "Пластун скоб", "upyu", "upyu", 4, "https://catalog.test/skob.svg"));
+            .Returns(new CatalogHonourDto("upyu-skob", HonourKind.Degree, "Пластун скоб", "upyu", "upyu", 4, "https://catalog.test/skob.svg"));
 
         var card = await Cards().ReadAsync(_person, CardField.Level, null, default);
 

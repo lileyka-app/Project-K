@@ -1,5 +1,5 @@
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Records.NotificationsModule;
+using ProjectK.Common.Models.NotificationsModule;
 
 namespace ProjectK.Common.Contracts.NotificationsModule;
 
@@ -9,5 +9,5 @@ namespace ProjectK.Common.Contracts.NotificationsModule;
 /// </summary>
 public interface IProblemReporter
 {
-    Task<ProblemReportReceipt> ReportAsync(ProblemReport report, CancellationToken cancellationToken);
+    Task<ProblemReportReceiptDto> ReportAsync(ProblemReportModel report, CancellationToken cancellationToken);
 }

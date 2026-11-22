@@ -10,10 +10,10 @@ using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
 
@@ -179,15 +179,15 @@ public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<Up
         var probeId = request.ProbeId.Trim();
         var pointId = request.PointId.Trim();
         var subjectKey = probeProgress?.ProbeProgressKey ?? pointProgress?.ProbePointProgressKey ?? Guid.Empty;
-        var probeLabel = ProgressAuditNames.Probe(_probes, probeId);
+        var probeLabel = ProgressAuditRules.Probe(_probes, probeId);
 
         if (pointChanged)
         {
-            var pointLabel = ProgressAuditNames.ProbePoint(_probes, probeId, pointId);
+            var pointLabel = ProgressAuditRules.ProbePoint(_probes, probeId, pointId);
             await _audit.RecordAsync(
-                new AuditRecord(
+                new AuditModel(
                     AuditArea.Probe,
-                    request.IsSigned ? AuditActionNames.Probe.PointSigned : AuditActionNames.Probe.PointUnsigned,
+                    request.IsSigned ? AuditActionRules.Probe.PointSigned : AuditActionRules.Probe.PointUnsigned,
                     subjectKey,
                     probeLabel,
                     request.MemberKey,
@@ -201,9 +201,9 @@ public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<Up
         if (pointWasUnsigned && statusBefore is { } before && IsCompletedOrVerified(before) && probeProgress is not null)
         {
             await _audit.RecordAsync(
-                new AuditRecord(
+                new AuditModel(
                     AuditArea.Probe,
-                    AuditActionNames.Probe.Reopened,
+                    AuditActionRules.Probe.Reopened,
                     subjectKey,
                     probeLabel,
                     request.MemberKey,

@@ -30,7 +30,7 @@ public class PrivateScoreController : ControllerBase
     [HttpGet]
     [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Read, "route:kurinKey")]
     [ProducesResponseType(typeof(PrivateScoreDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> Get(Guid kurinKey, [FromQuery] ScorePeriodQuery period)
+    public async Task<IActionResult> Get(Guid kurinKey, [FromQuery] ScorePeriodRequest period)
     {
         var result = await _mediator.Send(new GetPrivateScoreQuery(kurinKey, period));
         return result.ToActionResult(this);

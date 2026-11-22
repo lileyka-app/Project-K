@@ -1,6 +1,6 @@
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
@@ -15,12 +15,12 @@ public interface IMembershipDirectory
     /// Every kurin this person has belonged to, current first and then by when they joined. Past
     /// memberships are included: leaving a kurin does not remove it from a person's history.
     /// </summary>
-    Task<IReadOnlyCollection<MembershipRecord>> GetForMemberAsync(
+    Task<IReadOnlyCollection<MembershipDto>> GetForMemberAsync(
         Guid memberKey,
         CancellationToken cancellationToken = default);
 
     /// <summary>The same for several people in one read, by member; someone with none is absent.</summary>
-    Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipRecord>>> GetForMembersAsync(
+    Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipDto>>> GetForMembersAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default);
 
@@ -34,7 +34,7 @@ public interface IMembershipDirectory
     Task<IReadOnlyCollection<Guid>> GetCurrentKurinKeysForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>Everyone who stands in a kurin now, each placed by their membership there, in one read.</summary>
-    Task<IReadOnlyCollection<KurinPerson>> GetPeopleInKurinAsync(
+    Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default);
 
@@ -42,16 +42,16 @@ public interface IMembershipDirectory
     /// Some of a kurin's people, as they stand in it: the members, гуртки and accounts the
     /// selection names, in one read. For a page that labels a few people out of the whole kurin.
     /// </summary>
-    Task<IReadOnlyCollection<KurinPerson>> GetPeopleInKurinAsync(
+    Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(
         Guid kurinKey,
-        MemberSelection selection,
+        MemberSelectionModel selection,
         CancellationToken cancellationToken = default);
 
     /// <summary>
     /// A person as the kurin they joined most recently holds them, among those they stand in now —
     /// where one kurin has to stand for the person. One read. Null when they stand nowhere, or do not exist.
     /// </summary>
-    Task<KurinPerson?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<KurinPersonModel?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// A person as their youth programme's kurin holds them: the УПЮ kurin they joined most recently
@@ -59,16 +59,16 @@ public interface IMembershipDirectory
     /// at all. Where проби and вмілості are filed, which гурток's probe edition applies and which край's
     /// offer counts. One read. Null when they stand nowhere, or do not exist.
     /// </summary>
-    Task<KurinPerson?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<KurinPersonModel?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>The same for the person behind an account.</summary>
-    Task<KurinPerson?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default);
+    Task<KurinPersonModel?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The person behind an account as this kurin holds them: their гурток here, not in the kurin
     /// they joined last. Null when they do not stand in it. For anything asked about one kurin.
     /// </summary>
-    Task<KurinPerson?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<KurinPersonModel?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The kurins an account may currently act in. Asked by the access layer, so it is answered from
@@ -81,7 +81,7 @@ public interface IMembershipDirectory
     /// <summary>
     /// The same, named — what an account is shown when it has to choose which kurin to act in.
     /// </summary>
-    Task<IReadOnlyCollection<MembershipRecord>> GetCurrentForAccountAsync(
+    Task<IReadOnlyCollection<MembershipDto>> GetCurrentForAccountAsync(
         Guid userKey,
         CancellationToken cancellationToken = default);
 
@@ -89,7 +89,7 @@ public interface IMembershipDirectory
     /// The same for a whole list of accounts, in one read. An account that stands nowhere is absent
     /// from the result rather than present with an empty list.
     /// </summary>
-    Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipRecord>>> GetCurrentForAccountsAsync(
+    Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipDto>>> GetCurrentForAccountsAsync(
         IReadOnlyCollection<Guid> userKeys,
         CancellationToken cancellationToken = default);
 
@@ -118,7 +118,7 @@ public interface IMembershipDirectory
     /// <summary>
     /// Every membership the kurin has had, current and closed — what the dues module charges from.
     /// </summary>
-    Task<IReadOnlyCollection<KurinMembershipRecord>> GetInKurinAsync(
+    Task<IReadOnlyCollection<KurinMembershipModel>> GetInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default);
 

@@ -8,9 +8,9 @@ using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 
@@ -168,7 +168,7 @@ public sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttendan
         return canScoreIn;
     }
 
-    private async Task<AgendaCategorySummary?> CategoryOfAsync(Guid? categoryKey, CancellationToken cancellationToken) =>
+    private async Task<AgendaCategorySummaryModel?> CategoryOfAsync(Guid? categoryKey, CancellationToken cancellationToken) =>
         categoryKey is { } key
             ? await _agenda.FindCategoryAsync(key, cancellationToken)
             : null;

@@ -1,5 +1,5 @@
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Common.Contracts.KurinModule;
 
@@ -16,10 +16,10 @@ public interface IKurinDirectory
     /// The гуртки with these keys, by key, wherever they are; dissolved ones too, since a person's
     /// history still names the гурток they led. A key with no гурток is left out.
     /// </summary>
-    Task<IReadOnlyDictionary<Guid, GroupSummary>> GetGroupsAsync(IReadOnlyCollection<Guid> groupKeys, CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<Guid, GroupSummaryModel>> GetGroupsAsync(IReadOnlyCollection<Guid> groupKeys, CancellationToken cancellationToken = default);
 
     /// <summary>How long the kurin's done tasks stay on the board and its archive is kept; null when there is no such kurin.</summary>
-    Task<KurinTaskArchivePolicy?> GetTaskArchivePolicyAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<KurinTaskArchivePolicyModel?> GetTaskArchivePolicyAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's own names for its roles, every role named; null when there is no such kurin.</summary>
     Task<IReadOnlyDictionary<LeadershipRole, string>?> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
@@ -31,5 +31,5 @@ public interface IKurinDirectory
     Task<bool> IsScoreEnabledAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>What each of these kurins lets its minors do with their card; a kurin that never said is absent.</summary>
-    Task<IReadOnlyCollection<MinorCardSharing>> GetMinorCardSharingAsync(IReadOnlyCollection<Guid> kurinKeys, CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<MinorCardSharingModel>> GetMinorCardSharingAsync(IReadOnlyCollection<Guid> kurinKeys, CancellationToken cancellationToken = default);
 }

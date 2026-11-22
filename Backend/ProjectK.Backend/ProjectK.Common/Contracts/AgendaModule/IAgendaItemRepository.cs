@@ -1,7 +1,7 @@
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.Common.Contracts.AgendaModule;
 
@@ -45,7 +45,7 @@ public interface IAgendaItemRepository : IBaseEntityRepository<AgendaItem>
     /// group marked «графік куреня». Assignments are included.
     /// </summary>
     Task<IEnumerable<AgendaItem>> GetForViewerAsync(
-        AgendaViewerScope viewer,
+        AgendaViewerScopeModel viewer,
         DateTime? fromUtc,
         DateTime? toUtc,
         bool onlyDated,

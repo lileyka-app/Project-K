@@ -14,9 +14,9 @@ using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
@@ -46,7 +46,7 @@ public class UpdateProbeProgressStatusHandlerTests
             .ReturnsAsync(ProbeStart.Allowed);
         _currentUserContextMock = new Mock<ICurrentUserContext>();
         _access.Setup(x => x.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         _unitOfWorkMock.SetupGet(x => x.ProbeProgresses).Returns(_probeProgressRepositoryMock.Object);
         _unitOfWorkMock.SetupGet(x => x.ProbePointProgresses).Returns(_probePointProgressRepositoryMock.Object);
         _unitOfWorkMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
@@ -112,7 +112,7 @@ public class UpdateProbeProgressStatusHandlerTests
 
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(actorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummary?)null);
+            .ReturnsAsync((MemberSummaryModel?)null);
 
         var progress = new ProbeProgress
         {
@@ -169,7 +169,7 @@ public class UpdateProbeProgressStatusHandlerTests
 
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(actorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(
+            .ReturnsAsync(new MemberSummaryModel(
                 Guid.NewGuid(), actorUserKey, "Ivan", "Shevchenko", "ivan@example.com", null));
 
         var progress = new ProbeProgress
@@ -201,11 +201,11 @@ public class UpdateProbeProgressStatusHandlerTests
 
         // The journal names the same actor the signature does, from the one resolution.
         var entry = Assert.Single(_journal.Entries);
-        Assert.Equal(AuditActionNames.Probe.Completed, entry.Action);
+        Assert.Equal(AuditActionRules.Probe.Completed, entry.Action);
         Assert.Equal("Ivan Shevchenko", entry.ActorName);
         Assert.Equal(actorUserKey, entry.ActorUserKey);
         Assert.Equal(progress.ProbeProgressKey, entry.SubjectKey);
-        Assert.Equal(new AuditChange("status", "InProgress", "Completed"), Assert.Single(entry.Changes));
+        Assert.Equal(new AuditChangeDto("status", "InProgress", "Completed"), Assert.Single(entry.Changes));
         Assert.Equal(entry.KurinAuditEventKey, trail.ProbeProgressAuditEventKey);
         Assert.Equal([progress.ProbeProgressKey], Assert.Single(_journal.SubjectReads));
         _memberDirectoryMock.Verify(x => x.FindByAccountAsync(actorUserKey, It.IsAny<CancellationToken>()), Times.Once);
@@ -226,7 +226,7 @@ public class UpdateProbeProgressStatusHandlerTests
 
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(actorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummary?)null);
+            .ReturnsAsync((MemberSummaryModel?)null);
 
         _probesCatalogMock
             .Setup(x => x.GetGroupedProbeById("probe-1"))
@@ -276,7 +276,7 @@ public class UpdateProbeProgressStatusHandlerTests
     {
         var memberKey = Guid.NewGuid();
         _access.Setup(x => x.CheckCapabilityAsync(KurinCapability.UnsignProbe, ResourceType.Member, memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(mayUnsign ? ResourceAccessDecision.Allow() : ResourceAccessDecision.Deny("Refused by the test."));
+            .ReturnsAsync(mayUnsign ? ResourceAccessDecisionModel.Allow() : ResourceAccessDecisionModel.Deny("Refused by the test."));
         _memberships
             .Setup(x => x.FindInYouthKurinAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(KurinPeople.In(memberKey, Guid.NewGuid()));
@@ -298,7 +298,7 @@ public class UpdateProbeProgressStatusHandlerTests
         Assert.Equal(expected, result.Type);
         Assert.Equal(after, progress.Status);
         Assert.Equal(
-            mayUnsign ? new[] { AuditActionNames.Probe.Unverified } : Array.Empty<string>(),
+            mayUnsign ? new[] { AuditActionRules.Probe.Unverified } : Array.Empty<string>(),
             _journal.Entries.Select(entry => entry.Action).ToArray());
     }
 }

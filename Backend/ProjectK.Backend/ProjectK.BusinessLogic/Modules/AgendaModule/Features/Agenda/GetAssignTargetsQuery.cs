@@ -7,8 +7,8 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -61,7 +61,7 @@ public sealed class GetAssignTargetsQueryHandler
 
         // People in no гурток are picked one by one: the КВ's under the КВ, everyone else on their own.
         // In a senior kurin, with no гуртки at all, that is the whole kurin.
-        AgendaMemberTargetDto Person(KurinPerson m) => new()
+        AgendaMemberTargetDto Person(KurinPersonModel m) => new()
         {
             MemberKey = m.MemberKey,
             FullName = m.Person.FullName,

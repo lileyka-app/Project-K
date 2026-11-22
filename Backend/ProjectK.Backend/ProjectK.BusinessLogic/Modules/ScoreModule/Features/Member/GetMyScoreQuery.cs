@@ -9,7 +9,7 @@ using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ScoreModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Member;
 
@@ -52,7 +52,7 @@ public sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, Se
             }
 
             var book = await _books.OpenAsync(membership.KurinKey, cancellationToken);
-            if (book.ResolvePeriod(new ScorePeriodQuery()) is not { } resolved)
+            if (book.ResolvePeriod(new ScorePeriodRequest()) is not { } resolved)
             {
                 continue;
             }

@@ -6,9 +6,9 @@ using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 
@@ -63,8 +63,8 @@ public sealed class UploadCampCertificateCommandHandler
             return StorageFull();
         }
 
-        var context = request.IsPdf ? BlobUploadContext.ThirdProbeCertificatePdf : BlobUploadContext.ThirdProbeCertificateImage;
-        PhotoUploadResult upload;
+        var context = request.IsPdf ? BlobUploadContextModel.ThirdProbeCertificatePdf : BlobUploadContextModel.ThirdProbeCertificateImage;
+        PhotoUploadModel upload;
         try
         {
             upload = await Photos.UploadPhotoAsync(request.Content, request.FileName, context, cancellationToken);
@@ -88,7 +88,7 @@ public sealed class UploadCampCertificateCommandHandler
         file.CampCertificateBytes = upload.Bytes;
         file.CampCertificateFileName = Path.GetFileName(request.FileName) is { Length: > 0 and <= ProbeProjectRules.MaxShortTextLength } name ? name : null;
 
-        await RecordAsync(AuditActionNames.Probe.CertificateAttached, file, request.MemberKey, probeId, cancellationToken);
+        await RecordAsync(AuditActionRules.Probe.CertificateAttached, file, request.MemberKey, probeId, cancellationToken);
         if (await UnitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
             await Photos.DeletePhotoAsync(upload.BlobName, cancellationToken);

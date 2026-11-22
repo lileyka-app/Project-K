@@ -98,12 +98,12 @@ public class MemberController : ControllerBase
         var dossier = response.Data!;
         return folder.ToLowerInvariant() switch
         {
-            MemberDossierFolderNames.Memberships => Ok(dossier.Memberships),
-            MemberDossierFolderNames.Offices => Ok(dossier.Offices),
-            MemberDossierFolderNames.Levels => Ok(dossier.Levels),
-            MemberDossierFolderNames.Awards => Ok(dossier.Awards),
-            MemberDossierFolderNames.Warnings => Ok(dossier.Warnings),
-            MemberDossierFolderNames.Progress => Ok(dossier.Progress),
+            MemberDossierFolderRules.Memberships => Ok(dossier.Memberships),
+            MemberDossierFolderRules.Offices => Ok(dossier.Offices),
+            MemberDossierFolderRules.Levels => Ok(dossier.Levels),
+            MemberDossierFolderRules.Awards => Ok(dossier.Awards),
+            MemberDossierFolderRules.Warnings => Ok(dossier.Warnings),
+            MemberDossierFolderRules.Progress => Ok(dossier.Progress),
             _ => Ok(dossier.Folders)
         };
     }
@@ -118,7 +118,7 @@ public class MemberController : ControllerBase
         }
 
         return string.Equals(include.Trim(), "all", StringComparison.OrdinalIgnoreCase)
-            ? MemberDossierFolderNames.All
+            ? MemberDossierFolderRules.All
             : [.. include.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
     }
 

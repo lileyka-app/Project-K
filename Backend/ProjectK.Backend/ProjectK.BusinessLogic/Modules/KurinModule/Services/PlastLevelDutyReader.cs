@@ -3,7 +3,7 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -24,7 +24,7 @@ public sealed class PlastLevelDutyReader : IDutySource
         _members = members;
     }
 
-    public async Task<IReadOnlyList<PendingDuty>> GetDutiesAsync(DutyViewer viewer, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default)
     {
         if (!viewer.Rights.WholeKurin(ResourceType.Member, ResourceAction.Update))
         {
@@ -45,7 +45,7 @@ public sealed class PlastLevelDutyReader : IDutySource
         return waiting
             .GroupBy(level => level.MemberKey)
             .Where(group => people.ContainsKey(group.Key))
-            .Select(group => new PendingDuty(
+            .Select(group => new PendingDutyModel(
                 MyDutyKind.LevelsToConfirm,
                 group.Count(),
                 Title: people[group.Key].Person.FullName,

@@ -75,7 +75,7 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 
 Назву редакції задає каталог: окремий запис у `editions` (`id`, `title`, `ulad`, `krai`), який
 редагують в адмінці каталогу на вкладці «Редакції проб». `CatalogMapping` кладе її в
-`Probe.EditionTitle`, а клієнти показують як є, нічого не виводячи з id. Звичайна проба (без
+`ProbeModel.EditionTitle`, а клієнти показують як є, нічого не виводячи з id. Звичайна проба (без
 `edition`) запису в каталозі не має, і «Звичайна проба» — єдина назва, яку дає сама Лілейка
 (`REGULAR_PROBE_LABEL`). Журнал дій записує назву, яку бачили на момент зміни, а не id: пізніше
 перейменування в каталозі історію не переписує.
@@ -196,7 +196,7 @@ PNG/JPEG/WebP); декодер бере лише картинку до 40 Мп (
 Файли живуть, поки їх називає рядок: `ProbeProjectImage` для зображень, колонка
 `CampCertificateBlobName` для посвідки. Збереження тексту видаляє зображення, яких він більше не
 показує; видалення проєкту чи заміна посвідки — їхні блоби. Теки `probe-project-images` і
-`third-probe-certificates` входять у `BlobUploadFolderNames.ScenarioFolders`, а
+`third-probe-certificates` входять у `BlobUploadFolderRules.ScenarioFolders`, а
 `ProbeProjectImageReferenceReader` віддає `OrphanPhotoCleanupBackgroundService` усі блоби з рядків, тож
 завантажене й покинуте прибирається само. Видалення людини прибирає її третю пробу через
 `ProgressCleanupEventHandler`. Журнал дій: `Probe.Project*`, `Probe.ProjectsSwapped`,

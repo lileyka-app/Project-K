@@ -7,8 +7,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule.Requests;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 
@@ -114,7 +114,7 @@ public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDue
             }
         }
 
-        var from = new DuesQuarter(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
+        var from = new DuesQuarterModel(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
         var rates = (await _dues.KurinDuesRates.GetForKurinAsync(request.KurinKey, cancellationToken))
             .Where(r => r.TagKey == tagKey)
             .ToList();
@@ -174,7 +174,7 @@ public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDue
         }
 
         await _dues.SaveChangesAsync(cancellationToken);
-        await _accrual.RepriceKurinAsync(request.KurinKey, DuesQuarter.FromIndex(from), cancellationToken);
+        await _accrual.RepriceKurinAsync(request.KurinKey, DuesQuarterModel.FromIndex(from), cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 }

@@ -2,9 +2,9 @@ using System.Globalization;
 using ProjectK.Common.Dtos.AuditModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Records.AuditModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
@@ -46,11 +46,11 @@ public static class MemberTrail
     ];
 
     /// <summary>A new card: every field it was made with, the verification it has not had yet left out.</summary>
-    public static IReadOnlyList<AuditChange> Added(Member member) =>
+    public static IReadOnlyList<AuditChangeDto> Added(Member member) =>
         AuditChangeRules.Added(Of(member).Where(field => field.Field != ProfileVerification).ToArray());
 
     /// <summary>The fields that differ between two snapshots taken with <see cref="Of"/>.</summary>
-    public static IReadOnlyList<AuditChange> Between((string Field, object? Value)[] before, (string Field, object? Value)[] after) =>
+    public static IReadOnlyList<AuditChangeDto> Between((string Field, object? Value)[] before, (string Field, object? Value)[] after) =>
         AuditChangeRules.Of(before.Zip(after, (was, now) => (was.Field, was.Value, now.Value)).ToArray());
 
     /// <summary>
@@ -60,7 +60,7 @@ public static class MemberTrail
     /// acts in, or to where the person stands when it acts in none. <c>before</c> is the card taken
     /// with <see cref="Of"/> before the edit, null for a new card.
     /// </summary>
-    public static AuditRecord? RecordOf(
+    public static AuditModel? RecordOf(
         Member member,
         (string Field, object? Value)[]? before,
         Guid kurinKey,
@@ -74,9 +74,9 @@ public static class MemberTrail
             return null;
         }
 
-        return new AuditRecord(
+        return new AuditModel(
             AuditArea.Member,
-            before is null ? AuditActionNames.Member.Added : AuditActionNames.Member.Changed,
+            before is null ? AuditActionRules.Member.Added : AuditActionRules.Member.Changed,
             member.MemberKey,
             LabelOf(member),
             member.MemberKey,
@@ -93,7 +93,7 @@ public static class MemberTrail
         var levels = history
             .OrderBy(entry => entry.DateAchieved)
             .ThenBy(entry => entry.PlastLevel)
-            .Select(entry => $"{PlastLevelNames.Of(entry.PlastLevel)} ({entry.DateAchieved.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)})"
+            .Select(entry => $"{PlastLevelRules.Of(entry.PlastLevel)} ({entry.DateAchieved.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)})"
                 + (entry.AwaitsConfirmation ? PendingMark : string.Empty))
             .ToList();
 

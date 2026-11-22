@@ -1,6 +1,6 @@
 using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -14,14 +14,14 @@ public sealed class PermissionResolver : IPermissionResolver
         _policies = policies;
     }
 
-    public async Task<IReadOnlyCollection<Permission>> ResolveAsync(
+    public async Task<IReadOnlyCollection<PermissionModel>> ResolveAsync(
         IEnumerable<string> roles,
         Guid? kurinKey,
         CancellationToken cancellationToken = default)
     {
         var policy = kurinKey is { } key
             ? await _policies.GetAsync(key, cancellationToken)
-            : KurinAccessPolicy.Default;
+            : KurinAccessPolicyModel.Default;
 
         return RolePermissionRules.Resolve(roles, policy);
     }

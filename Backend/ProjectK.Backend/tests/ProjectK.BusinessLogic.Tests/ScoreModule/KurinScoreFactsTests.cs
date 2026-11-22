@@ -9,9 +9,9 @@ using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
-using ProjectK.Common.Records.ScoreModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ScoreModule;
 
 namespace ProjectK.BusinessLogic.Tests.ScoreModule;
 
@@ -27,15 +27,15 @@ public class KurinScoreFactsTests
     private static readonly Guid SecondStay = Guid.NewGuid();
     private static readonly DateTime Now = new(2026, 10, 7, 12, 0, 0, DateTimeKind.Utc);
 
-    private readonly List<KurinMembershipRecord> _memberships =
+    private readonly List<KurinMembershipModel> _memberships =
     [
         new(FirstStay, Oksana, Guid.NewGuid(), MembershipKind.Youth, new DateTime(2024, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2025, 6, 30, 0, 0, 0, DateTimeKind.Utc)),
         new(SecondStay, Oksana, Guid.NewGuid(), MembershipKind.Youth, new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc), null)
     ];
 
-    private KurinProgressFacts _progress = KurinProgressFacts.Empty;
-    private readonly List<WarningRecord> _warnings = [];
-    private readonly List<PaidQuarterRecord> _paid = [];
+    private KurinProgressFactsModel _progress = KurinProgressFactsModel.Empty;
+    private readonly List<WarningModel> _warnings = [];
+    private readonly List<PaidQuarterModel> _paid = [];
 
     private ScoreFactReader Facts()
     {
@@ -53,22 +53,22 @@ public class KurinScoreFactsTests
     [Fact]
     public async Task EachSource_BecomesAFact_WithItsDay()
     {
-        _progress = new KurinProgressFacts(
-            [new BadgeConfirmedRecord(Oksana, "cook", new DateTime(2026, 10, 1, 9, 0, 0, DateTimeKind.Utc))],
-            [new ProbePointSignedRecord(Oksana, "p1", "pt3", new DateTime(2026, 10, 2, 9, 0, 0, DateTimeKind.Utc))],
-            [new ProbeClosedRecord(Oksana, "p1", new DateTime(2026, 10, 3, 9, 0, 0, DateTimeKind.Utc))]);
-        _warnings.Add(new WarningRecord(Oksana, MemberWarningLevel.Level2, new DateTime(2026, 10, 4, 9, 0, 0, DateTimeKind.Utc)));
-        _paid.Add(new PaidQuarterRecord(SecondStay, 8107, new DateOnly(2026, 9, 30)));
+        _progress = new KurinProgressFactsModel(
+            [new BadgeConfirmedModel(Oksana, "cook", new DateTime(2026, 10, 1, 9, 0, 0, DateTimeKind.Utc))],
+            [new ProbePointSignedModel(Oksana, "p1", "pt3", new DateTime(2026, 10, 2, 9, 0, 0, DateTimeKind.Utc))],
+            [new ProbeClosedModel(Oksana, "p1", new DateTime(2026, 10, 3, 9, 0, 0, DateTimeKind.Utc))]);
+        _warnings.Add(new WarningModel(Oksana, MemberWarningLevel.Level2, new DateTime(2026, 10, 4, 9, 0, 0, DateTimeKind.Utc)));
+        _paid.Add(new PaidQuarterModel(SecondStay, 8107, new DateOnly(2026, 9, 30)));
 
         var facts = await Facts().ForKurinAsync(Kurin);
 
         facts.Should().BeEquivalentTo(new[]
         {
-            new ScoreFact(SecondStay, ScoreSource.Skill, 0, new DateOnly(2026, 10, 1)),
-            new ScoreFact(SecondStay, ScoreSource.ProbePoint, 0, new DateOnly(2026, 10, 2)),
-            new ScoreFact(SecondStay, ScoreSource.Probe, 0, new DateOnly(2026, 10, 3)),
-            new ScoreFact(SecondStay, ScoreSource.Warning, 2, new DateOnly(2026, 10, 4)),
-            new ScoreFact(SecondStay, ScoreSource.Dues, 0, new DateOnly(2026, 9, 30))
+            new ScoreFactModel(SecondStay, ScoreSource.Skill, 0, new DateOnly(2026, 10, 1)),
+            new ScoreFactModel(SecondStay, ScoreSource.ProbePoint, 0, new DateOnly(2026, 10, 2)),
+            new ScoreFactModel(SecondStay, ScoreSource.Probe, 0, new DateOnly(2026, 10, 3)),
+            new ScoreFactModel(SecondStay, ScoreSource.Warning, 2, new DateOnly(2026, 10, 4)),
+            new ScoreFactModel(SecondStay, ScoreSource.Dues, 0, new DateOnly(2026, 9, 30))
         });
     }
 
@@ -76,10 +76,10 @@ public class KurinScoreFactsTests
     [Fact]
     public async Task AFact_GoesToTheMembershipHeldThatDay_OrTheLatestOne()
     {
-        _progress = new KurinProgressFacts(
+        _progress = new KurinProgressFactsModel(
             [
-                new BadgeConfirmedRecord(Oksana, "old", new DateTime(2025, 3, 1, 9, 0, 0, DateTimeKind.Utc)),
-                new BadgeConfirmedRecord(Oksana, "between", new DateTime(2025, 12, 1, 9, 0, 0, DateTimeKind.Utc))
+                new BadgeConfirmedModel(Oksana, "old", new DateTime(2025, 3, 1, 9, 0, 0, DateTimeKind.Utc)),
+                new BadgeConfirmedModel(Oksana, "between", new DateTime(2025, 12, 1, 9, 0, 0, DateTimeKind.Utc))
             ],
             [], []);
 
@@ -91,7 +91,7 @@ public class KurinScoreFactsTests
     [Fact]
     public async Task SomeoneWithNoYouthMembershipHere_EarnsNothing()
     {
-        _progress = new KurinProgressFacts([new BadgeConfirmedRecord(Guid.NewGuid(), "x", Now)], [], []);
+        _progress = new KurinProgressFactsModel([new BadgeConfirmedModel(Guid.NewGuid(), "x", Now)], [], []);
 
         (await Facts().ForKurinAsync(Kurin)).Should().BeEmpty();
     }

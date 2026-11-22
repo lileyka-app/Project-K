@@ -1,6 +1,6 @@
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -33,7 +33,7 @@ public sealed class SeniorYouthRecordService
     /// null when the change may go ahead. Former kurins never get this far: the scope check already
     /// holds them to the kurin the person stands in.
     /// </summary>
-    public async Task<ResourceAccessDecision?> RefusalAsync(
+    public async Task<ResourceAccessDecisionModel?> RefusalAsync(
         ResourceType resourceType,
         AccessScope grantedScope,
         ResourceType scopeResourceType,
@@ -48,14 +48,14 @@ public sealed class SeniorYouthRecordService
 
         if (resourceType == ResourceType.ProbeProgress)
         {
-            return ResourceAccessDecision.Deny(SeniorProbe);
+            return ResourceAccessDecisionModel.Deny(SeniorProbe);
         }
 
         if (await _scopes.IsCallersOwnAsync(scopeResourceType, scopeResourceKey, cancellationToken))
         {
-            return ownerMayChange ? null : ResourceAccessDecision.Deny(SeniorOwnYouthRecord);
+            return ownerMayChange ? null : ResourceAccessDecisionModel.Deny(SeniorOwnYouthRecord);
         }
 
-        return grantedScope == AccessScope.KurinWide ? null : ResourceAccessDecision.Deny(SeniorYouthRecordKurinWide);
+        return grantedScope == AccessScope.KurinWide ? null : ResourceAccessDecisionModel.Deny(SeniorYouthRecordKurinWide);
     }
 }

@@ -1,5 +1,5 @@
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Common.Events.IdentityModule;
 
@@ -9,4 +9,4 @@ namespace ProjectK.Common.Events.IdentityModule;
 /// knows. Published before the activation is saved, so the person commits with it rather than half
 /// of it.
 /// </summary>
-public sealed record AccountActivated(MemberForAccount Account) : IDomainEvent;
+public sealed record AccountActivated(MemberForAccountModel Account) : IDomainEvent;

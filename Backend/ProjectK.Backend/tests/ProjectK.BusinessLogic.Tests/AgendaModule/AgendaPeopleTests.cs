@@ -4,10 +4,9 @@ using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -91,9 +90,9 @@ public sealed class AgendaPeopleTests
     public async Task ReadAsync_AsksForTheSelection_AndForTheKurinOnlyWithoutOne()
     {
         var directory = new Mock<IMembershipDirectory>();
-        directory.Setup(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        directory.Setup(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         directory.Setup(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        var selection = new MemberSelection([Guid.NewGuid()], [], []);
+        var selection = new MemberSelectionModel([Guid.NewGuid()], [], []);
 
         await AgendaPeopleRules.ReadAsync(directory.Object, Kurin, selection, CancellationToken.None);
         directory.Verify(d => d.GetPeopleInKurinAsync(Kurin, selection, It.IsAny<CancellationToken>()), Times.Once);

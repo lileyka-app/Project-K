@@ -4,12 +4,13 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Session;
 
-public sealed class RefreshTokenCommand : IRequest<ServiceResult<RefreshTokenResponse>>
+public sealed class RefreshTokenCommand : IRequest<ServiceResult<RefreshTokenResponseDto>>
 {
     public string RefreshToken { get; set; }
 
@@ -19,7 +20,7 @@ public sealed class RefreshTokenCommand : IRequest<ServiceResult<RefreshTokenRes
     }
 }
 
-public sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, ServiceResult<RefreshTokenResponse>>
+public sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, ServiceResult<RefreshTokenResponseDto>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IJwtService _jwtService;
@@ -41,12 +42,12 @@ public sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCom
         _snapshots = snapshots;
     }
 
-    public async Task<ServiceResult<RefreshTokenResponse>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<RefreshTokenResponseDto>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
     {
         var session = await _refreshTokens.FindActiveAsync(request.RefreshToken, cancellationToken);
         if (session is null)
         {
-            return IdentityErrors.SessionEnded<RefreshTokenResponse>();
+            return IdentityErrors.SessionEnded<RefreshTokenResponseDto>();
         }
 
         // Suspension ends every session when it is applied; this is the backstop for a token
@@ -54,7 +55,7 @@ public sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCom
         var user = await _userManager.FindByIdAsync(session.UserId.ToString());
         if (user is null || !user.CanSignIn())
         {
-            return IdentityErrors.SessionEnded<RefreshTokenResponse>();
+            return IdentityErrors.SessionEnded<RefreshTokenResponseDto>();
         }
 
         // Spend the token first, and only continue if this call is the one that spent it. Two
@@ -63,14 +64,14 @@ public sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCom
         // alive, unreachable and beyond the reach of logout.
         if (!await _refreshTokens.RevokeAsync(session.Token, cancellationToken))
         {
-            return IdentityErrors.SessionEnded<RefreshTokenResponse>();
+            return IdentityErrors.SessionEnded<RefreshTokenResponseDto>();
         }
 
         // A refresh is where a change of office reaches the token, so the roles are worked out
         // again rather than carried over — and worked out for the kurin the account is in now.
         var access = await _access.ResolveAsync(user, cancellationToken);
 
-        var jwt = new RefreshTokenResponse
+        var jwt = new RefreshTokenResponseDto
         {
             AccessToken = _jwtService.GenerateAccessToken(
                 user.Id.ToString(),
@@ -86,6 +87,6 @@ public sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCom
 
         await _refreshTokens.IssueAsync(user.Id, jwt.RefreshToken.Token, jwt.RefreshToken.Expires, cancellationToken);
 
-        return new ServiceResult<RefreshTokenResponse>(ResultType.Success, jwt);
+        return new ServiceResult<RefreshTokenResponseDto>(ResultType.Success, jwt);
     }
 }

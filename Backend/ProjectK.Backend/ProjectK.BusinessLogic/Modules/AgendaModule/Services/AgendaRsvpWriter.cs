@@ -3,8 +3,8 @@ using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
 using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
@@ -21,7 +21,7 @@ public sealed class AgendaRsvpWriter : IAgendaRsvpWriter
     }
 
     public async Task<AgendaRsvpOutcome> AnswerAsync(
-        IReadOnlyCollection<AgendaViewerContext> viewers,
+        IReadOnlyCollection<AgendaViewerContextModel> viewers,
         Guid agendaItemKey,
         DateTime? occurrenceStartUtc,
         AgendaRsvpStatus status,

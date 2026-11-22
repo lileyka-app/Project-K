@@ -2,9 +2,9 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
@@ -17,8 +17,8 @@ public sealed class CurrentMember : ICurrentMember
     private readonly IMembershipDirectory _memberships;
 
     private bool _personRead;
-    private MemberSummary? _person;
-    private AuditActor? _actor;
+    private MemberSummaryModel? _person;
+    private AuditActorModel? _actor;
 
     public CurrentMember(ICurrentUserContext currentUser, IMemberDirectory members, IMembershipDirectory memberships)
     {
@@ -29,7 +29,7 @@ public sealed class CurrentMember : ICurrentMember
 
     public Guid? UserKey => _currentUser.UserId;
 
-    public async Task<MemberSummary?> FindAsync(CancellationToken cancellationToken = default)
+    public async Task<MemberSummaryModel?> FindAsync(CancellationToken cancellationToken = default)
     {
         if (_personRead)
         {
@@ -48,7 +48,7 @@ public sealed class CurrentMember : ICurrentMember
             ? (await FindAsync(cancellationToken))?.MemberKey
             : null;
 
-    public async Task<CurrentPerson?> ReadPersonAsync(CancellationToken cancellationToken = default)
+    public async Task<CurrentPersonModel?> ReadPersonAsync(CancellationToken cancellationToken = default)
     {
         if (UserKey is not { } userKey || await FindAsync(cancellationToken) is not { } person)
         {
@@ -61,7 +61,7 @@ public sealed class CurrentMember : ICurrentMember
             .ToList();
         var born = await _members.GetDateOfBirthAsync(person.MemberKey, cancellationToken);
 
-        return new CurrentPerson(userKey, person, levels, memberships, born);
+        return new CurrentPersonModel(userKey, person, levels, memberships, born);
     }
 
     /// <inheritdoc />
@@ -70,14 +70,14 @@ public sealed class CurrentMember : ICurrentMember
     /// address and the roles. It used to be <c>UserId.ToString()</c> — so every signature and every
     /// вмілість event recorded a guid where a name belongs, and the screens dutifully printed it.
     /// </remarks>
-    public async Task<AuditActor> ActorAsync(CancellationToken cancellationToken = default)
+    public async Task<AuditActorModel> ActorAsync(CancellationToken cancellationToken = default)
     {
         if (_actor is not null)
         {
             return _actor;
         }
 
-        _actor = new AuditActor(UserKey, await ActorNameAsync(cancellationToken), ActorRole());
+        _actor = new AuditActorModel(UserKey, await ActorNameAsync(cancellationToken), ActorRole());
         return _actor;
     }
 
@@ -112,13 +112,13 @@ public sealed class CurrentMember : ICurrentMember
     /// </summary>
     private string ActorRole()
     {
-        if (_currentUser.IsInRole(SystemRoleNames.Admin))
+        if (_currentUser.IsInRole(SystemRoleRules.Admin))
         {
-            return SystemRoleNames.Admin;
+            return SystemRoleRules.Admin;
         }
 
         var office = (_currentUser.Roles ?? [])
-            .Where(role => !string.Equals(role, SystemRoleNames.Member, StringComparison.OrdinalIgnoreCase))
+            .Where(role => !string.Equals(role, SystemRoleRules.Member, StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(role => RolePermissionRules.WidestScope(
                 RolePermissionRules.Resolve(new[] { role }),
                 ResourceType.Member,
@@ -126,6 +126,6 @@ public sealed class CurrentMember : ICurrentMember
             .ThenBy(role => role, StringComparer.Ordinal)
             .FirstOrDefault();
 
-        return office ?? SystemRoleNames.Member;
+        return office ?? SystemRoleRules.Member;
     }
 }

@@ -2,7 +2,7 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
@@ -18,7 +18,7 @@ public sealed class BadgeDutyReader : IDutySource
         _progress = progress;
     }
 
-    public async Task<IReadOnlyList<PendingDuty>> GetDutiesAsync(DutyViewer viewer, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default)
     {
         var rights = viewer.Rights;
         if (!rights.ForAnyGroup(ResourceType.BadgeProgress, ResourceAction.Update))
@@ -31,6 +31,6 @@ public sealed class BadgeDutyReader : IDutySource
             .Select(p => p.MemberKey)
             .ToList();
         var count = await _progress.CountSubmittedBadgesAsync(people, cancellationToken);
-        return count > 0 ? [new PendingDuty(MyDutyKind.BadgesToReview, count)] : [];
+        return count > 0 ? [new PendingDutyModel(MyDutyKind.BadgesToReview, count)] : [];
     }
 }

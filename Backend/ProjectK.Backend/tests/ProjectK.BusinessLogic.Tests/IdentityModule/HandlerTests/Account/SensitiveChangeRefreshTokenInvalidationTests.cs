@@ -36,7 +36,7 @@ public class SensitiveChangeRefreshTokenInvalidationTests
             {
                 UserKey = user.Id,
                 Email = user.Email!,
-                Tokens = new JwtResponse { AccessToken = "fresh-access", RefreshToken = new RefreshToken { Token = "fresh-refresh" } }
+                Tokens = new JwtResponseDto { AccessToken = "fresh-access", RefreshToken = new RefreshTokenDto { Token = "fresh-refresh" } }
             });
     }
 

@@ -3,7 +3,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
@@ -49,12 +49,12 @@ public sealed class DuesAccountRows
     /// closed on removal, and older leftovers must not show as a nameless line.
     /// </summary>
     public static IReadOnlyList<DuesAccountDto> Map(
-        IEnumerable<DuesAccount> accounts,
+        IEnumerable<DuesAccountModel> accounts,
         Guid? groupKey,
         DuesLedger ledger,
         DuesNames names,
         IReadOnlyList<DuesConcessionGrant> grants,
-        DuesQuarter current,
+        DuesQuarterModel current,
         DuesTagLens tags)
     {
         return accounts

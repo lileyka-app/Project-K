@@ -13,22 +13,23 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.KraiModule;
+using ProjectK.Common.Dtos.DuesModule;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
 public class DuesConcessionGrantHandlerTests
 {
     private static readonly Guid Actor = Guid.NewGuid();
-    private static readonly DuesConcessionRule Sibling = new("sibling", "Брат чи сестра", KraiDuesNames.Percent, 20, DuesParts.Stanytsia);
+    private static readonly DuesConcessionRuleDto Sibling = new("sibling", "Брат чи сестра", KraiDuesRules.Percent, 20, DuesParts.Stanytsia);
 
     private readonly Kurin _kurin = new(7);
     private readonly Group _group;
-    private readonly KurinMembershipRecord _youth;
-    private readonly KurinMembershipRecord _elsewhere;
+    private readonly KurinMembershipModel _youth;
+    private readonly KurinMembershipModel _elsewhere;
     private readonly List<DuesConcessionGrant> _grants = [];
     private readonly Mock<IDuesUnitOfWork> _dues = new();
     private readonly Mock<ICurrentUserContext> _user = new();
@@ -36,8 +37,8 @@ public class DuesConcessionGrantHandlerTests
     public DuesConcessionGrantHandlerTests()
     {
         _group = new Group("Alpha", _kurin.KurinKey);
-        _youth = new KurinMembershipRecord(Guid.NewGuid(), Guid.NewGuid(), _group.GroupKey, MembershipKind.Youth, DateTime.UtcNow, null);
-        _elsewhere = new KurinMembershipRecord(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), MembershipKind.Youth, DateTime.UtcNow, null);
+        _youth = new KurinMembershipModel(Guid.NewGuid(), Guid.NewGuid(), _group.GroupKey, MembershipKind.Youth, DateTime.UtcNow, null);
+        _elsewhere = new KurinMembershipModel(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), MembershipKind.Youth, DateTime.UtcNow, null);
 
         var grants = new Mock<IDuesConcessionGrantRepository>();
         grants.Setup(r => r.Create(It.IsAny<DuesConcessionGrant>(), It.IsAny<CancellationToken>()))
@@ -70,12 +71,12 @@ public class DuesConcessionGrantHandlerTests
 
     private IKraiProfileDirectory Profiles()
     {
-        var profile = new KraiProfile(
+        var profile = new KraiProfileDto(
             "cz", "Чехія", 2,
-            new KraiCatalogSettings(["ua"], []),
-            new KraiLocaleSettings("CZK", "Europe/Prague", "uk-UA"),
-            KraiCardFieldsSettings.Default,
-            new KraiDuesSettings(KraiDuesNames.Stanytsia) { Concessions = [Sibling] });
+            new KraiCatalogSettingsDto(["ua"], []),
+            new KraiLocaleSettingsDto("CZK", "Europe/Prague", "uk-UA"),
+            KraiCardFieldsSettingsDto.Default,
+            new KraiDuesSettingsDto(KraiDuesRules.Stanytsia) { Concessions = [Sibling] });
         var profiles = new Mock<IKraiProfileDirectory>();
         profiles.Setup(p => p.GetForKurinAsync(_kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(profile);
         return profiles.Object;
@@ -99,11 +100,11 @@ public class DuesConcessionGrantHandlerTests
         result.Type.Should().Be(ResultType.Created);
         var grant = _grants.Single();
         grant.Name.Should().Be("Брат чи сестра");
-        grant.Kind.Should().Be(KraiDuesNames.Percent);
+        grant.Kind.Should().Be(KraiDuesRules.Percent);
         grant.Value.Should().Be(20);
         grant.Parts.Should().Be(DuesParts.Stanytsia);
-        grant.FromQuarter.Should().Be(new DuesQuarter(2026, 2).Index);
-        grant.ToQuarter.Should().Be(new DuesQuarter(2026, 4).Index);
+        grant.FromQuarter.Should().Be(new DuesQuarterModel(2026, 2).Index);
+        grant.ToQuarter.Should().Be(new DuesQuarterModel(2026, 4).Index);
         grant.Reason.Should().Be("молодший брат у курені");
         grant.SetByUserKey.Should().Be(Actor);
     }
@@ -140,13 +141,13 @@ public class DuesConcessionGrantHandlerTests
     {
         await GrantAsync(_youth.MembershipKey, "sibling", (2026, 1), (2026, 2));
         await GrantAsync(_youth.MembershipKey, "sibling", (2026, 4));
-        var first = _grants.Single(g => g.FromQuarter == new DuesQuarter(2026, 1).Index);
+        var first = _grants.Single(g => g.FromQuarter == new DuesQuarterModel(2026, 1).Index);
 
         var result = await new UpdateDuesConcessionGrantCommandHandler(Access(), _dues.Object, Memberships(), _user.Object)
             .Handle(new UpdateDuesConcessionGrantCommand(_group.GroupKey, first.DuesConcessionGrantKey, new UpdateDuesConcessionGrantRequest()), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Conflict);
-        first.ToQuarter.Should().Be(new DuesQuarter(2026, 2).Index);
+        first.ToQuarter.Should().Be(new DuesQuarterModel(2026, 2).Index);
     }
 
     [Fact]
@@ -163,7 +164,7 @@ public class DuesConcessionGrantHandlerTests
             }), CancellationToken.None);
 
         ended.Type.Should().Be(ResultType.Success);
-        grant.ToQuarter.Should().Be(new DuesQuarter(2026, 2).Index);
+        grant.ToQuarter.Should().Be(new DuesQuarterModel(2026, 2).Index);
         grant.Reason.Should().Be("переїхали");
 
         var deleted = await new DeleteDuesConcessionGrantCommandHandler(Access(), _dues.Object, Memberships())

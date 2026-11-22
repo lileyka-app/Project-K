@@ -3,9 +3,9 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
+using ProjectK.Common.Models.KurinModule;
 using InfraUnitOfWork = ProjectK.Infrastructure.Persistence.UnitOfWork;
 
 namespace ProjectK.Infrastructure.Tests.MemberModule.RepositoryTests.Integration;
@@ -133,7 +133,7 @@ public class MemberReadsFollowMembershipTests
             Joining(elsewhere.MemberKey, otherKurin, group));
         await context.SaveChangesAsync();
 
-        var selection = new MemberSelection([byKey.MemberKey, elsewhere.MemberKey], [group], [byAccount.UserKey!.Value]);
+        var selection = new MemberSelectionModel([byKey.MemberKey, elsewhere.MemberKey], [group], [byAccount.UserKey!.Value]);
         var found = await uow.Memberships.GetPeopleInKurinAsync(kurinKey, selection);
 
         Assert.Equal(
@@ -141,7 +141,7 @@ public class MemberReadsFollowMembershipTests
             found.Select(f => f.MemberKey).OrderBy(k => k));
         Assert.All(found, f => Assert.Equal(kurinKey, f.KurinKey));
         Assert.Equal(group, found.Single(f => f.MemberKey == inGroup.MemberKey).GroupKey);
-        Assert.Empty(await uow.Memberships.GetPeopleInKurinAsync(kurinKey, MemberSelection.None));
+        Assert.Empty(await uow.Memberships.GetPeopleInKurinAsync(kurinKey, MemberSelectionModel.None));
     }
 
     [Fact]

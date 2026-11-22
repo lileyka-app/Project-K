@@ -9,8 +9,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -63,7 +63,7 @@ public class MemberLevelConfirmationTests
     {
         _permissions.Setup(p => p.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, It.IsAny<CancellationToken>())).ReturnsAsync(scope);
         _access.Setup(a => a.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, _member.MemberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(allowedHere ? ResourceAccessDecision.Allow() : ResourceAccessDecision.Deny("elsewhere"));
+            .ReturnsAsync(allowedHere ? ResourceAccessDecisionModel.Allow() : ResourceAccessDecisionModel.Deny("elsewhere"));
     }
 
     private PlastLevelConfirmationService Service() => new(
@@ -82,7 +82,7 @@ public class MemberLevelConfirmationTests
         _waiting.ConfirmedAtUtc.Should().Be(Now);
         _member.LatestPlastLevel.Should().Be(PlastLevel.Starshoplastun);
         var entry = _journal.Entries.Single();
-        entry.Action.Should().Be(AuditActionNames.Member.LevelConfirmed);
+        entry.Action.Should().Be(AuditActionRules.Member.LevelConfirmed);
         entry.KurinKey.Should().Be(KurinKey);
         entry.Changes.Should().ContainSingle(change => change.Field == "plastLevels");
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -97,7 +97,7 @@ public class MemberLevelConfirmationTests
         result.Type.Should().Be(ResultType.Success);
         _member.PlastLevelHistory.Should().Equal(_skob);
         _member.LatestPlastLevel.Should().Be(PlastLevel.Skob);
-        _journal.Entries.Single().Action.Should().Be(AuditActionNames.Member.LevelRejected);
+        _journal.Entries.Single().Action.Should().Be(AuditActionRules.Member.LevelRejected);
     }
 
     [Theory]

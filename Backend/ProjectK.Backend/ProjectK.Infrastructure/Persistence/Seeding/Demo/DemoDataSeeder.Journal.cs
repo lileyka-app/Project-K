@@ -13,8 +13,8 @@ namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 /// <summary>The journal entries the handlers would have written for what the other passes seed.</summary>
 public partial class DemoDataSeeder
 {
-    private static readonly string ZvyazkovyiRole = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    private static readonly string VykhovnykRole = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly string ZvyazkovyiRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+    private static readonly string VykhovnykRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
 
     /// <summary>
     /// The journal entry the status handlers write for one step of a проба or a вмілість, so the
@@ -45,7 +45,7 @@ public partial class DemoDataSeeder
         string action,
         Guid subjectKey,
         string label,
-        IReadOnlyList<AuditChange> changes,
+        IReadOnlyList<AuditChangeDto> changes,
         Person actor,
         string actorRole,
         DateTime occurredAtUtc,
@@ -72,9 +72,9 @@ public partial class DemoDataSeeder
 
     private void AddAwardEntries(MemberAward award, Person subject, Person submitter, string submitterRole, Person? reviewer)
     {
-        var label = KurinReportNames.AwardLevel(award.Level!.Value);
+        var label = KurinReportRules.AwardLevel(award.Level!.Value);
         AddJournalEntry(
-            subject, award.KurinKey, AuditArea.Award, AuditActionNames.Award.Added, award.MemberAwardKey, label,
+            subject, award.KurinKey, AuditArea.Award, AuditActionRules.Award.Added, award.MemberAwardKey, label,
             AuditChangeRules.Added(
                 ("level", award.Level),
                 ("dateAcquired", award.DateAcquired),
@@ -85,7 +85,7 @@ public partial class DemoDataSeeder
         if (reviewer is not null && award.ReviewedAtUtc is { } reviewedAt)
         {
             AddJournalEntry(
-                subject, award.KurinKey, AuditArea.Award, AuditActionNames.Award.Confirmed, award.MemberAwardKey, label,
+                subject, award.KurinKey, AuditArea.Award, AuditActionRules.Award.Confirmed, award.MemberAwardKey, label,
                 AuditChangeRules.Of(("status", BadgeProgressStatus.Submitted, award.Status)),
                 reviewer, ZvyazkovyiRole, reviewedAt);
         }
@@ -93,16 +93,16 @@ public partial class DemoDataSeeder
 
     private void AddWarningEntries(MemberWarning warning, Person subject, Person issuer, string issuerRole, Person? revoker)
     {
-        var label = KurinReportNames.WarningLevel(warning.Level);
+        var label = KurinReportRules.WarningLevel(warning.Level);
         AddJournalEntry(
-            subject, warning.KurinKey, AuditArea.Warning, AuditActionNames.Warning.Given, warning.MemberWarningKey, label,
+            subject, warning.KurinKey, AuditArea.Warning, AuditActionRules.Warning.Given, warning.MemberWarningKey, label,
             AuditChangeRules.Added(("level", warning.Level), ("expiresAtUtc", warning.ExpiresAtUtc)),
             issuer, issuerRole, warning.IssuedAtUtc);
 
         if (revoker is not null && warning.RevokedAtUtc is { } revokedAt)
         {
             AddJournalEntry(
-                subject, warning.KurinKey, AuditArea.Warning, AuditActionNames.Warning.Cancelled, warning.MemberWarningKey, label,
+                subject, warning.KurinKey, AuditArea.Warning, AuditActionRules.Warning.Cancelled, warning.MemberWarningKey, label,
                 AuditChangeRules.Removed(
                     ("level", warning.Level),
                     ("issuedAtUtc", warning.IssuedAtUtc),

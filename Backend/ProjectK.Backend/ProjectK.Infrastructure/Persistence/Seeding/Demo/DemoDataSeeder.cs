@@ -172,7 +172,7 @@ public partial class DemoDataSeeder : IDemoDataSeeder
         kurin.NamedAfter = "Данила Ясеня";
         kurin.Stanytsia = "Люксембург";
         kurin.RegionOrCountry = "Люксембург";
-        kurin.SetBranches([new KurinNumbering(KurinBranch.UPYu, KurinNumber)]);
+        kurin.SetBranches([new KurinNumberingDto(KurinBranch.UPYu, KurinNumber)]);
         kurin.ProfileVerificationEnabled = true;
         kurin.Description =
             "Курінь УПЮ при станиці Люксембург. Три гуртки, сходини щосуботи в домівці в Бонневуа, "

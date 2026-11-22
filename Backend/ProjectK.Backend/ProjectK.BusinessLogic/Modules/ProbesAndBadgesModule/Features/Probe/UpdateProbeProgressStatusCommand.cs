@@ -12,10 +12,10 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
 
@@ -138,11 +138,11 @@ public sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<Up
         ApplyStatusSideEffects(progress, currentStatus, request.Status, now, actor.UserKey, actor.Name, actor.Role);
 
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Probe,
                 JournalAction(currentStatus, request.Status),
                 progress.ProbeProgressKey,
-                ProgressAuditNames.Probe(_probesCatalogReader, progress.ProbeId),
+                ProgressAuditRules.Probe(_probesCatalogReader, progress.ProbeId),
                 request.MemberKey,
                 AuditChangeRules.Of(("status", currentStatus, request.Status)),
                 request.Note),
@@ -229,10 +229,10 @@ public sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<Up
 
     private static string JournalAction(ProbeProgressStatus currentStatus, ProbeProgressStatus targetStatus) => targetStatus switch
     {
-        ProbeProgressStatus.Completed when currentStatus == ProbeProgressStatus.Verified => AuditActionNames.Probe.Unverified,
-        ProbeProgressStatus.Completed => AuditActionNames.Probe.Completed,
-        ProbeProgressStatus.Verified => AuditActionNames.Probe.Verified,
-        _ => AuditActionNames.Probe.Started
+        ProbeProgressStatus.Completed when currentStatus == ProbeProgressStatus.Verified => AuditActionRules.Probe.Unverified,
+        ProbeProgressStatus.Completed => AuditActionRules.Probe.Completed,
+        ProbeProgressStatus.Verified => AuditActionRules.Probe.Verified,
+        _ => AuditActionRules.Probe.Started
     };
 
     private static void ApplyStatusSideEffects(

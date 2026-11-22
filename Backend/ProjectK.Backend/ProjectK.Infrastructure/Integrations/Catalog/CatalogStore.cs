@@ -2,6 +2,7 @@ using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Infrastructure.Integrations.Catalog;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Integrations.Catalog;
 
@@ -86,17 +87,17 @@ internal sealed class CatalogStore : IBadgesCatalog, IProbesCatalog, ICatalogKra
         Interlocked.Increment(ref _version);
     }
 
-    public BadgesMetadata Metadata => State.Metadata;
+    public BadgesMetadataDto Metadata => State.Metadata;
 
-    IReadOnlyList<Badge> IBadgesCatalog.GetAll() => State.Badges;
+    IReadOnlyList<BadgeDto> IBadgesCatalog.GetAll() => State.Badges;
 
-    public Badge? GetById(string id) => State.BadgesById.GetValueOrDefault(id);
+    public BadgeDto? GetById(string id) => State.BadgesById.GetValueOrDefault(id);
 
-    IReadOnlyList<Probe> IProbesCatalog.GetAll() => State.Probes;
+    IReadOnlyList<ProbeModel> IProbesCatalog.GetAll() => State.Probes;
 
-    Probe? IProbesCatalog.GetById(string id) => State.ProbesById.GetValueOrDefault(id);
+    ProbeModel? IProbesCatalog.GetById(string id) => State.ProbesById.GetValueOrDefault(id);
 
-    IReadOnlyList<CatalogHonour> IHonoursCatalog.GetAll() => State.Honours;
+    IReadOnlyList<CatalogHonourDto> IHonoursCatalog.GetAll() => State.Honours;
 
-    CatalogHonour? IHonoursCatalog.GetById(string id) => State.HonoursById.GetValueOrDefault(id);
+    CatalogHonourDto? IHonoursCatalog.GetById(string id) => State.HonoursById.GetValueOrDefault(id);
 }

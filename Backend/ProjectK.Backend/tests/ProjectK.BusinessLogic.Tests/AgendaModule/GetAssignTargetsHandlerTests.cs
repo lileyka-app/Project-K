@@ -14,9 +14,8 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -56,7 +55,7 @@ public class GetAssignTargetsHandlerTests
             new("Gurtok 1", _kurinKey) { GroupKey = _g1 },
             new("Gurtok 2", _kurinKey) { GroupKey = _g2 }
         };
-        var members = new List<KurinPerson>
+        var members = new List<KurinPersonModel>
         {
             KurinPeople.Of(_inG1, null, _kurinKey, _g1, "A", "One", "a@example.com", null),
             KurinPeople.Of(_inG2, null, _kurinKey, _g2, "B", "Two", "b@example.com", null),
@@ -72,9 +71,9 @@ public class GetAssignTargetsHandlerTests
         _leadershipRepo.Setup(r => r.GetLeadershipRefsForKurinAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
-                new LeadershipRef(_kv, LeadershipType.KV, null),
-                new LeadershipRef(_g1Provid, LeadershipType.Group, _g1),
-                new LeadershipRef(_g2Provid, LeadershipType.Group, _g2)
+                new LeadershipRefModel(_kv, LeadershipType.KV, null),
+                new LeadershipRefModel(_g1Provid, LeadershipType.Group, _g1),
+                new LeadershipRefModel(_g2Provid, LeadershipType.Group, _g2)
             });
 
         _leadershipRepo.Setup(r => r.GetActiveMemberKeysForLeadershipAsync(_kv, It.IsAny<CancellationToken>())).ReturnsAsync([_kvStaff]);
@@ -82,7 +81,7 @@ public class GetAssignTargetsHandlerTests
         _uow.Setup(u => u.KurinTags).Returns(_tagRepo.Object);
         _tagRepo.Setup(r => r.GetForKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([_novices]);
         _tags.Setup(t => t.GetTagsAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new ProjectK.Common.Records.KurinModule.KurinTagSummary(_novices.KurinTagKey, _novices.Name, _novices.ColorHex)]);
+            .ReturnsAsync([new ProjectK.Common.Models.KurinModule.KurinTagSummaryModel(_novices.KurinTagKey, _novices.Name, _novices.ColorHex)]);
         TagsOn(true);
 
         _handler = new GetAssignTargetsQueryHandler(_people.Object, _access.Object, _tags.Object, KurinDirectories.Over(_uow.Object), new OfficeDirectory(_uow.Object));

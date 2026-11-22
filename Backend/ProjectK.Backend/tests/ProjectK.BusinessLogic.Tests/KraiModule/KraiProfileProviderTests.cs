@@ -33,10 +33,10 @@ public class KraiProfileProviderTests
         cache.Setup(c => c.GetOrCreateAsync(
                 It.IsAny<CachePolicy>(),
                 It.IsAny<string>(),
-                It.IsAny<Func<CancellationToken, Task<Common.Dtos.KraiModule.KraiProfile?>>>(),
+                It.IsAny<Func<CancellationToken, Task<Common.Dtos.KraiModule.KraiProfileDto?>>>(),
                 It.IsAny<CancellationToken>(),
                 It.IsAny<CacheScopeContext?>()))
-            .Returns((CachePolicy _, string _, Func<CancellationToken, Task<Common.Dtos.KraiModule.KraiProfile?>> factory, CancellationToken token, CacheScopeContext? _) => factory(token));
+            .Returns((CachePolicy _, string _, Func<CancellationToken, Task<Common.Dtos.KraiModule.KraiProfileDto?>> factory, CancellationToken token, CacheScopeContext? _) => factory(token));
 
         _unitOfWork.Setup(u => u.Krais).Returns(_krais.Object);
         _unitOfWork.Setup(u => u.Kurins).Returns(_kurins.Object);
@@ -104,9 +104,9 @@ public class KraiProfileProviderTests
 
         var card = (await _provider.GetForKraiAsync("cz"))!.CardFields;
 
-        card.ModeOf(KraiCardFieldNames.MiddleName).Should().Be(KraiCardFieldNames.Hidden);
-        card.ModeOf(KraiCardFieldNames.PhoneNumber).Should().Be(KraiCardFieldNames.Required);
-        card.ModeOf(KraiCardFieldNames.School).Should().Be(KraiCardFieldNames.Hidden);
+        card.ModeOf(KraiCardFieldRules.MiddleName).Should().Be(KraiCardFieldRules.Hidden);
+        card.ModeOf(KraiCardFieldRules.PhoneNumber).Should().Be(KraiCardFieldRules.Required);
+        card.ModeOf(KraiCardFieldRules.School).Should().Be(KraiCardFieldRules.Hidden);
         card.Fields.Should().NotContainKey("shoeSize");
         card.Extra.Select(field => field.Key).Should().Equal("visaType", "visaUntil");
         card.Extra[0].Required.Should().BeTrue();
@@ -174,8 +174,8 @@ public class KraiProfileProviderTests
 
         var card = (await _provider.GetForKurinAsync(kurin.KurinKey))!.CardFields;
 
-        card.ModeOf(KraiCardFieldNames.MiddleName).Should().Be(KraiCardFieldNames.Hidden);
-        card.ModeOf(KraiCardFieldNames.PhoneNumber).Should().Be(KraiCardFieldNames.Required);
+        card.ModeOf(KraiCardFieldRules.MiddleName).Should().Be(KraiCardFieldRules.Hidden);
+        card.ModeOf(KraiCardFieldRules.PhoneNumber).Should().Be(KraiCardFieldRules.Required);
         card.Extra.Select(field => field.Key).Should().Equal("visaType");
         (await _provider.GetForKraiAsync("cz"))!.CardFields.Extra.Should().HaveCount(2);
     }
@@ -202,10 +202,10 @@ public class KraiProfileProviderTests
         // Filed under the kurin itself, so an unscoped admin's change is kept too.
         var entry = journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Settings);
-        entry.Action.Should().Be(AuditActionNames.Settings.CardFieldsChanged);
+        entry.Action.Should().Be(AuditActionRules.Settings.CardFieldsChanged);
         entry.KurinKey.Should().Be(kurin.KurinKey);
         entry.SubjectKey.Should().Be(kurin.KurinKey);
-        entry.Changes.Should().Equal(new AuditChange("hiddenFields", null, "Примітка"));
+        entry.Changes.Should().Equal(new AuditChangeDto("hiddenFields", null, "Примітка"));
 
         await handler.Handle(new SetKurinCardFieldsCommand(kurin.KurinKey, ["note"]), default);
         journal.Entries.Should().ContainSingle("saving the same fields again changes nothing");
@@ -223,7 +223,7 @@ public class KraiProfileProviderTests
 
         await handler.Handle(new SetKurinCardFieldsCommand(kurin.KurinKey, ["address", "school"]), default);
 
-        journal.Entries.Single().Changes.Should().Equal(new AuditChange("hiddenFields", "Школа", "Адреса, Школа"));
+        journal.Entries.Single().Changes.Should().Equal(new AuditChangeDto("hiddenFields", "Школа", "Адреса, Школа"));
     }
 
     [Fact]

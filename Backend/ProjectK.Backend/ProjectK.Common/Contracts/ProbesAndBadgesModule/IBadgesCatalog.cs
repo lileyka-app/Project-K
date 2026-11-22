@@ -11,9 +11,9 @@ public interface IBadgesCatalog
     /// </summary>
     long Version { get; }
 
-    BadgesMetadata Metadata { get; }
+    BadgesMetadataDto Metadata { get; }
 
-    IReadOnlyList<Badge> GetAll();
+    IReadOnlyList<BadgeDto> GetAll();
 
-    Badge? GetById(string id);
+    BadgeDto? GetById(string id);
 }

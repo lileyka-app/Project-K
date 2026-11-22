@@ -11,8 +11,8 @@ using ProjectK.Common.Dtos.AuditModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.MemberModule;
 using MentorAssignmentEntity = ProjectK.Common.Entities.KurinModule.MentorAssignment;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MentorAssignment;
@@ -49,7 +49,7 @@ public class RevokeMentorCommandHandlerTests
         _groups.Setup(r => r.GetByKeyAsync(_group.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_group);
         _assignments.Setup(r => r.GetSpecificAssignmentAsync(_mentorUserKey, _group.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_assignment);
         _members.Setup(d => d.FindByAccountAsync(_mentorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(_mentorMemberKey, _mentorUserKey, "Марта", "Впорядниця", "m@x", null));
+            .ReturnsAsync(new MemberSummaryModel(_mentorMemberKey, _mentorUserKey, "Марта", "Впорядниця", "m@x", null));
 
         _handler = new RevokeMentorCommandHandler(_uow.Object, Mock.Of<IBackendCache>(), Mock.Of<IAccessChangeStore>(), _members.Object, _journal.Audit);
     }
@@ -62,12 +62,12 @@ public class RevokeMentorCommandHandlerTests
         result.Type.Should().Be(ResultType.Success);
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Office);
-        entry.Action.Should().Be(AuditActionNames.Office.MentorRevoked);
+        entry.Action.Should().Be(AuditActionRules.Office.MentorRevoked);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectKey.Should().Be(_assignment.MentorAssignmentKey);
         entry.SubjectMemberKey.Should().Be(_mentorMemberKey);
         entry.SubjectLabel.Should().Be("Впорядник");
-        entry.Changes.Should().Equal(new AuditChange("group", "Соколи", null));
+        entry.Changes.Should().Equal(new AuditChangeDto("group", "Соколи", null));
     }
 
     [Fact]

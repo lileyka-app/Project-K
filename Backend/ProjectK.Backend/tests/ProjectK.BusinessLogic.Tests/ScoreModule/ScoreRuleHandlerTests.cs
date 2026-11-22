@@ -11,8 +11,8 @@ using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ScoreModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.ScoreModule;
 
@@ -55,7 +55,7 @@ public sealed class ScoreRuleHandlerTests
         var resourceAccess = new Mock<IResourceAccessService>();
         resourceAccess
             .Setup(r => r.CheckAccessAsync(ResourceType.KurinScore, ResourceAction.Manage, Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         _handler = new SetScoreRuleCommandHandler(
             new ScoreAccess(user.Object, resourceAccess.Object),

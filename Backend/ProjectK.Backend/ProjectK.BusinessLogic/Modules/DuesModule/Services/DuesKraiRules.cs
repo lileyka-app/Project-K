@@ -12,6 +12,6 @@ public static class DuesKraiRules
         return profile is null ? DuesKrai.Default : profile.ToDuesKrai();
     }
 
-    public static DuesKrai ToDuesKrai(this KraiProfile profile) =>
+    public static DuesKrai ToDuesKrai(this KraiProfileDto profile) =>
         new(profile.Locale.Currency, profile.Locale.NumberLocale, AgendaRecurrenceRules.ResolveZone(profile.Locale.TimeZone), profile.Dues);
 }

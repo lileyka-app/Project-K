@@ -9,10 +9,10 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 
@@ -98,11 +98,11 @@ public sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMemb
 
         // What was removed goes into the entry whole: after the save there is nothing left to look at.
         await _audit.RecordAsync(
-            new AuditRecord(
+            new AuditModel(
                 AuditArea.Award,
-                AuditActionNames.Award.Deleted,
+                AuditActionRules.Award.Deleted,
                 award.MemberAwardKey,
-                KurinReportNames.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title),
+                KurinReportRules.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title),
                 award.MemberKey,
                 AuditChangeRules.Removed(
                     ("level", award.Level),

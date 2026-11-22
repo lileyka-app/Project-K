@@ -4,7 +4,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
@@ -55,25 +55,25 @@ public sealed class MemberProbeLine : IMemberProbeLine, IProbeEditionHolds
             : ProbeStart.WaitsForPrevious;
     }
 
-    public async Task<IReadOnlyDictionary<Guid, ProbeEditionHold>> ForMembersAsync(
+    public async Task<IReadOnlyDictionary<Guid, ProbeEditionHoldModel>> ForMembersAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default)
     {
         if (memberKeys.Count == 0)
         {
-            return new Dictionary<Guid, ProbeEditionHold>();
+            return new Dictionary<Guid, ProbeEditionHoldModel>();
         }
 
         var catalog = _catalog.GetProbes();
         var rows = await _unitOfWork.ProbeProgresses.GetByMemberKeysAsync(memberKeys, cancellationToken);
 
-        var standings = new Dictionary<Guid, ProbeEditionHold>();
+        var standings = new Dictionary<Guid, ProbeEditionHoldModel>();
         foreach (var person in rows.GroupBy(row => row.MemberKey))
         {
             var statuses = Statuses(person);
             if (ProbeLineRules.HeldBy(catalog, statuses) is { } held)
             {
-                standings[person.Key] = new ProbeEditionHold(person.Key, held.Edition, held.Title, IsHeld: true);
+                standings[person.Key] = new ProbeEditionHoldModel(person.Key, held.Edition, held.Title, IsHeld: true);
                 continue;
             }
 
@@ -83,7 +83,7 @@ public sealed class MemberProbeLine : IMemberProbeLine, IProbeEditionHolds
                 .FirstOrDefault();
             if (underWay is not null)
             {
-                standings[person.Key] = new ProbeEditionHold(person.Key, underWay.Edition, underWay.Title, IsHeld: false);
+                standings[person.Key] = new ProbeEditionHoldModel(person.Key, underWay.Edition, underWay.Title, IsHeld: false);
             }
         }
 

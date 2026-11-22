@@ -6,11 +6,11 @@ using ProjectK.Common.Dtos.AuditModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 
@@ -46,12 +46,12 @@ public sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKuri
 
     public async Task<ServiceResult<KurinAccessPolicyDto>> Handle(SetKurinAccessPolicyCommand request, CancellationToken cancellationToken)
     {
-        var errors = KurinAccessPolicy.Validate(request.Grants);
+        var errors = KurinAccessPolicyModel.Validate(request.Grants);
         if (errors.Count > 0)
         {
             return ServiceResult<KurinAccessPolicyDto>.Failure(
                 ResultType.BadRequest,
-                KurinAccessPolicy.InvalidErrorCode,
+                KurinAccessPolicyModel.InvalidErrorCode,
                 string.Join(" ", errors));
         }
 
@@ -61,8 +61,8 @@ public sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKuri
             return KurinErrors.NotFound<KurinAccessPolicyDto>();
         }
 
-        var before = KurinAccessPolicy.Read(kurin.AccessPolicy);
-        var policy = KurinAccessPolicy.FromMatrix(request.Grants);
+        var before = KurinAccessPolicyModel.Read(kurin.AccessPolicy);
+        var policy = KurinAccessPolicyModel.FromMatrix(request.Grants);
         kurin.AccessPolicy = policy.Write();
         _unitOfWork.Kurins.Update(kurin, cancellationToken);
 
@@ -70,7 +70,7 @@ public sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKuri
         if (changes.Count > 0)
         {
             await _audit.RecordAsync(
-                new AuditRecord(AuditArea.Settings, AuditActionNames.Settings.AccessPolicyChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
+                new AuditModel(AuditArea.Settings, AuditActionRules.Settings.AccessPolicyChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
                 cancellationToken);
         }
 
@@ -82,7 +82,7 @@ public sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKuri
     }
 
     /// <summary>Every cell whose reach differs, named <c>Capability/Audience</c>, from the old reach to the new.</summary>
-    private static IReadOnlyList<AuditChange> ChangedCells(KurinAccessPolicy before, KurinAccessPolicy after) =>
+    private static IReadOnlyList<AuditChangeDto> ChangedCells(KurinAccessPolicyModel before, KurinAccessPolicyModel after) =>
         AuditChangeRules.Of(KurinCapabilityRules.All
             .SelectMany(descriptor => KurinCapabilityRules.Audiences.Select(audience => (
                 Field: $"{descriptor.Key}/{audience}",

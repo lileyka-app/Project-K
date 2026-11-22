@@ -1,6 +1,6 @@
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Records.ScoreModule;
+using ProjectK.Common.Models.ScoreModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
@@ -21,9 +21,9 @@ public sealed class ScoreLedger
 {
     private readonly ScoreAlgorithm _algorithm;
     private readonly DateOnly _today;
-    private readonly IReadOnlyDictionary<Guid, ScoreMember> _members;
+    private readonly IReadOnlyDictionary<Guid, ScoreMemberModel> _members;
     private readonly ILookup<Guid, ScoreGroupMove> _moves;
-    private readonly IReadOnlyList<ScoreLine> _lines;
+    private readonly IReadOnlyList<ScoreLineModel> _lines;
     private readonly IReadOnlyList<ScoreEntry> _groupEntries;
 
     /// <summary>
@@ -33,14 +33,14 @@ public sealed class ScoreLedger
     public ScoreLedger(
         ScoreAlgorithm algorithm,
         DateOnly today,
-        IEnumerable<ScoreMember> members,
+        IEnumerable<ScoreMemberModel> members,
         IEnumerable<ScoreGroupMove> moves,
         IEnumerable<ScoreRule> rules,
         IEnumerable<ScoreAttendanceRate> attendanceRates,
         IReadOnlyDictionary<Guid, Guid?> eventCategories,
         IEnumerable<ScoreAttendance> attendances,
         IEnumerable<ScoreEntry> entries,
-        IEnumerable<ScoreFact> facts)
+        IEnumerable<ScoreFactModel> facts)
     {
         _algorithm = algorithm;
         _today = today;
@@ -55,7 +55,7 @@ public sealed class ScoreLedger
         var standing = entries.Where(e => !e.IsDeleted).ToList();
         _groupEntries = standing.Where(e => e.GroupKey.HasValue && e.MembershipKey is null).ToList();
 
-        var lines = new List<ScoreLine>();
+        var lines = new List<ScoreLineModel>();
         foreach (var mark in attendances.Where(a => !a.IsRemoved && _members.ContainsKey(a.MembershipKey)))
         {
             var points = AttendancePoints(mark.AgendaItemKey, eventCategories, byItem, byCategory);
@@ -78,7 +78,7 @@ public sealed class ScoreLedger
     }
 
     /// <summary>Every point earned in the period, as it was earned.</summary>
-    public IEnumerable<ScoreLine> Lines(ScorePeriod period) => _lines.Where(l => period.Contains(l.On));
+    public IEnumerable<ScoreLineModel> Lines(ScorePeriodModel period) => _lines.Where(l => period.Contains(l.On));
 
     /// <summary>The гурток a youth stood in on a day; null for none.</summary>
     public Guid? GroupOn(Guid membershipKey, DateOnly day)
@@ -96,11 +96,11 @@ public sealed class ScoreLedger
     /// Each youth's points in the period, by source. With <paramref name="groupKey"/>, only what was
     /// earned in that гурток — what its page shows, including someone who has since moved on.
     /// </summary>
-    public IReadOnlyList<ScorePersonTotal> People(ScorePeriod period, Guid? groupKey = null) =>
+    public IReadOnlyList<ScorePersonTotalModel> People(ScorePeriodModel period, Guid? groupKey = null) =>
         Lines(period)
             .Where(l => groupKey is null || l.GroupKey == groupKey)
             .GroupBy(l => l.MembershipKey)
-            .Select(g => new ScorePersonTotal(
+            .Select(g => new ScorePersonTotalModel(
                 g.Key,
                 g.Sum(l => l.Points),
                 g.GroupBy(l => l.Source).ToDictionary(s => s.Key, s => s.Sum(l => l.Points))))
@@ -110,7 +110,7 @@ public sealed class ScoreLedger
     /// How the гуртки stand in the period, best first. Every гурток in <paramref name="groupKeys"/> is
     /// there, a гурток nobody scored in too; one that only had points is added.
     /// </summary>
-    public IReadOnlyList<ScoreGroupTotal> Groups(ScorePeriod period, IEnumerable<Guid> groupKeys)
+    public IReadOnlyList<ScoreGroupTotalModel> Groups(ScorePeriodModel period, IEnumerable<Guid> groupKeys)
     {
         var end = period.To < _today ? period.To : _today;
         var periodDays = end.DayNumber - period.From.DayNumber + 1;
@@ -135,17 +135,17 @@ public sealed class ScoreLedger
                 var average = count > 0 ? Math.Round(sum / count, 2) : 0;
                 var bonus = groupPoints.GetValueOrDefault(key);
                 var (main, other) = _algorithm == ScoreAlgorithm.Average ? (average, (decimal)sum) : (sum, average);
-                return new ScoreGroupTotal(key, sum, count, average, bonus, main + bonus, other + bonus);
+                return new ScoreGroupTotalModel(key, sum, count, average, bonus, main + bonus, other + bonus);
             })
             .OrderByDescending(g => g.Score)
             .ToList();
     }
 
-    private void Add(List<ScoreLine> lines, Guid membershipKey, ScoreSource source, int points, DateOnly on)
+    private void Add(List<ScoreLineModel> lines, Guid membershipKey, ScoreSource source, int points, DateOnly on)
     {
         if (points != 0)
         {
-            lines.Add(new ScoreLine(membershipKey, GroupOn(membershipKey, on), source, points, on));
+            lines.Add(new ScoreLineModel(membershipKey, GroupOn(membershipKey, on), source, points, on));
         }
     }
 

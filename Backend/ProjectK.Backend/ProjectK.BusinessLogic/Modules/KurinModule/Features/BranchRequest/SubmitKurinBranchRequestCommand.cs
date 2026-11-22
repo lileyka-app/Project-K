@@ -8,9 +8,9 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 
@@ -98,14 +98,14 @@ public sealed class SubmitKurinBranchRequestCommandHandler
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var requester = await _userManager.FindByIdAsync(userKey.ToString());
-        var requesterName = requester is null ? null : PersonNames.FirstLast(requester.FirstName, requester.LastName);
-        var current = KurinBranchNames.DescribeSenior(kurin.Numbering);
+        var requesterName = requester is null ? null : PersonRules.FirstLast(requester.FirstName, requester.LastName);
+        var current = KurinBranchRules.DescribeSenior(kurin.Numbering);
         await _events.PublishAsync(
             new KurinBranchRequestSubmitted(
                 wanted.KurinBranchRequestKey,
                 kurin.KurinKey,
                 kurin.NamedAfter is null ? current : $"«{kurin.NamedAfter}» · {current}",
-                KurinBranchNames.DescribeSenior(wanted.WantedBranches),
+                KurinBranchRules.DescribeSenior(wanted.WantedBranches),
                 userKey),
             cancellationToken);
 

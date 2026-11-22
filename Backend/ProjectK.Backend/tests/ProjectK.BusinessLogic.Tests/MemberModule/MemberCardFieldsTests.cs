@@ -10,15 +10,15 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule;
 
 public class MemberCardFieldsTests
 {
-    private static readonly KraiCardFieldsSettings Prague = new(
+    private static readonly KraiCardFieldsSettingsDto Prague = new(
         new Dictionary<string, string>
         {
-            [KraiCardFieldNames.MiddleName] = KraiCardFieldNames.Hidden,
-            [KraiCardFieldNames.PhoneNumber] = KraiCardFieldNames.Optional
+            [KraiCardFieldRules.MiddleName] = KraiCardFieldRules.Hidden,
+            [KraiCardFieldRules.PhoneNumber] = KraiCardFieldRules.Optional
         },
         [
-            new KraiCardExtraField { Key = "visaType", Label = "Тип візи", Required = true },
-            new KraiCardExtraField { Key = "visaUntil", Label = "Віза до", Type = KraiCardFieldNames.Date }
+            new KraiCardExtraFieldDto { Key = "visaType", Label = "Тип візи", Required = true },
+            new KraiCardExtraFieldDto { Key = "visaUntil", Label = "Віза до", Type = KraiCardFieldRules.Date }
         ]);
 
     private static UpsertMemberProfileCommand Write(Dictionary<string, string>? extras = null, string middleName = "", string phone = "") => new()
@@ -48,7 +48,7 @@ public class MemberCardFieldsTests
     [Fact]
     public void WithoutAProfile_MiddleNameAndPhone_StayRequired()
     {
-        var outcome = MemberCardFieldRules.Apply(KraiCardFieldsSettings.Default, Write(middleName: "I"), null);
+        var outcome = MemberCardFieldRules.Apply(KraiCardFieldsSettingsDto.Default, Write(middleName: "I"), null);
 
         outcome.Error.Should().Be("Поле «Номер телефону» обовʼязкове.");
     }
@@ -149,11 +149,11 @@ public class MemberCardFieldsTests
     [Fact]
     public void AHiddenAddressAndParents_KeepWhatTheMemberHad()
     {
-        var card = new KraiCardFieldsSettings(
+        var card = new KraiCardFieldsSettingsDto(
             new Dictionary<string, string>
             {
-                [KraiCardFieldNames.Address] = KraiCardFieldNames.Hidden,
-                [KraiCardFieldNames.Parents] = KraiCardFieldNames.Hidden
+                [KraiCardFieldRules.Address] = KraiCardFieldRules.Hidden,
+                [KraiCardFieldRules.Parents] = KraiCardFieldRules.Hidden
             }, []);
         var request = Write(middleName: "I", phone: "+420777000111");
         request.Address = "Somewhere else";
@@ -168,8 +168,8 @@ public class MemberCardFieldsTests
     [Fact]
     public void ARequiredSchool_MustBeFilled()
     {
-        var card = new KraiCardFieldsSettings(
-            new Dictionary<string, string> { [KraiCardFieldNames.School] = KraiCardFieldNames.Required }, []);
+        var card = new KraiCardFieldsSettingsDto(
+            new Dictionary<string, string> { [KraiCardFieldRules.School] = KraiCardFieldRules.Required }, []);
         var request = Write(middleName: "I", phone: "+420777000111");
         request.School = " ";
 
@@ -179,9 +179,9 @@ public class MemberCardFieldsTests
     [Fact]
     public void AddressAndSchool_AreOptionalWithoutAProfile_AndAKurinMayHideThem()
     {
-        KraiCardFieldsSettings.Default.ModeOf(KraiCardFieldNames.Address).Should().Be(KraiCardFieldNames.Optional);
-        KraiCardFieldsSettings.Default.Hideable().Select(field => field.Key)
-            .Should().BeEquivalentTo([KraiCardFieldNames.Address, KraiCardFieldNames.School, KraiCardFieldNames.Parents]);
+        KraiCardFieldsSettingsDto.Default.ModeOf(KraiCardFieldRules.Address).Should().Be(KraiCardFieldRules.Optional);
+        KraiCardFieldsSettingsDto.Default.Hideable().Select(field => field.Key)
+            .Should().BeEquivalentTo([KraiCardFieldRules.Address, KraiCardFieldRules.School, KraiCardFieldRules.Parents]);
     }
 
     [Fact]
@@ -202,8 +202,8 @@ public class MemberCardFieldsTests
     [Fact]
     public void RequiredParents_NeedAtLeastOnePhone()
     {
-        var card = new KraiCardFieldsSettings(
-            new Dictionary<string, string> { [KraiCardFieldNames.Parents] = KraiCardFieldNames.Required }, []);
+        var card = new KraiCardFieldsSettingsDto(
+            new Dictionary<string, string> { [KraiCardFieldRules.Parents] = KraiCardFieldRules.Required }, []);
         var request = Write(middleName: "I", phone: "+420777000111");
         request.MotherFirstName = "Olena";
 

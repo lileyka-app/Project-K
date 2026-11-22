@@ -22,14 +22,14 @@ public class Kurin : Entity
     /// <summary>A kurin of one гілка — УПЮ unless said otherwise.</summary>
     public Kurin(int? kurinNumber, KurinBranch inBranch = KurinBranch.UPYu)
     {
-        SetBranches([new KurinNumbering(inBranch, kurinNumber)]);
+        SetBranches([new KurinNumberingDto(inBranch, kurinNumber)]);
     }
 
     /// <summary>
     /// A kurin of several гілки — a senior one in УСП and УПС. A factory rather than a constructor, so
     /// that <c>new Kurin(null)</c> keeps meaning a підготовчий курінь.
     /// </summary>
-    public static Kurin InBranches(IReadOnlyCollection<KurinNumbering> numbering)
+    public static Kurin InBranches(IReadOnlyCollection<KurinNumberingDto> numbering)
     {
         var kurin = new Kurin();
         kurin.SetBranches(numbering);
@@ -53,15 +53,15 @@ public class Kurin : Entity
     public ICollection<KurinBranchNumber> Branches { get; private set; } = new List<KurinBranchNumber>();
 
     /// <summary>The kurin's гілки and numbers, in the order they are shown.</summary>
-    public IReadOnlyList<KurinNumbering> Numbering
-        => [.. KurinBranchSetRules.Ordered(Branches, row => row.Branch).Select(row => new KurinNumbering(row.Branch, row.Number))];
+    public IReadOnlyList<KurinNumberingDto> Numbering
+        => [.. KurinBranchSetRules.Ordered(Branches, row => row.Branch).Select(row => new KurinNumberingDto(row.Branch, row.Number))];
 
     /// <summary>
     /// Replaces the kurin's гілки. The caller checks the set with <see cref="KurinBranchSetRules.IsValid"/>
     /// and the numbers against the край; this keeps <see cref="Branch"/> and <see cref="Number"/>
     /// pointing at the first гілка.
     /// </summary>
-    public void SetBranches(IReadOnlyCollection<KurinNumbering> branches)
+    public void SetBranches(IReadOnlyCollection<KurinNumberingDto> branches)
     {
         var wanted = KurinBranchSetRules.Ordered(branches, b => b.Branch).ToList();
         if (wanted.Count == 0)

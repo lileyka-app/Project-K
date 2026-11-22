@@ -35,12 +35,12 @@ public class SetAgendaArchivePolicyHandlerTests
         result.Type.Should().Be(ResultType.Success);
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Settings);
-        entry.Action.Should().Be(AuditActionNames.Settings.ArchivePolicyChanged);
+        entry.Action.Should().Be(AuditActionRules.Settings.ArchivePolicyChanged);
         entry.KurinKey.Should().Be(_kurin.KurinKey);
         entry.SubjectLabel.Should().Be(SetAgendaArchivePolicyCommandHandler.Label);
         entry.Changes.Should().Equal(
-            new AuditChange("autoArchiveAfterDays", "14", "30"),
-            new AuditChange("purgeAfterDays", null, "365"));
+            new AuditChangeDto("autoArchiveAfterDays", "14", "30"),
+            new AuditChangeDto("purgeAfterDays", null, "365"));
     }
 
     [Fact]

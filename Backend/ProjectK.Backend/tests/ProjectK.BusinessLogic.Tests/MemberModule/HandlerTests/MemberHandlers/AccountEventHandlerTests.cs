@@ -7,7 +7,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Events.IdentityModule;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -27,7 +27,7 @@ public class AccountEventHandlerTests
     private Task Activate(Guid kurinKey) =>
         new AccountActivatedEventHandler(_unitOfWork.Object, _events.Object).Handle(
             new DomainEventNotification<AccountActivated>(new AccountActivated(
-                new MemberForAccount(_userKey, "new@example.com", "Ліна", "Лідер", "+380501111111", new DateOnly(2010, 1, 1), kurinKey))),
+                new MemberForAccountModel(_userKey, "new@example.com", "Ліна", "Лідер", "+380501111111", new DateOnly(2010, 1, 1), kurinKey))),
             CancellationToken.None);
 
     [Fact]

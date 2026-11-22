@@ -4,7 +4,7 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 
@@ -18,7 +18,7 @@ internal static class KurinDirectories
     {
         var directory = new Mock<IKurinDirectory>();
         directory.Setup(d => d.GetGroupsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, GroupSummary>());
+            .ReturnsAsync(new Dictionary<Guid, GroupSummaryModel>());
         return directory.Object;
     }
 
@@ -32,7 +32,7 @@ internal static class KurinDirectories
     }
 
     /// <summary>A membership directory that holds these records for anyone asked about: the card reads its гілка from them.</summary>
-    public static IMembershipDirectory MembershipsOf(params MembershipRecord[] records)
+    public static IMembershipDirectory MembershipsOf(params MembershipDto[] records)
     {
         var directory = new Mock<IMembershipDirectory>();
         directory.Setup(d => d.GetForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))

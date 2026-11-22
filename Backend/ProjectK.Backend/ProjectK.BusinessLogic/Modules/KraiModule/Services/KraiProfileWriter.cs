@@ -4,7 +4,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Services;
 
@@ -22,7 +22,7 @@ public sealed class KraiProfileWriter
         _cache = cache;
     }
 
-    public static KraiProfileDocument TryParse(string? json)
+    public static KraiProfileDocumentDto TryParse(string? json)
     {
         try
         {
@@ -30,12 +30,12 @@ public sealed class KraiProfileWriter
         }
         catch (System.Text.Json.JsonException)
         {
-            return new KraiProfileDocument();
+            return new KraiProfileDocumentDto();
         }
     }
 
     public async Task<ServiceResult<KraiProfileEditorDto>> SaveAsync(
-        string kraiCode, int baseRevision, KraiProfileDocument document, string? note, CancellationToken cancellationToken)
+        string kraiCode, int baseRevision, KraiProfileDocumentDto document, string? note, CancellationToken cancellationToken)
     {
         var code = Krai.NormalizeCode(kraiCode) ?? string.Empty;
         var krai = await _unitOfWork.Krais.GetAsync(code, cancellationToken);
@@ -70,7 +70,7 @@ public sealed class KraiProfileWriter
         {
             KraiCode = code,
             Revision = current + 1,
-            SchemaVersion = KraiProfileDocument.CurrentSchemaVersion,
+            SchemaVersion = KraiProfileDocumentDto.CurrentSchemaVersion,
             Json = json,
             CreatedAtUtc = DateTime.UtcNow,
             CreatedByUserKey = _currentUser.UserId,

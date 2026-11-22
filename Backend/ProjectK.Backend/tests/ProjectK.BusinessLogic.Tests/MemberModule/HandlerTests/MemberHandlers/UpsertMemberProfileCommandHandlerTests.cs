@@ -19,11 +19,11 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -64,7 +64,7 @@ public class UpsertMemberProfileCommandHandlerTests
 
         _journal = new JournalRecorder(_currentUserContextMock.Object);
         _access.Setup(a => a.CheckSeniorYouthRecordAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         _handler = Handler(FieldAccess.SeesEverything());
     }
 
@@ -81,7 +81,7 @@ public class UpsertMemberProfileCommandHandlerTests
 
     private void AccountIs(Guid userKey, OnboardingStatus status) =>
         _accountsMock.Setup(a => a.FindAsync(userKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccountSnapshot(userKey, "old@example.com", status));
+            .ReturnsAsync(new AccountSnapshotModel(userKey, "old@example.com", status));
 
     private static Group MakeGroup(Guid? kurinKey = null)
     {
@@ -160,18 +160,18 @@ public class UpsertMemberProfileCommandHandlerTests
         // contacts and birth date are recorded as given, never with what they are.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Member);
-        entry.Action.Should().Be(AuditActionNames.Member.Added);
+        entry.Action.Should().Be(AuditActionRules.Member.Added);
         entry.KurinKey.Should().Be(group.KurinKey);
         entry.SubjectKey.Should().Be(created.MemberKey);
         entry.SubjectMemberKey.Should().Be(created.MemberKey);
         entry.SubjectLabel.Should().Be("Ivan Petrenko");
         entry.Changes.Should().Equal(
-            new AuditChange("firstName", null, "Ivan"),
-            new AuditChange("middleName", null, "I"),
-            new AuditChange("lastName", null, "Petrenko"),
-            new AuditChange("email", null, null, Redacted: true),
-            new AuditChange("phoneNumber", null, null, Redacted: true),
-            new AuditChange("dateOfBirth", null, null, Redacted: true));
+            new AuditChangeDto("firstName", null, "Ivan"),
+            new AuditChangeDto("middleName", null, "I"),
+            new AuditChangeDto("lastName", null, "Petrenko"),
+            new AuditChangeDto("email", null, null, Redacted: true),
+            new AuditChangeDto("phoneNumber", null, null, Redacted: true),
+            new AuditChangeDto("dateOfBirth", null, null, Redacted: true));
     }
 
     [Theory]
@@ -246,8 +246,8 @@ public class UpsertMemberProfileCommandHandlerTests
     {
         var group = MakeGroup();
         _profilesMock.Setup(p => p.GetForKurinAsync(group.KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KraiProfile("cz", "Чехія", 1, new KraiCatalogSettings(["cz"], []), new KraiLocaleSettings("CZK", "Europe/Prague", "uk-UA"),
-                new KraiCardFieldsSettings(KraiCardFieldNames.Configurable, [new KraiCardExtraField { Key = "visaType", Label = "Тип візи", Required = true }]), KraiDuesSettings.Default));
+            .ReturnsAsync(new KraiProfileDto("cz", "Чехія", 1, new KraiCatalogSettingsDto(["cz"], []), new KraiLocaleSettingsDto("CZK", "Europe/Prague", "uk-UA"),
+                new KraiCardFieldsSettingsDto(KraiCardFieldRules.Configurable, [new KraiCardExtraFieldDto { Key = "visaType", Label = "Тип візи", Required = true }]), KraiDuesSettingsDto.Default));
         var cmd = new UpsertMemberProfileCommand
         {
             GroupKey = group.GroupKey,
@@ -340,7 +340,7 @@ public class UpsertMemberProfileCommandHandlerTests
         ExistingMemberIs(existing, memberKey);
         GroupIs(group);
         _access.Setup(a => a.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, memberKey, true, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("kurin-wide only"));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("kurin-wide only"));
 
         var result = await _handler.Handle(new UpsertMemberProfileCommand
         {
@@ -446,16 +446,16 @@ public class UpsertMemberProfileCommandHandlerTests
         await _handler.Handle(cmd, CancellationToken.None);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Member.Changed);
+        entry.Action.Should().Be(AuditActionRules.Member.Changed);
         entry.KurinKey.Should().Be(group.KurinKey);
         entry.SubjectMemberKey.Should().Be(existing.MemberKey);
         entry.SubjectGroupKey.Should().Be(group.GroupKey);
         entry.SubjectLabel.Should().Be("Changed Name");
         entry.Changes.Should().Equal(
-            new AuditChange("firstName", "Old", "Changed"),
-            new AuditChange("phoneNumber", null, null, Redacted: true),
-            new AuditChange("address", null, null, Redacted: true),
-            new AuditChange("profileVerification", "VerifiedCurrent", "VerifiedStale"));
+            new AuditChangeDto("firstName", "Old", "Changed"),
+            new AuditChangeDto("phoneNumber", null, null, Redacted: true),
+            new AuditChangeDto("address", null, null, Redacted: true),
+            new AuditChangeDto("profileVerification", "VerifiedCurrent", "VerifiedStale"));
     }
 
     [Fact]
@@ -783,7 +783,7 @@ public class UpsertMemberProfileCommandHandlerTests
         await _handler.Handle(cmd, CancellationToken.None);
 
         _journal.Entries.Single().Changes.Should().Equal(
-            new AuditChange("plastLevels", null, $"{PlastLevelNames.Of(PlastLevel.Skob)} (2024-04-22)"));
+            new AuditChangeDto("plastLevels", null, $"{PlastLevelRules.Of(PlastLevel.Skob)} (2024-04-22)"));
     }
 
     [Fact]
@@ -948,12 +948,12 @@ public class UpsertMemberProfileCommandHandlerTests
         AlreadyPlacedIn(existing.MemberKey, group.KurinKey, group.GroupKey);
         GroupIs(group);
         _profilesMock.Setup(p => p.GetForKurinAsync(group.KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KraiProfile("cz", "Чехія", 1, new KraiCatalogSettings(["cz"], []), new KraiLocaleSettings("CZK", "Europe/Prague", "uk-UA"),
-                new KraiCardFieldsSettings(
-                    new Dictionary<string, string> { [KraiCardFieldNames.Parents] = KraiCardFieldNames.Required, [KraiCardFieldNames.Address] = KraiCardFieldNames.Required },
-                    [new KraiCardExtraField { Key = "visaType", Label = "Тип візи", Required = true }, new KraiCardExtraField { Key = "school2", Label = "Друга школа", Required = true }]),
-                KraiDuesSettings.Default));
-        var writer = new MemberFieldMask(
+            .ReturnsAsync(new KraiProfileDto("cz", "Чехія", 1, new KraiCatalogSettingsDto(["cz"], []), new KraiLocaleSettingsDto("CZK", "Europe/Prague", "uk-UA"),
+                new KraiCardFieldsSettingsDto(
+                    new Dictionary<string, string> { [KraiCardFieldRules.Parents] = KraiCardFieldRules.Required, [KraiCardFieldRules.Address] = KraiCardFieldRules.Required },
+                    [new KraiCardExtraFieldDto { Key = "visaType", Label = "Тип візи", Required = true }, new KraiCardExtraFieldDto { Key = "school2", Label = "Друга школа", Required = true }]),
+                KraiDuesSettingsDto.Default));
+        var writer = new MemberFieldMaskModel(
             Guid.NewGuid(),
             new Dictionary<MemberDataGroup, CapabilityReach> { [MemberDataGroup.Contacts] = CapabilityReach.Kurin },
             []);

@@ -6,13 +6,13 @@ using Microsoft.Extensions.Logging;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.Shared;
-using ProjectK.Common.Records.Shared;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Processing;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.Infrastructure.Integrations.Blobs;
 
@@ -62,13 +62,13 @@ public class AzureBlobPhotoService : IPhotoService
         _logger = logger;
     }
 
-    public async Task<PhotoUploadResult> UploadPhotoAsync(Stream photoStream, string fileName, CancellationToken cancellationToken)
-        => await UploadPhotoAsync(photoStream, fileName, BlobUploadContext.MemberPhoto, cancellationToken).ConfigureAwait(false);
+    public async Task<PhotoUploadModel> UploadPhotoAsync(Stream photoStream, string fileName, CancellationToken cancellationToken)
+        => await UploadPhotoAsync(photoStream, fileName, BlobUploadContextModel.MemberPhoto, cancellationToken).ConfigureAwait(false);
 
-    public async Task<PhotoUploadResult> UploadPhotoAsync(
+    public async Task<PhotoUploadModel> UploadPhotoAsync(
         Stream photoStream,
         string fileName,
-        BlobUploadContext uploadContext,
+        BlobUploadContextModel uploadContext,
         CancellationToken cancellationToken)
     {
         if (photoStream is null)
@@ -98,21 +98,21 @@ public class AzureBlobPhotoService : IPhotoService
         await blobClient.UploadAsync(ms, new BlobUploadOptions { HttpHeaders = headers }, cancellationToken)
             .ConfigureAwait(false);
 
-        var url = uploadContext == BlobUploadContext.FeedbackScreenshot
+        var url = uploadContext == BlobUploadContextModel.FeedbackScreenshot
             ? _links.ForSharing(blobName)!
             : _links.For(blobName)!;
-        return new PhotoUploadResult(blobName, url, upload.ProcessedBytes.LongLength);
+        return new PhotoUploadModel(blobName, url, upload.ProcessedBytes.LongLength);
     }
 
     // byte[] overloads buffer into a MemoryStream and reuse the stream-based path,
     // so existing byte[] callers keep working while the hot path avoids the extra copy.
-    public async Task<PhotoUploadResult> UploadPhotoAsync(byte[] photoBytes, string fileName, CancellationToken cancellationToken)
-        => await UploadPhotoAsync(photoBytes, fileName, BlobUploadContext.MemberPhoto, cancellationToken).ConfigureAwait(false);
+    public async Task<PhotoUploadModel> UploadPhotoAsync(byte[] photoBytes, string fileName, CancellationToken cancellationToken)
+        => await UploadPhotoAsync(photoBytes, fileName, BlobUploadContextModel.MemberPhoto, cancellationToken).ConfigureAwait(false);
 
-    public async Task<PhotoUploadResult> UploadPhotoAsync(
+    public async Task<PhotoUploadModel> UploadPhotoAsync(
         byte[] photoBytes,
         string fileName,
-        BlobUploadContext uploadContext,
+        BlobUploadContextModel uploadContext,
         CancellationToken cancellationToken)
     {
         if (photoBytes is null || photoBytes.Length == 0)
@@ -125,7 +125,7 @@ public class AzureBlobPhotoService : IPhotoService
     internal async Task<PreparedBlobUpload> PrepareUploadAsync(
         Stream photoStream,
         string fileName,
-        BlobUploadContext uploadContext,
+        BlobUploadContextModel uploadContext,
         CancellationToken cancellationToken)
     {
         return uploadContext.ProcessingMode switch
@@ -140,7 +140,7 @@ public class AzureBlobPhotoService : IPhotoService
     internal async Task<PreparedBlobUpload> PrepareUploadAsync(
         byte[] photoBytes,
         string fileName,
-        BlobUploadContext uploadContext,
+        BlobUploadContextModel uploadContext,
         CancellationToken cancellationToken)
     {
         await using var ms = new MemoryStream(photoBytes, writable: false);
@@ -150,7 +150,7 @@ public class AzureBlobPhotoService : IPhotoService
     internal async Task<(byte[] ProcessedBytes, string FinalExtension)> CompressImageAsync(byte[] photoBytes, string fileName, CancellationToken cancellationToken)
     {
         await using var ms = new MemoryStream(photoBytes, writable: false);
-        var upload = await PrepareJpegUploadAsync(ms, fileName, BlobUploadContext.MemberPhoto, cancellationToken)
+        var upload = await PrepareJpegUploadAsync(ms, fileName, BlobUploadContextModel.MemberPhoto, cancellationToken)
             .ConfigureAwait(false);
 
         return (upload.ProcessedBytes, upload.FinalExtension);
@@ -159,7 +159,7 @@ public class AzureBlobPhotoService : IPhotoService
     private async Task<PreparedBlobUpload> PrepareJpegUploadAsync(
         Stream photoStream,
         string fileName,
-        BlobUploadContext uploadContext,
+        BlobUploadContextModel uploadContext,
         CancellationToken cancellationToken)
     {
         try
@@ -227,7 +227,7 @@ public class AzureBlobPhotoService : IPhotoService
     /// </summary>
     private static async Task<PreparedBlobUpload> PreparePdfUploadAsync(
         Stream stream,
-        BlobUploadContext uploadContext,
+        BlobUploadContextModel uploadContext,
         CancellationToken cancellationToken)
     {
         using var ms = new MemoryStream();
@@ -247,7 +247,7 @@ public class AzureBlobPhotoService : IPhotoService
     private async Task<PreparedBlobUpload> PreparePngUploadAsync(
         Stream photoStream,
         string fileName,
-        BlobUploadContext uploadContext,
+        BlobUploadContextModel uploadContext,
         CancellationToken cancellationToken)
     {
         try
@@ -375,10 +375,10 @@ public class AzureBlobPhotoService : IPhotoService
         _logger?.LogWarning("Closed public access on blob container {Container}; photos are now read through signed links.", _container.Name);
     }
 
-    internal static string BuildBlobName(BlobUploadContext uploadContext, string extension)
+    internal static string BuildBlobName(BlobUploadContextModel uploadContext, string extension)
         => BuildBlobName(uploadContext, extension, DateTime.UtcNow);
 
-    internal static string BuildBlobName(BlobUploadContext uploadContext, string extension, DateTime utcNow)
+    internal static string BuildBlobName(BlobUploadContextModel uploadContext, string extension, DateTime utcNow)
     {
         var folder = NormalizeFolder(uploadContext.Folder);
         var datePath = $"{utcNow:yyyy'/'MM'/'dd}";

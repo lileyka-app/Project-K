@@ -12,7 +12,7 @@ public sealed record KraiConcessionReportKurinDto
     public required Guid KurinKey { get; init; }
     public required int? Number { get; init; }
     public required KurinBranch Branch { get; init; }
-    public required IReadOnlyList<KurinNumbering> Branches { get; init; }
+    public required IReadOnlyList<KurinNumberingDto> Branches { get; init; }
     public required string? NamedAfter { get; init; }
     public required int People { get; init; }
     public required decimal Reduction { get; init; }

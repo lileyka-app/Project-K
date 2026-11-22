@@ -16,20 +16,20 @@ public static class ProgressTrail
 {
     private static readonly Dictionary<string, (string Action, ProbeProgressStatus To)> ProbeActions = new(StringComparer.Ordinal)
     {
-        [AuditActionNames.Probe.Started] = ("InProgress", ProbeProgressStatus.InProgress),
-        [AuditActionNames.Probe.Completed] = ("Completed", ProbeProgressStatus.Completed),
-        [AuditActionNames.Probe.Verified] = ("Verified", ProbeProgressStatus.Verified),
-        [AuditActionNames.Probe.Unverified] = ("Unverify", ProbeProgressStatus.Completed),
-        [AuditActionNames.Probe.Reopened] = ("Unsign", ProbeProgressStatus.InProgress)
+        [AuditActionRules.Probe.Started] = ("InProgress", ProbeProgressStatus.InProgress),
+        [AuditActionRules.Probe.Completed] = ("Completed", ProbeProgressStatus.Completed),
+        [AuditActionRules.Probe.Verified] = ("Verified", ProbeProgressStatus.Verified),
+        [AuditActionRules.Probe.Unverified] = ("Unverify", ProbeProgressStatus.Completed),
+        [AuditActionRules.Probe.Reopened] = ("Unsign", ProbeProgressStatus.InProgress)
     };
 
     private static readonly Dictionary<string, (string Action, BadgeProgressStatus To)> BadgeActions = new(StringComparer.Ordinal)
     {
-        [AuditActionNames.Badge.Submitted] = ("Submitted", BadgeProgressStatus.Submitted),
-        [AuditActionNames.Badge.Resubmitted] = ("Resubmitted", BadgeProgressStatus.Submitted),
-        [AuditActionNames.Badge.Confirmed] = ("Confirmed", BadgeProgressStatus.Confirmed),
-        [AuditActionNames.Badge.Rejected] = ("Rejected", BadgeProgressStatus.Rejected),
-        [AuditActionNames.Badge.ConfirmationRemoved] = ("RemovedConfirmed", BadgeProgressStatus.Rejected)
+        [AuditActionRules.Badge.Submitted] = ("Submitted", BadgeProgressStatus.Submitted),
+        [AuditActionRules.Badge.Resubmitted] = ("Resubmitted", BadgeProgressStatus.Submitted),
+        [AuditActionRules.Badge.Confirmed] = ("Confirmed", BadgeProgressStatus.Confirmed),
+        [AuditActionRules.Badge.Rejected] = ("Rejected", BadgeProgressStatus.Rejected),
+        [AuditActionRules.Badge.ConfirmationRemoved] = ("RemovedConfirmed", BadgeProgressStatus.Rejected)
     };
 
     /// <summary>The status changes of one проба, oldest first, out of <paramref name="journal"/>.</summary>
@@ -76,7 +76,7 @@ public static class ProgressTrail
             })
             .ToList();
 
-    private static AuditChange? StatusChange(KurinAuditEvent entry) =>
+    private static AuditChangeDto? StatusChange(KurinAuditEvent entry) =>
         entry.Changes.FirstOrDefault(change => string.Equals(change.Field, "status", StringComparison.Ordinal));
 
     private static TStatus? Parse<TStatus>(string? value) where TStatus : struct, Enum =>

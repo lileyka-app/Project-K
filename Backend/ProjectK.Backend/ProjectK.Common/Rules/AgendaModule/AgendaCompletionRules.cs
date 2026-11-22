@@ -1,6 +1,6 @@
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.Common.Rules.AgendaModule;
 
@@ -13,7 +13,7 @@ namespace ProjectK.Common.Rules.AgendaModule;
 public static class AgendaCompletionRules
 {
     /// <summary>Whether the viewer is one of the people the target stands for.</summary>
-    public static bool IsIn(AgendaAssignment assignment, AgendaViewerContext viewer) => assignment.TargetType switch
+    public static bool IsIn(AgendaAssignment assignment, AgendaViewerContextModel viewer) => assignment.TargetType switch
     {
         AgendaTargetType.Member => viewer.ViewerMemberKey == assignment.TargetKey,
         AgendaTargetType.Group => viewer.ViewerOwnGroupKey == assignment.TargetKey,
@@ -28,7 +28,7 @@ public static class AgendaCompletionRules
     /// or впорядник of a гурток, a holder of the провід itself. The kurin as a target is answered for
     /// only by those who see the whole kurin.
     /// </summary>
-    private static bool RunsByOffice(AgendaAssignment assignment, AgendaViewerContext viewer) => assignment.TargetType switch
+    private static bool RunsByOffice(AgendaAssignment assignment, AgendaViewerContextModel viewer) => assignment.TargetType switch
     {
         AgendaTargetType.Member => viewer.ViewerMemberKey == assignment.TargetKey,
         AgendaTargetType.Group => viewer.LedGroupKeys.Contains(assignment.TargetKey),
@@ -37,17 +37,17 @@ public static class AgendaCompletionRules
     };
 
     /// <summary>The author and whoever sees the whole kurin may move any part of the task.</summary>
-    private static bool Oversees(AgendaItem item, AgendaViewerContext viewer) =>
+    private static bool Oversees(AgendaItem item, AgendaViewerContextModel viewer) =>
         viewer.CanSeeWholeKurin || (viewer.ViewerUserKey.HasValue && item.CreatedByUserKey == viewer.ViewerUserKey.Value);
 
-    public static bool Runs(AgendaItem item, AgendaAssignment assignment, AgendaViewerContext viewer) =>
+    public static bool Runs(AgendaItem item, AgendaAssignment assignment, AgendaViewerContextModel viewer) =>
         Oversees(item, viewer) || RunsByOffice(assignment, viewer);
 
     public static AgendaCompletionMode ModeOf(AgendaAssignment assignment) =>
         assignment.TargetType == AgendaTargetType.Member ? AgendaCompletionMode.Shared : assignment.CompletionMode;
 
     /// <summary>Whether the viewer may move the target's single state; never in «кожному окремо», where it is derived.</summary>
-    public static bool CanMoveTarget(AgendaItem item, AgendaAssignment assignment, AgendaViewerContext viewer) => ModeOf(assignment) switch
+    public static bool CanMoveTarget(AgendaItem item, AgendaAssignment assignment, AgendaViewerContextModel viewer) => ModeOf(assignment) switch
     {
         AgendaCompletionMode.Shared => Runs(item, assignment, viewer),
         AgendaCompletionMode.SharedByAnyone => Runs(item, assignment, viewer) || IsIn(assignment, viewer),
@@ -55,7 +55,7 @@ public static class AgendaCompletionRules
     };
 
     /// <summary>In «кожному окремо»: the person moves their own part, those who run the target anyone's.</summary>
-    public static bool CanMovePart(AgendaItem item, AgendaAssignment assignment, AgendaViewerContext viewer, Guid memberKey) =>
+    public static bool CanMovePart(AgendaItem item, AgendaAssignment assignment, AgendaViewerContextModel viewer, Guid memberKey) =>
         ModeOf(assignment) == AgendaCompletionMode.PerMember
         && (Runs(item, assignment, viewer) || viewer.ViewerMemberKey == memberKey);
 
@@ -66,50 +66,50 @@ public static class AgendaCompletionRules
     /// target anyone in it may close; then one they run by office. Null when the task is only theirs
     /// to follow.
     /// </summary>
-    public static AgendaStake? StakeOf(AgendaItem item, AgendaViewerContext viewer)
+    public static AgendaStakeModel? StakeOf(AgendaItem item, AgendaViewerContextModel viewer)
     {
         var assignments = item.Assignments;
 
         var named = assignments.FirstOrDefault(a => a.TargetType == AgendaTargetType.Member && IsIn(a, viewer));
         if (named is not null)
         {
-            return new AgendaStake(named, null);
+            return new AgendaStakeModel(named, null);
         }
 
         var runsEach = assignments.FirstOrDefault(a => ModeOf(a) == AgendaCompletionMode.PerMember && RunsByOffice(a, viewer));
         if (runsEach is not null)
         {
-            return new AgendaStake(runsEach, null);
+            return new AgendaStakeModel(runsEach, null);
         }
 
         var ownPart = assignments.FirstOrDefault(a => ModeOf(a) == AgendaCompletionMode.PerMember && IsIn(a, viewer));
         if (ownPart is not null)
         {
-            return new AgendaStake(ownPart, viewer.ViewerMemberKey);
+            return new AgendaStakeModel(ownPart, viewer.ViewerMemberKey);
         }
 
         var anyone = assignments.FirstOrDefault(a => ModeOf(a) == AgendaCompletionMode.SharedByAnyone && IsIn(a, viewer));
         if (anyone is not null)
         {
-            return new AgendaStake(anyone, null);
+            return new AgendaStakeModel(anyone, null);
         }
 
         var run = assignments.FirstOrDefault(a => ModeOf(a) != AgendaCompletionMode.PerMember && RunsByOffice(a, viewer));
-        return run is null ? null : new AgendaStake(run, null);
+        return run is null ? null : new AgendaStakeModel(run, null);
     }
 
-    public static AgendaItemStatus StatusOf(AgendaStake stake) => stake.MemberKey is { } memberKey
+    public static AgendaItemStatus StatusOf(AgendaStakeModel stake) => stake.MemberKey is { } memberKey
         ? stake.Assignment.Progress.FirstOrDefault(p => p.MemberKey == memberKey)?.Status ?? AgendaItemStatus.Todo
         : stake.Assignment.Status;
 
     /// <summary>The state a board column shows to this viewer: their own part's, or the task's as a whole.</summary>
-    public static AgendaItemStatus ViewerStatus(AgendaItem item, AgendaViewerContext viewer, AgendaRoster roster)
+    public static AgendaItemStatus ViewerStatus(AgendaItem item, AgendaViewerContextModel viewer, AgendaRosterModel roster)
     {
         var stake = StakeOf(item, viewer);
         return stake is null ? ItemStatus(item, roster) : StatusOf(stake);
     }
 
-    public static bool CanMoveStake(AgendaItem item, AgendaStake stake, AgendaViewerContext viewer) => stake.MemberKey is { } memberKey
+    public static bool CanMoveStake(AgendaItem item, AgendaStakeModel stake, AgendaViewerContextModel viewer) => stake.MemberKey is { } memberKey
         ? CanMovePart(item, stake.Assignment, viewer, memberKey)
         : CanMoveTarget(item, stake.Assignment, viewer);
 
@@ -119,7 +119,7 @@ public static class AgendaCompletionRules
     /// окремо» are never moved wholesale: marking eight people done at once is not something a drag
     /// should do, so those are moved one person at a time from the dialog.
     /// </summary>
-    public static IReadOnlyList<AgendaStake> BoardMove(AgendaItem item, AgendaViewerContext viewer)
+    public static IReadOnlyList<AgendaStakeModel> BoardMove(AgendaItem item, AgendaViewerContextModel viewer)
     {
         var stake = StakeOf(item, viewer);
         if (stake is not null)
@@ -129,7 +129,7 @@ public static class AgendaCompletionRules
 
         return item.Assignments
             .Where(a => ModeOf(a) != AgendaCompletionMode.PerMember && CanMoveTarget(item, a, viewer))
-            .Select(a => new AgendaStake(a, null))
+            .Select(a => new AgendaStakeModel(a, null))
             .ToList();
     }
 
@@ -138,13 +138,13 @@ public static class AgendaCompletionRules
     /// targets they answer for. Seeing a task is not enough — a youth whose гурток was handed a task
     /// to be closed by its провід sees it without being able to close it.
     /// </summary>
-    public static bool CanChangeStatus(AgendaItem item, AgendaViewerContext viewer) => BoardMove(item, viewer).Count > 0;
+    public static bool CanChangeStatus(AgendaItem item, AgendaViewerContextModel viewer) => BoardMove(item, viewer).Count > 0;
 
     /// <summary>
     /// A target done «кожному окремо», over the people in it now: all done → done, anyone started →
     /// in progress. Rows of people who have left are history and do not count.
     /// </summary>
-    public static AgendaItemStatus TargetStatus(AgendaAssignment assignment, AgendaRoster roster)
+    public static AgendaItemStatus TargetStatus(AgendaAssignment assignment, AgendaRosterModel roster)
     {
         if (ModeOf(assignment) != AgendaCompletionMode.PerMember)
         {
@@ -167,7 +167,7 @@ public static class AgendaCompletionRules
     }
 
     /// <summary>The task as a whole: done once every target is, started once any is. An item without targets keeps its own state.</summary>
-    public static AgendaItemStatus ItemStatus(AgendaItem item, AgendaRoster roster)
+    public static AgendaItemStatus ItemStatus(AgendaItem item, AgendaRosterModel roster)
     {
         if (item.Assignments.Count == 0)
         {

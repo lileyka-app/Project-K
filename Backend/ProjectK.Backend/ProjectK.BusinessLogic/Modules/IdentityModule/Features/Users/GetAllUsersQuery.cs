@@ -6,8 +6,9 @@ using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
 
@@ -47,7 +48,7 @@ public sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery, 
         List<UserDto> result = [];
         foreach (var user in users)
         {
-            var isAdmin = await _userManager.IsInRoleAsync(user, SystemRoleNames.Admin);
+            var isAdmin = await _userManager.IsInRoleAsync(user, SystemRoleRules.Admin);
             var here = standing.TryGetValue(user.Id, out var current) ? current.FirstOrDefault() : null;
             UserDto userDto = new()
             {
@@ -55,12 +56,12 @@ public sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery, 
                 KurinKey = here?.KurinKey,
                 KurinNumber = here?.KurinNumber,
                 KurinBranch = here?.Branch,
-                KurinBranches = here is null ? null : here.KurinBranches ?? [new KurinNumbering(here.Branch, here.KurinNumber)],
+                KurinBranches = here is null ? null : here.KurinBranches ?? [new KurinNumberingDto(here.Branch, here.KurinNumber)],
                 KurinNamedAfter = here?.KurinNamedAfter,
                 KurinKraiCode = here is not null && kraiOf.TryGetValue(here.KurinKey, out var krai) ? krai : null,
                 Email = user.Email!,
                 // Admin panel manages the system role only; offices are shown elsewhere.
-                Role = isAdmin ? SystemRoleNames.Admin : SystemRoleNames.Member,
+                Role = isAdmin ? SystemRoleRules.Admin : SystemRoleRules.Member,
                 TwoFactorEnabled = user.TwoFactorEnabled,
                 IsSuspended = !user.CanSignIn(),
                 FirstName = user.FirstName,

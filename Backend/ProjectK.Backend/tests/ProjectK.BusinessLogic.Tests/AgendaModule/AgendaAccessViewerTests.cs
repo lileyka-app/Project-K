@@ -6,9 +6,9 @@ using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -65,12 +65,12 @@ public class AgendaAccessViewerTests
         viewer.VisibilityGroupKeys.Should().BeEmpty();
     }
 
-    private KurinPerson Placed(Guid kurinKey, Guid groupKey) =>
-        new(new MemberSummary(_memberKey, _userKey, "Ім'я", "Прізвище", "p@example.com", null), kurinKey, groupKey);
+    private KurinPersonModel Placed(Guid kurinKey, Guid groupKey) =>
+        new(new MemberSummaryModel(_memberKey, _userKey, "Ім'я", "Прізвище", "p@example.com", null), kurinKey, groupKey);
 
     private AgendaAccess Access()
     {
-        var roles = new[] { SystemRoleNames.Member };
+        var roles = new[] { SystemRoleRules.Member };
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(x => x.IsAuthenticated).Returns(true);
         user.SetupGet(x => x.UserId).Returns(_userKey);

@@ -2,7 +2,7 @@ using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -19,14 +19,14 @@ public class ResourceAccessServiceInstrumentationDecorator : IResourceAccessServ
         _logger = logger;
     }
 
-    public Task<ResourceAccessDecision> CheckAccessAsync(
+    public Task<ResourceAccessDecisionModel> CheckAccessAsync(
         ResourceType resourceType,
         ResourceAction action,
         Guid resourceKey,
         CancellationToken cancellationToken = default)
         => CheckAccessAsync(resourceType, action, resourceType, resourceKey, cancellationToken);
 
-    public async Task<ResourceAccessDecision> CheckAccessAsync(
+    public async Task<ResourceAccessDecisionModel> CheckAccessAsync(
         ResourceType resourceType,
         ResourceAction action,
         ResourceType scopeResourceType,
@@ -49,7 +49,7 @@ public class ResourceAccessServiceInstrumentationDecorator : IResourceAccessServ
         return decision;
     }
 
-    public async Task<ResourceAccessDecision> CheckCapabilityAsync(
+    public async Task<ResourceAccessDecisionModel> CheckCapabilityAsync(
         KurinCapability capability,
         ResourceType scopeResourceType,
         Guid scopeResourceKey,
@@ -66,7 +66,7 @@ public class ResourceAccessServiceInstrumentationDecorator : IResourceAccessServ
         return decision;
     }
 
-    public Task<ResourceAccessDecision> CheckSeniorYouthRecordAsync(
+    public Task<ResourceAccessDecisionModel> CheckSeniorYouthRecordAsync(
         ResourceType resourceType,
         ResourceAction action,
         Guid memberKey,

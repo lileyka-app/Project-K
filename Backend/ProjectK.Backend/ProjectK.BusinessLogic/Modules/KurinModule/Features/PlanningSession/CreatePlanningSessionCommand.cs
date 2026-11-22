@@ -3,8 +3,8 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule.Requests;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Optimization.Abstractions;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.PlanningSession;
 
@@ -15,7 +15,7 @@ public sealed class CreatePlanningSessionCommand : IRequest<ServiceResult<Guid>>
     public DateTime SearchStart { get; set; }
     public DateTime SearchEnd { get; set; }
     public int DurationDays { get; set; }
-    public List<ParticipantInput> Participants { get; set; } = [];
+    public List<ParticipantRequest> Participants { get; set; } = [];
 }
 
 public sealed class CreatePlanningSessionCommandHandler : IRequestHandler<CreatePlanningSessionCommand, ServiceResult<Guid>>

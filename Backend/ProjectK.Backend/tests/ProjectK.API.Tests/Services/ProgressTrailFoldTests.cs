@@ -132,7 +132,7 @@ public class ProgressTrailFoldTests : IDisposable
 
         await using var context = new AppDbContext(_options);
         var entries = await new KurinJournalRepository(context).GetForSubjectsAsync([probe.ProbeProgressKey]);
-        Assert.Equal([AuditActionNames.Probe.Started, AuditActionNames.Probe.Completed], entries.Select(e => e.Action));
+        Assert.Equal([AuditActionRules.Probe.Started, AuditActionRules.Probe.Completed], entries.Select(e => e.Action));
 
         var first = entries[0];
         Assert.Equal(started, first.KurinAuditEventKey);
@@ -146,17 +146,17 @@ public class ProgressTrailFoldTests : IDisposable
         Assert.Equal("Олесь Юнак", first.SubjectMemberName);
         Assert.Equal(_groupKey, first.SubjectGroupKey);
         Assert.Equal("probe-1", first.SubjectLabel);
-        Assert.Equal([new AuditChange("status", "NotStarted", "InProgress")], first.Changes);
+        Assert.Equal([new AuditChangeDto("status", "NotStarted", "InProgress")], first.Changes);
         Assert.Equal("усі", entries[1].Note);
     }
 
     [Theory]
-    [InlineData(0, 1, "InProgress", AuditActionNames.Probe.Started)]
-    [InlineData(1, 2, "Completed", AuditActionNames.Probe.Completed)]
-    [InlineData(2, 3, "Verified", AuditActionNames.Probe.Verified)]
-    [InlineData(3, 2, "Unverify", AuditActionNames.Probe.Unverified)]
-    [InlineData(2, 1, "Unsign", AuditActionNames.Probe.Reopened)]
-    [InlineData(3, 1, "Unsign", AuditActionNames.Probe.Reopened)]
+    [InlineData(0, 1, "InProgress", AuditActionRules.Probe.Started)]
+    [InlineData(1, 2, "Completed", AuditActionRules.Probe.Completed)]
+    [InlineData(2, 3, "Verified", AuditActionRules.Probe.Verified)]
+    [InlineData(3, 2, "Unverify", AuditActionRules.Probe.Unverified)]
+    [InlineData(2, 1, "Unsign", AuditActionRules.Probe.Reopened)]
+    [InlineData(3, 1, "Unsign", AuditActionRules.Probe.Reopened)]
     public async Task AProbeRow_FoldsToTheActionItsStatusesMean_AndReadsBackAsItWas(int from, int to, string oldAction, string action)
     {
         var (_, probe, _) = await SeedPersonAsync();
@@ -174,11 +174,11 @@ public class ProgressTrailFoldTests : IDisposable
     }
 
     [Theory]
-    [InlineData(null, 1, "Submitted", AuditActionNames.Badge.Submitted)]
-    [InlineData(3, 1, "Resubmitted", AuditActionNames.Badge.Resubmitted)]
-    [InlineData(1, 2, "Confirmed", AuditActionNames.Badge.Confirmed)]
-    [InlineData(1, 3, "Rejected", AuditActionNames.Badge.Rejected)]
-    [InlineData(2, 3, "RemovedConfirmed", AuditActionNames.Badge.ConfirmationRemoved)]
+    [InlineData(null, 1, "Submitted", AuditActionRules.Badge.Submitted)]
+    [InlineData(3, 1, "Resubmitted", AuditActionRules.Badge.Resubmitted)]
+    [InlineData(1, 2, "Confirmed", AuditActionRules.Badge.Confirmed)]
+    [InlineData(1, 3, "Rejected", AuditActionRules.Badge.Rejected)]
+    [InlineData(2, 3, "RemovedConfirmed", AuditActionRules.Badge.ConfirmationRemoved)]
     public async Task ABadgeRow_FoldsToTheActionItsStatusesMean_AndReadsBackAsItWas(int? from, int to, string oldAction, string action)
     {
         var (_, _, badge) = await SeedPersonAsync();
@@ -211,11 +211,11 @@ public class ProgressTrailFoldTests : IDisposable
                 OccurredAtUtc = _start.AddSeconds(1),
                 ActorRole = "KV:Vykhovnyk",
                 Area = AuditArea.Probe,
-                Action = AuditActionNames.Probe.Completed,
+                Action = AuditActionRules.Probe.Completed,
                 SubjectMemberKey = member.MemberKey,
                 SubjectKey = probe.ProbeProgressKey,
                 SubjectLabel = "Проба",
-                Changes = [new AuditChange("status", "InProgress", "Completed")]
+                Changes = [new AuditChangeDto("status", "InProgress", "Completed")]
             });
             await context.SaveChangesAsync();
         }
@@ -247,6 +247,6 @@ public class ProgressTrailFoldTests : IDisposable
         Assert.Null(entry.SubjectMemberName);
         Assert.Null(entry.SubjectGroupKey);
         Assert.Equal(2000, entry.Note!.Length);
-        Assert.Equal([new AuditChange("status", null, "Submitted")], entry.Changes);
+        Assert.Equal([new AuditChangeDto("status", null, "Submitted")], entry.Changes);
     }
 }

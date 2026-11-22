@@ -1,5 +1,5 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Dtos.KurinModule;
 
 namespace ProjectK.API.Requests;
 
@@ -9,7 +9,7 @@ namespace ProjectK.API.Requests;
 /// </summary>
 public class ApplyRosterRequest
 {
-    public IReadOnlyList<SheetRow> Rows { get; set; } = [];
+    public IReadOnlyList<SheetRowDto> Rows { get; set; } = [];
 
     public IReadOnlyList<ColumnMapping> Mapping { get; set; } = [];
 

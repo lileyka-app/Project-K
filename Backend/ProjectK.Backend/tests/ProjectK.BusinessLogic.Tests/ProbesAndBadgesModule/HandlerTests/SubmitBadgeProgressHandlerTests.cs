@@ -15,7 +15,6 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
@@ -44,7 +43,7 @@ public class SubmitBadgeProgressHandlerTests
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(Guid.NewGuid());
         _currentUserContextMock.SetupGet(x => x.Roles).Returns(new[] { "mentor" });
         _currentUserContextMock.SetupGet(x => x.KurinKey).Returns(_kurinKey);
-        _badges.Setup(x => x.GetBadgeById("badge-1")).Returns(new Badge("badge-1", "Велосипедист", "", "", "", "", null, "", "", "", [], [], "", []));
+        _badges.Setup(x => x.GetBadgeById("badge-1")).Returns(new BadgeDto("badge-1", "Велосипедист", "", "", "", "", null, "", "", "", [], [], "", []));
 
         _journal = new JournalRecorder(
             _currentUserContextMock.Object,
@@ -66,7 +65,7 @@ public class SubmitBadgeProgressHandlerTests
 
     private void OfferedBadges(params string[] ids)
     {
-        var badges = ids.Select(id => new Badge(id, id, "", "", "", "", null, "", "", "", [], [], "", [])).ToList();
+        var badges = ids.Select(id => new BadgeDto(id, id, "", "", "", "", null, "", "", "", [], [], "", [])).ToList();
         _kurinCatalogMock
             .Setup(x => x.ForAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new KurinCatalogView(badges));
@@ -152,12 +151,12 @@ public class SubmitBadgeProgressHandlerTests
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
         entry.Area.Should().Be(AuditArea.Badge);
-        entry.Action.Should().Be(AuditActionNames.Badge.Submitted);
+        entry.Action.Should().Be(AuditActionRules.Badge.Submitted);
         entry.SubjectLabel.Should().Be("Велосипедист");
         entry.SubjectMemberName.Should().Be("Ivan Petrenko");
         entry.SubjectGroupKey.Should().Be(groupKey);
         entry.Note.Should().Be("готовий");
-        entry.Changes.Should().Equal(new AuditChange("status", null, "Submitted"));
+        entry.Changes.Should().Equal(new AuditChangeDto("status", null, "Submitted"));
     }
 
     [Fact]
@@ -169,8 +168,8 @@ public class SubmitBadgeProgressHandlerTests
         await _handler.Handle(new SubmitBadgeProgressCommand(memberKey, "badge-1", null), CancellationToken.None);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Badge.Resubmitted);
+        entry.Action.Should().Be(AuditActionRules.Badge.Resubmitted);
         entry.SubjectKey.Should().Be(progress.BadgeProgressKey);
-        entry.Changes.Should().Equal(new AuditChange("status", "Rejected", "Submitted"));
+        entry.Changes.Should().Equal(new AuditChangeDto("status", "Rejected", "Submitted"));
     }
 }

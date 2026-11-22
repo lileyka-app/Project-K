@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Contracts.IdentityModule;
 
@@ -9,7 +9,7 @@ namespace ProjectK.Common.Contracts.IdentityModule;
 /// </summary>
 public interface IReauthentication
 {
-    Task<ReauthenticationResult> VerifyAsync(Guid userKey, string? password, string? code, CancellationToken cancellationToken = default);
+    Task<ReauthenticationModel> VerifyAsync(Guid userKey, string? password, string? code, CancellationToken cancellationToken = default);
 
     /// <summary>The account's current security stamp; null when the account is gone.</summary>
     Task<string?> GetSecurityStampAsync(Guid userKey, CancellationToken cancellationToken = default);

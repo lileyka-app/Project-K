@@ -6,9 +6,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 
@@ -89,9 +89,9 @@ public sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupComma
                 : null;
             var person = await _members.FindAsync(request.MemberKey, cancellationToken);
             await _audit.RecordAsync(
-                new AuditRecord(
+                new AuditModel(
                     AuditArea.Membership,
-                    AuditActionNames.Membership.MovedToGroup,
+                    AuditActionRules.Membership.MovedToGroup,
                     membership.MembershipKey,
                     person?.FullName ?? string.Empty,
                     request.MemberKey,

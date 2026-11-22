@@ -7,8 +7,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
 
@@ -57,7 +58,7 @@ public sealed class SetKurinScopeCommandHandler : IRequestHandler<SetKurinScopeC
         // Switching kurin is no longer an admin's privilege — it is what someone does when they
         // belong to more than one. An admin steps into any kurin, or out of all of them; everyone
         // else may only stand where they actually are, which is what their memberships say.
-        var isAdmin = await _userManager.IsInRoleAsync(user, SystemRoleNames.Admin);
+        var isAdmin = await _userManager.IsInRoleAsync(user, SystemRoleRules.Admin);
 
         if (request.KurinKey is null)
         {

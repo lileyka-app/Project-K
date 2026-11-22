@@ -4,8 +4,8 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 
@@ -48,10 +48,10 @@ public sealed class UploadKurinEmblemCommandHandler : IRequestHandler<UploadKuri
         }
 
         var oldBlobName = kurin.EmblemBlobName;
-        PhotoUploadResult upload;
+        PhotoUploadModel upload;
         try
         {
-            upload = await _photoService.UploadPhotoAsync(request.BlobContent, request.BlobFileName, BlobUploadContext.KurinEmblem, cancellationToken);
+            upload = await _photoService.UploadPhotoAsync(request.BlobContent, request.BlobFileName, BlobUploadContextModel.KurinEmblem, cancellationToken);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {

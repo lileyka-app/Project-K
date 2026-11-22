@@ -38,19 +38,19 @@ public class KraiProfileEditorTests
         _krais.Setup(r => r.GetProfileRevisionAsync("cz", revision, It.IsAny<CancellationToken>())).ReturnsAsync(latest);
     }
 
-    private static KraiProfileDocument Sources(params string[] codes) =>
-        new() { Catalog = new KraiCatalogDocument { BadgeSources = codes } };
+    private static KraiProfileDocumentDto Sources(params string[] codes) =>
+        new() { Catalog = new KraiCatalogDocumentDto { BadgeSources = codes } };
 
     [Fact]
     public async Task Saving_AddsTheNextRevision_Normalized()
     {
         Latest(1);
 
-        var result = await _editor.SaveAsync(" CZ ", 1, new KraiProfileDocument
+        var result = await _editor.SaveAsync(" CZ ", 1, new KraiProfileDocumentDto
         {
-            Catalog = new KraiCatalogDocument { BadgeSources = [" CZ ", "ua", "cz", ""], HiddenBadges = [] },
-            Locale = new KraiLocaleDocument { Currency = "czk" },
-            Dues = new KraiDuesDocument { Upstream = " Krai " }
+            Catalog = new KraiCatalogDocumentDto { BadgeSources = [" CZ ", "ua", "cz", ""], HiddenBadges = [] },
+            Locale = new KraiLocaleDocumentDto { Currency = "czk" },
+            Dues = new KraiDuesDocumentDto { Upstream = " Krai " }
         }, " перше налаштування ", default);
 
         result.Type.Should().Be(ResultType.Success);

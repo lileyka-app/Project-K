@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.ScoreModule;
+using ProjectK.Common.Models.ScoreModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
@@ -9,5 +9,5 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 /// </summary>
 public interface IScoreFactReader
 {
-    Task<IReadOnlyList<ScoreFact>> ForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ScoreFactModel>> ForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 }

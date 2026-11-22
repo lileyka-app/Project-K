@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 
@@ -42,7 +42,7 @@ public sealed class DeleteCampCertificateCommandHandler
             file.CampCertificateContentType = null;
             file.CampCertificateFileName = null;
             file.CampCertificateBytes = 0;
-            await RecordAsync(AuditActionNames.Probe.CertificateRemoved, file, request.MemberKey, probeId, cancellationToken);
+            await RecordAsync(AuditActionRules.Probe.CertificateRemoved, file, request.MemberKey, probeId, cancellationToken);
             await UnitOfWork.SaveChangesAsync(cancellationToken);
             await Photos.DeletePhotoAsync(blob, cancellationToken);
         }

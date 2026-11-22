@@ -7,7 +7,7 @@ using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -20,8 +20,8 @@ public class DuesLeavingQuarterHandlerTests
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Group = Guid.NewGuid();
     private static readonly Guid Youth = Guid.NewGuid();
-    private static readonly DuesQuarter Q3 = new(2026, 3);
-    private static readonly DuesQuarter Q4 = new(2026, 4);
+    private static readonly DuesQuarterModel Q3 = new(2026, 3);
+    private static readonly DuesQuarterModel Q4 = new(2026, 4);
 
     // No край profile: Europe/Kyiv. 2 October 2026 is in the fourth quarter.
     private static readonly DateTime LeftAt = new(2026, 10, 2, 9, 0, 0, DateTimeKind.Utc);

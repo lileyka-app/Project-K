@@ -1,11 +1,11 @@
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Contracts.IdentityModule;
 
 public interface IResourceAccessService
 {
-    Task<ResourceAccessDecision> CheckAccessAsync(
+    Task<ResourceAccessDecisionModel> CheckAccessAsync(
         ResourceType resourceType,
         ResourceAction action,
         Guid resourceKey,
@@ -19,7 +19,7 @@ public interface IResourceAccessService
     /// <c>Member:Update</c>, which is how one permission came to cover thirteen operations.
     /// </para>
     /// </summary>
-    Task<ResourceAccessDecision> CheckAccessAsync(
+    Task<ResourceAccessDecisionModel> CheckAccessAsync(
         ResourceType resourceType,
         ResourceAction action,
         ResourceType scopeResourceType,
@@ -32,7 +32,7 @@ public interface IResourceAccessService
     /// way a permission is. This is how a level is checked — a leveled capability shares its
     /// permission with the other levels, so the permission alone cannot tell them apart.
     /// </summary>
-    Task<ResourceAccessDecision> CheckCapabilityAsync(
+    Task<ResourceAccessDecisionModel> CheckCapabilityAsync(
         KurinCapability capability,
         ResourceType scopeResourceType,
         Guid scopeResourceKey,
@@ -47,7 +47,7 @@ public interface IResourceAccessService
     /// by level — confirming an award of one level — <paramref name="capability"/> names it, and its
     /// reach counts rather than the widest of the permission it shares.
     /// </summary>
-    Task<ResourceAccessDecision> CheckSeniorYouthRecordAsync(
+    Task<ResourceAccessDecisionModel> CheckSeniorYouthRecordAsync(
         ResourceType resourceType,
         ResourceAction action,
         Guid memberKey,

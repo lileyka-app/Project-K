@@ -6,6 +6,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Entities.NotificationsModule;
 using ProjectK.Common.Enums.NotificationsModule;
+using ProjectK.Common.Dtos.NotificationsModule.Requests;
 
 namespace ProjectK.BusinessLogic.Tests.NotificationsModule.Notifications;
 
@@ -210,7 +211,7 @@ public class NotificationServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(notifications);
 
-        var result = await _service.GetInboxAsync(new NotificationQuery
+        var result = await _service.GetInboxAsync(new NotificationListRequest
         {
             UnreadOnly = true,
             Take = 25

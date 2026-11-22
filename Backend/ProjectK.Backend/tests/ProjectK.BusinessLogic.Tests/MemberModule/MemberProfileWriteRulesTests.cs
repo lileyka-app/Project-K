@@ -148,7 +148,7 @@ public class MemberProfileWriteRulesTests
         var acting = Guid.NewGuid();
 
         var added = MemberTrail.RecordOf(member, before: null, KurinKey, acting);
-        added!.Action.Should().Be(AuditActionNames.Member.Added);
+        added!.Action.Should().Be(AuditActionRules.Member.Added);
         added.Area.Should().Be(AuditArea.Member);
         added.KurinKey.Should().Be(KurinKey);
 
@@ -157,7 +157,7 @@ public class MemberProfileWriteRulesTests
 
         member.School = "New school";
         var changed = MemberTrail.RecordOf(member, before, KurinKey, acting);
-        changed!.Action.Should().Be(AuditActionNames.Member.Changed);
+        changed!.Action.Should().Be(AuditActionRules.Member.Changed);
         changed.KurinKey.Should().Be(acting);
         MemberTrail.RecordOf(member, before, KurinKey, actingKurinKey: null)!.KurinKey.Should().Be(KurinKey);
     }

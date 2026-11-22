@@ -3,6 +3,7 @@ using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Entities.NotificationsModule;
+using ProjectK.Common.Dtos.NotificationsModule.Requests;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 
@@ -94,7 +95,7 @@ public sealed class NotificationService : INotificationService
     }
 
     public async Task<IReadOnlyList<AppNotificationDto>> GetInboxAsync(
-        NotificationQuery query,
+        NotificationListRequest query,
         CancellationToken cancellationToken = default)
     {
         if (!_currentUserContext.UserId.HasValue)

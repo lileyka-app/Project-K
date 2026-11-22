@@ -1,7 +1,8 @@
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -11,15 +12,15 @@ namespace ProjectK.API.Tests.Security;
 /// </summary>
 public class KurinAccessPolicyTests
 {
-    private static readonly string Zvyazkovyi = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    private static readonly string Vykhovnyk = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
-    private static readonly string Hurtkovyy = SystemRoleNames.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy);
+    private static readonly string Zvyazkovyi = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly string Hurtkovyy = SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy);
 
     private static IEnumerable<string> EveryRole() =>
         LeadershipOfficeRules.All()
-            .Select(office => SystemRoleNames.ForOffice(office.Type, office.Role))
-            .Append(SystemRoleNames.Member)
-            .Append(SystemRoleNames.Admin);
+            .Select(office => SystemRoleRules.ForOffice(office.Type, office.Role))
+            .Append(SystemRoleRules.Member)
+            .Append(SystemRoleRules.Admin);
 
     private static Dictionary<string, IReadOnlyDictionary<string, string?>> Matrix(
         params (KurinCapability Capability, PolicyAudience Audience, CapabilityReach Reach)[] cells) =>
@@ -31,11 +32,11 @@ public class KurinAccessPolicyTests
                     cell => cell.Audience.ToString(),
                     cell => (string?)cell.Reach.ToString()));
 
-    private static KurinAccessPolicy Set(params (KurinCapability, PolicyAudience, CapabilityReach)[] cells) =>
-        KurinAccessPolicy.FromMatrix(Matrix(cells));
+    private static KurinAccessPolicyModel Set(params (KurinCapability, PolicyAudience, CapabilityReach)[] cells) =>
+        KurinAccessPolicyModel.FromMatrix(Matrix(cells));
 
     // Every cell a kurin may change, opened to the whole kurin.
-    private static KurinAccessPolicy WideOpen() =>
+    private static KurinAccessPolicyModel WideOpen() =>
         Set(KurinCapabilityRules.All
             .SelectMany(descriptor => KurinCapabilityRules.Audiences
                 .Where(audience => !descriptor.IsLocked(audience))
@@ -43,7 +44,7 @@ public class KurinAccessPolicyTests
             .ToArray());
 
     // Every cell a kurin may change, closed.
-    private static KurinAccessPolicy Closed() =>
+    private static KurinAccessPolicyModel Closed() =>
         Set(KurinCapabilityRules.All
             .SelectMany(descriptor => KurinCapabilityRules.Audiences
                 .Where(audience => !descriptor.IsLocked(audience))
@@ -112,7 +113,7 @@ public class KurinAccessPolicyTests
         foreach (var role in EveryRole())
         {
             Assert.Equal(
-                RolePermissionRules.Resolve([role], KurinAccessPolicy.Default).ToHashSet(),
+                RolePermissionRules.Resolve([role], KurinAccessPolicyModel.Default).ToHashSet(),
                 RolePermissionRules.Resolve([role]).ToHashSet());
         }
     }
@@ -120,7 +121,7 @@ public class KurinAccessPolicyTests
     [Fact]
     public void StaticGrants_HoldNoConfigurablePair_ButTheSelfServiceOnes()
     {
-        foreach (var role in EveryRole().Where(role => role != SystemRoleNames.Admin))
+        foreach (var role in EveryRole().Where(role => role != SystemRoleRules.Admin))
         {
             var offending = RolePermissionRules.StaticGrants([role])
                 .Where(grant => grant.Scope != AccessScope.Own && KurinCapabilityRules.IsConfigurable(grant.Resource, grant.Action))
@@ -134,18 +135,18 @@ public class KurinAccessPolicyTests
     [Fact]
     public void AClosedPolicy_KeepsTheSelfServiceGrants()
     {
-        var permissions = RolePermissionRules.Resolve([SystemRoleNames.Member], Closed());
+        var permissions = RolePermissionRules.Resolve([SystemRoleRules.Member], Closed());
 
-        Assert.Contains(new Permission(ResourceType.MemberAward, ResourceAction.Delete, AccessScope.Own), permissions);
-        Assert.Contains(new Permission(ResourceType.MemberAward, ResourceAction.Create, AccessScope.Own), permissions);
-        Assert.Contains(new Permission(ResourceType.BadgeProgress, ResourceAction.Create, AccessScope.Own), permissions);
+        Assert.Contains(new PermissionModel(ResourceType.MemberAward, ResourceAction.Delete, AccessScope.Own), permissions);
+        Assert.Contains(new PermissionModel(ResourceType.MemberAward, ResourceAction.Create, AccessScope.Own), permissions);
+        Assert.Contains(new PermissionModel(ResourceType.BadgeProgress, ResourceAction.Create, AccessScope.Own), permissions);
         Assert.DoesNotContain(permissions, permission => permission.Resource == ResourceType.MemberContacts);
     }
 
     [Fact]
     public void TheBaselineRead_LeavesOutWhatThePolicyDecides()
     {
-        var permissions = RolePermissionRules.StaticGrants([SystemRoleNames.Member]);
+        var permissions = RolePermissionRules.StaticGrants([SystemRoleRules.Member]);
 
         foreach (var resource in new[]
                  {
@@ -167,7 +168,7 @@ public class KurinAccessPolicyTests
             {
                 Assert.Equal(
                     AccessScope.KurinWide,
-                    RolePermissionRules.WidestScope(RolePermissionRules.Resolve([SystemRoleNames.Admin], Closed()), resource, action));
+                    RolePermissionRules.WidestScope(RolePermissionRules.Resolve([SystemRoleRules.Admin], Closed()), resource, action));
             }
         }
     }
@@ -184,9 +185,9 @@ public class KurinAccessPolicyTests
             (KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityReach.None));
 
         AccessScope? Widest(string role, ResourceType resource, ResourceAction action) =>
-            RolePermissionRules.WidestScope(RolePermissionRules.Resolve([SystemRoleNames.Member, role], policy), resource, action);
+            RolePermissionRules.WidestScope(RolePermissionRules.Resolve([SystemRoleRules.Member, role], policy), resource, action);
 
-        Assert.Equal(AccessScope.OwnGroups, Widest(SystemRoleNames.Member, ResourceType.MemberContacts, ResourceAction.Read));
+        Assert.Equal(AccessScope.OwnGroups, Widest(SystemRoleRules.Member, ResourceType.MemberContacts, ResourceAction.Read));
         Assert.Equal(AccessScope.KurinWide, Widest(Hurtkovyy, ResourceType.MemberContacts, ResourceAction.Read));
         Assert.Null(Widest(Vykhovnyk, ResourceType.MemberAward, ResourceAction.Update));
         Assert.Equal(AccessScope.KurinWide, Widest(Zvyazkovyi, ResourceType.MemberAward, ResourceAction.Update));
@@ -202,7 +203,7 @@ public class KurinAccessPolicyTests
         var grants = policy.Grants([PolicyAudience.Hurtkovyy, PolicyAudience.Youth]).ToList();
 
         Assert.Equal(
-            new[] { new Permission(ResourceType.MemberWarning, ResourceAction.Create, AccessScope.KurinWide) },
+            new[] { new PermissionModel(ResourceType.MemberWarning, ResourceAction.Create, AccessScope.KurinWide) },
             grants.Where(grant => grant.Resource == ResourceType.MemberWarning));
         Assert.DoesNotContain(grants, grant => grant.Resource == ResourceType.MemberAward);
     }
@@ -255,7 +256,7 @@ public class KurinAccessPolicyTests
             """{"v":1,"grants":{"SeeContacts":{"Youth":"None"},"ReadJournal":{"Kurinnyy":"Kurin"}}}""",
             json);
 
-        var read = KurinAccessPolicy.Read(json);
+        var read = KurinAccessPolicyModel.Read(json);
         Assert.Equal(CapabilityReach.None, read.Reach(KurinCapability.SeeContacts, PolicyAudience.Youth));
         Assert.Equal(CapabilityReach.Kurin, read.Reach(KurinCapability.ReadJournal, PolicyAudience.Kurinnyy));
         Assert.Equal(CapabilityReach.OwnGroup, read.Reach(KurinCapability.SeeContacts, PolicyAudience.Hurtkovyy));
@@ -265,7 +266,7 @@ public class KurinAccessPolicyTests
     [Fact]
     public void TheDefaults_AreWrittenAsNothing()
     {
-        Assert.Null(KurinAccessPolicy.Default.Write());
+        Assert.Null(KurinAccessPolicyModel.Default.Write());
         Assert.True(Set((KurinCapability.SeeContacts, PolicyAudience.Youth, CapabilityReach.OwnGroup)).IsDefault);
     }
 
@@ -277,7 +278,7 @@ public class KurinAccessPolicyTests
     [InlineData("""{"v":1,"grants":[]}""")]
     public void AnEmptyDocument_IsTheDefaults(string? json)
     {
-        Assert.True(KurinAccessPolicy.Read(json).IsDefault);
+        Assert.True(KurinAccessPolicyModel.Read(json).IsDefault);
     }
 
     [Theory]
@@ -289,7 +290,7 @@ public class KurinAccessPolicyTests
     {
         var warnings = new List<string>();
 
-        var policy = KurinAccessPolicy.Read(json, warnings.Add);
+        var policy = KurinAccessPolicyModel.Read(json, warnings.Add);
 
         Assert.True(policy.IsDefault);
         Assert.Single(warnings);
@@ -314,7 +315,7 @@ public class KurinAccessPolicyTests
             """;
         var warnings = new List<string>();
 
-        var policy = KurinAccessPolicy.Read(json, warnings.Add);
+        var policy = KurinAccessPolicyModel.Read(json, warnings.Add);
 
         Assert.Empty(warnings);
         Assert.Equal(new[] { KurinCapability.SeeContacts }, policy.Overrides.Keys);
@@ -332,31 +333,31 @@ public class KurinAccessPolicyTests
                 .Select(audience => (descriptor.Key, audience, descriptor.Defaults[audience])))
             .ToArray();
 
-        Assert.Empty(KurinAccessPolicy.Validate(Matrix(full)));
-        Assert.True(KurinAccessPolicy.FromMatrix(Matrix(full)).IsDefault);
+        Assert.Empty(KurinAccessPolicyModel.Validate(Matrix(full)));
+        Assert.True(KurinAccessPolicyModel.FromMatrix(Matrix(full)).IsDefault);
     }
 
     [Fact]
     public void Validate_AcceptsTheYouthColumn_OnADataRow()
     {
-        Assert.Empty(KurinAccessPolicy.Validate(Matrix((KurinCapability.SeeBirthDate, PolicyAudience.Youth, CapabilityReach.None))));
+        Assert.Empty(KurinAccessPolicyModel.Validate(Matrix((KurinCapability.SeeBirthDate, PolicyAudience.Youth, CapabilityReach.None))));
     }
 
     [Fact]
     public void Validate_RefusesALockedAudience()
     {
-        var errors = KurinAccessPolicy.Validate(Matrix((KurinCapability.SeeContacts, PolicyAudience.Zvyazkovyi, CapabilityReach.OwnGroup)));
+        var errors = KurinAccessPolicyModel.Validate(Matrix((KurinCapability.SeeContacts, PolicyAudience.Zvyazkovyi, CapabilityReach.OwnGroup)));
 
         Assert.Single(errors);
         Assert.Throws<ArgumentException>(() =>
-            KurinAccessPolicy.FromMatrix(Matrix((KurinCapability.SeeContacts, PolicyAudience.Zvyazkovyi, CapabilityReach.OwnGroup))));
+            KurinAccessPolicyModel.FromMatrix(Matrix((KurinCapability.SeeContacts, PolicyAudience.Zvyazkovyi, CapabilityReach.OwnGroup))));
     }
 
     [Fact]
     public void Validate_RefusesTheYouthColumn_OnAnActionRow()
     {
-        Assert.Single(KurinAccessPolicy.Validate(Matrix((KurinCapability.GiveWarning1, PolicyAudience.Youth, CapabilityReach.OwnGroup))));
-        Assert.Empty(KurinAccessPolicy.Validate(Matrix((KurinCapability.GiveWarning1, PolicyAudience.Youth, CapabilityReach.None))));
+        Assert.Single(KurinAccessPolicyModel.Validate(Matrix((KurinCapability.GiveWarning1, PolicyAudience.Youth, CapabilityReach.OwnGroup))));
+        Assert.Empty(KurinAccessPolicyModel.Validate(Matrix((KurinCapability.GiveWarning1, PolicyAudience.Youth, CapabilityReach.None))));
     }
 
     [Theory]
@@ -375,7 +376,7 @@ public class KurinAccessPolicyTests
             [capability] = new Dictionary<string, string?> { [audience] = reach }
         };
 
-        Assert.Single(KurinAccessPolicy.Validate(matrix));
+        Assert.Single(KurinAccessPolicyModel.Validate(matrix));
     }
 
     [Fact]
@@ -390,11 +391,11 @@ public class KurinAccessPolicyTests
     public void AssigningToTheWholeKurin_IsKurinOrNobody()
     {
         Assert.Equal(new[] { CapabilityReach.None, CapabilityReach.Kurin }, KurinCapabilityRules.Get(KurinCapability.AssignKurin).Reaches);
-        Assert.Single(KurinAccessPolicy.Validate(Matrix((KurinCapability.AssignKurin, PolicyAudience.Hurtkovyy, CapabilityReach.OwnGroup))));
-        Assert.Empty(KurinAccessPolicy.Validate(Matrix((KurinCapability.AssignKurin, PolicyAudience.Hurtkovyy, CapabilityReach.Kurin))));
-        Assert.Empty(KurinAccessPolicy.Validate(Matrix((KurinCapability.AssignGroups, PolicyAudience.Kurinnyy, CapabilityReach.OwnGroup))));
+        Assert.Single(KurinAccessPolicyModel.Validate(Matrix((KurinCapability.AssignKurin, PolicyAudience.Hurtkovyy, CapabilityReach.OwnGroup))));
+        Assert.Empty(KurinAccessPolicyModel.Validate(Matrix((KurinCapability.AssignKurin, PolicyAudience.Hurtkovyy, CapabilityReach.Kurin))));
+        Assert.Empty(KurinAccessPolicyModel.Validate(Matrix((KurinCapability.AssignGroups, PolicyAudience.Kurinnyy, CapabilityReach.OwnGroup))));
 
-        var read = KurinAccessPolicy.Read("""{"v":1,"grants":{"AssignKurin":{"Hurtkovyy":"OwnGroup"}}}""");
+        var read = KurinAccessPolicyModel.Read("""{"v":1,"grants":{"AssignKurin":{"Hurtkovyy":"OwnGroup"}}}""");
         Assert.True(read.IsDefault);
     }
 
@@ -429,6 +430,6 @@ public class KurinAccessPolicyTests
 
         Assert.Equal(AccessScope.OwnGroups, RolePermissionRules.WidestScope(RolePermissionRules.Resolve([Hurtkovyy]), ResourceType.AgendaItem, ResourceAction.Create));
         Assert.Null(RolePermissionRules.WidestScope(RolePermissionRules.Resolve([Hurtkovyy], closed), ResourceType.AgendaItem, ResourceAction.Create));
-        Assert.Null(RolePermissionRules.WidestScope(RolePermissionRules.Resolve([SystemRoleNames.Member]), ResourceType.AgendaItem, ResourceAction.Create));
+        Assert.Null(RolePermissionRules.WidestScope(RolePermissionRules.Resolve([SystemRoleRules.Member]), ResourceType.AgendaItem, ResourceAction.Create));
     }
 }

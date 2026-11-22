@@ -75,7 +75,7 @@ public class CommonRules
 
         Baseline.Hold(
             offenders,
-            [.. RequestsThatAreDomainNouns, .. DtosAndRequestsAwayFromDtos],
+            RequestsThatAreDomainNouns,
             $"Dto and Request types away from Common/Dtos; what crosses the API is a …Dto or …Request in Common/Dtos/<Module>/ "
             + $"(API/Requests/ only when it carries an IFormFile), and nothing else takes those suffixes ({DtosAndRecords}):");
     }
@@ -88,13 +88,5 @@ public class CommonRules
     [
         "ProjectK.Common.Entities.KurinModule.KurinBranchRequest",
         "ProjectK.Common.Entities.KurinModule.MembershipRequest",
-    ];
-
-    /// <summary>
-    /// Debt. The provisioning value never leaves the server and wants a name without the API's suffix.
-    /// </summary>
-    private static readonly string[] DtosAndRequestsAwayFromDtos =
-    [
-        "ProjectK.Common.Records.IdentityModule.AccountProvisioningRequest",
     ];
 }

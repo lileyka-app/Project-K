@@ -29,7 +29,7 @@ public class BadgesCatalogController : ControllerBase
     /// Returns the catalogue's categories and levels, for building filters.
     /// </summary>
     [HttpGet("meta")]
-    [ProducesResponseType(typeof(BadgesMetadata), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BadgesMetadataDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMetadata()
     {
         var response = await _mediator.Send(new GetBadgesMetadataQuery());
@@ -40,7 +40,7 @@ public class BadgesCatalogController : ControllerBase
     /// Lists badge definitions.
     /// </summary>
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<Badge>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IEnumerable<BadgeDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll([FromQuery] int take = GetBadgesQueryHandler.DefaultPage)
     {
         var response = await _mediator.Send(new GetBadgesQuery(take));
@@ -51,7 +51,7 @@ public class BadgesCatalogController : ControllerBase
     /// Returns one badge definition.
     /// </summary>
     [HttpGet("{id}")]
-    [ProducesResponseType(typeof(Badge), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(BadgeDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(string id)
     {

@@ -5,7 +5,7 @@ using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 
@@ -33,7 +33,7 @@ public sealed class ResourceAccessPartsTests
 
     private void ResourceIn(Guid kurinKey, Guid? groupKey, Guid? ownerUserKey) =>
         _reader.Setup(r => r.GetScopeAsync(ResourceType.Member, _resourceKey, _kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ResourceScope(kurinKey, groupKey, ownerUserKey));
+            .ReturnsAsync(new ResourceScopeModel(kurinKey, groupKey, ownerUserKey));
 
     [Fact]
     public async Task Check_ReachesALedGurtok_ButNotAnotherOne()

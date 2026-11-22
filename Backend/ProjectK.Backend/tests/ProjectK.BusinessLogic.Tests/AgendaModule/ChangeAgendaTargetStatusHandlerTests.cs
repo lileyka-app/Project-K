@@ -14,10 +14,9 @@ using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -61,13 +60,13 @@ public class ChangeAgendaTargetStatusHandlerTests
             KurinPeople.Of(_hurtkovyi, _hurtkovyiUser, _kurinKey, _groupKey, "Богдан", "Гончар", "b@x", null),
             KurinPeople.Of(_youth, Guid.NewGuid(), _kurinKey, _groupKey, "Марта", "Мельник", "m@x", null)
         ]);
-        _people.Setup(d => d.GetPeopleInKurinAsync(_kurinKey, It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>())).ReturnsAsync(
+        _people.Setup(d => d.GetPeopleInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             KurinPeople.Of(_hurtkovyi, _hurtkovyiUser, _kurinKey, _groupKey, "Богдан", "Гончар", "b@x", null),
             KurinPeople.Of(_youth, Guid.NewGuid(), _kurinKey, _groupKey, "Марта", "Мельник", "m@x", null)
         ]);
         _access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaViewerContext(_kurinKey, _hurtkovyiUser, _hurtkovyi, _groupKey, [_groupKey], [], false, true, [_groupKey]));
+            .ReturnsAsync(new AgendaViewerContextModel(_kurinKey, _hurtkovyiUser, _hurtkovyi, _groupKey, [_groupKey], [], false, true, [_groupKey]));
 
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetAllAsync(_kurinKey, It.IsAny<CancellationToken>()))
@@ -86,14 +85,14 @@ public class ChangeAgendaTargetStatusHandlerTests
         await _handler.Handle(new ChangeAgendaTargetStatusCommand(_item.AgendaItemKey, _target.AgendaAssignmentKey, AgendaItemStatus.Done, _youth), default);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Agenda.StatusChanged);
+        entry.Action.Should().Be(AuditActionRules.Agenda.StatusChanged);
         entry.SubjectLabel.Should().Be("Здати вкладку");
         entry.SubjectMemberKey.Should().Be(_youth);
         entry.SubjectMemberName.Should().Be("Марта Мельник");
         entry.SubjectGroupKey.Should().Be(_groupKey);
         entry.Changes.Should().Equal(
-            new AuditChange("status", "Todo", "Done"),
-            new AuditChange("taskStatus", "Todo", "InProgress"));
+            new AuditChangeDto("status", "Todo", "Done"),
+            new AuditChangeDto("taskStatus", "Todo", "InProgress"));
     }
 
     [Fact]
@@ -107,8 +106,8 @@ public class ChangeAgendaTargetStatusHandlerTests
         entry.SubjectLabel.Should().Be("Здати вкладку — Соколи");
         entry.SubjectMemberKey.Should().BeNull();
         entry.Changes.Should().Equal(
-            new AuditChange("status", "Todo", "Done"),
-            new AuditChange("taskStatus", "Todo", "Done"));
+            new AuditChangeDto("status", "Todo", "Done"),
+            new AuditChangeDto("taskStatus", "Todo", "Done"));
     }
 
     [Fact]

@@ -6,8 +6,8 @@ using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ScoreModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Group;
 
@@ -15,7 +15,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Group;
 /// One гурток's page: its youths' points by source for a period, with those who have since moved on
 /// but earned something while here, and everything given by hand.
 /// </summary>
-public sealed record GetGroupScoreQuery(Guid GroupKey, ScorePeriodQuery Period) : IRequest<ServiceResult<GroupScoreDto>>;
+public sealed record GetGroupScoreQuery(Guid GroupKey, ScorePeriodRequest Period) : IRequest<ServiceResult<GroupScoreDto>>;
 
 public sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQuery, ServiceResult<GroupScoreDto>>
 {
@@ -30,7 +30,7 @@ public sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQue
         _unitOfWork = unitOfWork;
     }
 
-    private static string StandingOf(KurinMembershipRecord membership, Guid groupKey)
+    private static string StandingOf(KurinMembershipModel membership, Guid groupKey)
     {
         if (membership.LeftAtUtc is not null)
         {

@@ -4,10 +4,10 @@ using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Events.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.AuditModule;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
@@ -30,10 +30,10 @@ public sealed class AgendaStatusWriter
 
     public void Apply(
         AgendaItem item,
-        AgendaStake stake,
+        AgendaStakeModel stake,
         AgendaItemStatus status,
         Guid actorUserKey,
-        AgendaRoster roster,
+        AgendaRosterModel roster,
         DateTime nowUtc)
     {
         var assignment = stake.Assignment;
@@ -95,7 +95,7 @@ public sealed class AgendaStatusWriter
         }
 
         return _audit.RecordAsync(
-            new AuditRecord(AuditArea.Agenda, AuditActionNames.Agenda.StatusChanged, item.AgendaItemKey, label, memberKey, changes, KurinKey: item.KurinKey),
+            new AuditModel(AuditArea.Agenda, AuditActionRules.Agenda.StatusChanged, item.AgendaItemKey, label, memberKey, changes, KurinKey: item.KurinKey),
             cancellationToken);
     }
 

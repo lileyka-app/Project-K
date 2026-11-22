@@ -22,6 +22,7 @@ using ProjectK.Infrastructure.Persistence.Repositories.MemberModule;
 using ProjectK.Infrastructure.Persistence.Repositories.NotificationsModule;
 using ProjectK.Infrastructure.Persistence.Repositories.ProbesAndBadgesModule;
 using ProjectK.Infrastructure.Persistence.Repositories.ScoreModule;
+using ProjectK.Common.Exceptions;
 
 namespace ProjectK.Infrastructure.Persistence;
 

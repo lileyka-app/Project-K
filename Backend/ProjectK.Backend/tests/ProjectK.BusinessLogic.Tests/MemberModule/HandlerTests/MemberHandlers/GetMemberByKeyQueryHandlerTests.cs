@@ -13,9 +13,9 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.KraiModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -50,7 +50,7 @@ public class GetMemberByKeyHandlerTests
             .ReturnsAsync([]);
         _accessMock
             .Setup(a => a.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("test"));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("test"));
         _handler = Handler(FieldAccess.SeesEverything());
     }
 
@@ -115,7 +115,7 @@ public class GetMemberByKeyHandlerTests
         _memberRepoMock.Setup(r => r.GetByKeyAsync(memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(member);
         _mentorRepoMock
             .Setup(r => r.GetActiveGroupsAsync(userKey, kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new GroupRef(groupOne, "Gurtok 1"), new GroupRef(Guid.NewGuid(), "Gurtok 2")]);
+            .ReturnsAsync([new GroupRefDto(groupOne, "Gurtok 1"), new GroupRefDto(Guid.NewGuid(), "Gurtok 2")]);
 
         var result = await _handler.Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
 
@@ -162,7 +162,7 @@ public class GetMemberByKeyHandlerTests
     public async Task Handle_ShouldHideWhatThePolicyDoesNotShow_AndSayWhat()
     {
         var (memberKey, groupKey, member) = ArrangeCardOfSomeoneElse();
-        var mask = new MemberFieldMask(
+        var mask = new MemberFieldMaskModel(
             Guid.NewGuid(),
             new Dictionary<MemberDataGroup, CapabilityReach>
             {
@@ -191,12 +191,12 @@ public class GetMemberByKeyHandlerTests
         var account = member.UserKey!.Value;
         _accountsMock
             .Setup(a => a.FindAsync(account, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccountSnapshot(account, member.Email, OnboardingStatus.PendingActivation));
+            .ReturnsAsync(new AccountSnapshotModel(account, member.Email, OnboardingStatus.PendingActivation));
 
         var denied = await _handler.Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
         _accessMock
             .Setup(a => a.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         var allowed = await _handler.Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
 
         denied.Data!.AccountStatus.Should().BeNull();
@@ -247,7 +247,7 @@ public class GetMemberByKeyHandlerTests
         }
 
         var here = (await _membershipsMock.Object.GetActiveForMemberAsync(memberKey)).Single();
-        var record = new MembershipRecord(Guid.NewGuid(), here.KurinKey, 1, kurinBranch, null, here.GroupKey, null, MembershipKind.Youth, DateTime.UtcNow, null);
+        var record = new MembershipDto(Guid.NewGuid(), here.KurinKey, 1, kurinBranch, null, here.GroupKey, null, MembershipKind.Youth, DateTime.UtcNow, null);
 
         var result = await Handler(FieldAccess.SeesEverything(), record, new DateOnly(2026, 11, 17)).Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
 
@@ -266,7 +266,7 @@ public class GetMemberByKeyHandlerTests
         result.Data!.IsAdult.Should().BeTrue();
     }
 
-    private GetMemberByKeyQueryHandler Handler(IMemberFieldAccess fieldAccess, MembershipRecord? record = null, DateOnly? today = null) => new(
+    private GetMemberByKeyQueryHandler Handler(IMemberFieldAccess fieldAccess, MembershipDto? record = null, DateOnly? today = null) => new(
         _uowMock.Object,
         FakeBlobReadLinks.Instance,
         _currentUserContextMock.Object,

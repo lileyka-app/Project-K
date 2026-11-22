@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.API.Security;
 
@@ -19,7 +20,7 @@ public sealed class HttpCurrentUserContext : ICurrentUserContext
 
     public Guid? UserId => Principal.GetUserKey();
 
-    public Guid? KurinKey => ParseGuid(Principal?.FindFirstValue(AccessTokenClaimNames.KurinKey));
+    public Guid? KurinKey => ParseGuid(Principal?.FindFirstValue(AccessTokenClaimRules.KurinKey));
 
     public IReadOnlyCollection<string> Roles => ResolveRoles();
 

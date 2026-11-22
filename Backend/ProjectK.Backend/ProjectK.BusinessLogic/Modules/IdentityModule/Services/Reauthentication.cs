@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.Shared;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -23,20 +23,20 @@ public sealed class Reauthentication : IReauthentication
         _throttle = throttle;
     }
 
-    public async Task<ReauthenticationResult> VerifyAsync(Guid userKey, string? password, string? code, CancellationToken cancellationToken = default)
+    public async Task<ReauthenticationModel> VerifyAsync(Guid userKey, string? password, string? code, CancellationToken cancellationToken = default)
     {
         var method = string.IsNullOrWhiteSpace(code) ? ReauthenticationMethod.Password : ReauthenticationMethod.Code;
         var user = await _userManager.FindByIdAsync(userKey.ToString());
         if (user is null)
         {
-            return new ReauthenticationResult(ReauthenticationOutcome.Wrong, method);
+            return new ReauthenticationModel(ReauthenticationOutcome.Wrong, method);
         }
 
         // Codes count towards the same pause: six digits are guessed faster than a password.
         var email = user.Email ?? user.Id.ToString();
         if (_throttle.IsPaused(email))
         {
-            return new ReauthenticationResult(ReauthenticationOutcome.Paused, method);
+            return new ReauthenticationModel(ReauthenticationOutcome.Paused, method);
         }
 
         var result = method == ReauthenticationMethod.Password
@@ -57,16 +57,16 @@ public sealed class Reauthentication : IReauthentication
     public async Task<string?> GetSecurityStampAsync(Guid userKey, CancellationToken cancellationToken = default) =>
         (await _userManager.FindByIdAsync(userKey.ToString()))?.SecurityStamp;
 
-    private async Task<ReauthenticationResult> VerifyPasswordAsync(AppUser user, string? password) =>
+    private async Task<ReauthenticationModel> VerifyPasswordAsync(AppUser user, string? password) =>
         string.IsNullOrEmpty(password) || !await _userManager.CheckPasswordAsync(user, password)
-            ? new ReauthenticationResult(ReauthenticationOutcome.Wrong, ReauthenticationMethod.Password)
-            : new ReauthenticationResult(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, user.SecurityStamp ?? string.Empty, NameOf(user));
+            ? new ReauthenticationModel(ReauthenticationOutcome.Wrong, ReauthenticationMethod.Password)
+            : new ReauthenticationModel(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, user.SecurityStamp ?? string.Empty, NameOf(user));
 
-    private async Task<ReauthenticationResult> VerifyCodeAsync(AppUser user, string code)
+    private async Task<ReauthenticationModel> VerifyCodeAsync(AppUser user, string code)
     {
         if (!user.TwoFactorEnabled)
         {
-            return new ReauthenticationResult(ReauthenticationOutcome.NoSecondFactor, ReauthenticationMethod.Code);
+            return new ReauthenticationModel(ReauthenticationOutcome.NoSecondFactor, ReauthenticationMethod.Code);
         }
 
         var verificationCode = code.Replace(" ", string.Empty).Replace("-", string.Empty);
@@ -74,13 +74,13 @@ public sealed class Reauthentication : IReauthentication
                     || (await _userManager.RedeemTwoFactorRecoveryCodeAsync(user, code.Trim())).Succeeded;
 
         return valid
-            ? new ReauthenticationResult(ReauthenticationOutcome.Verified, ReauthenticationMethod.Code, user.SecurityStamp ?? string.Empty, NameOf(user))
-            : new ReauthenticationResult(ReauthenticationOutcome.Wrong, ReauthenticationMethod.Code);
+            ? new ReauthenticationModel(ReauthenticationOutcome.Verified, ReauthenticationMethod.Code, user.SecurityStamp ?? string.Empty, NameOf(user))
+            : new ReauthenticationModel(ReauthenticationOutcome.Wrong, ReauthenticationMethod.Code);
     }
 
     private static string? NameOf(AppUser user)
     {
-        var name = PersonNames.FirstLast(user.FirstName, user.LastName);
+        var name = PersonRules.FirstLast(user.FirstName, user.LastName);
         return name.Length > 0 ? name : null;
     }
 }

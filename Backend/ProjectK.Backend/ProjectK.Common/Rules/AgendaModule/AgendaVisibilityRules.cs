@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.Common.Rules.AgendaModule;
 
@@ -25,7 +25,7 @@ public static class AgendaVisibilityRules
     /// before narrowing.
     /// </para>
     /// </summary>
-    public static Expression<Func<AgendaItem, bool>> AddressedToViewer(AgendaViewerScope viewer)
+    public static Expression<Func<AgendaItem, bool>> AddressedToViewer(AgendaViewerScopeModel viewer)
     {
         var groupKeys = viewer.ViewerGroupKeys;
         var leadershipKeys = viewer.ViewerLeadershipKeys;
@@ -45,7 +45,7 @@ public static class AgendaVisibilityRules
     /// Гуртковий who hands a task to one of his people must still find it on his board, or he has
     /// no way to follow it; the UI marks such items as not his own to do.
     /// </summary>
-    public static Expression<Func<AgendaItem, bool>> AssignedToViewer(AgendaViewerScope viewer)
+    public static Expression<Func<AgendaItem, bool>> AssignedToViewer(AgendaViewerScopeModel viewer)
     {
         var addressed = AddressedToViewer(viewer);
         var userKey = viewer.ViewerUserKey;
@@ -66,7 +66,7 @@ public static class AgendaVisibilityRules
     /// every event of a group marked «графік куреня». The extra events are only to look at — RSVP and
     /// the other guards keep using <see cref="IsVisible"/>, which does not include them.
     /// </summary>
-    public static Expression<Func<AgendaItem, bool>> AssignedOrOnKurinSchedule(AgendaViewerScope viewer)
+    public static Expression<Func<AgendaItem, bool>> AssignedOrOnKurinSchedule(AgendaViewerScopeModel viewer)
     {
         var assigned = AssignedToViewer(viewer);
         var parameter = assigned.Parameters[0];
@@ -81,7 +81,7 @@ public static class AgendaVisibilityRules
     }
 
     /// <summary>Whether at least one assignment reaches the viewer; false for an item they only authored.</summary>
-    public static bool IsAddressedTo(AgendaItem item, AgendaViewerScope viewer)
+    public static bool IsAddressedTo(AgendaItem item, AgendaViewerScopeModel viewer)
         => AddressedToViewer(viewer).Compile()(item);
 
     /// <summary>
@@ -92,6 +92,6 @@ public static class AgendaVisibilityRules
     /// written a second time by hand.
     /// </para>
     /// </summary>
-    public static bool IsVisible(AgendaItem item, AgendaViewerScope viewer)
+    public static bool IsVisible(AgendaItem item, AgendaViewerScopeModel viewer)
         => viewer.CanSeeWholeKurin || AssignedToViewer(viewer).Compile()(item);
 }

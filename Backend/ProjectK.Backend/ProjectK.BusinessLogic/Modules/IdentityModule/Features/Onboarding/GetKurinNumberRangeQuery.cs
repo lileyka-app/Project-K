@@ -2,7 +2,7 @@ using MediatR;
 using Microsoft.Extensions.Options;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 

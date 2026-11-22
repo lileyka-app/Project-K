@@ -7,7 +7,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule;
 
@@ -17,7 +17,7 @@ public class CurrentMemberPersonTests
     private static readonly Guid User = Guid.NewGuid();
     private static readonly Guid Person = Guid.NewGuid();
 
-    private static CurrentMember Reader(IReadOnlyList<PlastLevel> levels, params MembershipRecord[] memberships)
+    private static CurrentMember Reader(IReadOnlyList<PlastLevel> levels, params MembershipDto[] memberships)
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(User);
@@ -25,12 +25,12 @@ public class CurrentMemberPersonTests
         directory.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(memberships);
         var members = new Mock<IMemberDirectory>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(Person, User, "Оксана", "Паливода", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));
         members.Setup(m => m.GetLevelsAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync(levels);
         return new CurrentMember(user.Object, members.Object, directory.Object);
     }
 
-    private static MembershipRecord In(KurinBranch branch, MembershipKind kind = MembershipKind.Youth) =>
+    private static MembershipDto In(KurinBranch branch, MembershipKind kind = MembershipKind.Youth) =>
         new(Guid.NewGuid(), Guid.NewGuid(), 1, branch, null, Guid.NewGuid(), "Соколи", kind, DateTime.UtcNow, null);
 
     [Fact]

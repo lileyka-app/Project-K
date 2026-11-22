@@ -8,7 +8,6 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Records.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
@@ -16,8 +15,8 @@ using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -33,7 +32,7 @@ public class GetAgendaBoardHandlerTests
     public GetAgendaBoardHandlerTests()
     {
         var agenda = new Mock<IAgendaItemRepository>();
-        agenda.Setup(r => r.GetForViewerAsync(It.IsAny<AgendaViewerScope>(), null, null, false, AgendaItemKind.Task, It.IsAny<CancellationToken>(), false))
+        agenda.Setup(r => r.GetForViewerAsync(It.IsAny<AgendaViewerScopeModel>(), null, null, false, AgendaItemKind.Task, It.IsAny<CancellationToken>(), false))
             .ReturnsAsync(() => _items);
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetAllAsync(_kurinKey, It.IsAny<CancellationToken>()))
@@ -52,11 +51,11 @@ public class GetAgendaBoardHandlerTests
 
         var members = new Mock<IMembershipDirectory>();
         members.Setup(m => m.GetPeopleInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        members.Setup(m => m.GetPeopleInKurinAsync(_kurinKey, It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        members.Setup(m => m.GetPeopleInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         var access = new Mock<IAgendaAccess>();
         access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaViewerContext(_kurinKey, Guid.NewGuid(), null, null, [], [], true, true));
+            .ReturnsAsync(new AgendaViewerContextModel(_kurinKey, Guid.NewGuid(), null, null, [], [], true, true));
 
         var userManager = new Mock<UserManager<AppUser>>(Mock.Of<IUserStore<AppUser>>(), null!, null!, null!, null!, null!, null!, null!, null!);
         _handler = new GetAgendaBoardQueryHandler(uow.Object, members.Object, new OfficeDirectory(uow.Object), KurinDirectories.Over(uow.Object), KurinDirectories.TagsOver(uow.Object), access.Object, userManager.Object);

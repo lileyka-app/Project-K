@@ -2,7 +2,7 @@ using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
@@ -16,31 +16,31 @@ public sealed class MemberProgressDirectory : IMemberProgressDirectory
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<KurinProgressFacts> GetFactsForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<KurinProgressFactsModel> GetFactsForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var badges = await _unitOfWork.BadgeProgresses.GetByKurinKeyAsync(kurinKey, cancellationToken);
         var points = await _unitOfWork.ProbePointProgresses.GetSignedByKurinKeyAsync(kurinKey, cancellationToken);
         var probes = await _unitOfWork.ProbeProgresses.GetByKurinKeyAsync(kurinKey, cancellationToken);
 
-        return new KurinProgressFacts(
+        return new KurinProgressFactsModel(
             [.. badges
                 .Where(b => b.Status == BadgeProgressStatus.Confirmed && b.ReviewedAtUtc.HasValue)
-                .Select(b => new BadgeConfirmedRecord(b.MemberKey, b.BadgeId, b.ReviewedAtUtc!.Value))],
+                .Select(b => new BadgeConfirmedModel(b.MemberKey, b.BadgeId, b.ReviewedAtUtc!.Value))],
             [.. points
                 .Where(p => p.SignedAtUtc.HasValue)
-                .Select(p => new ProbePointSignedRecord(p.MemberKey, p.ProbeId, p.PointId, p.SignedAtUtc!.Value))],
+                .Select(p => new ProbePointSignedModel(p.MemberKey, p.ProbeId, p.PointId, p.SignedAtUtc!.Value))],
             [.. probes
                 .Where(p => p.Status == ProbeProgressStatus.Verified && p.VerifiedAtUtc.HasValue)
-                .Select(p => new ProbeClosedRecord(p.MemberKey, p.ProbeId, p.VerifiedAtUtc!.Value))]);
+                .Select(p => new ProbeClosedModel(p.MemberKey, p.ProbeId, p.VerifiedAtUtc!.Value))]);
     }
 
-    public async Task<IReadOnlyDictionary<Guid, MemberProgressDetail>> GetDetailsForMembersAsync(
+    public async Task<IReadOnlyDictionary<Guid, MemberProgressDetailModel>> GetDetailsForMembersAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default)
     {
         if (memberKeys.Count == 0)
         {
-            return new Dictionary<Guid, MemberProgressDetail>();
+            return new Dictionary<Guid, MemberProgressDetailModel>();
         }
 
         var probes = await _unitOfWork.ProbeProgresses.GetByMemberKeysAsync(memberKeys, cancellationToken);
@@ -48,32 +48,32 @@ public sealed class MemberProgressDirectory : IMemberProgressDirectory
 
         var probesByMember = probes
             .GroupBy(p => p.MemberKey)
-            .ToDictionary(g => g.Key, g => (IReadOnlyList<ProbeProgressDetail>)[.. g.Select(p => new ProbeProgressDetail(
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<ProbeProgressDetailModel>)[.. g.Select(p => new ProbeProgressDetailModel(
                 p.ProbeId, p.Status, p.CompletedAtUtc, p.CompletedByName, p.VerifiedAtUtc, p.VerifiedByName))]);
         var badgesByMember = badges
             .Where(b => b.Status == BadgeProgressStatus.Confirmed)
             .GroupBy(b => b.MemberKey)
-            .ToDictionary(g => g.Key, g => (IReadOnlyList<BadgeConfirmedDetail>)[.. g.Select(b => new BadgeConfirmedDetail(
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<BadgeConfirmedDetailModel>)[.. g.Select(b => new BadgeConfirmedDetailModel(
                 b.BadgeId, b.Status, b.ReviewedAtUtc, b.ReviewedByName, b.ReviewedByRole))]);
 
         return memberKeys
             .Distinct()
-            .ToDictionary(key => key, key => new MemberProgressDetail(
+            .ToDictionary(key => key, key => new MemberProgressDetailModel(
                 probesByMember.GetValueOrDefault(key) ?? [],
                 badgesByMember.GetValueOrDefault(key) ?? []));
     }
 
-    public async Task<MemberProgress> GetForMemberAsync(
+    public async Task<MemberProgressDto> GetForMemberAsync(
         Guid memberKey,
         CancellationToken cancellationToken = default)
     {
         var probes = await _unitOfWork.ProbeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken);
         var badges = await _unitOfWork.BadgeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken);
 
-        return new MemberProgress(
+        return new MemberProgressDto(
             [.. probes
                 .OrderBy(progress => progress.ProbeId)
-                .Select(progress => new ProbeProgressRecord(
+                .Select(progress => new ProbeProgressSummaryDto(
                     progress.ProbeId,
                     progress.Status,
                     progress.KurinKey,
@@ -81,7 +81,7 @@ public sealed class MemberProgressDirectory : IMemberProgressDirectory
                     progress.VerifiedAtUtc))],
             [.. badges
                 .OrderBy(progress => progress.BadgeId)
-                .Select(progress => new BadgeProgressRecord(
+                .Select(progress => new BadgeProgressSummaryDto(
                     progress.BadgeId,
                     progress.Status,
                     progress.KurinKey,

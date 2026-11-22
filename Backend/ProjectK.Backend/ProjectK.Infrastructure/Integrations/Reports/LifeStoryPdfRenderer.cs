@@ -1,15 +1,15 @@
 using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Records.MemberModule;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Infrastructure.Integrations.Reports;
 
 /// <summary>The life story on A4, in the kurin report's type and colours, one table per section.</summary>
 public sealed class LifeStoryPdfRenderer : ILifeStoryPdfRenderer
 {
-    public byte[] Render(LifeStoryData story, string? timeZoneId = null)
+    public byte[] Render(LifeStoryDataModel story, string? timeZoneId = null)
     {
         var zone = ReportClockRules.Resolve(timeZoneId);
 
@@ -56,7 +56,7 @@ public sealed class LifeStoryPdfRenderer : ILifeStoryPdfRenderer
         }).GeneratePdf();
     }
 
-    private static void ComposeSection(IContainer container, LifeStorySection section)
+    private static void ComposeSection(IContainer container, LifeStorySectionModel section)
     {
         container.Column(column =>
         {

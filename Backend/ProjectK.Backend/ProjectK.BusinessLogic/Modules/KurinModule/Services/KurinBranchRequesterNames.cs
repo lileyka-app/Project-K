@@ -9,6 +9,6 @@ internal static class KurinBranchRequesterNames
 {
     public static async Task<string?> NameOfAsync(UserManager<AppUser> users, KurinBranchRequest request)
         => await users.FindByIdAsync(request.RequestedByUserKey.ToString()) is { } user
-            ? PersonNames.FirstLast(user.FirstName, user.LastName)
+            ? PersonRules.FirstLast(user.FirstName, user.LastName)
             : null;
 }

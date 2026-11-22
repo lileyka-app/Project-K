@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -40,13 +41,13 @@ public class RolePermissionRulesGoldenTests
 
         new(ChangeKind.Added, "MemberContacts:Read:KurinWide",
             "Contacts became their own resource; by default the КВ and the kurin's провід see them kurin-wide.",
-            [Zvyazkovyi, Vykhovnyk, Instruktor, SystemRoleNames.Admin, .. KurinOffices]),
+            [Zvyazkovyi, Vykhovnyk, Instruktor, SystemRoleRules.Admin, .. KurinOffices]),
         new(ChangeKind.Added, "MemberContacts:Read:OwnGroups",
             "Closed default (owner, 2026-10-23): a гурток's провід and youth see contacts only in their own гурток.",
-            [SystemRoleNames.Member, .. GroupOffices]),
+            [SystemRoleRules.Member, .. GroupOffices]),
         new(ChangeKind.Added, "MemberBirthDate:Read:KurinWide",
             "Closed default (owner, 2026-10-23): the full birth date with the year is for the КВ only.",
-            [Zvyazkovyi, Vykhovnyk, Instruktor, SystemRoleNames.Admin]),
+            [Zvyazkovyi, Vykhovnyk, Instruktor, SystemRoleRules.Admin]),
         new(ChangeKind.Added, "MemberBirthday:Read:KurinWide",
             "The birthday became its own resource; by default everyone still sees it kurin-wide."),
         .. PrivateDataReads("MemberAddress"),
@@ -54,16 +55,16 @@ public class RolePermissionRulesGoldenTests
         .. PrivateDataReads("MemberExtras"),
         new(ChangeKind.Added, "KurinJournal:Read:KurinWide",
             "New Журнал дій; the whole КВ reads it by default.",
-            [Zvyazkovyi, Vykhovnyk, Instruktor, SystemRoleNames.Admin]),
+            [Zvyazkovyi, Vykhovnyk, Instruktor, SystemRoleRules.Admin]),
         new(ChangeKind.Added, "GroupProbeEdition:Update:KurinWide",
             "New right ChooseProbeEdition (PROBE-06): by default the Звʼязковий switches a гурток's edition.",
-            [Zvyazkovyi, SystemRoleNames.Admin]),
+            [Zvyazkovyi, SystemRoleRules.Admin]),
         new(ChangeKind.Added, "GroupProbeEdition:Read:KurinWide",
             "A new resource gets the general kurin-wide read every resource has; nothing asks for it yet."),
         .. new[] { "Create", "Delete", "Manage" }.Select(action => new IntendedChange(
             ChangeKind.Added, $"GroupProbeEdition:{action}:KurinWide",
             "The administrator holds every action on every resource.",
-            [SystemRoleNames.Admin])),
+            [SystemRoleRules.Admin])),
         new(ChangeKind.Added, "ProbeProgress:Delete:OwnGroups",
             "Unsigning a probe became its own right (UnsignProbe); the впорядник keeps it for his гурток.",
             [Vykhovnyk, Instruktor]),
@@ -77,30 +78,30 @@ public class RolePermissionRulesGoldenTests
         .. new[] { "Create", "Delete", "Manage" }.Select(action => new IntendedChange(
             ChangeKind.Added, $"MemberTag:{action}:KurinWide",
             "New resource MemberTag (TAG-01); the admin holds every action on every resource.",
-            [SystemRoleNames.Admin])),
+            [SystemRoleRules.Admin])),
         new(ChangeKind.Added, "MemberTag:Read:KurinWide",
             "New right SeeTags (TAG-01): by default the КВ and the kurin's провід see everyone's tags.",
-            [Zvyazkovyi, Vykhovnyk, Instruktor, SystemRoleNames.Admin, .. KurinOffices]),
+            [Zvyazkovyi, Vykhovnyk, Instruktor, SystemRoleRules.Admin, .. KurinOffices]),
         new(ChangeKind.Added, "MemberTag:Read:OwnGroups",
             "New right SeeTags (TAG-01): by default a гурток's провід sees the tags in its own гурток.",
             [.. GroupOffices]),
         new(ChangeKind.Added, "MemberTag:Update:KurinWide",
             "New right ManageTags (TAG-01): by default the Звʼязковий defines tags and puts them on people.",
-            [Zvyazkovyi, SystemRoleNames.Admin]),
+            [Zvyazkovyi, SystemRoleRules.Admin]),
         new(ChangeKind.Added, "KurinSettings:Read:KurinWide",
             "ACCESS-04 (owner, 2026-10-30): the whole КВ reads the kurin's settings; only the Звʼязковий changes them.",
-            [Zvyazkovyi, Vykhovnyk, Instruktor, SystemRoleNames.Admin]),
+            [Zvyazkovyi, Vykhovnyk, Instruktor, SystemRoleRules.Admin]),
         .. new[] { "Create", "Update", "Delete", "Manage" }.Select(action => new IntendedChange(
             ChangeKind.Added, $"KurinSettings:{action}:KurinWide",
             "The administrator holds every action on every resource.",
-            [SystemRoleNames.Admin])),
+            [SystemRoleRules.Admin])),
         .. new[] { "Read", "Update" }.Select(action => new IntendedChange(
             ChangeKind.Added, $"KurinArchive:{action}:KurinWide",
             "ARCH-01 (owner, 2026-10-30): the Звʼязковий reads and corrects the kurin's whole archive.",
-            [Zvyazkovyi, SystemRoleNames.Admin])),
+            [Zvyazkovyi, SystemRoleRules.Admin])),
         new(ChangeKind.Added, "KurinArchive:Delete:KurinWide",
             "ARCH-01 (owner, 2026-11-01): only the Звʼязковий deletes from the archive, in the danger zone.",
-            [Zvyazkovyi, SystemRoleNames.Admin]),
+            [Zvyazkovyi, SystemRoleRules.Admin]),
         .. new[] { "Read", "Update" }.Select(action => new IntendedChange(
             ChangeKind.Added, $"KurinArchive:{action}:OwnGroups",
             "ARCH-01 (owner, 2026-10-30): a гурток's провід corrects its own гурток's archive.",
@@ -108,7 +109,7 @@ public class RolePermissionRulesGoldenTests
         .. new[] { "Create", "Manage" }.Select(action => new IntendedChange(
             ChangeKind.Added, $"KurinArchive:{action}:KurinWide",
             "The administrator holds every action on every resource.",
-            [SystemRoleNames.Admin]))
+            [SystemRoleRules.Admin]))
     ];
 
     private const string Zvyazkovyi = "KV.Zvyazkovyi";
@@ -121,7 +122,7 @@ public class RolePermissionRulesGoldenTests
     [
         new(ChangeKind.Added, $"{resource}:Read:KurinWide",
             "Private card data became its own resource; the Звʼязковий still sees it kurin-wide.",
-            [Zvyazkovyi, SystemRoleNames.Admin]),
+            [Zvyazkovyi, SystemRoleRules.Admin]),
         new(ChangeKind.Added, $"{resource}:Read:OwnGroups",
             "Private card data became its own resource; the впорядник still sees it for his гурток.",
             [Vykhovnyk, Instruktor])
@@ -132,7 +133,7 @@ public class RolePermissionRulesGoldenTests
             .SelectMany(resource => new[] { "Create", "Update", "Delete", "Manage" }
                 .Select(action => new IntendedChange(ChangeKind.Added, $"{resource}:{action}:KurinWide",
                     "The admin holds every action on every resource, the new ones included.",
-                    [SystemRoleNames.Admin])));
+                    [SystemRoleRules.Admin])));
 
     [Fact]
     public void Resolve_MatchesTheFrozenMap_PlusIntendedChanges()
@@ -179,9 +180,9 @@ public class RolePermissionRulesGoldenTests
     private static SortedDictionary<string, List<string>> CurrentMap()
     {
         var roles = LeadershipOfficeRules.All()
-            .Select(office => SystemRoleNames.ForOffice(office.Type, office.Role))
-            .Append(SystemRoleNames.Member)
-            .Append(SystemRoleNames.Admin);
+            .Select(office => SystemRoleRules.ForOffice(office.Type, office.Role))
+            .Append(SystemRoleRules.Member)
+            .Append(SystemRoleRules.Admin);
 
         var map = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var role in roles)
