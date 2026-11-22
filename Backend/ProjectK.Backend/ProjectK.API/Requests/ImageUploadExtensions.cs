@@ -4,7 +4,7 @@ using ProjectK.API.Extensions;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Records.Shared;
 
-namespace ProjectK.API.Uploads;
+namespace ProjectK.API.Requests;
 
 /// <summary>
 /// The image check every upload endpoint makes before it reads a byte, in one place. Each endpoint

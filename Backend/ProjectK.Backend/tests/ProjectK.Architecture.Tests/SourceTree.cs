@@ -15,7 +15,7 @@ public static class SourceTree
     public static readonly Assembly Common = typeof(ProjectK.Common.Entities.MemberModule.Member).Assembly;
     public static readonly Assembly Infrastructure = typeof(ProjectK.Infrastructure.Persistence.AppDbContext).Assembly;
     public static readonly Assembly BusinessLogic = typeof(ProjectK.BusinessLogic.DependencyInjection).Assembly;
-    public static readonly Assembly Api = typeof(ProjectK.API.ServiceCollectionExtensions).Assembly;
+    public static readonly Assembly Api = typeof(ProjectK.API.Hosting.ServiceCollectionExtensions).Assembly;
 
     public static readonly Assembly[] All = [Common, Infrastructure, BusinessLogic, Api];
 

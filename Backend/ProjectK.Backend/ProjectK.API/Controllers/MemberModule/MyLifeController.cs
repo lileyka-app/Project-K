@@ -1,8 +1,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
 using ProjectK.API.Extensions;
+using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Life;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Dtos.MemberModule.Requests;

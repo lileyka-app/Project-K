@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace ProjectK.API.Serialization;
+namespace ProjectK.API.Hosting;
 
 /// <summary>
 /// The nullable counterpart of <see cref="UtcDateTimeConverter"/>, registered explicitly so a

@@ -1,4 +1,4 @@
-namespace ProjectK.API.Models.Requests;
+namespace ProjectK.API.Requests;
 
 /// <summary>
 /// The roster being uploaded. A model rather than a bare <see cref="IFormFile"/> for the same

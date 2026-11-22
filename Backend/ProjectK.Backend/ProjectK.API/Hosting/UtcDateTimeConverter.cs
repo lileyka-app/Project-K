@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace ProjectK.API.Serialization;
+namespace ProjectK.API.Hosting;
 
 /// <summary>
 /// Writes every <see cref="DateTime"/> as UTC.

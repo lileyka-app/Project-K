@@ -1,6 +1,6 @@
 using ProjectK.Common.Records.IdentityModule;
 
-namespace ProjectK.API.Cookies;
+namespace ProjectK.API.Security;
 
 /// <summary>
 /// The sessions this browser keeps for the accounts it is signed in to but not using. Scoped like

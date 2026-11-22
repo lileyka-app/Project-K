@@ -70,7 +70,6 @@ public class CommonRules
             .Where(type => !type.IsInterface
                 && (type.Name.EndsWith("Dto", StringComparison.Ordinal) || type.Name.EndsWith("Request", StringComparison.Ordinal)))
             .Where(type => !type.Namespace!.StartsWith("ProjectK.Common.Dtos.", StringComparison.Ordinal)
-                && type.Namespace != "ProjectK.API.Models.Requests"
                 && type.Namespace != "ProjectK.API.Requests")
             .Select(type => type.FullName!);
 
@@ -78,7 +77,7 @@ public class CommonRules
             offenders,
             [.. RequestsThatAreDomainNouns, .. DtosAndRequestsAwayFromDtos],
             $"Dto and Request types away from Common/Dtos; what crosses the API is a …Dto or …Request in Common/Dtos/<Module>/ "
-            + $"(API/Models/Requests/ only when it carries an IFormFile), and nothing else takes those suffixes ({DtosAndRecords}):");
+            + $"(API/Requests/ only when it carries an IFormFile), and nothing else takes those suffixes ({DtosAndRecords}):");
     }
 
     /// <summary>

@@ -2,8 +2,8 @@ using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
 using ProjectK.API.Extensions;
+using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Settings;
 using ProjectK.Common.Dtos.IdentityModule.Requests;
 

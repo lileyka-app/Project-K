@@ -1,7 +1,7 @@
 using System.Text.Json;
-using ProjectK.API.Serialization;
+using ProjectK.API.Hosting;
 
-namespace ProjectK.API.Tests.Serialization;
+namespace ProjectK.API.Tests.Hosting;
 
 public class UtcDateTimeConverterTests
 {

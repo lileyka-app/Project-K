@@ -1,4 +1,4 @@
-namespace ProjectK.API.Models.Requests;
+namespace ProjectK.API.Requests;
 
 /// <summary>
 /// One uploaded image, bound from the multipart form.

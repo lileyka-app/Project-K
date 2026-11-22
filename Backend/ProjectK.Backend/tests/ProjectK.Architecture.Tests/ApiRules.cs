@@ -80,7 +80,7 @@ public class ApiRules
             .Where(type => type.Namespace?.StartsWith("ProjectK.API.Controllers", StringComparison.Ordinal) == true
                 && !type.Name.Contains('<', StringComparison.Ordinal)
                 && !typeof(ControllerBase).IsAssignableFrom(type))
-            .Select(type => $"{type.FullName} — move it to Common/Dtos/<Module>/ (or API/Models/Requests/ when it carries an IFormFile)");
+            .Select(type => $"{type.FullName} — move it to Common/Dtos/<Module>/ (or API/Requests/ when it carries an IFormFile)");
 
         var strayFiles = SourceTree.Files("ProjectK.API/Controllers")
             .Select(file => (file, names: TypeDeclaration.Matches(SourceTree.Read(file)).Select(m => m.Groups["name"].Value).ToList()))
@@ -109,7 +109,6 @@ public class ApiRules
         var rule = Types()
             .That().ResideInNamespaceMatching(@"ProjectK\.API(\..*)?")
             .And().DoNotHaveFullName("ProjectK.API.Program")
-            .And().DoNotHaveFullName("ProjectK.API.ServiceCollectionExtensions")
             .And().DoNotResideInNamespaceMatching(@"ProjectK\.API\.Hosting(\..*)?")
             .Should().NotDependOnAnyTypesThat().ResideInNamespaceMatching(@"ProjectK\.Infrastructure(\..*)?");
 

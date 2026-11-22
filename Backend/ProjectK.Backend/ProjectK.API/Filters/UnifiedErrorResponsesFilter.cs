@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace ProjectK.API.Swagger;
+namespace ProjectK.API.Filters;
 
 /// <summary>
 /// Documents the error contract once instead of on every action.

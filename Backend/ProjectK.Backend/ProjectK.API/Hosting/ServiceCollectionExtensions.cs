@@ -1,9 +1,9 @@
-using ProjectK.API.Hosting;
+using ProjectK.API.Security;
 using ProjectK.BusinessLogic;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Infrastructure;
 
-namespace ProjectK.API;
+namespace ProjectK.API.Hosting;
 
 /// <summary>
 /// Host-level wiring only: request context, the clock, and the two calls that let each layer

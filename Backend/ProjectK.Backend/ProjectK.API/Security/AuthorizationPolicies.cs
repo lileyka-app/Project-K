@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using ProjectK.Common.Rules.IdentityModule;
 
-namespace ProjectK.API.Authorization;
+namespace ProjectK.API.Security;
 
 /// <summary>
 /// The authorization policies, defined once.

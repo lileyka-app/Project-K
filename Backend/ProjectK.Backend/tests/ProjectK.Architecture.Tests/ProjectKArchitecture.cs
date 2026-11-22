@@ -15,7 +15,7 @@ public static class ProjectKArchitecture
             typeof(ProjectK.Common.Entities.MemberModule.Member).Assembly,
             typeof(ProjectK.Infrastructure.Persistence.AppDbContext).Assembly,
             typeof(ProjectK.BusinessLogic.DependencyInjection).Assembly,
-            typeof(ProjectK.API.ServiceCollectionExtensions).Assembly)
+            typeof(ProjectK.API.Hosting.ServiceCollectionExtensions).Assembly)
         .Build();
 
     /// <summary>

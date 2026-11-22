@@ -1,7 +1,7 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 using ProjectK.Common.Records.KurinModule;
 
-namespace ProjectK.API.Models.Requests;
+namespace ProjectK.API.Requests;
 
 /// <summary>
 /// A roster the провід has finished mapping. The rows come back from the preview rather than from

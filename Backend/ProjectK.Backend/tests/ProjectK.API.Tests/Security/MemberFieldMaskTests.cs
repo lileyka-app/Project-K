@@ -1,7 +1,7 @@
 using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
-using ProjectK.API.Authorization;
 using ProjectK.API.Controllers.KurinModule;
+using ProjectK.API.Security;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;

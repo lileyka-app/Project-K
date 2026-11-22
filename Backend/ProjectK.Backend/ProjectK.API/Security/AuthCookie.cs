@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 
-namespace ProjectK.API.Cookies;
+namespace ProjectK.API.Security;
 
 /// <summary>
 /// What every sign-in cookie shares: the path it is scoped to and how the request decides its

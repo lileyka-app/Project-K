@@ -2,7 +2,7 @@ using System.Security.Claims;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
-namespace ProjectK.API.Hosting;
+namespace ProjectK.API.Security;
 
 public sealed class HttpCurrentUserContext : ICurrentUserContext
 {

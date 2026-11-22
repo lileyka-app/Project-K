@@ -3,7 +3,7 @@ using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
 
-namespace ProjectK.API.Models.Requests;
+namespace ProjectK.API.Requests;
 
 public class UpsertMemberRequest : IHasParentContacts
 {

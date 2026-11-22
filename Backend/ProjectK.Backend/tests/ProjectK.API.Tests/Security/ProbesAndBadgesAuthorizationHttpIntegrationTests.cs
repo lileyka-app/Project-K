@@ -1,4 +1,3 @@
-using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using System.Net;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
@@ -10,9 +9,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Moq;
-using ProjectK.API.Authorization;
 using ProjectK.API.Controllers.ProbesAndBadgesModule;
+using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
+using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 
 namespace ProjectK.API.Tests.Security;

@@ -1,6 +1,6 @@
 using ProjectK.Common.Dtos.IdentityModule;
 
-namespace ProjectK.API.Cookies;
+namespace ProjectK.API.Security;
 
 /// <summary>
 /// The refresh-token cookie, written and read in one place. Sign-in, refresh, sign-out and the

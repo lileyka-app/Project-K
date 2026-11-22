@@ -1,4 +1,4 @@
-namespace ProjectK.API.Cookies;
+namespace ProjectK.API.Security;
 
 /// <summary>
 /// The cookie that remembers a device finished the second factor. Scoped like the refresh-token

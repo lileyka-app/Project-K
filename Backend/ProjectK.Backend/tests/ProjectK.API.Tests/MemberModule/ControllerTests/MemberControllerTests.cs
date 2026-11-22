@@ -2,7 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ProjectK.API.Controllers.MemberModule;
-using ProjectK.API.Models.Requests;
+using ProjectK.API.Requests;
 using ProjectK.API.Tests.TestHelpers;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.Common.Dtos.MemberModule;

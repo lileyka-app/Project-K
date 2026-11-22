@@ -1,7 +1,0 @@
-ProjectK.API/Authorization/
-ProjectK.API/Cookies/
-ProjectK.API/Models/
-ProjectK.API/Serialization/
-ProjectK.API/ServiceCollectionExtensions.cs
-ProjectK.API/Swagger/
-ProjectK.API/Uploads/

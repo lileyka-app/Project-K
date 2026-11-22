@@ -1,4 +1,4 @@
-namespace ProjectK.API.Uploads;
+namespace ProjectK.API.Requests;
 
 /// <summary>
 /// What an uploaded picture has to look like before it is read — one rule for member photos and
