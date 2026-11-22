@@ -12,7 +12,7 @@ public class CommonRules
 {
     private const string CommonLayout = "CONTRIBUTING.md › Бекенд › «Схема тек Common»";
     private const string WhatGoesWhere = "CONTRIBUTING.md › Бекенд › «Що куди лягає»";
-    private const string DtosAndRecords = "CONTRIBUTING.md › Бекенд › «DTO проти Records»";
+    private const string DtosAndRecords = "CONTRIBUTING.md › Бекенд › «Форми даних»";
 
     private static readonly string[] Kinds = ["Entities", "Contracts", "Dtos", "Records", "Events", "Enums", "Rules", "Options"];
 

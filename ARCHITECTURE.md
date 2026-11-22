@@ -36,44 +36,44 @@ scripts/                       dev.sh / dev.ps1 — підняти будь-як
 
 ## Бекенд: чотири проєкти
 
+```mermaid
+flowchart TB
+  API["API<br/>Controllers/&lt;M&gt; · Hosting · Middleware · Filters · Security · Requests · Extensions"]
+  BL["BusinessLogic<br/>Modules/&lt;M&gt;: Features · Services · Rules · Models · EventHandlers<br/>Shared · Behaviors"]
+  INF["Infrastructure<br/>Persistence · Integrations/&lt;Concept&gt; · BackgroundServices"]
+  COM["Common<br/>Entities · Enums · Dtos · Models · Contracts · Events · Rules · Options · Exceptions · Extensions"]
+  API --> BL
+  API --> INF
+  BL --> COM
+  INF --> COM
+  API --> COM
 ```
-ProjectK.Common          → (нічого)
-ProjectK.Infrastructure  → Common
-ProjectK.BusinessLogic   → Common
-ProjectK.API             → Common, BusinessLogic, Infrastructure
-```
 
-`Infrastructure` і `BusinessLogic` не знають одне про одного. Коли бізнес-логіці потрібен
-зовнішній світ, інтерфейс оголошується в `Common`, а реалізується в `Infrastructure`:
-`IKurinReportRepository`, `ISpreadsheetWriter`, `ISpreadsheetReader`, `IAppUserRepository`, `IUnitOfWork`.
+Модульний моноліт: десять модулів — вертикальні зрізи через усі шари (`Controllers/<M>`,
+`Modules/<M>`, `Persistence/Repositories/<M>`, `Common/<Вид>/<M>`). `Infrastructure` і
+`BusinessLogic` не знають одне про одного: коли бізнес-логіці потрібен зовнішній світ, інтерфейс
+оголошується в `Common`, а реалізується в `Infrastructure` (`IUnitOfWork`, `ISpreadsheetWriter`,
+`IEmailService`). Напрям залежностей тримає `ProjectK.Architecture.Tests`.
 
-Що лежить у кожному проєкті (шляхи — від `Backend/ProjectK.Backend/`):
+Теки кожного проєкту (шляхи — від `Backend/ProjectK.Backend/`). Бекенд іде до цієї розкладки
+фазами плану ARCH (листопад 2026); колонка «Зараз ще» — те, що до неї не дійшло, і зникає з
+останньою фазою.
 
-| Проєкт | Теки |
-|---|---|
-| `ProjectK.Common` | `Entities/`, `Contracts/`, `Dtos/`, `Records/`, `Events/`, `Enums/`, `Rules/`, `Options/` — і нічого більше |
-| `ProjectK.BusinessLogic` | `Modules/<Module>/` (зрізи), `Behaviors/` (конвеєр MediatR), `Services/` (кеш і публікація подій — спільне для всіх модулів), `DependencyInjection.cs` |
-| `ProjectK.Infrastructure` | `DbContexts/`, `Persistence/` (`Configurations/<Module>/`, `Interceptors/`), `Repositories/<Module>/`, `UnitOfWork/`, `Stores/`, `Services/<Concept>/`, `BackgroundServices/`, `Logging/`, `Seeding/`, `Migrations/`, `DependencyInjection.cs` |
-| `ProjectK.API` | `Controllers/<Module>/`, `Middleware/`, `Filters/`, `Authorization/`, `Cookies/`, `Extensions/`, `Hosting/`, `Serialization/`, `Swagger/`, `Uploads/`, `Models/Requests/`, `Program.cs` |
+| Проєкт | Теки | Зараз ще |
+|---|---|---|
+| `ProjectK.Common` | `Entities/`, `Enums/`, `Dtos/`, `Models/`, `Contracts/`, `Events/`, `Rules/`, `Options/`, `Exceptions/`, `Extensions/` — і нічого більше | `Records/` замість `Models/`; винятки в `Contracts/Shared`, розширення в `Rules/` |
+| `ProjectK.BusinessLogic` | `Modules/<M>/`, `Shared/` (кеш і публікація подій), `Behaviors/` (конвеєр MediatR), `DependencyInjection.cs` | `Services/` замість `Shared/`; у модулях `Events/` замість `EventHandlers/`, а `Services/` тримає ще й правила, моделі й контракти |
+| `ProjectK.Infrastructure` | `Persistence/` (`AppDbContext`, `UnitOfWork`, `Configurations/<M>/`, `Repositories/<M>/`, `Interceptors/`, `Migrations/`, `Seeding/`), `Integrations/<Concept>/`, `BackgroundServices/`, `DependencyInjection.cs` | `DbContexts/`, `Repositories/`, `UnitOfWork/`, `Migrations/`, `Seeding/` окремо від `Persistence/`; `Services/`, `Stores/`, `Logging/` замість `Integrations/` |
+| `ProjectK.API` | `Controllers/<M>/`, `Hosting/`, `Middleware/`, `Filters/`, `Security/`, `Requests/`, `Extensions/`, `Program.cs` | `Authorization/`, `Cookies/` замість `Security/`; `Serialization/`, `Swagger/`; `Models/Requests/`, `Uploads/` замість `Requests/` |
 
 Кожен шар реєструє своє: `AddInfrastructure()` і `AddBusinessLogic()`; `AddProjectDependencies` в API
 додає лише хостове (`HttpContextAccessor`, `TimeProvider`, `ICurrentUserContext`) і кличе обидва.
 
 ### Common: спершу вид, потім модуль
 
-`Common/<Вид>/<Module>/`, простір імен — `ProjectK.Common.<Вид>.<Module>`; спільне для всіх модулів —
-у підтеці `Shared/`. Один публічний тип — один файл.
-
-| Вид | Що там | Приклади |
-|---|---|---|
-| `Entities/` | таблиці | `Member`, `Membership`, `KurinAuditEvent`; базовий клас — `Shared/Entity` |
-| `Contracts/` | інтерфейси: репозиторії, фасади UoW, `I…Directory` для інших модулів, `I…Catalog`, зовнішні системи; винятки репозиторію | `IMemberDirectory`, `IUnitOfWork`, `IEmailService`, `StaleRowException` |
-| `Dtos/` | усе, що бачить клієнт: відповідь `…Dto`, запит `…Request` (у підтеці `Requests/`) | `GroupDto`, `LoginUserDto`, `KraiProfileDocument` |
-| `Records/` | внутрішні значення, які клієнту не серіалізуються: відповіді контрактів між модулями, рядки читання репозиторіїв | `ServiceResult<T>`, `ResourceAccessDecision`, `AgendaViewerItem`, `MemberListRow`, `MemberFieldMask` |
-| `Events/` | доменні події — те, що вже сталося | `MembershipLeft`, `MembershipMovedToGroup`, `AccountActivated` |
-| `Enums/` | перелічення | `AccessScope`, `ResultType`, `AuditArea` |
-| `Rules/` | static-класи: правила (`…Rules`), підписи й сталі рядки (`…Names`), розширення | `RolePermissionRules`, `KurinCapabilityRules`, `PlastLevelNames`, `PhoneNumberRules` |
-| `Options/` | налаштування з `SectionName` | `LoginThrottleOptions`, `CatalogOptions`, `TelemetryOptions` |
+`Common/<Вид>/<M>/`, простір імен — `ProjectK.Common.<Вид>.<M>`; спільне для всіх модулів — у
+підтеці `Shared/`. Один публічний тип — один файл. Лише типи й static-правила: ні I/O, ні
+залежностей. Що в якому виді й як звати — [CONTRIBUTING.md](CONTRIBUTING.md#схема-тек-common).
 
 Свідомий виняток — Identity: `AppUser : IdentityUser` лежить у `Common/Entities/IdentityModule`, тож
 `Common` тягне `Microsoft.AspNetCore.Identity.EntityFrameworkCore`. Чому так і чому далі не
@@ -120,25 +120,36 @@ ProjectK.API             → Common, BusinessLogic, Infrastructure
 ### Будова модуля
 
 ```
-BusinessLogic/Modules/<Module>/
+BusinessLogic/Modules/<M>/
+    <M>Module.cs                  двері для інших модулів (реалізація I<M>Module з Common/Contracts/<M>)
+    <M>Errors.cs                  коди помилок модуля
     Features/<Area>/
         <Verb><Thing>Command.cs   запит + валідатор + хендлер
         Get<Thing>Query.cs        запит + хендлер
         <Area>Mapping.cs          ToDto / ApplyTo цієї області
-    Events/                       обробники доменних подій (…EventHandler)
-    Services/                     спільне для кількох зрізів: …Service, …Reader, …Writer, <M>Access, …Trail, …Rules, …Names
-    Models/                       внутрішні типи модуля, яких клієнт не бачить
-    <Module>Errors.cs             коди помилок модуля
+    Services/                     …Service: логіка з залежностями для кількох сценаріїв
+    Rules/                        …Rules: static-рішення, обчислення, підписи
+    Models/                       …Model: внутрішні дані модуля, зокрема з чистою поведінкою
+    EventHandlers/                …EventHandler: реакції на події
 ```
 
 Область — іменник предметної області (`Group`, `Agenda`, `Life`), тек-дієслів під нею немає.
-Мапінг — явний код (`ToDto`, `ApplyTo`), без бібліотек. Повні правила — у
-[CONTRIBUTING.md](CONTRIBUTING.md), розділ «Що куди лягає».
+Мапінг — явний код (`ToDto`, `ApplyTo`), без бібліотек. Усе в модулі, крім запитів і `<M>Module`, —
+`internal`. Що в кожному файлі й що кому можна — у [CONTRIBUTING.md](CONTRIBUTING.md#шаблон-модуля).
+Еталоном переходу є `ScoreModule`: решта модулів переїжджає так само, як він.
+
+Сьогодні модулі ще мають `Events/` замість `EventHandlers/`, а `Services/` тримає все разом:
+`…Service`, `…Reader`, `…Writer`, `<M>Access`, `…Trail`, `…Rules`, `…Names` і доменні іменники
+(`DuesLedger`, `ScoreBook`). Кожен з них іде в `Services/`, `Rules/` чи `Models/` у фазі свого модуля.
 
 ### Межі модулів
 
 Модулі не читають таблиць одне одного й не називають хендлерів, служб, мапінгів і каталогів
-помилок одне одного. Чотири правила, кожне з яких перевіряє `ProjectK.Architecture.Tests`:
+помилок одне одного. Ціль — два механізми: **один контракт `I<M>Module`** на всі питання й синхронні
+записи до модуля і **доменні події** для реакцій «після», над одним `IUnitOfWork`
+([CONTRIBUTING.md](CONTRIBUTING.md#межі-модулів)). Нижче — як є сьогодні: контрактів ще багато
+(`I…Directory`, `I…Writer`, `IDutySource`, `I…Catalog`, поодинокі), і кожен зливається в `I<M>Module`
+свого модуля у фазі цього модуля. Чотири правила, кожне з яких перевіряє `ProjectK.Architecture.Tests`:
 
 - **Питання — через контракт.** Усе, що один модуль питає в іншого, проходить через інтерфейс у
   `Common/Contracts/<Module>/` — рівно ті питання, які колись можна буде поставити по мережі.
@@ -207,11 +218,13 @@ BusinessLogic/Modules/<Module>/
 Сутності правило `Entities_ShouldNotNavigateIntoAnotherModule` читає рефлексією: навігація з однієї
 теки `Common/Entities/<Module>` в іншу валить тест.
 
-Вкладка має свій фасад `IDuesUnitOfWork`, як мембер — `IMemberUnitOfWork`: до грошових таблиць
-нема дороги з `IUnitOfWork`, тож жоден інший модуль їх не прочитає. Гуртки, курені й членства вона
-тримає ключами без зовнішніх ключів — історія грошей переживає видалений гурток.
+Вкладка має свій фасад `IDuesUnitOfWork`, як мембер — `IMemberUnitOfWork`, журнал —
+`IAuditUnitOfWork`, точкування — `IScoreUnitOfWork`: до їхніх таблиць нема дороги з `IUnitOfWork`.
+Фасади прибирає фаза 5 плану ARCH — чужих таблиць і так не пускає тест межі модулів, тож лишиться
+один `IUnitOfWork`. Гуртки, курені й членства вкладка тримає ключами без зовнішніх ключів — історія
+грошей переживає видалений гурток.
 
-Точкування влаштоване так само: фасад `IScoreUnitOfWork`, ключі без зовнішніх ключів. Правила
+Точкування теж тримає ключі без зовнішніх ключів. Правила
 «лише раз» (одна присутність на людину й дату, одна тарифна позиція на подію) — унікальні індекси в
 базі, а не перевірки в обробнику. Переходи між гуртками модуль записує сам із події
 `MembershipMovedToGroup` (`RecordScoreGroupMoveEventHandler`), бо членство памʼятає лише теперішній
@@ -224,7 +237,120 @@ BusinessLogic/Modules/<Module>/
 
 ---
 
+## Словник
+
+**Одне поняття — одне слово**, і слово в коді збігається з тим, як це зветься в інтерфейсі. Чого
+немає в словнику, того немає в назвах: нове слово спершу дописується сюди, потім уживається в коді.
+Ролі класів (`…Service`, `…Rules`, `…Model`…), дієслова методів і слова, яких у назвах більше не
+буде, — у [CONTRIBUTING.md](CONTRIBUTING.md#словник-імен).
+
+Колонка «Зараз ще» — старі назви того самого поняття. Їх прибирає фаза 8 плану ARCH, по одному
+поняттю на коміт. Перейменування не міняє ні бази (`ToTable` зі старою назвою, числа переліків
+заморожені), ні JSON (поля DTO ті самі, перейменований член переліку дістає
+`[JsonStringEnumMemberName]`).
+
+### Люди й акаунти
+
+| Код | Інтерфейс | Що це | Зараз ще |
+|---|---|---|---|
+| `Member` | людина, член | людина в Лілейці — одна на все життя; не акаунт | `Person`, `People` (`KurinPerson`, `CurrentPerson`, `…PersonDto`) |
+| `User` (`AppUser`) | акаунт | спосіб увійти; може не бути в людини | |
+| `Session` | сесія | вхід на одному пристрої | `UserRefreshToken` (таблиця лишається) |
+| `Role` (`UserRole`) | роль системи | адміністратор / користувач — не роль у курені | |
+| `Viewer` | — | той, хто зараз дивиться, з його правами: гурток, теги, чи бачить увесь курінь. Будується раз на запит; від нього залежить, що видно | |
+| `Author` | «хто зробив» у журналі | акаунт, імʼя й роль, якою дію дозволено | `AuditActor` |
+| `Waitlist` | заявка на курінь | заява людини відкрити курінь | |
+| `AccountInvitation` | лист активації | посилання, щоб завести акаунт | `Invitation` (плутається з запрошенням до куреня) |
+
+### Курінь
+
+| Код | Інтерфейс | Що це | Зараз ще |
+|---|---|---|---|
+| `Kurin` | курінь | | |
+| `Group` | гурток | лише в УПЮ | |
+| `Ulad` | улад (УПЮ, УСП, УПС) | | `KurinBranch` |
+| `Membership` | членство | людина в курені: вид, гурток, від — до | |
+| `MembershipKind.Youth` / `.Staff` | юнацтво й члени / виховний склад | | |
+| `MembershipGroupPeriod` | час у гуртку | | `MembershipGroupStint` |
+| `MembershipTransfer` | перехід (запит чи запрошення) | | `MembershipRequest`, `MembershipAskOffer`, `MembershipAskRoute`, `MembershipAskRouting` |
+| `MembershipTransferKind.Move` / `.AlsoJoin` | «Перевести до нас» / «Прийняти ще й до нас» | | `Transfer` / `AlsoJoin` |
+| `UladChange` | запит на улади й числа | | `KurinBranchRequest` |
+| `Leadership` | провід (куреня, гуртка, КВ) | `LeadershipType`: `Kurin`, `Group`, `Kv` | |
+| `Office` | роль у проводі, яку хтось обіймає | | `LeadershipHistory` (рядок), `MemberOffice` (значення) |
+| `OfficeRole` | назва ролі (курінний, писар, Звʼязковий…) | | `LeadershipRole` |
+| `MentorAssignment` | впорядник гуртка | | |
+| `Tag` | тег куреня | `KurinTag`, `MemberTag` | |
+| `Capability` | право в курені, налаштоване куренем | `KurinCapability` | |
+| `Scope` | межа права: своє / свій гурток / увесь курінь | | `AccessScope`, `CapabilityReach`, `…Reach` |
+| `Archive` | архів куреня | колишні ролі, членства, розформовані гуртки | |
+| `Journal` | журнал дій куреня | | `KurinAuditEvent`, `Audit…` |
+| `History` | історія змін одного запису | як `PlastLevelHistory` | `Trail` (`ScoreTrailEvent`), `DuesEntryEvent` |
+| `Planning` | планування (зустріч КВ) | `PlanningSession`, `PlanningParticipant` | |
+| `Duty` | обовʼязок — що чекає на провід | «Мої обовʼязки» | |
+
+### Людина: ріст і картка
+
+| Код | Інтерфейс | Що це | Зараз ще |
+|---|---|---|---|
+| `PlastLevel` | ступінь | | `Degree` (`CurrentDegree`, `CatalogDegree`) |
+| `Probe` | проба | `ProbeProgress`, `ProbePoint` | |
+| `ProbeEdition` | редакція проб | місце людини в редакціях — `MemberProbeEditionModel` (`IsBound`) | `IProbeEditionHolds`, `ProbeEditionHold` (`IsHeld`) |
+| `ThirdProbe` | третя проба | `ThirdProbeFile`, `ProbeProject` | |
+| `ProbeProjectReach` | охоплення проєкту (гурток, станиця, громада) | пластовий термін — лишається | |
+| `Badge` | вмілість | | |
+| `Award` | відзначення | каталог «ступені й відзначення» — `Catalog` | `Honour` (`HonourKind`, `IHonoursCatalog`) |
+| `Warning` | пересторога | | |
+| `Card` / `CardShare` | картка / посилання на картку | `CardSharing` — правило куреня для неповнолітніх | |
+| `LifeStory` / `LifeEntry` | пластовий життєпис / запис у ньому | | |
+| `Training` / `Camp` | вишкіл / табір | | |
+
+### Діяльність
+
+| Код | Інтерфейс | Що це | Зараз ще |
+|---|---|---|---|
+| `AgendaItem` (`.Event` / `.Task`) | подія / задача | | |
+| `AgendaAssignment` | «для кого» | `AgendaTargetType`; частина задачі, яку виконує людина, — `AgendaAssignmentPartModel` | `AgendaStake` |
+| `AgendaResponse` | «Іду / Можливо / Не йду» | | `Rsvp` |
+| `CalendarFeed` | посилання на календар | | |
+| `Score` | точкування | `ScoreEntry` — бал вручну, `ScoreItem` — позиція тарифу, `ScoreAttendance` — присутність | |
+| `KvBook` | Книга КВ | | `PrivateScore…` |
+| `Dues` | вкладка | | |
+| `DuesCharge` | нарахування | | `Accrual` |
+| `DuesEntry` | операція: внесок, передача, виправлення | | |
+| `DuesRate` | ставка | `GroupDuesRate`, `KurinDuesRate` | |
+| `DuesArticle` | стаття вкладки | | |
+| `DuesConcession` / `ConcessionGrant` | пільга / надана пільга | | |
+| `CashBox` | каса гуртка чи куреня | | `DuesBox`, `DuesCashBox`, `GroupDuesBox` |
+| `Handover` | передача вкладки вгору | | |
+| `Krai` / `KraiProfile` | край / профіль краю | | |
+| `Notification` | сповіщення | `AppNotification` | |
+
+Предметні іменники, що жили класами-поняттями (`DuesLedger`, `ScoreBook`, `ScoreAttendanceBook`,
+`…Line`, `…Shape`, `…Lens`, `…Box`), стають `…Model` зі словом із цих таблиць.
+
+---
+
 ## Шлях запиту
+
+Один для всіх запитів:
+
+```mermaid
+sequenceDiagram
+  participant C as Контролер (API)
+  participant P as Конвеєр (час · валідація · транзакція)
+  participant H as Хендлер Command/Query
+  participant S as Сервіс і правила модуля
+  participant O as Інший модуль (I<M>Module)
+  participant R as Репозиторій (через IUnitOfWork)
+  C->>P: mediator.Send(запит)
+  P->>H: якщо валідний
+  H->>S: спільна логіка модуля
+  H->>O: питання чи синхронний запис
+  H->>R: читання й зміни
+  H-->>C: ServiceResult з Dto
+```
+
+Докладно, з усім конвеєром HTTP:
 
 ```
 HTTP

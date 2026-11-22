@@ -13,7 +13,7 @@ namespace ProjectK.Architecture.Tests;
 /// </summary>
 public class LayoutRules
 {
-    private const string Slices = "CONTRIBUTING.md › Бекенд › «Вертикальні зрізи»";
+    private const string Slices = "CONTRIBUTING.md › Бекенд › «Шаблон модуля»";
 
     private static readonly Regex FeatureArea = new(
         @"^ProjectK\.BusinessLogic\.Modules\.(?<module>\w+)\.Features\.(?<area>\w+)$", RegexOptions.CultureInvariant);

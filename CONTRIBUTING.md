@@ -13,30 +13,35 @@ request; внесок стає частиною Лілейки на умовах
 
 ## Бекенд
 
+> **Перехід ARCH (з листопада 2026).** Бекенд зводиться до правил цього розділу: на кожне питання —
+> один механізм, мало слів. Новий код пишеться одразу за ними. Старий, що ще не переїхав, поіменно
+> записаний у baseline-ах `ProjectK.Architecture.Tests`, і baseline тільки коротшає. Назви в прикладах
+> нижче — теперішні; їх міняє фаза свого модуля за [словником](ARCHITECTURE.md#словник).
+
 ### Шари
 
-```
-ProjectK.Common          → (нічого)
-ProjectK.Infrastructure  → Common
-ProjectK.BusinessLogic   → Common
-ProjectK.API             → Common, BusinessLogic, Infrastructure
+```mermaid
+flowchart TB
+  API["API — двері для HTTP"]
+  BL["BusinessLogic — що система вирішує"]
+  INF["Infrastructure — як зберігає й говорить назовні"]
+  COM["Common — спільна мова: типи й static-правила"]
+  API --> BL
+  API --> INF
+  BL --> COM
+  INF --> COM
 ```
 
 `Infrastructure` і `BusinessLogic` **не знають одне про одного**. Коли бізнес-логіці треба щось із
-зовнішнього світу — інтерфейс оголошується в `Common`, а реалізується в `Infrastructure`
-(наприклад `IKurinReportRepository`, `ISpreadsheetWriter`, `IAppUserRepository`).
-
-Що де лежить:
+зовнішнього світу, інтерфейс оголошується в `Common`, а реалізується в `Infrastructure`
+(`IUnitOfWork`, `ISpreadsheetWriter`, `IEmailService`).
 
 | Шар | Що | Чого там не буває |
 |---|---|---|
-| `Common` | сутності, контракти, DTO, події, enum-и, чисті правила (`RolePermissionRules`, `AgendaVisibilityRules`) | ASP.NET-типи (`IFormFile`, `ControllerBase`), EF-типи (виняток — Identity, нижче) |
-| `Infrastructure` | EF, репозиторії, блоби, пошта, логери, фонові служби, сідинг, рендеринг PDF | доменні рішення |
-| `BusinessLogic` | хендлери, доменні служби, явний мапінг | `Microsoft.EntityFrameworkCore`, HTTP, AutoMapper |
-| `API` | контролери, middleware, серіалізація, DI-хост | доменна логіка, прямі звернення до `AppDbContext` |
-
-**Папки `Services/` в API немає і не має з'являтися.** Якщо новий клас тягне на «сервіс» — його
-місце в `BusinessLogic` (рішення) або `Infrastructure` (зовнішня система).
+| `Common` | сутності, enum-и, DTO, моделі, контракти, події, static-правила, налаштування | I/O, залежностей, класів зі станом; ASP.NET-типів (`IFormFile`, `ControllerBase`); EF-типів (виняток — Identity, нижче) |
+| `BusinessLogic` | усі рішення предметної області: запити, сервіси, правила, моделі, реакції на події, явний мапінг | `Microsoft.EntityFrameworkCore`, HTTP, бібліотек мапінгу |
+| `Infrastructure` | база (EF, репозиторії, один `UnitOfWork`, міграції, сід), зовнішні системи, фонові задачі | рішень предметної області |
+| `API` | контролери, конвеєр HTTP, безпека, старт хоста | рішень, звернень до `AppDbContext`, теки `Services/` |
 
 Кожен шар реєструє **своє**: `AddInfrastructure()`, `AddBusinessLogic()`; в API лишається тільки
 хостове (`HttpContextAccessor`, прив'язка конфігурації, `TimeProvider`, `ICurrentUserContext`).
@@ -47,54 +52,70 @@ ProjectK.API             → Common, BusinessLogic, Infrastructure
 одному розробнику нічого не дає. Далі винятку не розширюємо — жоден інший тип `Common` не
 спирається на EF, і контракти не повертають `ChangeTracking`-типів.
 
+### Один механізм на питання
+
+Рішення 2026-11-20. Чого тут немає, того в коді не заводимо; потрібне нове — спершу рядок сюди.
+
+| Питання | Механізм |
+|---|---|
+| Як обробляється запит | MediatR: `…Command` (зміна) або `…Query` (читання) — запит, валідатор і хендлер в одному файлі; конвеєр `Behaviors` (час, валідація, транзакція) |
+| Де логіка, потрібна кільком сценаріям модуля | **`…Service`** — клас із DI і залежностями; **`…Rules`** — static без стану (рішення, обчислення, підписи); **`…Model`** — дані, створені через `new`, з чистими методами |
+| Як модулі говорять | **`I<M>Module`** — один контракт модуля на всі питання й синхронні записи; **доменні події** — для реакцій «після» |
+| Як іти в базу | один **`IUnitOfWork`** з усіма репозиторіями; чужих таблиць модуль не читає — це тримає тест |
+| Які бувають форми даних | **сутність** (сам іменник), **`…Dto`** (відповідь клієнту), **`…Request`** (тіло запиту), **`…Model`** (усе внутрішнє) |
+| Як перекласти одне в інше | **`…Mapping`** — static `ToDto` / `ApplyTo`, явним кодом |
+
+Звідси ролі класів, і інших закінчень назв не буває: `Command`, `Query`, `Validator`, `Mapping`,
+`Service`, `Rules`, `Model`, `Module`, `EventHandler`, `Repository`, `UnitOfWork`, `Dto`, `Request`,
+`Errors`, `Options` — плюс технічні, що повторюють базовий тип фреймворку: `Controller`,
+`Middleware`, `Filter`, `Attribute`, `Behavior`, `Interceptor`, `BackgroundService`, `Converter`,
+`Exception`, `Extensions`, `DbContext`, `Configuration`, `Seeder`. Сутності, enum-и й події звуться
+самим іменником.
+
 ### Що куди лягає
 
-Правила нижче ухвалено 2026-11-14 (рішення D-1…D-8 потоку полірування `POL`). Старий код
-переведено під них кроками `POL-02…POL-10`, колишній `KurinModule` розрізано в `POL-13`, а склад модулів зведено до «Карти модулів»
-нижче в `POL-23`. **Новий код пишеться одразу за ними**; з `POL-11` це тримають архітектурні тести.
+Знайди рядок — поклади туди, куди він каже. Немає рядка — спершу допиши його, потім код.
 
 | Що пишеш | Куди | Як звати |
 |---|---|---|
-| HTTP-ендпоінт | `API/Controllers/<Module>/` | `<Resource>Controller` — лише `IMediator` і `ToActionResult`, без власних типів у файлі |
-| Дія, що змінює стан | `BusinessLogic/Modules/<M>/Features/<Area>/` | `<Verb><Thing>Command.cs` — запит, валідатор і хендлер в одному файлі |
-| Читання | там само | `Get<Thing>Query.cs` — так само одним файлом |
-| Мапінг області | там само | `<Area>Mapping.cs`: `ToDto(…)`, `ApplyTo(…)` |
-| Реакція на подію | `BusinessLogic/Modules/<M>/Events/` | `…EventHandler` |
-| Логіка для кількох зрізів із залежностями | `BusinessLogic/Modules/<M>/Services/` | `…Service` |
-| Внутрішній помічник, що лише читає / лише пише | там само | `…Reader` / `…Writer` |
-| Перевірка прав модуля | там само | `<M>Access` — одна на модуль |
-| Журнал змін сутності | там само | `…Trail` |
-| Поняття предметної області | модуль-власник | сам іменник: `DuesLedger`, `ScoreBook` |
-| Коди помилок | `BusinessLogic/Modules/<M>/<M>Errors.cs` | PascalCase-константи |
-| Внутрішній тип модуля, який клієнт не бачить (і частини тіла команди) | `BusinessLogic/Modules/<M>/Models/` | за змістом |
-| Те, що бачить клієнт | `Common/Dtos/<Module>/`, запити — у підтеці `Requests/` | відповідь `…Dto`, запит `…Request`; record з конструктором |
-| Рядок, який репозиторій віддає для читання: лише збережені факти, без рішень | `Common/Records/<Module>/` | `<Thing>Row`; у DTO його перекладає `<Area>Mapping` |
-| Питання до іншого модуля | `Common/Contracts/<Module>/` | `I…Directory` — лише читання, відповідь — значення з `Common/Records`, не сутності |
-| Синхронний запис в іншому модулі (одна транзакція, результат одразу) | контракт у `Common/Contracts/<Module>/`, реалізація в модулі-власнику | `I…Writer` |
-| Зміна в іншому модулі | подія в `Common/Events/<Module>/`, обробник — у модулі, чиї дані міняються | `<Thing><PastVerb>`, `…EventHandler` |
-| Внесок модуля в «мої обовʼязки» | контракт `IDutySource` у `Common/Contracts/IdentityModule/`, реалізація в `BusinessLogic/Modules/<M>/Services/` модуля, що дає обовʼязки | `<Thing>DutyReader` |
-| Адреса `api/me/...` | контролер у `API/Controllers/<M>/` модуля, якому належить річ, `[Route("api/me")]` | `My<Thing>Controller` |
-| Фіксований довідник із файлів (проби, вмілості, відзначення) | контракт у `Common/Contracts/<Module>/` | `I…Catalog` |
-| Чисте правило без стану | `Common/Rules/<Module>/` | `…Rules`, static |
-| Підписи для людей | `Common/Rules/<Module>/` | `…Names`, static |
-| Правило чи підписи, яких Infrastructure не потребує | `BusinessLogic/Modules/<M>/Services/` | `…Rules` / `…Names`, static |
-| Таблиця | сутність `Common/Entities/<Module>/`, конфіг `Infrastructure/Persistence/Configurations/<Module>/` | `<Entity>`, `<Entity>Configuration` |
-| Доступ до таблиці | `Infrastructure/Repositories/<Module>/`, лише через UoW | `<Entity>Repository` |
-| Таблиця, яку читають цілою (мала або глобальна за природою) | контракт репозиторію бере `IListableRepository<T>` (`Common/Contracts/Shared/`) | `GetAllAsync` лише звідти |
-| Сховище не-таблиці (сесії, кеш, файли) | `Infrastructure/Stores/` | `…Store` |
-| Стан у памʼяті процесу, який тримає модуль (позначки, відкриті зони) | `BusinessLogic/Modules/<M>/Services/`, singleton | `…Store` |
-| Нащадок типу бібліотеки чи фреймворку | де його шукає бібліотека | суфікс базового типу: `…Problem`, `…ControllerFeatureProvider`, `…DbContextFactory`, `…Interceptor` |
-| Зовнішня система | контракт у `Common/Contracts/`, реалізація в `Infrastructure/Services/<Concept>/` | тека за поняттям: `Email/`, не `EmailService/` |
-| Фонова служба | `Infrastructure/BackgroundServices/` | `…BackgroundService` |
-| Middleware, фільтр, кукі | `API/Middleware/`, `API/Filters/`, `API/Cookies/` | `…Middleware`, `…Filter`, `…Cookie` |
-| Реєстрація хоста, старт; налаштування, які читає лише хост і які спираються на ASP.NET-типи | `API/Hosting/` | `Add…` / `Use…` розширення, `…Options` |
-| Перевірка завантажених файлів | `API/Uploads/` | `…Rules`, розширення контролера |
-| Запит із файлом (`IFormFile` — у Common його не буває) | `API/Models/Requests/` | `…Request` |
+| HTTP-ендпоінт | `API/Controllers/<M>/` | `<Resource>Controller` — лише `IMediator` і `ToActionResult`, без власних типів у файлі |
+| Адреса `api/me/...` | там само, у модулі, якому належить річ, `[Route("api/me")]` | `My<Thing>Controller` |
+| Дія, що змінює стан | `BusinessLogic/Modules/<M>/Features/<Area>/` | `<Verb><Thing>Command.cs` — запит, валідатор і хендлер |
+| Читання | там само | `Get<Thing>Query.cs` (`List…`, `Export…`, `Preview…` — коли так точніше) |
+| Мапінг області | там само | `<Area>Mapping.cs`; спільний для кількох областей — `Features/<M>Mapping.cs` |
+| Логіка з залежностями для кількох сценаріїв модуля | `Modules/<M>/Services/` | `…Service`, `internal sealed` |
+| Static-рішення, обчислення, підписи, сталі рядки модуля | `Modules/<M>/Rules/` | `…Rules` |
+| Внутрішні дані модуля, зокрема з поведінкою | `Modules/<M>/Models/` | `…Model` |
+| Реакція на подію (свою чи чужого модуля) | `Modules/<M>/EventHandlers/` | `…EventHandler` |
+| Двері модуля для інших | реалізація `Modules/<M>/<M>Module.cs`, контракт `Common/Contracts/<M>/I<M>Module.cs` | `<M>Module` / `I<M>Module` |
+| Коди помилок | `Modules/<M>/<M>Errors.cs` | PascalCase-константи |
+| Спільне для всіх модулів (кеш, публікація подій) | `BusinessLogic/Shared/` | `Services/`, `Rules/`, `Models/` — як у модуля |
+| Конвеєр MediatR | `BusinessLogic/Behaviors/` | `…Behavior` |
+| Таблиця | `Common/Entities/<M>/`, конфіг — `Infrastructure/Persistence/Configurations/<M>/` | `<Entity>`, `<Entity>Configuration` |
+| Перелічення | `Common/Enums/<M>/` | сам іменник |
+| Те, що бачить клієнт | `Common/Dtos/<M>/`, тіло запиту — у підтеці `Requests/` | `…Dto`, `…Request`; record з конструктором |
+| Значення, що перетинає шар чи модуль: рядок із репозиторію, відповідь `I<M>Module`, збережений JSON-документ | `Common/Models/<M>/` | `…Model` |
+| Що вже сталося — для інших модулів | `Common/Events/<M>/` | `<Thing><PastVerb>`: `MembershipLeft` |
+| Static-правило, потрібне кільком проєктам чи модулям | `Common/Rules/<M>/` | `…Rules` |
+| Контракт: репозиторій, зовнішня система | `Common/Contracts/<M>/`; спільне — `Contracts/Shared/` | `I…Repository`, `I…Service`; `IUnitOfWork` |
+| Виняток, який ловить інший шар | `Common/Exceptions/` | `…Exception` |
+| Метод-розширення для типу Common | `Common/Extensions/` | `…Extensions` |
+| Налаштування з конфігурації (хоч би який шар читав) | `Common/Options/<M>/` | `…Options` із `SectionName` |
+| Доступ до таблиць модуля | `Infrastructure/Persistence/Repositories/<M>/`, лише через `IUnitOfWork` | `<Entity>Repository` |
+| Таблиця, яку читають цілою (мала або глобальна) | контракт репозиторію бере `IListableRepository<T>` (`Contracts/Shared/`) | `GetAllAsync` лише звідти |
+| EF-контекст, `UnitOfWork`, інтерсептори, міграції, сід | `Infrastructure/Persistence/` (`Interceptors/`, `Migrations/`, `Seeding/`) | `…DbContext`, `UnitOfWork`, `…Interceptor`, `…Seeder` |
+| Зовнішня система: пошта, блоби, пуш, звіти, каталог, телеметрія, журнали | `Infrastructure/Integrations/<Concept>/` — тека за поняттям: `Email/`, не `EmailService/` | `…Service` (реалізація `I…Service`), `…Rules`, `…Model` |
+| Сховище не-таблиці (сесії, кеш, файли) | там само, за поняттям | `…Service` |
+| Фонова задача | `Infrastructure/BackgroundServices/` | `…BackgroundService` — кличе BusinessLogic через MediatR |
+| Старт хоста, rate limiting, Swagger, серіалізація | `API/Hosting/` | `Add…` / `Use…` у `…Extensions`, `…Options`, `…Converter`, `…ControllerFeatureProvider` |
+| Конвеєр HTTP | `API/Middleware/` | `…Middleware` |
+| Фільтри MVC | `API/Filters/` | `…Filter`, `…Attribute` |
+| Політики авторизації, кукі, поточний користувач з HTTP | `API/Security/` | `…Policies`, `…Cookie`, `HttpCurrentUserContext` |
+| Запит із файлом (`IFormFile` — у Common його не буває) і перевірка завантажень | `API/Requests/` | `…Request`, `…Rules` |
 | Розширення контролера (`ToActionResult`, `UserKey`) | `API/Extensions/` | `…Extensions` |
-| Серіалізація, Swagger, політики авторизації | `API/Serialization/`, `API/Swagger/`, `API/Authorization/` | `…Converter`, `…Filter`, `…Policies` |
-| Налаштування | `Common/Options/<Module>/` (усі, хоч би який шар читав; виняток — налаштування хоста вище) | `…Options` із `SectionName` |
 
-Якщо нового класу немає в цій таблиці — спершу допиши рядок сюди, потім заводь теку чи суфікс.
+Простір імен іде за текою. Тека модуля є лише там, де модулю є що в неї класти, і зветься в кожному
+шарі однаково (`KurinModule`).
 
 ### Карта модулів
 
@@ -117,13 +138,11 @@ ProjectK.API             → Common, BusinessLogic, Infrastructure
   сам запис належить людині — пересторогу може дати й станиця чи край.
 - **«Моє» живе в модулі, якому належить річ.** Окремого модуля «Я» немає: «мої внески» — у Dues,
   «мої задачі» — в Agenda, «мій життєпис» — у Member. Сторінку «Я» складає фронт.
-- **«Мої обовʼязки» збирає сервер.** Кожен модуль, що дає обовʼязки, реалізує `IDutySource` у
-  `Common/Contracts`; Identity збирає їх одним запитом і сам відкидає приховані. Новий модуль з
-  обовʼязками додає свій `IDutySource`, і нічого більше не міняється.
-
-Обовʼязки сьогодні дають чотири читачі: `BadgeDutyReader` (вмілості чекають підтвердження),
-`DuesDutyReader` (передачі й записи вкладки), `AttendanceDutyReader` (події без присутності) і
-`PlastLevelDutyReader` у Kurin (старші ступені, які людина вписала собі сама).
+- **«Мої обовʼязки» збирає сервер.** Кожен модуль, що дає обовʼязки, відповідає на них методом
+  `GetDutiesAsync` свого `I<M>Module`; Identity питає ці модулі явно, одним запитом, і сам відкидає
+  приховані. Новий модуль з обовʼязками — ще один виклик у збирачі. (Зараз це `IDutySource` з
+  чотирма реалізаціями: `BadgeDutyReader`, `DuesDutyReader`, `AttendanceDutyReader`,
+  `PlastLevelDutyReader`.)
 
 **Улад і повноліття людини каже сервер.** Улад рахує `UladRules` з підтверджених ступенів (без них —
 гілка куреня), повноліття — `AdulthoodRules` з дати народження (без дати — неповнолітній); DTO
@@ -134,163 +153,231 @@ ProjectK.API             → Common, BusinessLogic, Infrastructure
 **Шлях пластуна** (заплановано окремою фічею): курінь, проби й інші модулі публікують події —
 вступив, перейшов у гурток, обійняв роль, вийшов, склав пробу, — а Member веде з них власну
 хронологію людини. Життєпис будується лише з неї, а людина може виправити дату чи подробиці запису;
-архів куреня лишається своїм. До того Member читає курінь через контракти (`IMembershipDirectory`,
-`IOfficeDirectory`, `IKurinDirectory`) — це тимчасовий виняток із першого правила, і кожен такий
-тип перелічений у baseline `Member_ShouldNotNameTheKurin` (`MemberBoundaryRules`). Зворотний бік
-вже чистий: хто стоїть у курені й у якому гуртку, відповідає курінь (`IMembershipDirectory`,
-запис `KurinPerson`), а `IMemberDirectory` і `MemberSummary` про курінь не знають нічого.
+архів куреня лишається своїм. До того Member питає курінь через його контракт — це тимчасовий виняток
+із першого правила, і кожен такий тип перелічений у baseline `Member_ShouldNotNameTheKurin`
+(`MemberBoundaryRules`). Зворотний бік уже чистий: хто стоїть у курені й у якому гуртку, відповідає
+курінь, а Member про курінь не знає нічого.
 
 ### Схема тек Common
 
-Спершу **вид**, потім модуль: `Common/<Вид>/<Module>/`. Видів вісім, інших розділів у `Common` немає:
+Спершу **вид**, потім модуль: `Common/<Вид>/<M>/`. Видів десять, інших розділів у `Common` немає:
 
 ```
-Entities/   Contracts/   Dtos/   Records/   Events/   Enums/   Rules/   Options/
+Entities/   Enums/   Dtos/   Models/   Contracts/   Events/   Rules/   Options/   Exceptions/   Extensions/
 ```
 
-Спільне для всіх модулів лягає в підтеку `Shared/` відповідного виду (`Rules/Shared/PhoneNumberRules.cs`).
-Модуль у шляху зветься так само, як у `BusinessLogic/Modules/` (`KurinModule`, `IdentityModule`). Простір імен іде за текою:
-`ProjectK.Common.<Вид>.<Module>`. Винятки репозиторію
-(`StaleRowException`, `DuplicateRowException`) — частина обіцянки Infrastructure бізнес-логіці, тож лежать у
-`Contracts/Shared/`; розширення `ClaimsPrincipal` і користувача — `Rules/IdentityModule/`. Те, чим користуються всі модулі й хост, —
-`Shared/`: хто викликач (`ICurrentUserContext`), сховище файлів (`IBlobReadLinks`, `IPhotoService`,
-`Options/Shared/BlobStorageOptions`), QR, гео-блок, телеметрія.
-Один публічний тип — один файл: супутній record чи enum контракту лягає у свій вид, а не поруч з
-інтерфейсом. Static-клас (правило, підписи, набір значень) — завжди `Rules/`, навіть коли описує enum.
+| Вид | Що там | Як звати | Не можна |
+|---|---|---|---|
+| `Entities/<M>/` | таблиці бази | сам іменник: `Member`, `Membership` | навігація в чужий модуль (лише ключ), логіка |
+| `Enums/<M>/` | перелічення | сам іменник | міняти числа збережених значень |
+| `Dtos/<M>/` | відповідь клієнту; тіло запиту — у `Requests/` | `…Dto`, `…Request` | сутності всередині |
+| `Models/<M>/` | внутрішні значення, що перетинають шар чи модуль: рядки з репозиторію, відповіді `I<M>Module`, збережені JSON-документи | `…Model` | серіалізуватись клієнту |
+| `Contracts/<M>/` | інтерфейси: контракт модуля, репозиторії, зовнішні системи | `I<M>Module`, `I…Repository`, `I…Service` | класи, винятки |
+| `Events/<M>/` | доменні події — що вже сталося | `<Thing><PastVerb>` | логіка |
+| `Rules/<M>/` | static-правила й підписи, потрібні кільком проєктам чи модулям | `…Rules` | стан, залежності |
+| `Options/<M>/` | налаштування з конфігурації | `…Options` із `SectionName` | — |
+| `Exceptions/` | винятки, які ловлять інші шари (`StaleRowException`, `DuplicateRowException`) | `…Exception` | — |
+| `Extensions/` | методи-розширення для типів Common (`ClaimsPrincipal`, користувач) | `…Extensions` | бізнес-рішення |
 
-Те саме правило діє й поза `Common`, у кожному проєкті: один тип верхнього рівня — один файл, названий
-за ним. Інтерфейс служби лежить окремо від реалізації (`IAgendaAccess` поруч з `AgendaAccess`), кожен
-обробник подій — у своєму файлі, а частини тіла команди (`ThirdProbeSignPart`, `ProbeProjectInput`) —
-у `Models/` модуля. Єдиний виняток — зріз: запит, валідатор і хендлер ділять один файл (нижче).
-Архітектурний тест тримає правило лише для `Common` (`CommonFiles_ShouldHoldOnePublicTypeNamedLikeTheFile`);
-решту — рев'ю.
+Спільне для всіх модулів лягає в підтеку `Shared/` відповідного виду (`Rules/Shared/PhoneNumberRules.cs`,
+`Contracts/Shared/IUnitOfWork.cs`). Модуль у шляху зветься так само, як у `BusinessLogic/Modules/`
+(`KurinModule`, `IdentityModule`). Простір імен — `ProjectK.Common.<Вид>.<M>`. `ServiceResult` лежить
+у `Models/Shared` — єдиний названий виняток із закінченням `Result`.
 
-### Вертикальні зрізи
+**Один публічний тип — один файл**, названий за ним, у кожному проєкті: супутній record чи enum
+контракту лягає у свій вид, а не поруч з інтерфейсом. Static-клас — завжди `Rules/` (чи
+`Extensions/`, коли в ньому лише методи-розширення), навіть коли описує enum. Єдиний виняток — файл
+запиту: запит, валідатор і хендлер ділять його (нижче).
 
-Уся бізнес-логіка живе за одним шаблоном:
+### Шаблон модуля
 
 ```
-Modules/<Module>/Features/<Area>/
-    <Verb><Thing>Command.cs     // запит + валідатор + хендлер
-    Get<Thing>Query.cs          // запит + хендлер
-    <Area>Mapping.cs            // ToDto / ApplyTo цієї області
+API/Controllers/<M>/
+    <Resource>Controller.cs           ендпоінти ресурсу
+    My<Thing>Controller.cs            api/me/... цього модуля
+
+BusinessLogic/Modules/<M>/
+    <M>Module.cs                      двері для інших модулів (реалізація I<M>Module)
+    <M>Errors.cs                      коди помилок
+    Features/
+        <Area>/
+            <Verb><Thing>Command.cs   один сценарій зміни
+            Get<Thing>Query.cs        один сценарій читання
+            <Area>Mapping.cs          ToDto / ApplyTo області
+        <M>Mapping.cs                 мапінг, потрібний кільком областям
+    Services/        …Service.cs      логіка з залежностями для кількох сценаріїв
+    Rules/           …Rules.cs        static: рішення, обчислення, підписи
+    Models/          …Model.cs        внутрішні дані модуля (+ чиста поведінка)
+    EventHandlers/   …EventHandler.cs реакції на події
+
+Common/
+    Entities/<M>/   Enums/<M>/   Dtos/<M>/   Models/<M>/   Contracts/<M>/   Events/<M>/   Rules/<M>/   Options/<M>/
+
+Infrastructure/Persistence/
+    Configurations/<M>/  <Entity>Configuration.cs
+    Repositories/<M>/    <Entity>Repository.cs
 ```
 
-**Один запит — один файл**, і теки-дієслова (`Upsert/`, `Get/`) під областю немає: вона давала
-145 тек на 302 файли, по два файли на теку, і саме від неї код утікав у власні розкладки. Область —
-іменник предметної області (`Group`, `Agenda`, `Life`), а не назва сутності за таблицею.
-Файл, що збирає кілька запитів (як колишній `ScoreSettingsFeatures.cs` з 22 типами), не допускається.
-Окремих папок `Commands/`, `Queries/` чи `Handlers/` не буває.
+Інших тек у модулі не буває: `Reports/`, `Solvers/`, `Commands/`, `Queries/`, `Handlers/`, теки-дієслова
+(`Upsert/`, `Get/`) під областю — усе це вже було й розповзалось.
 
-Імена — за суфіксом, і він обовʼязковий: запит, що змінює стан, зветься `…Command`, запит, що лише
-читає, — `…Query` (`GetKurinsQuery`, `PreviewRosterImportQuery`, `ExportRegistryQuery`);
-хендлер — імʼя запиту плюс `Handler`, валідатор — плюс `Validator`. Короткий стиль без суфікса
-(`UpsertMember` + `UpsertMemberHandler`), який жив у `KurinModule`, знято 2026-09-11 (`DEBT-06`).
-Файл зветься за запитом (`DeleteGroupCommand.cs`).
+#### Три види класів поза запитами
 
-Обробники доменних подій (`INotificationHandler<DomainEventNotification<…>>`) звуться
-`…EventHandler`, щоб не плутатися з хендлерами запитів. Усе це перевіряє
-`ProjectK.Architecture.Tests` → `NamingRules`.
+Одне питання — **звідки береться обʼєкт?**
 
-Запит, хендлер, обробник подій і валідатор — `sealed`: від них ніхто не успадковує, і другий хендлер
-не прослизне підкласом першого (`NamingRules.EveryRequestHandlerAndValidator_ShouldBeSealed`).
+| Звідки | Вид | Приклад |
+|---|---|---|
+| з DI, має залежності (UoW, інший модуль, час) | `…Service` | `ScoreAccessService`, `ScoreBookService` |
+| ніхто не створює — static | `…Rules` | `ScoreEntryRules` (підписи теж тут) |
+| `new` з даних; може мати чисті методи, без залежностей | `…Model` | `ScoreLedgerModel.TotalFor(member)` |
+
+Тож доменні іменники не пропадають — вони стають `…Model` з поведінкою. Клас, що має побічну дію
+(пише в UoW), — `…Service`, навіть коли без стану.
+
+#### Що в кожному файлі
+
+**`…Command.cs` — один сценарій зміни.** Три типи по порядку:
+
+1. `record <Verb><Thing>Command(…) : IRequest<ServiceResult<T>>` — ключі з маршруту й `…Request` тіла;
+2. `…CommandValidator : AbstractValidator<…>` — форма запиту (порожні поля, довжини, діапазони), без бази;
+3. `…CommandHandler` — кроки завжди в такому порядку: **доступ → прочитати → перевірити правила →
+   змінити → зберегти → відповісти**.
+
+Можна: `IUnitOfWork`, сервіси, правила й моделі свого модуля, `I<M>Module` інших модулів,
+`IDomainEventPublisher`, `ICurrentUserContext`, `TimeProvider`. Не можна: чужий хендлер, сервіс чи
+репозиторій; `DbContext`; HTTP; повертати сутність. Хендлер довший за ~120 рядків — частина
+переїжджає в `…Service` чи `…Rules`.
+
+**`Get…Query.cs` — один сценарій читання.** Запит, за потреби валідатор, хендлер. Ті самі
+залежності, але **без `SaveChangesAsync`** і без подій. Відповідь — `…Dto`.
+
+**`…Mapping.cs`** — static `ToDto(…)` і `ApplyTo(…)`, без залежностей, I/O і рішень: що показати,
+вирішує хендлер, мапінг лише перекладає (розділ «Мапінг» нижче).
+
+**`…Service.cs`** — `internal sealed class`, реєструється за закінченням. Методи — дієслова
+(`OpenAsync`, `CheckAsync`, `RecordAsync`). Інтерфейс `I…Service` — лише коли є друга реалізація чи
+тест без нього не обходиться. Інші модулі сервісу не бачать.
+
+**`…Rules.cs`** — static. Рішення й обчислення над переданими даними, підписи для людей, сталі
+рядки. Якщо правилу потрібні дані з бази, їх читає й передає хендлер чи сервіс.
+
+**`…Model.cs`** — `record` для значення, `sealed class` для даних із чистою поведінкою. Без
+залежностей, створюється через `new`.
+
+**`…EventHandler.cs`** — змінює **лише дані свого модуля**, на тому ж `IUnitOfWork`.
+
+**`<M>Module.cs`** — реалізує `I<M>Module`. Лише переадресація на сервіси модуля; віддає `…Model` з
+`Common/Models/<M>/`, ніколи сутність чи `…Dto`.
+
+**`<M>Errors.cs`** — `public const string` кодів; повідомлення — у хендлері.
+
+Doc-коментар — на сутностях, сервісах і контрактах. Усе в модулі, крім запитів `Features` (їх шле
+API) і `<M>Module`, — `internal`: інший модуль фізично не візьме чужий сервіс.
+
+#### Запит, хендлер, валідатор
+
+**Один запит — один файл**, і теки-дієслова під областю немає: вона давала 145 тек на 302 файли, по
+два файли на теку, і саме від неї код утікав у власні розкладки. Область — іменник предметної
+області (`Group`, `Agenda`, `Life`), а не назва сутності за таблицею. Файл, що збирає кілька запитів
+(як колишній `ScoreSettingsFeatures.cs` з 22 типами), не допускається.
+
+Хендлер зветься імʼям запиту плюс `Handler`, валідатор — плюс `Validator`; файл — за запитом
+(`DeleteGroupCommand.cs`). Обробники доменних подій (`INotificationHandler<DomainEventNotification<…>>`)
+звуться `…EventHandler`, щоб не плутатися з хендлерами запитів. Запит, хендлер, обробник подій і
+валідатор — `sealed` (`NamingRules.EveryRequestHandlerAndValidator_ShouldBeSealed`).
 
 **Валідатор перевіряє команду**, а не DTO в ній: `ValidationBehavior` бере лише валідатори самого
-запиту MediatR, тож валідатор на `…Request` конвеєр не викличе. Правило тіла запиту пишеться в
+запиту MediatR, тож валідатор на `…Request` конвеєр не викличе. Правило тіла запиту пишеться у
 валідаторі команди через `RuleFor(c => c.Request).ChildRules(…)`. Коли те саме тіло приймають дві
-команди (створення й зміна), правило — static-метод `…Rules` у `Services/` модуля, який обидві
-кличуть із `ChildRules`: `DuesEntryRules.Apply`, `ScoreEntryRules.AddShapeRules`.
-
-Поза `Features/` у модулі допускаються лише `Models/` (внутрішні типи, яких клієнт не бачить),
-`Services/` (доменні служби, спільні для кількох зрізів — сюди ж ідуть збирачі звітів і
-розвʼязувачі), `Events/` (усі обробники доменних подій модуля — і своїх, і чужих) та файл
-`<Module>Errors.cs`. Окремих тек на кшталт `Reports/` чи `Solvers/` не буває: вони зʼявились як
-мовчазні винятки й знято 2026-10-09 (`DEBT-04`).
+команди (створення й зміна), правило — static-метод `…Rules` модуля, який обидві кличуть із
+`ChildRules`: `DuesEntryRules.Apply`, `ScoreEntryRules.AddShapeRules`.
 
 ### Словник імен
 
-Суфікс каже роль класу, тож на одну роль — один суфікс. Інших суфіксів, ніж у таблиці
-«Що куди лягає», не заводимо.
+Повний словник — ролі класів і предметні слова, код ↔ інтерфейс — у
+[ARCHITECTURE.md → Словник](ARCHITECTURE.md#словник). **Одне поняття — одне слово**, і слово в коді
+збігається з тим, як це зветься в інтерфейсі. Чого немає в словнику, того немає в назвах: нове
+слово спершу дописується туди (і пояснюється), потім уживається.
 
-- **`Directory` проти `Service`.** `I…Directory` — двері модуля для **інших** модулів: контракт у
-  `Common/Contracts`, змінювати його — змінювати домовленість між модулями. `…Service` — внутрішня
-  кухня модуля, назовні не видна. Directory **лише відповідає**; змінити щось у чужому модулі можна
-  тільки подією, яку той модуль обробить сам.
-- **`Reader` / `Writer` / `Service` — за поведінкою.** Клас лише читає — `Reader`, лише пише —
-  `Writer`, усе інше із залежностями — `Service`. `Provider`, `Source`, `Lookups`, `Resolver`,
-  `Locator`, `Editor` і подібні разові суфікси розходяться по цих трьох.
-- **`I…Catalog`** — лише фіксовані довідники, що читаються з файлів; без `Service` у назві.
-- **Права модуля — один клас `<M>Access`.** Рушій авторизації в `IdentityModule` (`PermissionResolver`,
-  `AccessContextResolver`, `AccessSnapshotFactory`, `CurrentPermissions`) — не права модуля, а сам
-  механізм, і живе під своїми іменами.
-- **Журнал змін сутності — `…Trail`**, не `…AuditFields`.
-- **«Поточна людина» — один клас** на весь бекенд, `ICurrentMember`: людину читає раз на запит; нових «хто я»
-  поруч не заводимо. Чужого за ключем акаунта питають `IMemberDirectory.FindByAccountAsync`.
-- **Доменні іменники** (`DuesLedger`, `ScoreBook`) лишаються, якщо клас (не static) моделює
-  саме це поняття. Це не суфікс ролі.
-- **Static-клас** — завжди з суфіксом, і без винятків для «відомих» імен (`PhoneNumbers` став `PhoneNumberRules`):
-  `…Rules` — рішення й обчислення без стану; `…Names` — підписи для людей і сталі рядки (коди дій, імена claims, ключі);
-  `…Mapping` — `ToDto`/`ApplyTo`; `…Extensions` — лише методи-розширення (`Add…`/`Use…` хоста теж). Свої суфікси
-  з таблиці зберігають `…Cookie`, `…Policies`, `…Trail`, `…Errors`, `<M>Access`, `Program` і `DependencyInjection`;
-  дані сідування в `Infrastructure/Seeding/` — окремий борг (F-11).
+**Слова, яких у назвах класів більше не буде:** `Reader`, `Writer`, `Store`, `Directory`,
+`Resolver`, `Factory`, `Provider`, `Access`, `Trail`, `Names`, `Record`, `Row`, `Summary`,
+`Snapshot`, `Document`, `Settings` (як закінчення), `Book`, `Ledger`, `Box`, `Line`, `Shape`, `Lens`,
+`Reach`, `Route`, `Routing`, `Moves`, `Holds`, `Stake`, `View`, `Source`, `Person`, `People`,
+`Actor`, `Handler` без `Event`. (`Viewer` лишається — це предметне слово.)
+
+**Дієслова методів:**
+
+| Дієслово | Значення | Відповідь |
+|---|---|---|
+| `Get…` | одне, яке мусить бути | значення або помилка «не знайдено» |
+| `Find…` | одне, якого може не бути | значення або `null` |
+| `List…` | багато | список (порожній — нормально) |
+| `Count…` / `Has…` / `Is…` | число / так-ні | число / `bool` |
+| `Create…` / `Update…` / `Delete…` | новий запис / зміна / видалення | — |
+| `Set…` | одне поле чи налаштування | — |
+| `Add…` / `Remove…` | елемент у колекцію й з неї (тег людині) | — |
+| `Check…` | перевірити правила | помилка або `null` |
+| `To…` / `ApplyTo` | мапінг | — |
+
+Предметні дієслова (`Join`, `Leave`, `Move`, `Verify`, `Sign`, `Confirm`, `Answer`, `Archive`) —
+лише ті, що є дією в інтерфейсі.
+
+**Static-клас** — завжди з закінченням, і без винятків для «відомих» імен (`PhoneNumbers` став
+`PhoneNumberRules`): `…Rules` — рішення, обчислення, підписи, сталі рядки (коди дій, імена claims,
+ключі); `…Mapping` — `ToDto`/`ApplyTo`; `…Extensions` — лише методи-розширення (`Add…`/`Use…` хоста
+теж). Свої імена лишають `Program` і `DependencyInjection`.
+
+**«Поточна людина» — одна на весь бекенд:** `IMemberModule.GetCurrentAsync()` читає людину раз на
+запит; нових «хто я» поруч не заводимо (зараз — `ICurrentMember`). Акаунт із токена —
+`ICurrentUserContext` у `Contracts/Shared`, реалізація в API.
+
+**Рушій прав** в `IdentityModule` (`PermissionResolver`, `AccessContextResolver`,
+`AccessSnapshotFactory`, `CurrentPermissions`) — не права модуля, а сам механізм; у фазі Identity він
+теж іде до `Service` / `Rules` / `Model`.
 
 ### Межі модулів
 
 Шари кажуть, **звідки** код бере залежності; межі модулів — **у кого** він їх бере. Модуль не читає
-таблиць сусіда. Чотири правила, і кожне перевіряється в `ProjectK.Architecture.Tests`, а не тримається
-на пам'яті:
+таблиць сусіда й не називає чужих хендлерів, сервісів, мапінгів і каталогів помилок. Три правила, і
+кожне перевіряється в `ProjectK.Architecture.Tests`, а не тримається на пам'яті.
 
-**Контракт замість чужого репозиторію.** Питання до іншого модуля ставиться через інтерфейс у
-`Common/Contracts/<Module>/` —
-`IMemberDirectory`, `IMembershipDirectory`, `IOfficeDirectory`, `IMemberProgressDirectory`,
-`IKurinDirectory`, `IKurinTagDirectory`, `IAgendaDirectory`.
-Directory лише відповідає на питання; запис у чужий модуль через нього не йде. Відповідь — значення
-з `Common/Records/<Module>/`, а не сутність: `IAgendaDirectory` віддає `AgendaViewerItem`,
-`AgendaCategorySummary`, `AgendaEventSummary`, `AgendaEventOccurrence`, а не `AgendaItem`, бо стан
-задачі для людини й дні серії вміє порахувати лише агенда. За межами модуля, якому належить сутність, її імені
-не буває: поза мембером ніхто не називає ні `Member`, ні `IMemberRepository`. Так само модуль не
-називає чужих хендлерів, служб, мапінгів і каталогів помилок — це ловить
-`Modules_ShouldNotReachIntoEachOther` (`ModuleBoundaryRules`) з IL і з тексту. Пиши контракт так,
-ніби виклик піде по мережі: читання, що повертає багатьох, робиться **одним** методом, бо «один за
-ключем» перетворює список на N звернень. Правило чи сталий рядок, потрібний двом модулям, переїжджає
-в `Common/Rules/<Module>/`, а не береться з чужих `Services/`: `AgendaRouteNames` читають сповіщення
-й посилання на календар, `CalendarFeedNames` (`Rules/AgendaModule`) — агенда й Identity.
+**Питання й синхронний запис — через `I<M>Module`.** У кожного модуля, якого питають інші, один
+контракт у `Common/Contracts/<M>/I<M>Module.cs`: усі питання й ті записи, що мусять статися в тій
+самій транзакції й одразу дати відповідь. Відповідь — `…Model` з `Common/Models/<M>/`, а не сутність:
+агенда віддає стан задачі для глядача, бо порахувати його вміє лише вона. Методи звуться як питання
+(`Get…`, `Find…`, `List…`, `Count…`, `Has…`) чи як дія інтерфейсу (`Join…`, `Answer…`). Синхронний
+запис — виняток, і кожен такий метод у doc-коментарі пояснює, чому тут не подія: імпорт реєстру
+відкриває людині акаунт ключем, який щойно отримав; активація ставить засновника Звʼязковим, поки
+відповідь ще не зібрана. Пиши контракт так, ніби виклик піде по мережі: читання, що повертає
+багатьох, робиться **одним** методом, бо «один за ключем» перетворює список на N звернень. Правило чи
+сталий рядок, потрібний двом модулям, переїжджає в `Common/Rules/<M>/`, а не береться з чужих
+`Rules/`. (Зараз ці двері — шість механізмів: `I…Directory`, `I…Writer`, `IDutySource`,
+`I…Catalog` і поодинокі контракти; кожен зливається в `I<M>Module` у фазі свого модуля.)
 
-**Подія замість синхронного виклику.** Коли після дії має статися щось у чужому модулі —
-оголошуй подію (`Common/Events/<Module>/`) і публікуй через
-`IDomainEventPublisher`. Подія зветься тим, що вже сталося (`MembershipLeft`, `KurinTagDeleted`), і
-модуль, чиї дані міняються, обробляє її сам. Хендлер, який
-сам пише в чужий інбокс, валить `Modules_ShouldAnnounceWhatHappened_RatherThanWriteToTheInbox`.
-Той, хто зробив дію, не має знати, кого вона обходить.
+**Подія замість виклику.** Коли після дії має статися щось у чужому модулі — оголошуй подію
+(`Common/Events/<M>/`) і публікуй через `IDomainEventPublisher`. Подія зветься тим, що вже сталося
+(`MembershipLeft`, `KurinTagDeleted`), і модуль, чиї дані міняються, обробляє її сам. Хендлер, який
+сам пише в чужий інбокс, валить `Modules_ShouldAnnounceWhatHappened_RatherThanWriteToTheInbox`. Той,
+хто зробив дію, не має знати, кого вона обходить.
 
 Коли подію публікувати, вирішує те, що мусить статися в обробнику. Події, чиї наслідки комітяться
 разом із дією, йдуть **до** `SaveChangesAsync`: обробник міняє свої рядки на тому самому unit of
-work. Так `MembersRemoved`, `GroupDissolved` і `KurinTagRemoved` прибирають призначення агенди
-(`AgendaTargetCleanupEventHandler`), а `KurinDeleted` і `GroupDissolved` закривають провід і членства.
-Решту публікують **після** збереження. Одна дія може оголосити обидві: видалення тегу публікує
-`KurinTagRemoved` до збереження, а `KurinTagDeleted` — після, і з нього вкладка переоцінює квартали.
-
-**Явний запис — лише коли потрібні одна транзакція й відповідь одразу.** Подію обробляють без
-відповіді, тож вона не годиться, коли дія мусить змінити чужі дані в тій самій транзакції й тут же
-дістати результат: імпорт реєстру відкриває людині акаунт ключем, який щойно отримав. Тоді
-модуль-власник відкриває контракт запису `I…Writer` у `Common/Contracts/<Module>/`; реалізація живе
-в ньому самому й іде його ж правилами (часто — надсилає його ж команди). Таких контрактів мало, і
-кожен пояснює в doc-коментарі, чому подія не підходить: `IMemberImportWriter` (імпорт заводить людей
-і надсилає запрошення), `IKurinFounderWriter` (активація ставить засновника в курінь і Звʼязковим,
-поки відповідь ще не зібрана), `IAgendaRsvpWriter` (відповідь на подію з дашборда). Коли ж відповідь
-не потрібна, хоч би як близько це було, — подія: обірвані сесії Identity оголошує
-`AccountSessionsEnded`, а посилання на календар вимикає вже агенда. Контракт запису,
-як і Directory, приймає ключі й значення, а не чужі сутності: `IAgendaRsvpWriter.AnswerAsync` бере
-ключ події й повертає `AgendaRsvpOutcome`.
+work. Так `MembersRemoved`, `GroupDissolved` і `KurinTagRemoved` прибирають призначення агенди, а
+`KurinDeleted` і `GroupDissolved` закривають провід і членства. Решту публікують **після**
+збереження. Одна дія може оголосити обидві: видалення тегу публікує `KurinTagRemoved` до збереження,
+а `KurinTagDeleted` — після, і з нього вкладка переоцінює квартали.
 
 **Ключ замість навігації через межу.** Сутність чужого модуля не буває навігаційною властивістю:
 тримай `MemberKey`, а не `Member`. EF-навігація через межу — це прихований JOIN, який не переживе
 поділу на сервіси; вона ж робить неможливим видалити щось одне, не потягнувши інше. Звʼязок
 лишається в моделі як `HasOne<T>()` з тим самим ключем і правилом видалення, тож база від цього не
-міняється. Фільтр запитів, якому потрібна чужа таблиця (закріплення впорядника ховається разом із
-розформованим гуртком), пишеться в `AppDbContext.OnModelCreating` через ключ, а не через навігацію.
-Тримає це `Entities_ShouldNotNavigateIntoAnotherModule` (`ModuleBoundaryRules`); у його baseline
-лишились `Group.Leadership`, `Leadership.Group` і `Leadership.Kurin`.
+міняється. Фільтр запитів, якому потрібна чужа таблиця, пишеться в `AppDbContext.OnModelCreating`
+через ключ. Тримає це `Entities_ShouldNotNavigateIntoAnotherModule`.
+
+**Один `IUnitOfWork`.** Усі репозиторії — в ньому; окремих фасадів модулів немає (зараз ще є
+`IAuditUnitOfWork`, `IDuesUnitOfWork`, `IMemberUnitOfWork`, `IScoreUnitOfWork` — їх прибирає фаза 5).
+Що модуль не читає чужих таблиць, ловить `Modules_ShouldNotReachIntoEachOther` з IL і з тексту:
+звернення до чужого репозиторію валить тест навіть усередині методу.
 
 Борг, який ще не виправлений, заноситься **поіменно** в baseline відповідного правила. Baseline
 тільки коротшає: додати туди новий рядок — це визнати, що правило порушено свідомо, і такий рядок
@@ -361,23 +448,33 @@ work. Так `MembersRemoved`, `GroupDissolved` і `KurinTagRemoved` приби�
 - Журнал без зовнішніх ключів і пишеться знімками (ім'я, роль, гурток на момент дії) — він має
   пережити те, що описує. Зберігається 365 днів.
 
-### DTO проти Records
+### Форми даних
 
-- **`Common/Dtos/<Module>/`** — усе, що перетинає межу API, і **тільки тут** (єдиний виняток — запит із файлом: `IFormFile` у Common не буває, тож такі запити лежать в `API/Models/Requests/`): відповідь зветься
-  `…Dto`, запит — `…Request`. Не в контролері, не в `BusinessLogic/…/Models` — Infrastructure теж
-  проєктує запити просто в DTO, а BusinessLogic вона не бачить.
-- **`Common/Records/<Module>/`** — внутрішні типи-значення, які **ніколи не серіалізуються клієнту**:
-  `ServiceResult`, `ResourceAccessDecision`, `AgendaViewerScope`, результати завантаження блобів.
-  Сюди ж лягають рядки, які репозиторій віддає для читання (`MemberListRow` — людина в реєстрі,
-  `MemberLookupRow` — кандидат у впорядники чи той, хто тримає офіс): лише збережені факти, без
-  рішень. Рішення (хто кадра, яким офісом назвати людину, який ступінь останній) ухвалює модуль, а в
-  DTO рядок перекладає `<Area>Mapping` (`MemberMapping`). Так правило не дублюється в SQL репозиторію.
-- **`BusinessLogic/Modules/<M>/Models/`** — внутрішнє одного модуля.
+Їх чотири, і з назви видно, яка:
 
-DTO — `record` з конструктором (або з `required`-властивостями): нове поле не скомпілюється, поки
-його не заповнить `ToDto`. Перевірка, куди класти, проста: якщо тип згадується у відповіді або
-запиті контролера — це DTO. (`DateRangeDto` довго лежав у `Records/`, хоч і був у відповіді
-планування.)
+| Форма | Що це | Де |
+|---|---|---|
+| сутність (сам іменник) | рядок таблиці | `Common/Entities/<M>/` |
+| `…Dto` | відповідь клієнту | `Common/Dtos/<M>/` |
+| `…Request` | тіло запиту клієнта | `Common/Dtos/<M>/Requests/`; із файлом — `API/Requests/` (`IFormFile` у Common не буває) |
+| `…Model` | усе внутрішнє: рядки з репозиторію, відповіді `I<M>Module`, збережені JSON-документи, дані модуля | `Common/Models/<M>/`, коли перетинає шар чи модуль; інакше — `Modules/<M>/Models/` |
+
+`Record`, `Row`, `Summary`, `Snapshot`, `Document`, `Settings`, `Result` (крім `ServiceResult`) —
+це `…Model` (зараз ще `Common/Records/` зі 124 файлами).
+
+- **Усе, що перетинає межу API, — `…Dto` чи `…Request`, і тільки в `Common/Dtos/`.** Не в
+  контролері й не в `Models/` модуля: Infrastructure теж проєктує запити просто в DTO, а
+  BusinessLogic вона не бачить. Перевірка проста: тип згадується у відповіді чи запиті контролера —
+  це DTO.
+- **`…Model` ніколи не серіалізується клієнту.** Рядок, який репозиторій віддає для читання, — лише
+  збережені факти, без рішень. Рішення (хто кадра, яким офісом назвати людину, який ступінь останній)
+  ухвалює модуль, а в DTO рядок перекладає `<Area>Mapping` (`MemberMapping`). Так правило не
+  дублюється в SQL репозиторію.
+- DTO — `record` з конструктором (або з `required`-властивостями): нове поле не скомпілюється, поки
+  його не заповнить `ToDto`.
+- **Назви полів JSON заморожені.** Перейменування класу DTO клієнт не бачить, поля — бачить: фронтенд
+  і телефон пишуть типи руками. Значення переліків ідуть рядками, тож перейменований член переліку
+  дістає `[JsonStringEnumMemberName("старе")]`.
 
 ### Репозиторії
 
@@ -390,16 +487,16 @@ DTO — `record` з конструктором (або з `required`-власт�
 `NotSupportedException`, чого компілятор не ловив. Тепер репозиторій пропонує це, лише коли його
 контракт бере `IListableRepository<T>`: курені, список очікування, системні налаштування.
 
-**Репозиторій читає, а не вирішує.** Запит повертає збережені факти — сутність або рядок `…Row` з
-`Common/Records/<Module>/`, — а правила (хто кадра, яку роль дає офіс, що закріплення впорядника — це
+**Репозиторій читає, а не вирішує.** Запит повертає збережені факти — сутність або `…Model` з
+`Common/Models/<M>/`, — а правила (хто кадра, яку роль дає офіс, що закріплення впорядника — це
 Виховник КВ) застосовує модуль. `LeadershipRepository` віддає лише тих, хто сидить в офісі; впорядника
 до КВ додає `MentorOfficeRules`.
 
-Репозиторії групуються за модулем (`Repositories/<Module>/`) і доступні **тільки** через
+Репозиторії групуються за модулем (`Persistence/Repositories/<M>/`) і доступні **тільки** через
 `IUnitOfWork` — окремо вони не реєструються, бо це створювало б другий екземпляр на той самий
-`DbContext`. Усе, що читає чи пише таблицю, — репозиторій, як би воно не звалося: `…Reader`,
-`…Writer` чи `…Source` над `AppDbContext` в обхід UoW не буває. Сховище не-таблиці (сесії
-оновлення, кеш, файли) — `…Store` в `Infrastructure/Stores/`.
+`DbContext`. Усе, що читає чи пише таблицю, — репозиторій, як би воно не звалося: обхід UoW напряму
+через `AppDbContext` не буває. Сховище не-таблиці (сесії оновлення, кеш, файли) —
+`Integrations/<Concept>/`.
 
 **Запити для видалення — окремі від читальних.** Читальний метод часто тягне граф і `AsNoTracking`;
 для видалення це отрута: кожна сутність несе власну відчеплену копію батька, і при `Remove` EF
@@ -411,6 +508,10 @@ DTO — `record` з конструктором (або з `required`-власт�
 Два випадки, коли база не допоможе: зв'язок `Restrict` (провід гуртка) і посилання без зовнішнього
 ключа (`AgendaAssignment.TargetKey` вказує на чотири різні таблиці). Роби це **через трекер**, а не
 `ExecuteDelete`, — інакше воно закомітиться окремо, поперед `SaveChanges`.
+
+**Перейменована сутність не міняє бази.** Таблиця зветься за властивістю в `AppDbContext`, тож нове
+імʼя сутності дістає `ToTable("стара назва")` у своєму `…Configuration`. Перевірка — `dotnet ef
+migrations add Check` дає **порожню** міграцію; рядкові переліки не перейменовуємо.
 
 ### Міграції
 
