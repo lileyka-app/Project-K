@@ -31,7 +31,7 @@ public sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQue
     private readonly IResourceAccessService _resourceAccess;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
 
     public GetMemberDuesQueryHandler(
         DuesLedgerReader ledgers,
@@ -41,7 +41,7 @@ public sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQue
         IResourceAccessService resourceAccess,
         ICurrentUserContext currentUser,
         TimeProvider time,
-        IKraiProfileDirectory profiles)
+        IKraiModule profiles)
     {
         _ledgers = ledgers;
         _unitOfWork = unitOfWork;

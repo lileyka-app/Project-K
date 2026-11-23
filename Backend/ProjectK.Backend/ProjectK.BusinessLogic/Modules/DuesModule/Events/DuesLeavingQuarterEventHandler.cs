@@ -19,9 +19,9 @@ public sealed class DuesLeavingQuarterEventHandler : INotificationHandler<Domain
 {
     private readonly IUnitOfWork _dues;
     private readonly DuesLedgerReader _ledgers;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
 
-    public DuesLeavingQuarterEventHandler(IUnitOfWork dues, DuesLedgerReader ledgers, IKraiProfileDirectory profiles)
+    public DuesLeavingQuarterEventHandler(IUnitOfWork dues, DuesLedgerReader ledgers, IKraiModule profiles)
     {
         _dues = dues;
         _ledgers = ledgers;

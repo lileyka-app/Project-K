@@ -8,8 +8,8 @@ using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -33,11 +33,11 @@ public sealed class GetAgendaItemsQueryHandler
     private readonly IAgendaAccess _access;
     private readonly UserManager<AppUser> _userManager;
     private readonly TimeProvider _timeProvider;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
 
     public GetAgendaItemsQueryHandler(IUnitOfWork uow,
         IMembershipDirectory memberships, IOfficeDirectory offices, IKurinDirectory kurins, IKurinTagDirectory tags, IAgendaAccess access, UserManager<AppUser> userManager, TimeProvider timeProvider,
-        IKraiProfileDirectory profiles)
+        IKraiModule profiles)
     {
         _uow = uow;
         _memberships = memberships;

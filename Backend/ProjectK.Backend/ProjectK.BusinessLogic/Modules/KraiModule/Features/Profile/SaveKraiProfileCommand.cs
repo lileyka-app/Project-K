@@ -9,11 +9,11 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 public sealed record SaveKraiProfileCommand(string KraiCode, int BaseRevision, KraiProfileDocumentDto Document, string? Note)
     : IRequest<ServiceResult<KraiProfileEditorDto>>;
 
-public sealed class SaveKraiProfileCommandHandler : IRequestHandler<SaveKraiProfileCommand, ServiceResult<KraiProfileEditorDto>>
+internal sealed class SaveKraiProfileCommandHandler : IRequestHandler<SaveKraiProfileCommand, ServiceResult<KraiProfileEditorDto>>
 {
-    private readonly KraiProfileWriter _editor;
+    private readonly KraiProfileRevisionService _editor;
 
-    public SaveKraiProfileCommandHandler(KraiProfileWriter editor)
+    public SaveKraiProfileCommandHandler(KraiProfileRevisionService editor)
     {
         _editor = editor;
     }

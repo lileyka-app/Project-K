@@ -3,8 +3,8 @@ using Microsoft.Extensions.Options;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Options.KraiModule;
 
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
 
@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
 /// </summary>
 public sealed record GetKraiNamesQuery : IRequest<ServiceResult<IReadOnlyList<KraiNameDto>>>;
 
-public sealed class GetKraiNamesQueryHandler : IRequestHandler<GetKraiNamesQuery, ServiceResult<IReadOnlyList<KraiNameDto>>>
+internal sealed class GetKraiNamesQueryHandler : IRequestHandler<GetKraiNamesQuery, ServiceResult<IReadOnlyList<KraiNameDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly KraiOptions _krai;

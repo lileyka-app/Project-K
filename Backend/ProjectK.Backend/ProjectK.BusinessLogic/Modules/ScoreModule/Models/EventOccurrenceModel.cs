@@ -21,7 +21,7 @@ internal sealed record EventOccurrenceModel(AgendaEventSummaryModel Event, DateT
     /// </summary>
     public static async Task<EventOccurrenceModel?> LoadAsync(
         IAgendaDirectory agenda,
-        IKraiProfileDirectory profiles,
+        IKraiModule profiles,
         Guid kurinKey,
         Guid agendaItemKey,
         DateTime occurrenceStartUtc,

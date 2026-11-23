@@ -9,8 +9,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -27,10 +27,10 @@ public sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgendaR
     private readonly IMembershipDirectory _memberships;
     private readonly IAgendaAccess _access;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly IAgendaRsvpWriter _rsvps;
 
-    public SetAgendaResponseCommandHandler(IUnitOfWork uow, IMembershipDirectory memberships, IAgendaAccess access, ICurrentUserContext currentUser, IKraiProfileDirectory profiles, IAgendaRsvpWriter rsvps)
+    public SetAgendaResponseCommandHandler(IUnitOfWork uow, IMembershipDirectory memberships, IAgendaAccess access, ICurrentUserContext currentUser, IKraiModule profiles, IAgendaRsvpWriter rsvps)
     {
         _uow = uow;
         _memberships = memberships;

@@ -25,7 +25,7 @@ public class KraiProfileProviderTests
     private readonly Mock<IKraiRepository> _krais = new();
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly KraiProfileDirectory _provider;
+    private readonly KraiProfileService _provider;
 
     public KraiProfileProviderTests()
     {
@@ -40,7 +40,7 @@ public class KraiProfileProviderTests
 
         _unitOfWork.Setup(u => u.Krais).Returns(_krais.Object);
         _unitOfWork.Setup(u => u.Kurins).Returns(_kurins.Object);
-        _provider = new KraiProfileDirectory(_unitOfWork.Object, cache.Object, NullLogger<KraiProfileDirectory>.Instance);
+        _provider = new KraiProfileService(_unitOfWork.Object, cache.Object, NullLogger<KraiProfileService>.Instance);
     }
 
     private void Given(string code, string? json, int revision = 1)

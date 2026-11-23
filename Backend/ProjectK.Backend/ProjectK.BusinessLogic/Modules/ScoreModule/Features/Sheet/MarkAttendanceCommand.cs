@@ -48,7 +48,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
     private readonly ScoreBookService _books;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly IKurinAudit _audit;
     private readonly ScoreTrailService _trail;
 
@@ -60,7 +60,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
         ScoreBookService books,
         ICurrentUserContext currentUser,
         TimeProvider time,
-        IKraiProfileDirectory profiles,
+        IKraiModule profiles,
         IKurinAudit audit, ScoreTrailService trail)
     {
         _access = access;

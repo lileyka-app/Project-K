@@ -12,12 +12,12 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 public sealed record RestoreKraiProfileRevisionCommand(string KraiCode, int Revision)
     : IRequest<ServiceResult<KraiProfileEditorDto>>;
 
-public sealed class RestoreKraiProfileRevisionCommandHandler : IRequestHandler<RestoreKraiProfileRevisionCommand, ServiceResult<KraiProfileEditorDto>>
+internal sealed class RestoreKraiProfileRevisionCommandHandler : IRequestHandler<RestoreKraiProfileRevisionCommand, ServiceResult<KraiProfileEditorDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly KraiProfileWriter _editor;
+    private readonly KraiProfileRevisionService _editor;
 
-    public RestoreKraiProfileRevisionCommandHandler(IUnitOfWork unitOfWork, KraiProfileWriter editor)
+    public RestoreKraiProfileRevisionCommandHandler(IUnitOfWork unitOfWork, KraiProfileRevisionService editor)
     {
         _unitOfWork = unitOfWork;
         _editor = editor;
@@ -36,7 +36,7 @@ public sealed class RestoreKraiProfileRevisionCommandHandler : IRequestHandler<R
         return await _editor.SaveAsync(
             code,
             latest?.Revision ?? 0,
-            KraiProfileWriter.TryParse(source.Json),
+            KraiProfileRevisionService.TryParse(source.Json),
             $"Відновлено ревізію {source.Revision}",
             cancellationToken);
     }

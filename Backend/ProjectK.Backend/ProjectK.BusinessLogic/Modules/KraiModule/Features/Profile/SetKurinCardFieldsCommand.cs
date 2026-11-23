@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KraiModule.Services;
 using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.KraiModule;
@@ -6,27 +7,27 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 
 /// <summary>Which of them the kurin hides; a key it may not hide is dropped.</summary>
 public sealed record SetKurinCardFieldsCommand(Guid KurinKey, IReadOnlyCollection<string> Hidden) : IRequest<ServiceResult<IReadOnlyList<KurinCardFieldDto>>>;
 
-public sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKurinCardFieldsCommand, ServiceResult<IReadOnlyList<KurinCardFieldDto>>>
+internal sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKurinCardFieldsCommand, ServiceResult<IReadOnlyList<KurinCardFieldDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly KraiProfileService _profiles;
     private readonly IBackendCache _cache;
     private readonly IKurinAudit _audit;
 
     /// <summary>What the kurin's journal calls this setting.</summary>
     public const string Label = "Поля картки";
 
-    public SetKurinCardFieldsCommandHandler(IUnitOfWork unitOfWork, IKraiProfileDirectory profiles, IBackendCache cache, IKurinAudit audit)
+    public SetKurinCardFieldsCommandHandler(IUnitOfWork unitOfWork, KraiProfileService profiles, IBackendCache cache, IKurinAudit audit)
     {
         _unitOfWork = unitOfWork;
         _profiles = profiles;

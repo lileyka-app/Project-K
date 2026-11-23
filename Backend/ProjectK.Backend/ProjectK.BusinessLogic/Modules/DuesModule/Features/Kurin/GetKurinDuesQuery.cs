@@ -27,7 +27,7 @@ public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery
     private readonly IMemberDirectory _members;
     private readonly IResourceAccessService _resourceAccess;
     private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly IDuesKurinShape _shape;
     private readonly DuesAccountRows _rows;
 
@@ -39,7 +39,7 @@ public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery
         IMemberDirectory members,
         IResourceAccessService resourceAccess,
         TimeProvider time,
-        IKraiProfileDirectory profiles,
+        IKraiModule profiles,
         IDuesKurinShape shape,
         DuesAccountRows rows)
     {

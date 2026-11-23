@@ -69,7 +69,7 @@ public class DuesConcessionGrantHandlerTests
         return memberships.Object;
     }
 
-    private IKraiProfileDirectory Profiles()
+    private IKraiModule Profiles()
     {
         var profile = new KraiProfileDto(
             "cz", "Чехія", 2,
@@ -77,7 +77,7 @@ public class DuesConcessionGrantHandlerTests
             new KraiLocaleSettingsDto("CZK", "Europe/Prague", "uk-UA"),
             KraiCardFieldsSettingsDto.Default,
             new KraiDuesSettingsDto(KraiDuesRules.Stanytsia) { Concessions = [Sibling] });
-        var profiles = new Mock<IKraiProfileDirectory>();
+        var profiles = new Mock<IKraiModule>();
         profiles.Setup(p => p.GetForKurinAsync(_kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(profile);
         return profiles.Object;
     }

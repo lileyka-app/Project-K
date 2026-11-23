@@ -1,3 +1,4 @@
+using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
@@ -7,7 +8,7 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule;
 /// The codes a край or profile request fails with. The admin page words them itself
 /// (<c>KRAI_ERROR_TEXT</c>); the message is for developers.
 /// </summary>
-public static class KraiErrors
+internal static class KraiErrors
 {
     /// <summary>A край code is 2 to 8 lowercase latin letters.</summary>
     public const string InvalidKraiCode = "InvalidKraiCode";

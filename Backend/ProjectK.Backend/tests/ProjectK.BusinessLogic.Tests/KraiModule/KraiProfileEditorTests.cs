@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
+using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
 using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.Common.Contracts.KraiModule;
@@ -18,7 +19,7 @@ public class KraiProfileEditorTests
     private readonly Mock<IBackendCache> _cache = new();
     private readonly Guid _admin = Guid.NewGuid();
     private readonly List<KraiProfileRevision> _added = [];
-    private readonly KraiProfileWriter _editor;
+    private readonly KraiProfileRevisionService _editor;
 
     public KraiProfileEditorTests()
     {
@@ -28,7 +29,7 @@ public class KraiProfileEditorTests
         _krais.Setup(r => r.AddProfileRevision(It.IsAny<KraiProfileRevision>())).Callback<KraiProfileRevision>(_added.Add);
         _unitOfWork.Setup(u => u.Krais).Returns(_krais.Object);
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
-        _editor = new KraiProfileWriter(_unitOfWork.Object, user.Object, _cache.Object);
+        _editor = new KraiProfileRevisionService(_unitOfWork.Object, user.Object, _cache.Object);
     }
 
     private void Latest(int revision, string json = "{}")

@@ -69,7 +69,7 @@ public sealed class UpsertMemberProfileCommandHandler
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IAccountProvisioningService _accounts;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly IMemberFieldAccess _fieldAccess;
     private readonly IKurinAudit _audit;
     private readonly IResourceAccessService _access;
@@ -79,7 +79,7 @@ public sealed class UpsertMemberProfileCommandHandler
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IAccountProvisioningService accounts,
-        IKraiProfileDirectory profiles,
+        IKraiModule profiles,
         IMemberFieldAccess fieldAccess,
         IKurinAudit audit,
         IResourceAccessService access)

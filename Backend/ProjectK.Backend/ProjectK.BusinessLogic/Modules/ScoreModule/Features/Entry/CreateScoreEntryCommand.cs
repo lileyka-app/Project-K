@@ -33,10 +33,10 @@ internal sealed class CreateScoreEntryCommandHandler : IRequestHandler<CreateSco
     private readonly IAgendaDirectory _agenda;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly ScoreTrailService _trail;
 
-    public CreateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiProfileDirectory profiles, ScoreTrailService trail)
+    public CreateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, ScoreTrailService trail)
     {
         _access = access;
         _books = books;

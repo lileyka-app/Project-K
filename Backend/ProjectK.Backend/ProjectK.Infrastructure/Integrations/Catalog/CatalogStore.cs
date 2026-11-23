@@ -1,8 +1,8 @@
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Infrastructure.Integrations.Catalog;
 using ProjectK.Common.Models.ProbesAndBadgesModule;
+using ProjectK.Infrastructure.Integrations.Catalog;
 
 namespace ProjectK.Infrastructure.Integrations.Catalog;
 
@@ -15,7 +15,7 @@ namespace ProjectK.Infrastructure.Integrations.Catalog;
 /// fetch, and the fetch arrives without the table. Each of the two rebuilds what readers see.
 /// </para>
 /// </summary>
-internal sealed class CatalogStore : IBadgesCatalog, IProbesCatalog, ICatalogKraiNames, IHonoursCatalog
+internal sealed class CatalogStore : IBadgesCatalog, IProbesCatalog, ICatalogKraiNameService, IHonoursCatalog
 {
     private readonly object _gate = new();
     private CatalogState _fetched = CatalogState.Empty;

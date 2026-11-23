@@ -69,7 +69,8 @@ public static class DependencyInjection
         services.AddScoped<ISavedSessionList, SavedSessionList>();
         services.AddScoped<IAccountProvisioningService, AccountProvisioningService>();
         services.AddScoped<ISystemSettingsService, SystemSettingsService>();
-        services.AddScoped<IKraiProfileDirectory, KraiProfileDirectory>();
+        services.AddScoped<KraiProfileService>();
+        services.AddScoped<IKraiModule, Modules.KraiModule.KraiModule>();
         services.AddScoped<IKurinAccessPolicyReader, KurinAccessPolicyReader>();
         services.AddScoped<IResourceScopeReader, ResourceScopeReader>();
         services.AddScoped<IPermissionResolver, PermissionResolver>();
@@ -80,7 +81,7 @@ public static class DependencyInjection
         services.AddScoped<IKurinTagVisibility, KurinTagVisibility>();
         services.AddScoped<IKurinTagDirectory, KurinTagDirectory>();
         services.AddScoped<IKurinDirectory, KurinDirectory>();
-        services.AddScoped<KraiProfileWriter>();
+        services.AddScoped<KraiProfileRevisionService>();
         services.AddScoped<IMfaEnforcementReader, MfaEnforcementReader>();
         services.AddScoped<ResourceAccessService>();
         services.AddScoped<IResourceAccessService>(sp =>

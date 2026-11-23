@@ -197,9 +197,9 @@ public class ScoreHandlerTests
         return new ScoreBookService(_score.Object, Agendas.Over(_unitOfWork.Object), KurinDirectories.Over(_unitOfWork.Object), Memberships(), members.Object, NoFacts(), _time);
     }
 
-    private MarkAttendanceCommandHandler Marker() => new(Access(), _score.Object, Agendas.Over(_unitOfWork.Object), Memberships(), Books(), User(), _time, Mock.Of<IKraiProfileDirectory>(), _audit.Object, new ScoreTrailService(_score.Object));
+    private MarkAttendanceCommandHandler Marker() => new(Access(), _score.Object, Agendas.Over(_unitOfWork.Object), Memberships(), Books(), User(), _time, Mock.Of<IKraiModule>(), _audit.Object, new ScoreTrailService(_score.Object));
 
-    private CreateScoreEntryCommandHandler Giver() => new(Access(), Books(), _score.Object, Agendas.Over(_unitOfWork.Object), User(), _time, Mock.Of<IKraiProfileDirectory>(), new ScoreTrailService(_score.Object));
+    private CreateScoreEntryCommandHandler Giver() => new(Access(), Books(), _score.Object, Agendas.Over(_unitOfWork.Object), User(), _time, Mock.Of<IKraiModule>(), new ScoreTrailService(_score.Object));
 
     private static MarkAttendanceCommand MarkCommand(params Guid[] keys) =>
         new(Kurin, Skhodyny, Start, new MarkAttendanceRequest { MembershipKeys = keys });
@@ -210,7 +210,7 @@ public class ScoreHandlerTests
         var oksanaUser = _people.Single(p => p.Person.FirstName == "Оксана").UserKey!.Value;
         _responses.Add(new AgendaResponse { AgendaItemKey = Skhodyny, UserKey = oksanaUser, Status = AgendaRsvpStatus.Going });
 
-        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiProfileDirectory>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
+        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiModule>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
             .Handle(new GetAttendanceSheetQuery(Kurin, Skhodyny, Start), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
@@ -235,7 +235,7 @@ public class ScoreHandlerTests
         _tags.Setup(t => t.GetMemberKeysAsync(novices, It.IsAny<CancellationToken>())).ReturnsAsync([tarasMember]);
         _tagVisibility.Setup(v => v.ShowsTagsOfAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync((_, _) => readerSeesTags);
 
-        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiProfileDirectory>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
+        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiModule>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
             .Handle(new GetAttendanceSheetQuery(Kurin, Skhodyny, Start), CancellationToken.None);
 
         result.Data!.People.Single(p => p.MembershipKey == _taras).IsAssigned.Should().Be(tarasAimedAt);
@@ -285,7 +285,7 @@ public class ScoreHandlerTests
         _resourceAccess.Setup(r => r.CheckAccessAsync(ResourceType.GroupScore, It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Deny("youth"));
 
-        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiProfileDirectory>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
+        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiModule>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
             .Handle(new GetAttendanceSheetQuery(Kurin, Skhodyny, Start), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Forbidden);
@@ -336,7 +336,7 @@ public class ScoreHandlerTests
     }
 
     private SetOccurrenceNotHeldCommandHandler NotHeldSetter() =>
-        new(Access(), _score.Object, Agendas.Over(_unitOfWork.Object), KurinDirectories.Over(_unitOfWork.Object), User(), _time, Mock.Of<IKraiProfileDirectory>(), _audit.Object);
+        new(Access(), _score.Object, Agendas.Over(_unitOfWork.Object), KurinDirectories.Over(_unitOfWork.Object), User(), _time, Mock.Of<IKraiModule>(), _audit.Object);
 
     [Fact]
     public async Task NotHeld_IsSaid_ByWhoeverMarksSomewhere_AndJournalled()
@@ -429,7 +429,7 @@ public class ScoreHandlerTests
     {
         _notHeld.Add(new ScoreNotHeldOccurrence { KurinKey = Kurin, AgendaItemKey = Skhodyny, OccurrenceStartUtc = Start, MarkedByUserKey = Actor, MarkedAtUtc = Start });
 
-        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiProfileDirectory>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
+        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiModule>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
             .Handle(new GetAttendanceSheetQuery(Kurin, Skhodyny, Start), CancellationToken.None);
 
         result.Data!.NotHeld.Should().NotBeNull();

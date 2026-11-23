@@ -38,7 +38,7 @@ internal static class ScoreEntryRules
     public static async Task<ServiceResult<T>?> CheckAsync<T>(
         ScoreAccessService access,
         IAgendaDirectory agenda,
-        IKraiProfileDirectory profiles,
+        IKraiModule profiles,
         ScoreBookModel book,
         UpsertScoreEntryRequest request,
         Guid? editingKey,

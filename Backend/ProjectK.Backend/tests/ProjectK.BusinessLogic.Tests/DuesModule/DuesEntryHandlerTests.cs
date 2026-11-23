@@ -70,7 +70,7 @@ public class DuesEntryHandlerTests
         memberships.Setup(m => m.GetInKurinAsync(_kurin.KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([_youth, _moved]);
         memberships.Setup(m => m.GetCurrentKurinKeysForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([_kurin.KurinKey]);
-        return new DuesEntryWriter(_dues.Object, memberships.Object, Mock.Of<ProjectK.Common.Contracts.KraiModule.IKraiProfileDirectory>(), Mock.Of<IDuesKurinShape>());
+        return new DuesEntryWriter(_dues.Object, memberships.Object, Mock.Of<ProjectK.Common.Contracts.KraiModule.IKraiModule>(), Mock.Of<IDuesKurinShape>());
     }
 
     private static UpsertDuesEntryRequest Contribution(Guid membershipKey, decimal amount = 300) => new()

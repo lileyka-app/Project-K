@@ -75,10 +75,6 @@ IdentityModule.SavedAccounts
 IdentityModule.SavedSessionList
 IdentityModule.SignOffRules
 IdentityModule.SwitchedAccount
-KraiModule.KraiNames
-KraiModule.KraiProfileDirectory
-KraiModule.KraiProfileJsonRules
-KraiModule.KraiProfileWriter
 KurinModule.ArchiveDangerZoneEntry
 KurinModule.ArchiveDangerZoneStore
 KurinModule.ArchiveReach

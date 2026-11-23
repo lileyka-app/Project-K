@@ -21,11 +21,11 @@ internal sealed class ScoreDutyService
 
     private readonly ScoreBookService _books;
     private readonly IAgendaDirectory _agenda;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly IKurinDirectory _kurins;
     private readonly TimeProvider _time;
 
-    public ScoreDutyService(ScoreBookService books, IAgendaDirectory agenda, IKraiProfileDirectory profiles, IKurinDirectory kurins, TimeProvider time)
+    public ScoreDutyService(ScoreBookService books, IAgendaDirectory agenda, IKraiModule profiles, IKurinDirectory kurins, TimeProvider time)
     {
         _books = books;
         _agenda = agenda;

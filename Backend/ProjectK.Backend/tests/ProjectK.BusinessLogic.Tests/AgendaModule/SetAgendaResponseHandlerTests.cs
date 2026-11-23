@@ -41,7 +41,7 @@ public class SetAgendaResponseHandlerTests
         _people.Setup(m => m.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinPersonModel>());
         _responses.Setup(r => r.GetForItemAsync(It.IsAny<Guid>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<AgendaResponse>());
-        _handler = new SetAgendaResponseCommandHandler(_uow.Object, _people.Object, _access.Object, _currentUser.Object, Mock.Of<IKraiProfileDirectory>(), new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiProfileDirectory>()));
+        _handler = new SetAgendaResponseCommandHandler(_uow.Object, _people.Object, _access.Object, _currentUser.Object, Mock.Of<IKraiModule>(), new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>()));
     }
 
     private AgendaItem Event(Guid? kurin = null) => new()

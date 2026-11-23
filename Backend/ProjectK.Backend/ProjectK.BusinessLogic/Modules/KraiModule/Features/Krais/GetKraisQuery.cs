@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
 /// <summary>The краї this instance knows, with how many kurins each holds.</summary>
 public sealed record GetKraisQuery : IRequest<ServiceResult<IReadOnlyList<KraiDto>>>;
 
-public sealed class GetKraisQueryHandler : IRequestHandler<GetKraisQuery, ServiceResult<IReadOnlyList<KraiDto>>>
+internal sealed class GetKraisQueryHandler : IRequestHandler<GetKraisQuery, ServiceResult<IReadOnlyList<KraiDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
 

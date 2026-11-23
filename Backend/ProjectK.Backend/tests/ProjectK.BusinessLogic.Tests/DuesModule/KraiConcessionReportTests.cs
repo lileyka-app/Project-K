@@ -61,7 +61,7 @@ public class KraiConcessionReportTests
             new KraiLocaleSettingsDto("CZK", "Europe/Prague", "uk-UA"),
             KraiCardFieldsSettingsDto.Default,
             new KraiDuesSettingsDto(KraiDuesRules.Stanytsia) { Concessions = [new DuesConcessionRuleDto("sibling", "Брат чи сестра", KraiDuesRules.Percent, 50, DuesParts.Stanytsia)] });
-        var profiles = new Mock<IKraiProfileDirectory>();
+        var profiles = new Mock<IKraiModule>();
         profiles.Setup(p => p.GetForKraiAsync("cz", It.IsAny<CancellationToken>())).ReturnsAsync(profile);
 
         return new GetKraiConcessionReportQueryHandler(unitOfWork.Object, new DuesLedgerReader(dues.Object, Mock.Of<IDuesAccrual>()), profiles.Object, new FixedTimeProvider(now));

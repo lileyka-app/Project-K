@@ -4,9 +4,9 @@ using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Models.DuesModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.KurinModule;
 using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Krai;
@@ -25,10 +25,10 @@ public sealed class GetKraiConcessionReportQueryHandler
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly DuesLedgerReader _ledgers;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly TimeProvider _time;
 
-    public GetKraiConcessionReportQueryHandler(IUnitOfWork unitOfWork, DuesLedgerReader ledgers, IKraiProfileDirectory profiles, TimeProvider time)
+    public GetKraiConcessionReportQueryHandler(IUnitOfWork unitOfWork, DuesLedgerReader ledgers, IKraiModule profiles, TimeProvider time)
     {
         _unitOfWork = unitOfWork;
         _ledgers = ledgers;

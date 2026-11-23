@@ -19,10 +19,10 @@ public sealed class DuesEntryWriter
 {
     private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly IDuesKurinShape _shape;
 
-    public DuesEntryWriter(IUnitOfWork dues, IMembershipDirectory memberships, IKraiProfileDirectory profiles, IDuesKurinShape shape)
+    public DuesEntryWriter(IUnitOfWork dues, IMembershipDirectory memberships, IKraiModule profiles, IDuesKurinShape shape)
     {
         _dues = dues;
         _memberships = memberships;

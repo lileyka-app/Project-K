@@ -7,9 +7,9 @@ using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -30,9 +30,9 @@ public sealed class GetMyEventsQueryHandler : IRequestHandler<GetMyEventsQuery, 
     private readonly IAgendaDirectory _agenda;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
 
-    public GetMyEventsQueryHandler(IAgendaViewerDirectory scopes, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiProfileDirectory profiles)
+    public GetMyEventsQueryHandler(IAgendaViewerDirectory scopes, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles)
     {
         _scopes = scopes;
         _agenda = agenda;

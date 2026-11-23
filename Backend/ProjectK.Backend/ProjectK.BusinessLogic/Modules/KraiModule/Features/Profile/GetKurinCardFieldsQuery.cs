@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KraiModule.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
@@ -10,12 +11,12 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 /// <summary>The card fields a kurin may hide, for its settings page.</summary>
 public sealed record GetKurinCardFieldsQuery(Guid KurinKey) : IRequest<ServiceResult<IReadOnlyList<KurinCardFieldDto>>>;
 
-public sealed class GetKurinCardFieldsQueryHandler : IRequestHandler<GetKurinCardFieldsQuery, ServiceResult<IReadOnlyList<KurinCardFieldDto>>>
+internal sealed class GetKurinCardFieldsQueryHandler : IRequestHandler<GetKurinCardFieldsQuery, ServiceResult<IReadOnlyList<KurinCardFieldDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly KraiProfileService _profiles;
 
-    public GetKurinCardFieldsQueryHandler(IUnitOfWork unitOfWork, IKraiProfileDirectory profiles)
+    public GetKurinCardFieldsQueryHandler(IUnitOfWork unitOfWork, KraiProfileService profiles)
     {
         _unitOfWork = unitOfWork;
         _profiles = profiles;

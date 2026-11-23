@@ -6,10 +6,10 @@ using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Rules.Shared;
 
-namespace ProjectK.BusinessLogic.Modules.KraiModule.Services;
+namespace ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 
 /// <summary>How a край's profile document is read, checked and written, in one place.</summary>
-public static partial class KraiProfileJsonRules
+internal static partial class KraiProfileJsonRules
 {
     /// <summary>A profile is a handful of lists; anything near this size is a mistake.</summary>
     public const int MaxLength = 64 * 1024;

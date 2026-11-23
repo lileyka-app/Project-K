@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KraiModule.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Enums.Shared;
@@ -9,11 +10,11 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 /// <summary>The profile a kurin works under, for the web and the PWA to read once per kurin.</summary>
 public sealed record GetKurinProfileQuery(Guid KurinKey) : IRequest<ServiceResult<KraiProfileDto>>;
 
-public sealed class GetKurinProfileQueryHandler : IRequestHandler<GetKurinProfileQuery, ServiceResult<KraiProfileDto>>
+internal sealed class GetKurinProfileQueryHandler : IRequestHandler<GetKurinProfileQuery, ServiceResult<KraiProfileDto>>
 {
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly KraiProfileService _profiles;
 
-    public GetKurinProfileQueryHandler(IKraiProfileDirectory profiles)
+    public GetKurinProfileQueryHandler(KraiProfileService profiles)
     {
         _profiles = profiles;
     }

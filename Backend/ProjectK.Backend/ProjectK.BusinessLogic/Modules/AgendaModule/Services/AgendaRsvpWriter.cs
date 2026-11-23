@@ -3,8 +3,8 @@ using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
@@ -12,9 +12,9 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 public sealed class AgendaRsvpWriter : IAgendaRsvpWriter
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
 
-    public AgendaRsvpWriter(IUnitOfWork unitOfWork, IKraiProfileDirectory profiles)
+    public AgendaRsvpWriter(IUnitOfWork unitOfWork, IKraiModule profiles)
     {
         _unitOfWork = unitOfWork;
         _profiles = profiles;

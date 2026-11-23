@@ -22,9 +22,9 @@ public sealed class GetMyDuesQueryHandler : IRequestHandler<GetMyDuesQuery, Serv
     private readonly DuesLedgerReader _ledgers;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
 
-    public GetMyDuesQueryHandler(ICurrentMember me, DuesLedgerReader ledgers, ICurrentUserContext currentUser, TimeProvider time, IKraiProfileDirectory profiles)
+    public GetMyDuesQueryHandler(ICurrentMember me, DuesLedgerReader ledgers, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles)
     {
         _me = me;
         _ledgers = ledgers;

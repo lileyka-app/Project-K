@@ -18,7 +18,7 @@ public class KraiCommandsTests
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IBackendCache> _cache = new();
-    private readonly Mock<ICatalogKraiNames> _catalogNames = new();
+    private readonly Mock<ICatalogKraiNameService> _catalogNames = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly Guid _admin = Guid.NewGuid();
     private readonly List<Krai> _addedKrais = [];

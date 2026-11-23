@@ -3,8 +3,8 @@ using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Dtos.KraiModule;
-using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Tests.KraiModule;
 
@@ -13,9 +13,9 @@ public class KurinLocaleTests
 {
     private static readonly Guid Kurin = Guid.NewGuid();
 
-    private static Mock<IKraiProfileDirectory> Profile(string timeZone)
+    private static Mock<IKraiModule> Profile(string timeZone)
     {
-        var profiles = new Mock<IKraiProfileDirectory>();
+        var profiles = new Mock<IKraiModule>();
         profiles.Setup(p => p.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(new KraiProfileDto(
             "cz", "Чехія", 1, new KraiCatalogSettingsDto(["cz"], []), new KraiLocaleSettingsDto("CZK", timeZone, "cs-CZ"), KraiCardFieldsSettingsDto.Default, KraiDuesSettingsDto.Default));
         return profiles;
@@ -32,7 +32,7 @@ public class KurinLocaleTests
     [Fact]
     public async Task AnUnknownKurin_UsesTheInstanceZone_AndHryvnias()
     {
-        var profiles = new Mock<IKraiProfileDirectory>().Object;
+        var profiles = new Mock<IKraiModule>().Object;
 
         (await profiles.ForKurinAsync(Kurin, default)).Should().Be(AgendaRecurrenceRules.DefaultZone);
         (await profiles.DuesKraiForKurinAsync(Kurin, default)).Should().Be(DuesKrai.Default);

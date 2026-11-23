@@ -65,14 +65,14 @@ public sealed class SetKurinDuesRateCommandValidator : AbstractValidator<SetKuri
 public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDuesRateCommand, ServiceResult<Unit>>
 {
     private readonly ICurrentUserContext _currentUser;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly IDuesKurinShape _shape;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDuesAccrual _accrual;
 
     public SetKurinDuesRateCommandHandler(
         ICurrentUserContext currentUser,
-        IKraiProfileDirectory profiles,
+        IKraiModule profiles,
         IDuesKurinShape shape,
         IUnitOfWork unitOfWork,
         IDuesAccrual accrual)

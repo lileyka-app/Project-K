@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
 using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.Common.Contracts.KraiModule;
@@ -13,13 +14,13 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
 /// <summary>Renames a край. Its code stays: kurins, profiles and the catalogue point at it.</summary>
 public sealed record RenameKraiCommand(string Code, string Name) : IRequest<ServiceResult<KraiDto>>;
 
-public sealed class RenameKraiCommandHandler : IRequestHandler<RenameKraiCommand, ServiceResult<KraiDto>>
+internal sealed class RenameKraiCommandHandler : IRequestHandler<RenameKraiCommand, ServiceResult<KraiDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBackendCache _cache;
-    private readonly ICatalogKraiNames _catalogNames;
+    private readonly ICatalogKraiNameService _catalogNames;
 
-    public RenameKraiCommandHandler(IUnitOfWork unitOfWork, IBackendCache cache, ICatalogKraiNames catalogNames)
+    public RenameKraiCommandHandler(IUnitOfWork unitOfWork, IBackendCache cache, ICatalogKraiNameService catalogNames)
     {
         _unitOfWork = unitOfWork;
         _cache = cache;
@@ -28,9 +29,9 @@ public sealed class RenameKraiCommandHandler : IRequestHandler<RenameKraiCommand
 
     public async Task<ServiceResult<KraiDto>> Handle(RenameKraiCommand request, CancellationToken cancellationToken)
     {
-        if (KraiNames.Clean(request.Name) is not { } name)
+        if (KraiNameRules.Clean(request.Name) is not { } name)
         {
-            return KraiNames.Invalid();
+            return KraiNameRules.Invalid();
         }
 
         var code = Krai.NormalizeCode(request.Code) ?? string.Empty;
@@ -40,9 +41,9 @@ public sealed class RenameKraiCommandHandler : IRequestHandler<RenameKraiCommand
             return ServiceResult<KraiDto>.Failure(ResultType.NotFound, KraiErrors.KraiNotFound, "Krai not found.");
         }
 
-        if (krai.Name != name && await KraiNames.TakenAsync(_unitOfWork, name, except: krai.Code, cancellationToken))
+        if (krai.Name != name && await KraiNameRules.TakenAsync(_unitOfWork, name, except: krai.Code, cancellationToken))
         {
-            return KraiNames.Taken(name);
+            return KraiNameRules.Taken(name);
         }
 
         if (krai.Name != name)

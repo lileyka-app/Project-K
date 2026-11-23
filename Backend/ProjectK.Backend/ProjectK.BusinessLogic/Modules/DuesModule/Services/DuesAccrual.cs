@@ -34,10 +34,10 @@ public sealed class DuesAccrual : IDuesAccrual
     private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
     private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly IDuesKurinShape _shape;
 
-    public DuesAccrual(IUnitOfWork dues, IMembershipDirectory memberships, TimeProvider time, IKraiProfileDirectory profiles, IDuesKurinShape shape)
+    public DuesAccrual(IUnitOfWork dues, IMembershipDirectory memberships, TimeProvider time, IKraiModule profiles, IDuesKurinShape shape)
     {
         _dues = dues;
         _memberships = memberships;

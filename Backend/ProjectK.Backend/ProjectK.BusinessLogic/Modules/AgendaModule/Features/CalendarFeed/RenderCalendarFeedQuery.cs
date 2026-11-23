@@ -10,13 +10,13 @@ using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.AgendaModule;
-using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 
@@ -52,7 +52,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
     private readonly IAgendaViewerDirectory _scopes;
     private readonly IAgendaDirectory _agenda;
     private readonly IKurinDirectory _kurins;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly TimeProvider _time;
     private readonly string _siteUrl;
 
@@ -62,7 +62,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
         IAgendaViewerDirectory scopes,
         IAgendaDirectory agenda,
         IKurinDirectory kurins,
-        IKraiProfileDirectory profiles,
+        IKraiModule profiles,
         TimeProvider time,
         IOptions<EmailOptions> site)
     {

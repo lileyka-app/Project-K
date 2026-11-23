@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
 using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.Common.Contracts.KraiModule;
@@ -16,14 +17,14 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
 /// </summary>
 public sealed record CreateKraiCommand(string Code, string Name, KraiProfileDocumentDto? Document) : IRequest<ServiceResult<KraiDto>>;
 
-public sealed class CreateKraiCommandHandler : IRequestHandler<CreateKraiCommand, ServiceResult<KraiDto>>
+internal sealed class CreateKraiCommandHandler : IRequestHandler<CreateKraiCommand, ServiceResult<KraiDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
     private readonly IBackendCache _cache;
-    private readonly ICatalogKraiNames _catalogNames;
+    private readonly ICatalogKraiNameService _catalogNames;
 
-    public CreateKraiCommandHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IBackendCache cache, ICatalogKraiNames catalogNames)
+    public CreateKraiCommandHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IBackendCache cache, ICatalogKraiNameService catalogNames)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
@@ -39,9 +40,9 @@ public sealed class CreateKraiCommandHandler : IRequestHandler<CreateKraiCommand
             return ServiceResult<KraiDto>.Failure(ResultType.BadRequest, KraiErrors.InvalidKraiCode, "A krai code is 2 to 8 lowercase latin letters, like pl or sk.");
         }
 
-        if (KraiNames.Clean(request.Name) is not { } name)
+        if (KraiNameRules.Clean(request.Name) is not { } name)
         {
-            return KraiNames.Invalid();
+            return KraiNameRules.Invalid();
         }
 
         if (await _unitOfWork.Krais.ExistsAsync(code, cancellationToken))
@@ -49,9 +50,9 @@ public sealed class CreateKraiCommandHandler : IRequestHandler<CreateKraiCommand
             return ServiceResult<KraiDto>.Failure(ResultType.Conflict, KraiErrors.KraiExists, $"Krai '{code}' already exists.");
         }
 
-        if (await KraiNames.TakenAsync(_unitOfWork, name, except: null, cancellationToken))
+        if (await KraiNameRules.TakenAsync(_unitOfWork, name, except: null, cancellationToken))
         {
-            return KraiNames.Taken(name);
+            return KraiNameRules.Taken(name);
         }
 
         // Left to the defaults, a край offers the вмілості marked with its own code, and the

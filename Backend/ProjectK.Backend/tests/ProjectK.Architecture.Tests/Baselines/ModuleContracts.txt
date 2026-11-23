@@ -10,7 +10,6 @@ IBadgesCatalog
 IBadgesCatalogReader
 ICalendarFeedStore
 ICardTokenSigner
-ICatalogKraiNames
 ICurrentMember
 ICurrentPermissions
 IDuesDirectory
@@ -19,7 +18,6 @@ IGroupProbeEditions
 IHasCardExtras
 IHasParentContacts
 IHonoursCatalog
-IKraiProfileDirectory
 IKurinAccessPolicyReader
 IKurinAudit
 IKurinDirectory

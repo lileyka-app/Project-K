@@ -30,13 +30,13 @@ using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.AgendaModule;
-using ProjectK.Common.Models.IdentityModule;
-using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -120,7 +120,7 @@ public class CalendarFeedTests
 
         return new RenderCalendarFeedQueryHandler(
             _feeds.Object, userManager.Object, scopes, new AgendaDirectory(unitOfWork.Object, memberships.Object, new OfficeDirectory(unitOfWork.Object), KurinDirectories.TagsOver(unitOfWork.Object)), KurinDirectories.Over(unitOfWork.Object),
-            new Mock<IKraiProfileDirectory>().Object, new FixedTimeProvider(Now),
+            new Mock<IKraiModule>().Object, new FixedTimeProvider(Now),
             Options.Create(new EmailOptions { BaseUrl = "https://lileyka.app" }));
     }
 

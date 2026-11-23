@@ -85,7 +85,6 @@ IBadgesCatalogReader
 IBlobReadLinks
 ICalendarFeedStore
 ICardTokenSigner
-ICatalogKraiNames
 ICurrentMember
 ICurrentPermissions
 IDomainEvent
@@ -97,7 +96,6 @@ IGroupProbeEditions
 IHasCardExtras
 IHasParentContacts
 IHonoursCatalog
-IKraiProfileDirectory
 IKurinAccessPolicyReader
 IKurinAudit
 IKurinCatalog
@@ -138,9 +136,6 @@ IThirdProbeReader
 IUnitOfWorkTransaction
 IcsEvent
 InProcessDomainEventPublisher
-KraiNames
-KraiProfileDirectory
-KraiProfileWriter
 KraiSeed
 KurinAccess
 KurinAccessPolicyReader

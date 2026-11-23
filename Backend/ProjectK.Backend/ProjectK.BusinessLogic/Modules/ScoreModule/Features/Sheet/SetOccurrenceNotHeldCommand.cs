@@ -33,7 +33,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
     private readonly IKurinDirectory _kurins;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly IKurinAudit _audit;
 
     public SetOccurrenceNotHeldCommandHandler(
@@ -43,7 +43,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
         IKurinDirectory kurins,
         ICurrentUserContext currentUser,
         TimeProvider time,
-        IKraiProfileDirectory profiles,
+        IKraiModule profiles,
         IKurinAudit audit)
     {
         _access = access;

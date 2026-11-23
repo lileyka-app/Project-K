@@ -1,4 +1,5 @@
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
+using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
@@ -9,13 +10,13 @@ using ProjectK.Common.Models.Shared;
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Services;
 
 /// <summary>The one way a profile revision is written, so a save, an import and a restore check the same.</summary>
-public sealed class KraiProfileWriter
+internal sealed class KraiProfileRevisionService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
     private readonly IBackendCache _cache;
 
-    public KraiProfileWriter(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IBackendCache cache)
+    public KraiProfileRevisionService(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IBackendCache cache)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;

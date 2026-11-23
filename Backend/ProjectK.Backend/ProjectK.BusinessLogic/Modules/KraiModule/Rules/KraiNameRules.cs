@@ -3,9 +3,9 @@ using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
-namespace ProjectK.BusinessLogic.Modules.KraiModule.Services;
+namespace ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 
-internal static class KraiNames
+internal static class KraiNameRules
 {
     public const int MaxLength = 120;
 

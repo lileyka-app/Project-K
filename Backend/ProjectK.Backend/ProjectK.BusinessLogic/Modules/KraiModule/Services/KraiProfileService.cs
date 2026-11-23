@@ -1,15 +1,16 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Dtos.DuesModule;
 
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Services;
 
@@ -17,13 +18,13 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Services;
 /// Builds a край's profile: the values in code first, the край's latest saved revision over them.
 /// The values in code are how Lilejka worked before profiles, so an empty profile changes nothing.
 /// </summary>
-public sealed class KraiProfileDirectory : IKraiProfileDirectory
+internal sealed class KraiProfileService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBackendCache _cache;
-    private readonly ILogger<KraiProfileDirectory> _logger;
+    private readonly ILogger<KraiProfileService> _logger;
 
-    public KraiProfileDirectory(IUnitOfWork unitOfWork, IBackendCache cache, ILogger<KraiProfileDirectory> logger)
+    public KraiProfileService(IUnitOfWork unitOfWork, IBackendCache cache, ILogger<KraiProfileService> logger)
     {
         _unitOfWork = unitOfWork;
         _cache = cache;

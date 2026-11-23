@@ -4,7 +4,6 @@ AgendaTrail
 DataSeeder
 DuesEntryTrail
 E2eFixtureSeeder
-KraiNames
 KraiSeed
 KurinAccess
 KurinBranchRequesterNames

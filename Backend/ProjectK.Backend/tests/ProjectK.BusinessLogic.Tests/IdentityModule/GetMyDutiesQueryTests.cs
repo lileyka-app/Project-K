@@ -131,7 +131,7 @@ public class GetMyDutiesQueryTests
         // Registered against the order the list comes in: the collector, not the registration, orders it.
         IDutySource[] sources =
         [
-            new BusinessLogic.Modules.ScoreModule.ScoreModule(new ScoreDutyService(books, agenda, Mock.Of<IKraiProfileDirectory>(), kurins, _time), books),
+            new BusinessLogic.Modules.ScoreModule.ScoreModule(new ScoreDutyService(books, agenda, Mock.Of<IKraiModule>(), kurins, _time), books),
             new DuesDutyReader(_dues.Object, kurins),
             new PlastLevelDutyReader(memberships.Object, members.Object),
             new BadgeDutyReader(memberships.Object, _progress.Object),

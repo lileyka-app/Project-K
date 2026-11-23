@@ -14,9 +14,9 @@ public sealed class DuesDirectory : IDuesDirectory
 {
     private readonly DuesLedgerReader _ledgers;
     private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
 
-    public DuesDirectory(DuesLedgerReader ledgers, TimeProvider time, IKraiProfileDirectory profiles)
+    public DuesDirectory(DuesLedgerReader ledgers, TimeProvider time, IKraiModule profiles)
     {
         _ledgers = ledgers;
         _time = time;

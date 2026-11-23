@@ -40,14 +40,14 @@ public sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantDue
     private readonly DuesAccess _access;
     private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
-    private readonly IKraiProfileDirectory _profiles;
+    private readonly IKraiModule _profiles;
     private readonly ICurrentUserContext _currentUser;
 
     public GrantDuesConcessionCommandHandler(
         DuesAccess access,
         IUnitOfWork dues,
         IMembershipDirectory memberships,
-        IKraiProfileDirectory profiles,
+        IKraiModule profiles,
         ICurrentUserContext currentUser)
     {
         _access = access;

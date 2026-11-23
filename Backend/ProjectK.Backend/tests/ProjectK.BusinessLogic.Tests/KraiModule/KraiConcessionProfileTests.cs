@@ -1,4 +1,5 @@
 using FluentAssertions;
+using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Rules.KraiModule;
