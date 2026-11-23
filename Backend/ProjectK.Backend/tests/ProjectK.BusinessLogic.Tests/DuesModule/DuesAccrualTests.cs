@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Moq;
-using ProjectK.BusinessLogic.Modules.DuesModule.Events;
+using ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
@@ -39,7 +40,7 @@ public class DuesAccrualTests
     private readonly List<DuesCharge> _elsewhere = [];
     private readonly List<MembershipDto> _history = [];
     private readonly Mock<IUnitOfWork> _dues = new();
-    private readonly Mock<IDuesKurinShape> _shape = new();
+    private readonly Mock<IDuesKurinShapeService> _shape = new();
 
     // No row: the kurin pays наперед.
     private KurinDuesSettings? _settings;
@@ -70,7 +71,7 @@ public class DuesAccrualTests
         _dues.SetupGet(d => d.KurinDuesSettings).Returns(settings.Object);
     }
 
-    private DuesAccrual Accrual()
+    private DuesAccrualService Accrual()
     {
         var directory = new Mock<IMembershipDirectory>();
         directory.Setup(d => d.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
@@ -84,7 +85,7 @@ public class DuesAccrualTests
                 "ca", "Канада", 1, new KraiCatalogSettingsDto(["ca"], []), new KraiLocaleSettingsDto("CAD", _zone, "en-CA"), KraiCardFieldsSettingsDto.Default, KraiDuesSettingsDto.Default));
         }
 
-        return new DuesAccrual(_dues.Object, directory.Object, _time, profiles.Object, _shape.Object);
+        return new DuesAccrualService(_dues.Object, directory.Object, _time, profiles.Object, _shape.Object, new DuesKraiService(profiles.Object));
     }
 
     private void RateFrom(DuesQuarterModel quarter) =>

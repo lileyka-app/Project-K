@@ -4,7 +4,7 @@ using ProjectK.Common.Models.Shared;
 namespace ProjectK.BusinessLogic.Modules.DuesModule;
 
 /// <summary>The codes a dues request fails with; the client picks its wording by them.</summary>
-public static class DuesErrors
+internal static class DuesErrors
 {
     /// <summary>The caller does not act in this kurin, or may not do this here.</summary>
     public const string Forbidden = "Forbidden";

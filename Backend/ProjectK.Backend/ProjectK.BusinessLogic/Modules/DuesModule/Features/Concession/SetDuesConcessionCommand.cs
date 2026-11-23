@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Concession;
 public sealed record SetDuesConcessionCommand(Guid BoxKey, Guid MembershipKey, SetDuesConcessionRequest Request)
     : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetDuesConcessionCommandValidator : AbstractValidator<SetDuesConcessionCommand>
+internal sealed class SetDuesConcessionCommandValidator : AbstractValidator<SetDuesConcessionCommand>
 {
     public SetDuesConcessionCommandValidator()
     {
@@ -26,15 +26,15 @@ public sealed class SetDuesConcessionCommandValidator : AbstractValidator<SetDue
     }
 }
 
-public sealed class SetDuesConcessionCommandHandler : IRequestHandler<SetDuesConcessionCommand, ServiceResult<Unit>>
+internal sealed class SetDuesConcessionCommandHandler : IRequestHandler<SetDuesConcessionCommand, ServiceResult<Unit>>
 {
-    private readonly DuesAccess _access;
+    private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentUserContext _currentUser;
 
     public SetDuesConcessionCommandHandler(
-        DuesAccess access,
+        DuesAccessService access,
         IUnitOfWork dues,
         IMembershipDirectory memberships,
         ICurrentUserContext currentUser)

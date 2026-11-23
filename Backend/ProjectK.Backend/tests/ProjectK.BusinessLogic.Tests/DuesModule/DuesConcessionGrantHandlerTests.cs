@@ -53,13 +53,13 @@ public class DuesConcessionGrantHandlerTests
         _user.SetupGet(u => u.KurinKey).Returns(_kurin.KurinKey);
     }
 
-    private DuesAccess Access()
+    private DuesAccessService Access()
     {
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetByKeyAsync(_group.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_group);
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.Groups).Returns(groups.Object);
-        return new DuesAccess(uow.Object, _user.Object, Mock.Of<IDuesKurinShape>());
+        return new DuesAccessService(uow.Object, _user.Object, Mock.Of<IDuesKurinShapeService>());
     }
 
     private IMembershipDirectory Memberships()
@@ -83,7 +83,7 @@ public class DuesConcessionGrantHandlerTests
     }
 
     private Task<ServiceResult<Guid>> GrantAsync(Guid membershipKey, string key, (int Year, int Number) from, (int Year, int Number)? to = null, string? reason = null) =>
-        new GrantDuesConcessionCommandHandler(Access(), _dues.Object, Memberships(), Profiles(), _user.Object)
+        new GrantDuesConcessionCommandHandler(Access(), _dues.Object, Memberships(), Profiles(), _user.Object, new DuesConcessionGrantService(_dues.Object, Access(), Memberships()))
             .Handle(new GrantDuesConcessionCommand(_group.GroupKey, membershipKey, new GrantDuesConcessionRequest
             {
                 ConcessionKey = key,
@@ -143,7 +143,7 @@ public class DuesConcessionGrantHandlerTests
         await GrantAsync(_youth.MembershipKey, "sibling", (2026, 4));
         var first = _grants.Single(g => g.FromQuarter == new DuesQuarterModel(2026, 1).Index);
 
-        var result = await new UpdateDuesConcessionGrantCommandHandler(Access(), _dues.Object, Memberships(), _user.Object)
+        var result = await new UpdateDuesConcessionGrantCommandHandler(Access(), _dues.Object, Memberships(), _user.Object, new DuesConcessionGrantService(_dues.Object, Access(), Memberships()))
             .Handle(new UpdateDuesConcessionGrantCommand(_group.GroupKey, first.DuesConcessionGrantKey, new UpdateDuesConcessionGrantRequest()), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Conflict);
@@ -156,7 +156,7 @@ public class DuesConcessionGrantHandlerTests
         await GrantAsync(_youth.MembershipKey, "sibling", (2026, 1));
         var grant = _grants.Single();
 
-        var ended = await new UpdateDuesConcessionGrantCommandHandler(Access(), _dues.Object, Memberships(), _user.Object)
+        var ended = await new UpdateDuesConcessionGrantCommandHandler(Access(), _dues.Object, Memberships(), _user.Object, new DuesConcessionGrantService(_dues.Object, Access(), Memberships()))
             .Handle(new UpdateDuesConcessionGrantCommand(_group.GroupKey, grant.DuesConcessionGrantKey, new UpdateDuesConcessionGrantRequest
             {
                 ToQuarter = new QuarterRequest { Year = 2026, Number = 2 },
@@ -167,7 +167,7 @@ public class DuesConcessionGrantHandlerTests
         grant.ToQuarter.Should().Be(new DuesQuarterModel(2026, 2).Index);
         grant.Reason.Should().Be("переїхали");
 
-        var deleted = await new DeleteDuesConcessionGrantCommandHandler(Access(), _dues.Object, Memberships())
+        var deleted = await new DeleteDuesConcessionGrantCommandHandler(Access(), _dues.Object, Memberships(), new DuesConcessionGrantService(_dues.Object, Access(), Memberships()))
             .Handle(new DeleteDuesConcessionGrantCommand(_group.GroupKey, grant.DuesConcessionGrantKey), CancellationToken.None);
 
         deleted.Type.Should().Be(ResultType.Success);

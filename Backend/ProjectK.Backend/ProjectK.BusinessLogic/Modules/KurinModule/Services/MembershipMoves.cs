@@ -21,10 +21,10 @@ public sealed class MembershipMoves
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAuditModule _audit;
     private readonly IDomainEventPublisher _events;
-    private readonly IDuesDirectory _dues;
+    private readonly IDuesModule _dues;
     private readonly TimeProvider _time;
 
-    public MembershipMoves(IUnitOfWork unitOfWork, IAuditModule audit, IDomainEventPublisher events, IDuesDirectory dues, TimeProvider time)
+    public MembershipMoves(IUnitOfWork unitOfWork, IAuditModule audit, IDomainEventPublisher events, IDuesModule dues, TimeProvider time)
     {
         _time = time;
         _unitOfWork = unitOfWork;

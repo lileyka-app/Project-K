@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.Shared;
@@ -12,7 +13,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 
 public sealed record CreateKurinDuesEntryCommand(Guid KurinKey, UpsertDuesEntryRequest Request) : IRequest<ServiceResult<Guid>>;
 
-public sealed class CreateKurinDuesEntryCommandValidator : AbstractValidator<CreateKurinDuesEntryCommand>
+internal sealed class CreateKurinDuesEntryCommandValidator : AbstractValidator<CreateKurinDuesEntryCommand>
 {
     public CreateKurinDuesEntryCommandValidator(TimeProvider time)
     {
@@ -21,15 +22,15 @@ public sealed class CreateKurinDuesEntryCommandValidator : AbstractValidator<Cre
     }
 }
 
-public sealed class CreateKurinDuesEntryCommandHandler : IRequestHandler<CreateKurinDuesEntryCommand, ServiceResult<Guid>>
+internal sealed class CreateKurinDuesEntryCommandHandler : IRequestHandler<CreateKurinDuesEntryCommand, ServiceResult<Guid>>
 {
-    private readonly DuesAccess _access;
-    private readonly DuesEntryWriter _writer;
+    private readonly DuesAccessService _access;
+    private readonly DuesEntryService _writer;
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public CreateKurinDuesEntryCommandHandler(DuesAccess access, DuesEntryWriter writer, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
+    public CreateKurinDuesEntryCommandHandler(DuesAccessService access, DuesEntryService writer, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _writer = writer;
@@ -52,8 +53,8 @@ public sealed class CreateKurinDuesEntryCommandHandler : IRequestHandler<CreateK
 
         var now = _time.GetUtcNow().UtcDateTime;
         var entry = new DuesEntry { KurinKey = request.KurinKey, GroupKey = null, CreatedByUserKey = _currentUser.UserId, CreatedDate = now };
-        DuesEntryWriter.Apply(entry, request.Request);
-        DuesEntryTrail.Record(entry, DuesEntryTrail.Created, _currentUser.UserId, now);
+        DuesEntryService.Apply(entry, request.Request);
+        DuesEntryTrailRules.Record(entry, DuesEntryTrailRules.Created, _currentUser.UserId, now);
 
         _dues.DuesEntries.Create(entry, cancellationToken);
         await _dues.SaveChangesAsync(cancellationToken);

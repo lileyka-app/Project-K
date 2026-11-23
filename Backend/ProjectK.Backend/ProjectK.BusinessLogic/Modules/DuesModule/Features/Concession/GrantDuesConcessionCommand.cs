@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
@@ -21,7 +22,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Concession;
 public sealed record GrantDuesConcessionCommand(Guid BoxKey, Guid MembershipKey, GrantDuesConcessionRequest Request)
     : IRequest<ServiceResult<Guid>>;
 
-public sealed class GrantDuesConcessionCommandValidator : AbstractValidator<GrantDuesConcessionCommand>
+internal sealed class GrantDuesConcessionCommandValidator : AbstractValidator<GrantDuesConcessionCommand>
 {
     public GrantDuesConcessionCommandValidator()
     {
@@ -35,26 +36,28 @@ public sealed class GrantDuesConcessionCommandValidator : AbstractValidator<Gran
     }
 }
 
-public sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantDuesConcessionCommand, ServiceResult<Guid>>
+internal sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantDuesConcessionCommand, ServiceResult<Guid>>
 {
-    private readonly DuesAccess _access;
+    private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
     private readonly IKraiModule _profiles;
     private readonly ICurrentUserContext _currentUser;
+    private readonly DuesConcessionGrantService _grants;
 
     public GrantDuesConcessionCommandHandler(
-        DuesAccess access,
+        DuesAccessService access,
         IUnitOfWork dues,
         IMembershipDirectory memberships,
         IKraiModule profiles,
-        ICurrentUserContext currentUser)
+        ICurrentUserContext currentUser, DuesConcessionGrantService grants)
     {
         _access = access;
         _dues = dues;
         _memberships = memberships;
         _profiles = profiles;
         _currentUser = currentUser;
+        _grants = grants;
     }
 
     public async Task<ServiceResult<Guid>> Handle(GrantDuesConcessionCommand request, CancellationToken cancellationToken)
@@ -87,7 +90,7 @@ public sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantDue
         }
 
         // The same пільга twice over the same quarters would only hide which one counts.
-        if (await DuesConcessionGrantRules.OverlapsAsync(_dues, group.KurinKey, request.MembershipKey, rule.Key, from, to, null, cancellationToken))
+        if (await _grants.OverlapsAsync(group.KurinKey, request.MembershipKey, rule.Key, from, to, null, cancellationToken))
         {
             return ServiceResult<Guid>.Failure(ResultType.Conflict, DuesErrors.ConcessionOverlaps, "This пільга already applies in those quarters.");
         }

@@ -21,14 +21,14 @@ internal sealed class ScoreFactService : IScoreFactService
     private readonly IMembershipDirectory _memberships;
     private readonly IMemberProgressDirectory _progress;
     private readonly IMemberDirectory _members;
-    private readonly IDuesDirectory _dues;
+    private readonly IDuesModule _dues;
     private readonly TimeProvider _time;
 
     public ScoreFactService(
         IMembershipDirectory memberships,
         IMemberProgressDirectory progress,
         IMemberDirectory members,
-        IDuesDirectory dues,
+        IDuesModule dues,
         TimeProvider time)
     {
         _memberships = memberships;

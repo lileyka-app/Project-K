@@ -292,7 +292,7 @@ public class KurinArchiveHandlerTests
         result.ErrorCode.Should().Be(KurinErrors.ArchiveInvalidRole);
     }
 
-    private readonly Mock<IDuesDirectory> _dues = new();
+    private readonly Mock<IDuesModule> _dues = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
 
     private static MembershipPeriodModel FormerMembership(Guid? memberKey = null) => new(

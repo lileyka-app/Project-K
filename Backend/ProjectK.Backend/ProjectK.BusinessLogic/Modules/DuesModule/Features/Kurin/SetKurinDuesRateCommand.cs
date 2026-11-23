@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
@@ -19,7 +20,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 /// </summary>
 public sealed record SetKurinDuesRateCommand(Guid KurinKey, SetKurinDuesRateRequest Request) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetKurinDuesRateCommandValidator : AbstractValidator<SetKurinDuesRateCommand>
+internal sealed class SetKurinDuesRateCommandValidator : AbstractValidator<SetKurinDuesRateCommand>
 {
     public SetKurinDuesRateCommandValidator()
     {
@@ -62,26 +63,28 @@ public sealed class SetKurinDuesRateCommandValidator : AbstractValidator<SetKuri
     }
 }
 
-public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDuesRateCommand, ServiceResult<Unit>>
+internal sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDuesRateCommand, ServiceResult<Unit>>
 {
     private readonly ICurrentUserContext _currentUser;
     private readonly IKraiModule _profiles;
-    private readonly IDuesKurinShape _shape;
+    private readonly IDuesKurinShapeService _shape;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IDuesAccrual _accrual;
+    private readonly IDuesAccrualService _accrual;
+    private readonly DuesKraiService _krai;
 
     public SetKurinDuesRateCommandHandler(
         ICurrentUserContext currentUser,
         IKraiModule profiles,
-        IDuesKurinShape shape,
+        IDuesKurinShapeService shape,
         IUnitOfWork unitOfWork,
-        IDuesAccrual accrual)
+        IDuesAccrualService accrual, DuesKraiService krai)
     {
         _accrual = accrual;
         _currentUser = currentUser;
         _profiles = profiles;
         _shape = shape;
         _unitOfWork = unitOfWork;
+        _krai = krai;
     }
 
     public async Task<ServiceResult<Unit>> Handle(SetKurinDuesRateCommand request, CancellationToken cancellationToken)
@@ -116,7 +119,7 @@ public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDue
             .Where(r => r.TagKey == tagKey)
             .ToList();
         var existing = rates.FirstOrDefault(r => r.FromQuarter == from);
-        var krai = await _profiles.DuesKraiForKurinAsync(request.KurinKey, cancellationToken);
+        var krai = await _krai.ForKurinAsync(request.KurinKey, cancellationToken);
 
         IReadOnlyList<KurinDuesArticle> articles;
         if (request.Request.Articles is { } sent)

@@ -26,7 +26,7 @@ public class DeleteGroupHandlerTests
     private readonly Mock<IMentorAssignmentRepository> _mentorRepositoryMock = new();
     private readonly Mock<IAgendaItemRepository> _agendaItemRepositoryMock = new();
     private readonly Mock<IAuditModule> _auditMock = new();
-    private readonly Mock<IDuesDirectory> _dues = new();
+    private readonly Mock<IDuesModule> _dues = new();
     private readonly DeleteGroupCommandHandler _handler;
 
     public DeleteGroupHandlerTests()

@@ -1,6 +1,8 @@
 using FluentAssertions;
 using Moq;
-using ProjectK.BusinessLogic.Modules.DuesModule.Events;
+using ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Events;
 using ProjectK.BusinessLogic.Services.Events;
@@ -86,6 +88,6 @@ public class DuesCleanupHandlerTests
         grants.Verify(r => r.DeleteForMembershipsAsync(It.Is<IReadOnlyCollection<Guid>>(k => k.Contains(membershipKey)), It.IsAny<CancellationToken>()), Times.Once);
         entries.Verify(r => r.Delete(It.IsAny<DuesEntry>(), It.IsAny<CancellationToken>()), Times.Never, "money is marked, never removed");
         payment.DeletedAtUtc.Should().Be(Now);
-        payment.Events.Should().ContainSingle(e => e.Action == DuesEntryTrail.Deleted && e.ActorUserKey == null);
+        payment.Events.Should().ContainSingle(e => e.Action == DuesEntryTrailRules.Deleted && e.ActorUserKey == null);
     }
 }

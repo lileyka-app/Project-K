@@ -1,4 +1,6 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Features;
+using ProjectK.BusinessLogic.Modules.DuesModule.Models;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.IdentityModule;
@@ -21,28 +23,30 @@ public sealed record GetGroupDuesQuery(Guid GroupKey) : IRequest<ServiceResult<G
 /// A гурток's whole box in one read. Charges are brought up to date first, so a quarter that began
 /// since the last visit is already on the table.
 /// </summary>
-public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery, ServiceResult<GroupDuesDto>>
+internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery, ServiceResult<GroupDuesDto>>
 {
-    private readonly DuesAccess _access;
+    private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
-    private readonly IDuesAccrual _accrual;
+    private readonly IDuesAccrualService _accrual;
     private readonly IMembershipDirectory _memberships;
     private readonly IMemberDirectory _members;
     private readonly IResourceAccessService _resourceAccess;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
-    private readonly DuesAccountRows _rows;
+    private readonly DuesAccountRowService _rows;
+    private readonly DuesNameService _names;
+    private readonly DuesKraiService _krai;
 
     public GetGroupDuesQueryHandler(
-        DuesAccess access,
+        DuesAccessService access,
         IUnitOfWork dues,
-        IDuesAccrual accrual,
+        IDuesAccrualService accrual,
         IMembershipDirectory memberships,
         IMemberDirectory members,
         IResourceAccessService resourceAccess,
         TimeProvider time,
         IKraiModule profiles,
-        DuesAccountRows rows)
+        DuesAccountRowService rows, DuesNameService names, DuesKraiService krai)
     {
         _access = access;
         _dues = dues;
@@ -53,6 +57,8 @@ public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery
         _time = time;
         _profiles = profiles;
         _rows = rows;
+        _names = names;
+        _krai = krai;
     }
 
     public async Task<ServiceResult<GroupDuesDto>> Handle(GetGroupDuesQuery request, CancellationToken cancellationToken)
@@ -72,15 +78,15 @@ public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery
         var charges = await _dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
         var entries = await _dues.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
         var grants = await _dues.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken);
-        var names = await DuesNames.LoadAsync(_memberships, _members, kurinKey, cancellationToken);
+        var names = await _names.LoadAsync(kurinKey, cancellationToken);
 
-        var ledger = new DuesLedger(kurinRates, groupRates, concessions, charges, entries, grants);
+        var ledger = new DuesLedgerModel(kurinRates, groupRates, concessions, charges, entries, grants);
         var accounts = ledger.Accounts();
-        var krai = await _profiles.DuesKraiForKurinAsync(kurinKey, cancellationToken);
+        var krai = await _krai.ForKurinAsync(kurinKey, cancellationToken);
         var current = krai.QuarterOf(_time.GetUtcNow());
 
         var tags = await _rows.TagsAsync(kurinKey, cancellationToken);
-        var accountDtos = DuesAccountRows.Map(accounts, group.GroupKey, ledger, names, grants, current, tags);
+        var accountDtos = DuesAccountRowService.Map(accounts, group.GroupKey, ledger, names, grants, current, tags);
 
         var entryDtos = entries
             .Where(e => e.GroupKey == group.GroupKey)

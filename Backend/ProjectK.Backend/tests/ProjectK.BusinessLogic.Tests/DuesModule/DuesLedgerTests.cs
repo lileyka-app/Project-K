@@ -1,4 +1,5 @@
 using FluentAssertions;
+using ProjectK.BusinessLogic.Modules.DuesModule.Models;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
@@ -34,7 +35,7 @@ public class DuesLedgerTests
     private readonly List<DuesCharge> _charges = [];
     private readonly List<DuesEntry> _entries = [];
 
-    private DuesLedger Ledger() => new(_kurinRates, _groupRates, _concessions, _charges, _entries);
+    private DuesLedgerModel Ledger() => new(_kurinRates, _groupRates, _concessions, _charges, _entries);
 
     private void Charge(Guid group, params DuesQuarterModel[] quarters) =>
         _charges.AddRange(quarters.Select(q => new DuesCharge { KurinKey = Kurin, GroupKey = group, MembershipKey = Youth, Quarter = q.Index }));

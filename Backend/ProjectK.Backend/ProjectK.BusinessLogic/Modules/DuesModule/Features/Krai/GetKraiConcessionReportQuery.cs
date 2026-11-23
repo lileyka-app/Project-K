@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
@@ -20,15 +21,15 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Krai;
 public sealed record GetKraiConcessionReportQuery(string KraiCode, int? Year = null, int? Number = null)
     : IRequest<ServiceResult<KraiConcessionReportDto>>;
 
-public sealed class GetKraiConcessionReportQueryHandler
+internal sealed class GetKraiConcessionReportQueryHandler
     : IRequestHandler<GetKraiConcessionReportQuery, ServiceResult<KraiConcessionReportDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly DuesLedgerReader _ledgers;
+    private readonly DuesLedgerService _ledgers;
     private readonly IKraiModule _profiles;
     private readonly TimeProvider _time;
 
-    public GetKraiConcessionReportQueryHandler(IUnitOfWork unitOfWork, DuesLedgerReader ledgers, IKraiModule profiles, TimeProvider time)
+    public GetKraiConcessionReportQueryHandler(IUnitOfWork unitOfWork, DuesLedgerService ledgers, IKraiModule profiles, TimeProvider time)
     {
         _unitOfWork = unitOfWork;
         _ledgers = ledgers;

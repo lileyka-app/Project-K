@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.Shared;
@@ -10,14 +11,14 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Entry;
 /// <summary>Marks an unverified operation deleted. The row and its trail stay.</summary>
 public sealed record DeleteDuesEntryCommand(Guid GroupKey, Guid EntryKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class DeleteDuesEntryCommandHandler : IRequestHandler<DeleteDuesEntryCommand, ServiceResult<Unit>>
+internal sealed class DeleteDuesEntryCommandHandler : IRequestHandler<DeleteDuesEntryCommand, ServiceResult<Unit>>
 {
-    private readonly DuesAccess _access;
+    private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public DeleteDuesEntryCommandHandler(DuesAccess access, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
+    public DeleteDuesEntryCommandHandler(DuesAccessService access, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _dues = dues;
@@ -47,7 +48,7 @@ public sealed class DeleteDuesEntryCommandHandler : IRequestHandler<DeleteDuesEn
         var now = _time.GetUtcNow().UtcDateTime;
         entry.DeletedAtUtc = now;
         entry.DeletedByUserKey = _currentUser.UserId;
-        DuesEntryTrail.Record(entry, DuesEntryTrail.Deleted, _currentUser.UserId, now);
+        DuesEntryTrailRules.Record(entry, DuesEntryTrailRules.Deleted, _currentUser.UserId, now);
         await _dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

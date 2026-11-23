@@ -12,8 +12,8 @@ using ProjectK.Common.Dtos.AuditModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MembershipHandlers;
 
@@ -58,7 +58,7 @@ public class MembershipJournalTests
         new(_unitOfWork.Object, Mock.Of<IDomainEventPublisher>(), Mock.Of<IAccessChangeStore>(), _members.Object, _journal.Audit, _currentUser.Object);
 
     private LeaveKurinCommandHandler Leave() =>
-        new(_unitOfWork.Object, Mock.Of<IAccessChangeStore>(), _members.Object, new MembershipMoves(_unitOfWork.Object, _journal.Audit, Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesDirectory>(), TimeProvider.System), _currentUser.Object);
+        new(_unitOfWork.Object, Mock.Of<IAccessChangeStore>(), _members.Object, new MembershipMoves(_unitOfWork.Object, _journal.Audit, Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesModule>(), TimeProvider.System), _currentUser.Object);
 
     private void SignedInAsThem()
     {

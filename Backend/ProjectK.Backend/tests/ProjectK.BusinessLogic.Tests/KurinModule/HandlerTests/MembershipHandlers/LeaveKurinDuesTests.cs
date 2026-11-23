@@ -24,7 +24,7 @@ public class LeaveKurinDuesTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
-    private readonly Mock<IDuesDirectory> _dues = new();
+    private readonly Mock<IDuesModule> _dues = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
 

@@ -15,7 +15,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 /// </summary>
 public sealed record SetKurinDuesSettingsCommand(Guid KurinKey, DuesChargeTiming ChargeTiming) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetKurinDuesSettingsCommandValidator : AbstractValidator<SetKurinDuesSettingsCommand>
+internal sealed class SetKurinDuesSettingsCommandValidator : AbstractValidator<SetKurinDuesSettingsCommand>
 {
     public SetKurinDuesSettingsCommandValidator()
     {
@@ -24,7 +24,7 @@ public sealed class SetKurinDuesSettingsCommandValidator : AbstractValidator<Set
     }
 }
 
-public sealed class SetKurinDuesSettingsCommandHandler : IRequestHandler<SetKurinDuesSettingsCommand, ServiceResult<Unit>>
+internal sealed class SetKurinDuesSettingsCommandHandler : IRequestHandler<SetKurinDuesSettingsCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;

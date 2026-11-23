@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 /// </summary>
 public sealed record GetReadableDuesGroupsQuery(Guid KurinKey) : IRequest<ServiceResult<IReadOnlyList<DuesGroupLinkDto>>>;
 
-public sealed class GetReadableDuesGroupsQueryHandler : IRequestHandler<GetReadableDuesGroupsQuery, ServiceResult<IReadOnlyList<DuesGroupLinkDto>>>
+internal sealed class GetReadableDuesGroupsQueryHandler : IRequestHandler<GetReadableDuesGroupsQuery, ServiceResult<IReadOnlyList<DuesGroupLinkDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IResourceAccessService _resourceAccess;

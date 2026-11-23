@@ -9,7 +9,6 @@ ICalendarFeedStore
 ICardTokenSigner
 ICurrentMember
 ICurrentPermissions
-IDuesDirectory
 IDutySource
 IGroupProbeEditions
 IHasCardExtras

@@ -2,6 +2,7 @@ using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Entry;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
@@ -55,22 +56,22 @@ public class DuesEntryHandlerTests
         _user.SetupGet(u => u.KurinKey).Returns(_kurin.KurinKey);
     }
 
-    private DuesAccess Access()
+    private DuesAccessService Access()
     {
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetByKeyAsync(_group.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_group);
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.Groups).Returns(groups.Object);
-        return new DuesAccess(uow.Object, _user.Object, Mock.Of<IDuesKurinShape>());
+        return new DuesAccessService(uow.Object, _user.Object, Mock.Of<IDuesKurinShapeService>());
     }
 
-    private DuesEntryWriter Writer()
+    private DuesEntryService Writer()
     {
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetInKurinAsync(_kurin.KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([_youth, _moved]);
         memberships.Setup(m => m.GetCurrentKurinKeysForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([_kurin.KurinKey]);
-        return new DuesEntryWriter(_dues.Object, memberships.Object, Mock.Of<ProjectK.Common.Contracts.KraiModule.IKraiModule>(), Mock.Of<IDuesKurinShape>());
+        return new DuesEntryService(_dues.Object, memberships.Object, Mock.Of<ProjectK.Common.Contracts.KraiModule.IKraiModule>(), Mock.Of<IDuesKurinShapeService>(), new DuesKraiService(Mock.Of<ProjectK.Common.Contracts.KraiModule.IKraiModule>()));
     }
 
     private static UpsertDuesEntryRequest Contribution(Guid membershipKey, decimal amount = 300) => new()
@@ -98,7 +99,7 @@ public class DuesEntryHandlerTests
         entry.KurinKey.Should().Be(_kurin.KurinKey);
         entry.Note.Should().Be("Q2");
         entry.CreatedByUserKey.Should().Be(Actor);
-        entry.Events.Should().ContainSingle(e => e.Action == DuesEntryTrail.Created && e.ActorUserKey == Actor);
+        entry.Events.Should().ContainSingle(e => e.Action == DuesEntryTrailRules.Created && e.ActorUserKey == Actor);
         entry.Events.Single().Snapshot.Should().Contain("300");
     }
 
@@ -133,7 +134,7 @@ public class DuesEntryHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         _entries.Single().Amount.Should().Be(150);
-        _entries.Single().Events.Select(e => e.Action).Should().Equal(DuesEntryTrail.Created, DuesEntryTrail.Updated);
+        _entries.Single().Events.Select(e => e.Action).Should().Equal(DuesEntryTrailRules.Created, DuesEntryTrailRules.Updated);
     }
 
     [Fact]
@@ -208,7 +209,7 @@ public class DuesEntryHandlerTests
         entry.IsDeleted.Should().BeTrue();
         entry.DeletedByUserKey.Should().Be(Actor);
         entry.Events.Select(e => e.Action).Should().Equal(
-            DuesEntryTrail.Created, DuesEntryTrail.Verified, DuesEntryTrail.Unverified, DuesEntryTrail.Deleted);
+            DuesEntryTrailRules.Created, DuesEntryTrailRules.Verified, DuesEntryTrailRules.Unverified, DuesEntryTrailRules.Deleted);
     }
 
     [Fact]

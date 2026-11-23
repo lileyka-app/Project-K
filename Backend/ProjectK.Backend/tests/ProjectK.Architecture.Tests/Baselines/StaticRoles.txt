@@ -1,5 +1,4 @@
 DataSeeder
-DuesEntryTrail
 E2eFixtureSeeder
 KraiSeed
 KurinAccess

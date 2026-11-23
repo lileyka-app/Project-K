@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
@@ -23,10 +24,10 @@ public class SetKurinDuesRateTests
     private static readonly DuesQuarterModel Q2 = new(2026, 2);
 
     private readonly List<KurinDuesRate> _rates = [];
-    private readonly Mock<IDuesKurinShape> _shape = new();
+    private readonly Mock<IDuesKurinShapeService> _shape = new();
     private readonly Mock<ProjectK.Common.Contracts.Shared.IUnitOfWork> _unitOfWork = new();
     private readonly Mock<ICurrentUserContext> _user = new();
-    private readonly Mock<IDuesAccrual> _accrual = new();
+    private readonly Mock<IDuesAccrualService> _accrual = new();
     private string _upstream = KraiDuesRules.Stanytsia;
 
     public SetKurinDuesRateTests()
@@ -42,7 +43,7 @@ public class SetKurinDuesRateTests
     }
 
     private Task<Common.Models.Shared.ServiceResult<MediatR.Unit>> Send(SetKurinDuesRateRequest request) =>
-        new SetKurinDuesRateCommandHandler(_user.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object, _unitOfWork.Object, _accrual.Object)
+        new SetKurinDuesRateCommandHandler(_user.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object, _unitOfWork.Object, _accrual.Object, new DuesKraiService(KraiProfiles.Paying(Kurin, _upstream)))
             .Handle(new SetKurinDuesRateCommand(Kurin, request), CancellationToken.None);
 
     private static QuarterRequest From(DuesQuarterModel q) => new() { Year = q.Year, Number = q.Number };

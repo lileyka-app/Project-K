@@ -1,4 +1,5 @@
 using FluentAssertions;
+using ProjectK.BusinessLogic.Modules.DuesModule.Models;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
@@ -38,7 +39,7 @@ public class SeniorDuesLedgerTests
         _rates.AddRange([everyone, usp]);
     }
 
-    private DuesLedger Ledger() => new(_rates, [], _concessions, _charges, _entries);
+    private DuesLedgerModel Ledger() => new(_rates, [], _concessions, _charges, _entries);
 
     private void Charge(Guid? tag, params DuesQuarterModel[] quarters) =>
         _charges.AddRange(quarters.Select(q => new DuesCharge { KurinKey = Kurin, MembershipKey = Person, Quarter = q.Index, RateTagKey = tag }));
@@ -146,10 +147,10 @@ public class SeniorDuesLedgerTests
         var upsRate = new KurinDuesRate { KurinKey = Kurin, TagKey = ups, FromQuarter = Q2.Index, KurinShare = 500 };
         var rates = _rates.Append(upsRate).ToList();
 
-        DuesLedger.RateTagFor(rates, [Usp, ups], Q1).Should().Be(Usp);
-        DuesLedger.RateTagFor(rates, [Usp, ups], Q2).Should().Be(ups);
-        DuesLedger.RateTagFor(rates, [Guid.NewGuid()], Q2).Should().BeNull();
-        DuesLedger.RateTagFor(rates, [], Q2).Should().BeNull();
+        DuesLedgerModel.RateTagFor(rates, [Usp, ups], Q1).Should().Be(Usp);
+        DuesLedgerModel.RateTagFor(rates, [Usp, ups], Q2).Should().Be(ups);
+        DuesLedgerModel.RateTagFor(rates, [Guid.NewGuid()], Q2).Should().BeNull();
+        DuesLedgerModel.RateTagFor(rates, [], Q2).Should().BeNull();
     }
 
     [Fact]
@@ -158,11 +159,16 @@ public class SeniorDuesLedgerTests
         Charge(Usp, Q1);
         var grant = new DuesConcessionGrant
         {
-            KurinKey = Kurin, MembershipKey = Person, ConcessionKey = "large", Name = "Багатодітна родина",
-            Kind = ProjectK.Common.Rules.KraiModule.KraiDuesRules.Exempt, Parts = DuesParts.Krai, FromQuarter = Q1.Index
+            KurinKey = Kurin,
+            MembershipKey = Person,
+            ConcessionKey = "large",
+            Name = "Багатодітна родина",
+            Kind = ProjectK.Common.Rules.KraiModule.KraiDuesRules.Exempt,
+            Parts = DuesParts.Krai,
+            FromQuarter = Q1.Index
         };
 
-        var quarter = new DuesLedger(_rates, [], _concessions, _charges, _entries, [grant]).Accounts().Single().Quarters.Single();
+        var quarter = new DuesLedgerModel(_rates, [], _concessions, _charges, _entries, [grant]).Accounts().Single().Quarters.Single();
 
         quarter.Charged.Total.Should().Be(150);
         quarter.ConcessionName.Should().Be("Багатодітна родина");

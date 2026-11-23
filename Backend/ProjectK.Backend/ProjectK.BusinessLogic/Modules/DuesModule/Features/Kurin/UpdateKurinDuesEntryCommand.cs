@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.Shared;
@@ -11,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 
 public sealed record UpdateKurinDuesEntryCommand(Guid KurinKey, Guid EntryKey, UpsertDuesEntryRequest Request) : IRequest<ServiceResult<Unit>>;
 
-public sealed class UpdateKurinDuesEntryCommandValidator : AbstractValidator<UpdateKurinDuesEntryCommand>
+internal sealed class UpdateKurinDuesEntryCommandValidator : AbstractValidator<UpdateKurinDuesEntryCommand>
 {
     public UpdateKurinDuesEntryCommandValidator(TimeProvider time)
     {
@@ -21,15 +22,15 @@ public sealed class UpdateKurinDuesEntryCommandValidator : AbstractValidator<Upd
     }
 }
 
-public sealed class UpdateKurinDuesEntryCommandHandler : IRequestHandler<UpdateKurinDuesEntryCommand, ServiceResult<Unit>>
+internal sealed class UpdateKurinDuesEntryCommandHandler : IRequestHandler<UpdateKurinDuesEntryCommand, ServiceResult<Unit>>
 {
-    private readonly DuesAccess _access;
-    private readonly DuesEntryWriter _writer;
+    private readonly DuesAccessService _access;
+    private readonly DuesEntryService _writer;
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public UpdateKurinDuesEntryCommandHandler(DuesAccess access, DuesEntryWriter writer, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
+    public UpdateKurinDuesEntryCommandHandler(DuesAccessService access, DuesEntryService writer, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _writer = writer;
@@ -61,8 +62,8 @@ public sealed class UpdateKurinDuesEntryCommandHandler : IRequestHandler<UpdateK
             return problem;
         }
 
-        DuesEntryWriter.Apply(entry, request.Request);
-        DuesEntryTrail.Record(entry, DuesEntryTrail.Updated, _currentUser.UserId, _time.GetUtcNow().UtcDateTime);
+        DuesEntryService.Apply(entry, request.Request);
+        DuesEntryTrailRules.Record(entry, DuesEntryTrailRules.Updated, _currentUser.UserId, _time.GetUtcNow().UtcDateTime);
         await _dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

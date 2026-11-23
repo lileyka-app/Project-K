@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Group;
 /// <summary>Sets the гурток's part of the вкладка from a quarter on; a rate already set from that quarter is replaced.</summary>
 public sealed record SetGroupDuesRateCommand(Guid GroupKey, SetGroupDuesRateRequest Request) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetGroupDuesRateCommandValidator : AbstractValidator<SetGroupDuesRateCommand>
+internal sealed class SetGroupDuesRateCommandValidator : AbstractValidator<SetGroupDuesRateCommand>
 {
     public SetGroupDuesRateCommandValidator()
     {
@@ -24,13 +24,13 @@ public sealed class SetGroupDuesRateCommandValidator : AbstractValidator<SetGrou
     }
 }
 
-public sealed class SetGroupDuesRateCommandHandler : IRequestHandler<SetGroupDuesRateCommand, ServiceResult<Unit>>
+internal sealed class SetGroupDuesRateCommandHandler : IRequestHandler<SetGroupDuesRateCommand, ServiceResult<Unit>>
 {
-    private readonly DuesAccess _access;
+    private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
 
-    public SetGroupDuesRateCommandHandler(DuesAccess access, IUnitOfWork dues, ICurrentUserContext currentUser)
+    public SetGroupDuesRateCommandHandler(DuesAccessService access, IUnitOfWork dues, ICurrentUserContext currentUser)
     {
         _access = access;
         _dues = dues;

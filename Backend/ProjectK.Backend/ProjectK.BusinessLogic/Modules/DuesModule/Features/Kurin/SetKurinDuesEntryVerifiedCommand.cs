@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.Shared;
@@ -10,14 +11,14 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 /// <summary>The Звʼязковий's mark on a kurin operation; setting it locks the operation.</summary>
 public sealed record SetKurinDuesEntryVerifiedCommand(Guid KurinKey, Guid EntryKey, bool IsVerified) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetKurinDuesEntryVerifiedCommandHandler : IRequestHandler<SetKurinDuesEntryVerifiedCommand, ServiceResult<Unit>>
+internal sealed class SetKurinDuesEntryVerifiedCommandHandler : IRequestHandler<SetKurinDuesEntryVerifiedCommand, ServiceResult<Unit>>
 {
-    private readonly DuesAccess _access;
+    private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public SetKurinDuesEntryVerifiedCommandHandler(DuesAccess access, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
+    public SetKurinDuesEntryVerifiedCommandHandler(DuesAccessService access, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _dues = dues;
@@ -46,7 +47,7 @@ public sealed class SetKurinDuesEntryVerifiedCommandHandler : IRequestHandler<Se
         var now = _time.GetUtcNow().UtcDateTime;
         entry.VerifiedAtUtc = request.IsVerified ? now : null;
         entry.VerifiedByUserKey = request.IsVerified ? _currentUser.UserId : null;
-        DuesEntryTrail.Record(entry, request.IsVerified ? DuesEntryTrail.Verified : DuesEntryTrail.Unverified, _currentUser.UserId, now);
+        DuesEntryTrailRules.Record(entry, request.IsVerified ? DuesEntryTrailRules.Verified : DuesEntryTrailRules.Unverified, _currentUser.UserId, now);
         await _dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

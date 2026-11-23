@@ -16,21 +16,23 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Member;
 /// </summary>
 public sealed record GetMyDuesQuery : IRequest<ServiceResult<IReadOnlyList<MyDuesDto>>>;
 
-public sealed class GetMyDuesQueryHandler : IRequestHandler<GetMyDuesQuery, ServiceResult<IReadOnlyList<MyDuesDto>>>
+internal sealed class GetMyDuesQueryHandler : IRequestHandler<GetMyDuesQuery, ServiceResult<IReadOnlyList<MyDuesDto>>>
 {
     private readonly ICurrentMember _me;
-    private readonly DuesLedgerReader _ledgers;
+    private readonly DuesLedgerService _ledgers;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
+    private readonly DuesKraiService _krai;
 
-    public GetMyDuesQueryHandler(ICurrentMember me, DuesLedgerReader ledgers, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles)
+    public GetMyDuesQueryHandler(ICurrentMember me, DuesLedgerService ledgers, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, DuesKraiService krai)
     {
         _me = me;
         _ledgers = ledgers;
         _currentUser = currentUser;
         _time = time;
         _profiles = profiles;
+        _krai = krai;
     }
 
     public async Task<ServiceResult<IReadOnlyList<MyDuesDto>>> Handle(GetMyDuesQuery request, CancellationToken cancellationToken)
@@ -45,7 +47,7 @@ public sealed class GetMyDuesQueryHandler : IRequestHandler<GetMyDuesQuery, Serv
 
         foreach (var membership in me.Memberships)
         {
-            var krai = await _profiles.DuesKraiForKurinAsync(membership.KurinKey, cancellationToken);
+            var krai = await _krai.ForKurinAsync(membership.KurinKey, cancellationToken);
             var quarter = krai.QuarterOf(_time.GetUtcNow());
             var ledger = await _ledgers.OpenAsync(membership.KurinKey, cancellationToken);
             var accounts = ledger.Accounts().Where(a => a.MembershipKey == membership.MembershipKey).ToList();

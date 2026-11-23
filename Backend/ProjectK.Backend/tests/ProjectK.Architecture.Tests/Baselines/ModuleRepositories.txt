@@ -3,8 +3,8 @@ ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin.GetKurinDuesQueryHandle
 ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin.GetReadableDuesGroupsQueryHandler -> IGroupRepository
 ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin.SetKurinDuesRateCommandHandler -> IKurinTagRepository
 ProjectK.BusinessLogic.Modules.DuesModule.Features.Member.GetMemberDuesQueryHandler -> IGroupRepository
-ProjectK.BusinessLogic.Modules.DuesModule.Services.DuesAccountRows -> IKurinTagRepository
-ProjectK.BusinessLogic.Modules.DuesModule.Services.DuesKurinShape -> IKurinTagRepository
+ProjectK.BusinessLogic.Modules.DuesModule.Services.DuesAccountRowService -> IKurinTagRepository
+ProjectK.BusinessLogic.Modules.DuesModule.Services.DuesKurinShapeService -> IKurinTagRepository
 ProjectK.BusinessLogic.Modules.IdentityModule.Features.Demo.EnterDemoCommandHandler -> IKurinRepository
 ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools.ImpersonateRoleCommandHandler -> IKurinRepository
 ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding.ApproveWaitlistEntryCommandHandler -> IKraiRepository

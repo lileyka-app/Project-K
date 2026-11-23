@@ -26,7 +26,7 @@ public sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupComma
     private readonly IBackendCache _cache;
     private readonly IAuditModule _audit;
     private readonly TimeProvider _time;
-    private readonly IDuesDirectory _dues;
+    private readonly IDuesModule _dues;
     private readonly IDomainEventPublisher _events;
 
     public DeleteGroupCommandHandler(
@@ -34,7 +34,7 @@ public sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupComma
         IBackendCache cache,
         IAuditModule audit,
         TimeProvider time,
-        IDuesDirectory dues,
+        IDuesModule dues,
         IDomainEventPublisher events)
     {
         _dues = dues;

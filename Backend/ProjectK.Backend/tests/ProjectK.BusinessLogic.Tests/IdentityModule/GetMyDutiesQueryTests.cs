@@ -132,7 +132,9 @@ public class GetMyDutiesQueryTests
         IDutySource[] sources =
         [
             new BusinessLogic.Modules.ScoreModule.ScoreModule(new ScoreDutyService(books, agenda, Mock.Of<IKraiModule>(), kurins, _time), books),
-            new DuesDutyReader(_dues.Object, kurins),
+            new BusinessLogic.Modules.DuesModule.DuesModule(
+                new DuesReadService(new DuesLedgerService(_dues.Object, Mock.Of<IDuesAccrualService>()), _time, Mock.Of<IKraiModule>(), new DuesKraiService(Mock.Of<IKraiModule>())),
+                new DuesDutyService(_dues.Object, kurins)),
             new PlastLevelDutyReader(memberships.Object, members.Object),
             new BadgeDutyReader(memberships.Object, _progress.Object),
         ];

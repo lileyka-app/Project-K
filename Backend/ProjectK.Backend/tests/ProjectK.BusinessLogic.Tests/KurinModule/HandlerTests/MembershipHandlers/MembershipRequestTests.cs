@@ -15,9 +15,9 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
+using ProjectK.Common.Exceptions;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MembershipHandlers;
 
@@ -42,7 +42,7 @@ public class MembershipRequestTests
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Dictionary<Guid, KurinBranch> _branches = new();
     private readonly Mock<IMemberDirectory> _members = new();
-    private readonly Mock<IDuesDirectory> _dues = new();
+    private readonly Mock<IDuesModule> _dues = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly JournalRecorder _journal;

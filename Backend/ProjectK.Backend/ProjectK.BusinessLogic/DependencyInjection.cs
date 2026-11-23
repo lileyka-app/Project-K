@@ -148,14 +148,20 @@ public static class DependencyInjection
 
     private static void AddDuesModule(this IServiceCollection services)
     {
-        services.AddScoped<IDuesAccrual, DuesAccrual>();
-        services.AddScoped<IDuesKurinShape, DuesKurinShape>();
-        services.AddScoped<DuesAccountRows>();
-        services.AddScoped<DuesLedgerReader>();
-        services.AddScoped<IDuesDirectory, DuesDirectory>();
-        services.AddScoped<DuesAccess>();
-        services.AddScoped<DuesEntryWriter>();
-        services.AddScoped<IDutySource, DuesDutyReader>();
+        services.AddScoped<IDuesAccrualService, DuesAccrualService>();
+        services.AddScoped<IDuesKurinShapeService, DuesKurinShapeService>();
+        services.AddScoped<DuesAccountRowService>();
+        services.AddScoped<DuesLedgerService>();
+        services.AddScoped<DuesReadService>();
+        services.AddScoped<DuesKraiService>();
+        services.AddScoped<DuesNameService>();
+        services.AddScoped<DuesConcessionGrantService>();
+        services.AddScoped<DuesAccessService>();
+        services.AddScoped<DuesEntryService>();
+        services.AddScoped<DuesDutyService>();
+        services.AddScoped<Modules.DuesModule.DuesModule>();
+        services.AddScoped<IDuesModule>(sp => sp.GetRequiredService<Modules.DuesModule.DuesModule>());
+        services.AddScoped<IDutySource>(sp => sp.GetRequiredService<Modules.DuesModule.DuesModule>());
     }
 
     private static void AddScoreModule(this IServiceCollection services)

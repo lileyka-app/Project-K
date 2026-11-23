@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.Shared;
@@ -13,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Entry;
 /// <summary>Writes a new operation into a гурток's box. Returns its key.</summary>
 public sealed record CreateDuesEntryCommand(Guid GroupKey, UpsertDuesEntryRequest Request) : IRequest<ServiceResult<Guid>>;
 
-public sealed class CreateDuesEntryCommandValidator : AbstractValidator<CreateDuesEntryCommand>
+internal sealed class CreateDuesEntryCommandValidator : AbstractValidator<CreateDuesEntryCommand>
 {
     public CreateDuesEntryCommandValidator(TimeProvider time)
     {
@@ -22,17 +23,17 @@ public sealed class CreateDuesEntryCommandValidator : AbstractValidator<CreateDu
     }
 }
 
-public sealed class CreateDuesEntryCommandHandler : IRequestHandler<CreateDuesEntryCommand, ServiceResult<Guid>>
+internal sealed class CreateDuesEntryCommandHandler : IRequestHandler<CreateDuesEntryCommand, ServiceResult<Guid>>
 {
-    private readonly DuesAccess _access;
-    private readonly DuesEntryWriter _writer;
+    private readonly DuesAccessService _access;
+    private readonly DuesEntryService _writer;
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
     public CreateDuesEntryCommandHandler(
-        DuesAccess access,
-        DuesEntryWriter writer,
+        DuesAccessService access,
+        DuesEntryService writer,
         IUnitOfWork dues,
         ICurrentUserContext currentUser,
         TimeProvider time)
@@ -65,8 +66,8 @@ public sealed class CreateDuesEntryCommandHandler : IRequestHandler<CreateDuesEn
             CreatedByUserKey = _currentUser.UserId,
             CreatedDate = now
         };
-        DuesEntryWriter.Apply(entry, request.Request);
-        DuesEntryTrail.Record(entry, DuesEntryTrail.Created, _currentUser.UserId, now);
+        DuesEntryService.Apply(entry, request.Request);
+        DuesEntryTrailRules.Record(entry, DuesEntryTrailRules.Created, _currentUser.UserId, now);
 
         _dues.DuesEntries.Create(entry, cancellationToken);
         await _dues.SaveChangesAsync(cancellationToken);

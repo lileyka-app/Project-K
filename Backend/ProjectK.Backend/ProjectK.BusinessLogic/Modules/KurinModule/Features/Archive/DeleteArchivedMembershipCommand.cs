@@ -27,7 +27,7 @@ public sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<Del
     private readonly IMemberDirectory _members;
     private readonly ArchiveDeletionService _gate;
     private readonly IAuditModule _audit;
-    private readonly IDuesDirectory _dues;
+    private readonly IDuesModule _dues;
     private readonly IDomainEventPublisher _events;
 
     public DeleteArchivedMembershipCommandHandler(
@@ -35,7 +35,7 @@ public sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<Del
         IMemberDirectory members,
         ArchiveDeletionService gate,
         IAuditModule audit,
-        IDuesDirectory dues,
+        IDuesModule dues,
         IDomainEventPublisher events)
     {
         _dues = dues;

@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Moq;
+using ProjectK.BusinessLogic.Modules.DuesModule.Models;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -23,14 +24,14 @@ public class DuesNamesTests
 
     private readonly Mock<IMemberDirectory> _members = new();
 
-    private Task<DuesNames> Load()
+    private Task<DuesNamesModel> Load()
     {
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync([Staying, Left]);
         memberships.Setup(m => m.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync([new KurinPersonModel(Person(Staying.MemberKey, "Остап", "Бондаренко"), Kurin, null)]);
-        return DuesNames.LoadAsync(memberships.Object, _members.Object, Kurin, CancellationToken.None);
+        return new DuesNameService(memberships.Object, _members.Object).LoadAsync(Kurin, CancellationToken.None);
     }
 
     private static MemberSummaryModel Person(Guid memberKey, string first, string last) =>

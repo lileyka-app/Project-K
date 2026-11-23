@@ -43,9 +43,9 @@ public sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<Co
     private readonly IMemberDirectory _members;
     private readonly ArchiveReach _reach;
     private readonly IAuditModule _audit;
-    private readonly IDuesDirectory _dues;
+    private readonly IDuesModule _dues;
 
-    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, ArchiveReach reach, IAuditModule audit, IDuesDirectory dues)
+    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, ArchiveReach reach, IAuditModule audit, IDuesModule dues)
     {
         _dues = dues;
         _unitOfWork = unitOfWork;
