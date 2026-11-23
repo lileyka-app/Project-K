@@ -13,7 +13,7 @@ namespace ProjectK.Infrastructure.Integrations.Cards;
 /// A token is the member key, a 32-bit expiry in Unix seconds and 12 bytes of the MAC: 32 bytes,
 /// 43 characters of base64url — small enough for a QR that reads from across a table.
 /// </summary>
-public sealed class CardTokenSigner : ICardTokenSigner
+public sealed class CardTokenSigner : ICardTokenService
 {
     private const int MacLength = 12;
     private const int PayloadLength = 16 + 4;

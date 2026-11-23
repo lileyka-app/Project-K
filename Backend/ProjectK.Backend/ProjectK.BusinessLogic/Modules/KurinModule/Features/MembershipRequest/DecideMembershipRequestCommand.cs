@@ -6,8 +6,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Exceptions;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
 
@@ -23,7 +23,7 @@ public sealed record DecideMembershipRequestCommand(Guid KurinKey, Guid Membersh
 public sealed class DecideMembershipRequestCommandHandler : IRequestHandler<DecideMembershipRequestCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly MembershipMoves _moves;
     private readonly MembershipAskRouting _routing;
     private readonly IDomainEventPublisher _events;
@@ -33,7 +33,7 @@ public sealed class DecideMembershipRequestCommandHandler : IRequestHandler<Deci
 
     public DecideMembershipRequestCommandHandler(
         IUnitOfWork unitOfWork,
-        IMemberDirectory members,
+        IMemberModule members,
         MembershipMoves moves,
         MembershipAskRouting routing,
         IDomainEventPublisher events,

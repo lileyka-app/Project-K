@@ -3,7 +3,7 @@ using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
-public interface IMemberProfileVerificationService
+internal interface IMemberProfileVerificationService
 {
     Task<ServiceResult<MemberDto>> VerifyAsync(Guid memberKey, string? note, CancellationToken cancellationToken);
 

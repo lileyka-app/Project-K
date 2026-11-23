@@ -112,7 +112,7 @@ public class GetMyDutiesQueryTests
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>()))
             .ReturnsAsync([Standing]);
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(Person, User, "Тарас", "Чупринка", "t@x", null));
         memberships.Setup(m => m.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
@@ -121,7 +121,7 @@ public class GetMyDutiesQueryTests
         var offices = new Mock<IOfficeDirectory>();
         offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync([new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
-        var scopes = new AgendaViewerService(new CurrentMember(_user.Object, members.Object, memberships.Object), memberships.Object, members.Object, offices.Object, Mock.Of<IKurinTagDirectory>(), Mock.Of<IResourceScopeReader>());
+        var scopes = new AgendaViewerService(new CurrentMemberService(_user.Object, members.Object, memberships.Object), memberships.Object, members.Object, offices.Object, Mock.Of<IKurinTagDirectory>(), Mock.Of<IResourceScopeReader>());
 
         var permissions = new Mock<IPermissionResolver>();
         permissions.Setup(p => p.ResolveAsync(It.IsAny<IEnumerable<string>>(), Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _permissions);

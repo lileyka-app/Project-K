@@ -8,16 +8,16 @@ using ProjectK.Common.Models.Shared;
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
 /// <inheritdoc />
-public sealed class MemberImportWriter : IMemberImportWriter
+internal sealed class MemberImportService
 {
     private readonly ISender _sender;
 
-    public MemberImportWriter(ISender sender)
+    public MemberImportService(ISender sender)
     {
         _sender = sender;
     }
 
-    public async Task<Guid?> CreateAsync(ImportedMemberModel person, CancellationToken cancellationToken = default)
+    public async Task<Guid?> CreateImportedAsync(ImportedMemberModel person, CancellationToken cancellationToken = default)
     {
         var result = await _sender.Send(new UpsertMemberProfileCommand
         {
@@ -40,6 +40,6 @@ public sealed class MemberImportWriter : IMemberImportWriter
             : null;
     }
 
-    public Task<ServiceResult<MemberInvitationModel>> InviteAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public Task<ServiceResult<MemberInvitationModel>> InviteImportedAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => _sender.Send(new ProvisionMemberAccountCommand(memberKey), cancellationToken);
 }

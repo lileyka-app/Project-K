@@ -10,8 +10,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.DevTools;
 
@@ -22,7 +22,7 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.DevTools;
 public class ImpersonateMemberCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManager;
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IMembershipDirectory> _memberships = new();
     private readonly Mock<ILoginResponseService> _loginResponses = new();
     private readonly Mock<IJwtService> _jwt = new();

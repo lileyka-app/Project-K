@@ -7,7 +7,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
 public sealed record ResetMemberProfileVerificationCommand(Guid MemberKey) : IRequest<ServiceResult<MemberDto>>;
 
-public sealed class ResetMemberProfileVerificationCommandHandler : IRequestHandler<ResetMemberProfileVerificationCommand, ServiceResult<MemberDto>>
+internal sealed class ResetMemberProfileVerificationCommandHandler : IRequestHandler<ResetMemberProfileVerificationCommand, ServiceResult<MemberDto>>
 {
     private readonly IMemberProfileVerificationService _service;
 

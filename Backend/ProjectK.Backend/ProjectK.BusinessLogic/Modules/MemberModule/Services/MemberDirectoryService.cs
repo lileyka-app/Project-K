@@ -11,12 +11,12 @@ using ProjectK.Common.Rules.Shared;
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
 /// <inheritdoc />
-public sealed class MemberDirectory : IMemberDirectory
+internal sealed class MemberDirectoryService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;
 
-    public MemberDirectory(IUnitOfWork unitOfWork, IBlobReadLinks links)
+    public MemberDirectoryService(IUnitOfWork unitOfWork, IBlobReadLinks links)
     {
         _unitOfWork = unitOfWork;
         _links = links;

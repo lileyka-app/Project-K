@@ -9,14 +9,14 @@ public class LoginResponseService : ILoginResponseService
 {
     private readonly IAccessContextResolver _access;
     private readonly IJwtService _jwtService;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IRefreshTokenStore _refreshTokens;
     private readonly IAccessSnapshotFactory _snapshots;
 
     public LoginResponseService(
         IAccessContextResolver access,
         IJwtService jwtService,
-        IMemberDirectory members,
+        IMemberModule members,
         IRefreshTokenStore refreshTokens,
         IAccessSnapshotFactory snapshots)
     {

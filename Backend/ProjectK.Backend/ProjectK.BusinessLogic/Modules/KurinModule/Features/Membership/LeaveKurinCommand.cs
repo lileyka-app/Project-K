@@ -19,11 +19,11 @@ public sealed class LeaveKurinCommandHandler : IRequestHandler<LeaveKurinCommand
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccessChangeStore _accessChanges;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly MembershipMoves _moves;
     private readonly ICurrentUserContext _currentUser;
 
-    public LeaveKurinCommandHandler(IUnitOfWork unitOfWork, IAccessChangeStore accessChanges, IMemberDirectory members, MembershipMoves moves, ICurrentUserContext currentUser)
+    public LeaveKurinCommandHandler(IUnitOfWork unitOfWork, IAccessChangeStore accessChanges, IMemberModule members, MembershipMoves moves, ICurrentUserContext currentUser)
     {
         _currentUser = currentUser;
         _unitOfWork = unitOfWork;

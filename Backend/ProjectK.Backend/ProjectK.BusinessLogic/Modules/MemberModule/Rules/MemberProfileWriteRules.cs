@@ -4,13 +4,13 @@ using ProjectK.Common.Rules.Shared;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
-namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
+namespace ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 
 /// <summary>
 /// What a profile write does to the values it carries before they are stored: the shape the phones
 /// are kept in, and whether the change is big enough to send a verified profile back for a check.
 /// </summary>
-public static class MemberProfileWriteRules
+internal static class MemberProfileWriteRules
 {
     /// <summary>
     /// Puts the member's and the parents' phones into the stored shape, in place. False when one of

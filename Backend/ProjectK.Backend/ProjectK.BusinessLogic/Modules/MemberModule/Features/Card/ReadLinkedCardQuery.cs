@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 /// </summary>
 public sealed record ReadLinkedCardQuery(string Token) : IRequest<ServiceResult<PublicCardDto>>;
 
-public sealed class ReadLinkedCardQueryHandler : IRequestHandler<ReadLinkedCardQuery, ServiceResult<PublicCardDto>>
+internal sealed class ReadLinkedCardQueryHandler : IRequestHandler<ReadLinkedCardQuery, ServiceResult<PublicCardDto>>
 {
     private readonly MemberCardService _cards;
     private readonly IUnitOfWork _unitOfWork;

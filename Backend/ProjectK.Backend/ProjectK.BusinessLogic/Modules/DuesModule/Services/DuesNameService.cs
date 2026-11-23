@@ -10,9 +10,9 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 internal sealed class DuesNameService
 {
     private readonly IMembershipDirectory _memberships;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
 
-    public DuesNameService(IMembershipDirectory memberships, IMemberDirectory members)
+    public DuesNameService(IMembershipDirectory memberships, IMemberModule members)
     {
         _memberships = memberships;
         _members = members;

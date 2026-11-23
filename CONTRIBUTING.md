@@ -339,9 +339,10 @@ Moq). Клас дверей зветься як тека модуля, тож п
 ключі); `…Mapping` — `ToDto`/`ApplyTo`; `…Extensions` — лише методи-розширення (`Add…`/`Use…` хоста
 теж). Свої імена лишають `Program` і `DependencyInjection`.
 
-**«Поточна людина» — одна на весь бекенд:** `IMemberModule.GetCurrentAsync()` читає людину раз на
-запит; нових «хто я» поруч не заводимо (зараз — `ICurrentMember`). Акаунт із токена —
-`ICurrentUserContext` у `Contracts/Shared`, реалізація в API.
+**«Поточна людина» — одна на весь бекенд:** `ICurrentMember` у `Contracts/Shared` читає людину раз
+на запит (реалізація — `CurrentMemberService` модуля Member); нових «хто я» поруч не заводимо.
+Акаунт із токена — `ICurrentUserContext` там само, реалізація в API. Обидва — про запит, а не про
+модуль, тому живуть поруч, а не в дверях `IMemberModule`.
 
 **Рушій прав** в `IdentityModule` (`PermissionResolver`, `AccessContextResolver`,
 `AccessSnapshotFactory`, `CurrentPermissions`) — не права модуля, а сам механізм; у фазі Identity він

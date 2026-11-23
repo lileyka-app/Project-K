@@ -6,10 +6,10 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
-using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -21,13 +21,13 @@ public sealed class DemoSeatReader
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IMembershipDirectory _memberships;
 
     public DemoSeatReader(
         UserManager<AppUser> userManager,
         IUnitOfWork unitOfWork,
-        IMemberDirectory members,
+        IMemberModule members,
         IMembershipDirectory memberships)
     {
         _userManager = userManager;

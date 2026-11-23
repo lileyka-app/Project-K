@@ -27,7 +27,7 @@ public sealed record GetMemberDossierQuery(
 /// have earned — are asked for through those modules' contracts and never joined to. That is the
 /// whole point of the shape: the same composition works when those modules answer over a network.
 /// </summary>
-public sealed class GetMemberDossierQueryHandler
+internal sealed class GetMemberDossierQueryHandler
     : IRequestHandler<GetMemberDossierQuery, ServiceResult<MemberDossierDto>>
 {
     private readonly IUnitOfWork _unitOfWork;

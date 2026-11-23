@@ -2,6 +2,7 @@ using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.ProbesAndBadgesModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.Common.Contracts.MemberModule;
 
@@ -14,7 +15,7 @@ namespace ProjectK.Common.Contracts.MemberModule;
 /// "one by key" would turn every list into N calls, and N round trips once the module moves out.
 /// </para>
 /// </summary>
-public interface IMemberDirectory
+public interface IMemberModule
 {
     Task<bool> ExistsAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
@@ -104,4 +105,16 @@ public interface IMemberDirectory
     /// about the whole table; nothing else should need it.
     /// </summary>
     Task<IReadOnlyCollection<MemberSummaryModel>> GetAllAsync(CancellationToken cancellationToken = default);
+    /// <summary>
+    /// For a roster import: opens a member record and places the person. The new member's key; null
+    /// when it could not be written. Runs the member module's own use case, so the rules of writing a
+    /// person stay where they are, and the whole file lands in one transaction.
+    /// </summary>
+    Task<Guid?> CreateImportedAsync(ImportedMemberModel person, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// For a roster import: opens an account and sends the activation letter. Conflict when the person
+    /// already has an account; the result says whether the letter went out.
+    /// </summary>
+    Task<ServiceResult<MemberInvitationModel>> InviteImportedAsync(Guid memberKey, CancellationToken cancellationToken = default);
 }

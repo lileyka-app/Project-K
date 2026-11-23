@@ -13,8 +13,8 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MembershipHandlers;
 
@@ -28,7 +28,7 @@ public class JoinKurinByPublicIdTests
     private const string Code = "PL-4F7K2-9M4A1";
 
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IGroupRepository> _groups = new();

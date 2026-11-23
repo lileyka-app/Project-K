@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
@@ -39,7 +40,7 @@ public sealed class UpsertMemberAwardCommand : IRequest<ServiceResult<MemberAwar
     public string? Note { get; set; }
 }
 
-public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemberAwardCommand, ServiceResult<MemberAwardDto>>
+internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemberAwardCommand, ServiceResult<MemberAwardDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;
@@ -346,7 +347,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
 /// stored <see cref="DateTime.MinValue"/> — the card then read «0001». It was found by sending
 /// the field under the wrong name, which is exactly how a client would meet it.
 /// </summary>
-public sealed class UpsertMemberAwardCommandValidator : AbstractValidator<UpsertMemberAwardCommand>
+internal sealed class UpsertMemberAwardCommandValidator : AbstractValidator<UpsertMemberAwardCommand>
 {
     /// <summary>
     /// A little slack so a провід in a zone ahead of UTC can record today's відзначення today.

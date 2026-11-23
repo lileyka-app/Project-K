@@ -10,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Life;
 /// <summary>The вишколи, табори and заходи the person wrote into their life story.</summary>
 public sealed record GetMyLifeEntriesQuery : IRequest<ServiceResult<IReadOnlyList<MemberLifeEntryDto>>>;
 
-public sealed class GetMyLifeEntriesQueryHandler : IRequestHandler<GetMyLifeEntriesQuery, ServiceResult<IReadOnlyList<MemberLifeEntryDto>>>
+internal sealed class GetMyLifeEntriesQueryHandler : IRequestHandler<GetMyLifeEntriesQuery, ServiceResult<IReadOnlyList<MemberLifeEntryDto>>>
 {
     private readonly ICurrentMember _owner;
     private readonly IUnitOfWork _unitOfWork;

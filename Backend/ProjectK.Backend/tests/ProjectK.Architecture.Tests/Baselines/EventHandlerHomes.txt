@@ -1,5 +1,3 @@
-AccountActivatedEventHandler
-AccountContactSyncEventHandler
 MembershipAccountSyncEventHandler
 MembershipCleanupEventHandler
 MembershipPlacementSyncEventHandler

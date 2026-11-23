@@ -19,7 +19,7 @@ internal sealed class ScoreBookService
     private readonly IAgendaModule _agenda;
     private readonly IKurinDirectory _kurins;
     private readonly IMembershipDirectory _memberships;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IScoreFactService _facts;
     private readonly TimeProvider _time;
 
@@ -28,7 +28,7 @@ internal sealed class ScoreBookService
         IAgendaModule agenda,
         IKurinDirectory kurins,
         IMembershipDirectory memberships,
-        IMemberDirectory members,
+        IMemberModule members,
         IScoreFactService facts,
         TimeProvider time)
     {

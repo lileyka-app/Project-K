@@ -20,7 +20,7 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Onboarding;
 public class SubmitWaitlistRegistrationHandlerTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IMemberDirectory> _memberDirectory = new();
+    private readonly Mock<IMemberModule> _memberDirectory = new();
     private readonly Mock<IWaitlistRepository> _waitlistRepository = new();
     private readonly Mock<IMemberRepository> _memberRepository = new();
     private readonly Mock<UserManager<AppUser>> _userManager;

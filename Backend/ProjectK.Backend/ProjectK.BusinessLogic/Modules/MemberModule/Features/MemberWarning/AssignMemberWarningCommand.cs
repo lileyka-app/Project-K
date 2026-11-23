@@ -29,7 +29,7 @@ public sealed class AssignMemberWarningCommand : IRequest<ServiceResult<MemberWa
     public MemberWarningLevel Level { get; }
 }
 
-public sealed class AssignMemberWarningCommandHandler : IRequestHandler<AssignMemberWarningCommand, ServiceResult<MemberWarningDto>>
+internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<AssignMemberWarningCommand, ServiceResult<MemberWarningDto>>
 {
     private static readonly IReadOnlyDictionary<MemberWarningLevel, int> LevelDurationsInMonths =
         new Dictionary<MemberWarningLevel, int>

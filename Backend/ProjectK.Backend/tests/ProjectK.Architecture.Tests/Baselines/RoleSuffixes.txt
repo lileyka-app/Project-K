@@ -31,7 +31,6 @@ ChannelPushQueue
 ClosedXmlSpreadsheetReader
 ClosedXmlSpreadsheetWriter
 CompositePhotoReferenceReader
-CurrentMember
 CurrentPermissions
 DemoSeatReader
 DisabledPushQueue
@@ -48,7 +47,6 @@ IActivityLogger
 IBackendCache
 IBlobReadLinks
 ICalendarFeedStore
-ICardTokenSigner
 ICurrentMember
 ICurrentPermissions
 IDomainEvent
@@ -63,11 +61,8 @@ IKurinReportMedia
 IKurinReportPdfRenderer
 IKurinTagDirectory
 IKurinTagVisibility
-ILifeStoryPdfRenderer
 ILoginThrottle
-IMemberDirectory
 IMemberFieldAccess
-IMemberImportWriter
 IMemberPersonalData
 IMembershipDirectory
 IMfaEnforcementReader
@@ -102,11 +97,8 @@ KurinTagVisibility
 LifeStoryPdfRenderer
 LogProblemReporter
 LoginThrottle
-MemberDirectory
 MemberFieldAccess
-MemberImportWriter
 MemberPhotoReferenceReader
-MemberTrail
 MembershipAskRoute
 MembershipAskRouting
 MembershipDirectory

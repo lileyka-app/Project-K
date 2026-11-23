@@ -41,7 +41,7 @@ public class KurinArchiveHandlerTests
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly Mock<ICurrentPermissions> _permissions = new();
     private readonly Mock<IResourceScopeRepository> _scopes = ScopeFacts.Repository();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IJwtService> _jwt = new();
     private readonly Mock<IReauthentication> _reauth = new();
     private readonly Mock<IAuditModule> _audit = new();
@@ -88,7 +88,7 @@ public class KurinArchiveHandlerTests
         }
     }
 
-    private ArchiveReach Reach() => new(_user.Object, _permissions.Object, UnitOfWorks.WithScopes(_scopes.Object), new CurrentMember(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), ScopeFacts.Reader(_scopes.Object));
+    private ArchiveReach Reach() => new(_user.Object, _permissions.Object, UnitOfWorks.WithScopes(_scopes.Object), new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), ScopeFacts.Reader(_scopes.Object));
     private ArchiveDangerZoneService Zone() => new(_zones, _jwt.Object, _reauth.Object, _user.Object, _time);
     private ArchiveDeletionService Gate() => new(Reach(), Zone(), _user.Object, _audit.Object);
 
@@ -205,7 +205,7 @@ public class KurinArchiveHandlerTests
         _reauth.Setup(r => r.VerifyAsync(_userKey, "nope", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ReauthenticationModel(ReauthenticationOutcome.Wrong, ReauthenticationMethod.Password));
         var events = new Mock<IDomainEventPublisher>();
-        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMember(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), _audit.Object, events.Object);
+        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), _audit.Object, events.Object);
 
         var result = await handler.Handle(new EnterArchiveDangerZoneCommand(_kurinKey, "nope", null), default);
 
@@ -222,7 +222,7 @@ public class KurinArchiveHandlerTests
         _reauth.Setup(r => r.VerifyAsync(_userKey, "right", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ReauthenticationModel(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, Stamp));
         var events = new Mock<IDomainEventPublisher>();
-        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMember(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), _audit.Object, events.Object);
+        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), _audit.Object, events.Object);
 
         var result = await handler.Handle(new EnterArchiveDangerZoneCommand(_kurinKey, "right", null), default);
 
@@ -240,7 +240,7 @@ public class KurinArchiveHandlerTests
         _reauth.Setup(r => r.VerifyAsync(_userKey, "right", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ReauthenticationModel(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, Stamp, "Олена Адмін"));
         var events = new Mock<IDomainEventPublisher>();
-        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMember(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), _audit.Object, events.Object);
+        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), _audit.Object, events.Object);
 
         await handler.Handle(new EnterArchiveDangerZoneCommand(_kurinKey, "right", null), default);
 

@@ -14,8 +14,8 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.LeadershipHandlers;
 
@@ -24,7 +24,7 @@ public class UpsertLeadershipHandlerTests
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
     private readonly Mock<ILeadershipRepository> _leadershipRepoMock = new();
     private readonly Mock<IKurinRepository> _kurinsMock = new();
-    private readonly Mock<IMemberDirectory> _membersMock = new();
+    private readonly Mock<IMemberModule> _membersMock = new();
     private readonly Mock<IBackendCache> _cacheMock = new();
     private readonly Mock<IAccessChangeStore> _accessChangesMock = new();
     private readonly Mock<ProjectK.Common.Contracts.Shared.ICurrentUserContext> _currentUserContextMock = new();

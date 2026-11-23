@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
@@ -133,10 +134,10 @@ public class MemberBoundaryRules
         "ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.UpsertMemberAwardCommandHandler",
         "ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning.AssignMemberWarningCommandHandler",
         "ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning.CancelMemberWarningCommandHandler",
-        "ProjectK.BusinessLogic.Modules.MemberModule.Services.CurrentMember",
+        "ProjectK.BusinessLogic.Modules.MemberModule.Services.CurrentMemberService",
         "ProjectK.BusinessLogic.Modules.MemberModule.Services.MemberCardService",
         "ProjectK.BusinessLogic.Modules.MemberModule.Services.MemberProfileVerificationService",
-        "ProjectK.BusinessLogic.Modules.MemberModule.Services.MemberProfileWriteRules",
+        "ProjectK.BusinessLogic.Modules.MemberModule.Rules.MemberProfileWriteRules",
         "ProjectK.Common.Dtos.MemberModule.LeadershipHistoryDto",
         "ProjectK.Common.Dtos.MemberModule.MemberDossierDto",
         "ProjectK.Common.Dtos.MemberModule.MemberDto",

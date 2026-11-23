@@ -14,16 +14,16 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 /// </summary>
 public sealed record GetMyTransferCodeQuery : IRequest<ServiceResult<CardCodeDto>>;
 
-public sealed class GetMyTransferCodeQueryHandler : IRequestHandler<GetMyTransferCodeQuery, ServiceResult<CardCodeDto>>
+internal sealed class GetMyTransferCodeQueryHandler : IRequestHandler<GetMyTransferCodeQuery, ServiceResult<CardCodeDto>>
 {
     public const string TransferPath = "/kurin/transfers?code=";
 
     private readonly ICurrentMember _me;
     private readonly MemberCardService _cards;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IQrCodeService _qrCodes;
 
-    public GetMyTransferCodeQueryHandler(ICurrentMember me, MemberCardService cards, IMemberDirectory members, IQrCodeService qrCodes)
+    public GetMyTransferCodeQueryHandler(ICurrentMember me, MemberCardService cards, IMemberModule members, IQrCodeService qrCodes)
     {
         _me = me;
         _cards = cards;

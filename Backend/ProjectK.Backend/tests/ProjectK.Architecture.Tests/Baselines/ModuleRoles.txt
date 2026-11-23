@@ -63,15 +63,5 @@ KurinModule.RosterRow
 KurinModule.RosterValueRules
 KurinModule.RowOutcome
 KurinModule.RowResult
-MemberModule.AccountActivatedEventHandler
-MemberModule.AccountContactSyncEventHandler
-MemberModule.CurrentMember
-MemberModule.HiddenDataOnWriteRules
-MemberModule.MemberCardFieldRules
-MemberModule.MemberDirectory
-MemberModule.MemberImportWriter
-MemberModule.MemberProfileWriteRules
-MemberModule.MemberTrail
-MemberModule.PlastLevelHistoryRules
 ProbesAndBadgesModule.CampCertificateHandlerBase
 ProbesAndBadgesModule.ProbeStart

@@ -27,7 +27,7 @@ public sealed class CancelMemberWarningCommand : IRequest<ServiceResult<MemberWa
     public Guid WarningKey { get; }
 }
 
-public sealed class CancelMemberWarningCommandHandler : IRequestHandler<CancelMemberWarningCommand, ServiceResult<MemberWarningDto>>
+internal sealed class CancelMemberWarningCommandHandler : IRequestHandler<CancelMemberWarningCommand, ServiceResult<MemberWarningDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;

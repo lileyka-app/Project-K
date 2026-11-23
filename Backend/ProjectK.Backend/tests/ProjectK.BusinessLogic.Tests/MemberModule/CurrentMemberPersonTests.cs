@@ -17,17 +17,17 @@ public class CurrentMemberPersonTests
     private static readonly Guid User = Guid.NewGuid();
     private static readonly Guid Person = Guid.NewGuid();
 
-    private static CurrentMember Reader(IReadOnlyList<PlastLevel> levels, params MembershipDto[] memberships)
+    private static CurrentMemberService Reader(IReadOnlyList<PlastLevel> levels, params MembershipDto[] memberships)
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(User);
         var directory = new Mock<IMembershipDirectory>();
         directory.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(memberships);
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));
         members.Setup(m => m.GetLevelsAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync(levels);
-        return new CurrentMember(user.Object, members.Object, directory.Object);
+        return new CurrentMemberService(user.Object, members.Object, directory.Object);
     }
 
     private static MembershipDto In(KurinBranch branch, MembershipKind kind = MembershipKind.Youth) =>
@@ -62,11 +62,11 @@ public class CurrentMemberPersonTests
     [Fact]
     public async Task NobodyBehindTheAccount_IsNobody()
     {
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(User);
 
-        (await new CurrentMember(user.Object, members.Object, Mock.Of<IMembershipDirectory>()).ReadPersonAsync(CancellationToken.None)).Should().BeNull();
+        (await new CurrentMemberService(user.Object, members.Object, Mock.Of<IMembershipDirectory>()).ReadPersonAsync(CancellationToken.None)).Should().BeNull();
     }
 
     [Fact]

@@ -8,9 +8,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.SavedAccount;
 
@@ -27,7 +27,7 @@ public sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAccou
     private readonly IRefreshTokenStore _refreshTokens;
     private readonly UserManager<AppUser> _userManager;
     private readonly IAccessContextResolver _access;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IBlobReadLinks _links;
 
     public GetSavedAccountsQueryHandler(
@@ -35,7 +35,7 @@ public sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAccou
         IRefreshTokenStore refreshTokens,
         UserManager<AppUser> userManager,
         IAccessContextResolver access,
-        IMemberDirectory members,
+        IMemberModule members,
         IBlobReadLinks links)
     {
         _saved = saved;

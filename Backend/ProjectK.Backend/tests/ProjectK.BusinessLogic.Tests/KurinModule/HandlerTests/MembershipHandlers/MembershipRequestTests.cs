@@ -41,7 +41,7 @@ public class MembershipRequestTests
     private readonly Mock<IMembershipRequestRepository> _requests = new();
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Dictionary<Guid, KurinBranch> _branches = new();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IDuesModule> _dues = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<ICurrentUserContext> _user = new();
@@ -672,7 +672,7 @@ public class MembershipRequestTests
     }
 
     private AnswerMyInvitationCommandHandler Answer() =>
-        new(_unitOfWork.Object, new CurrentMember(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), Moves(), Routing(), _events.Object, _user.Object, Mock.Of<IAccessChangeStore>(), _time);
+        new(_unitOfWork.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), Moves(), Routing(), _events.Object, _user.Object, Mock.Of<IAccessChangeStore>(), _time);
 
     [Fact]
     public async Task AcceptingAnInvitation_AddsAMembership_AndClosesNothing()

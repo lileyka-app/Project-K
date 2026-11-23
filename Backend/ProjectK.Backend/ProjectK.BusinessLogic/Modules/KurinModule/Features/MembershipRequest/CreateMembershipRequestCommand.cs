@@ -46,7 +46,7 @@ public sealed class CreateMembershipRequestCommandHandler
     : IRequestHandler<CreateMembershipRequestCommand, ServiceResult<MembershipRequestSentDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly MembershipMoves _moves;
     private readonly MembershipAskRouting _routing;
     private readonly IDomainEventPublisher _events;
@@ -56,7 +56,7 @@ public sealed class CreateMembershipRequestCommandHandler
 
     public CreateMembershipRequestCommandHandler(
         IUnitOfWork unitOfWork,
-        IMemberDirectory members,
+        IMemberModule members,
         MembershipMoves moves,
         MembershipAskRouting routing,
         IDomainEventPublisher events,

@@ -24,7 +24,7 @@ public sealed record DeleteArchivedMembershipCommand(Guid KurinKey, Guid Members
 public sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<DeleteArchivedMembershipCommand, ServiceResult<ArchiveDeletionDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly ArchiveDeletionService _gate;
     private readonly IAuditModule _audit;
     private readonly IDuesModule _dues;
@@ -32,7 +32,7 @@ public sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<Del
 
     public DeleteArchivedMembershipCommandHandler(
         IUnitOfWork unitOfWork,
-        IMemberDirectory members,
+        IMemberModule members,
         ArchiveDeletionService gate,
         IAuditModule audit,
         IDuesModule dues,

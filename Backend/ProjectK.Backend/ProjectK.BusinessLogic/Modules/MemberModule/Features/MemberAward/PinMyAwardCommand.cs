@@ -20,7 +20,7 @@ public sealed class PinMyAwardCommand : IRequest<ServiceResult<Unit>>
     public bool Pinned { get; set; }
 }
 
-public sealed class PinMyAwardCommandValidator : AbstractValidator<PinMyAwardCommand>
+internal sealed class PinMyAwardCommandValidator : AbstractValidator<PinMyAwardCommand>
 {
     public PinMyAwardCommandValidator()
     {
@@ -32,7 +32,7 @@ public sealed class PinMyAwardCommandValidator : AbstractValidator<PinMyAwardCom
     }
 }
 
-public sealed class PinMyAwardCommandHandler : IRequestHandler<PinMyAwardCommand, ServiceResult<Unit>>
+internal sealed class PinMyAwardCommandHandler : IRequestHandler<PinMyAwardCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentMember _currentMember;

@@ -29,10 +29,10 @@ public sealed class ReviewMemberAwardCommand : IRequest<ServiceResult<MemberAwar
     public bool? IsApproved { get; set; }
 }
 
-public sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemberAwardCommand, ServiceResult<MemberAwardDto>>
+internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemberAwardCommand, ServiceResult<MemberAwardDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IResourceAccessService _access;
@@ -40,7 +40,7 @@ public sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemb
 
     public ReviewMemberAwardCommandHandler(
         IUnitOfWork unitOfWork,
-        IMemberDirectory members,
+        IMemberModule members,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IResourceAccessService access,
@@ -141,7 +141,7 @@ public sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemb
 /// A review has to say which way it went. Left as a plain <c>bool</c> this defaulted to
 /// <c>false</c>, so a body that never mentioned the verdict quietly refused the відзначення.
 /// </summary>
-public sealed class ReviewMemberAwardCommandValidator : AbstractValidator<ReviewMemberAwardCommand>
+internal sealed class ReviewMemberAwardCommandValidator : AbstractValidator<ReviewMemberAwardCommand>
 {
     public ReviewMemberAwardCommandValidator()
     {

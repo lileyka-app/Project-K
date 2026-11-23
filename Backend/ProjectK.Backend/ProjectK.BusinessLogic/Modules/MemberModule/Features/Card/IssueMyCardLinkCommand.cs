@@ -4,15 +4,15 @@ using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 
 /// <summary>Makes a permanent card link, replacing any earlier one: the old link stops working.</summary>
 public sealed record IssueMyCardLinkCommand : IRequest<ServiceResult<MyCardDto>>;
 
-public sealed class IssueMyCardLinkCommandHandler : IRequestHandler<IssueMyCardLinkCommand, ServiceResult<MyCardDto>>
+internal sealed class IssueMyCardLinkCommandHandler : IRequestHandler<IssueMyCardLinkCommand, ServiceResult<MyCardDto>>
 {
     private readonly ICurrentMember _me;
     private readonly MemberCardService _cards;

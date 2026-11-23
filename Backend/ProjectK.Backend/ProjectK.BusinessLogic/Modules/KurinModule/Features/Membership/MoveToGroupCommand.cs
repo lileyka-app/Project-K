@@ -24,7 +24,7 @@ public sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupComma
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccessChangeStore _accessChanges;
     private readonly IDomainEventPublisher _events;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IAuditModule _audit;
     private readonly ICurrentUserContext _currentUser;
 
@@ -32,7 +32,7 @@ public sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupComma
         IUnitOfWork unitOfWork,
         IDomainEventPublisher events,
         IAccessChangeStore accessChanges,
-        IMemberDirectory members,
+        IMemberModule members,
         IAuditModule audit,
         ICurrentUserContext currentUser)
     {

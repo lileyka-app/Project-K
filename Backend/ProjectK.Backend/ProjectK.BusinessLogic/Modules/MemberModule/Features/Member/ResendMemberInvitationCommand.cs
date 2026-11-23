@@ -17,7 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// </summary>
 public sealed record ResendMemberInvitationCommand(Guid MemberKey) : IRequest<ServiceResult<Guid>>;
 
-public sealed class ResendMemberInvitationCommandHandler
+internal sealed class ResendMemberInvitationCommandHandler
     : IRequestHandler<ResendMemberInvitationCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork;

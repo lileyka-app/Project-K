@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
@@ -59,7 +60,7 @@ public sealed class UpsertMemberProfileCommand : IRequest<ServiceResult<MemberPr
     public bool ApplyCardFields { get; set; }
 }
 
-public sealed class UpsertMemberProfileCommandHandler
+internal sealed class UpsertMemberProfileCommandHandler
     : IRequestHandler<UpsertMemberProfileCommand, ServiceResult<MemberProfileWriteModel>>
 {
     // Placement is the kurin's to record, so writing a member still means asking the kurin
@@ -100,7 +101,7 @@ public sealed class UpsertMemberProfileCommandHandler
         CancellationToken cancellationToken)
     {
         var existing = await _kurinData.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
-        var before = existing is null ? null : MemberTrail.Of(existing);
+        var before = existing is null ? null : MemberTrailRules.Of(existing);
 
         // Where they already stand. The record does not say any more, so it is read from the
         // membership — and it is what the request is measured against. Someone in two kurins is
@@ -296,7 +297,7 @@ public sealed class UpsertMemberProfileCommandHandler
             _kurinData.Members.Update(existing, cancellationToken);
         }
 
-        if (MemberTrail.RecordOf(existing, before, kurinKey, _currentUserContext.KurinKey) is { } record)
+        if (MemberTrailRules.RecordOf(existing, before, kurinKey, _currentUserContext.KurinKey) is { } record)
         {
             await _audit.RecordAsync(record, cancellationToken);
         }

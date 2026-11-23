@@ -5,7 +5,7 @@ namespace ProjectK.Common.Contracts.MemberModule;
 /// nobody can make one, and short enough for a QR a phone camera reads at a glance. Nothing is
 /// stored; a token stops working when it expires.
 /// </summary>
-public interface ICardTokenSigner
+public interface ICardTokenService
 {
     string Sign(Guid memberKey, DateTime expiresAtUtc);
 

@@ -3,14 +3,14 @@ using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Rules.MemberModule;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
-namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
+namespace ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 
 /// <summary>
 /// Write protection for the groups of <see cref="MemberDataFieldRules"/> the writer may not see. Their
 /// form showed «Приховано» and sent blanks back, so whatever came for those groups counts as not
 /// sent and the stored values stay.
 /// </summary>
-public static class HiddenDataOnWriteRules
+internal static class HiddenDataOnWriteRules
 {
     /// <summary>Puts the stored values of every hidden group back into <paramref name="request"/>.</summary>
     public static void KeepStored(IReadOnlySet<MemberDataGroup> hidden, UpsertMemberProfileCommand request, MemberEntity existing)

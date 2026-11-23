@@ -1,6 +1,7 @@
 using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.MemberModule;

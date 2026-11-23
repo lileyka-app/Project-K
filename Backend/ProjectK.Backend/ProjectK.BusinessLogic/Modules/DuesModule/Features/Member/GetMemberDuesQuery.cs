@@ -29,7 +29,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
     private readonly DuesLedgerService _ledgers;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IResourceAccessService _resourceAccess;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
@@ -41,7 +41,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
         DuesLedgerService ledgers,
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
-        IMemberDirectory members,
+        IMemberModule members,
         IResourceAccessService resourceAccess,
         ICurrentUserContext currentUser,
         TimeProvider time,

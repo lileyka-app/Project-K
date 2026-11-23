@@ -12,8 +12,8 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Onboarding;
 
@@ -27,7 +27,7 @@ public class ActivateAccountHandlerTests
     private static readonly DateTimeOffset Now = new(2026, 8, 30, 12, 0, 0, TimeSpan.Zero);
 
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IMemberDirectory> _memberDirectory = new();
+    private readonly Mock<IMemberModule> _memberDirectory = new();
     private readonly Mock<IInvitationRepository> _invitations = new();
     private readonly Mock<IWaitlistRepository> _waitlistEntries = new();
     private readonly Mock<IMemberRepository> _members = new();

@@ -37,11 +37,11 @@ public class MemberDuesWithoutAccountTests
             new DuesLedgerService(dues.Object, Mock.Of<IDuesAccrualService>()),
             unitOfWork.Object,
             _memberships.Object,
-            Mock.Of<IMemberDirectory>(),
+            Mock.Of<IMemberModule>(),
             Mock.Of<IResourceAccessService>(),
             user.Object,
             new FixedTimeProvider(new DateTimeOffset(2026, 10, 6, 12, 0, 0, TimeSpan.Zero)),
-            KraiProfiles.Paying(Kurin, KraiDuesRules.Stanytsia), new DuesNameService(_memberships.Object, Mock.Of<IMemberDirectory>()), new DuesKraiService(KraiProfiles.Paying(Kurin, KraiDuesRules.Stanytsia)));
+            KraiProfiles.Paying(Kurin, KraiDuesRules.Stanytsia), new DuesNameService(_memberships.Object, Mock.Of<IMemberModule>()), new DuesKraiService(KraiProfiles.Paying(Kurin, KraiDuesRules.Stanytsia)));
     }
 
     [Fact]

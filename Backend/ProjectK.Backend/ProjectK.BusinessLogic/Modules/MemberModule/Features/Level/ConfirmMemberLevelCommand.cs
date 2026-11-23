@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Level;
 /// </summary>
 public sealed record ConfirmMemberLevelCommand(Guid MemberKey, Guid PlastLevelHistoryKey) : IRequest<ServiceResult<PlastLevelHistoryDto>>;
 
-public sealed class ConfirmMemberLevelCommandHandler : IRequestHandler<ConfirmMemberLevelCommand, ServiceResult<PlastLevelHistoryDto>>
+internal sealed class ConfirmMemberLevelCommandHandler : IRequestHandler<ConfirmMemberLevelCommand, ServiceResult<PlastLevelHistoryDto>>
 {
     private readonly PlastLevelConfirmationService _confirmation;
 

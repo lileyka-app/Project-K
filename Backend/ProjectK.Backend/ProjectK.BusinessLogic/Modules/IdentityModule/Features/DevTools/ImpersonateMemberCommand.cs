@@ -8,9 +8,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 
@@ -26,7 +26,7 @@ public sealed class ImpersonateMemberCommandHandler : IRequestHandler<Impersonat
     public const string PersonRole = "Person";
 
     private readonly UserManager<AppUser> _userManager;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IMembershipDirectory _memberships;
     private readonly ILoginResponseService _loginResponseService;
     private readonly IJwtService _jwtService;
@@ -35,7 +35,7 @@ public sealed class ImpersonateMemberCommandHandler : IRequestHandler<Impersonat
 
     public ImpersonateMemberCommandHandler(
         UserManager<AppUser> userManager,
-        IMemberDirectory members,
+        IMemberModule members,
         IMembershipDirectory memberships,
         ILoginResponseService loginResponseService,
         IJwtService jwtService,

@@ -41,8 +41,8 @@ public class MemberCardServiceTests
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IKurinCardSharingRepository> _kurinSharing = new();
     private readonly Mock<IMemberCardShareRepository> _shares = new();
-    private readonly Mock<IMemberDirectory> _members = new();
-    private readonly Mock<ICardTokenSigner> _signer = new();
+    private readonly Mock<IMemberModule> _members = new();
+    private readonly Mock<ICardTokenService> _signer = new();
     private readonly Mock<IResourceScopeRepository> _scope = ScopeFacts.Repository();
     private readonly Mock<IHonoursCatalogService> _honours = new();
     private readonly List<KurinCardSharing> _settings = [];

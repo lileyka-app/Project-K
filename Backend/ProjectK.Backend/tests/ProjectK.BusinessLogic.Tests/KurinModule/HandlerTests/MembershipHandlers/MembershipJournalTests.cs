@@ -26,7 +26,7 @@ public class MembershipJournalTests
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IGroupRepository> _groups = new();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
 

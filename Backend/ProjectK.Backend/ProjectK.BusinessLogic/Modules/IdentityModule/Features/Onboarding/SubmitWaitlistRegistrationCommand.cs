@@ -117,7 +117,7 @@ public sealed class SubmitWaitlistRegistrationCommandValidator : AbstractValidat
 public sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<SubmitWaitlistRegistrationCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly UserManager<AppUser> _userManager;
     private readonly IEmailService _emailService;
     private readonly INotificationsModule _notifications;
@@ -125,7 +125,7 @@ public sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<S
 
     public SubmitWaitlistRegistrationCommandHandler(
         IUnitOfWork unitOfWork,
-        IMemberDirectory members,
+        IMemberModule members,
         UserManager<AppUser> userManager,
         IEmailService emailService,
         INotificationsModule notifications,

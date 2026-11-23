@@ -1,5 +1,6 @@
 using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
@@ -147,18 +148,18 @@ public class MemberProfileWriteRulesTests
         var member = Stored();
         var acting = Guid.NewGuid();
 
-        var added = MemberTrail.RecordOf(member, before: null, KurinKey, acting);
+        var added = MemberTrailRules.RecordOf(member, before: null, KurinKey, acting);
         added!.Action.Should().Be(AuditActionRules.Member.Added);
         added.Area.Should().Be(AuditArea.Member);
         added.KurinKey.Should().Be(KurinKey);
 
-        var before = MemberTrail.Of(member);
-        MemberTrail.RecordOf(member, before, KurinKey, acting).Should().BeNull();
+        var before = MemberTrailRules.Of(member);
+        MemberTrailRules.RecordOf(member, before, KurinKey, acting).Should().BeNull();
 
         member.School = "New school";
-        var changed = MemberTrail.RecordOf(member, before, KurinKey, acting);
+        var changed = MemberTrailRules.RecordOf(member, before, KurinKey, acting);
         changed!.Action.Should().Be(AuditActionRules.Member.Changed);
         changed.KurinKey.Should().Be(acting);
-        MemberTrail.RecordOf(member, before, KurinKey, actingKurinKey: null)!.KurinKey.Should().Be(KurinKey);
+        MemberTrailRules.RecordOf(member, before, KurinKey, actingKurinKey: null)!.KurinKey.Should().Be(KurinKey);
     }
 }

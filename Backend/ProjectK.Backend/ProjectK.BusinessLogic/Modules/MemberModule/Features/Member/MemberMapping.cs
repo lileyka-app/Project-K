@@ -4,16 +4,16 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.MemberModule;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
 /// <summary>A person's card and its pieces as the client reads them, and the profile write onto the record.</summary>
-public static class MemberMapping
+internal static class MemberMapping
 {
     /// <summary>
     /// The person's own record. Where they stand, what they run, their account and their tags live

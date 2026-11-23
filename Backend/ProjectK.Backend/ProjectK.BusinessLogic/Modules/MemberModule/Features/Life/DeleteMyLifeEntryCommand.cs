@@ -8,7 +8,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Life;
 
 public sealed record DeleteMyLifeEntryCommand(Guid Key) : IRequest<ServiceResult<Unit>>;
 
-public sealed class DeleteMyLifeEntryCommandHandler : IRequestHandler<DeleteMyLifeEntryCommand, ServiceResult<Unit>>
+internal sealed class DeleteMyLifeEntryCommandHandler : IRequestHandler<DeleteMyLifeEntryCommand, ServiceResult<Unit>>
 {
     private readonly ICurrentMember _owner;
     private readonly IUnitOfWork _unitOfWork;

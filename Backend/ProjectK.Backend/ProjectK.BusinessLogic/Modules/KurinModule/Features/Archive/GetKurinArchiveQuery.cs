@@ -6,9 +6,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -21,10 +21,10 @@ public sealed record GetKurinArchiveQuery(Guid KurinKey) : IRequest<ServiceResul
 public sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiveQuery, ServiceResult<KurinArchiveDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly ArchiveReach _reach;
 
-    public GetKurinArchiveQueryHandler(IUnitOfWork unitOfWork, IMemberDirectory members, ArchiveReach reach)
+    public GetKurinArchiveQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveReach reach)
     {
         _unitOfWork = unitOfWork;
         _members = members;

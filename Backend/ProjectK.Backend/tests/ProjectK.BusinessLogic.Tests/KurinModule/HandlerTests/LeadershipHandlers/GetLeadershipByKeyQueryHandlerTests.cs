@@ -19,7 +19,7 @@ public class GetLeadershipByKeyHandlerTests
     public GetLeadershipByKeyHandlerTests()
     {
         _unitOfWorkMock.Setup(u => u.Leaderships).Returns(_leadershipRepoMock.Object);
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members
             .Setup(m => m.GetLookupsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, MemberLookupDto>());

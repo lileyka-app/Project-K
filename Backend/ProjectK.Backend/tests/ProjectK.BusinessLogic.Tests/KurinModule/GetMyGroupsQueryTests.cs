@@ -39,7 +39,7 @@ public class GetMyGroupsQueryTests
         [
             new MembershipDto(Guid.NewGuid(), Kurin, 51, KurinBranch.UPYu, null, ownGroup, null, MembershipKind.Youth, DateTime.UtcNow, null)
         ]);
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));
         members.Setup(m => m.GetLevelsAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
@@ -60,7 +60,7 @@ public class GetMyGroupsQueryTests
             .ReturnsAsync(holdsOffice ? [new MemberOfficeModel(LeadershipType.Group, LeadershipRole.Hurtkoviy)] : []);
 
         return new GetMyGroupsQueryHandler(
-            new CurrentMember(user.Object, members.Object, memberships.Object), offices.Object, UnitOfWorks.WithScopes(scopes.Object, unitOfWork), links.Object, user.Object, ScopeFacts.Reader(scopes.Object));
+            new CurrentMemberService(user.Object, members.Object, memberships.Object), offices.Object, UnitOfWorks.WithScopes(scopes.Object, unitOfWork), links.Object, user.Object, ScopeFacts.Reader(scopes.Object));
     }
 
     [Fact]

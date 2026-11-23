@@ -24,7 +24,7 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 public class DeleteMemberHandlerTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
-    private readonly Mock<IMemberDirectory> _memberDirectory = new();
+    private readonly Mock<IMemberModule> _memberDirectory = new();
     private readonly Mock<IMemberRepository> _memberRepository = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<IAgendaItemRepository> _agendaItemRepositoryMock = new();

@@ -22,9 +22,9 @@ public sealed class GetLeadershipByTypeQuery : IRequest<ServiceResult<Leadership
 public sealed class GetLeadershipByTypeQueryHandler : IRequestHandler<GetLeadershipByTypeQuery, ServiceResult<LeadershipDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
 
-    public GetLeadershipByTypeQueryHandler(IUnitOfWork unitOfWork, IMemberDirectory members)
+    public GetLeadershipByTypeQueryHandler(IUnitOfWork unitOfWork, IMemberModule members)
     {
         _unitOfWork = unitOfWork;
         _members = members;

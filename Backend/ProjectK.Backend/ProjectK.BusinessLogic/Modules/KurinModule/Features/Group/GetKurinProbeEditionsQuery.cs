@@ -25,7 +25,7 @@ public sealed class GetKurinProbeEditionsQueryHandler : IRequestHandler<GetKurin
     private readonly IUnitOfWork _unitOfWork;
     private readonly IProbesCatalogService _catalog;
     private readonly IProbesAndBadgesModule _holds;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IResourceAccessService _access;
     private readonly IMembershipDirectory _memberships;
 
@@ -33,7 +33,7 @@ public sealed class GetKurinProbeEditionsQueryHandler : IRequestHandler<GetKurin
         IUnitOfWork unitOfWork,
         IProbesCatalogService catalog,
         IProbesAndBadgesModule holds,
-        IMemberDirectory members,
+        IMemberModule members,
         IResourceAccessService access,
         IMembershipDirectory memberships)
     {

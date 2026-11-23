@@ -6,7 +6,7 @@ using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Life;
 
-public static class LifeMapping
+internal static class LifeMapping
 {
     /// <summary>How many lines one life story may hold, so a script cannot fill the table.</summary>
     public const int MaxPerPerson = 500;

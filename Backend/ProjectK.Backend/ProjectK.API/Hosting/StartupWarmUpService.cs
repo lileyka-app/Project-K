@@ -57,7 +57,7 @@ public sealed class StartupWarmUpService : BackgroundService
 
             // The dashboard path: who the person is, where they belong, and the score book that
             // two of its tiles open.
-            var members = provider.GetRequiredService<IMemberDirectory>();
+            var members = provider.GetRequiredService<IMemberModule>();
             await members.FindByAccountAsync(Guid.Empty, stoppingToken);
             await members.GetLevelsAsync(Guid.Empty, stoppingToken);
             await provider.GetRequiredService<IMembershipDirectory>().GetPeopleInKurinAsync(Guid.Empty, stoppingToken);

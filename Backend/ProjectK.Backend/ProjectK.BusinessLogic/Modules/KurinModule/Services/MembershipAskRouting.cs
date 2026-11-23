@@ -11,9 +11,9 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 public sealed class MembershipAskRouting
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
 
-    public MembershipAskRouting(IUnitOfWork unitOfWork, IMemberDirectory members)
+    public MembershipAskRouting(IUnitOfWork unitOfWork, IMemberModule members)
     {
         _unitOfWork = unitOfWork;
         _members = members;

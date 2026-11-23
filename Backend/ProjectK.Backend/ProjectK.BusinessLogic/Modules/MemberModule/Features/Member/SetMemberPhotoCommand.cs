@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -22,7 +23,7 @@ public sealed record SetMemberPhotoCommand(
     string? FileName,
     bool Remove) : IRequest<ServiceResult<string?>>;
 
-public sealed class SetMemberPhotoCommandHandler
+internal sealed class SetMemberPhotoCommandHandler
     : IRequestHandler<SetMemberPhotoCommand, ServiceResult<string?>>
 {
     private readonly IUnitOfWork _unitOfWork;
@@ -97,9 +98,9 @@ public sealed class SetMemberPhotoCommandHandler
                 AuditArea.Member,
                 member.ProfilePhotoBlobName is null ? AuditActionRules.Member.PhotoRemoved : AuditActionRules.Member.PhotoChanged,
                 member.MemberKey,
-                MemberTrail.LabelOf(member),
+                MemberTrailRules.LabelOf(member),
                 member.MemberKey,
-                AuditChangeRules.Of((MemberTrail.ProfileVerification, verificationBefore, member.ProfileVerificationStatus))),
+                AuditChangeRules.Of((MemberTrailRules.ProfileVerification, verificationBefore, member.ProfileVerificationStatus))),
             cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

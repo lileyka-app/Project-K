@@ -18,7 +18,7 @@ namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MentorAssignment
 public class GetGroupMentorsQueryHandlerTests
 {
     private readonly Mock<IMentorAssignmentRepository> _assignments = new();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly GetGroupMentorsQueryHandler _handler;
 
     public GetGroupMentorsQueryHandlerTests()

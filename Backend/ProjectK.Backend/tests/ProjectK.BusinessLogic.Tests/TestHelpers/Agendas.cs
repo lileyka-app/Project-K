@@ -32,7 +32,7 @@ internal static class Agendas
             viewers ?? new AgendaViewerService(
                 Mock.Of<ICurrentMember>(),
                 memberships ?? Mock.Of<IMembershipDirectory>(),
-                Mock.Of<IMemberDirectory>(),
+                Mock.Of<IMemberModule>(),
                 Mock.Of<IOfficeDirectory>(),
                 Mock.Of<IKurinTagDirectory>(),
                 Mock.Of<IResourceScopeReader>()));

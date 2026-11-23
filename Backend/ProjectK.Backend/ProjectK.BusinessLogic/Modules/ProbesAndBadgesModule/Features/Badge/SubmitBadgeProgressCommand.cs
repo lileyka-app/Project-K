@@ -36,7 +36,7 @@ public sealed class SubmitBadgeProgressCommand : IRequest<ServiceResult<BadgePro
 internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBadgeProgressCommand, ServiceResult<BadgeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
@@ -47,7 +47,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
 
     public SubmitBadgeProgressCommandHandler(
         IUnitOfWork unitOfWork,
-        IMemberDirectory members,
+        IMemberModule members,
         IMembershipDirectory memberships,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,

@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// <summary>What the caller may do to one member under the kurin's policy, level by level.</summary>
 public sealed record GetMemberAbilitiesQuery(Guid MemberKey) : IRequest<ServiceResult<MemberAbilitiesDto>>;
 
-public sealed class GetMemberAbilitiesQueryHandler : IRequestHandler<GetMemberAbilitiesQuery, ServiceResult<MemberAbilitiesDto>>
+internal sealed class GetMemberAbilitiesQueryHandler : IRequestHandler<GetMemberAbilitiesQuery, ServiceResult<MemberAbilitiesDto>>
 {
     private static readonly (KurinCapability Capability, int Level)[] WarningLevels =
     [

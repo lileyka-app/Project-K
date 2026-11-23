@@ -20,7 +20,7 @@ internal sealed class JournalRecorder : IKurinAuditRepository
     private readonly List<KurinPersonModel> _people = [];
     private readonly Mock<IUnitOfWork> _reader = new();
 
-    public JournalRecorder(ICurrentUserContext user, CurrentMember? actors = null)
+    public JournalRecorder(ICurrentUserContext user, CurrentMemberService? actors = null)
     {
         Placements.Setup(x => x.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid kurinKey, MemberSelectionModel selection, CancellationToken _) =>
@@ -32,7 +32,7 @@ internal sealed class JournalRecorder : IKurinAuditRepository
         People.Setup(x => x.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid userKey, CancellationToken _) => _people.FirstOrDefault(p => p.UserKey == userKey)?.Person);
 
-        Actors = actors ?? new CurrentMember(user, People.Object, Mock.Of<IMembershipDirectory>());
+        Actors = actors ?? new CurrentMemberService(user, People.Object, Mock.Of<IMembershipDirectory>());
         _reader.Setup(x => x.KurinAudit).Returns(this);
         _reader.Setup(x => x.KurinJournal).Returns(() => new RecordedJournal(this));
         Audit = new BusinessLogic.Modules.AuditModule.AuditModule(new KurinAuditService(Actors, user, People.Object, Placements.Object, _reader.Object));
@@ -42,12 +42,12 @@ internal sealed class JournalRecorder : IKurinAuditRepository
     public List<KurinAuditEvent> Entries { get; } = [];
 
     /// <summary>The directory the journal names people from.</summary>
-    public Mock<IMemberDirectory> People { get; } = new();
+    public Mock<IMemberModule> People { get; } = new();
 
     /// <summary>The directory the journal places people from: their kurin and гурток.</summary>
     public Mock<IMembershipDirectory> Placements { get; } = new();
 
-    public CurrentMember Actors { get; }
+    public CurrentMemberService Actors { get; }
 
     public IAuditModule Audit { get; }
 

@@ -4,13 +4,13 @@ using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Events.IdentityModule;
 
-namespace ProjectK.BusinessLogic.Modules.MemberModule.Events;
+namespace ProjectK.BusinessLogic.Modules.MemberModule.EventHandlers;
 
 /// <summary>
 /// Carries a contact change from the account to the member linked to it, and commits it. Does nothing
 /// when the account has no member. The account is the source of truth for contact details.
 /// </summary>
-public sealed class AccountContactSyncEventHandler :
+internal sealed class AccountContactSyncEventHandler :
     INotificationHandler<DomainEventNotification<AccountEmailChanged>>,
     INotificationHandler<DomainEventNotification<AccountPhoneChanged>>
 {

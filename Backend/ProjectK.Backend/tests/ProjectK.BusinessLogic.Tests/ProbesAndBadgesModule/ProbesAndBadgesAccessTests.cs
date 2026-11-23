@@ -17,7 +17,7 @@ namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 public class ProbesAndBadgesAccessTests
 {
     private readonly Mock<IMemberProbeLineService> _line = new();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly Mock<IResourceAccessService> _rights = new();
     private readonly Guid _memberKey = Guid.NewGuid();

@@ -22,7 +22,7 @@ public class DuesNamesTests
     private static readonly KurinMembershipModel Left =
         new(Guid.NewGuid(), Guid.NewGuid(), Group, MembershipKind.Youth, new DateTime(2024, 9, 1), new DateTime(2026, 6, 1));
 
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
 
     private Task<DuesNamesModel> Load()
     {

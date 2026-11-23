@@ -19,12 +19,12 @@ public sealed record AssignMentorCommand(Guid MentorUserKey, Guid GroupKey) : IR
 public sealed class AssignMentorCommandHandler : IRequestHandler<AssignMentorCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IBackendCache _cache;
     private readonly IAccessChangeStore _accessChanges;
     private readonly IAuditModule _audit;
 
-    public AssignMentorCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IBackendCache cache, IAccessChangeStore accessChanges, IAuditModule audit)
+    public AssignMentorCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IBackendCache cache, IAccessChangeStore accessChanges, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _members = members;

@@ -105,7 +105,7 @@ public class AccessStaleHeaderHttpTests
         var assigner = new Mock<ICurrentUserContext>();
         assigner.SetupGet(c => c.Roles).Returns([SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
 
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([new MemberSummaryModel(memberKey, memberUserKey, "A", "B", "a@example.com", null)]);
 

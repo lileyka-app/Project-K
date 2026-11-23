@@ -2,25 +2,25 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
 /// <inheritdoc />
 /// <remarks>Scoped: the cache lives as long as the request.</remarks>
-public sealed class CurrentMember : ICurrentMember
+internal sealed class CurrentMemberService : ICurrentMember
 {
     private readonly ICurrentUserContext _currentUser;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IMembershipDirectory _memberships;
 
     private bool _personRead;
     private MemberSummaryModel? _person;
     private AuditActorModel? _actor;
 
-    public CurrentMember(ICurrentUserContext currentUser, IMemberDirectory members, IMembershipDirectory memberships)
+    public CurrentMemberService(ICurrentUserContext currentUser, IMemberModule members, IMembershipDirectory memberships)
     {
         _currentUser = currentUser;
         _members = members;

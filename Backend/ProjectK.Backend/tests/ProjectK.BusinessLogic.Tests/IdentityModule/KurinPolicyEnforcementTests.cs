@@ -85,7 +85,7 @@ public class KurinPolicyEnforcementTests
         };
         _awards.Setup(x => x.GetByKeyAsync(award.MemberAwardKey, It.IsAny<CancellationToken>())).ReturnsAsync(award);
         var handler = new ReviewMemberAwardCommandHandler(
-            _unitOfWork.Object, Mock.Of<IMemberDirectory>(), actor, Mock.Of<IDomainEventPublisher>(), _access.ServiceFor(actor), Mock.Of<IAuditModule>());
+            _unitOfWork.Object, Mock.Of<IMemberModule>(), actor, Mock.Of<IDomainEventPublisher>(), _access.ServiceFor(actor), Mock.Of<IAuditModule>());
         return handler.Handle(
             new ReviewMemberAwardCommand { MemberKey = _access.MemberKey, MemberAwardKey = award.MemberAwardKey, IsApproved = true },
             CancellationToken.None);

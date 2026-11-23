@@ -43,7 +43,7 @@ public class KurinScoreFactsTests
         memberships.Setup(m => m.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
         var progress = new Mock<IProbesAndBadgesModule>();
         progress.Setup(p => p.GetFactsForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _progress);
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.GetActiveWarningsInKurinAsync(Kurin, Now, It.IsAny<CancellationToken>())).ReturnsAsync(() => _warnings);
         var dues = new Mock<IDuesModule>();
         dues.Setup(d => d.GetPaidQuartersAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _paid);

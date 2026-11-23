@@ -40,12 +40,12 @@ public sealed class CorrectArchivedMembershipCommandValidator : AbstractValidato
 public sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<CorrectArchivedMembershipCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly ArchiveReach _reach;
     private readonly IAuditModule _audit;
     private readonly IDuesModule _dues;
 
-    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, ArchiveReach reach, IAuditModule audit, IDuesModule dues)
+    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveReach reach, IAuditModule audit, IDuesModule dues)
     {
         _dues = dues;
         _unitOfWork = unitOfWork;

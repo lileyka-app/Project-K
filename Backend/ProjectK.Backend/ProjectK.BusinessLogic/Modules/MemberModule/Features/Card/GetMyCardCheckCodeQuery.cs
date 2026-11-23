@@ -11,15 +11,15 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 /// <summary>A QR for checking the card that works for <see cref="MemberCardService.CheckLifetime"/>.</summary>
 public sealed record GetMyCardCheckCodeQuery : IRequest<ServiceResult<CardCodeDto>>;
 
-public sealed class GetMyCardCheckCodeQueryHandler : IRequestHandler<GetMyCardCheckCodeQuery, ServiceResult<CardCodeDto>>
+internal sealed class GetMyCardCheckCodeQueryHandler : IRequestHandler<GetMyCardCheckCodeQuery, ServiceResult<CardCodeDto>>
 {
     private readonly ICurrentMember _me;
     private readonly MemberCardService _cards;
-    private readonly ICardTokenSigner _signer;
+    private readonly ICardTokenService _signer;
     private readonly IQrCodeService _qrCodes;
     private readonly TimeProvider _time;
 
-    public GetMyCardCheckCodeQueryHandler(ICurrentMember me, MemberCardService cards, ICardTokenSigner signer, IQrCodeService qrCodes, TimeProvider time)
+    public GetMyCardCheckCodeQueryHandler(ICurrentMember me, MemberCardService cards, ICardTokenService signer, IQrCodeService qrCodes, TimeProvider time)
     {
         _me = me;
         _cards = cards;

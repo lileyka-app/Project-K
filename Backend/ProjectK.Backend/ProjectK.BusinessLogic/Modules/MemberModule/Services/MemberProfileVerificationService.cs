@@ -1,4 +1,5 @@
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -20,7 +21,7 @@ using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
-public sealed class MemberProfileVerificationService : IMemberProfileVerificationService
+internal sealed class MemberProfileVerificationService : IMemberProfileVerificationService
 {
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
@@ -214,9 +215,9 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
                 AuditArea.Member,
                 action,
                 member.MemberKey,
-                MemberTrail.LabelOf(member),
+                MemberTrailRules.LabelOf(member),
                 member.MemberKey,
-                AuditChangeRules.Of((MemberTrail.ProfileVerification, statusBefore, member.ProfileVerificationStatus)),
+                AuditChangeRules.Of((MemberTrailRules.ProfileVerification, statusBefore, member.ProfileVerificationStatus)),
                 note),
             cancellationToken);
 

@@ -20,13 +20,13 @@ public sealed class DeleteMemberCommand : IRequest<ServiceResult<Unit>>
     }
 }
 
-public sealed class DeleteMemberCommandHandler : IRequestHandler<DeleteMemberCommand, ServiceResult<Unit>>
+internal sealed class DeleteMemberCommandHandler : IRequestHandler<DeleteMemberCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IAuditModule _audit;
     private readonly IDomainEventPublisher _events;
-    public DeleteMemberCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IAuditModule audit, IDomainEventPublisher events)
+    public DeleteMemberCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IAuditModule audit, IDomainEventPublisher events)
     {
         _unitOfWork = unitOfWork;
         _members = members;

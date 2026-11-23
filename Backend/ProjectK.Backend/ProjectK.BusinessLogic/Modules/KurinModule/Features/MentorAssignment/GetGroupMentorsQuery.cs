@@ -14,10 +14,10 @@ public sealed record GetGroupMentorsQuery(Guid GroupKey) : IRequest<ServiceResul
 public sealed class GetGroupMentorsQueryHandler : IRequestHandler<GetGroupMentorsQuery, ServiceResult<IEnumerable<MemberLookupDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IBlobReadLinks _links;
 
-    public GetGroupMentorsQueryHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IBlobReadLinks links)
+    public GetGroupMentorsQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, IBlobReadLinks links)
     {
         _unitOfWork = unitOfWork;
         _members = members;

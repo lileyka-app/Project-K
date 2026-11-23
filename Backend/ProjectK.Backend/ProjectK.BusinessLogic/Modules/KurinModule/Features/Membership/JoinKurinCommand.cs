@@ -38,10 +38,10 @@ public sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand, 
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccessChangeStore _accessChanges;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IAuditModule _audit;
 
-    public JoinKurinCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IAccessChangeStore accessChanges, IAuditModule audit)
+    public JoinKurinCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IAccessChangeStore accessChanges, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _accessChanges = accessChanges;

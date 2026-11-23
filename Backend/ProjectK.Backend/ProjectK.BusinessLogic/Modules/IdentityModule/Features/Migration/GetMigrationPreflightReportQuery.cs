@@ -12,11 +12,11 @@ public sealed record GetMigrationPreflightReportQuery : IRequest<ServiceResult<M
 public sealed class GetMigrationPreflightReportQueryHandler : IRequestHandler<GetMigrationPreflightReportQuery, ServiceResult<MigrationPreflightReportDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
 
     public GetMigrationPreflightReportQueryHandler(
         IUnitOfWork unitOfWork,
-        IMemberDirectory members)
+        IMemberModule members)
     {
         _unitOfWork = unitOfWork;
         _members = members;

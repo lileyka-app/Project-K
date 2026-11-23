@@ -6,14 +6,14 @@ using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Events.IdentityModule;
 using ProjectK.Common.Events.MemberModule;
 
-namespace ProjectK.BusinessLogic.Modules.MemberModule.Events;
+namespace ProjectK.BusinessLogic.Modules.MemberModule.EventHandlers;
 
 /// <summary>
 /// Makes sure an activated account has a member: links the existing record when one already carries
 /// that address, otherwise opens a new one from what the account knows. The write is left on the
 /// request's unit of work, so it commits with the rest of the activation rather than half of it.
 /// </summary>
-public sealed class AccountActivatedEventHandler : INotificationHandler<DomainEventNotification<AccountActivated>>
+internal sealed class AccountActivatedEventHandler : INotificationHandler<DomainEventNotification<AccountActivated>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDomainEventPublisher _events;

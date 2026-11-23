@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 /// <summary>Turns the permanent card link off.</summary>
 public sealed record DisableMyCardLinkCommand : IRequest<ServiceResult<MyCardDto>>;
 
-public sealed class DisableMyCardLinkCommandHandler : IRequestHandler<DisableMyCardLinkCommand, ServiceResult<MyCardDto>>
+internal sealed class DisableMyCardLinkCommandHandler : IRequestHandler<DisableMyCardLinkCommand, ServiceResult<MyCardDto>>
 {
     private readonly ICurrentMember _me;
     private readonly MemberCardService _cards;

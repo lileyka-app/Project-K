@@ -4,13 +4,13 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.Shared;
 
-namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
+namespace ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 
 /// <summary>
 /// A person's ступені as a profile write carries them: the rows the form sent against the rows the
 /// card holds, and which of them wait for the Звʼязковий.
 /// </summary>
-public static class PlastLevelHistoryRules
+internal static class PlastLevelHistoryRules
 {
     /// <summary>The newest ступінь that counts, or null when none does. One that waits is left out.</summary>
     public static PlastLevel? LatestOf(ICollection<PlastLevelHistory> history) =>

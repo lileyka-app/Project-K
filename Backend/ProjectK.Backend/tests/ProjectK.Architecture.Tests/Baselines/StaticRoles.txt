@@ -4,4 +4,3 @@ KraiSeed
 KurinAccess
 KurinBranchRequesterNames
 KurinReportProgressNames
-MemberTrail

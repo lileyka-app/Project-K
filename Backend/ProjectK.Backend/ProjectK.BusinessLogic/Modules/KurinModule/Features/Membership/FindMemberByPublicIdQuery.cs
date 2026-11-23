@@ -19,11 +19,11 @@ public sealed record FindMemberByPublicIdQuery(Guid KurinKey, string PublicId)
 public sealed class FindMemberByPublicIdQueryHandler
     : IRequestHandler<FindMemberByPublicIdQuery, ServiceResult<MembershipCandidateDto>>
 {
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IUnitOfWork _kurinData;
     private readonly MembershipAskRouting _routing;
 
-    public FindMemberByPublicIdQueryHandler(IMemberDirectory members, IUnitOfWork kurinData, MembershipAskRouting routing)
+    public FindMemberByPublicIdQueryHandler(IMemberModule members, IUnitOfWork kurinData, MembershipAskRouting routing)
     {
         _members = members;
         _kurinData = kurinData;

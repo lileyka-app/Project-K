@@ -1,13 +1,13 @@
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Infrastructure.Integrations.Reports;
 
 /// <summary>The life story on A4, in the kurin report's type and colours, one table per section.</summary>
-public sealed class LifeStoryPdfRenderer : ILifeStoryPdfRenderer
+public sealed class LifeStoryPdfRenderer : ILifeStoryPdfService
 {
     public byte[] Render(LifeStoryDataModel story, string? timeZoneId = null)
     {

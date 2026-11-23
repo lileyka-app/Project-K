@@ -139,7 +139,7 @@ public class ProgressTrailTests
         var unitOfWork = new Mock<IUnitOfWork>();
         journal.Serves(unitOfWork);
         unitOfWork.SetupGet(x => x.BadgeProgresses).Returns(progresses.Object);
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(x => x.ExistsAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         var result = await new GetBadgeProgressesQueryHandler(unitOfWork.Object, members.Object)

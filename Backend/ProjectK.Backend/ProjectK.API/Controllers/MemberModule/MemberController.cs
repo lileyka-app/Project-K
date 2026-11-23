@@ -23,6 +23,9 @@ namespace ProjectK.API.Controllers.MemberModule;
 [ApiController]
 public class MemberController : ControllerBase
 {
+    /// <summary>A new member came without the гурток they join.</summary>
+    private const string GroupKeyRequired = "GroupKeyRequired";
+
     private readonly IMediator _mediator;
 
     public MemberController(IMediator mediator)
@@ -138,7 +141,7 @@ public class MemberController : ControllerBase
     {
         if (!request.GroupKey.HasValue || request.GroupKey.Value == Guid.Empty)
         {
-            return this.Failure(ResultType.BadRequest, MemberErrors.GroupKeyRequired, "groupKey is required.");
+            return this.Failure(ResultType.BadRequest, GroupKeyRequired, "groupKey is required.");
         }
 
         if (this.RefuseImage(request.Blob) is { } refusal)

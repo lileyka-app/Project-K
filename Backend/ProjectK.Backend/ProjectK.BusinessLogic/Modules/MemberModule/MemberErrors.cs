@@ -7,13 +7,11 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule;
 /// The codes a request about a person fails with — their card, account, photo, verification,
 /// відзначення and перестороги. The client picks its wording by them.
 /// </summary>
-public static class MemberErrors
+internal static class MemberErrors
 {
     public const string MemberNotFound = "MemberNotFound";
     public const string MemberKeyRequired = "MemberKeyRequired";
 
-    /// <summary>A new card is opened in a гурток; the form came without one.</summary>
-    public const string GroupKeyRequired = "GroupKeyRequired";
     public const string MemberDeleteFailed = "MemberDeleteFailed";
     public const string MemberNotSaved = "MemberNotSaved";
     public const string KurinNotFound = "KurinNotFound";

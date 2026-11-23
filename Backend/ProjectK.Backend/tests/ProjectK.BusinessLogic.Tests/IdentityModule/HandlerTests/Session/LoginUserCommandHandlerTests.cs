@@ -13,11 +13,11 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Options.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Extensions;
+using ProjectK.Common.Options.IdentityModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Session;
 
@@ -29,7 +29,7 @@ public class LoginUserCommandHandlerTests
     private readonly Mock<SignInManager<AppUser>> _signInManagerMock;
     private readonly Mock<IJwtService> _jwtServiceMock;
     private readonly Mock<IUnitOfWork> _uowMock;
-    private Mock<IMemberDirectory> _memberDirectoryMock;
+    private Mock<IMemberModule> _memberDirectoryMock;
     private readonly ILoginResponseService _loginResponseService;
     private readonly Mock<IActivityLogger> _activityLoggerMock;
     private readonly Mock<IConfiguration> _configurationMock;
@@ -58,7 +58,7 @@ public class LoginUserCommandHandlerTests
         sectionMock.Setup(s => s.Value).Returns((string?)null);
         _configurationMock.Setup(c => c.GetSection(It.IsAny<string>())).Returns(sectionMock.Object);
 
-        _memberDirectoryMock = new Mock<IMemberDirectory>();
+        _memberDirectoryMock = new Mock<IMemberModule>();
         _memberDirectoryMock.Setup(r => r.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MemberSummaryModel?)null);
         _uowMock = new Mock<IUnitOfWork>();

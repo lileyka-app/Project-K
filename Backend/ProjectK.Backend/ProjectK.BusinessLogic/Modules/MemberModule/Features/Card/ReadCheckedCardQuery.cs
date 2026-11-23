@@ -12,13 +12,13 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 /// </summary>
 public sealed record ReadCheckedCardQuery(string Token) : IRequest<ServiceResult<PublicCardDto>>;
 
-public sealed class ReadCheckedCardQueryHandler : IRequestHandler<ReadCheckedCardQuery, ServiceResult<PublicCardDto>>
+internal sealed class ReadCheckedCardQueryHandler : IRequestHandler<ReadCheckedCardQuery, ServiceResult<PublicCardDto>>
 {
     private readonly MemberCardService _cards;
-    private readonly ICardTokenSigner _signer;
+    private readonly ICardTokenService _signer;
     private readonly TimeProvider _time;
 
-    public ReadCheckedCardQueryHandler(MemberCardService cards, ICardTokenSigner signer, TimeProvider time)
+    public ReadCheckedCardQueryHandler(MemberCardService cards, ICardTokenService signer, TimeProvider time)
     {
         _cards = cards;
         _signer = signer;

@@ -20,7 +20,7 @@ namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 public class UpdateProbePointSignatureHandlerTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
-    private readonly Mock<IMemberDirectory> _memberDirectoryMock;
+    private readonly Mock<IMemberModule> _memberDirectoryMock;
     private readonly Mock<IMembershipDirectory> _memberships = new();
     private readonly Mock<IProbeProgressRepository> _probeProgressRepositoryMock;
     private readonly Mock<IProbePointProgressRepository> _probePointProgressRepositoryMock;
@@ -35,7 +35,7 @@ public class UpdateProbePointSignatureHandlerTests
         _line.Setup(x => x.CanStartAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ProbeStart.Allowed);
         _unitOfWorkMock = new Mock<IUnitOfWork>();
-        _memberDirectoryMock = new Mock<IMemberDirectory>();
+        _memberDirectoryMock = new Mock<IMemberModule>();
         _probeProgressRepositoryMock = new Mock<IProbeProgressRepository>();
         _probePointProgressRepositoryMock = new Mock<IProbePointProgressRepository>();
         _currentUserContextMock = new Mock<ICurrentUserContext>();
@@ -54,7 +54,7 @@ public class UpdateProbePointSignatureHandlerTests
 
         _journal = new JournalRecorder(
             _currentUserContextMock.Object,
-            new CurrentMember(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
+            new CurrentMemberService(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
         _journal.Serves(_unitOfWorkMock);
 
         _handler = new UpdateProbePointSignatureCommandHandler(

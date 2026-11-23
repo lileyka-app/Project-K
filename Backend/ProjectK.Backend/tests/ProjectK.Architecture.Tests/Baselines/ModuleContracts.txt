@@ -3,8 +3,6 @@ IAccessContextResolver
 IAccessSnapshotFactory
 IActivityLogger
 ICalendarFeedStore
-ICardTokenSigner
-ICurrentMember
 ICurrentPermissions
 IDutySource
 IGroupProbeEditions
@@ -17,10 +15,7 @@ IKurinReportMedia
 IKurinReportPdfRenderer
 IKurinTagDirectory
 IKurinTagVisibility
-ILifeStoryPdfRenderer
-IMemberDirectory
 IMemberFieldAccess
-IMemberImportWriter
 IMemberPersonalData
 IMembershipDirectory
 IOfficeDirectory

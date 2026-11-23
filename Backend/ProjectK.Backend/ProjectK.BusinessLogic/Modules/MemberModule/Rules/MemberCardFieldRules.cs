@@ -1,5 +1,5 @@
-using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using System.Globalization;
+using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Rules.KraiModule;
@@ -7,14 +7,14 @@ using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
-namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
+namespace ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 
 /// <summary>
 /// What a край's card fields do to a write from the form: a hidden field keeps what it had, a
 /// required one must be filled, and the край's own fields are merged into what the member has.
 /// A group of data the writer may not see is not asked for: they could not have filled it.
 /// </summary>
-public static class MemberCardFieldRules
+internal static class MemberCardFieldRules
 {
     private const int MaxValueLength = 200;
 

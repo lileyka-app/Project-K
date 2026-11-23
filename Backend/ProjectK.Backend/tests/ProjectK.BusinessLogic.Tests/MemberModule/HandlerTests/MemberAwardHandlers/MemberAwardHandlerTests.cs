@@ -25,7 +25,7 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberAwardHand
 
 public class MemberAwardHandlerTests
 {
-    private readonly Mock<IMemberDirectory> _memberDirectory = new();
+    private readonly Mock<IMemberModule> _memberDirectory = new();
     private readonly Mock<IMemberRepository> _memberRepositoryMock;
     private readonly Mock<IMemberAwardRepository> _memberAwardRepositoryMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;

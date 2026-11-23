@@ -147,7 +147,7 @@ public class MemberAwardRouteMemberHttpIntegrationTests
             unitOfWork.SetupGet(x => x.MemberAwards).Returns(awards.Object);
             unitOfWork.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
-            var members = new Mock<IMemberDirectory>();
+            var members = new Mock<IMemberModule>();
             members.Setup(x => x.FindAccountKeyAsync(routeMemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(routeMemberUserKey);
 
             builder.Services.AddScoped<IMediator>(services =>

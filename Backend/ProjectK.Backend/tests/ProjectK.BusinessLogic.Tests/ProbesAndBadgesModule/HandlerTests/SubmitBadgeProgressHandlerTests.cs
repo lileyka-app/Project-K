@@ -23,7 +23,7 @@ namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 public class SubmitBadgeProgressHandlerTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
-    private readonly Mock<IMemberDirectory> _memberDirectoryMock = new();
+    private readonly Mock<IMemberModule> _memberDirectoryMock = new();
     private readonly Mock<IMembershipDirectory> _memberships = new();
     private readonly Mock<IBadgeProgressRepository> _badgeProgressRepositoryMock = new();
     private readonly Mock<IMentorAssignmentRepository> _mentorAssignmentRepositoryMock = new();
@@ -48,7 +48,7 @@ public class SubmitBadgeProgressHandlerTests
 
         _journal = new JournalRecorder(
             _currentUserContextMock.Object,
-            new CurrentMember(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
+            new CurrentMemberService(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
         _journal.Serves(_unitOfWorkMock);
 
         _handler = new SubmitBadgeProgressCommandHandler(

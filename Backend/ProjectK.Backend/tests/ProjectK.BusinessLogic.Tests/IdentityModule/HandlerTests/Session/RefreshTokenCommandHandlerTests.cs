@@ -9,9 +9,9 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Session;
 
@@ -71,7 +71,7 @@ public class RefreshTokenCommandHandlerTests
         var user = CreateUser(kurinKey);
         var access = FakeAccessContext.With(SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy));
         var snapshots = new AccessSnapshotFactory(new PermissionResolver(new FixedKurinAccessPolicyProvider()));
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         var login = new LoginResponseService(access, _jwtServiceMock.Object, members.Object, _refreshTokensMock.Object, snapshots);
         GivenActiveSession("session", user);
         GivenIssuedTokens(user, "access", "rotated");

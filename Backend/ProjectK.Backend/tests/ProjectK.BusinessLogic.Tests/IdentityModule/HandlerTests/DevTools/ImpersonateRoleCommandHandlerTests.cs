@@ -13,8 +13,8 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.DevTools;
 
@@ -27,7 +27,7 @@ public class ImpersonateRoleCommandHandlerTests
     private readonly Mock<UserManager<AppUser>> _userManager;
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<ILeadershipRepository> _leaderships = new();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IMembershipDirectory> _memberships = new();
     private readonly Mock<ILoginResponseService> _loginResponses = new();
     private readonly Mock<IJwtService> _jwt = new();

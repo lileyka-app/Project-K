@@ -19,8 +19,8 @@ public sealed class GetLeadershipByKeyQuery : IRequest<ServiceResult<LeadershipD
 public sealed class GetLeadershipByKeyQueryHandler : IRequestHandler<GetLeadershipByKeyQuery, ServiceResult<LeadershipDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
-    public GetLeadershipByKeyQueryHandler(IUnitOfWork unitOfWork, IMemberDirectory members)
+    private readonly IMemberModule _members;
+    public GetLeadershipByKeyQueryHandler(IUnitOfWork unitOfWork, IMemberModule members)
     {
         _unitOfWork = unitOfWork;
         _members = members;

@@ -2,6 +2,7 @@ using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
@@ -18,7 +19,7 @@ internal sealed class AgendaViewerService
 {
     private readonly ICurrentMember _currentMember;
     private readonly IMembershipDirectory _memberships;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IOfficeDirectory _offices;
     private readonly IResourceScopeReader _scopeReader;
     private readonly IKurinTagDirectory _tags;
@@ -26,7 +27,7 @@ internal sealed class AgendaViewerService
     public AgendaViewerService(
         ICurrentMember currentMember,
         IMembershipDirectory memberships,
-        IMemberDirectory members,
+        IMemberModule members,
         IOfficeDirectory offices,
         IKurinTagDirectory tags,
         IResourceScopeReader scopeReader)

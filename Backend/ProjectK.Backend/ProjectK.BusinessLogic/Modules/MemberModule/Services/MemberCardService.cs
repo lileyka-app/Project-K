@@ -23,7 +23,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 /// Shared member cards: who may share one, and what it shows. Every read decides both again, so a
 /// kurin that withdraws its permission, or a person who hides a part, takes effect on the next scan.
 /// </summary>
-public sealed class MemberCardService
+internal sealed class MemberCardService
 {
     /// <summary>How long a «перевірити» QR works. A screenshot of it is useless soon after.</summary>
     public static readonly TimeSpan CheckLifetime = TimeSpan.FromMinutes(3);
@@ -34,7 +34,7 @@ public sealed class MemberCardService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
     private readonly IKurinDirectory _kurins;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IProbesAndBadgesModule _probesAndBadges;
     private readonly IBlobReadLinks _links;
     private readonly IResourceScopeReader _scope;
@@ -46,7 +46,7 @@ public sealed class MemberCardService
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         IKurinDirectory kurins,
-        IMemberDirectory members,
+        IMemberModule members,
         IProbesAndBadgesModule probesAndBadges,
         IBlobReadLinks links,
         IHonoursCatalogService honours,

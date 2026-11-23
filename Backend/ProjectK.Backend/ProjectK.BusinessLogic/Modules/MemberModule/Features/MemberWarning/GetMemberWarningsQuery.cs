@@ -17,7 +17,7 @@ public sealed class GetMemberWarningsQuery : IRequest<ServiceResult<IEnumerable<
     public Guid MemberKey { get; }
 }
 
-public sealed class GetMemberWarningsQueryHandler : IRequestHandler<GetMemberWarningsQuery, ServiceResult<IEnumerable<MemberWarningDto>>>
+internal sealed class GetMemberWarningsQueryHandler : IRequestHandler<GetMemberWarningsQuery, ServiceResult<IEnumerable<MemberWarningDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
 

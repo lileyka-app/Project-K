@@ -22,11 +22,11 @@ public sealed record DeleteArchivedOfficeCommand(Guid KurinKey, Guid HistoryKey,
 public sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<DeleteArchivedOfficeCommand, ServiceResult<ArchiveDeletionDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly ArchiveDeletionService _gate;
     private readonly IAuditModule _audit;
 
-    public DeleteArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, ArchiveDeletionService gate, IAuditModule audit)
+    public DeleteArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveDeletionService gate, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _members = members;

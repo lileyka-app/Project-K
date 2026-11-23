@@ -16,9 +16,9 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 public sealed class PlastLevelDutyReader : IDutySource
 {
     private readonly IMembershipDirectory _memberships;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
 
-    public PlastLevelDutyReader(IMembershipDirectory memberships, IMemberDirectory members)
+    public PlastLevelDutyReader(IMembershipDirectory memberships, IMemberModule members)
     {
         _memberships = memberships;
         _members = members;

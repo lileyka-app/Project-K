@@ -1,5 +1,6 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -23,7 +24,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 /// senior's youth record. Nobody confirms their own. Each answer is written to the kurin's journal with
 /// the card's ступені as they were and as they are.
 /// </summary>
-public sealed class PlastLevelConfirmationService
+internal sealed class PlastLevelConfirmationService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IResourceAccessService _access;
@@ -57,7 +58,7 @@ public sealed class PlastLevelConfirmationService
             return refusal;
         }
 
-        var before = MemberTrail.Of(member!);
+        var before = MemberTrailRules.Of(member!);
         level!.AwaitsConfirmation = false;
         level.ConfirmedByUserKey = _currentUser.UserId;
         level.ConfirmedAtUtc = _time.GetUtcNow().UtcDateTime;
@@ -77,7 +78,7 @@ public sealed class PlastLevelConfirmationService
             return refusal;
         }
 
-        var before = MemberTrail.Of(member!);
+        var before = MemberTrailRules.Of(member!);
         member!.PlastLevelHistory.Remove(level!);
         member.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(member.PlastLevelHistory);
         member.UpdatedDate = _time.GetUtcNow().UtcDateTime;
@@ -137,9 +138,9 @@ public sealed class PlastLevelConfirmationService
                 AuditArea.Member,
                 action,
                 member.MemberKey,
-                MemberTrail.LabelOf(member),
+                MemberTrailRules.LabelOf(member),
                 member.MemberKey,
-                MemberTrail.Between(before, MemberTrail.Of(member))),
+                MemberTrailRules.Between(before, MemberTrailRules.Of(member))),
             cancellationToken);
 
         _unitOfWork.Members.Update(member, cancellationToken);

@@ -289,7 +289,9 @@ public class OnboardingBaselineHttpIntegrationTests
             builder.Services.AddScoped<RefreshTokenInvalidation>();
             builder.Services.AddScoped<IAccountProvisioningService, AccountProvisioningService>();
             builder.Services.AddScoped<IDomainEventPublisher, InProcessDomainEventPublisher>();
-            builder.Services.AddScoped<IMemberDirectory, MemberDirectory>();
+            builder.Services.AddScoped<MemberDirectoryService>();
+            builder.Services.AddScoped<MemberImportService>();
+            builder.Services.AddScoped<IMemberModule, ProjectK.BusinessLogic.Modules.MemberModule.MemberModule>();
             builder.Services.AddScoped<IMembershipDirectory, MembershipDirectory>();
             builder.Services.AddScoped<IKurinFounderWriter, KurinFounderWriter>();
 

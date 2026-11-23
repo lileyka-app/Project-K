@@ -1,5 +1,6 @@
 using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
@@ -123,11 +124,11 @@ public class PlastLevelConfirmationTests
     public void Trail_MarksAWaitingLevel_SoAConfirmationIsAChange()
     {
         var entry = new PlastLevelHistory { PlastLevel = PlastLevel.Senior, DateAchieved = new DateOnly(2025, 1, 1), AwaitsConfirmation = true };
-        var waiting = MemberTrail.PlastLevelsOf([entry]);
+        var waiting = MemberTrailRules.PlastLevelsOf([entry]);
 
         entry.AwaitsConfirmation = false;
 
-        MemberTrail.PlastLevelsOf([entry]).Should().NotBe(waiting);
+        MemberTrailRules.PlastLevelsOf([entry]).Should().NotBe(waiting);
         waiting.Should().Contain("чекає підтвердження");
     }
 }

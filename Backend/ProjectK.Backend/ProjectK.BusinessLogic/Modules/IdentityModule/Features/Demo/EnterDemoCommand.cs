@@ -33,7 +33,7 @@ public sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand, 
     private readonly IHostEnvironment _environment;
     private readonly UserManager<AppUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IMembershipDirectory _memberships;
     private readonly ILoginResponseService _loginResponseService;
     private readonly IActivityLogger _activityLogger;
@@ -42,7 +42,7 @@ public sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand, 
         IHostEnvironment environment,
         UserManager<AppUser> userManager,
         IUnitOfWork unitOfWork,
-        IMemberDirectory members,
+        IMemberModule members,
         IMembershipDirectory memberships,
         ILoginResponseService loginResponseService,
         IActivityLogger activityLogger)

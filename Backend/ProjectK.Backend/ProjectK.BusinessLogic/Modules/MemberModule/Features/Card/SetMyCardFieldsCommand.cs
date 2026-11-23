@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 /// <summary>Which parts the card shows. Kept as chosen even beyond what is allowed now, and cut on every read.</summary>
 public sealed record SetMyCardFieldsCommand(CardField Fields) : IRequest<ServiceResult<MyCardDto>>;
 
-public sealed class SetMyCardFieldsCommandHandler : IRequestHandler<SetMyCardFieldsCommand, ServiceResult<MyCardDto>>
+internal sealed class SetMyCardFieldsCommandHandler : IRequestHandler<SetMyCardFieldsCommand, ServiceResult<MyCardDto>>
 {
     private readonly ICurrentMember _me;
     private readonly MemberCardService _cards;

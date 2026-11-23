@@ -20,7 +20,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// </summary>
 public sealed record ProvisionMemberAccountCommand(Guid MemberKey) : IRequest<ServiceResult<MemberInvitationModel>>;
 
-public sealed class ProvisionMemberAccountCommandHandler
+internal sealed class ProvisionMemberAccountCommandHandler
     : IRequestHandler<ProvisionMemberAccountCommand, ServiceResult<MemberInvitationModel>>
 {
     private readonly IUnitOfWork _unitOfWork;

@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Life;
 /// <summary>Writes a line of the life story; a <paramref name="Key"/> changes an existing one.</summary>
 public sealed record SaveMyLifeEntryCommand(Guid? Key, SaveLifeEntryRequest Entry) : IRequest<ServiceResult<MemberLifeEntryDto>>;
 
-public sealed class SaveMyLifeEntryCommandValidator : AbstractValidator<SaveMyLifeEntryCommand>
+internal sealed class SaveMyLifeEntryCommandValidator : AbstractValidator<SaveMyLifeEntryCommand>
 {
     public SaveMyLifeEntryCommandValidator()
     {
@@ -33,7 +33,7 @@ public sealed class SaveMyLifeEntryCommandValidator : AbstractValidator<SaveMyLi
     }
 }
 
-public sealed class SaveMyLifeEntryCommandHandler : IRequestHandler<SaveMyLifeEntryCommand, ServiceResult<MemberLifeEntryDto>>
+internal sealed class SaveMyLifeEntryCommandHandler : IRequestHandler<SaveMyLifeEntryCommand, ServiceResult<MemberLifeEntryDto>>
 {
     private readonly ICurrentMember _owner;
     private readonly IUnitOfWork _unitOfWork;

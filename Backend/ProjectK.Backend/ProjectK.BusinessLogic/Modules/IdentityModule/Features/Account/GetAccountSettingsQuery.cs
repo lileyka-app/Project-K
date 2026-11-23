@@ -14,11 +14,11 @@ public sealed record GetAccountSettingsQuery(Guid UserKey) : IRequest<ServiceRes
 public sealed class GetAccountSettingsQueryHandler : IRequestHandler<GetAccountSettingsQuery, ServiceResult<AccountSettingsDto>>
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
 
     private readonly IAccessContextResolver _access;
 
-    public GetAccountSettingsQueryHandler(UserManager<AppUser> userManager, IMemberDirectory members, IAccessContextResolver access)
+    public GetAccountSettingsQueryHandler(UserManager<AppUser> userManager, IMemberModule members, IAccessContextResolver access)
     {
         _userManager = userManager;
         _members = members;

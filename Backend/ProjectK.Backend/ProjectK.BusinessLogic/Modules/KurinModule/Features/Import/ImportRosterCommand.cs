@@ -4,8 +4,8 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.Shared;
 using GroupEntity = ProjectK.Common.Entities.KurinModule.Group;
@@ -88,15 +88,15 @@ public sealed record RosterImportReport(
 public sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterCommand, ServiceResult<RosterImportReport>>
 {
     private readonly IUnitOfWork _kurinData;
-    private readonly IMemberDirectory _members;
-    private readonly IMemberImportWriter _people;
+    private readonly IMemberModule _members;
+    private readonly IMemberModule _people;
     private readonly ISender _sender;
     private readonly MembershipAskRouting _routing;
 
     public ImportRosterCommandHandler(
         IUnitOfWork kurinData,
-        IMemberDirectory members,
-        IMemberImportWriter people,
+        IMemberModule members,
+        IMemberModule people,
         ISender sender,
         MembershipAskRouting routing)
     {
@@ -316,7 +316,7 @@ public sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterCom
         Action<Guid> created,
         CancellationToken cancellationToken)
     {
-        var memberKey = await _people.CreateAsync(new ImportedMemberModel(
+        var memberKey = await _people.CreateImportedAsync(new ImportedMemberModel(
             kurinKey,
             groupKey == Guid.Empty ? null : groupKey,
             row.FirstName!,
@@ -350,7 +350,7 @@ public sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterCom
     /// </summary>
     private async Task<Invitation> InviteAsync(Guid memberKey, CancellationToken cancellationToken)
     {
-        var result = await _people.InviteAsync(memberKey, cancellationToken);
+        var result = await _people.InviteImportedAsync(memberKey, cancellationToken);
         return result.Type switch
         {
             ResultType.Success or ResultType.Created when result.Data is { Sent: false } =>

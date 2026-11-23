@@ -22,7 +22,7 @@ internal sealed class KurinAuditService
 {
     private readonly ICurrentMember _actors;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IMembershipDirectory _memberships;
     private readonly IKurinAuditRepository _writer;
     private readonly Dictionary<(Guid? KurinKey, Guid MemberKey), Subject> _subjects = new();
@@ -30,7 +30,7 @@ internal sealed class KurinAuditService
     public KurinAuditService(
         ICurrentMember actors,
         ICurrentUserContext currentUser,
-        IMemberDirectory members,
+        IMemberModule members,
         IMembershipDirectory memberships,
         IUnitOfWork audit)
     {

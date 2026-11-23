@@ -29,11 +29,11 @@ public sealed class DeleteMemberAwardCommand : IRequest<ServiceResult<Unit>>
 /// submitted it; a confirmed one, or someone else's submission, takes <see cref="KurinCapability.RemoveAward"/>.
 /// A senior відзначення is removed from a УСП or УПС kurin, or by its owner wherever they act, as it is recorded.
 /// </summary>
-public sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMemberAwardCommand, ServiceResult<Unit>>
+internal sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMemberAwardCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IResourceAccessService _access;
     private readonly IAuditModule _audit;
     private readonly IHonoursCatalogService _honours;
@@ -41,7 +41,7 @@ public sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMemb
 
     public DeleteMemberAwardCommandHandler(
         ICurrentUserContext currentUser,
-        IMemberDirectory members,
+        IMemberModule members,
         IResourceAccessService access,
         IAuditModule audit,
         IHonoursCatalogService honours,

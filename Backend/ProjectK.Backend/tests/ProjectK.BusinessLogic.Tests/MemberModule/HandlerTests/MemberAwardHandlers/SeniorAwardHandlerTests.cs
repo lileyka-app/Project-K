@@ -40,7 +40,7 @@ public class SeniorAwardHandlerTests
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IHonoursCatalogService> _honours = new();
-    private readonly Mock<IMemberDirectory> _directory = new();
+    private readonly Mock<IMemberModule> _directory = new();
     private readonly Mock<IResourceAccessService> _access = new();
     private readonly Mock<IResourceScopeRepository> _scope = ScopeFacts.Repository();
     private readonly Guid _kurinKey = Guid.NewGuid();
@@ -329,7 +329,7 @@ _currentUser.Object, _directory.Object, _access.Object,
         _directory.Setup(m => m.FindByAccountAsync(_ownerUserKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(_member.MemberKey, _ownerUserKey, "Ірина", "Федорів", "i@example.com", null));
         _awards.Setup(a => a.GetByMemberKeyAsync(_member.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(() => _stored.ToList());
-        var pin = new ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.PinMyAwardCommandHandler(_kurinData.Object, new CurrentMember(_currentUser.Object, _directory.Object, Mock.Of<IMembershipDirectory>()));
+        var pin = new ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.PinMyAwardCommandHandler(_kurinData.Object, new CurrentMemberService(_currentUser.Object, _directory.Object, Mock.Of<IMembershipDirectory>()));
 
         var result = await pin.Handle(new ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.PinMyAwardCommand { CatalogId = "usp-hramota-podiaky", Pinned = true }, CancellationToken.None);
 

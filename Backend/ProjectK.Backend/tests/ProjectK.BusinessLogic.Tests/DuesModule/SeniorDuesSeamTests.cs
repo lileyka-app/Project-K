@@ -76,7 +76,7 @@ public class SeniorDuesSeamTests
     {
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetInKurinAsync(KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([Membership]);
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         memberships.Setup(m => m.GetPeopleInKurinAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([KurinPeople.Of(MemberKey, Guid.NewGuid(), Guid.Empty, null, "Ірина", "Коваль", "i@example.org", null)]);
         return await new DuesNameService(memberships.Object, members.Object).LoadAsync(KurinKey, CancellationToken.None);
@@ -106,7 +106,7 @@ public class SeniorDuesSeamTests
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(userKey, It.IsAny<CancellationToken>())).ReturnsAsync(
             [new MembershipDto(Membership.MembershipKey, KurinKey, 1, KurinBranch.USP, null, null, null, MembershipKind.Youth, Membership.JoinedAtUtc, null)]);
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(userKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(MemberKey, userKey, "Ірина", "Коваль", "i@example.org", null));
         members.Setup(m => m.GetLevelsAsync(MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
@@ -129,7 +129,7 @@ public class SeniorDuesSeamTests
         dues.SetupGet(d => d.DuesEntries).Returns(Mock.Of<IDuesEntryRepository>(r => r.GetForKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<DuesEntry>>(Array.Empty<DuesEntry>())));
 
         var handler = new GetMyDuesQueryHandler(
-            new CurrentMember(user.Object, members.Object, memberships.Object),
+            new CurrentMemberService(user.Object, members.Object, memberships.Object),
             new DuesLedgerService(dues.Object, Mock.Of<IDuesAccrualService>()),
             user.Object,
             new FixedTimeProvider(new DateTimeOffset(2026, 5, 10, 12, 0, 0, TimeSpan.Zero)),

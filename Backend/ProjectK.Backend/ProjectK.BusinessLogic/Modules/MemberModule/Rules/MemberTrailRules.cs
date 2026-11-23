@@ -2,18 +2,18 @@ using System.Globalization;
 using ProjectK.Common.Dtos.AuditModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.AuditModule;
 
-namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
+namespace ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 
 /// <summary>
 /// The fields of a person's card the kurin's journal records. They go by the card's JSON names, so
 /// <see cref="ProjectK.Common.Rules.MemberModule.MemberDataFieldRules"/> recognises the private ones and the
 /// journal records them as changed without their values.
 /// </summary>
-public static class MemberTrail
+internal static class MemberTrailRules
 {
     public const string PlastLevels = "plastLevels";
     public const string ProfileVerification = "profileVerification";

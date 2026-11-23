@@ -10,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Level;
 /// </summary>
 public sealed record RejectMemberLevelCommand(Guid MemberKey, Guid PlastLevelHistoryKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class RejectMemberLevelCommandHandler : IRequestHandler<RejectMemberLevelCommand, ServiceResult<Unit>>
+internal sealed class RejectMemberLevelCommandHandler : IRequestHandler<RejectMemberLevelCommand, ServiceResult<Unit>>
 {
     private readonly PlastLevelConfirmationService _confirmation;
 

@@ -75,7 +75,7 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
         services.AddScoped<ICalendarFeedStore, CalendarFeedStore>();
         services.AddSingleton<IQrCodeService, QrCodeService>();
-        services.AddSingleton<ICardTokenSigner, CardTokenSigner>();
+        services.AddSingleton<ICardTokenService, CardTokenSigner>();
 
         services.AddHostedService<AuditCleanupBackgroundService>();
         services.AddHostedService<MemberWarningExpiryBackgroundService>();
@@ -84,7 +84,7 @@ public static class DependencyInjection
 
         services.AddScoped<IKurinReportMedia, KurinReportMediaService>();
         services.AddSingleton<IKurinReportPdfRenderer, KurinReportPdfRenderer>();
-        services.AddSingleton<ILifeStoryPdfRenderer, LifeStoryPdfRenderer>();
+        services.AddSingleton<ILifeStoryPdfService, LifeStoryPdfRenderer>();
         services.AddSingleton<ISpreadsheetWriter, ClosedXmlSpreadsheetWriter>();
         services.AddSingleton<ISpreadsheetReader, ClosedXmlSpreadsheetReader>();
 

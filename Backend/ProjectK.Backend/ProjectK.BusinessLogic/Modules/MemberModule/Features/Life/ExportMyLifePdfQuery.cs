@@ -28,7 +28,7 @@ public sealed record ExportMyLifePdfQuery(string? TimeZone) : IRequest<ServiceRe
 /// what they wrote themself, and lays it out oldest first. The dossier is the same one a card reads;
 /// for its own owner it hides nothing.
 /// </summary>
-public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePdfQuery, ServiceResult<LifeStoryPdfModel>>
+internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePdfQuery, ServiceResult<LifeStoryPdfModel>>
 {
     private static readonly IReadOnlyCollection<string> Folders =
     [
@@ -42,7 +42,7 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
     private readonly IKurinDirectory _kurins;
     private readonly IHonoursCatalogService _honours;
     private readonly IProbesAndBadgesModule _probesAndBadges;
-    private readonly ILifeStoryPdfRenderer _renderer;
+    private readonly ILifeStoryPdfService _renderer;
     private readonly TimeProvider _time;
 
     public ExportMyLifePdfQueryHandler(
@@ -52,7 +52,7 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
         IKurinDirectory kurins,
         IHonoursCatalogService honours,
         IProbesAndBadgesModule probesAndBadges,
-        ILifeStoryPdfRenderer renderer,
+        ILifeStoryPdfService renderer,
         TimeProvider time)
     {
         _owner = owner;

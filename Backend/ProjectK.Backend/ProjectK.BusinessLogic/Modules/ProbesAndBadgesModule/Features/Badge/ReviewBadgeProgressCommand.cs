@@ -38,7 +38,7 @@ public sealed class ReviewBadgeProgressCommand : IRequest<ServiceResult<BadgePro
 internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBadgeProgressCommand, ServiceResult<BadgeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly ICurrentMember _actors;
@@ -48,7 +48,7 @@ internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<Review
 
     public ReviewBadgeProgressCommandHandler(
         IUnitOfWork unitOfWork,
-        IMemberDirectory members,
+        IMemberModule members,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         ICurrentMember actors,

@@ -5,7 +5,7 @@ using MemberAwardEntity = ProjectK.Common.Entities.MemberModule.MemberAward;
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 
 /// <summary>A відзначення as the card reads it.</summary>
-public static class MemberAwardMapping
+internal static class MemberAwardMapping
 {
     /// <summary>
     /// An УПЮ відзначення carries the link to its picture, coloured once confirmed; a senior one is

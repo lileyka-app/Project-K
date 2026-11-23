@@ -19,7 +19,7 @@ internal sealed class ThirdProbeService : IThirdProbeService
     private readonly IMemberProbeLineService _line;
     private readonly IBadgeCatalogService _badges;
     private readonly IBlobReadLinks _links;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
 
     public ThirdProbeService(
         IUnitOfWork unitOfWork,
@@ -27,7 +27,7 @@ internal sealed class ThirdProbeService : IThirdProbeService
         IMemberProbeLineService line,
         IBadgeCatalogService badges,
         IBlobReadLinks links,
-        IMemberDirectory members)
+        IMemberModule members)
     {
         _members = members;
         _unitOfWork = unitOfWork;

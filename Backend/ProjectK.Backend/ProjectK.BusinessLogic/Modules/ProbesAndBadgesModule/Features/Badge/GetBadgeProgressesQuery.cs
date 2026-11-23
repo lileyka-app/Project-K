@@ -21,10 +21,10 @@ public sealed class GetBadgeProgressesQuery : IRequest<ServiceResult<IEnumerable
 internal sealed class GetBadgeProgressesQueryHandler : IRequestHandler<GetBadgeProgressesQuery, ServiceResult<IEnumerable<BadgeProgressDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly IKurinJournalRepository _journal;
 
-    public GetBadgeProgressesQueryHandler(IUnitOfWork unitOfWork, IMemberDirectory members)
+    public GetBadgeProgressesQueryHandler(IUnitOfWork unitOfWork, IMemberModule members)
     {
         _unitOfWork = unitOfWork;
         _members = members;

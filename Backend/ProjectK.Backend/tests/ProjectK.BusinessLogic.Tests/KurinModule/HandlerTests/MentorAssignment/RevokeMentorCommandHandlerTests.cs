@@ -11,8 +11,8 @@ using ProjectK.Common.Dtos.AuditModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.AuditModule;
 using MentorAssignmentEntity = ProjectK.Common.Entities.KurinModule.MentorAssignment;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MentorAssignment;
@@ -22,7 +22,7 @@ public class RevokeMentorCommandHandlerTests
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IGroupRepository> _groups = new();
     private readonly Mock<IMentorAssignmentRepository> _assignments = new();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
     private readonly RevokeMentorCommandHandler _handler;
 
