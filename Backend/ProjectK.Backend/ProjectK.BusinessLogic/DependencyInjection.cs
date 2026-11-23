@@ -109,7 +109,9 @@ public static class DependencyInjection
         services.AddScoped<KurinReportDataService>();
 
         services.AddScoped<INotificationService, NotificationService>();
-        services.AddScoped<IReviewNotificationRecipientReader, ReviewNotificationRecipientReader>();
+        services.AddScoped<IReviewNotificationRecipientService, ReviewNotificationRecipientService>();
+        services.AddScoped<MembershipRequestNoticeService>();
+        services.AddScoped<INotificationsModule, Modules.NotificationsModule.NotificationsModule>();
 
         services.AddScoped<IBadgesCatalogReader, BadgesCatalogReader>();
         services.AddScoped<IProbesCatalogReader, ProbesCatalogReader>();

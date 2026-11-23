@@ -1,5 +1,7 @@
 using Moq;
-using ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;

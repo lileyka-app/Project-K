@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Rules;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
@@ -7,9 +8,9 @@ using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.AgendaModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-public sealed class AgendaItemStatusChangedEventHandler
+internal sealed class AgendaItemStatusChangedEventHandler
     : INotificationHandler<DomainEventNotification<AgendaItemStatusChanged>>
 {
     private readonly INotificationService _notifications;
@@ -35,7 +36,7 @@ public sealed class AgendaItemStatusChangedEventHandler
                 Body = raised.Title,
                 EntityType = "AgendaItem",
                 EntityKey = raised.AgendaItemKey,
-                Route = AgendaNotificationNames.RouteFor(raised.Kind, raised.KurinKey),
+                Route = AgendaNotificationRules.RouteFor(raised.Kind, raised.KurinKey),
                 ActorUserKey = raised.ActorUserKey,
                 DeduplicationKey = $"agenda-status:{raised.AgendaItemKey}"
             },

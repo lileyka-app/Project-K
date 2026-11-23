@@ -1,21 +1,22 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-public sealed class BadgeProgressSubmittedEventHandler
+internal sealed class BadgeProgressSubmittedEventHandler
     : INotificationHandler<DomainEventNotification<BadgeProgressSubmitted>>
 {
     private readonly INotificationService _notifications;
-    private readonly IReviewNotificationRecipientReader _recipients;
+    private readonly IReviewNotificationRecipientService _recipients;
 
     public BadgeProgressSubmittedEventHandler(
         INotificationService notifications,
-        IReviewNotificationRecipientReader recipients)
+        IReviewNotificationRecipientService recipients)
     {
         _notifications = notifications;
         _recipients = recipients;

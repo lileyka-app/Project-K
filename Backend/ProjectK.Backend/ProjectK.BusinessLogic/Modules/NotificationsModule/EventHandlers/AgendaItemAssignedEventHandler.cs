@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Rules;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
@@ -6,9 +7,9 @@ using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.AgendaModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-public sealed class AgendaItemAssignedEventHandler
+internal sealed class AgendaItemAssignedEventHandler
     : INotificationHandler<DomainEventNotification<AgendaItemAssigned>>
 {
     private readonly INotificationService _notifications;
@@ -32,11 +33,11 @@ public sealed class AgendaItemAssignedEventHandler
                 RecipientUserKey = userKey,
                 Type = AppNotificationType.AgendaItemAssigned,
                 Severity = AppNotificationSeverity.Info,
-                Title = $"{AgendaNotificationNames.KindWord(raised.Kind)} призначено вам",
+                Title = $"{AgendaNotificationRules.KindWord(raised.Kind)} призначено вам",
                 Body = raised.Title,
                 EntityType = "AgendaItem",
                 EntityKey = raised.AgendaItemKey,
-                Route = AgendaNotificationNames.RouteFor(raised.Kind, raised.KurinKey),
+                Route = AgendaNotificationRules.RouteFor(raised.Kind, raised.KurinKey),
                 ActorUserKey = raised.ActorUserKey,
                 DeduplicationKey = $"agenda-assigned:{raised.AgendaItemKey}:{userKey}"
             }),

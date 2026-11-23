@@ -7,7 +7,7 @@ namespace ProjectK.Common.Contracts.NotificationsModule;
 /// blocks and never throws: the push leaves after the request, and a full queue drops the oldest
 /// rather than hold up whoever raised the notification.
 /// </summary>
-public interface IPushQueue
+public interface IPushQueueService
 {
     void Enqueue(AppNotificationDto notification);
 }

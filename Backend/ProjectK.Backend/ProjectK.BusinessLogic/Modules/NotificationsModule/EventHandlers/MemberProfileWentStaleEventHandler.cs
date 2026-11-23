@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
@@ -6,7 +7,7 @@ using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.MemberModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
 /// <summary>
 /// Turns what happened to a member into something they read in their inbox. The wording, the
@@ -18,16 +19,16 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
 /// гурток and the kurin-wide reviewers — in every kurin where the person stands and verification is on.
 /// The person used to get it, and could do nothing with it.
 /// </summary>
-public sealed class MemberProfileWentStaleEventHandler
+internal sealed class MemberProfileWentStaleEventHandler
     : INotificationHandler<DomainEventNotification<MemberProfileWentStale>>
 {
     private readonly INotificationService _notifications;
-    private readonly IReviewNotificationRecipientReader _recipients;
+    private readonly IReviewNotificationRecipientService _recipients;
     private readonly IUnitOfWork _unitOfWork;
 
     public MemberProfileWentStaleEventHandler(
         INotificationService notifications,
-        IReviewNotificationRecipientReader recipients,
+        IReviewNotificationRecipientService recipients,
         IUnitOfWork unitOfWork)
     {
         _notifications = notifications;

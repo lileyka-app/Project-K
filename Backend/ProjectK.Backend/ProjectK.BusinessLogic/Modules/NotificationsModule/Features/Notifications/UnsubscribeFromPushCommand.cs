@@ -8,7 +8,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notificati
 /// <summary>Forgets one of the caller's devices. Idempotent: an unknown endpoint is already forgotten.</summary>
 public sealed record UnsubscribeFromPushCommand(string Endpoint) : IRequest<ServiceResult<bool>>;
 
-public sealed class UnsubscribeFromPushCommandHandler
+internal sealed class UnsubscribeFromPushCommandHandler
     : IRequestHandler<UnsubscribeFromPushCommand, ServiceResult<bool>>
 {
     private readonly IUnitOfWork _unitOfWork;

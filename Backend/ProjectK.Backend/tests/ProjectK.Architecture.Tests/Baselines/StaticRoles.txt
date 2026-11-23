@@ -1,5 +1,4 @@
 AgendaCreatorNames
-AgendaNotificationNames
 AgendaTrail
 DataSeeder
 DuesEntryTrail

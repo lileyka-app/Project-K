@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
@@ -8,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notificati
 
 public sealed record GetUnreadNotificationCountQuery : IRequest<ServiceResult<int>>;
 
-public sealed class GetUnreadNotificationCountQueryHandler
+internal sealed class GetUnreadNotificationCountQueryHandler
     : IRequestHandler<GetUnreadNotificationCountQuery, ServiceResult<int>>
 {
     private readonly INotificationService _notificationService;

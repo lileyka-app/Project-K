@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule;
@@ -9,14 +10,14 @@ using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Rules.IdentityModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
 /// <summary>
 /// Every administrator hears of a kurin's request to change its гілки twice, as of an application:
 /// the bell in the app and a letter. Neither may fail the request — it is saved, and the kurin is not
 /// the one to tell about a mail outage.
 /// </summary>
-public sealed class KurinBranchRequestSubmittedEventHandler
+internal sealed class KurinBranchRequestSubmittedEventHandler
     : INotificationHandler<DomainEventNotification<KurinBranchRequestSubmitted>>
 {
     private readonly UserManager<AppUser> _userManager;

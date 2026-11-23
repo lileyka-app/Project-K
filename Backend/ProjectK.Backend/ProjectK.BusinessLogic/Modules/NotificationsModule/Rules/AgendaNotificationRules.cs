@@ -1,14 +1,14 @@
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Rules.AgendaModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Rules;
 
 /// <summary>
 /// Where an agenda change turns into an inbox entry. The route and the wording are worked out here
 /// from what the event says — a task belongs to the board, an event to the calendar — so the agenda
 /// itself no longer holds a screen path.
 /// </summary>
-internal static class AgendaNotificationNames
+internal static class AgendaNotificationRules
 {
     public static string RouteFor(AgendaItemKind kind, Guid kurinKey) =>
         AgendaLinkRules.For(kind, kurinKey);

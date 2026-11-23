@@ -9,7 +9,7 @@ namespace ProjectK.Infrastructure.Integrations.WebPush;
 /// In memory and bounded: a push is a courtesy on top of the inbox, so a restart or a burst past the
 /// bound loses the oldest pushes, never a notification.
 /// </summary>
-public sealed class ChannelPushQueue : IPushQueue
+public sealed class ChannelPushQueue : IPushQueueService
 {
     private readonly Channel<AppNotificationDto> _channel = Channel.CreateBounded<AppNotificationDto>(
         new BoundedChannelOptions(1000) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });

@@ -178,7 +178,7 @@ public class MemberBoundaryRules
     {
         var rule = Types()
             .That().ResideInNamespaceMatching(@"ProjectK\.BusinessLogic\.Modules\.(KurinModule|MemberModule|ProbesAndBadgesModule)(\..*)?")
-            .Should().NotDependOnAny(typeof(INotificationService));
+            .Should().NotDependOnAny(typeof(INotificationsModule));
 
         ProjectKArchitecture.Violations(rule).Should().BeEmpty(
             "a module states that something happened and lets whoever cares react; "

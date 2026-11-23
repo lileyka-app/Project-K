@@ -238,7 +238,7 @@ public class CalendarFeedTests
     [Fact]
     public async Task ASecurityChange_RevokesTheLink_AndTellsThePerson()
     {
-        var notifications = new Mock<INotificationService>();
+        var notifications = new Mock<INotificationsModule>();
         _feeds.Setup(f => f.RevokeActiveAsync(User, CalendarFeedRevokeReason.SecurityChange, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var handler = new AccountSessionsEndedEventHandler(_feeds.Object, notifications.Object);
 
@@ -252,7 +252,7 @@ public class CalendarFeedTests
     [Fact]
     public async Task ASuspension_RevokesTheLinkAsSuspended()
     {
-        var handler = new AccountSessionsEndedEventHandler(_feeds.Object, new Mock<INotificationService>().Object);
+        var handler = new AccountSessionsEndedEventHandler(_feeds.Object, new Mock<INotificationsModule>().Object);
 
         await handler.Handle(new DomainEventNotification<AccountSessionsEnded>(new AccountSessionsEnded(User, SessionEndReason.Suspended)), CancellationToken.None);
 
@@ -274,7 +274,7 @@ public class CalendarFeedTests
     [Fact]
     public async Task ASecurityChange_WithoutALink_NotifiesNobody()
     {
-        var notifications = new Mock<INotificationService>();
+        var notifications = new Mock<INotificationsModule>();
         var handler = new AccountSessionsEndedEventHandler(_feeds.Object, notifications.Object);
 
         await handler.Handle(new DomainEventNotification<AccountSessionsEnded>(new AccountSessionsEnded(User, SessionEndReason.SecurityChange)), CancellationToken.None);

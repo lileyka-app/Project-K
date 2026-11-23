@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Feedback;
 /// </summary>
 public sealed record UploadFeedbackScreenshotCommand(Stream Content, string FileName) : IRequest<ServiceResult<string>>;
 
-public sealed class UploadFeedbackScreenshotCommandHandler
+internal sealed class UploadFeedbackScreenshotCommandHandler
     : IRequestHandler<UploadFeedbackScreenshotCommand, ServiceResult<string>>
 {
     private readonly IPhotoService _photoService;

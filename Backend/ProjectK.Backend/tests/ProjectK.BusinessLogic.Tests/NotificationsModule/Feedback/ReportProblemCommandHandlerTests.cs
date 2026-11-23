@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Tests.NotificationsModule.Feedback;
 /// </summary>
 public class ReportProblemCommandHandlerTests
 {
-    private readonly Mock<IProblemReporter> _reporter = new();
+    private readonly Mock<IProblemReportService> _reporter = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IActivityLogger> _activityLogger = new();
     private readonly Guid _userKey = Guid.NewGuid();

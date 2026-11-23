@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Rules;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
@@ -8,24 +9,24 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.KurinModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
 /// <summary>A new request reaches whoever answers it: the Звʼязковий of the person's kurin, or the person.</summary>
-public sealed class MembershipRequestedEventHandler : INotificationHandler<DomainEventNotification<MembershipRequested>>
+internal sealed class MembershipRequestedEventHandler : INotificationHandler<DomainEventNotification<MembershipRequested>>
 {
     private readonly INotificationService _notifications;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly MembershipRequestNoticeService _notices;
 
-    public MembershipRequestedEventHandler(INotificationService notifications, IUnitOfWork unitOfWork)
+    public MembershipRequestedEventHandler(INotificationService notifications, MembershipRequestNoticeService notices)
     {
         _notifications = notifications;
-        _unitOfWork = unitOfWork;
+        _notices = notices;
     }
 
     public async Task Handle(DomainEventNotification<MembershipRequested> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
-        var asking = await MembershipRequestNoticeRules.KurinAsync(_unitOfWork, raised.ToKurinKey, cancellationToken);
+        var asking = await _notices.KurinAsync(raised.ToKurinKey, cancellationToken);
         if (raised.FromKurinKey is not { } fromKurinKey)
         {
             if (raised.MemberUserKey is { } person)
@@ -53,7 +54,7 @@ public sealed class MembershipRequestedEventHandler : INotificationHandler<Domai
             : $"{asking} просить прийняти ще й до себе: {raised.MemberName}.";
 
         await _notifications.NotifyManyAsync(
-            (await MembershipRequestNoticeRules.ZvyazkoviAsync(_unitOfWork, fromKurinKey, cancellationToken))
+            (await _notices.ZvyazkoviAsync(fromKurinKey, cancellationToken))
             .Select(userKey => new NotificationRequest
             {
                 RecipientUserKey = userKey,

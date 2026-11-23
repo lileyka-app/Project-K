@@ -1,9 +1,9 @@
 using ProjectK.Common.Enums.NotificationsModule;
 
-namespace ProjectK.Common.Contracts.NotificationsModule;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 
 /// <summary>Who is told that something in a kurin waits on a reviewer.</summary>
-public interface IReviewNotificationRecipientReader
+internal interface IReviewNotificationRecipientService
 {
     /// <summary>
     /// The accounts that may act on <paramref name="subject"/> for a member of

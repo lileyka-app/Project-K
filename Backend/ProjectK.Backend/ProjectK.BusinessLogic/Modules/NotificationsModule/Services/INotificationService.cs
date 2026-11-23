@@ -1,9 +1,9 @@
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule.Requests;
 
-namespace ProjectK.Common.Contracts.NotificationsModule;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 
-public interface INotificationService
+internal interface INotificationService
 {
     Task<AppNotificationDto?> NotifyAsync(NotificationRequest request, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<AppNotificationDto>> NotifyManyAsync(IEnumerable<NotificationRequest> requests, CancellationToken cancellationToken = default);

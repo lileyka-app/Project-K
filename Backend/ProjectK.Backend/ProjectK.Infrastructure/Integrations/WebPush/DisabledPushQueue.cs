@@ -4,7 +4,7 @@ using ProjectK.Common.Dtos.NotificationsModule;
 namespace ProjectK.Infrastructure.Integrations.WebPush;
 
 /// <summary>Push is not configured here (no VAPID keys): notifications stay in the app.</summary>
-public sealed class DisabledPushQueue : IPushQueue
+public sealed class DisabledPushQueue : IPushQueueService
 {
     public void Enqueue(AppNotificationDto notification)
     {

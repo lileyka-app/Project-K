@@ -205,11 +205,11 @@ public static class DependencyInjection
 
         if (string.IsNullOrWhiteSpace(configuration[$"{FeedbackOptions.SectionName}:GitHub:Token"]))
         {
-            services.AddScoped<IProblemReporter, LogProblemReporter>();
+            services.AddScoped<IProblemReportService, LogProblemReporter>();
             return;
         }
 
-        services.AddHttpClient<IProblemReporter, GitHubProblemReporter>();
+        services.AddHttpClient<IProblemReportService, GitHubProblemReporter>();
     }
 
     /// <summary>
@@ -227,12 +227,12 @@ public static class DependencyInjection
         };
         if (!configured.IsConfigured)
         {
-            services.AddSingleton<IPushQueue, DisabledPushQueue>();
+            services.AddSingleton<IPushQueueService, DisabledPushQueue>();
             return;
         }
 
         services.AddSingleton<ChannelPushQueue>();
-        services.AddSingleton<IPushQueue>(sp => sp.GetRequiredService<ChannelPushQueue>());
+        services.AddSingleton<IPushQueueService>(sp => sp.GetRequiredService<ChannelPushQueue>());
         services.AddHttpClient<WebPushSender>(client => client.Timeout = TimeSpan.FromSeconds(15));
         services.AddScoped<WebPushDispatcher>();
         services.AddHostedService<WebPushBackgroundService>();

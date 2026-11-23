@@ -1,7 +1,9 @@
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -25,7 +27,7 @@ namespace ProjectK.BusinessLogic.Tests.NotificationsModule.Notifications;
 public class MemberNotificationHandlersTests
 {
     private readonly Mock<INotificationService> _notifications = new();
-    private readonly Mock<IReviewNotificationRecipientReader> _recipients = new();
+    private readonly Mock<IReviewNotificationRecipientService> _recipients = new();
 
     private static DomainEventNotification<TEvent> Raised<TEvent>(TEvent domainEvent)
         where TEvent : ProjectK.Common.Contracts.Shared.IDomainEvent

@@ -1,13 +1,14 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.MemberModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-public sealed class MemberProfileVerifiedEventHandler
+internal sealed class MemberProfileVerifiedEventHandler
     : INotificationHandler<DomainEventNotification<MemberProfileVerified>>
 {
     private readonly INotificationService _notifications;

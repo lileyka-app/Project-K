@@ -38,7 +38,7 @@ public class ReviewNotificationRecipientResolverTests
     private readonly Mock<IMentorAssignmentRepository> _mentors = new();
     private readonly Mock<IMembershipDirectory> _members = new();
     private readonly FixedKurinAccessPolicyProvider _policies = new();
-    private readonly ReviewNotificationRecipientReader _resolver;
+    private readonly ReviewNotificationRecipientService _resolver;
 
     public ReviewNotificationRecipientResolverTests()
     {
@@ -77,7 +77,7 @@ public class ReviewNotificationRecipientResolverTests
                 new MentorAssignment { GroupKey = _groupKey, MentorUserKey = _revoked, RevokedAtUtc = DateTime.UtcNow }
             ]);
 
-        _resolver = new ReviewNotificationRecipientReader(_unitOfWork.Object, _members.Object, _policies);
+        _resolver = new ReviewNotificationRecipientService(_unitOfWork.Object, _members.Object, _policies);
     }
 
     private static MemberLookupRowModel Holder(Guid userKey, LeadershipType type, LeadershipRole role) =>

@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Rules;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
@@ -8,21 +9,21 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.KurinModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
 /// <summary>
 /// An answer reaches the asking kurin's Звʼязковий, and — when approved — the person, who now stands
 /// somewhere new.
 /// </summary>
-public sealed class MembershipRequestDecidedEventHandler : INotificationHandler<DomainEventNotification<MembershipRequestDecided>>
+internal sealed class MembershipRequestDecidedEventHandler : INotificationHandler<DomainEventNotification<MembershipRequestDecided>>
 {
     private readonly INotificationService _notifications;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly MembershipRequestNoticeService _notices;
 
-    public MembershipRequestDecidedEventHandler(INotificationService notifications, IUnitOfWork unitOfWork)
+    public MembershipRequestDecidedEventHandler(INotificationService notifications, MembershipRequestNoticeService notices)
     {
         _notifications = notifications;
-        _unitOfWork = unitOfWork;
+        _notices = notices;
     }
 
     public async Task Handle(DomainEventNotification<MembershipRequestDecided> notification, CancellationToken cancellationToken)
@@ -30,11 +31,11 @@ public sealed class MembershipRequestDecidedEventHandler : INotificationHandler<
         var raised = notification.Event;
         var answeredByPerson = raised.FromKurinKey is null;
         var from = raised.FromKurinKey is { } fromKurinKey
-            ? await MembershipRequestNoticeRules.KurinAsync(_unitOfWork, fromKurinKey, cancellationToken)
+            ? await _notices.KurinAsync(fromKurinKey, cancellationToken)
             : raised.MemberName;
-        var to = await MembershipRequestNoticeRules.KurinAsync(_unitOfWork, raised.ToKurinKey, cancellationToken);
+        var to = await _notices.KurinAsync(raised.ToKurinKey, cancellationToken);
 
-        var requests = (await MembershipRequestNoticeRules.ZvyazkoviAsync(_unitOfWork, raised.ToKurinKey, cancellationToken))
+        var requests = (await _notices.ZvyazkoviAsync(raised.ToKurinKey, cancellationToken))
             .Select(userKey => new NotificationRequest
             {
                 RecipientUserKey = userKey,

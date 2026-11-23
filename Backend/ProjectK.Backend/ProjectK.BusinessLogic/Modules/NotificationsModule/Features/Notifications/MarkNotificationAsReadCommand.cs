@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
@@ -9,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notificati
 
 public sealed record MarkNotificationAsReadCommand(Guid NotificationKey) : IRequest<ServiceResult<AppNotificationDto>>;
 
-public sealed class MarkNotificationAsReadCommandHandler
+internal sealed class MarkNotificationAsReadCommandHandler
     : IRequestHandler<MarkNotificationAsReadCommand, ServiceResult<AppNotificationDto>>
 {
     private readonly INotificationService _notificationService;

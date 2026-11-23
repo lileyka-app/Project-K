@@ -1,16 +1,17 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
+using ProjectK.Common.Dtos.NotificationsModule.Requests;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Dtos.NotificationsModule.Requests;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 
 public sealed record GetNotificationsQuery(bool UnreadOnly, int Take) : IRequest<ServiceResult<IReadOnlyList<AppNotificationDto>>>;
 
-public sealed class GetNotificationsQueryHandler
+internal sealed class GetNotificationsQueryHandler
     : IRequestHandler<GetNotificationsQuery, ServiceResult<IReadOnlyList<AppNotificationDto>>>
 {
     private readonly INotificationService _notificationService;

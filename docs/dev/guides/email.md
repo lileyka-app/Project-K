@@ -13,7 +13,7 @@ sidebar:
 - `SendEmailChangeConfirmationEmailAsync(to, currentEmail, confirmationUrl)` — підтвердження нової
   адреси акаунта;
 - `SendWaitlistSubmittedEmailAsync(to, applicantName, claimedKurin)` — адміністраторам про нову
-  заявку куреня; разом із листом іде сповіщення в застосунку (`INotificationService`).
+  заявку куреня; разом із листом іде сповіщення в застосунку (`INotificationsModule`).
 
 ## Провайдери
 

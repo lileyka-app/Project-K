@@ -2,15 +2,15 @@ using MediatR;
 using Microsoft.Extensions.Options;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Options.NotificationsModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 
 /// <summary>The key a browser subscribes with; <c>null</c> when this server sends no pushes.</summary>
 public sealed record GetPushPublicKeyQuery : IRequest<ServiceResult<WebPushPublicKeyDto>>;
 
-public sealed class GetPushPublicKeyQueryHandler
+internal sealed class GetPushPublicKeyQueryHandler
     : IRequestHandler<GetPushPublicKeyQuery, ServiceResult<WebPushPublicKeyDto>>
 {
     private readonly WebPushOptions _options;

@@ -1,7 +1,9 @@
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.NotificationsModule;
@@ -9,9 +11,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.NotificationsModule.Notifications;
 

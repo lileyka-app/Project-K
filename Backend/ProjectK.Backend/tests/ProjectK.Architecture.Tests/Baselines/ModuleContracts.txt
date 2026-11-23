@@ -37,12 +37,9 @@ IPermissionResolver
 IProbeEditionHolds
 IProbesCatalog
 IProbesCatalogReader
-IProblemReporter
 IProgressCatalogReader
-IPushQueue
 IReauthentication
 IRefreshTokenStore
 IResourceScopeReader
-IReviewNotificationRecipientReader
 ISpreadsheetReader
 ISpreadsheetWriter

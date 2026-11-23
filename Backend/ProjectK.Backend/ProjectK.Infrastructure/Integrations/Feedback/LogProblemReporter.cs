@@ -10,7 +10,7 @@ namespace ProjectK.Infrastructure.Integrations.Feedback;
 /// What runs when no tracker token is configured: the report is written to the log in the same
 /// shape it would have had as an issue, so a self-host owner reading the log gets the whole thing.
 /// </summary>
-public sealed class LogProblemReporter : IProblemReporter
+public sealed class LogProblemReporter : IProblemReportService
 {
     private readonly ILogger<LogProblemReporter> _logger;
     private readonly string? _apiVersion;

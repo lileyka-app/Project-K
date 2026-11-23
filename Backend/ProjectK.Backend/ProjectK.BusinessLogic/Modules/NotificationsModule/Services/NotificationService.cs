@@ -2,24 +2,24 @@ using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Entities.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule.Requests;
+using ProjectK.Common.Entities.NotificationsModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 
-public sealed class NotificationService : INotificationService
+internal sealed class NotificationService : INotificationService
 {
     private const int DefaultTake = 50;
     private const int MaxTake = 100;
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly IPushQueue _pushQueue;
+    private readonly IPushQueueService _pushQueue;
 
     public NotificationService(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
-        IPushQueue pushQueue)
+        IPushQueueService pushQueue)
     {
         _unitOfWork = unitOfWork;
         _currentUserContext = currentUserContext;

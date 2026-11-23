@@ -5,10 +5,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.NotificationsModule;
+using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
-using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 
@@ -19,7 +19,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 /// <c>Member:Update</c>. Derived, never listed, because a hardcoded list here kept notifying
 /// Курінний and Гуртковий after the офіс model took their member rights away.
 /// </summary>
-public sealed class ReviewNotificationRecipientReader : IReviewNotificationRecipientReader
+internal sealed class ReviewNotificationRecipientService : IReviewNotificationRecipientService
 {
     private static readonly KurinCapability[] AwardCapabilities =
     [
@@ -31,7 +31,7 @@ public sealed class ReviewNotificationRecipientReader : IReviewNotificationRecip
     private readonly IMembershipDirectory _memberships;
     private readonly IKurinAccessPolicyReader _policies;
 
-    public ReviewNotificationRecipientReader(
+    public ReviewNotificationRecipientService(
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         IKurinAccessPolicyReader policies)

@@ -25,7 +25,7 @@ public class SubmitWaitlistRegistrationHandlerTests
     private readonly Mock<IMemberRepository> _memberRepository = new();
     private readonly Mock<UserManager<AppUser>> _userManager;
     private readonly Mock<IEmailService> _emailService = new();
-    private readonly Mock<INotificationService> _notifications = new();
+    private readonly Mock<INotificationsModule> _notifications = new();
     private readonly AppUser _admin = new() { Id = Guid.NewGuid(), Email = "admin@example.com", UserName = "admin@example.com" };
     private readonly SubmitWaitlistRegistrationCommandHandler _handler;
 

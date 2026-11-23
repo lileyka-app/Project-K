@@ -1,21 +1,22 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.MemberModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-public sealed class MemberAwardSubmittedEventHandler
+internal sealed class MemberAwardSubmittedEventHandler
     : INotificationHandler<DomainEventNotification<MemberAwardSubmitted>>
 {
     private readonly INotificationService _notifications;
-    private readonly IReviewNotificationRecipientReader _recipients;
+    private readonly IReviewNotificationRecipientService _recipients;
 
     public MemberAwardSubmittedEventHandler(
         INotificationService notifications,
-        IReviewNotificationRecipientReader recipients)
+        IReviewNotificationRecipientService recipients)
     {
         _notifications = notifications;
         _recipients = recipients;

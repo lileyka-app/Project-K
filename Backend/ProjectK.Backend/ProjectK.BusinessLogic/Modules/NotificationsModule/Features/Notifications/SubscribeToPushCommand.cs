@@ -4,8 +4,8 @@ using Microsoft.Extensions.Options;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.NotificationsModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Options.NotificationsModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 
@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notificati
 public sealed record SubscribeToPushCommand(string Endpoint, string P256dh, string Auth, string? UserAgent)
     : IRequest<ServiceResult<Unit>>;
 
-public sealed class SubscribeToPushCommandHandler
+internal sealed class SubscribeToPushCommandHandler
     : IRequestHandler<SubscribeToPushCommand, ServiceResult<Unit>>
 {
     private const int MaxUserAgentLength = 300;
@@ -87,7 +87,7 @@ public sealed class SubscribeToPushCommandHandler
 /// The server will POST to the endpoint later, so it must be a real push service: https on one of
 /// the hosts browsers use, never an address of the caller's choosing.
 /// </summary>
-public sealed class SubscribeToPushCommandValidator : AbstractValidator<SubscribeToPushCommand>
+internal sealed class SubscribeToPushCommandValidator : AbstractValidator<SubscribeToPushCommand>
 {
     public const int MaxEndpointLength = 800;
 

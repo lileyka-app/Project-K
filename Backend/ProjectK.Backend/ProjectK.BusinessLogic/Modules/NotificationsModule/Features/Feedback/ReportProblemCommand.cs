@@ -5,9 +5,9 @@ using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.NotificationsModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Feedback;
 
@@ -26,7 +26,7 @@ public sealed record ReportProblemCommand(
     string? UserAgent,
     IReadOnlyCollection<string>? ScreenshotUrls) : IRequest<ServiceResult<ProblemReportReceiptDto>>;
 
-public sealed class ReportProblemCommandHandler
+internal sealed class ReportProblemCommandHandler
     : IRequestHandler<ReportProblemCommand, ServiceResult<ProblemReportReceiptDto>>
 {
     public const int MaxTitleLength = 120;
@@ -34,13 +34,13 @@ public sealed class ReportProblemCommandHandler
     public const int MaxSecondaryLength = 4000;
     public const int MaxScreenshots = 5;
 
-    private readonly IProblemReporter _reporter;
+    private readonly IProblemReportService _reporter;
     private readonly ICurrentUserContext _currentUser;
     private readonly IActivityLogger _activityLogger;
     private readonly ILogger<ReportProblemCommandHandler> _logger;
 
     public ReportProblemCommandHandler(
-        IProblemReporter reporter,
+        IProblemReportService reporter,
         ICurrentUserContext currentUser,
         IActivityLogger activityLogger,
         ILogger<ReportProblemCommandHandler> logger)

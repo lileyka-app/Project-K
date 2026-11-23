@@ -6,8 +6,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Common.Models.NotificationsModule;
+using ProjectK.Common.Options.NotificationsModule;
 
 namespace ProjectK.Infrastructure.Integrations.Feedback;
 
@@ -16,7 +16,7 @@ namespace ProjectK.Infrastructure.Integrations.Feedback;
 /// touches GitHub and never sees the token; the issue carries no name or e-mail, only the opaque
 /// account key so the maintainer can look the reporter up.
 /// </summary>
-public sealed class GitHubProblemReporter : IProblemReporter
+public sealed class GitHubProblemReporter : IProblemReportService
 {
     private readonly HttpClient _http;
     private readonly GitHubFeedbackOptions _options;

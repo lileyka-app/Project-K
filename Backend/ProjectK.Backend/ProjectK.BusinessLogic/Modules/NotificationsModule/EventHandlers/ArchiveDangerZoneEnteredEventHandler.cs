@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
@@ -9,13 +10,13 @@ using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Models.IdentityModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
 /// <summary>
 /// The danger zone of the archive reaches the other Звʼязкові and the курінний: records are about
 /// to go for good, and they are the ones who would want to know who did it.
 /// </summary>
-public sealed class ArchiveDangerZoneEnteredEventHandler : INotificationHandler<DomainEventNotification<ArchiveDangerZoneEntered>>
+internal sealed class ArchiveDangerZoneEnteredEventHandler : INotificationHandler<DomainEventNotification<ArchiveDangerZoneEntered>>
 {
     private readonly INotificationService _notifications;
     private readonly IUnitOfWork _unitOfWork;

@@ -1,18 +1,19 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Events.KurinModule;
 
-namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
 /// <summary>
 /// The one who sent the request hears how it was settled. Runs after the decision is saved, so a
 /// failed notification must not turn an applied decision into an error for the administrator.
 /// </summary>
-public sealed class KurinBranchRequestReviewedEventHandler
+internal sealed class KurinBranchRequestReviewedEventHandler
     : INotificationHandler<DomainEventNotification<KurinBranchRequestReviewed>>
 {
     private readonly INotificationService _notifications;

@@ -12,11 +12,11 @@ using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.KurinModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
@@ -120,7 +120,7 @@ public sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<S
     private readonly IMemberDirectory _members;
     private readonly UserManager<AppUser> _userManager;
     private readonly IEmailService _emailService;
-    private readonly INotificationService _notifications;
+    private readonly INotificationsModule _notifications;
     private readonly ILogger<SubmitWaitlistRegistrationCommandHandler> _logger;
 
     public SubmitWaitlistRegistrationCommandHandler(
@@ -128,7 +128,7 @@ public sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<S
         IMemberDirectory members,
         UserManager<AppUser> userManager,
         IEmailService emailService,
-        INotificationService notifications,
+        INotificationsModule notifications,
         ILogger<SubmitWaitlistRegistrationCommandHandler> logger)
     {
         _unitOfWork = unitOfWork;
