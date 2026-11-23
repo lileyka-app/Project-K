@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
@@ -19,13 +20,13 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// </summary>
 public sealed record GetMyTasksQuery : IRequest<ServiceResult<IReadOnlyList<MyTaskDto>>>;
 
-public sealed class GetMyTasksQueryHandler : IRequestHandler<GetMyTasksQuery, ServiceResult<IReadOnlyList<MyTaskDto>>>
+internal sealed class GetMyTasksQueryHandler : IRequestHandler<GetMyTasksQuery, ServiceResult<IReadOnlyList<MyTaskDto>>>
 {
-    private readonly IAgendaViewerDirectory _scopes;
+    private readonly AgendaViewerService _scopes;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IAgendaDirectory _agenda;
+    private readonly AgendaReadService _agenda;
 
-    public GetMyTasksQueryHandler(IAgendaViewerDirectory scopes, ICurrentUserContext currentUser, IAgendaDirectory agenda)
+    public GetMyTasksQueryHandler(AgendaViewerService scopes, ICurrentUserContext currentUser, AgendaReadService agenda)
     {
         _scopes = scopes;
         _currentUser = currentUser;

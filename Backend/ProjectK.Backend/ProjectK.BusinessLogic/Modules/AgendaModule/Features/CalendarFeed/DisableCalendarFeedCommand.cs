@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 /// <summary>Switches the link off at the person's own request. No notification: they did it themselves.</summary>
 public sealed record DisableCalendarFeedCommand : IRequest<ServiceResult<CalendarFeedStatusDto>>;
 
-public sealed class DisableCalendarFeedCommandHandler : IRequestHandler<DisableCalendarFeedCommand, ServiceResult<CalendarFeedStatusDto>>
+internal sealed class DisableCalendarFeedCommandHandler : IRequestHandler<DisableCalendarFeedCommand, ServiceResult<CalendarFeedStatusDto>>
 {
     private readonly ICalendarFeedStore _feeds;
     private readonly ICurrentUserContext _currentUser;

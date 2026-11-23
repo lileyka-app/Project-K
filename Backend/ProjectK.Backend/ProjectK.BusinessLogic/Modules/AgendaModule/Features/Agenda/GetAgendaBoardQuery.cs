@@ -1,6 +1,8 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Features;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Models;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -8,9 +10,9 @@ using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -19,10 +21,29 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// viewer's own state (<see cref="AgendaCompletionRules.ViewerStatus"/>), which only exists once the item is
 /// read, so narrowing happens in memory over the live set — kept small by the archive.
 /// </summary>
-public sealed record GetAgendaBoardQuery(Guid KurinKey, AgendaBoardFilter? Filter = null)
-    : IRequest<ServiceResult<AgendaBoardDto>>;
+public sealed record GetAgendaBoardQuery(Guid KurinKey, GetAgendaBoardQuery.BoardFilter? Filter = null)
+    : IRequest<ServiceResult<AgendaBoardDto>>
+{
+    /// <summary>
+    /// What the board narrows to. <see cref="Status"/> asks for one column only — the «Завантажити ще»
+    /// of that column; without it every column comes back with its first page.
+    /// </summary>
+    public sealed record BoardFilter
+    {
+        public string? Search { get; init; }
+        public AgendaTargetType? TargetType { get; init; }
+        public Guid? TargetKey { get; init; }
 
-public sealed class GetAgendaBoardQueryHandler
+        /// <summary>Only tasks where something is the viewer's own to do.</summary>
+        public bool OnlyMine { get; init; }
+        public AgendaBoardSort Sort { get; init; } = AgendaBoardSort.Due;
+        public AgendaItemStatus? Status { get; init; }
+        public int Skip { get; init; }
+        public int Take { get; init; } = AgendaBoardPagingRules.DefaultTake;
+    }
+}
+
+internal sealed class GetAgendaBoardQueryHandler
     : IRequestHandler<GetAgendaBoardQuery, ServiceResult<AgendaBoardDto>>
 {
     private static readonly AgendaItemStatus[] Columns = [AgendaItemStatus.Todo, AgendaItemStatus.InProgress, AgendaItemStatus.Done];
@@ -32,11 +53,14 @@ public sealed class GetAgendaBoardQueryHandler
     private readonly IOfficeDirectory _offices;
     private readonly IKurinDirectory _kurins;
     private readonly IKurinTagDirectory _tags;
-    private readonly IAgendaAccess _access;
+    private readonly IAgendaAccessService _access;
     private readonly UserManager<AppUser> _userManager;
+    private readonly AgendaNameService _names;
+    private readonly AgendaCreatorService _creators;
+    private readonly AgendaRosterService _roster;
 
     public GetAgendaBoardQueryHandler(IUnitOfWork uow,
-        IMembershipDirectory memberships, IOfficeDirectory offices, IKurinDirectory kurins, IKurinTagDirectory tags, IAgendaAccess access, UserManager<AppUser> userManager)
+        IMembershipDirectory memberships, IOfficeDirectory offices, IKurinDirectory kurins, IKurinTagDirectory tags, IAgendaAccessService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
     {
         _uow = uow;
         _memberships = memberships;
@@ -45,11 +69,14 @@ public sealed class GetAgendaBoardQueryHandler
         _tags = tags;
         _access = access;
         _userManager = userManager;
+        _names = names;
+        _creators = creators;
+        _roster = roster;
     }
 
     public async Task<ServiceResult<AgendaBoardDto>> Handle(GetAgendaBoardQuery request, CancellationToken cancellationToken)
     {
-        var filter = request.Filter ?? new AgendaBoardFilter();
+        var filter = request.Filter ?? new GetAgendaBoardQuery.BoardFilter();
         var take = PagingRules.Take(filter.Take, AgendaBoardPagingRules.MaxTake);
         var skip = PagingRules.Skip(filter.Skip);
         var viewer = await _access.BuildViewerAsync(request.KurinKey, cancellationToken);
@@ -62,12 +89,12 @@ public sealed class GetAgendaBoardQueryHandler
             kind: AgendaItemKind.Task,
             cancellationToken)).ToList();
 
-        var lookups = await AgendaNames.LoadAsync(_uow, _memberships, _offices, _kurins, _tags, request.KurinKey, items, cancellationToken);
-        var roster = await AgendaRosterRules.LoadAsync(_offices, _tags, lookups.MemberGroups, items, cancellationToken);
-        var userNames = await AgendaCreatorNames.ResolveAsync(_userManager, lookups.CreatorNames, items, cancellationToken);
+        var lookups = await _names.LoadAsync(request.KurinKey, items, cancellationToken);
+        var roster = await _roster.LoadAsync(lookups.MemberGroups, items, cancellationToken);
+        var userNames = await _creators.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
 
         var all = items
-            .Select(item => (Item: item, Response: AgendaItemMapping.Create(item, viewer, AgendaNames.KurinLabel, lookups.GroupNames, lookups.MemberNames, userNames, lookups.TargetLabels, lookups.Categories, roster)))
+            .Select(item => (Item: item, Response: AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, userNames, lookups.TargetLabels, lookups.Categories, roster)))
             .ToList();
 
         // The filter offers what is on the board, not every target in the kurin.

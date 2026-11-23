@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 internal sealed class ScoreBookService
 {
     private readonly IUnitOfWork _score;
-    private readonly IAgendaDirectory _agenda;
+    private readonly IAgendaModule _agenda;
     private readonly IKurinDirectory _kurins;
     private readonly IMembershipDirectory _memberships;
     private readonly IMemberDirectory _members;
@@ -25,7 +25,7 @@ internal sealed class ScoreBookService
 
     public ScoreBookService(
         IUnitOfWork score,
-        IAgendaDirectory agenda,
+        IAgendaModule agenda,
         IKurinDirectory kurins,
         IMembershipDirectory memberships,
         IMemberDirectory members,

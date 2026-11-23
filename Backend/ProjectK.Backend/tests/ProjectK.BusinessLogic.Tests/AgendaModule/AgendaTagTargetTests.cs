@@ -1,10 +1,13 @@
 using FluentAssertions;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Features;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -74,7 +77,10 @@ public class AgendaTagTargetTests
         var item = new AgendaItem { KurinKey = KurinKey, Title = "Підготувати сходини", Kind = AgendaItemKind.Task, CreatedByUserKey = Guid.NewGuid() };
         item.Assignments.Add(new AgendaAssignment
         {
-            AgendaItem = item, TargetType = AgendaTargetType.Tag, TargetKey = Novices, CompletionMode = AgendaCompletionMode.PerMember
+            AgendaItem = item,
+            TargetType = AgendaTargetType.Tag,
+            TargetKey = Novices,
+            CompletionMode = AgendaCompletionMode.PerMember
         });
         var roster = new AgendaRosterModel(
             new Dictionary<Guid, Guid?> { [sokil] = sokoly, [vedmid] = vedmedi },
@@ -94,6 +100,6 @@ public class AgendaTagTargetTests
     [Fact]
     public void ATagTarget_IsNamedForEveryoneCarryingIt()
     {
-        AgendaNames.TagLabel("Новики").Should().Be("Усі з тегом «Новики»");
+        AgendaNameRules.TagLabel("Новики").Should().Be("Усі з тегом «Новики»");
     }
 }

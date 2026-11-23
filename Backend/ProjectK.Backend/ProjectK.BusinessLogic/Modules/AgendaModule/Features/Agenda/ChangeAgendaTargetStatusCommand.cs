@@ -21,19 +21,21 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 public sealed record ChangeAgendaTargetStatusCommand(Guid AgendaItemKey, Guid AgendaAssignmentKey, AgendaItemStatus Status, Guid? MemberKey)
     : IRequest<ServiceResult<Unit>>;
 
-public sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<ChangeAgendaTargetStatusCommand, ServiceResult<Unit>>
+internal sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<ChangeAgendaTargetStatusCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _uow;
     private readonly IMembershipDirectory _memberships;
     private readonly IOfficeDirectory _offices;
     private readonly IKurinDirectory _kurins;
     private readonly IKurinTagDirectory _tags;
-    private readonly IAgendaAccess _access;
+    private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly TimeProvider _time;
     private readonly IAuditModule _audit;
-    private readonly AgendaStatusWriter _statuses;
+    private readonly AgendaStatusService _statuses;
+    private readonly AgendaTargetNameService _targetNames;
+    private readonly AgendaRosterService _roster;
 
     public ChangeAgendaTargetStatusCommandHandler(
         IUnitOfWork uow,
@@ -41,12 +43,12 @@ public sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<Cha
         IOfficeDirectory offices,
         IKurinDirectory kurins,
         IKurinTagDirectory tags,
-        IAgendaAccess access,
+        IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
         TimeProvider time,
         IAuditModule audit,
-        AgendaStatusWriter statuses)
+        AgendaStatusService statuses, AgendaTargetNameService targetNames, AgendaRosterService roster)
     {
         _uow = uow;
         _memberships = memberships;
@@ -59,6 +61,8 @@ public sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<Cha
         _time = time;
         _audit = audit;
         _statuses = statuses;
+        _targetNames = targetNames;
+        _roster = roster;
     }
 
     public async Task<ServiceResult<Unit>> Handle(ChangeAgendaTargetStatusCommand request, CancellationToken cancellationToken)
@@ -83,7 +87,7 @@ public sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<Cha
                 perMember ? "This target is done by each person; name whose part moves." : "This target has one state; no person is named.");
         }
 
-        var roster = await AgendaRosterRules.LoadAsync(_memberships, _offices, _tags, item.KurinKey, [item], cancellationToken);
+        var roster = await _roster.LoadAsync(item.KurinKey, [item], cancellationToken);
         if (request.MemberKey is { } memberKey)
         {
             if (!roster.PeopleIn(assignment).Contains(memberKey))
@@ -112,7 +116,7 @@ public sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<Cha
         if (request.MemberKey is null)
         {
             (AgendaTargetType, Guid)[] target = [(assignment.TargetType, assignment.TargetKey)];
-            var names = await AgendaTargetNames.LoadAsync(_memberships, _offices, _kurins, _tags, item.KurinKey, target, cancellationToken);
+            var names = await _targetNames.LoadAsync(item.KurinKey, target, cancellationToken);
             label = $"{item.Title} — {names.Describe(target)}";
         }
 

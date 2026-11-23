@@ -133,11 +133,17 @@ public static class DependencyInjection
 
     private static void AddAgendaModule(this IServiceCollection services)
     {
-        services.AddScoped<IAgendaAccess, AgendaAccess>();
-        services.AddScoped<AgendaStatusWriter>();
-        services.AddScoped<IAgendaRsvpWriter, AgendaRsvpWriter>();
-        services.AddScoped<IAgendaDirectory, AgendaDirectory>();
-        services.AddScoped<IAgendaViewerDirectory, AgendaViewerDirectory>();
+        services.AddScoped<IAgendaAccessService, AgendaAccessService>();
+        services.AddScoped<AgendaStatusService>();
+        services.AddScoped<IAgendaRsvpService, AgendaRsvpService>();
+        services.AddScoped<AgendaReadService>();
+        services.AddScoped<AgendaViewerService>();
+        services.AddScoped<AgendaRosterService>();
+        services.AddScoped<AgendaCreatorService>();
+        services.AddScoped<AgendaNameService>();
+        services.AddScoped<AgendaTargetNameService>();
+        services.AddScoped<AgendaNotificationRecipientService>();
+        services.AddScoped<IAgendaModule, Modules.AgendaModule.AgendaModule>();
     }
 
     private static void AddDuesModule(this IServiceCollection services)

@@ -23,14 +23,14 @@ public sealed record GetMyDutiesQuery : IRequest<ServiceResult<MyDutiesDto>>;
 
 public sealed class GetMyDutiesQueryHandler : IRequestHandler<GetMyDutiesQuery, ServiceResult<MyDutiesDto>>
 {
-    private readonly IAgendaViewerDirectory _viewers;
+    private readonly IAgendaModule _viewers;
     private readonly IEnumerable<IDutySource> _sources;
     private readonly IPermissionResolver _permissions;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
 
     public GetMyDutiesQueryHandler(
-        IAgendaViewerDirectory viewers,
+        IAgendaModule viewers,
         IEnumerable<IDutySource> sources,
         IPermissionResolver permissions,
         IUnitOfWork unitOfWork,

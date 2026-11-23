@@ -14,9 +14,9 @@ internal sealed class GetKurinScoreSettingsQueryHandler : IRequestHandler<GetKur
 {
     private readonly ScoreAccessService _access;
     private readonly ScoreBookService _books;
-    private readonly IAgendaDirectory _agenda;
+    private readonly IAgendaModule _agenda;
 
-    public GetKurinScoreSettingsQueryHandler(ScoreAccessService access, ScoreBookService books, IAgendaDirectory agenda)
+    public GetKurinScoreSettingsQueryHandler(ScoreAccessService access, ScoreBookService books, IAgendaModule agenda)
     {
         _access = access;
         _books = books;

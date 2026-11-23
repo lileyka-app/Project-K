@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Models;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
@@ -27,7 +28,7 @@ public class GetAssignTargetsHandlerTests
 
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IMembershipDirectory> _people = new();
-    private readonly Mock<IAgendaAccess> _access = new();
+    private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<IGroupRepository> _groupRepo = new();
     private readonly Mock<ILeadershipRepository> _leadershipRepo = new();
     private readonly Mock<IKurinTagRepository> _tagRepo = new();
@@ -89,11 +90,11 @@ public class GetAssignTargetsHandlerTests
 
     private void Reach(CapabilityReach kurin, CapabilityReach groups, CapabilityReach members, CapabilityReach provid, params Guid[] led) =>
         _access.Setup(a => a.GetAssignReachAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaAssignReach(kurin, groups, members, provid, led.ToHashSet(), _viewerUserKey));
+            .ReturnsAsync(new AgendaAssignReachModel(kurin, groups, members, provid, led.ToHashSet(), _viewerUserKey));
 
     private void TagReach(CapabilityReach tags) =>
         _access.Setup(a => a.GetAssignReachAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaAssignReach(N, N, N, N, new HashSet<Guid>(), _viewerUserKey, tags));
+            .ReturnsAsync(new AgendaAssignReachModel(N, N, N, N, new HashSet<Guid>(), _viewerUserKey, tags));
 
     private void TagsOn(bool enabled) =>
         _tags.Setup(v => v.IsEnabledAsync(_kurinKey, It.IsAny<CancellationToken>()))

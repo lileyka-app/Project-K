@@ -1,4 +1,5 @@
 using FluentAssertions;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;

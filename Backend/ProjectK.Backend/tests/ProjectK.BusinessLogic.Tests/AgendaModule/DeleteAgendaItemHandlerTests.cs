@@ -13,9 +13,9 @@ using ProjectK.Common.Dtos.AuditModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -23,7 +23,7 @@ public class DeleteAgendaItemHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IMembershipDirectory> _people = new();
-    private readonly Mock<IAgendaAccess> _access = new();
+    private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<IAgendaItemRepository> _agendaRepo = new();
@@ -43,7 +43,7 @@ public class DeleteAgendaItemHandlerTests
             .ReturnsAsync(Array.Empty<KurinPersonModel>());
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
         _journal = new JournalRecorder(_currentUser.Object);
-        _handler = new DeleteAgendaItemCommandHandler(_uow.Object, _people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, _events.Object, _journal.Audit);
+        _handler = new DeleteAgendaItemCommandHandler(_uow.Object, _people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, _events.Object, _journal.Audit, new AgendaTargetNameService(_people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object)), new AgendaNotificationRecipientService(_people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.TagsOver(_uow.Object)));
     }
 
     private AgendaItem Item() => new()

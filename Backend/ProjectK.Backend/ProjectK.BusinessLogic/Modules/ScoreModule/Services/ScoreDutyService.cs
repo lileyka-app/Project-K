@@ -20,12 +20,12 @@ internal sealed class ScoreDutyService
     private const int AttendanceWindowDays = 14;
 
     private readonly ScoreBookService _books;
-    private readonly IAgendaDirectory _agenda;
+    private readonly IAgendaModule _agenda;
     private readonly IKraiModule _profiles;
     private readonly IKurinDirectory _kurins;
     private readonly TimeProvider _time;
 
-    public ScoreDutyService(ScoreBookService books, IAgendaDirectory agenda, IKraiModule profiles, IKurinDirectory kurins, TimeProvider time)
+    public ScoreDutyService(ScoreBookService books, IAgendaModule agenda, IKraiModule profiles, IKurinDirectory kurins, TimeProvider time)
     {
         _books = books;
         _agenda = agenda;

@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// <summary>A kurin's archive rules, for its settings page.</summary>
 public sealed record GetAgendaArchivePolicyQuery(Guid KurinKey) : IRequest<ServiceResult<AgendaArchivePolicyDto>>;
 
-public sealed class GetAgendaArchivePolicyQueryHandler : IRequestHandler<GetAgendaArchivePolicyQuery, ServiceResult<AgendaArchivePolicyDto>>
+internal sealed class GetAgendaArchivePolicyQueryHandler : IRequestHandler<GetAgendaArchivePolicyQuery, ServiceResult<AgendaArchivePolicyDto>>
 {
     private readonly IKurinDirectory _kurins;
 

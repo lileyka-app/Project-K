@@ -7,7 +7,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule;
 /// The codes the agenda's requests fail with — items, their targets and parts, event groups, RSVPs
 /// and the task archive. The clients pick their wording by them, so a code is a contract.
 /// </summary>
-public static class AgendaErrors
+internal static class AgendaErrors
 {
     public const string AgendaNotFound = "AgendaNotFound";
     public const string AgendaOtherKurin = "AgendaOtherKurin";

@@ -2,16 +2,6 @@ AccessChangeStore
 AccessContextResolver
 AccessSnapshotFactory
 ActivityLogger
-AgendaAccess
-AgendaAssignReach
-AgendaCreatorNames
-AgendaDirectory
-AgendaNames
-AgendaRsvpWriter
-AgendaStatusWriter
-AgendaTargetNames
-AgendaTrail
-AgendaViewerDirectory
 ArchiveDangerZoneEntry
 ArchiveDangerZoneStore
 ArchiveReach
@@ -21,7 +11,6 @@ BadgesCatalogReader
 CachePolicy
 CacheScope
 CacheScopeContext
-CalendarFeedFile
 CalendarFeedStore
 CampCertificateHandlerBase
 CampDateProblem
@@ -73,10 +62,6 @@ IAccessChangeStore
 IAccessContextResolver
 IAccessSnapshotFactory
 IActivityLogger
-IAgendaAccess
-IAgendaDirectory
-IAgendaRsvpWriter
-IAgendaViewerDirectory
 IAwardImagesCatalog
 IBackendCache
 IBadgesCatalog
@@ -129,7 +114,6 @@ ISpreadsheetReader
 ISpreadsheetWriter
 IThirdProbeReader
 IUnitOfWorkTransaction
-IcsEvent
 InProcessDomainEventPublisher
 KraiSeed
 KurinAccess

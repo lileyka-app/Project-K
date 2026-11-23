@@ -8,8 +8,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -19,7 +19,7 @@ public class SetAgendaItemArchivedHandlerTests
     private readonly Guid _author = Guid.NewGuid();
     private readonly Mock<IAgendaItemRepository> _agenda = new();
     private readonly Mock<IUnitOfWork> _uow = new();
-    private readonly Mock<IAgendaAccess> _access = new();
+    private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly SetAgendaItemArchivedCommandHandler _handler;
     private readonly JournalRecorder _journal;

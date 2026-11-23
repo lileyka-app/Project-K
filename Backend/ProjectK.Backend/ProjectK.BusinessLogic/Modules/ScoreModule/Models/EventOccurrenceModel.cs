@@ -20,7 +20,7 @@ internal sealed record EventOccurrenceModel(AgendaEventSummaryModel Event, DateT
     /// at <paramref name="occurrenceStartUtc"/>: a mark on a day nobody met would be a mark on nothing.
     /// </summary>
     public static async Task<EventOccurrenceModel?> LoadAsync(
-        IAgendaDirectory agenda,
+        IAgendaModule agenda,
         IKraiModule profiles,
         Guid kurinKey,
         Guid agendaItemKey,

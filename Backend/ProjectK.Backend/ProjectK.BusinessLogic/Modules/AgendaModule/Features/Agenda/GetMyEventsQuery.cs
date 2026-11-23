@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
@@ -16,7 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// <summary>What is ahead for the person in the next days, across every kurin they stand in.</summary>
 public sealed record GetMyEventsQuery(int Days) : IRequest<ServiceResult<IReadOnlyList<MyEventDto>>>;
 
-public sealed class GetMyEventsQueryValidator : AbstractValidator<GetMyEventsQuery>
+internal sealed class GetMyEventsQueryValidator : AbstractValidator<GetMyEventsQuery>
 {
     public GetMyEventsQueryValidator()
     {
@@ -24,15 +25,15 @@ public sealed class GetMyEventsQueryValidator : AbstractValidator<GetMyEventsQue
     }
 }
 
-public sealed class GetMyEventsQueryHandler : IRequestHandler<GetMyEventsQuery, ServiceResult<IReadOnlyList<MyEventDto>>>
+internal sealed class GetMyEventsQueryHandler : IRequestHandler<GetMyEventsQuery, ServiceResult<IReadOnlyList<MyEventDto>>>
 {
-    private readonly IAgendaViewerDirectory _scopes;
-    private readonly IAgendaDirectory _agenda;
+    private readonly AgendaViewerService _scopes;
+    private readonly AgendaReadService _agenda;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
 
-    public GetMyEventsQueryHandler(IAgendaViewerDirectory scopes, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles)
+    public GetMyEventsQueryHandler(AgendaViewerService scopes, AgendaReadService agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles)
     {
         _scopes = scopes;
         _agenda = agenda;

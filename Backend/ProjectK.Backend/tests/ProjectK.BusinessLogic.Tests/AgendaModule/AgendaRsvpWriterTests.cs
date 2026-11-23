@@ -35,7 +35,7 @@ public class AgendaRsvpWriterTests
     [Fact]
     public async Task FirstAnswer_OnAnOccurrence_CreatesARowKeyedByIt()
     {
-        await new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Going, Now, default);
+        await new AgendaRsvpService(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Going, Now, default);
 
         _rows.Should().ContainSingle().Which.Should().BeEquivalentTo(new
         {
@@ -50,8 +50,8 @@ public class AgendaRsvpWriterTests
     [Fact]
     public async Task AnswersOnTwoOccurrences_AreTwoRows_NotOneOverwritten()
     {
-        await new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Going, Now, default);
-        await new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday.AddDays(7), AgendaRsvpStatus.NotGoing, Now.AddMinutes(1), default);
+        await new AgendaRsvpService(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Going, Now, default);
+        await new AgendaRsvpService(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday.AddDays(7), AgendaRsvpStatus.NotGoing, Now.AddMinutes(1), default);
 
         _rows.Should().HaveCount(2);
         _rows.Single(r => r.OccurrenceStartUtc == Monday).Status.Should().Be(AgendaRsvpStatus.Going);
@@ -62,10 +62,10 @@ public class AgendaRsvpWriterTests
     [Fact]
     public async Task ChangingTheAnswer_OnTheSameOccurrence_RetimesThatRowOnly()
     {
-        await new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Maybe, Now, default);
-        await new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday.AddDays(7), AgendaRsvpStatus.Maybe, Now, default);
+        await new AgendaRsvpService(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Maybe, Now, default);
+        await new AgendaRsvpService(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday.AddDays(7), AgendaRsvpStatus.Maybe, Now, default);
 
-        await new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Going, Now.AddHours(1), default);
+        await new AgendaRsvpService(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Going, Now.AddHours(1), default);
 
         _rows.Should().HaveCount(2);
         var changed = _rows.Single(r => r.OccurrenceStartUtc == Monday);
@@ -78,9 +78,9 @@ public class AgendaRsvpWriterTests
     [Fact]
     public async Task RepeatingTheSameAnswer_TouchesNothing()
     {
-        await new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Going, Now, default);
+        await new AgendaRsvpService(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Going, Now, default);
 
-        await new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Going, Now.AddHours(1), default);
+        await new AgendaRsvpService(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, Monday, AgendaRsvpStatus.Going, Now.AddHours(1), default);
 
         _rows.Should().ContainSingle().Which.RespondedAtUtc.Should().Be(Now);
         _responses.Verify(r => r.Update(It.IsAny<AgendaResponse>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -89,8 +89,8 @@ public class AgendaRsvpWriterTests
     [Fact]
     public async Task OneOffEvent_IsKeyedByNull()
     {
-        await new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, null, AgendaRsvpStatus.Going, Now, default);
-        await new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, null, AgendaRsvpStatus.NotGoing, Now.AddHours(1), default);
+        await new AgendaRsvpService(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, null, AgendaRsvpStatus.Going, Now, default);
+        await new AgendaRsvpService(_uow.Object, Mock.Of<IKraiModule>()).UpsertAsync(_item.AgendaItemKey, _user, null, AgendaRsvpStatus.NotGoing, Now.AddHours(1), default);
 
         _rows.Should().ContainSingle().Which.Should().BeEquivalentTo(new { OccurrenceStartUtc = (DateTime?)null, Status = AgendaRsvpStatus.NotGoing });
     }
@@ -126,7 +126,7 @@ public class AgendaRsvpWriterTests
         var items = new Mock<IAgendaItemRepository>();
         items.Setup(r => r.GetByKeyWithAssignmentsAsync(_item.AgendaItemKey, It.IsAny<CancellationToken>())).ReturnsAsync(_item);
         _uow.Setup(u => u.AgendaItems).Returns(items.Object);
-        return new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiModule>())
+        return new AgendaRsvpService(_uow.Object, Mock.Of<IKraiModule>())
             .AnswerAsync([viewer], _item.AgendaItemKey, null, AgendaRsvpStatus.Going, Now, default);
     }
 

@@ -10,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 /// <summary>Changes what the live link carries. The link stays the same, so nobody has to subscribe again.</summary>
 public sealed record UpdateCalendarFeedCommand(bool IncludeSchedules, bool IncludeTasks) : IRequest<ServiceResult<CalendarFeedStatusDto>>;
 
-public sealed class UpdateCalendarFeedCommandHandler : IRequestHandler<UpdateCalendarFeedCommand, ServiceResult<CalendarFeedStatusDto>>
+internal sealed class UpdateCalendarFeedCommandHandler : IRequestHandler<UpdateCalendarFeedCommand, ServiceResult<CalendarFeedStatusDto>>
 {
     private readonly ICalendarFeedStore _feeds;
     private readonly ICurrentUserContext _currentUser;

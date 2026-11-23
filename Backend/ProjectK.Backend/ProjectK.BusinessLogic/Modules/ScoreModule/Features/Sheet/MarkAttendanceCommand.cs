@@ -43,7 +43,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
 {
     private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
-    private readonly IAgendaDirectory _agenda;
+    private readonly IAgendaModule _agenda;
     private readonly IMembershipDirectory _memberships;
     private readonly ScoreBookService _books;
     private readonly ICurrentUserContext _currentUser;
@@ -55,7 +55,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
     public MarkAttendanceCommandHandler(
         ScoreAccessService access,
         IUnitOfWork score,
-        IAgendaDirectory agenda,
+        IAgendaModule agenda,
         IMembershipDirectory memberships,
         ScoreBookService books,
         ICurrentUserContext currentUser,

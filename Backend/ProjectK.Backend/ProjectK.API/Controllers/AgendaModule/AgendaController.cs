@@ -6,12 +6,14 @@ using ProjectK.API.Filters;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Models;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Dtos.AgendaModule.Requests;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.API.Controllers.AgendaModule;
 
@@ -66,7 +68,7 @@ public class AgendaController : ControllerBase
         [FromQuery] int skip = 0,
         [FromQuery] int take = AgendaBoardPagingRules.DefaultTake)
     {
-        var response = await _mediator.Send(new GetAgendaBoardQuery(kurinKey, new AgendaBoardFilter
+        var response = await _mediator.Send(new GetAgendaBoardQuery(kurinKey, new GetAgendaBoardQuery.BoardFilter
         {
             Search = search,
             TargetType = targetType,

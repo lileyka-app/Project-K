@@ -1,9 +1,10 @@
 using FluentAssertions;
-using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Rules.MemberModule;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
-using ProjectK.Common.Rules.KurinModule;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.CommonTests;
 
@@ -51,6 +52,6 @@ public class MemberSummaryNamesTests
         var people = new[] { Person(Guid.NewGuid(), Guid.Empty, "Оксана", "Петренко") };
 
         MemberSummaryRules.ByAccount(people).Should().ContainKey(Guid.Empty);
-        AgendaCreatorNames.FromMembers(people).Should().BeEmpty();
+        AgendaCreatorRules.FromMembers(people).Should().BeEmpty();
     }
 }

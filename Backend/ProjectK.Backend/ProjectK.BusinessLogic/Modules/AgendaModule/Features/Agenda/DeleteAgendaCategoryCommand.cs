@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// </summary>
 public sealed record DeleteAgendaCategoryCommand(Guid AgendaCategoryKey, Guid KurinKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class DeleteAgendaCategoryCommandHandler : IRequestHandler<DeleteAgendaCategoryCommand, ServiceResult<Unit>>
+internal sealed class DeleteAgendaCategoryCommandHandler : IRequestHandler<DeleteAgendaCategoryCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _uow;
 

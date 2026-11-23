@@ -37,7 +37,7 @@ internal static class ScoreEntryRules
     /// <summary>Null when the entry may be written as asked; otherwise why not.</summary>
     public static async Task<ServiceResult<T>?> CheckAsync<T>(
         ScoreAccessService access,
-        IAgendaDirectory agenda,
+        IAgendaModule agenda,
         IKraiModule profiles,
         ScoreBookModel book,
         UpsertScoreEntryRequest request,

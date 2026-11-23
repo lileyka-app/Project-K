@@ -17,15 +17,15 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// </summary>
 public sealed record SetAgendaItemArchivedCommand(Guid AgendaItemKey, bool Archived) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetAgendaItemArchivedCommand, ServiceResult<Unit>>
+internal sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetAgendaItemArchivedCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IAgendaAccess _access;
+    private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IAuditModule _audit;
 
-    public SetAgendaItemArchivedCommandHandler(IUnitOfWork uow, IAgendaAccess access, ICurrentUserContext currentUser, TimeProvider time, IAuditModule audit)
+    public SetAgendaItemArchivedCommandHandler(IUnitOfWork uow, IAgendaAccessService access, ICurrentUserContext currentUser, TimeProvider time, IAuditModule audit)
     {
         _uow = uow;
         _access = access;
@@ -53,7 +53,7 @@ public sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetAge
             return AgendaErrors.OtherKurin<Unit>();
         }
 
-        if (!AgendaAccess.CanManage(item, viewer))
+        if (!AgendaAccessService.CanManage(item, viewer))
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may archive this task.");
         }

@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Models;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
@@ -34,9 +35,9 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 /// the only way the person learns, in the place they look, that the link has to be replaced.
 /// </para>
 /// </summary>
-public sealed record RenderCalendarFeedQuery(string Token) : IRequest<ServiceResult<CalendarFeedFile>>;
+public sealed record RenderCalendarFeedQuery(string Token) : IRequest<ServiceResult<CalendarFeedFileModel>>;
 
-public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalendarFeedQuery, ServiceResult<CalendarFeedFile>>
+internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalendarFeedQuery, ServiceResult<CalendarFeedFileModel>>
 {
     public const string CalendarName = "Лілейка";
     private const string UidDomain = "lileyka.app";
@@ -49,8 +50,8 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
 
     private readonly ICalendarFeedStore _feeds;
     private readonly UserManager<AppUser> _userManager;
-    private readonly IAgendaViewerDirectory _scopes;
-    private readonly IAgendaDirectory _agenda;
+    private readonly AgendaViewerService _scopes;
+    private readonly AgendaReadService _agenda;
     private readonly IKurinDirectory _kurins;
     private readonly IKraiModule _profiles;
     private readonly TimeProvider _time;
@@ -59,8 +60,8 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
     public RenderCalendarFeedQueryHandler(
         ICalendarFeedStore feeds,
         UserManager<AppUser> userManager,
-        IAgendaViewerDirectory scopes,
-        IAgendaDirectory agenda,
+        AgendaViewerService scopes,
+        AgendaReadService agenda,
         IKurinDirectory kurins,
         IKraiModule profiles,
         TimeProvider time,
@@ -76,7 +77,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
         _siteUrl = site.Value.BaseUrl.TrimEnd('/');
     }
 
-    public async Task<ServiceResult<CalendarFeedFile>> Handle(RenderCalendarFeedQuery request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<CalendarFeedFileModel>> Handle(RenderCalendarFeedQuery request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Token) || request.Token.Length > MaxTokenLength)
         {
@@ -108,7 +109,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
 
         await _feeds.MarkFetchedAsync(feed.CalendarFeedKey, cancellationToken);
 
-        var events = new List<IcsEvent>();
+        var events = new List<IcsEventModel>();
         string? zoneId = null;
         var contexts = await _scopes.GetForAccountAsync(feed.UserId, cancellationToken);
 
@@ -122,7 +123,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
         return File(IcsRules.Write(CalendarName, zoneId, events.OrderBy(e => e.StartUtc).ThenBy(e => e.Uid, StringComparer.Ordinal)));
     }
 
-    private async Task<IReadOnlyList<IcsEvent>> EventsOfAsync(
+    private async Task<IReadOnlyList<IcsEventModel>> EventsOfAsync(
         AgendaKurinViewerModel context,
         ProjectK.Common.Entities.AgendaModule.CalendarFeed feed,
         TimeZoneInfo zone,
@@ -152,7 +153,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
             : new Dictionary<Guid, string>();
         var kurinLine = severalKurins && context.Membership.KurinNumber is { } number ? $"Курінь {number}" : null;
 
-        var rows = new List<IcsEvent>();
+        var rows = new List<IcsEventModel>();
         foreach (var item in items)
         {
             var category = item.AgendaCategoryKey is { } key ? categories.GetValueOrDefault(key) : null;
@@ -177,7 +178,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
             var summary = own ? item.Title : ScheduleTitle(item, groupNames);
             foreach (var occurrence in item.Occurrences)
             {
-                rows.Add(new IcsEvent(
+                rows.Add(new IcsEventModel(
                     Uid: occurrence.OccurrenceKey is { } at ? $"{item.AgendaItemKey:N}-{at:yyyyMMdd'T'HHmmss'Z'}@{UidDomain}" : $"{item.AgendaItemKey:N}@{UidDomain}",
                     StartUtc: occurrence.StartUtc,
                     EndUtc: EndOf(item, occurrence, category),
@@ -196,7 +197,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
     private static bool IsOwn(AgendaViewerItemModel item) => item.IsAddressedToViewer || item.IsByViewer;
 
     /// <summary>A dated task the person still has to do, as an all-day event on its due day.</summary>
-    private IcsEvent? TaskRow(AgendaViewerItemModel item, AgendaCategorySummaryModel? category, string? kurinLine)
+    private IcsEventModel? TaskRow(AgendaViewerItemModel item, AgendaCategorySummaryModel? category, string? kurinLine)
     {
         if (item.ViewerStatus is null or AgendaItemStatus.Done
             || (item.EndUtc ?? item.StartUtc) is not { } due)
@@ -204,7 +205,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
             return null;
         }
 
-        return new IcsEvent(
+        return new IcsEventModel(
             Uid: $"{item.AgendaItemKey:N}@{UidDomain}",
             StartUtc: due.Date,
             EndUtc: due.Date,
@@ -275,7 +276,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
     /// One all-day notice a week from the day the link went off, for as long as the link is kept: one
     /// is easy to miss in a busy week, and the notice must still be there when the person next looks.
     /// </summary>
-    private IEnumerable<IcsEvent> Notice(Guid feedKey, DateTime offSinceUtc, CalendarFeedRevokeReason? reason, DateTime now)
+    private IEnumerable<IcsEventModel> Notice(Guid feedKey, DateTime offSinceUtc, CalendarFeedRevokeReason? reason, DateTime now)
     {
         var first = offSinceUtc.Date;
         var last = first + NoticeWindow;
@@ -291,7 +292,7 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
                 continue;
             }
 
-            yield return new IcsEvent(
+            yield return new IcsEventModel(
                 Uid: $"calendar-off-{feedKey:N}-{day:yyyyMMdd}@{UidDomain}",
                 StartUtc: day,
                 EndUtc: day,
@@ -312,9 +313,9 @@ public sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCalen
         _ => "після зміни пароля, пошти чи двофакторного входу"
     };
 
-    private static ServiceResult<CalendarFeedFile> File(string content) =>
-        new(ResultType.Success, new CalendarFeedFile(content));
+    private static ServiceResult<CalendarFeedFileModel> File(string content) =>
+        new(ResultType.Success, new CalendarFeedFileModel(content));
 
-    private static ServiceResult<CalendarFeedFile> NotFound() =>
-        ServiceResult<CalendarFeedFile>.Failure(ResultType.NotFound, AgendaErrors.CalendarFeedNotFound, "No such calendar link.");
+    private static ServiceResult<CalendarFeedFileModel> NotFound() =>
+        ServiceResult<CalendarFeedFileModel>.Failure(ResultType.NotFound, AgendaErrors.CalendarFeedNotFound, "No such calendar link.");
 }

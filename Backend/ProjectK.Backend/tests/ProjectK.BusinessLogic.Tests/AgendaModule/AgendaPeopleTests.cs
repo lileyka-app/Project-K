@@ -1,11 +1,13 @@
 using FluentAssertions;
 using Moq;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
+using ProjectK.Common.Enums.KurinModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
@@ -94,11 +96,11 @@ public sealed class AgendaPeopleTests
         directory.Setup(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var selection = new MemberSelectionModel([Guid.NewGuid()], [], []);
 
-        await AgendaPeopleRules.ReadAsync(directory.Object, Kurin, selection, CancellationToken.None);
+        await directory.Object.ReadPeopleAsync(Kurin, selection, CancellationToken.None);
         directory.Verify(d => d.GetPeopleInKurinAsync(Kurin, selection, It.IsAny<CancellationToken>()), Times.Once);
         directory.Verify(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>()), Times.Never);
 
-        await AgendaPeopleRules.ReadAsync(directory.Object, Kurin, null, CancellationToken.None);
+        await directory.Object.ReadPeopleAsync(Kurin, null, CancellationToken.None);
         directory.Verify(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>()), Times.Once);
     }
 }

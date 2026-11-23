@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -16,18 +17,18 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 public sealed record GetAssignTargetsQuery(Guid KurinKey)
     : IRequest<ServiceResult<AgendaAssignTargetsDto>>;
 
-public sealed class GetAssignTargetsQueryHandler
+internal sealed class GetAssignTargetsQueryHandler
     : IRequestHandler<GetAssignTargetsQuery, ServiceResult<AgendaAssignTargetsDto>>
 {
     private readonly IMembershipDirectory _memberships;
-    private readonly IAgendaAccess _access;
+    private readonly IAgendaAccessService _access;
     private readonly IKurinTagDirectory _tags;
     private readonly IKurinDirectory _kurins;
     private readonly IOfficeDirectory _offices;
 
     public GetAssignTargetsQueryHandler(
         IMembershipDirectory memberships,
-        IAgendaAccess access,
+        IAgendaAccessService access,
         IKurinTagDirectory tags,
         IKurinDirectory kurins,
         IOfficeDirectory offices)
@@ -79,7 +80,7 @@ public sealed class GetAssignTargetsQueryHandler
             .Select(l => new AgendaLeadershipTargetDto
             {
                 LeadershipKey = l.LeadershipKey,
-                Label = AgendaNames.LabelFor(l.Type, l.GroupKey, groupNames),
+                Label = AgendaNameRules.LabelFor(l.Type, l.GroupKey, groupNames),
                 CanTarget = reach.ReachesProvid(null),
                 Members = l.Type == LeadershipType.KV
                     ? unplaced.Where(m => kvMembers.Contains(m.MemberKey)).Select(Person).ToList()
@@ -99,7 +100,7 @@ public sealed class GetAssignTargetsQueryHandler
                     ? new AgendaLeadershipTargetDto
                     {
                         LeadershipKey = office.LeadershipKey,
-                        Label = AgendaNames.LabelFor(office.Type, office.GroupKey, groupNames),
+                        Label = AgendaNameRules.LabelFor(office.Type, office.GroupKey, groupNames),
                         CanTarget = reach.ReachesProvid(g.GroupKey),
                         Members = []
                     }
@@ -131,7 +132,7 @@ public sealed class GetAssignTargetsQueryHandler
         {
             CanTargetKurin = reach.ReachesKurin,
             KurinKey = request.KurinKey,
-            KurinLabel = AgendaNames.KurinLabel,
+            KurinLabel = AgendaNameRules.KurinLabel,
             KurinLeaderships = kurinLeaderships,
             Groups = groupTargets,
             UnplacedMembers = unplaced.Where(m => !kvMembers.Contains(m.MemberKey)).Select(Person).Where(p => p.CanTarget).ToList(),

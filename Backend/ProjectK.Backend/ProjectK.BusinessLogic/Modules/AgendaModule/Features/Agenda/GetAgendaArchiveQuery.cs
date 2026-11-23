@@ -1,5 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Features;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -7,8 +9,9 @@ using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -16,17 +19,20 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 public sealed record GetAgendaArchiveQuery(Guid KurinKey, string? Search, int Skip, int Take)
     : IRequest<ServiceResult<AgendaArchivePageDto>>;
 
-public sealed class GetAgendaArchiveQueryHandler : IRequestHandler<GetAgendaArchiveQuery, ServiceResult<AgendaArchivePageDto>>
+internal sealed class GetAgendaArchiveQueryHandler : IRequestHandler<GetAgendaArchiveQuery, ServiceResult<AgendaArchivePageDto>>
 {
     private readonly IUnitOfWork _uow;
     private readonly IMembershipDirectory _memberships;
     private readonly IOfficeDirectory _offices;
     private readonly IKurinDirectory _kurins;
     private readonly IKurinTagDirectory _tags;
-    private readonly IAgendaAccess _access;
+    private readonly IAgendaAccessService _access;
     private readonly UserManager<AppUser> _userManager;
+    private readonly AgendaNameService _names;
+    private readonly AgendaCreatorService _creators;
+    private readonly AgendaRosterService _roster;
 
-    public GetAgendaArchiveQueryHandler(IUnitOfWork uow, IMembershipDirectory memberships, IOfficeDirectory offices, IKurinDirectory kurins, IKurinTagDirectory tags, IAgendaAccess access, UserManager<AppUser> userManager)
+    public GetAgendaArchiveQueryHandler(IUnitOfWork uow, IMembershipDirectory memberships, IOfficeDirectory offices, IKurinDirectory kurins, IKurinTagDirectory tags, IAgendaAccessService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
     {
         _uow = uow;
         _memberships = memberships;
@@ -35,6 +41,9 @@ public sealed class GetAgendaArchiveQueryHandler : IRequestHandler<GetAgendaArch
         _tags = tags;
         _access = access;
         _userManager = userManager;
+        _names = names;
+        _creators = creators;
+        _roster = roster;
     }
 
     public async Task<ServiceResult<AgendaArchivePageDto>> Handle(GetAgendaArchiveQuery request, CancellationToken cancellationToken)
@@ -50,12 +59,12 @@ public sealed class GetAgendaArchiveQueryHandler : IRequestHandler<GetAgendaArch
             .OrderByDescending(item => item.ArchivedAtUtc)
             .ToList();
 
-        var lookups = await AgendaNames.LoadAsync(_uow, _memberships, _offices, _kurins, _tags, request.KurinKey, items, cancellationToken);
-        var roster = await AgendaRosterRules.LoadAsync(_offices, _tags, lookups.MemberGroups, items, cancellationToken);
-        var userNames = await AgendaCreatorNames.ResolveAsync(_userManager, lookups.CreatorNames, items, cancellationToken);
+        var lookups = await _names.LoadAsync(request.KurinKey, items, cancellationToken);
+        var roster = await _roster.LoadAsync(lookups.MemberGroups, items, cancellationToken);
+        var userNames = await _creators.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
 
         var matching = items
-            .Select(item => AgendaItemMapping.Create(item, viewer, AgendaNames.KurinLabel, lookups.GroupNames, lookups.MemberNames, userNames, lookups.TargetLabels, lookups.Categories, roster))
+            .Select(item => AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, userNames, lookups.TargetLabels, lookups.Categories, roster))
             .Where(response => AgendaSearchRules.Matches(response, request.Search))
             .ToList();
 

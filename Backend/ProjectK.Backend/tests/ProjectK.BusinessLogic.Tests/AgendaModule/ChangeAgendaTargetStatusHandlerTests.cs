@@ -14,9 +14,9 @@ using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -25,7 +25,7 @@ public class ChangeAgendaTargetStatusHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IMembershipDirectory> _people = new();
-    private readonly Mock<IAgendaAccess> _access = new();
+    private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IAgendaItemRepository> _agendaRepo = new();
     private readonly ChangeAgendaTargetStatusCommandHandler _handler;
@@ -76,7 +76,7 @@ public class ChangeAgendaTargetStatusHandlerTests
         _journal = new JournalRecorder(_currentUser.Object).Knows(_youth, _kurinKey, _groupKey, "Марта", "Мельник");
         var events = Mock.Of<IDomainEventPublisher>();
         _handler = new ChangeAgendaTargetStatusCommandHandler(
-            _uow.Object, _people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, events, TimeProvider.System, _journal.Audit, new AgendaStatusWriter(_uow.Object, _journal.Audit, events));
+            _uow.Object, _people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, events, TimeProvider.System, _journal.Audit, new AgendaStatusService(_uow.Object, _journal.Audit, events), new AgendaTargetNameService(_people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object)), new AgendaRosterService(_people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.TagsOver(_uow.Object)));
     }
 
     [Fact]

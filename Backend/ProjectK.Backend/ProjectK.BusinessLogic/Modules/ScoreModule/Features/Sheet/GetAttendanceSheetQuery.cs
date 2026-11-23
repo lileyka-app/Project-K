@@ -27,7 +27,7 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
 {
     private readonly ScoreAccessService _access;
     private readonly ScoreBookService _books;
-    private readonly IAgendaDirectory _agenda;
+    private readonly IAgendaModule _agenda;
     private readonly IKraiModule _profiles;
     private readonly IKurinTagVisibility _tags;
     private readonly IKurinTagDirectory _tagDirectory;
@@ -35,7 +35,7 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
     public GetAttendanceSheetQueryHandler(
         ScoreAccessService access,
         ScoreBookService books,
-        IAgendaDirectory agenda,
+        IAgendaModule agenda,
         IKraiModule profiles,
         IKurinTagVisibility tags,
         IKurinTagDirectory tagDirectory)

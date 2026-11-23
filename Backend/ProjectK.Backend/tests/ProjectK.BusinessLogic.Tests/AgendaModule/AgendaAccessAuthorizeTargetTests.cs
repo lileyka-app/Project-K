@@ -12,8 +12,8 @@ using ProjectK.Common.Dtos.AgendaModule.Requests;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -61,7 +61,7 @@ public class AgendaAccessAuthorizeTargetTests
     private void Scope(ResourceType type, Guid key, ResourceScopeModel scope) =>
         _scopes.Setup(x => x.GetScopeAsync(type, key, It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(scope);
 
-    private AgendaAccess AccessFor(string role)
+    private AgendaAccessService AccessFor(string role)
     {
         var roles = role == SystemRoleRules.Member ? new[] { SystemRoleRules.Member } : new[] { role, SystemRoleRules.Member };
         var user = new Mock<ICurrentUserContext>();
@@ -73,7 +73,7 @@ public class AgendaAccessAuthorizeTargetTests
 
         var permissions = new CurrentPermissions(user.Object, _policies);
         var resourceAccess = new ResourceAccessService(UnitOfWorks.WithScopes(_scopes.Object), user.Object, new PassThroughBackendCache(), permissions);
-        return new AgendaAccess(user.Object, UnitOfWorks.WithScopes(_scopes.Object), Mock.Of<IMembershipDirectory>(), resourceAccess, permissions, _tags.Object, Mock.Of<IOfficeDirectory>(), ScopeFacts.Reader(_scopes.Object));
+        return new AgendaAccessService(user.Object, UnitOfWorks.WithScopes(_scopes.Object), Mock.Of<IMembershipDirectory>(), resourceAccess, permissions, _tags.Object, Mock.Of<IOfficeDirectory>(), ScopeFacts.Reader(_scopes.Object));
     }
 
     private static AgendaTargetRequest Target(AgendaTargetType type, Guid key) => new() { TargetType = type, TargetKey = key };

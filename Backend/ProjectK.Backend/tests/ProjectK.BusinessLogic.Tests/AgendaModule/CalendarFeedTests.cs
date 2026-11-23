@@ -2,7 +2,8 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Moq;
-using ProjectK.BusinessLogic.Modules.AgendaModule.Events;
+using ProjectK.BusinessLogic.Modules.AgendaModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.AgendaModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
@@ -113,13 +114,13 @@ public class CalendarFeedTests
         unitOfWork.SetupGet(u => u.Groups).Returns(groups.Object);
         unitOfWork.SetupGet(u => u.AgendaResponses).Returns(responses.Object);
 
-        var scopes = new AgendaViewerDirectory(new CurrentMember(currentUser.Object, members.Object, memberships.Object), memberships.Object, members.Object, _offices.Object, Mock.Of<IKurinTagDirectory>(), ScopeFacts.Reader(scopeReader.Object));
+        var scopes = new AgendaViewerService(new CurrentMember(currentUser.Object, members.Object, memberships.Object), memberships.Object, members.Object, _offices.Object, Mock.Of<IKurinTagDirectory>(), ScopeFacts.Reader(scopeReader.Object));
 
         var userManager = new Mock<UserManager<AppUser>>(new Mock<IUserStore<AppUser>>().Object, null!, null!, null!, null!, null!, null!, null!, null!);
         userManager.Setup(m => m.FindByIdAsync(User.ToString())).ReturnsAsync(() => new AppUser { Id = User, OnboardingStatus = _status });
 
         return new RenderCalendarFeedQueryHandler(
-            _feeds.Object, userManager.Object, scopes, new AgendaDirectory(unitOfWork.Object, memberships.Object, new OfficeDirectory(unitOfWork.Object), KurinDirectories.TagsOver(unitOfWork.Object)), KurinDirectories.Over(unitOfWork.Object),
+            _feeds.Object, userManager.Object, scopes, Agendas.Reads(unitOfWork.Object, memberships.Object), KurinDirectories.Over(unitOfWork.Object),
             new Mock<IKraiModule>().Object, new FixedTimeProvider(Now),
             Options.Create(new EmailOptions { BaseUrl = "https://lileyka.app" }));
     }

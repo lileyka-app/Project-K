@@ -4,8 +4,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -27,7 +27,7 @@ public sealed record UpsertAgendaCategoryCommand : IRequest<ServiceResult<Agenda
     public bool IsKurinSchedule { get; init; }
 }
 
-public sealed class UpsertAgendaCategoryCommandHandler : IRequestHandler<UpsertAgendaCategoryCommand, ServiceResult<AgendaCategoryDto>>
+internal sealed class UpsertAgendaCategoryCommandHandler : IRequestHandler<UpsertAgendaCategoryCommand, ServiceResult<AgendaCategoryDto>>
 {
     private readonly IUnitOfWork _uow;
 
@@ -83,7 +83,7 @@ public sealed class UpsertAgendaCategoryCommandHandler : IRequestHandler<UpsertA
     }
 }
 
-public sealed class UpsertAgendaCategoryCommandValidator : AbstractValidator<UpsertAgendaCategoryCommand>
+internal sealed class UpsertAgendaCategoryCommandValidator : AbstractValidator<UpsertAgendaCategoryCommand>
 {
     public UpsertAgendaCategoryCommandValidator()
     {

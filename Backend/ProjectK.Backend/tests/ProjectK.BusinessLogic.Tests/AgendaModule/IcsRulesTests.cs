@@ -1,6 +1,7 @@
 using System.Text;
 using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Models;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
@@ -10,9 +11,9 @@ public class IcsRulesTests
 {
     private static readonly DateTime Stamp = new(2026, 10, 20, 8, 0, 0, DateTimeKind.Utc);
 
-    private static string One(IcsEvent item) => IcsRules.Write("Лілейка", "Europe/Kyiv", [item]);
+    private static string One(IcsEventModel item) => IcsRules.Write("Лілейка", "Europe/Kyiv", [item]);
 
-    private static IcsEvent Timed(string summary = "Сходини", string? description = null) => new(
+    private static IcsEventModel Timed(string summary = "Сходини", string? description = null) => new(
         "a@lileyka.app", new DateTime(2026, 10, 27, 16, 30, 0, DateTimeKind.Utc), new DateTime(2026, 10, 27, 18, 0, 0, DateTimeKind.Utc),
         false, summary, description, "Домівка", "Сходини", Stamp);
 
@@ -41,7 +42,7 @@ public class IcsRulesTests
     public void AnAllDayEvent_EndsTheDayAfterItsLastDay()
     {
         var day = new DateTime(2026, 11, 7, 0, 0, 0, DateTimeKind.Utc);
-        var lines = Unfolded(One(new IcsEvent("b@lileyka.app", day, day.AddDays(1), true, "Табір", null, null, null, Stamp)));
+        var lines = Unfolded(One(new IcsEventModel("b@lileyka.app", day, day.AddDays(1), true, "Табір", null, null, null, Stamp)));
 
         lines.Should().Contain("DTSTART;VALUE=DATE:20261107");
         lines.Should().Contain("DTEND;VALUE=DATE:20261109");

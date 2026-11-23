@@ -31,13 +31,13 @@ internal sealed class UpdateScoreEntryCommandHandler : IRequestHandler<UpdateSco
     private readonly ScoreAccessService _access;
     private readonly ScoreBookService _books;
     private readonly IUnitOfWork _score;
-    private readonly IAgendaDirectory _agenda;
+    private readonly IAgendaModule _agenda;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
     private readonly ScoreTrailService _trail;
 
-    public UpdateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, ScoreTrailService trail)
+    public UpdateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, ScoreTrailService trail)
     {
         _access = access;
         _books = books;

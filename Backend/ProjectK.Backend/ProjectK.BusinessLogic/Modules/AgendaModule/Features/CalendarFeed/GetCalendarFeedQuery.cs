@@ -10,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 /// <summary>Where the signed-in account's calendar link stands: none, live, or switched off and why.</summary>
 public sealed record GetCalendarFeedQuery : IRequest<ServiceResult<CalendarFeedStatusDto>>;
 
-public sealed class GetCalendarFeedQueryHandler : IRequestHandler<GetCalendarFeedQuery, ServiceResult<CalendarFeedStatusDto>>
+internal sealed class GetCalendarFeedQueryHandler : IRequestHandler<GetCalendarFeedQuery, ServiceResult<CalendarFeedStatusDto>>
 {
     private readonly ICalendarFeedStore _feeds;
     private readonly ICurrentUserContext _currentUser;

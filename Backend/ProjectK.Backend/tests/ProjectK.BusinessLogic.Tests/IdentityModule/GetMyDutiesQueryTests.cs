@@ -119,7 +119,7 @@ public class GetMyDutiesQueryTests
         var offices = new Mock<IOfficeDirectory>();
         offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync([new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
-        var scopes = new AgendaViewerDirectory(new CurrentMember(_user.Object, members.Object, memberships.Object), memberships.Object, members.Object, offices.Object, Mock.Of<IKurinTagDirectory>(), Mock.Of<IResourceScopeReader>());
+        var scopes = new AgendaViewerService(new CurrentMember(_user.Object, members.Object, memberships.Object), memberships.Object, members.Object, offices.Object, Mock.Of<IKurinTagDirectory>(), Mock.Of<IResourceScopeReader>());
 
         var permissions = new Mock<IPermissionResolver>();
         permissions.Setup(p => p.ResolveAsync(It.IsAny<IEnumerable<string>>(), Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _permissions);
@@ -137,7 +137,7 @@ public class GetMyDutiesQueryTests
             new BadgeDutyReader(memberships.Object, _progress.Object),
         ];
 
-        return new GetMyDutiesQueryHandler(scopes, sources, permissions.Object, _unitOfWork.Object, _user.Object);
+        return new GetMyDutiesQueryHandler(Agendas.Door(Agendas.Reads(_unitOfWork.Object, memberships.Object), memberships.Object, scopes), sources, permissions.Object, _unitOfWork.Object, _user.Object);
     }
 
     private async Task<MyDutiesDto> ReadAsync() =>

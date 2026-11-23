@@ -19,30 +19,31 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 public sealed record ChangeAgendaItemStatusCommand(Guid AgendaItemKey, AgendaItemStatus Status)
     : IRequest<ServiceResult<Unit>>;
 
-public sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<ChangeAgendaItemStatusCommand, ServiceResult<Unit>>
+internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<ChangeAgendaItemStatusCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _uow;
     private readonly IMembershipDirectory _memberships;
     private readonly IOfficeDirectory _offices;
     private readonly IKurinTagDirectory _tags;
-    private readonly IAgendaAccess _access;
+    private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly TimeProvider _time;
     private readonly IAuditModule _audit;
-    private readonly AgendaStatusWriter _statuses;
+    private readonly AgendaStatusService _statuses;
+    private readonly AgendaRosterService _roster;
 
     public ChangeAgendaItemStatusCommandHandler(
         IUnitOfWork uow,
         IMembershipDirectory memberships,
         IOfficeDirectory offices,
         IKurinTagDirectory tags,
-        IAgendaAccess access,
+        IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
         TimeProvider time,
         IAuditModule audit,
-        AgendaStatusWriter statuses)
+        AgendaStatusService statuses, AgendaRosterService roster)
     {
         _uow = uow;
         _memberships = memberships;
@@ -54,6 +55,7 @@ public sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Chang
         _time = time;
         _audit = audit;
         _statuses = statuses;
+        _roster = roster;
     }
 
     public async Task<ServiceResult<Unit>> Handle(ChangeAgendaItemStatusCommand request, CancellationToken cancellationToken)
@@ -77,7 +79,7 @@ public sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Chang
         // An item without targets has no parts; its author and the whole kurin move it as one.
         if (item.Assignments.Count == 0)
         {
-            if (!AgendaAccess.CanManage(item, viewer))
+            if (!AgendaAccessService.CanManage(item, viewer))
             {
                 return Forbidden();
             }
@@ -95,7 +97,7 @@ public sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Chang
             }
 
             var movedFrom = AgendaCompletionRules.StatusOf(moves[0]);
-            var roster = await AgendaRosterRules.LoadAsync(_memberships, _offices, _tags, item.KurinKey, [item], cancellationToken);
+            var roster = await _roster.LoadAsync(item.KurinKey, [item], cancellationToken);
             foreach (var stake in moves)
             {
                 _statuses.Apply(item, stake, request.Status, actor, roster, now);

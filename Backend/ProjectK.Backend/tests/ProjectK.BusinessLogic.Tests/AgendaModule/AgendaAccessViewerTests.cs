@@ -6,9 +6,9 @@ using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -68,7 +68,7 @@ public class AgendaAccessViewerTests
     private KurinPersonModel Placed(Guid kurinKey, Guid groupKey) =>
         new(new MemberSummaryModel(_memberKey, _userKey, "Ім'я", "Прізвище", "p@example.com", null), kurinKey, groupKey);
 
-    private AgendaAccess Access()
+    private AgendaAccessService Access()
     {
         var roles = new[] { SystemRoleRules.Member };
         var user = new Mock<ICurrentUserContext>();
@@ -80,6 +80,6 @@ public class AgendaAccessViewerTests
         var scopes = ScopeFacts.Repository();
         var permissions = new CurrentPermissions(user.Object, new FixedKurinAccessPolicyProvider());
         var resourceAccess = new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user.Object, new PassThroughBackendCache(), permissions);
-        return new AgendaAccess(user.Object, UnitOfWorks.WithScopes(scopes.Object), _memberships.Object, resourceAccess, permissions, new Mock<IKurinTagDirectory>().Object, new Mock<IOfficeDirectory>().Object, ScopeFacts.Reader(scopes.Object));
+        return new AgendaAccessService(user.Object, UnitOfWorks.WithScopes(scopes.Object), _memberships.Object, resourceAccess, permissions, new Mock<IKurinTagDirectory>().Object, new Mock<IOfficeDirectory>().Object, ScopeFacts.Reader(scopes.Object));
     }
 }

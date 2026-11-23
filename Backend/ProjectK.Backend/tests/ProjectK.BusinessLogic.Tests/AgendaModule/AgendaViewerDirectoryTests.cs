@@ -38,7 +38,7 @@ public class AgendaViewerDirectoryTests
         _scopeReader.Setup(r => r.GetLedGroupSourcesAsync(User, It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Leading([]));
     }
 
-    private AgendaViewerDirectory Scopes(Guid? userKey = null)
+    private AgendaViewerService Scopes(Guid? userKey = null)
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(userKey ?? User);
@@ -52,7 +52,7 @@ public class AgendaViewerDirectoryTests
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.SetupGet(u => u.Leaderships).Returns(leaderships.Object);
         unitOfWork.SetupGet(u => u.KurinTags).Returns(TestHelpers.NoKurinTags.Repository());
-        return new AgendaViewerDirectory(new CurrentMember(user.Object, members.Object, memberships.Object), memberships.Object, members.Object, _offices.Object, Mock.Of<IKurinTagDirectory>(), ScopeFacts.Reader(_scopeReader.Object));
+        return new AgendaViewerService(new CurrentMember(user.Object, members.Object, memberships.Object), memberships.Object, members.Object, _offices.Object, Mock.Of<IKurinTagDirectory>(), ScopeFacts.Reader(_scopeReader.Object));
     }
 
     private void StandIn(Guid kurin, int number, Guid? group, MembershipKind kind = MembershipKind.Youth) =>

@@ -10,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 public sealed record GetAgendaCategoriesQuery(Guid KurinKey, bool IncludeArchived)
     : IRequest<ServiceResult<IEnumerable<AgendaCategoryDto>>>;
 
-public sealed class GetAgendaCategoriesQueryHandler
+internal sealed class GetAgendaCategoriesQueryHandler
     : IRequestHandler<GetAgendaCategoriesQuery, ServiceResult<IEnumerable<AgendaCategoryDto>>>
 {
     private readonly IUnitOfWork _uow;

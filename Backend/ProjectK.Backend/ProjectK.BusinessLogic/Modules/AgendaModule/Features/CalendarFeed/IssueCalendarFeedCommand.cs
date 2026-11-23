@@ -4,8 +4,8 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 
@@ -15,7 +15,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 /// </summary>
 public sealed record IssueCalendarFeedCommand(bool IncludeSchedules, bool IncludeTasks) : IRequest<ServiceResult<IssuedCalendarFeedDto>>;
 
-public sealed class IssueCalendarFeedCommandHandler : IRequestHandler<IssueCalendarFeedCommand, ServiceResult<IssuedCalendarFeedDto>>
+internal sealed class IssueCalendarFeedCommandHandler : IRequestHandler<IssueCalendarFeedCommand, ServiceResult<IssuedCalendarFeedDto>>
 {
     private readonly ICalendarFeedStore _feeds;
     private readonly ICurrentUserContext _currentUser;

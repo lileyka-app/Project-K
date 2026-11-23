@@ -1,5 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Features;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -22,7 +24,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 public sealed record GetAgendaItemsQuery(Guid KurinKey, DateTime? FromUtc, DateTime? ToUtc, bool IncludeKurinSchedules = false)
     : IRequest<ServiceResult<IEnumerable<AgendaItemDto>>>;
 
-public sealed class GetAgendaItemsQueryHandler
+internal sealed class GetAgendaItemsQueryHandler
     : IRequestHandler<GetAgendaItemsQuery, ServiceResult<IEnumerable<AgendaItemDto>>>
 {
     private readonly IUnitOfWork _uow;
@@ -30,14 +32,17 @@ public sealed class GetAgendaItemsQueryHandler
     private readonly IOfficeDirectory _offices;
     private readonly IKurinDirectory _kurins;
     private readonly IKurinTagDirectory _tags;
-    private readonly IAgendaAccess _access;
+    private readonly IAgendaAccessService _access;
     private readonly UserManager<AppUser> _userManager;
     private readonly TimeProvider _timeProvider;
     private readonly IKraiModule _profiles;
+    private readonly AgendaNameService _names;
+    private readonly AgendaCreatorService _creators;
+    private readonly AgendaRosterService _roster;
 
     public GetAgendaItemsQueryHandler(IUnitOfWork uow,
-        IMembershipDirectory memberships, IOfficeDirectory offices, IKurinDirectory kurins, IKurinTagDirectory tags, IAgendaAccess access, UserManager<AppUser> userManager, TimeProvider timeProvider,
-        IKraiModule profiles)
+        IMembershipDirectory memberships, IOfficeDirectory offices, IKurinDirectory kurins, IKurinTagDirectory tags, IAgendaAccessService access, UserManager<AppUser> userManager, TimeProvider timeProvider,
+        IKraiModule profiles, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
     {
         _uow = uow;
         _memberships = memberships;
@@ -48,6 +53,9 @@ public sealed class GetAgendaItemsQueryHandler
         _userManager = userManager;
         _timeProvider = timeProvider;
         _profiles = profiles;
+        _names = names;
+        _creators = creators;
+        _roster = roster;
     }
 
     public async Task<ServiceResult<IEnumerable<AgendaItemDto>>> Handle(GetAgendaItemsQuery request, CancellationToken cancellationToken)
@@ -63,9 +71,9 @@ public sealed class GetAgendaItemsQueryHandler
             cancellationToken,
             includeKurinSchedules: request.IncludeKurinSchedules)).ToList();
 
-        var lookups = await AgendaNames.LoadAsync(_uow, _memberships, _offices, _kurins, _tags, request.KurinKey, items, cancellationToken);
-        var creatorNames = await AgendaCreatorNames.ResolveAsync(_userManager, lookups.CreatorNames, items, cancellationToken);
-        var roster = await AgendaRosterRules.LoadAsync(_offices, _tags, lookups.MemberGroups, items, cancellationToken);
+        var lookups = await _names.LoadAsync(request.KurinKey, items, cancellationToken);
+        var creatorNames = await _creators.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
+        var roster = await _roster.LoadAsync(lookups.MemberGroups, items, cancellationToken);
 
         // Recurring items are expanded into one row per occurrence inside the query window; one-offs pass
         // through unchanged. A missing window is bounded so an open-ended series can't expand forever.
@@ -76,9 +84,9 @@ public sealed class GetAgendaItemsQueryHandler
 
         var responses = items
             .SelectMany(item => item.RecurrenceFrequency == RecurrenceFrequency.None
-                ? new[] { AgendaItemMapping.Create(item, viewer, AgendaNames.KurinLabel, lookups.GroupNames, lookups.MemberNames, creatorNames, lookups.TargetLabels, lookups.Categories, roster) }
+                ? new[] { AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, creatorNames, lookups.TargetLabels, lookups.Categories, roster) }
                 : AgendaRecurrenceRules.Expand(item, windowFrom, windowTo, zone)
-                    .Select(occ => AgendaItemMapping.Create(item, viewer, AgendaNames.KurinLabel, lookups.GroupNames, lookups.MemberNames, creatorNames, lookups.TargetLabels, lookups.Categories, roster, occ.StartUtc, occ.EndUtc)))
+                    .Select(occ => AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, creatorNames, lookups.TargetLabels, lookups.Categories, roster, occ.StartUtc, occ.EndUtc)))
             .Where(r => request.IncludeKurinSchedules || r.Audience != AgendaAudience.Schedule)
             .OrderBy(r => r.StartUtc)
             .ToList();

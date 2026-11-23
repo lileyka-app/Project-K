@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AgendaModule;
@@ -15,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// </summary>
 public sealed record SetMyEventResponseCommand(Guid AgendaItemKey, DateTime? OccurrenceStartUtc, AgendaRsvpStatus Status) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetMyEventResponseCommandValidator : AbstractValidator<SetMyEventResponseCommand>
+internal sealed class SetMyEventResponseCommandValidator : AbstractValidator<SetMyEventResponseCommand>
 {
     public SetMyEventResponseCommandValidator()
     {
@@ -24,14 +25,14 @@ public sealed class SetMyEventResponseCommandValidator : AbstractValidator<SetMy
     }
 }
 
-public sealed class SetMyEventResponseCommandHandler : IRequestHandler<SetMyEventResponseCommand, ServiceResult<Unit>>
+internal sealed class SetMyEventResponseCommandHandler : IRequestHandler<SetMyEventResponseCommand, ServiceResult<Unit>>
 {
-    private readonly IAgendaViewerDirectory _scopes;
+    private readonly AgendaViewerService _scopes;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _time;
-    private readonly IAgendaRsvpWriter _rsvps;
+    private readonly IAgendaRsvpService _rsvps;
 
-    public SetMyEventResponseCommandHandler(IAgendaViewerDirectory scopes, IUnitOfWork unitOfWork, TimeProvider time, IAgendaRsvpWriter rsvps)
+    public SetMyEventResponseCommandHandler(AgendaViewerService scopes, IUnitOfWork unitOfWork, TimeProvider time, IAgendaRsvpService rsvps)
     {
         _scopes = scopes;
         _unitOfWork = unitOfWork;

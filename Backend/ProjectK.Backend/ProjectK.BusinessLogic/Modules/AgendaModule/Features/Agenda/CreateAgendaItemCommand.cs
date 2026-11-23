@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -38,17 +39,19 @@ public sealed record CreateAgendaItemCommand : IRequest<ServiceResult<Guid>>
     public List<AgendaTargetRequest> Targets { get; init; } = [];
 }
 
-public sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAgendaItemCommand, ServiceResult<Guid>>
+internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAgendaItemCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _uow;
     private readonly IMembershipDirectory _memberships;
     private readonly IOfficeDirectory _offices;
     private readonly IKurinDirectory _kurins;
     private readonly IKurinTagDirectory _tags;
-    private readonly IAgendaAccess _access;
+    private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly IAuditModule _audit;
+    private readonly AgendaTargetNameService _targetNames;
+    private readonly AgendaNotificationRecipientService _recipients;
 
     public CreateAgendaItemCommandHandler(
         IUnitOfWork uow,
@@ -56,10 +59,10 @@ public sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAgend
         IOfficeDirectory offices,
         IKurinDirectory kurins,
         IKurinTagDirectory tags,
-        IAgendaAccess access,
+        IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
-        IAuditModule audit)
+        IAuditModule audit, AgendaTargetNameService targetNames, AgendaNotificationRecipientService recipients)
     {
         _uow = uow;
         _memberships = memberships;
@@ -70,6 +73,8 @@ public sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAgend
         _currentUser = currentUser;
         _events = events;
         _audit = audit;
+        _targetNames = targetNames;
+        _recipients = recipients;
     }
 
     public async Task<ServiceResult<Guid>> Handle(CreateAgendaItemCommand request, CancellationToken cancellationToken)
@@ -121,15 +126,15 @@ public sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAgend
 
         _uow.AgendaItems.Create(item, cancellationToken);
 
-        var targets = AgendaTrail.TargetsOf(item);
-        var names = await AgendaTargetNames.LoadAsync(_memberships, _offices, _kurins, _tags, item.KurinKey, targets, cancellationToken);
+        var targets = AgendaTrailRules.TargetsOf(item);
+        var names = await _targetNames.LoadAsync(item.KurinKey, targets, cancellationToken);
         await _audit.RecordAsync(
             new AuditModel(
                 AuditArea.Agenda,
                 AuditActionRules.Agenda.Created,
                 item.AgendaItemKey,
                 item.Title,
-                Changes: AuditChangeRules.Added([.. AgendaTrail.Of(item), (AgendaTrail.Targets, names.Describe(targets))]),
+                Changes: AuditChangeRules.Added([.. AgendaTrailRules.Of(item), (AgendaTrailRules.Targets, names.Describe(targets))]),
                 KurinKey: item.KurinKey),
             cancellationToken);
 
@@ -142,7 +147,7 @@ public sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAgend
 
     private async Task PublishAssignedAsync(AgendaItem item, Guid actorUserKey, CancellationToken cancellationToken)
     {
-        var recipients = await AgendaNotificationRecipientRules.ResolveAsync(_memberships, _offices, _tags, item, actorUserKey, cancellationToken);
+        var recipients = await _recipients.ResolveAsync(item, actorUserKey, cancellationToken);
 
         await _events.PublishAsync(
             new AgendaItemAssigned(
@@ -156,7 +161,7 @@ public sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAgend
     }
 }
 
-public sealed class CreateAgendaItemCommandValidator : AbstractValidator<CreateAgendaItemCommand>
+internal sealed class CreateAgendaItemCommandValidator : AbstractValidator<CreateAgendaItemCommand>
 {
     public CreateAgendaItemCommandValidator()
     {

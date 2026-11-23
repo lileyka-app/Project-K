@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
@@ -21,16 +22,16 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 public sealed record SetAgendaResponseCommand(Guid AgendaItemKey, DateTime? OccurrenceStartUtc, AgendaRsvpStatus Status)
     : IRequest<ServiceResult<AgendaResponsesDto>>;
 
-public sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgendaResponseCommand, ServiceResult<AgendaResponsesDto>>
+internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgendaResponseCommand, ServiceResult<AgendaResponsesDto>>
 {
     private readonly IUnitOfWork _uow;
     private readonly IMembershipDirectory _memberships;
-    private readonly IAgendaAccess _access;
+    private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IKraiModule _profiles;
-    private readonly IAgendaRsvpWriter _rsvps;
+    private readonly IAgendaRsvpService _rsvps;
 
-    public SetAgendaResponseCommandHandler(IUnitOfWork uow, IMembershipDirectory memberships, IAgendaAccess access, ICurrentUserContext currentUser, IKraiModule profiles, IAgendaRsvpWriter rsvps)
+    public SetAgendaResponseCommandHandler(IUnitOfWork uow, IMembershipDirectory memberships, IAgendaAccessService access, ICurrentUserContext currentUser, IKraiModule profiles, IAgendaRsvpService rsvps)
     {
         _uow = uow;
         _memberships = memberships;
@@ -67,7 +68,7 @@ public sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgendaR
         }
 
         var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
-        if (!AgendaAccess.IsVisibleTo(item, viewer))
+        if (!AgendaAccessService.IsVisibleTo(item, viewer))
         {
             return ServiceResult<AgendaResponsesDto>.Failure(ResultType.Forbidden, AgendaErrors.AgendaNotVisible, "You cannot respond to this event.");
         }
@@ -82,7 +83,7 @@ public sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgendaR
         await _uow.SaveChangesAsync(cancellationToken);
 
         var responses = await _uow.AgendaResponses.GetForItemAsync(item.AgendaItemKey, occurrenceKey, cancellationToken);
-        var names = AgendaCreatorNames.FromMembers((await _memberships.GetPeopleInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
+        var names = AgendaCreatorRules.FromMembers((await _memberships.GetPeopleInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
 
         int? capacity = null;
         var waitlistEnabled = false;

@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -16,17 +17,19 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
 public sealed record DeleteAgendaItemCommand(Guid AgendaItemKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAgendaItemCommand, ServiceResult<Unit>>
+internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAgendaItemCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _uow;
     private readonly IMembershipDirectory _memberships;
     private readonly IOfficeDirectory _offices;
     private readonly IKurinDirectory _kurins;
     private readonly IKurinTagDirectory _tags;
-    private readonly IAgendaAccess _access;
+    private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly IAuditModule _audit;
+    private readonly AgendaTargetNameService _targetNames;
+    private readonly AgendaNotificationRecipientService _recipients;
 
     public DeleteAgendaItemCommandHandler(
         IUnitOfWork uow,
@@ -34,10 +37,10 @@ public sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAgend
         IOfficeDirectory offices,
         IKurinDirectory kurins,
         IKurinTagDirectory tags,
-        IAgendaAccess access,
+        IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
-        IAuditModule audit)
+        IAuditModule audit, AgendaTargetNameService targetNames, AgendaNotificationRecipientService recipients)
     {
         _uow = uow;
         _memberships = memberships;
@@ -48,6 +51,8 @@ public sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAgend
         _currentUser = currentUser;
         _events = events;
         _audit = audit;
+        _targetNames = targetNames;
+        _recipients = recipients;
     }
 
     public async Task<ServiceResult<Unit>> Handle(DeleteAgendaItemCommand request, CancellationToken cancellationToken)
@@ -64,27 +69,27 @@ public sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAgend
             return AgendaErrors.OtherKurin<Unit>();
         }
 
-        if (!AgendaAccess.CanManage(item, viewer))
+        if (!AgendaAccessService.CanManage(item, viewer))
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaDeleteForbidden, "Only the creator or leadership may delete this item.");
         }
 
         // Resolve who was assigned before the row (and its assignments) are gone.
         var actorUserKey = viewer.ViewerUserKey ?? Guid.Empty;
-        var recipients = await AgendaNotificationRecipientRules.ResolveAsync(_memberships, _offices, _tags, item, actorUserKey, cancellationToken);
+        var recipients = await _recipients.ResolveAsync(item, actorUserKey, cancellationToken);
         var title = item.Title;
         var kind = item.Kind;
         var kurinKey = item.KurinKey;
 
-        var targets = AgendaTrail.TargetsOf(item);
-        var names = await AgendaTargetNames.LoadAsync(_memberships, _offices, _kurins, _tags, kurinKey, targets, cancellationToken);
+        var targets = AgendaTrailRules.TargetsOf(item);
+        var names = await _targetNames.LoadAsync(kurinKey, targets, cancellationToken);
         await _audit.RecordAsync(
             new AuditModel(
                 AuditArea.Agenda,
                 AuditActionRules.Agenda.Deleted,
                 item.AgendaItemKey,
                 title,
-                Changes: AuditChangeRules.Removed([.. AgendaTrail.Of(item), (AgendaTrail.Targets, names.Describe(targets))]),
+                Changes: AuditChangeRules.Removed([.. AgendaTrailRules.Of(item), (AgendaTrailRules.Targets, names.Describe(targets))]),
                 KurinKey: kurinKey),
             cancellationToken);
 

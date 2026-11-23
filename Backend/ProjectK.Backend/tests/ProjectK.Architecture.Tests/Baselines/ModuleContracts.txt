@@ -2,9 +2,6 @@ IAccessChangeStore
 IAccessContextResolver
 IAccessSnapshotFactory
 IActivityLogger
-IAgendaDirectory
-IAgendaRsvpWriter
-IAgendaViewerDirectory
 IAwardImagesCatalog
 IBadgesCatalog
 IBadgesCatalogReader

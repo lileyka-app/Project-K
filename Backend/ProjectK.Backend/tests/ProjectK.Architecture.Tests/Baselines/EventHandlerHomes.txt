@@ -1,7 +1,5 @@
 AccountActivatedEventHandler
 AccountContactSyncEventHandler
-AccountSessionsEndedEventHandler
-AgendaTargetCleanupEventHandler
 DuesCleanupEventHandler
 DuesLeavingQuarterEventHandler
 KurinTagDeletedEventHandler

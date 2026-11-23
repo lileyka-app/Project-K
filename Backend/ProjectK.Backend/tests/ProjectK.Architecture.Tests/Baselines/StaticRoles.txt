@@ -1,5 +1,3 @@
-AgendaCreatorNames
-AgendaTrail
 DataSeeder
 DuesEntryTrail
 E2eFixtureSeeder

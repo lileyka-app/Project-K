@@ -114,7 +114,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
   (`CapabilityDescriptorModel.Reaches`): `AssignKurin` буває лише «—» або «Увесь курінь».
 - **Події й задачі.** Кому призначати — чотири рядки на одну пару `AgendaItem:Create`:
   `AssignKurin`, `AssignGroups`, `AssignMembers`, `AssignProvid` (провід гуртка — за його гуртком,
-  провід куреня й КВ — лише за «Увесь курінь»). `IAgendaAccess.AuthorizeTargetAsync` перевіряє
+  провід куреня й КВ — лише за «Увесь курінь»). `IAgendaAccessService.AuthorizeTargetAsync` перевіряє
   кожну ціль через `CheckCapabilityAsync` у створенні й при додаванні цілі в редагуванні; дерево
   `GET api/agenda/{kurinKey}/assign-targets` будує ті самі рішення з `GetAssignReachAsync` і
   позначає кожну ціль (`canTarget` і в людей). Грубої політики за ролями тут нема (`RequireUser`):

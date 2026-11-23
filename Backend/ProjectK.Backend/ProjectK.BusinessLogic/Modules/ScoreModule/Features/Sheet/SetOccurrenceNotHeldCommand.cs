@@ -29,7 +29,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
 {
     private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
-    private readonly IAgendaDirectory _agenda;
+    private readonly IAgendaModule _agenda;
     private readonly IKurinDirectory _kurins;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
@@ -39,7 +39,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
     public SetOccurrenceNotHeldCommandHandler(
         ScoreAccessService access,
         IUnitOfWork score,
-        IAgendaDirectory agenda,
+        IAgendaModule agenda,
         IKurinDirectory kurins,
         ICurrentUserContext currentUser,
         TimeProvider time,

@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -19,15 +20,15 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// </summary>
 public sealed record GetAgendaResponsesQuery(Guid AgendaItemKey, DateTime? OccurrenceStartUtc) : IRequest<ServiceResult<AgendaResponsesDto>>;
 
-public sealed class GetAgendaResponsesQueryHandler : IRequestHandler<GetAgendaResponsesQuery, ServiceResult<AgendaResponsesDto>>
+internal sealed class GetAgendaResponsesQueryHandler : IRequestHandler<GetAgendaResponsesQuery, ServiceResult<AgendaResponsesDto>>
 {
     private readonly IUnitOfWork _uow;
     private readonly IMembershipDirectory _memberships;
-    private readonly IAgendaAccess _access;
+    private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IKraiModule _profiles;
 
-    public GetAgendaResponsesQueryHandler(IUnitOfWork uow, IMembershipDirectory memberships, IAgendaAccess access, ICurrentUserContext currentUser, IKraiModule profiles)
+    public GetAgendaResponsesQueryHandler(IUnitOfWork uow, IMembershipDirectory memberships, IAgendaAccessService access, ICurrentUserContext currentUser, IKraiModule profiles)
     {
         _uow = uow;
         _memberships = memberships;
@@ -57,7 +58,7 @@ public sealed class GetAgendaResponsesQueryHandler : IRequestHandler<GetAgendaRe
         }
 
         var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
-        if (!AgendaAccess.IsVisibleTo(item, viewer))
+        if (!AgendaAccessService.IsVisibleTo(item, viewer))
         {
             return ServiceResult<AgendaResponsesDto>.Failure(ResultType.Forbidden, AgendaErrors.AgendaNotVisible, "You cannot view this event.");
         }
@@ -69,7 +70,7 @@ public sealed class GetAgendaResponsesQueryHandler : IRequestHandler<GetAgendaRe
         }
 
         var responses = await _uow.AgendaResponses.GetForItemAsync(item.AgendaItemKey, occurrenceKey, cancellationToken);
-        var names = AgendaCreatorNames.FromMembers((await _memberships.GetPeopleInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
+        var names = AgendaCreatorRules.FromMembers((await _memberships.GetPeopleInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
 
         int? capacity = null;
         var waitlistEnabled = false;
