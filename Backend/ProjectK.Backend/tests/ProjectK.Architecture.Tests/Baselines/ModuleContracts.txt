@@ -2,9 +2,6 @@ IAccessChangeStore
 IAccessContextResolver
 IAccessSnapshotFactory
 IActivityLogger
-IAwardImagesCatalog
-IBadgesCatalog
-IBadgesCatalogReader
 ICalendarFeedStore
 ICardTokenSigner
 ICurrentMember
@@ -13,7 +10,6 @@ IDutySource
 IGroupProbeEditions
 IHasCardExtras
 IHasParentContacts
-IHonoursCatalog
 IKurinAccessPolicyReader
 IKurinDirectory
 IKurinFounderWriter
@@ -26,14 +22,9 @@ IMemberDirectory
 IMemberFieldAccess
 IMemberImportWriter
 IMemberPersonalData
-IMemberProgressDirectory
 IMembershipDirectory
 IOfficeDirectory
 IPermissionResolver
-IProbeEditionHolds
-IProbesCatalog
-IProbesCatalogReader
-IProgressCatalogReader
 IReauthentication
 IRefreshTokenStore
 IResourceScopeReader

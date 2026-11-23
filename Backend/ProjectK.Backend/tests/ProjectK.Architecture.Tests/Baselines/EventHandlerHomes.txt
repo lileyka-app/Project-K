@@ -3,4 +3,3 @@ AccountContactSyncEventHandler
 MembershipAccountSyncEventHandler
 MembershipCleanupEventHandler
 MembershipPlacementSyncEventHandler
-ProgressCleanupEventHandler

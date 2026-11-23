@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
@@ -35,25 +36,25 @@ public sealed class UpdateProbeProgressStatusCommand : IRequest<ServiceResult<Pr
     public string? Note { get; }
 }
 
-public sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<UpdateProbeProgressStatusCommand, ServiceResult<ProbeProgressDto>>
+internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<UpdateProbeProgressStatusCommand, ServiceResult<ProbeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentMember _actors;
     private readonly IAuditModule _audit;
     private readonly IKurinJournalRepository _journal;
-    private readonly IProbesCatalogReader _probesCatalogReader;
+    private readonly IProbeCatalogService _probesCatalogReader;
     private readonly IResourceAccessService _access;
-    private readonly IMemberProbeLine _line;
+    private readonly IMemberProbeLineService _line;
 
     public UpdateProbeProgressStatusCommandHandler(
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         ICurrentMember actors,
         IAuditModule audit,
-        IProbesCatalogReader probesCatalogReader,
+        IProbeCatalogService probesCatalogReader,
         IResourceAccessService access,
-        IMemberProbeLine line)
+        IMemberProbeLineService line)
     {
         _line = line;
         _unitOfWork = unitOfWork;
@@ -141,7 +142,7 @@ public sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<Up
                 AuditArea.Probe,
                 JournalAction(currentStatus, request.Status),
                 progress.ProbeProgressKey,
-                ProgressAuditRules.Probe(_probesCatalogReader, progress.ProbeId),
+                ProgressAuditRules.Probe(_probesCatalogReader.GetGroupedProbeById(progress.ProbeId), progress.ProbeId),
                 request.MemberKey,
                 AuditChangeRules.Of(("status", currentStatus, request.Status)),
                 request.Note),

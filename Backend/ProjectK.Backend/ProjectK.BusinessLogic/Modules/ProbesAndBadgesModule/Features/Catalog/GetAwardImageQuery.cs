@@ -9,11 +9,11 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 /// <summary>The illustration for an award level, coloured or plain, as the catalogue publishes it.</summary>
 public sealed record GetAwardImageQuery(int Level, bool Colored) : IRequest<ServiceResult<CatalogImageModel>>;
 
-public sealed class GetAwardImageQueryHandler : IRequestHandler<GetAwardImageQuery, ServiceResult<CatalogImageModel>>
+internal sealed class GetAwardImageQueryHandler : IRequestHandler<GetAwardImageQuery, ServiceResult<CatalogImageModel>>
 {
-    private readonly IAwardImagesCatalog _images;
+    private readonly IAwardImagesCatalogService _images;
 
-    public GetAwardImageQueryHandler(IAwardImagesCatalog images)
+    public GetAwardImageQueryHandler(IAwardImagesCatalogService images)
     {
         _images = images;
     }

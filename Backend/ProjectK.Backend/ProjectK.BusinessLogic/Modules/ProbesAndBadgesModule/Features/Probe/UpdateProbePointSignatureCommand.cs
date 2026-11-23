@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -35,23 +36,23 @@ public sealed class UpdateProbePointSignatureCommand : IRequest<ServiceResult<Pr
     public string? Note { get; }
 }
 
-public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<UpdateProbePointSignatureCommand, ServiceResult<ProbeProgressDto>>
+internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<UpdateProbePointSignatureCommand, ServiceResult<ProbeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentMember _actors;
     private readonly IAuditModule _audit;
     private readonly IKurinJournalRepository _journal;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IMemberProbeLine _line;
+    private readonly IProbeCatalogService _probes;
+    private readonly IMemberProbeLineService _line;
 
     public UpdateProbePointSignatureCommandHandler(
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         ICurrentMember actors,
         IAuditModule audit,
-        IProbesCatalogReader probes,
-        IMemberProbeLine line)
+        IProbeCatalogService probes,
+        IMemberProbeLineService line)
     {
         _line = line;
         _unitOfWork = unitOfWork;
@@ -178,11 +179,11 @@ public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<Up
         var probeId = request.ProbeId.Trim();
         var pointId = request.PointId.Trim();
         var subjectKey = probeProgress?.ProbeProgressKey ?? pointProgress?.ProbePointProgressKey ?? Guid.Empty;
-        var probeLabel = ProgressAuditRules.Probe(_probes, probeId);
+        var probeLabel = ProgressAuditRules.Probe(_probes.GetGroupedProbeById(probeId), probeId);
 
         if (pointChanged)
         {
-            var pointLabel = ProgressAuditRules.ProbePoint(_probes, probeId, pointId);
+            var pointLabel = ProgressAuditRules.ProbePoint(_probes.GetGroupedProbeById(probeId), pointId);
             await _audit.RecordAsync(
                 new AuditModel(
                     AuditArea.Probe,

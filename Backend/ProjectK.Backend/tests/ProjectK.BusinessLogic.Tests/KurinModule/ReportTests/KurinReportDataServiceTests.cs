@@ -27,7 +27,7 @@ public sealed class KurinReportDataServiceTests
     private readonly Mock<IKurinReportRepository> _source = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IKurinReportMedia> _media = new();
-    private readonly Mock<IMemberProgressDirectory> _progress = new();
+    private readonly Mock<IProbesAndBadgesModule> _progress = new();
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IKurinTagRepository> _tags = new();
     private readonly Mock<IKurinTagVisibility> _tagVisibility = new();
@@ -67,11 +67,9 @@ public sealed class KurinReportDataServiceTests
             _currentUser.Object,
             FakeBlobReadLinks.Instance,
             _media.Object,
-            Mock.Of<IProbesCatalogReader>(),
-            Mock.Of<IBadgesCatalogReader>(),
             _progress.Object,
             unitOfWork,
-            Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalog>(),
+            Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalogService>(),
             new KurinReportHeaderReader(_currentUser.Object, new ConfigurationBuilder().Build()),
             new KurinReportTagReader(unitOfWork, _tagVisibility.Object));
     }

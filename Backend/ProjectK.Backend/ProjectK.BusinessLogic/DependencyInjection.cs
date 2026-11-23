@@ -113,20 +113,22 @@ public static class DependencyInjection
         services.AddScoped<MembershipRequestNoticeService>();
         services.AddScoped<INotificationsModule, Modules.NotificationsModule.NotificationsModule>();
 
-        services.AddScoped<IBadgesCatalogReader, BadgesCatalogReader>();
-        services.AddScoped<IProbesCatalogReader, ProbesCatalogReader>();
-        services.AddScoped<IProgressCatalogReader, ProgressCatalogReader>();
-        services.AddScoped<IKurinCatalog, KurinCatalog>();
+        services.AddScoped<IBadgeCatalogService, BadgeCatalogService>();
+        services.AddScoped<IProbeCatalogService, ProbeCatalogService>();
+        services.AddScoped<ProgressCatalogService>();
+        services.AddScoped<IKurinCatalogService, KurinCatalogService>();
 
-        services.AddScoped<IMemberProgressDirectory, MemberProgressDirectory>();
-        services.AddScoped<MemberProbeLine>();
-        services.AddScoped<IMemberProbeLine>(sp => sp.GetRequiredService<MemberProbeLine>());
-        services.AddScoped<IProbesAndBadgesAccess, ProbesAndBadgesAccess>();
-        services.AddScoped<ThirdProbeFileWriter>();
-        services.AddScoped<IThirdProbeReader, ThirdProbeReader>();
-        services.AddScoped<IProbeEditionHolds>(sp => sp.GetRequiredService<MemberProbeLine>());
+        services.AddScoped<MemberProgressService>();
+        services.AddScoped<MemberProbeLineService>();
+        services.AddScoped<IMemberProbeLineService>(sp => sp.GetRequiredService<MemberProbeLineService>());
+        services.AddScoped<IProbesAndBadgesAccessService, ProbesAndBadgesAccessService>();
+        services.AddScoped<ThirdProbeFileService>();
+        services.AddScoped<IThirdProbeService, ThirdProbeService>();
         services.AddScoped<IGroupProbeEditions, GroupProbeEditions>();
-        services.AddScoped<IDutySource, BadgeDutyReader>();
+        services.AddScoped<BadgeDutyService>();
+        services.AddScoped<Modules.ProbesAndBadgesModule.ProbesAndBadgesModule>();
+        services.AddScoped<IProbesAndBadgesModule>(sp => sp.GetRequiredService<Modules.ProbesAndBadgesModule.ProbesAndBadgesModule>());
+        services.AddScoped<IDutySource>(sp => sp.GetRequiredService<Modules.ProbesAndBadgesModule.ProbesAndBadgesModule>());
 
         return services;
     }

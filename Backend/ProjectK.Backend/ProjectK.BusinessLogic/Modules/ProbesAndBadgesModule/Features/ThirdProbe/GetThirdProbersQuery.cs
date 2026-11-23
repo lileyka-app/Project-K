@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 
@@ -17,15 +17,15 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 /// </summary>
 public sealed record GetThirdProbersQuery(Guid KurinKey) : IRequest<ServiceResult<IReadOnlyList<ThirdProberStatusDto>>>;
 
-public sealed class GetThirdProbersQueryHandler
+internal sealed class GetThirdProbersQueryHandler
     : IRequestHandler<GetThirdProbersQuery, ServiceResult<IReadOnlyList<ThirdProberStatusDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
-    private readonly IMemberProbeLine _line;
-    private readonly IProbesAndBadgesAccess _access;
+    private readonly IMemberProbeLineService _line;
+    private readonly IProbesAndBadgesAccessService _access;
 
-    public GetThirdProbersQueryHandler(IUnitOfWork unitOfWork, IMembershipDirectory memberships, IMemberProbeLine line, IProbesAndBadgesAccess access)
+    public GetThirdProbersQueryHandler(IUnitOfWork unitOfWork, IMembershipDirectory memberships, IMemberProbeLineService line, IProbesAndBadgesAccessService access)
     {
         _unitOfWork = unitOfWork;
         _memberships = memberships;
@@ -79,7 +79,7 @@ public sealed class GetThirdProbersQueryHandler
                 person.Person.FirstName,
                 person.Person.LastName,
                 probeId,
-                ThirdProbeReader.Stages(file),
+                ThirdProbeService.Stages(file),
                 own.Count,
                 own.Count(p => p.CompletedAtUtc is not null),
                 badges.Count(badge => badge.MemberKey == person.MemberKey

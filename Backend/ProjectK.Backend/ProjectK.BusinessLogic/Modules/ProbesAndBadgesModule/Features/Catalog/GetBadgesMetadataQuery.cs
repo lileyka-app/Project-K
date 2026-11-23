@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
@@ -9,11 +10,11 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 /// <summary>The badge catalogue's categories and levels, for building filters.</summary>
 public sealed record GetBadgesMetadataQuery : IRequest<ServiceResult<BadgesMetadataDto>>;
 
-public sealed class GetBadgesMetadataQueryHandler : IRequestHandler<GetBadgesMetadataQuery, ServiceResult<BadgesMetadataDto>>
+internal sealed class GetBadgesMetadataQueryHandler : IRequestHandler<GetBadgesMetadataQuery, ServiceResult<BadgesMetadataDto>>
 {
-    private readonly IBadgesCatalogReader _catalog;
+    private readonly IBadgeCatalogService _catalog;
 
-    public GetBadgesMetadataQueryHandler(IBadgesCatalogReader catalog)
+    public GetBadgesMetadataQueryHandler(IBadgeCatalogService catalog)
     {
         _catalog = catalog;
     }

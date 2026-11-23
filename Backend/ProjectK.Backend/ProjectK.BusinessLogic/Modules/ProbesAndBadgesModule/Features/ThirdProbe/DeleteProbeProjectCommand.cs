@@ -20,22 +20,23 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 /// </summary>
 public sealed record DeleteProbeProjectCommand(Guid MemberKey, string ProbeId, Guid ProjectKey) : IRequest<ServiceResult<ThirdProbeDto>>;
 
-public sealed class DeleteProbeProjectCommandHandler : IRequestHandler<DeleteProbeProjectCommand, ServiceResult<ThirdProbeDto>>
+internal sealed class DeleteProbeProjectCommandHandler : IRequestHandler<DeleteProbeProjectCommand, ServiceResult<ThirdProbeDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccess _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly IPhotoService _photos;
     private readonly IAuditModule _audit;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IThirdProbeReader _reader;
+    private readonly IProbeCatalogService _probes;
+    private readonly IThirdProbeService _reader;
+    private readonly ProbeProjectWriteService _writes;
 
     public DeleteProbeProjectCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccess access,
+        IProbesAndBadgesAccessService access,
         IPhotoService photos,
         IAuditModule audit,
-        IProbesCatalogReader probes,
-        IThirdProbeReader reader)
+        IProbeCatalogService probes,
+        IThirdProbeService reader, ProbeProjectWriteService writes)
     {
         _unitOfWork = unitOfWork;
         _access = access;
@@ -43,12 +44,13 @@ public sealed class DeleteProbeProjectCommandHandler : IRequestHandler<DeletePro
         _audit = audit;
         _probes = probes;
         _reader = reader;
+        _writes = writes;
     }
 
     public async Task<ServiceResult<ThirdProbeDto>> Handle(DeleteProbeProjectCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await ProbeProjectWriteRules.RefuseAsync<ThirdProbeDto>(_access, request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await _writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }
@@ -75,7 +77,7 @@ public sealed class DeleteProbeProjectCommandHandler : IRequestHandler<DeletePro
                 AuditArea.Probe,
                 AuditActionRules.Probe.ProjectRemoved,
                 project.ProbeProjectKey,
-                ProgressAuditRules.Probe(_probes, probeId),
+                ProgressAuditRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
                 request.MemberKey,
                 AuditChangeRules.Removed(("project", project.Title))),
             cancellationToken);

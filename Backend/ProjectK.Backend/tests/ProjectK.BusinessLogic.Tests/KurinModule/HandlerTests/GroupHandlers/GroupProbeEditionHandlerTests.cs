@@ -36,7 +36,7 @@ public class GroupProbeEditionHandlerTests
     private readonly Mock<IGroupRepository> _groups = new();
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
-    private readonly Mock<IProbesCatalog> _catalog = new();
+    private readonly Mock<IProbesCatalogService> _catalog = new();
     private readonly Mock<IAuditModule> _audit = new();
     private readonly Group _group;
     private readonly Kurin _kurin = new(47) { KraiCode = "ua" };
@@ -121,8 +121,8 @@ public class GroupProbeEditionHandlerTests
             new KurinMembershipModel(Guid.NewGuid(), staff, _group.GroupKey, MembershipKind.Staff, DateTime.UtcNow, null),
             new KurinMembershipModel(Guid.NewGuid(), Guid.NewGuid(), _group.GroupKey, MembershipKind.Youth, DateTime.UtcNow, DateTime.UtcNow),
         ]);
-        var holds = new Mock<IProbeEditionHolds>();
-        holds.Setup(x => x.ForMembersAsync(It.Is<IReadOnlyCollection<Guid>>(keys => keys.Count == 2), It.IsAny<CancellationToken>()))
+        var holds = new Mock<IProbesAndBadgesModule>();
+        holds.Setup(x => x.GetEditionHoldsAsync(It.Is<IReadOnlyCollection<Guid>>(keys => keys.Count == 2), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, ProbeEditionHoldModel> { [held] = new(held, null, "probe-1", IsHeld: true) });
         var members = new Mock<IMemberDirectory>();
         members.Setup(x => x.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(
@@ -156,8 +156,8 @@ public class GroupProbeEditionHandlerTests
         _group.ProbeEdition = "upyu-2030";
         _groups.Setup(x => x.GetAllAsync(_kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([_group]);
         _memberships.Setup(x => x.GetRecordsInKurinAsync(_kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        var holds = new Mock<IProbeEditionHolds>();
-        holds.Setup(x => x.ForMembersAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+        var holds = new Mock<IProbesAndBadgesModule>();
+        holds.Setup(x => x.GetEditionHoldsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, ProbeEditionHoldModel>());
         var access = new Mock<IResourceAccessService>();
         access.Setup(x => x.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))

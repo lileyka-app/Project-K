@@ -1,6 +1,6 @@
 using MediatR;
 using ProjectK.BusinessLogic.Behaviors;
-using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Models;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -9,6 +9,7 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
@@ -27,26 +28,45 @@ public sealed record SaveProbeProjectCommand(
     Guid MemberKey,
     string ProbeId,
     Guid? ProjectKey,
-    ProbeProjectInput Input) : IRequest<ServiceResult<ProbeProjectSavedDto>>, ITransactionalRequest;
+    SaveProbeProjectCommand.ProbeProjectInput Input) : IRequest<ServiceResult<ProbeProjectSavedDto>>, ITransactionalRequest
+{
+    /// <summary>What the project form sends, as the УПЮ template lays a project out.</summary>
+    public sealed record ProbeProjectInput(
+        string? Title,
+        ProbeProjectArea? Area,
+        IReadOnlyList<ProbeProjectReach>? Reach,
+        bool IsShared,
+        string? SharedWith,
+        DateOnly? StartsOn,
+        DateOnly? EndsOn,
+        string? Location,
+        string? CommandantName,
+        string? CommandantContact,
+        string? Description,
+        string? Goal,
+        string? Plan,
+        string? Results);
+}
 
-public sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbeProjectCommand, ServiceResult<ProbeProjectSavedDto>>
+internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbeProjectCommand, ServiceResult<ProbeProjectSavedDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccess _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly IPhotoService _photos;
     private readonly ICurrentMember _actors;
     private readonly IAuditModule _audit;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IThirdProbeReader _reader;
+    private readonly IProbeCatalogService _probes;
+    private readonly IThirdProbeService _reader;
+    private readonly ProbeProjectWriteService _writes;
 
     public SaveProbeProjectCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccess access,
+        IProbesAndBadgesAccessService access,
         IPhotoService photos,
         ICurrentMember actors,
         IAuditModule audit,
-        IProbesCatalogReader probes,
-        IThirdProbeReader reader)
+        IProbeCatalogService probes,
+        IThirdProbeService reader, ProbeProjectWriteService writes)
     {
         _unitOfWork = unitOfWork;
         _access = access;
@@ -55,12 +75,13 @@ public sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbePr
         _audit = audit;
         _probes = probes;
         _reader = reader;
+        _writes = writes;
     }
 
     public async Task<ServiceResult<ProbeProjectSavedDto>> Handle(SaveProbeProjectCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await ProbeProjectWriteRules.RefuseAsync<ProbeProjectSavedDto>(_access, request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await _writes.RefuseAsync<ProbeProjectSavedDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }
@@ -155,7 +176,7 @@ public sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbePr
                 AuditArea.Probe,
                 isNew ? AuditActionRules.Probe.ProjectAdded : AuditActionRules.Probe.ProjectEdited,
                 project.ProbeProjectKey,
-                ProgressAuditRules.Probe(_probes, probeId),
+                ProgressAuditRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
                 request.MemberKey,
                 isNew ? AuditChangeRules.Added(("project", project.Title)) : AuditChangeRules.Of(("project", titleBefore, project.Title))),
             cancellationToken);
@@ -174,7 +195,7 @@ public sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbePr
             new ProbeProjectSavedDto(project.ProbeProjectKey, await _reader.ReadAsync(request.MemberKey, probeId, cancellationToken)));
     }
 
-    private static void Apply(ProbeProject project, ProbeProjectInput input)
+    private static void Apply(ProbeProject project, SaveProbeProjectCommand.ProbeProjectInput input)
     {
         project.Title = input.Title!;
         project.Area = input.Area;
@@ -192,7 +213,7 @@ public sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbePr
         project.Results = input.Results!;
     }
 
-    private static ProbeProjectInput Normalize(ProbeProjectInput input) => input with
+    private static SaveProbeProjectCommand.ProbeProjectInput Normalize(SaveProbeProjectCommand.ProbeProjectInput input) => input with
     {
         Title = input.Title?.Trim() ?? string.Empty,
         SharedWith = TextRules.TrimOrNull(input.SharedWith),
@@ -208,7 +229,7 @@ public sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbePr
     private static ServiceResult<ProbeProjectSavedDto> ForeignImage() =>
         ProbeProjectWriteRules.Refuse<ProbeProjectSavedDto>(ProbesAndBadgesErrors.ForeignImage, "Pictures must be uploaded into the project.");
 
-    private static (string Code, string Message)? Invalid(ProbeProjectInput input)
+    private static (string Code, string Message)? Invalid(SaveProbeProjectCommand.ProbeProjectInput input)
     {
         const int shortText = ProbeProjectRules.MaxShortTextLength;
         if (input.Title!.Length == 0)

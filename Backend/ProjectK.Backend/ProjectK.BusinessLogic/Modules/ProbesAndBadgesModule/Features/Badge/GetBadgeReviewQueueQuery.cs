@@ -15,7 +15,7 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 
 public sealed record GetBadgeReviewQueueQuery(Guid KurinKey) : IRequest<ServiceResult<IEnumerable<BadgeProgressDto>>>;
 
-public sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadgeReviewQueueQuery, ServiceResult<IEnumerable<BadgeProgressDto>>>
+internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadgeReviewQueueQuery, ServiceResult<IEnumerable<BadgeProgressDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;

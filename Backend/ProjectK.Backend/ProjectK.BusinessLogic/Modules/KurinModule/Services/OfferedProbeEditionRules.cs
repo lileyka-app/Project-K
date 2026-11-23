@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// </summary>
 internal static class OfferedProbeEditionRules
 {
-    public static IReadOnlyList<ProbeEditionDto> OfferedTo(IProbesCatalog catalog, string kraiCode)
+    public static IReadOnlyList<ProbeEditionDto> OfferedTo(IProbesCatalogService catalog, string kraiCode)
     {
         return catalog.GetAll()
             .GroupBy(probe => probe.Edition)

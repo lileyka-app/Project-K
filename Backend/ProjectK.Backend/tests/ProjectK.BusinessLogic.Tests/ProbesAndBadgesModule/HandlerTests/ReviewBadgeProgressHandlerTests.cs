@@ -1,6 +1,7 @@
 using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -56,7 +57,7 @@ public class ReviewBadgeProgressHandlerTests
             _eventsMock.Object,
             _journal.Actors,
             _journal.Audit,
-            Mock.Of<IBadgesCatalogReader>());
+            Mock.Of<IBadgeCatalogService>());
     }
 
     [Theory]

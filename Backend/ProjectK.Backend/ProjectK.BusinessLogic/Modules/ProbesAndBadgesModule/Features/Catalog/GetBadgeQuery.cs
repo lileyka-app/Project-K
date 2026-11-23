@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
@@ -9,11 +10,11 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 /// <summary>One badge definition by its catalogue id.</summary>
 public sealed record GetBadgeQuery(string Id) : IRequest<ServiceResult<CatalogBadge>>;
 
-public sealed class GetBadgeQueryHandler : IRequestHandler<GetBadgeQuery, ServiceResult<CatalogBadge>>
+internal sealed class GetBadgeQueryHandler : IRequestHandler<GetBadgeQuery, ServiceResult<CatalogBadge>>
 {
-    private readonly IBadgesCatalogReader _catalog;
+    private readonly IBadgeCatalogService _catalog;
 
-    public GetBadgeQueryHandler(IBadgesCatalogReader catalog)
+    public GetBadgeQueryHandler(IBadgeCatalogService catalog)
     {
         _catalog = catalog;
     }

@@ -9,11 +9,11 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 /// <summary>The ступені and senior відзначення with their pictures, as the catalogue publishes them.</summary>
 public sealed record GetHonoursQuery : IRequest<ServiceResult<IReadOnlyList<CatalogHonourDto>>>;
 
-public sealed class GetHonoursQueryHandler : IRequestHandler<GetHonoursQuery, ServiceResult<IReadOnlyList<CatalogHonourDto>>>
+internal sealed class GetHonoursQueryHandler : IRequestHandler<GetHonoursQuery, ServiceResult<IReadOnlyList<CatalogHonourDto>>>
 {
-    private readonly IHonoursCatalog _catalog;
+    private readonly IHonoursCatalogService _catalog;
 
-    public GetHonoursQueryHandler(IHonoursCatalog catalog)
+    public GetHonoursQueryHandler(IHonoursCatalogService catalog)
     {
         _catalog = catalog;
     }

@@ -41,7 +41,7 @@ public class BadgesCatalogController : ControllerBase
     /// </summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<BadgeDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll([FromQuery] int take = GetBadgesQueryHandler.DefaultPage)
+    public async Task<IActionResult> GetAll([FromQuery] int take = GetBadgesQuery.DefaultPage)
     {
         var response = await _mediator.Send(new GetBadgesQuery(take));
         return response.ToActionResult(this);

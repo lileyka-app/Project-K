@@ -23,11 +23,13 @@ using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.KurinModule;
+using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
+using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.IdentityModule;
@@ -59,7 +61,6 @@ public class GetMyDutiesQueryTests
     private readonly Mock<IUnitOfWork> _dues = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly List<DismissedDuty> _dismissed = [];
-    private readonly Mock<IMemberProgressDirectory> _progress = new();
     private readonly List<DuesEntry> _duesEntries = [];
     private int _submittedBadges;
     private readonly List<KurinPersonModel> _people = [];
@@ -91,7 +92,8 @@ public class GetMyDutiesQueryTests
         var entries = new Mock<IDuesEntryRepository>();
         entries.Setup(e => e.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _duesEntries);
         _dues.SetupGet(d => d.DuesEntries).Returns(entries.Object);
-        _progress.Setup(p => p.CountSubmittedBadgesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _submittedBadges);
+        _unitOfWork.Setup(u => u.BadgeProgresses.GetByMemberKeysAsync(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => Enumerable.Range(0, _submittedBadges).Select(_ => new BadgeProgress { Status = BadgeProgressStatus.Submitted }).ToList());
 
         var rates = new Mock<IScoreAttendanceRateRepository>();
         rates.Setup(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()))
@@ -136,7 +138,7 @@ public class GetMyDutiesQueryTests
                 new DuesReadService(new DuesLedgerService(_dues.Object, Mock.Of<IDuesAccrualService>()), _time, Mock.Of<IKraiModule>(), new DuesKraiService(Mock.Of<IKraiModule>())),
                 new DuesDutyService(_dues.Object, kurins)),
             new PlastLevelDutyReader(memberships.Object, members.Object),
-            new BadgeDutyReader(memberships.Object, _progress.Object),
+            new BusinessLogic.Modules.ProbesAndBadgesModule.ProbesAndBadgesModule(null!, null!, null!, null!, null!, new BadgeDutyService(memberships.Object, new MemberProgressService(_unitOfWork.Object))),
         ];
 
         return new GetMyDutiesQueryHandler(Agendas.Door(Agendas.Reads(_unitOfWork.Object, memberships.Object), memberships.Object, scopes), sources, permissions.Object, _unitOfWork.Object, _user.Object);
@@ -152,6 +154,7 @@ public class GetMyDutiesQueryTests
     {
         _permissions.Add(new(ResourceType.BadgeProgress, ResourceAction.Update, AccessScope.KurinWide));
         _submittedBadges = count;
+        _people.Add(KurinPeople.Of(Guid.NewGuid(), null, Kurin, Bobry, "Юнак", "Бобер", "youth@x", null));
     }
 
     /// <summary>A скарбник too, of the kurin's box and of every гурток's.</summary>

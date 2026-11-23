@@ -29,8 +29,7 @@ public class GetKurinJournalQueryTests
     private readonly PolicyAccess _access = new();
     private readonly Mock<IKurinJournalRepository> _reader = new();
     private readonly Mock<IMemberDirectory> _members = new();
-    private readonly Mock<IProbesCatalogReader> _probes = new();
-    private readonly Mock<IBadgesCatalogReader> _badges = new();
+    private readonly Mock<IProbesAndBadgesModule> _probes = new();
     private readonly Guid _ownMemberKey = Guid.NewGuid();
     private KurinJournalFilterModel? _filter;
     private (int Skip, int Take) _page;
@@ -56,7 +55,7 @@ public class GetKurinJournalQueryTests
         scopes.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => ScopeFacts.Leading(_access.LedGroups.ToArray()));
 
-        var handler = new GetKurinJournalQueryHandler(user, _access.PermissionsFor(user), UnitOfWorks.WithScopes(scopes.Object, UnitOfWorks.WithJournal(_reader.Object)), new CurrentMember(user, _members.Object, Mock.Of<IMembershipDirectory>()), _probes.Object, _badges.Object, ScopeFacts.Reader(scopes.Object));
+        var handler = new GetKurinJournalQueryHandler(user, _access.PermissionsFor(user), UnitOfWorks.WithScopes(scopes.Object, UnitOfWorks.WithJournal(_reader.Object)), new CurrentMember(user, _members.Object, Mock.Of<IMembershipDirectory>()), _probes.Object, ScopeFacts.Reader(scopes.Object));
         return handler.Handle(query ?? Query(), CancellationToken.None);
     }
 

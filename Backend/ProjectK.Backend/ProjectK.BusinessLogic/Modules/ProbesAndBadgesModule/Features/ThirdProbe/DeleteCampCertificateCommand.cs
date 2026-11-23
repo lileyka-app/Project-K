@@ -13,24 +13,26 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 /// <summary>Takes the посвідка off, file included.</summary>
 public sealed record DeleteCampCertificateCommand(Guid MemberKey, string ProbeId) : IRequest<ServiceResult<ThirdProbeDto>>;
 
-public sealed class DeleteCampCertificateCommandHandler
+internal sealed class DeleteCampCertificateCommandHandler
     : CampCertificateHandlerBase, IRequestHandler<DeleteCampCertificateCommand, ServiceResult<ThirdProbeDto>>
 {
+    private readonly ProbeProjectWriteService _writes;
     public DeleteCampCertificateCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccess access,
+        IProbesAndBadgesAccessService access,
         IPhotoService photos,
         IAuditModule audit,
-        IProbesCatalogReader probes,
-        IThirdProbeReader reader)
+        IProbeCatalogService probes,
+        IThirdProbeService reader, ProbeProjectWriteService writes)
         : base(unitOfWork, access, photos, audit, probes, reader)
     {
+        _writes = writes;
     }
 
     public async Task<ServiceResult<ThirdProbeDto>> Handle(DeleteCampCertificateCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await ProbeProjectWriteRules.RefuseAsync<ThirdProbeDto>(Access, request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await _writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }

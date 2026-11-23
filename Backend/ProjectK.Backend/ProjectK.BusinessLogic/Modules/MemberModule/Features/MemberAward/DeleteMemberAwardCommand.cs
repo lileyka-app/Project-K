@@ -36,7 +36,7 @@ public sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMemb
     private readonly IMemberDirectory _members;
     private readonly IResourceAccessService _access;
     private readonly IAuditModule _audit;
-    private readonly IHonoursCatalog _honours;
+    private readonly IHonoursCatalogService _honours;
     private readonly IKurinRepository _kurins;
 
     public DeleteMemberAwardCommandHandler(
@@ -44,7 +44,7 @@ public sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMemb
         IMemberDirectory members,
         IResourceAccessService access,
         IAuditModule audit,
-        IHonoursCatalog honours,
+        IHonoursCatalogService honours,
         IUnitOfWork kurinData)
     {
         _kurins = kurinData.Kurins;

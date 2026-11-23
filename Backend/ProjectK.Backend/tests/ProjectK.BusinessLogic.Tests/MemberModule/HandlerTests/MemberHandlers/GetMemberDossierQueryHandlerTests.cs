@@ -37,7 +37,7 @@ public class GetMemberDossierHandlerTests
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IMemberRepository> _members = new();
     private readonly Mock<IMembershipDirectory> _memberships = new();
-    private readonly Mock<IMemberProgressDirectory> _progress = new();
+    private readonly Mock<IProbesAndBadgesModule> _progress = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly GetMemberDossierQueryHandler _handler;
 

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KurinModule;
@@ -17,7 +18,7 @@ public class CatalogQueryTests
     [InlineData(10_000, 500)]
     public async Task GetBadges_ShouldAnswerTheDefaultPage_ForANonPositiveTake_AndCapALargeOne(int take, int expectedPage)
     {
-        var catalog = new Mock<IBadgesCatalogReader>();
+        var catalog = new Mock<IBadgeCatalogService>();
         catalog.Setup(c => c.GetBadges(It.IsAny<int>())).Returns([]);
 
         var result = await new GetBadgesQueryHandler(catalog.Object).Handle(new GetBadgesQuery(take), CancellationToken.None);
@@ -29,7 +30,7 @@ public class CatalogQueryTests
     [Fact]
     public async Task GetBadge_ShouldAnswerNotFound_ForAnIdTheCatalogueDoesNotHave()
     {
-        var catalog = new Mock<IBadgesCatalogReader>();
+        var catalog = new Mock<IBadgeCatalogService>();
 
         var result = await new GetBadgeQueryHandler(catalog.Object).Handle(new GetBadgeQuery("nope"), CancellationToken.None);
 
@@ -40,7 +41,7 @@ public class CatalogQueryTests
     [Fact]
     public async Task GetGroupedProbe_ShouldAnswerNotFound_ForAnIdTheCatalogueDoesNotHave()
     {
-        var catalog = new Mock<IProbesCatalogReader>();
+        var catalog = new Mock<IProbeCatalogService>();
 
         var result = await new GetGroupedProbeQueryHandler(catalog.Object).Handle(new GetGroupedProbeQuery("nope"), CancellationToken.None);
 
@@ -51,7 +52,7 @@ public class CatalogQueryTests
     [Fact]
     public async Task GetAwardImage_ShouldAnswerNotFound_WhenTheLevelHasNoPicture()
     {
-        var images = new Mock<IAwardImagesCatalog>();
+        var images = new Mock<IAwardImagesCatalogService>();
 
         var result = await new GetAwardImageQueryHandler(images.Object).Handle(new GetAwardImageQuery(9, Colored: true), CancellationToken.None);
 

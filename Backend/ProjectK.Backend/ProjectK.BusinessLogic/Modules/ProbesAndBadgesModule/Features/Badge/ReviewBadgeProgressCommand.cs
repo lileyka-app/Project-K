@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
@@ -34,7 +35,7 @@ public sealed class ReviewBadgeProgressCommand : IRequest<ServiceResult<BadgePro
     public string? Note { get; }
 }
 
-public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBadgeProgressCommand, ServiceResult<BadgeProgressDto>>
+internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBadgeProgressCommand, ServiceResult<BadgeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberDirectory _members;
@@ -43,7 +44,7 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
     private readonly ICurrentMember _actors;
     private readonly IAuditModule _audit;
     private readonly IKurinJournalRepository _journal;
-    private readonly IBadgesCatalogReader _badges;
+    private readonly IBadgeCatalogService _badges;
 
     public ReviewBadgeProgressCommandHandler(
         IUnitOfWork unitOfWork,
@@ -52,7 +53,7 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
         IDomainEventPublisher events,
         ICurrentMember actors,
         IAuditModule audit,
-        IBadgesCatalogReader badges)
+        IBadgeCatalogService badges)
     {
         _unitOfWork = unitOfWork;
         _members = members;
@@ -108,7 +109,7 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
                     : canRemoveConfirmed ? AuditActionRules.Badge.ConfirmationRemoved
                     : AuditActionRules.Badge.Rejected,
                 progress.BadgeProgressKey,
-                ProgressAuditRules.Badge(_badges, progress.BadgeId),
+                ProgressAuditRules.Badge(_badges.GetBadgeById(progress.BadgeId), progress.BadgeId),
                 progress.MemberKey,
                 AuditChangeRules.Of(("status", fromStatus, targetStatus)),
                 request.Note),
@@ -155,7 +156,7 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
 /// A review has to say which way it went. Left as a plain <c>bool</c> this defaulted to
 /// <c>false</c>, so a body that never mentioned the verdict quietly refused the вмілість.
 /// </summary>
-public sealed class ReviewBadgeProgressCommandValidator : AbstractValidator<ReviewBadgeProgressCommand>
+internal sealed class ReviewBadgeProgressCommandValidator : AbstractValidator<ReviewBadgeProgressCommand>
 {
     public ReviewBadgeProgressCommandValidator()
     {

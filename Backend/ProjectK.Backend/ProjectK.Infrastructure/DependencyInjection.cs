@@ -248,13 +248,13 @@ public static class DependencyInjection
         var timeout = TimeSpan.FromSeconds(Math.Max(1, configuration.GetValue<int?>($"{CatalogOptions.SectionName}:TimeoutSeconds") ?? 30));
 
         services.AddSingleton<CatalogStore>();
-        services.AddSingleton<IBadgesCatalog>(sp => sp.GetRequiredService<CatalogStore>());
-        services.AddSingleton<IProbesCatalog>(sp => sp.GetRequiredService<CatalogStore>());
+        services.AddSingleton<IBadgesCatalogService>(sp => sp.GetRequiredService<CatalogStore>());
+        services.AddSingleton<IProbesCatalogService>(sp => sp.GetRequiredService<CatalogStore>());
         services.AddSingleton<ICatalogKraiNameService>(sp => sp.GetRequiredService<CatalogStore>());
-        services.AddSingleton<IHonoursCatalog>(sp => sp.GetRequiredService<CatalogStore>());
+        services.AddSingleton<IHonoursCatalogService>(sp => sp.GetRequiredService<CatalogStore>());
         services.AddHttpClient(CatalogClient.HttpClientName, client => client.Timeout = timeout);
         services.AddSingleton<CatalogClient>();
-        services.AddSingleton<IAwardImagesCatalog, CatalogAwardImages>();
+        services.AddSingleton<IAwardImagesCatalogService, CatalogAwardImages>();
         services.AddHostedService<CatalogSyncBackgroundService>();
     }
 

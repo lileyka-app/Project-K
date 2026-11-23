@@ -19,8 +19,8 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Options.NotificationsModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule;
 
@@ -44,7 +44,7 @@ public class MemberCardServiceTests
     private readonly Mock<IMemberDirectory> _members = new();
     private readonly Mock<ICardTokenSigner> _signer = new();
     private readonly Mock<IResourceScopeRepository> _scope = ScopeFacts.Repository();
-    private readonly Mock<IHonoursCatalog> _honours = new();
+    private readonly Mock<IHonoursCatalogService> _honours = new();
     private readonly List<KurinCardSharing> _settings = [];
     private readonly List<Membership> _standing = [];
     private MemberCardShare? _share;
@@ -79,9 +79,7 @@ public class MemberCardServiceTests
         new MembershipDirectory(_unitOfWork.Object),
         new KurinDirectory(_unitOfWork.Object),
         _members.Object,
-        Mock.Of<IMemberProgressDirectory>(p => p.GetForMemberAsync(_person, It.IsAny<CancellationToken>()) == Task.FromResult(MemberProgressDto.Empty)),
-        Mock.Of<IProbesCatalogReader>(),
-        Mock.Of<IBadgesCatalogReader>(),
+        Mock.Of<IProbesAndBadgesModule>(p => p.GetForMemberAsync(_person, It.IsAny<CancellationToken>()) == Task.FromResult(MemberProgressDto.Empty)),
         new FakeBlobReadLinks(),
         _honours.Object,
         Options.Create(new EmailOptions { BaseUrl = "https://lileyka.test" }),

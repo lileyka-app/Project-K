@@ -67,7 +67,7 @@ public partial class DemoDataSeeder
         // His youth ended in 2022: each probe closes before the ступінь it leads to, and every вмілість
         // falls inside his years in kurin 1, not «a few days ago» like a current youth's.
         var person = new Person(member, vedmedi.GroupKey, joined, 22) { Level = PlastLevel.Skob };
-        var probes = _catalog.GetProbes();
+        var probes = _catalog.GetCatalogProbes();
         if (probes.Count > 0)
         {
             SignPoints(person, probes[0], 1.0, mentor, youthKurinKey, ProbeProgressStatus.Verified, zvyazkovyi, (UtcDay(2016, 11, 5), UtcDay(2018, 5, 12)));

@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
@@ -9,11 +10,11 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 /// <summary>One probe with its points grouped as they are presented in the book.</summary>
 public sealed record GetGroupedProbeQuery(string ProbeId) : IRequest<ServiceResult<GroupedProbeDto>>;
 
-public sealed class GetGroupedProbeQueryHandler : IRequestHandler<GetGroupedProbeQuery, ServiceResult<GroupedProbeDto>>
+internal sealed class GetGroupedProbeQueryHandler : IRequestHandler<GetGroupedProbeQuery, ServiceResult<GroupedProbeDto>>
 {
-    private readonly IProbesCatalogReader _catalog;
+    private readonly IProbeCatalogService _catalog;
 
-    public GetGroupedProbeQueryHandler(IProbesCatalogReader catalog)
+    public GetGroupedProbeQueryHandler(IProbeCatalogService catalog)
     {
         _catalog = catalog;
     }

@@ -26,13 +26,13 @@ public class ThirdProbeReaderTests
     private readonly Mock<IProbeProjectRepository> _projects = new();
     private readonly Mock<IProbeProgressRepository> _progress = new();
     private readonly Mock<IBadgeProgressRepository> _badges = new();
-    private readonly Mock<IProbesAndBadgesAccess> _access = new();
-    private readonly Mock<IMemberProbeLine> _line = new();
-    private readonly Mock<IBadgesCatalogReader> _catalog = new();
+    private readonly Mock<IProbesAndBadgesAccessService> _access = new();
+    private readonly Mock<IMemberProbeLineService> _line = new();
+    private readonly Mock<IBadgeCatalogService> _catalog = new();
     private readonly Mock<IBlobReadLinks> _links = new();
     private readonly Mock<IMemberDirectory> _members = new();
     private readonly Guid _memberKey = Guid.NewGuid();
-    private readonly ThirdProbeReader _reader;
+    private readonly ThirdProbeService _reader;
 
     public ThirdProbeReaderTests()
     {
@@ -55,7 +55,7 @@ public class ThirdProbeReaderTests
             new BadgeProgress { BadgeId = "pending", Status = BadgeProgressStatus.Submitted }
         ]);
         _catalog.Setup(c => c.GetBadgeById("biker")).Returns(new BadgeDto("biker", "Велосипедист", "img", "", "Велосипедна", "", null, "", "", "", [], [], "", []));
-        _reader = new ThirdProbeReader(_unitOfWork.Object, _access.Object, _line.Object, _catalog.Object, _links.Object, _members.Object);
+        _reader = new ThirdProbeService(_unitOfWork.Object, _access.Object, _line.Object, _catalog.Object, _links.Object, _members.Object);
     }
 
     private BadgeProgress Badge(string id, DateTime confirmedAt) =>

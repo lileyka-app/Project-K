@@ -40,6 +40,6 @@ ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge.SubmitBadgeP
 ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe.GetProbeProgressQueryHandler -> IKurinJournalRepository
 ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe.UpdateProbePointSignatureCommandHandler -> IKurinJournalRepository
 ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe.UpdateProbeProgressStatusCommandHandler -> IKurinJournalRepository
-ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services.ThirdProbeReader -> ILeadershipRepository
-ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services.ThirdProbeReader -> IMembershipRepository
-ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services.ThirdProbeReader -> IMentorAssignmentRepository
+ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services.ThirdProbeService -> ILeadershipRepository
+ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services.ThirdProbeService -> IMembershipRepository
+ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services.ThirdProbeService -> IMentorAssignmentRepository

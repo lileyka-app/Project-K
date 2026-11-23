@@ -9,7 +9,7 @@ namespace ProjectK.Infrastructure.Integrations.Catalog;
 /// Відзначення pictures, fetched from the catalogue once and kept. Their URLs carry a content hash,
 /// so a URL never changes what it points at and the cache needs no expiry.
 /// </summary>
-internal sealed class CatalogAwardImages : IAwardImagesCatalog
+internal sealed class CatalogAwardImages : IAwardImagesCatalogService
 {
     private readonly CatalogStore _store;
     private readonly IHttpClientFactory _httpClients;

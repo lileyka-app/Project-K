@@ -10,12 +10,12 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
@@ -35,12 +35,10 @@ public sealed class MemberCardService
     private readonly IMembershipDirectory _memberships;
     private readonly IKurinDirectory _kurins;
     private readonly IMemberDirectory _members;
-    private readonly IMemberProgressDirectory _progress;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IBadgesCatalogReader _badges;
+    private readonly IProbesAndBadgesModule _probesAndBadges;
     private readonly IBlobReadLinks _links;
     private readonly IResourceScopeReader _scope;
-    private readonly IHonoursCatalog _honours;
+    private readonly IHonoursCatalogService _honours;
     private readonly EmailOptions _site;
     private readonly TimeProvider _time;
 
@@ -49,11 +47,9 @@ public sealed class MemberCardService
         IMembershipDirectory memberships,
         IKurinDirectory kurins,
         IMemberDirectory members,
-        IMemberProgressDirectory progress,
-        IProbesCatalogReader probes,
-        IBadgesCatalogReader badges,
+        IProbesAndBadgesModule probesAndBadges,
         IBlobReadLinks links,
-        IHonoursCatalog honours,
+        IHonoursCatalogService honours,
         IOptions<EmailOptions> site,
         TimeProvider time,
         IResourceScopeReader scopeReader)
@@ -65,9 +61,7 @@ public sealed class MemberCardService
         _memberships = memberships;
         _kurins = kurins;
         _members = members;
-        _progress = progress;
-        _probes = probes;
-        _badges = badges;
+        _probesAndBadges = probesAndBadges;
         _links = links;
         _site = site.Value;
     }
@@ -208,13 +202,13 @@ public sealed class MemberCardService
         IReadOnlyList<PublicCardProbeDto>? probes = null;
         if (fields.HasFlag(CardField.Badges) || fields.HasFlag(CardField.Probes))
         {
-            var progress = await _progress.GetForMemberAsync(memberKey, cancellationToken);
+            var progress = await _probesAndBadges.GetForMemberAsync(memberKey, cancellationToken);
             if (fields.HasFlag(CardField.Badges))
             {
                 badges = progress.Badges
                     .Where(b => b.Status == BadgeProgressStatus.Confirmed)
                     .OrderByDescending(b => b.ReviewedAtUtc)
-                    .Select(b => _badges.GetBadgeById(b.BadgeId) is { } badge
+                    .Select(b => _probesAndBadges.GetBadgeById(b.BadgeId) is { } badge
                         ? new PublicCardBadgeDto(badge.Title, badge.ImagePath, b.ReviewedAtUtc)
                         : new PublicCardBadgeDto(b.BadgeId, null, b.ReviewedAtUtc))
                     .ToList();
@@ -225,7 +219,7 @@ public sealed class MemberCardService
                 probes = progress.Probes
                     .Where(p => p.Status == ProbeProgressStatus.Verified)
                     .OrderBy(p => p.VerifiedAtUtc)
-                    .Select(p => new PublicCardProbeDto(_probes.GetGroupedProbeById(p.ProbeId)?.Title ?? p.ProbeId, p.VerifiedAtUtc))
+                    .Select(p => new PublicCardProbeDto(_probesAndBadges.GetGroupedProbeById(p.ProbeId)?.Title ?? p.ProbeId, p.VerifiedAtUtc))
                     .ToList();
             }
         }

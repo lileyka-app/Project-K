@@ -20,7 +20,7 @@ public class CatalogStoreTests
 
         store.Name("ua", "Пласт в Україні");
 
-        Assert.Equal("Пласт в Україні", ((IBadgesCatalog)store).GetById("plavets")!.Country);
+        Assert.Equal("Пласт в Україні", ((IBadgesCatalogService)store).GetById("plavets")!.Country);
         Assert.True(store.Version > before);
     }
 
@@ -32,7 +32,7 @@ public class CatalogStoreTests
 
         store.Replace(CatalogMapping.ToState(CatalogClient.Parse(CatalogTestData.Bytes), "https://catalog.test", DateTimeOffset.UnixEpoch));
 
-        Assert.Equal("Пласт в Україні", ((IBadgesCatalog)store).GetById("plavets")!.Country);
+        Assert.Equal("Пласт в Україні", ((IBadgesCatalogService)store).GetById("plavets")!.Country);
     }
 
     [Fact]
@@ -55,6 +55,6 @@ public class CatalogStoreTests
 
         store.Name("ua", "Пласт в Україні");
 
-        Assert.Equal(string.Empty, ((IBadgesCatalog)store).GetById("bez-kraiu")!.Country);
+        Assert.Equal(string.Empty, ((IBadgesCatalogService)store).GetById("bez-kraiu")!.Country);
     }
 }

@@ -28,7 +28,7 @@ public class UpdateProbePointSignatureHandlerTests
     private readonly UpdateProbePointSignatureCommandHandler _handler;
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly JournalRecorder _journal;
-    private readonly Mock<IMemberProbeLine> _line = new();
+    private readonly Mock<IMemberProbeLineService> _line = new();
 
     public UpdateProbePointSignatureHandlerTests()
     {
@@ -62,7 +62,7 @@ public class UpdateProbePointSignatureHandlerTests
             _memberships.Object,
             _journal.Actors,
             _journal.Audit,
-            Mock.Of<IProbesCatalogReader>(),
+            Mock.Of<IProbeCatalogService>(),
             _line.Object);
     }
 

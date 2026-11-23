@@ -27,10 +27,10 @@ public class UpdateProbeProgressStatusHandlerTests
     private readonly Mock<IMembershipDirectory> _memberships = new();
     private readonly Mock<IProbeProgressRepository> _probeProgressRepositoryMock;
     private readonly Mock<IProbePointProgressRepository> _probePointProgressRepositoryMock;
-    private readonly Mock<IProbesCatalogReader> _probesCatalogMock;
+    private readonly Mock<IProbeCatalogService> _probesCatalogMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
     private readonly Mock<IResourceAccessService> _access = new();
-    private readonly Mock<IMemberProbeLine> _line = new();
+    private readonly Mock<IMemberProbeLineService> _line = new();
     private readonly UpdateProbeProgressStatusCommandHandler _handler;
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly JournalRecorder _journal;
@@ -41,7 +41,7 @@ public class UpdateProbeProgressStatusHandlerTests
         _memberDirectoryMock = new Mock<IMemberDirectory>();
         _probeProgressRepositoryMock = new Mock<IProbeProgressRepository>();
         _probePointProgressRepositoryMock = new Mock<IProbePointProgressRepository>();
-        _probesCatalogMock = new Mock<IProbesCatalogReader>();
+        _probesCatalogMock = new Mock<IProbeCatalogService>();
         _line.Setup(x => x.CanStartAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ProbeStart.Allowed);
         _currentUserContextMock = new Mock<ICurrentUserContext>();

@@ -7,7 +7,6 @@ using ProjectK.API.Requests;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
-using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Models;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule.Requests;
 using ProjectK.Common.Enums.IdentityModule;
@@ -30,6 +29,11 @@ namespace ProjectK.API.Controllers.ProbesAndBadgesModule;
 [Route("api/member/{memberKey:guid}/probes/{probeId}")]
 public class ThirdProbeController : ControllerBase
 {
+    /// <summary>An upload came without a file, or with an empty one.</summary>
+    private const string MissingFile = "MissingFile";
+    private const string CertificateTooLarge = "CertificateTooLarge";
+    private const string InvalidCertificate = "InvalidCertificate";
+
     private const string ReadProbes = "route:memberKey";
     private readonly IMediator _mediator;
 
@@ -63,7 +67,7 @@ public class ThirdProbeController : ControllerBase
         [FromBody] SaveThirdProbeFileRequest request,
         CancellationToken cancellationToken)
     {
-        var input = new ThirdProbeFileInput(
+        var input = new SaveThirdProbeFileCommand.ThirdProbeFileInput(
             request.MentorZvyazkovyi, request.MentorVporiadnyk, request.MentorReferent, request.ReflectionOn, request.ReflectionWith,
             request.CampKind, request.CampName, request.CampFrom, request.CampTo, request.PhysicalBadgeId, request.Resume);
         return (await _mediator.Send(new SaveThirdProbeFileCommand(memberKey, probeId, input), cancellationToken)).ToActionResult(this);
@@ -78,7 +82,7 @@ public class ThirdProbeController : ControllerBase
     [ProducesResponseType(typeof(ThirdProbeDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public Task<IActionResult> ConfirmReflection(Guid memberKey, string probeId, CancellationToken cancellationToken) =>
-        SignAsync(memberKey, probeId, ThirdProbeSignPart.Reflection, true, null, null, cancellationToken);
+        SignAsync(memberKey, probeId, SignThirdProbeCommand.ThirdProbeSignPart.Reflection, true, null, null, cancellationToken);
 
     /// <summary>
     /// Takes the reflection's confirmation back.
@@ -89,7 +93,7 @@ public class ThirdProbeController : ControllerBase
     [ProducesResponseType(typeof(ThirdProbeDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public Task<IActionResult> UnconfirmReflection(Guid memberKey, string probeId, CancellationToken cancellationToken) =>
-        SignAsync(memberKey, probeId, ThirdProbeSignPart.Reflection, false, null, null, cancellationToken);
+        SignAsync(memberKey, probeId, SignThirdProbeCommand.ThirdProbeSignPart.Reflection, false, null, null, cancellationToken);
 
     /// <summary>
     /// Sets the stages the referent of the third probe tracks: motivation letter, self-reflection,
@@ -108,7 +112,7 @@ public class ThirdProbeController : ControllerBase
         [FromBody] SetThirdProbeStagesRequest request,
         CancellationToken cancellationToken)
     {
-        var stages = new ThirdProbeStagesInput(
+        var stages = new SetThirdProbeStagesCommand.ThirdProbeStagesInput(
             request.MotivationLetterOn, request.SelfReflectionOn, request.ApplicationSubmittedOn, request.OpenedOn,
             request.RecommendedOn, request.ClosingSubmittedOn, request.NamedOn, request.FrozenOn, request.ArchivedOn);
         return (await _mediator.Send(new SetThirdProbeStagesCommand(memberKey, probeId, stages), cancellationToken)).ToActionResult(this);
@@ -146,24 +150,24 @@ public class ThirdProbeController : ControllerBase
         var file = form.File;
         if (file == null || file.Length == 0)
         {
-            return this.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.MissingFile, "A file is required.");
+            return this.Failure(ResultType.BadRequest, MissingFile, "A file is required.");
         }
 
         var isPdf = string.Equals(file.ContentType, "application/pdf", StringComparison.OrdinalIgnoreCase);
         if (file.Length > ProbeProjectRules.MaxCertificateBytes)
         {
-            return this.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.CertificateTooLarge, "The посвідка must be 2 MB or smaller.");
+            return this.Failure(ResultType.BadRequest, CertificateTooLarge, "The посвідка must be 2 MB or smaller.");
         }
 
         if (!isPdf && ImageUploadRules.Refusal(file, ProbeProjectRules.MaxCertificateBytes) is { } refusal)
         {
-            return this.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.InvalidCertificate, refusal.Message);
+            return this.Failure(ResultType.BadRequest, InvalidCertificate, refusal.Message);
         }
 
         var bytes = await file.ToByteArrayAsync(cancellationToken);
         if (bytes == null || bytes.Length == 0)
         {
-            return this.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.MissingFile, "A file is required.");
+            return this.Failure(ResultType.BadRequest, MissingFile, "A file is required.");
         }
 
         var command = new UploadCampCertificateCommand(memberKey, probeId, bytes, file.FileName, isPdf);
@@ -250,7 +254,7 @@ public class ThirdProbeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public Task<IActionResult> ApproveProject(Guid memberKey, string probeId, Guid projectKey, CancellationToken cancellationToken) =>
-        SignAsync(memberKey, probeId, ThirdProbeSignPart.ProjectApproval, true, projectKey, null, cancellationToken);
+        SignAsync(memberKey, probeId, SignThirdProbeCommand.ThirdProbeSignPart.ProjectApproval, true, projectKey, null, cancellationToken);
 
     /// <summary>
     /// Takes the permission back.
@@ -262,7 +266,7 @@ public class ThirdProbeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public Task<IActionResult> UnapproveProject(Guid memberKey, string probeId, Guid projectKey, CancellationToken cancellationToken) =>
-        SignAsync(memberKey, probeId, ThirdProbeSignPart.ProjectApproval, false, projectKey, null, cancellationToken);
+        SignAsync(memberKey, probeId, SignThirdProbeCommand.ThirdProbeSignPart.ProjectApproval, false, projectKey, null, cancellationToken);
 
     /// <summary>
     /// «Успішно виконав»: the project is done, with what its комендант said.
@@ -280,7 +284,7 @@ public class ThirdProbeController : ControllerBase
         Guid projectKey,
         [FromBody] CompleteProbeProjectRequest? request,
         CancellationToken cancellationToken) =>
-        SignAsync(memberKey, probeId, ThirdProbeSignPart.ProjectCompletion, true, projectKey, request?.CommandantComment, cancellationToken);
+        SignAsync(memberKey, probeId, SignThirdProbeCommand.ThirdProbeSignPart.ProjectCompletion, true, projectKey, request?.CommandantComment, cancellationToken);
 
     /// <summary>
     /// Takes the completion back.
@@ -292,7 +296,7 @@ public class ThirdProbeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public Task<IActionResult> UncompleteProject(Guid memberKey, string probeId, Guid projectKey, CancellationToken cancellationToken) =>
-        SignAsync(memberKey, probeId, ThirdProbeSignPart.ProjectCompletion, false, projectKey, null, cancellationToken);
+        SignAsync(memberKey, probeId, SignThirdProbeCommand.ThirdProbeSignPart.ProjectCompletion, false, projectKey, null, cancellationToken);
 
     /// <summary>
     /// Uploads a picture for a project's texts: PNG, JPEG or WebP, 1 MB at most, five per project.
@@ -322,14 +326,14 @@ public class ThirdProbeController : ControllerBase
     private async Task<IActionResult> SignAsync(
         Guid memberKey,
         string probeId,
-        ThirdProbeSignPart part,
+        SignThirdProbeCommand.ThirdProbeSignPart part,
         bool sign,
         Guid? projectKey,
         string? comment,
         CancellationToken cancellationToken) =>
         (await _mediator.Send(new SignThirdProbeCommand(memberKey, probeId, part, sign, projectKey, comment), cancellationToken)).ToActionResult(this);
 
-    private static ProbeProjectInput Input(SaveProbeProjectRequest request) => new(
+    private static SaveProbeProjectCommand.ProbeProjectInput Input(SaveProbeProjectRequest request) => new(
         request.Title,
         request.Area,
         request.Reach,

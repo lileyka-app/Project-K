@@ -9,11 +9,11 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 /// <summary>The «Третя проба» tab of a person: their file, projects and вмілості.</summary>
 public sealed record GetThirdProbeQuery(Guid MemberKey, string ProbeId) : IRequest<ServiceResult<ThirdProbeDto>>;
 
-public sealed class GetThirdProbeQueryHandler : IRequestHandler<GetThirdProbeQuery, ServiceResult<ThirdProbeDto>>
+internal sealed class GetThirdProbeQueryHandler : IRequestHandler<GetThirdProbeQuery, ServiceResult<ThirdProbeDto>>
 {
-    private readonly IThirdProbeReader _reader;
+    private readonly IThirdProbeService _reader;
 
-    public GetThirdProbeQueryHandler(IThirdProbeReader reader)
+    public GetThirdProbeQueryHandler(IThirdProbeService reader)
     {
         _reader = reader;
     }

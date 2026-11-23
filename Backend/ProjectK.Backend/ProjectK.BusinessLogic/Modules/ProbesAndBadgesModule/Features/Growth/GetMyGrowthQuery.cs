@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
@@ -12,24 +13,24 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Growth;
 /// <summary>The person's проба and вмілості, for the dashboard; empty for anyone outside the youth programme.</summary>
 public sealed record GetMyGrowthQuery : IRequest<ServiceResult<MyGrowthDto>>;
 
-public sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery, ServiceResult<MyGrowthDto>>
+internal sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery, ServiceResult<MyGrowthDto>>
 {
     private const int NextPointsShown = 3;
     private const int ConfirmedShown = 6;
 
     private readonly ICurrentMember _me;
-    private readonly IMemberProgressDirectory _progress;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IBadgesCatalogReader _badges;
-    private readonly IMemberProbeLine _line;
+    private readonly MemberProgressService _progress;
+    private readonly IProbeCatalogService _probes;
+    private readonly IBadgeCatalogService _badges;
+    private readonly IMemberProbeLineService _line;
     private readonly TimeProvider _time;
 
     public GetMyGrowthQueryHandler(
         ICurrentMember me,
-        IMemberProgressDirectory progress,
-        IProbesCatalogReader probes,
-        IBadgesCatalogReader badges,
-        IMemberProbeLine line,
+        MemberProgressService progress,
+        IProbeCatalogService probes,
+        IBadgeCatalogService badges,
+        IMemberProbeLineService line,
         TimeProvider time)
     {
         _me = me;

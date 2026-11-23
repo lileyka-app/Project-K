@@ -1,3 +1,4 @@
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.AuditModule;
@@ -30,7 +31,7 @@ internal static class BadgeMapping
             ReviewedByName = entity.ReviewedByName,
             ReviewedByRole = entity.ReviewedByRole,
             ReviewNote = entity.ReviewNote,
-            AuditTrail = ProgressTrail.ForBadge(entity.BadgeProgressKey, journal),
+            AuditTrail = ProgressTrailRules.ForBadge(entity.BadgeProgressKey, journal),
             MemberFirstName = member?.FirstName,
             MemberLastName = member?.LastName,
             MemberPhotoUrl = memberPhotoUrl

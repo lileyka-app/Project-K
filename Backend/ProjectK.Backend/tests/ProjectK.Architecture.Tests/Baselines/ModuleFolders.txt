@@ -1,3 +1,2 @@
 ProjectK.BusinessLogic/Modules/KurinModule/Events/
 ProjectK.BusinessLogic/Modules/MemberModule/Events/
-ProjectK.BusinessLogic/Modules/ProbesAndBadgesModule/Events/

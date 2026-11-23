@@ -34,7 +34,7 @@ public partial class DemoDataSeeder : IDemoDataSeeder
 
     private readonly AppDbContext _dbContext;
     private readonly UserManager<AppUser> _userManager;
-    private readonly IProgressCatalogReader _catalog;
+    private readonly IProbesAndBadgesModule _catalog;
 
     private readonly Random _random = new(20260920);
     private readonly DateTime _now = DateTime.UtcNow;
@@ -45,7 +45,7 @@ public partial class DemoDataSeeder : IDemoDataSeeder
     private int _personIndex;
     private int _emailIndex;
 
-    public DemoDataSeeder(AppDbContext dbContext, UserManager<AppUser> userManager, IProgressCatalogReader catalog)
+    public DemoDataSeeder(AppDbContext dbContext, UserManager<AppUser> userManager, IProbesAndBadgesModule catalog)
     {
         _dbContext = dbContext;
         _userManager = userManager;

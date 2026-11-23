@@ -34,7 +34,7 @@ public class MemberAwardHandlerTests
     private readonly Mock<IMembershipRepository> _membershipsMock = new();
     private readonly Mock<IResourceAccessService> _access = new();
     private readonly Mock<IKurinRepository> _kurins = new();
-    private readonly Mock<IHonoursCatalog> _honours = new();
+    private readonly Mock<IHonoursCatalogService> _honours = new();
 
     private readonly UpsertMemberAwardCommandHandler _upsertHandler;
     private readonly ReviewMemberAwardCommandHandler _reviewHandler;

@@ -41,16 +41,14 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
     private readonly IResourceScopeReader _scopeReader;
     private readonly ICurrentMember _currentMember;
     private readonly IKurinJournalRepository _journal;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IBadgesCatalogReader _badges;
+    private readonly IProbesAndBadgesModule _probesAndBadges;
 
     public GetKurinJournalQueryHandler(
         ICurrentUserContext currentUser,
         ICurrentPermissions permissions,
         IUnitOfWork unitOfWork,
         ICurrentMember currentMember,
-        IProbesCatalogReader probes,
-        IBadgesCatalogReader badges,
+        IProbesAndBadgesModule probesAndBadges,
         IResourceScopeReader scopeReader)
     {
         _currentUser = currentUser;
@@ -58,8 +56,7 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
         _scopeReader = scopeReader;
         _currentMember = currentMember;
         _journal = unitOfWork.KurinJournal;
-        _probes = probes;
-        _badges = badges;
+        _probesAndBadges = probesAndBadges;
     }
 
     public async Task<ServiceResult<KurinJournalPageDto>> Handle(GetKurinJournalQuery request, CancellationToken cancellationToken)
@@ -118,8 +115,8 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
     // History folded in from the old probe and badge trails carries the catalogue id, not the title.
     private string Label(KurinAuditEvent entry) => entry.Area switch
     {
-        AuditArea.Probe => ProgressAuditRules.Probe(_probes, entry.SubjectLabel),
-        AuditArea.Badge => ProgressAuditRules.Badge(_badges, entry.SubjectLabel),
+        AuditArea.Probe => ProgressAuditRules.Probe(_probesAndBadges.GetGroupedProbeById(entry.SubjectLabel), entry.SubjectLabel),
+        AuditArea.Badge => ProgressAuditRules.Badge(_probesAndBadges.GetBadgeById(entry.SubjectLabel), entry.SubjectLabel),
         _ => entry.SubjectLabel
     };
 }

@@ -39,7 +39,7 @@ public class SeniorAwardHandlerTests
     private readonly Mock<IUnitOfWork> _kurinData = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IKurinRepository> _kurins = new();
-    private readonly Mock<IHonoursCatalog> _honours = new();
+    private readonly Mock<IHonoursCatalogService> _honours = new();
     private readonly Mock<IMemberDirectory> _directory = new();
     private readonly Mock<IResourceAccessService> _access = new();
     private readonly Mock<IResourceScopeRepository> _scope = ScopeFacts.Repository();

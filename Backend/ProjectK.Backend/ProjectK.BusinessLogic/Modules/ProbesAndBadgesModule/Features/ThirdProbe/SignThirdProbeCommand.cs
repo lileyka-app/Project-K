@@ -1,5 +1,5 @@
 using MediatR;
-using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Models;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -25,27 +25,42 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 public sealed record SignThirdProbeCommand(
     Guid MemberKey,
     string ProbeId,
-    ThirdProbeSignPart Part,
+    SignThirdProbeCommand.ThirdProbeSignPart Part,
     bool Sign,
     Guid? ProjectKey = null,
-    string? Comment = null) : IRequest<ServiceResult<ThirdProbeDto>>;
+    string? Comment = null) : IRequest<ServiceResult<ThirdProbeDto>>
+{
+    /// <summary>What a leader confirms on the third probe, besides the probe's points.</summary>
+    public enum ThirdProbeSignPart
+    {
+        /// <summary>The reflection with the Звʼязковий took place. (The camp has no confirmation: the край counts it, not Lilejka.)</summary>
+        Reflection,
 
-public sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdProbeCommand, ServiceResult<ThirdProbeDto>>
+        /// <summary>«Дозвіл»: the project may go ahead.</summary>
+        ProjectApproval,
+
+        /// <summary>«Успішно виконав»: the project is done, with the commandant's comment.</summary>
+        ProjectCompletion
+    }
+}
+
+internal sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdProbeCommand, ServiceResult<ThirdProbeDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccess _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly ICurrentMember _actors;
     private readonly IAuditModule _audit;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IThirdProbeReader _reader;
+    private readonly IProbeCatalogService _probes;
+    private readonly IThirdProbeService _reader;
+    private readonly ProbeProjectWriteService _writes;
 
     public SignThirdProbeCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccess access,
+        IProbesAndBadgesAccessService access,
         ICurrentMember actors,
         IAuditModule audit,
-        IProbesCatalogReader probes,
-        IThirdProbeReader reader)
+        IProbeCatalogService probes,
+        IThirdProbeService reader, ProbeProjectWriteService writes)
     {
         _unitOfWork = unitOfWork;
         _access = access;
@@ -53,15 +68,15 @@ public sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdProb
         _audit = audit;
         _probes = probes;
         _reader = reader;
+        _writes = writes;
     }
 
     public async Task<ServiceResult<ThirdProbeDto>> Handle(SignThirdProbeCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
         var memberKey = request.MemberKey;
-        if (await ProbeProjectWriteRules.RefuseAsync<ThirdProbeDto>(
-                _access, memberKey, probeId, cancellationToken,
-                access => request.Sign ? access.CanSignAsync(memberKey, cancellationToken) : access.CanUnsignAsync(memberKey, cancellationToken))
+        if (await _writes.RefuseAsync<ThirdProbeDto>(
+memberKey, probeId, cancellationToken, access => request.Sign ? access.CanSignAsync(memberKey, cancellationToken) : access.CanUnsignAsync(memberKey, cancellationToken))
             is { } refused)
         {
             return refused;
@@ -80,7 +95,7 @@ public sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdProb
         Guid subjectKey;
         string subject;
 
-        if (request.Part == ThirdProbeSignPart.Reflection)
+        if (request.Part == SignThirdProbeCommand.ThirdProbeSignPart.Reflection)
         {
             var file = await _unitOfWork.ProbeProjects.GetFileAsync(memberKey, probeId, cancellationToken);
             if (request.Sign && file?.ReflectionOn is null)
@@ -104,7 +119,7 @@ public sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdProb
                 return ServiceResult<ThirdProbeDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
             }
 
-            if (request.Part == ThirdProbeSignPart.ProjectApproval)
+            if (request.Part == SignThirdProbeCommand.ThirdProbeSignPart.ProjectApproval)
             {
                 (project.ApprovedAtUtc, project.ApprovedByUserKey, project.ApprovedByName) = (at, by, name);
             }
@@ -123,7 +138,7 @@ public sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdProb
                 AuditArea.Probe,
                 AuditActionRules.Probe.ThirdProbe(request.Part.ToString(), request.Sign),
                 subjectKey,
-                ProgressAuditRules.Probe(_probes, probeId),
+                ProgressAuditRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
                 memberKey,
                 request.Sign ? AuditChangeRules.Added((Field(request.Part), subject)) : AuditChangeRules.Removed((Field(request.Part), subject)),
                 comment),
@@ -133,5 +148,5 @@ public sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdProb
         return new ServiceResult<ThirdProbeDto>(ResultType.Success, await _reader.ReadAsync(memberKey, probeId, cancellationToken));
     }
 
-    private static string Field(ThirdProbeSignPart part) => part == ThirdProbeSignPart.Reflection ? "reflection" : "project";
+    private static string Field(SignThirdProbeCommand.ThirdProbeSignPart part) => part == SignThirdProbeCommand.ThirdProbeSignPart.Reflection ? "reflection" : "project";
 }

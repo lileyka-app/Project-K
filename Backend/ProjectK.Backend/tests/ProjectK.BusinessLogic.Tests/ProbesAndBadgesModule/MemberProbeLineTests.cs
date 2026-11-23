@@ -22,14 +22,14 @@ public class MemberProbeLineTests
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly Mock<IProbeProgressRepository> _progress = new();
     private readonly Mock<IGroupProbeEditions> _groupEditions = new();
-    private readonly MemberProbeLine _line;
+    private readonly MemberProbeLineService _line;
 
     public MemberProbeLineTests()
     {
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.Setup(x => x.ProbeProgresses).Returns(_progress.Object);
-        var catalog = new Mock<IProbesCatalogReader>();
-        catalog.Setup(x => x.GetProbes()).Returns(
+        var catalog = new Mock<IProbeCatalogService>();
+        catalog.Setup(x => x.GetProbeSummaries()).Returns(
         [
             Probe("probe-1", 1),
             Probe("probe-2", 2),
@@ -40,7 +40,7 @@ public class MemberProbeLineTests
         members.Setup(x => x.FindInYouthKurinAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(KurinPeople.In(_memberKey, _kurinKey));
         Given();
 
-        _line = new MemberProbeLine(unitOfWork.Object, catalog.Object, members.Object, _groupEditions.Object);
+        _line = new MemberProbeLineService(unitOfWork.Object, catalog.Object, members.Object, _groupEditions.Object);
     }
 
     private static ProbeSummaryDto Probe(string id, int order, string? edition = null) =>
@@ -92,7 +92,7 @@ public class MemberProbeLineTests
     {
         Given(("probe-1", ProbeProgressStatus.Verified), ("probe-2", ProbeProgressStatus.InProgress));
 
-        var holds = await ((IProbeEditionHolds)_line).ForMembersAsync([_memberKey]);
+        var holds = await _line.GetEditionHoldsAsync([_memberKey]);
 
         holds[_memberKey].Should().Be(new ProbeEditionHoldModel(_memberKey, null, "probe-1", IsHeld: true));
     }
@@ -102,7 +102,7 @@ public class MemberProbeLineTests
     {
         Given(("probe-1", ProbeProgressStatus.InProgress));
 
-        var holds = await ((IProbeEditionHolds)_line).ForMembersAsync([_memberKey]);
+        var holds = await _line.GetEditionHoldsAsync([_memberKey]);
 
         holds[_memberKey].Should().Be(new ProbeEditionHoldModel(_memberKey, null, "probe-1", IsHeld: false));
     }
@@ -112,6 +112,6 @@ public class MemberProbeLineTests
     {
         Given(("probe-1", ProbeProgressStatus.NotStarted));
 
-        (await ((IProbeEditionHolds)_line).ForMembersAsync([_memberKey])).Should().BeEmpty();
+        (await _line.GetEditionHoldsAsync([_memberKey])).Should().BeEmpty();
     }
 }

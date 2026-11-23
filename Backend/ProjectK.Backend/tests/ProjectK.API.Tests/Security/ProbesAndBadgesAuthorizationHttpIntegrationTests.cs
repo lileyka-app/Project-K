@@ -12,6 +12,7 @@ using Moq;
 using ProjectK.API.Controllers.ProbesAndBadgesModule;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 
@@ -75,8 +76,8 @@ public class ProbesAndBadgesAuthorizationHttpIntegrationTests
 
         public static async Task<CatalogSecurityTestHost> StartAsync(string? roleClaim)
         {
-            var badgesCatalogReader = new Mock<IBadgesCatalogReader>();
-            var probesCatalogReader = new Mock<IProbesCatalogReader>();
+            var badgesCatalogReader = new Mock<IBadgeCatalogService>();
+            var probesCatalogReader = new Mock<IProbeCatalogService>();
 
             var testBadge = new BadgeDto(
                 Id: "badge-1",
@@ -111,7 +112,7 @@ public class ProbesAndBadgesAuthorizationHttpIntegrationTests
             badgesCatalogReader.Setup(x => x.GetBadgeById(It.IsAny<string>()))
                 .Returns(testBadge);
 
-            probesCatalogReader.Setup(x => x.GetProbes())
+            probesCatalogReader.Setup(x => x.GetProbeSummaries())
                 .Returns([
                     new ProbeSummaryDto(
                         Id: "probe-1",

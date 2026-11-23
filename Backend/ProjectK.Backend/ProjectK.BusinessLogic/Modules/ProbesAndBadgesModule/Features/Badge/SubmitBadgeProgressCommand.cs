@@ -33,17 +33,17 @@ public sealed class SubmitBadgeProgressCommand : IRequest<ServiceResult<BadgePro
     public string? Note { get; }
 }
 
-public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBadgeProgressCommand, ServiceResult<BadgeProgressDto>>
+internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBadgeProgressCommand, ServiceResult<BadgeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberDirectory _members;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IKurinCatalog _kurinCatalog;
+    private readonly IKurinCatalogService _kurinCatalog;
     private readonly IAuditModule _audit;
     private readonly IKurinJournalRepository _journal;
-    private readonly IBadgesCatalogReader _badges;
+    private readonly IBadgeCatalogService _badges;
 
     public SubmitBadgeProgressCommandHandler(
         IUnitOfWork unitOfWork,
@@ -51,9 +51,9 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
         IMembershipDirectory memberships,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
-        IKurinCatalog kurinCatalog,
+        IKurinCatalogService kurinCatalog,
         IAuditModule audit,
-        IBadgesCatalogReader badges)
+        IBadgeCatalogService badges)
     {
         _unitOfWork = unitOfWork;
         _members = members;
@@ -137,7 +137,7 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
                 AuditArea.Badge,
                 previousStatus is null ? AuditActionRules.Badge.Submitted : AuditActionRules.Badge.Resubmitted,
                 progress.BadgeProgressKey,
-                ProgressAuditRules.Badge(_badges, progress.BadgeId),
+                ProgressAuditRules.Badge(_badges.GetBadgeById(progress.BadgeId), progress.BadgeId),
                 request.MemberKey,
                 AuditChangeRules.Of(("status", previousStatus, progress.Status)),
                 request.Note),

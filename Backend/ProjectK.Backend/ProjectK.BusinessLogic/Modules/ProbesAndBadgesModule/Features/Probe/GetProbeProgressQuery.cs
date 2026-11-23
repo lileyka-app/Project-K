@@ -20,7 +20,7 @@ public sealed class GetProbeProgressQuery : IRequest<ServiceResult<ProbeProgress
     public string ProbeId { get; }
 }
 
-public sealed class GetProbeProgressQueryHandler : IRequestHandler<GetProbeProgressQuery, ServiceResult<ProbeProgressDto>>
+internal sealed class GetProbeProgressQueryHandler : IRequestHandler<GetProbeProgressQuery, ServiceResult<ProbeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;

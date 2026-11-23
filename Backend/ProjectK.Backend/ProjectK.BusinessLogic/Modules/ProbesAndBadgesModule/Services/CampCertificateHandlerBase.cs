@@ -1,3 +1,4 @@
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
@@ -11,7 +12,7 @@ using ProjectK.Common.Rules.ProbesAndBadgesModule;
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
 /// <summary>What both посвідка handlers share: their dependencies and the journal line.</summary>
-public abstract class CampCertificateHandlerBase
+internal abstract class CampCertificateHandlerBase
 {
     protected static ServiceResult<ThirdProbeDto> StorageFull() =>
         ProbeProjectWriteRules.Refuse<ThirdProbeDto>(
@@ -19,11 +20,11 @@ public abstract class CampCertificateHandlerBase
 
     protected CampCertificateHandlerBase(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccess access,
+        IProbesAndBadgesAccessService access,
         IPhotoService photos,
         IAuditModule audit,
-        IProbesCatalogReader probes,
-        IThirdProbeReader reader)
+        IProbeCatalogService probes,
+        IThirdProbeService reader)
     {
         UnitOfWork = unitOfWork;
         Access = access;
@@ -34,14 +35,14 @@ public abstract class CampCertificateHandlerBase
     }
 
     protected IUnitOfWork UnitOfWork { get; }
-    protected IProbesAndBadgesAccess Access { get; }
+    protected IProbesAndBadgesAccessService Access { get; }
     protected IPhotoService Photos { get; }
     protected IAuditModule Audit { get; }
-    protected IProbesCatalogReader Probes { get; }
-    protected IThirdProbeReader Reader { get; }
+    protected IProbeCatalogService Probes { get; }
+    protected IThirdProbeService Reader { get; }
 
     protected Task RecordAsync(string action, ThirdProbeFile file, Guid memberKey, string probeId, CancellationToken cancellationToken) =>
         Audit.RecordAsync(
-            new AuditModel(AuditArea.Probe, action, file.ThirdProbeFileKey, ProgressAuditRules.Probe(Probes, probeId), memberKey),
+            new AuditModel(AuditArea.Probe, action, file.ThirdProbeFileKey, ProgressAuditRules.Probe(Probes.GetGroupedProbeById(probeId), probeId), memberKey),
             cancellationToken);
 }

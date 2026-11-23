@@ -18,7 +18,7 @@ public sealed class GetBadgeProgressesQuery : IRequest<ServiceResult<IEnumerable
     public Guid MemberKey { get; }
 }
 
-public sealed class GetBadgeProgressesQueryHandler : IRequestHandler<GetBadgeProgressesQuery, ServiceResult<IEnumerable<BadgeProgressDto>>>
+internal sealed class GetBadgeProgressesQueryHandler : IRequestHandler<GetBadgeProgressesQuery, ServiceResult<IEnumerable<BadgeProgressDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberDirectory _members;

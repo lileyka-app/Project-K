@@ -32,7 +32,7 @@ public sealed class GetMemberDossierQueryHandler
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
-    private readonly IMemberProgressDirectory _progress;
+    private readonly IProbesAndBadgesModule _progress;
     private readonly IBlobReadLinks _links;
     private readonly IMemberFieldAccess _fieldAccess;
     private readonly ICurrentUserContext _currentUser;
@@ -41,7 +41,7 @@ public sealed class GetMemberDossierQueryHandler
     public GetMemberDossierQueryHandler(
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
-        IMemberProgressDirectory progress,
+        IProbesAndBadgesModule progress,
         IBlobReadLinks links,
         IMemberFieldAccess fieldAccess,
         ICurrentUserContext currentUser,

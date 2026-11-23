@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
@@ -9,12 +10,12 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
 /// <summary>The probes a member walks, in order: their <see cref="ProbeLineRules"/>.</summary>
 public sealed record GetMemberProbeLineQuery(Guid MemberKey) : IRequest<ServiceResult<IReadOnlyList<ProbeSummaryDto>>>;
 
-public sealed class GetMemberProbeLineQueryHandler
+internal sealed class GetMemberProbeLineQueryHandler
     : IRequestHandler<GetMemberProbeLineQuery, ServiceResult<IReadOnlyList<ProbeSummaryDto>>>
 {
-    private readonly IMemberProbeLine _line;
+    private readonly IMemberProbeLineService _line;
 
-    public GetMemberProbeLineQueryHandler(IMemberProbeLine line)
+    public GetMemberProbeLineQueryHandler(IMemberProbeLineService line)
     {
         _line = line;
     }

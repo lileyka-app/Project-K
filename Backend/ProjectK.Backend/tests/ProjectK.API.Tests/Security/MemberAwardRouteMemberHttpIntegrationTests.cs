@@ -161,7 +161,7 @@ public class MemberAwardRouteMemberHttpIntegrationTests
                     Mock.Of<IDomainEventPublisher>(),
                     access,
                     Mock.Of<IAuditModule>());
-                var delete = new DeleteMemberAwardCommandHandler(currentUser, members.Object, access, Mock.Of<IAuditModule>(), Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalog>(), unitOfWork.Object);
+                var delete = new DeleteMemberAwardCommandHandler(currentUser, members.Object, access, Mock.Of<IAuditModule>(), Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalogService>(), unitOfWork.Object);
 
                 var mediator = new Mock<IMediator>();
                 mediator
@@ -176,7 +176,7 @@ public class MemberAwardRouteMemberHttpIntegrationTests
             });
 
             builder.Services.AddScoped(_ => Mock.Of<ProjectK.Common.Contracts.Shared.IUnitOfWork>(u => u.ResourceScopes == scopeReader.Object));
-            builder.Services.AddSingleton(Mock.Of<IAwardImagesCatalog>());
+            builder.Services.AddSingleton(Mock.Of<IAwardImagesCatalogService>());
             builder.Services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
             builder.Services.AddScoped<IResourceAccessService, ResourceAccessService>();
             builder.Services.AddScoped<ICurrentPermissions, CurrentPermissions>();

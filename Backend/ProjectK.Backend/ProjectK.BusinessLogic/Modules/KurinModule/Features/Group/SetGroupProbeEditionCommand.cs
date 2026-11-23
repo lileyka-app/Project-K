@@ -23,10 +23,10 @@ public sealed record SetGroupProbeEditionCommand(Guid GroupKey, string? Edition)
 public sealed class SetGroupProbeEditionCommandHandler : IRequestHandler<SetGroupProbeEditionCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesCatalog _catalog;
+    private readonly IProbesCatalogService _catalog;
     private readonly IAuditModule _audit;
 
-    public SetGroupProbeEditionCommandHandler(IUnitOfWork unitOfWork, IProbesCatalog catalog, IAuditModule audit)
+    public SetGroupProbeEditionCommandHandler(IUnitOfWork unitOfWork, IProbesCatalogService catalog, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _catalog = catalog;

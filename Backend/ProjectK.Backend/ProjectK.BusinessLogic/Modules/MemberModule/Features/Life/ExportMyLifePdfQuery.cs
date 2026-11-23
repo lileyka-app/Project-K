@@ -40,9 +40,8 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
     private readonly ISender _sender;
     private readonly IUnitOfWork _members;
     private readonly IKurinDirectory _kurins;
-    private readonly IHonoursCatalog _honours;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IBadgesCatalogReader _badges;
+    private readonly IHonoursCatalogService _honours;
+    private readonly IProbesAndBadgesModule _probesAndBadges;
     private readonly ILifeStoryPdfRenderer _renderer;
     private readonly TimeProvider _time;
 
@@ -51,9 +50,8 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
         ISender sender,
         IUnitOfWork members,
         IKurinDirectory kurins,
-        IHonoursCatalog honours,
-        IProbesCatalogReader probes,
-        IBadgesCatalogReader badges,
+        IHonoursCatalogService honours,
+        IProbesAndBadgesModule probesAndBadges,
         ILifeStoryPdfRenderer renderer,
         TimeProvider time)
     {
@@ -62,8 +60,7 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
         _members = members;
         _kurins = kurins;
         _honours = honours;
-        _probes = probes;
-        _badges = badges;
+        _probesAndBadges = probesAndBadges;
         _renderer = renderer;
         _time = time;
     }
@@ -192,7 +189,7 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
 
     private LifeStoryRowModel ProbeRow(ProbeProgressSummaryDto probe)
     {
-        var title = _probes.GetGroupedProbeById(probe.ProbeId)?.Title is { Length: > 0 } named ? named : probe.ProbeId;
+        var title = _probesAndBadges.GetGroupedProbeById(probe.ProbeId)?.Title is { Length: > 0 } named ? named : probe.ProbeId;
         var at = probe.VerifiedAtUtc ?? probe.CompletedAtUtc;
         return new LifeStoryRowModel(at is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title,
             probe.Status == ProbeProgressStatus.Verified ? "підтверджено" : "підписано");
@@ -200,7 +197,7 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
 
     private LifeStoryRowModel BadgeRow(BadgeProgressSummaryDto badge)
     {
-        var title = _badges.GetBadgeById(badge.BadgeId)?.Title ?? badge.BadgeId;
+        var title = _probesAndBadges.GetBadgeById(badge.BadgeId)?.Title ?? badge.BadgeId;
         return new LifeStoryRowModel(badge.ReviewedAtUtc is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title, null);
     }
 

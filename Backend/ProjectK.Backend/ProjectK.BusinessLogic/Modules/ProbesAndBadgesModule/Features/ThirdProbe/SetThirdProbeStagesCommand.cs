@@ -1,5 +1,5 @@
 using MediatR;
-using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Models;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -20,27 +20,41 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 /// from Lilejka or from the referent's own tool through the same route. Taken whole: a stage left
 /// null is cleared. Setting them is the probe's signing right.
 /// </summary>
-public sealed record SetThirdProbeStagesCommand(Guid MemberKey, string ProbeId, ThirdProbeStagesInput Stages)
-    : IRequest<ServiceResult<ThirdProbeDto>>;
+public sealed record SetThirdProbeStagesCommand(Guid MemberKey, string ProbeId, SetThirdProbeStagesCommand.ThirdProbeStagesInput Stages)
+    : IRequest<ServiceResult<ThirdProbeDto>>
+{
+    /// <summary>The referent's stages, each the day it happened; null where it has not.</summary>
+    public sealed record ThirdProbeStagesInput(
+        DateOnly? MotivationLetterOn,
+        DateOnly? SelfReflectionOn,
+        DateOnly? ApplicationSubmittedOn,
+        DateOnly? OpenedOn,
+        DateOnly? RecommendedOn,
+        DateOnly? ClosingSubmittedOn,
+        DateOnly? NamedOn,
+        DateOnly? FrozenOn,
+        DateOnly? ArchivedOn);
+}
 
-public sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThirdProbeStagesCommand, ServiceResult<ThirdProbeDto>>
+internal sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThirdProbeStagesCommand, ServiceResult<ThirdProbeDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccess _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly ICurrentMember _actors;
     private readonly IAuditModule _audit;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IThirdProbeReader _reader;
-    private readonly ThirdProbeFileWriter _files;
+    private readonly IProbeCatalogService _probes;
+    private readonly IThirdProbeService _reader;
+    private readonly ThirdProbeFileService _files;
+    private readonly ProbeProjectWriteService _writes;
 
     public SetThirdProbeStagesCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccess access,
+        IProbesAndBadgesAccessService access,
         ICurrentMember actors,
         IAuditModule audit,
-        IProbesCatalogReader probes,
-        IThirdProbeReader reader,
-        ThirdProbeFileWriter files)
+        IProbeCatalogService probes,
+        IThirdProbeService reader,
+        ThirdProbeFileService files, ProbeProjectWriteService writes)
     {
         _unitOfWork = unitOfWork;
         _access = access;
@@ -49,14 +63,15 @@ public sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThird
         _probes = probes;
         _reader = reader;
         _files = files;
+        _writes = writes;
     }
 
     public async Task<ServiceResult<ThirdProbeDto>> Handle(SetThirdProbeStagesCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
         var memberKey = request.MemberKey;
-        if (await ProbeProjectWriteRules.RefuseAsync<ThirdProbeDto>(
-                _access, memberKey, probeId, cancellationToken, access => access.CanSignAsync(memberKey, cancellationToken))
+        if (await _writes.RefuseAsync<ThirdProbeDto>(
+memberKey, probeId, cancellationToken, access => access.CanSignAsync(memberKey, cancellationToken))
             is { } refused)
         {
             return refused;
@@ -69,7 +84,7 @@ public sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThird
         }
 
         var file = await _files.GetOrAddAsync(memberKey, probeId, cancellationToken);
-        var before = ThirdProbeReader.Stages(file);
+        var before = ThirdProbeService.Stages(file);
         var actor = await _actors.ActorAsync(cancellationToken);
         file.MotivationLetterOn = stages.MotivationLetterOn;
         file.SelfReflectionOn = stages.SelfReflectionOn;
@@ -88,7 +103,7 @@ public sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThird
                 AuditArea.Probe,
                 AuditActionRules.Probe.StagesChanged,
                 file.ThirdProbeFileKey,
-                ProgressAuditRules.Probe(_probes, probeId),
+                ProgressAuditRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
                 memberKey,
                 AuditChangeRules.Of(
                     ("motivationLetter", before.MotivationLetterOn, stages.MotivationLetterOn),
@@ -113,7 +128,7 @@ public sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThird
     /// the path: a probe is frozen once it is open, and archived at any time (a person who leaves or
     /// ages out) — but only one that never reached the naming.
     /// </summary>
-    private static string? OutOfOrder(ThirdProbeStagesInput stages)
+    private static string? OutOfOrder(SetThirdProbeStagesCommand.ThirdProbeStagesInput stages)
     {
         if (MissingOrBefore(stages.RecommendedOn, stages.OpenedOn))
         {

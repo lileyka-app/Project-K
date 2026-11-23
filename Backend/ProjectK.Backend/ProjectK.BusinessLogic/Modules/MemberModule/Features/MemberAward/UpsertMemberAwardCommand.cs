@@ -46,7 +46,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
     private readonly IDomainEventPublisher _events;
     private readonly IMembershipRepository _memberships;
     private readonly IKurinRepository _kurins;
-    private readonly IHonoursCatalog _honours;
+    private readonly IHonoursCatalogService _honours;
     private readonly IResourceAccessService _access;
     private readonly IAuditModule _audit;
     private readonly IResourceScopeReader _scope;
@@ -58,7 +58,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
         IUnitOfWork kurinData,
         IResourceAccessService access,
         IAuditModule audit,
-        IHonoursCatalog honours,
+        IHonoursCatalogService honours,
         IResourceScopeReader scopeReader,
         TimeProvider time)
     {

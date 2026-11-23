@@ -7,7 +7,7 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule;
 /// The codes a проба, вмілість, catalogue or third-probe request fails with. The clients word them
 /// themselves (<c>REFUSALS</c>, <c>FILE_REFUSALS</c> on the web, the probe sheets on the phone).
 /// </summary>
-public static class ProbesAndBadgesErrors
+internal static class ProbesAndBadgesErrors
 {
     public const string Unauthorized = "Unauthorized";
     public const string KurinNotFound = "KurinNotFound";
@@ -68,8 +68,6 @@ public static class ProbesAndBadgesErrors
     public const string TooManyShared = "TooManyShared";
     public const string ImageTooLarge = "ImageTooLarge";
     public const string InvalidImageContent = "InvalidImageContent";
-    /// <summary>An upload came without a file, or with an empty one.</summary>
-    public const string MissingFile = "MissingFile";
 
     public const string CertificateTooLarge = "CertificateTooLarge";
     public const string InvalidCertificate = "InvalidCertificate";

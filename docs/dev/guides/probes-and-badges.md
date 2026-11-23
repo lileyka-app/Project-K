@@ -58,7 +58,7 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 покаже польському краю польських вмілостей, хоч би що стояло в його `BadgeSources` — для кількох
 країв `Catalog:Krai` лишають порожнім.
 
-`IKurinCatalog` (`ProbesAndBadgesModule/Services/KurinCatalog.cs`) збирає цей перелік. Його читає
+`IKurinCatalogService` (`ProbesAndBadgesModule/Services/KurinCatalogService.cs`) збирає цей перелік. Його читає
 `KurinCatalogController` (`GET api/kurin/{kurinKey}/catalog/badges`, `Kurin:Read`; з нього картка
 члена бере, які вмілості можна почати) і `SubmitBadgeProgressCommand`: новий початок вмілості, якої край не пропонує,
 відхиляється з `400 BadgeNotOffered`. Вмілість, уже взята в роботу, лишається за людиною, навіть
@@ -105,7 +105,7 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 дашборда (`GetMyGrowthQuery`) і для сторожі черговості. Підпис першої точки чи зміна статусу ще не
 розпочатої проби відхиляються з 409: `ProbeNotInLine` — проба з іншої редакції;
 `ProbeWaitsForPrevious` — попередня проба в черзі не закрита. Розпочата проба йде далі без перевірки.
-`IProbeEditionHolds` каже модулю куреня, де стоїть кожен юнак, щоб налаштування показали, хто
+`IProbesAndBadgesModule.GetEditionHoldsAsync` каже модулю куреня, де стоїть кожен юнак, щоб налаштування показали, хто
 лишиться на своїй редакції, а хто перейде, покинувши розпочату пробу. Це поступ у пробах, тому
 маршрут, що його віддає, закритий так само, як решта налаштувань куреня.
 

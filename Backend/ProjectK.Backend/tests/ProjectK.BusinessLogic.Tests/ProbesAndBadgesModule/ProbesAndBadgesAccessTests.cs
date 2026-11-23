@@ -16,13 +16,13 @@ namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 /// </summary>
 public class ProbesAndBadgesAccessTests
 {
-    private readonly Mock<IMemberProbeLine> _line = new();
+    private readonly Mock<IMemberProbeLineService> _line = new();
     private readonly Mock<IMemberDirectory> _members = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly Mock<IResourceAccessService> _rights = new();
     private readonly Guid _memberKey = Guid.NewGuid();
     private readonly Guid _userKey = Guid.NewGuid();
-    private readonly ProbesAndBadgesAccess _access;
+    private readonly ProbesAndBadgesAccessService _access;
 
     public ProbesAndBadgesAccessTests()
     {
@@ -36,7 +36,7 @@ public class ProbesAndBadgesAccessTests
             new ProbeSummaryDto("upyu-2026-2", "Друга", 10, 2, "upyu-2026", 2, "", ""),
             new ProbeSummaryDto("upyu-2026-3", "Третя", 0, 0, "upyu-2026", 3, "", "")
         ]);
-        _access = new ProbesAndBadgesAccess(_line.Object, _members.Object, _user.Object, _rights.Object);
+        _access = new ProbesAndBadgesAccessService(_line.Object, _members.Object, _user.Object, _rights.Object);
     }
 
     [Theory]

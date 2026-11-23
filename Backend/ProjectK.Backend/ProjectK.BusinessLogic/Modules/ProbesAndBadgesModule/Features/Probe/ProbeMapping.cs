@@ -1,3 +1,4 @@
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.AuditModule;
@@ -54,7 +55,7 @@ internal static class ProbeMapping
             VerifiedByUserKey = entity.VerifiedByUserKey,
             VerifiedByName = entity.VerifiedByName,
             VerifiedByRole = entity.VerifiedByRole,
-            AuditTrail = ProgressTrail.ForProbe(entity.ProbeProgressKey, journal),
+            AuditTrail = ProgressTrailRules.ForProbe(entity.ProbeProgressKey, journal),
             PointSignatures = pointSignatures ?? []
         };
 }

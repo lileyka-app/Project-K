@@ -15,7 +15,7 @@ namespace ProjectK.Infrastructure.Integrations.Catalog;
 /// fetch, and the fetch arrives without the table. Each of the two rebuilds what readers see.
 /// </para>
 /// </summary>
-internal sealed class CatalogStore : IBadgesCatalog, IProbesCatalog, ICatalogKraiNameService, IHonoursCatalog
+internal sealed class CatalogStore : IBadgesCatalogService, IProbesCatalogService, ICatalogKraiNameService, IHonoursCatalogService
 {
     private readonly object _gate = new();
     private CatalogState _fetched = CatalogState.Empty;
@@ -89,15 +89,15 @@ internal sealed class CatalogStore : IBadgesCatalog, IProbesCatalog, ICatalogKra
 
     public BadgesMetadataDto Metadata => State.Metadata;
 
-    IReadOnlyList<BadgeDto> IBadgesCatalog.GetAll() => State.Badges;
+    IReadOnlyList<BadgeDto> IBadgesCatalogService.GetAll() => State.Badges;
 
     public BadgeDto? GetById(string id) => State.BadgesById.GetValueOrDefault(id);
 
-    IReadOnlyList<ProbeModel> IProbesCatalog.GetAll() => State.Probes;
+    IReadOnlyList<ProbeModel> IProbesCatalogService.GetAll() => State.Probes;
 
-    ProbeModel? IProbesCatalog.GetById(string id) => State.ProbesById.GetValueOrDefault(id);
+    ProbeModel? IProbesCatalogService.GetById(string id) => State.ProbesById.GetValueOrDefault(id);
 
-    IReadOnlyList<CatalogHonourDto> IHonoursCatalog.GetAll() => State.Honours;
+    IReadOnlyList<CatalogHonourDto> IHonoursCatalogService.GetAll() => State.Honours;
 
-    CatalogHonourDto? IHonoursCatalog.GetById(string id) => State.HonoursById.GetValueOrDefault(id);
+    CatalogHonourDto? IHonoursCatalogService.GetById(string id) => State.HonoursById.GetValueOrDefault(id);
 }

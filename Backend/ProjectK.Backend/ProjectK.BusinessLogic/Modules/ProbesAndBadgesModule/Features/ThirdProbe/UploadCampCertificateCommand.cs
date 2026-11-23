@@ -1,5 +1,6 @@
 using MediatR;
 using ProjectK.BusinessLogic.Behaviors;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
@@ -23,28 +24,30 @@ public sealed record UploadCampCertificateCommand(
     string FileName,
     bool IsPdf) : IRequest<ServiceResult<ThirdProbeDto>>, ITransactionalRequest;
 
-public sealed class UploadCampCertificateCommandHandler
+internal sealed class UploadCampCertificateCommandHandler
     : CampCertificateHandlerBase, IRequestHandler<UploadCampCertificateCommand, ServiceResult<ThirdProbeDto>>
 {
-    private readonly ThirdProbeFileWriter _files;
+    private readonly ThirdProbeFileService _files;
+    private readonly ProbeProjectWriteService _writes;
 
     public UploadCampCertificateCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccess access,
+        IProbesAndBadgesAccessService access,
         IPhotoService photos,
         IAuditModule audit,
-        IProbesCatalogReader probes,
-        IThirdProbeReader reader,
-        ThirdProbeFileWriter files)
+        IProbeCatalogService probes,
+        IThirdProbeService reader,
+        ThirdProbeFileService files, ProbeProjectWriteService writes)
         : base(unitOfWork, access, photos, audit, probes, reader)
     {
         _files = files;
+        _writes = writes;
     }
 
     public async Task<ServiceResult<ThirdProbeDto>> Handle(UploadCampCertificateCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await ProbeProjectWriteRules.RefuseAsync<ThirdProbeDto>(Access, request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await _writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }

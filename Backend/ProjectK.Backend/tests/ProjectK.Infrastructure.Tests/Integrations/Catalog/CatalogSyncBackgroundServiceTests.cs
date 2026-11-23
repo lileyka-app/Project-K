@@ -55,7 +55,7 @@ public sealed class CatalogSyncBackgroundServiceTests : IDisposable
         await service.StartAsync(CancellationToken.None);
         await service.StopAsync(CancellationToken.None);
 
-        Assert.Equal("Пласт в Україні", ((IBadgesCatalog)_store).GetById("plavets")!.Country);
+        Assert.Equal("Пласт в Україні", ((IBadgesCatalogService)_store).GetById("plavets")!.Country);
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class CatalogSyncBackgroundServiceTests : IDisposable
         await service.StopAsync(CancellationToken.None);
 
         Assert.Equal("https://catalog.test/v1/catalog?krai=ua", _handler.Requests[0].RequestUri!.ToString());
-        Assert.Equal(2, ((IBadgesCatalog)_store).GetAll().Count);
+        Assert.Equal(2, ((IBadgesCatalogService)_store).GetAll().Count);
         Assert.True(File.Exists(SnapshotPath));
         Assert.Equal("\"r7\"", File.ReadAllText(SnapshotPath + ".etag"));
     }
@@ -87,7 +87,7 @@ public sealed class CatalogSyncBackgroundServiceTests : IDisposable
 
         Assert.False(refreshed);
         Assert.Equal(7, _store.State.Revision);
-        Assert.NotNull(((IProbesCatalog)_store).GetById("probe-1"));
+        Assert.NotNull(((IProbesCatalogService)_store).GetById("probe-1"));
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public sealed class CatalogSyncBackgroundServiceTests : IDisposable
         await service.StopAsync(CancellationToken.None);
 
         Assert.True(_store.IsLoaded);
-        Assert.NotNull(((IProbesCatalog)_store).GetById("probe-1"));
+        Assert.NotNull(((IProbesCatalogService)_store).GetById("probe-1"));
         Assert.Null(_store.Metadata.ParsedAtUtc);
         Assert.False(File.Exists(SnapshotPath));
     }

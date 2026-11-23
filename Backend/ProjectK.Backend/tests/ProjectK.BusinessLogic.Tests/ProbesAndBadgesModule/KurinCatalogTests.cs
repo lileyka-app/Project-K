@@ -13,8 +13,8 @@ namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 public class KurinCatalogTests
 {
     private readonly Mock<IKraiModule> _profiles = new();
-    private readonly Mock<IBadgesCatalog> _badges = new();
-    private readonly KurinCatalog _catalog;
+    private readonly Mock<IBadgesCatalogService> _badges = new();
+    private readonly KurinCatalogService _catalog;
     private readonly Guid _kurinKey = Guid.NewGuid();
 
     public KurinCatalogTests()
@@ -26,7 +26,7 @@ public class KurinCatalogTests
             Badge("pl-1", "pl"),
             Badge("none", ""),
         ]);
-        _catalog = new KurinCatalog(_profiles.Object, _badges.Object);
+        _catalog = new KurinCatalogService(_profiles.Object, _badges.Object);
     }
 
     private static BadgeDto Badge(string id, string krai) =>

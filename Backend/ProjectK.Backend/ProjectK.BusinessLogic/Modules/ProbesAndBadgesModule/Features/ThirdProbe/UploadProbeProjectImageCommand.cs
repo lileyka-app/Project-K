@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 
@@ -21,30 +21,32 @@ public sealed record UploadProbeProjectImageCommand(
     byte[] Content,
     string FileName) : IRequest<ServiceResult<ProbeProjectImageDto>>, ITransactionalRequest;
 
-public sealed class UploadProbeProjectImageCommandHandler
+internal sealed class UploadProbeProjectImageCommandHandler
     : IRequestHandler<UploadProbeProjectImageCommand, ServiceResult<ProbeProjectImageDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccess _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly IPhotoService _photos;
     private readonly IBlobReadLinks _links;
+    private readonly ProbeProjectWriteService _writes;
 
     public UploadProbeProjectImageCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccess access,
+        IProbesAndBadgesAccessService access,
         IPhotoService photos,
-        IBlobReadLinks links)
+        IBlobReadLinks links, ProbeProjectWriteService writes)
     {
         _unitOfWork = unitOfWork;
         _access = access;
         _photos = photos;
         _links = links;
+        _writes = writes;
     }
 
     public async Task<ServiceResult<ProbeProjectImageDto>> Handle(UploadProbeProjectImageCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await ProbeProjectWriteRules.RefuseAsync<ProbeProjectImageDto>(_access, request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await _writes.RefuseAsync<ProbeProjectImageDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }

@@ -1,5 +1,5 @@
 using MediatR;
-using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Models;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -21,27 +21,46 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 /// Writes the third-probe file. A confirmed reflection whose date or partner changes loses its
 /// confirmation: what was confirmed is no longer what is written.
 /// </summary>
-public sealed record SaveThirdProbeFileCommand(Guid MemberKey, string ProbeId, ThirdProbeFileInput Input)
-    : IRequest<ServiceResult<ThirdProbeDto>>;
+public sealed record SaveThirdProbeFileCommand(Guid MemberKey, string ProbeId, SaveThirdProbeFileCommand.ThirdProbeFileInput Input)
+    : IRequest<ServiceResult<ThirdProbeDto>>
+{
+    /// <summary>
+    /// What the person writes into their third-probe file. The confirmation of the reflection and the
+    /// stages are not here: leaders set those.
+    /// </summary>
+    public sealed record ThirdProbeFileInput(
+        string? MentorZvyazkovyi,
+        string? MentorVporiadnyk,
+        string? MentorReferent,
+        DateOnly? ReflectionOn,
+        string? ReflectionWith,
+        ThirdProbeCampKind? CampKind,
+        string? CampName,
+        DateOnly? CampFrom,
+        DateOnly? CampTo,
+        string? PhysicalBadgeId,
+        string? Resume);
+}
 
-public sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThirdProbeFileCommand, ServiceResult<ThirdProbeDto>>
+internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThirdProbeFileCommand, ServiceResult<ThirdProbeDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccess _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly ICurrentMember _actors;
     private readonly IAuditModule _audit;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IThirdProbeReader _reader;
-    private readonly ThirdProbeFileWriter _files;
+    private readonly IProbeCatalogService _probes;
+    private readonly IThirdProbeService _reader;
+    private readonly ThirdProbeFileService _files;
+    private readonly ProbeProjectWriteService _writes;
 
     public SaveThirdProbeFileCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccess access,
+        IProbesAndBadgesAccessService access,
         ICurrentMember actors,
         IAuditModule audit,
-        IProbesCatalogReader probes,
-        IThirdProbeReader reader,
-        ThirdProbeFileWriter files)
+        IProbeCatalogService probes,
+        IThirdProbeService reader,
+        ThirdProbeFileService files, ProbeProjectWriteService writes)
     {
         _unitOfWork = unitOfWork;
         _access = access;
@@ -50,12 +69,13 @@ public sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThird
         _probes = probes;
         _reader = reader;
         _files = files;
+        _writes = writes;
     }
 
     public async Task<ServiceResult<ThirdProbeDto>> Handle(SaveThirdProbeFileCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await ProbeProjectWriteRules.RefuseAsync<ThirdProbeDto>(_access, request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await _writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }
@@ -100,7 +120,7 @@ public sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThird
                 AuditArea.Probe,
                 AuditActionRules.Probe.FileEdited,
                 file.ThirdProbeFileKey,
-                ProgressAuditRules.Probe(_probes, probeId),
+                ProgressAuditRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
                 request.MemberKey),
             cancellationToken);
 
@@ -114,7 +134,7 @@ public sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThird
         return progress?.Status == BadgeProgressStatus.Confirmed;
     }
 
-    private static ThirdProbeFileInput Normalize(ThirdProbeFileInput input) => input with
+    private static SaveThirdProbeFileCommand.ThirdProbeFileInput Normalize(SaveThirdProbeFileCommand.ThirdProbeFileInput input) => input with
     {
         MentorZvyazkovyi = TextRules.TrimOrNull(input.MentorZvyazkovyi),
         MentorVporiadnyk = TextRules.TrimOrNull(input.MentorVporiadnyk),
@@ -125,7 +145,7 @@ public sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThird
         Resume = input.Resume?.Trim() ?? string.Empty
     };
 
-    private static (string Code, string Message)? Invalid(ThirdProbeFileInput input)
+    private static (string Code, string Message)? Invalid(SaveThirdProbeFileCommand.ThirdProbeFileInput input)
     {
         const int shortText = ProbeProjectRules.MaxShortTextLength;
         if (new[] { input.MentorZvyazkovyi, input.MentorVporiadnyk, input.MentorReferent, input.ReflectionWith, input.CampName }

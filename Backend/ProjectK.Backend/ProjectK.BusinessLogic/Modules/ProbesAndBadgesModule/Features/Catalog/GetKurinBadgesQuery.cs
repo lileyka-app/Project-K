@@ -9,11 +9,11 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 /// <summary>The вмілості a kurin's members may start, by its край's profile.</summary>
 public sealed record GetKurinBadgesQuery(Guid KurinKey) : IRequest<ServiceResult<IReadOnlyList<CatalogBadge>>>;
 
-public sealed class GetKurinBadgesQueryHandler : IRequestHandler<GetKurinBadgesQuery, ServiceResult<IReadOnlyList<CatalogBadge>>>
+internal sealed class GetKurinBadgesQueryHandler : IRequestHandler<GetKurinBadgesQuery, ServiceResult<IReadOnlyList<CatalogBadge>>>
 {
-    private readonly IKurinCatalog _catalog;
+    private readonly IKurinCatalogService _catalog;
 
-    public GetKurinBadgesQueryHandler(IKurinCatalog catalog)
+    public GetKurinBadgesQueryHandler(IKurinCatalogService catalog)
     {
         _catalog = catalog;
     }

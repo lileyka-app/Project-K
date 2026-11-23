@@ -1,6 +1,7 @@
 using Moq;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
@@ -57,7 +58,7 @@ public class ProgressTrailTests
         var progressKey = Guid.NewGuid();
         var entry = Entry(progressKey, action, from, to, 0, "так");
 
-        var item = Assert.Single(ProgressTrail.ForProbe(progressKey, [entry]));
+        var item = Assert.Single(ProgressTrailRules.ForProbe(progressKey, [entry]));
 
         Assert.Equal(entry.KurinAuditEventKey, item.ProbeProgressAuditEventKey);
         Assert.Equal(fromStatus, item.FromStatus);
@@ -82,7 +83,7 @@ public class ProgressTrailTests
         var progressKey = Guid.NewGuid();
         var entry = Entry(progressKey, action, from, to, 0);
 
-        var item = Assert.Single(ProgressTrail.ForBadge(progressKey, [entry]));
+        var item = Assert.Single(ProgressTrailRules.ForBadge(progressKey, [entry]));
 
         Assert.Equal(entry.KurinAuditEventKey, item.BadgeProgressAuditEventKey);
         Assert.Equal(fromStatus, item.FromStatus);
@@ -102,7 +103,7 @@ public class ProgressTrailTests
             Entry(progressKey, AuditActionRules.Probe.Completed, "InProgress", "Completed", 10)
         };
 
-        var trail = ProgressTrail.ForProbe(progressKey, journal);
+        var trail = ProgressTrailRules.ForProbe(progressKey, journal);
 
         Assert.Equal(["Completed", "Verified"], trail.Select(item => item.Action));
     }
@@ -112,7 +113,7 @@ public class ProgressTrailTests
     {
         var progressKey = Guid.NewGuid();
 
-        var item = Assert.Single(ProgressTrail.ForBadge(progressKey, [Entry(progressKey, AuditActionRules.Badge.Confirmed, null, null, 0)]));
+        var item = Assert.Single(ProgressTrailRules.ForBadge(progressKey, [Entry(progressKey, AuditActionRules.Badge.Confirmed, null, null, 0)]));
 
         Assert.Null(item.FromStatus);
         Assert.Equal(BadgeProgressStatus.Confirmed, item.ToStatus);

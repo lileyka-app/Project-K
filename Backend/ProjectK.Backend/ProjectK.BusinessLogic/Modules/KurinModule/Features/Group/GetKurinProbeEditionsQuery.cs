@@ -23,16 +23,16 @@ public sealed record GetKurinProbeEditionsQuery(Guid KurinKey) : IRequest<Servic
 public sealed class GetKurinProbeEditionsQueryHandler : IRequestHandler<GetKurinProbeEditionsQuery, ServiceResult<KurinProbeEditionsDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesCatalog _catalog;
-    private readonly IProbeEditionHolds _holds;
+    private readonly IProbesCatalogService _catalog;
+    private readonly IProbesAndBadgesModule _holds;
     private readonly IMemberDirectory _members;
     private readonly IResourceAccessService _access;
     private readonly IMembershipDirectory _memberships;
 
     public GetKurinProbeEditionsQueryHandler(
         IUnitOfWork unitOfWork,
-        IProbesCatalog catalog,
-        IProbeEditionHolds holds,
+        IProbesCatalogService catalog,
+        IProbesAndBadgesModule holds,
         IMemberDirectory members,
         IResourceAccessService access,
         IMembershipDirectory memberships)
@@ -64,7 +64,7 @@ public sealed class GetKurinProbeEditionsQueryHandler : IRequestHandler<GetKurin
             .ToDictionary(group => group.Key, group => group.Select(membership => membership.MemberKey).Distinct().ToList());
         var everyone = youthByGroup.Values.SelectMany(keys => keys).Distinct().ToList();
 
-        var holds = await _holds.ForMembersAsync(everyone, cancellationToken);
+        var holds = await _holds.GetEditionHoldsAsync(everyone, cancellationToken);
         var names = everyone.Count == 0
             ? new Dictionary<Guid, string>()
             : (await _members.GetByKeysAsync(everyone, cancellationToken)).ToDictionary(member => member.MemberKey, member => member.FullName);

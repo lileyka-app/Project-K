@@ -19,14 +19,14 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 internal sealed class ScoreFactService : IScoreFactService
 {
     private readonly IMembershipDirectory _memberships;
-    private readonly IMemberProgressDirectory _progress;
+    private readonly IProbesAndBadgesModule _progress;
     private readonly IMemberDirectory _members;
     private readonly IDuesModule _dues;
     private readonly TimeProvider _time;
 
     public ScoreFactService(
         IMembershipDirectory memberships,
-        IMemberProgressDirectory progress,
+        IProbesAndBadgesModule progress,
         IMemberDirectory members,
         IDuesModule dues,
         TimeProvider time)

@@ -2,6 +2,7 @@ using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Models;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KurinModule;
@@ -28,8 +29,8 @@ public class SubmitBadgeProgressHandlerTests
     private readonly Mock<IMentorAssignmentRepository> _mentorAssignmentRepositoryMock = new();
     private readonly Mock<ICurrentUserContext> _currentUserContextMock = new();
     private readonly Mock<IDomainEventPublisher> _eventsMock = new();
-    private readonly Mock<IKurinCatalog> _kurinCatalogMock = new();
-    private readonly Mock<IBadgesCatalogReader> _badges = new();
+    private readonly Mock<IKurinCatalogService> _kurinCatalogMock = new();
+    private readonly Mock<IBadgeCatalogService> _badges = new();
     private readonly SubmitBadgeProgressCommandHandler _handler;
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly JournalRecorder _journal;
@@ -68,7 +69,7 @@ public class SubmitBadgeProgressHandlerTests
         var badges = ids.Select(id => new BadgeDto(id, id, "", "", "", "", null, "", "", "", [], [], "", [])).ToList();
         _kurinCatalogMock
             .Setup(x => x.ForAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KurinCatalogView(badges));
+            .ReturnsAsync(new KurinCatalogViewModel(badges));
     }
 
     private Guid GivenMember(string badgeId, BadgeProgress? progress)

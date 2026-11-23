@@ -1,7 +1,7 @@
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
 /// <summary>Whether a probe nobody has started for a person yet may be started now.</summary>
-public enum ProbeStart
+internal enum ProbeStart
 {
     Allowed,
 

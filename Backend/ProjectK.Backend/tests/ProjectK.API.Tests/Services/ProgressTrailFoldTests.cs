@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Dtos.AuditModule;
 using ProjectK.Common.Entities.KurinModule;
@@ -167,7 +168,7 @@ public class ProgressTrailFoldTests : IDisposable
         await using var context = new AppDbContext(_options);
         var entry = Assert.Single(await new KurinJournalRepository(context).GetForSubjectsAsync([probe.ProbeProgressKey]));
         Assert.Equal(action, entry.Action);
-        var item = Assert.Single(ProgressTrail.ForProbe(probe.ProbeProgressKey, [entry]));
+        var item = Assert.Single(ProgressTrailRules.ForProbe(probe.ProbeProgressKey, [entry]));
         Assert.Equal((ProbeProgressStatus)from, item.FromStatus);
         Assert.Equal((ProbeProgressStatus)to, item.ToStatus);
         Assert.Equal(oldAction, item.Action);
@@ -191,7 +192,7 @@ public class ProgressTrailFoldTests : IDisposable
         Assert.Equal(action, entry.Action);
         Assert.Equal(AuditArea.Badge, entry.Area);
         Assert.Equal("badge-1", entry.SubjectLabel);
-        var item = Assert.Single(ProgressTrail.ForBadge(badge.BadgeProgressKey, [entry]));
+        var item = Assert.Single(ProgressTrailRules.ForBadge(badge.BadgeProgressKey, [entry]));
         Assert.Equal((BadgeProgressStatus?)from, item.FromStatus);
         Assert.Equal((BadgeProgressStatus)to, item.ToStatus);
         Assert.Equal(oldAction, item.Action);

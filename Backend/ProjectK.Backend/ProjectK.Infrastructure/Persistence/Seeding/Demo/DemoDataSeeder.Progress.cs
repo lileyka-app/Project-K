@@ -3,9 +3,9 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 
@@ -19,7 +19,7 @@ public partial class DemoDataSeeder
 
     private void SeedProgress(IReadOnlyList<Person> youth, IReadOnlyDictionary<Guid, Person> mentors, Person zvyazkovyi, Guid kurinKey)
     {
-        var probes = _catalog.GetProbes();
+        var probes = _catalog.GetCatalogProbes();
         var badgeIds = _catalog.GetBadgeIds();
 
         // Five people whose вмілості sit in the review queue right now, one already refused.

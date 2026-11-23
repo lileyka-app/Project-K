@@ -2,10 +2,10 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Rules.KurinModule;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.ProbesAndBadgesModule;
+using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -20,11 +20,8 @@ public sealed class KurinReportDataService
     private readonly ICurrentUserContext _currentUser;
     private readonly IBlobReadLinks _links;
     private readonly IKurinReportMedia _media;
-    private readonly IProbesCatalogReader _probesCatalogReader;
-    private readonly IBadgesCatalogReader _badgesCatalogReader;
-    // What people have earned belongs to another module; the report asks for it, all at once.
-    private readonly IMemberProgressDirectory _progress;
-    private readonly IHonoursCatalog _honours;
+    private readonly IProbesAndBadgesModule _probesAndBadges;
+    private readonly IHonoursCatalogService _honours;
     private readonly KurinReportHeaderReader _header;
     private readonly KurinReportTagReader _tags;
 
@@ -32,11 +29,9 @@ public sealed class KurinReportDataService
         ICurrentUserContext currentUser,
         IBlobReadLinks links,
         IKurinReportMedia media,
-        IProbesCatalogReader probesCatalogReader,
-        IBadgesCatalogReader badgesCatalogReader,
-        IMemberProgressDirectory progress,
+        IProbesAndBadgesModule probesAndBadges,
         IUnitOfWork unitOfWork,
-        IHonoursCatalog honours,
+        IHonoursCatalogService honours,
         KurinReportHeaderReader header,
         KurinReportTagReader tags)
     {
@@ -45,9 +40,7 @@ public sealed class KurinReportDataService
         _currentUser = currentUser;
         _links = links;
         _media = media;
-        _probesCatalogReader = probesCatalogReader;
-        _badgesCatalogReader = badgesCatalogReader;
-        _progress = progress;
+        _probesAndBadges = probesAndBadges;
         _header = header;
         _tags = tags;
     }
@@ -61,7 +54,7 @@ public sealed class KurinReportDataService
         }
 
         var (kurin, groups, mentorAssignments, members, usersByKey, _) = source;
-        var progressByMember = await _progress.GetDetailsForMembersAsync(
+        var progressByMember = await _probesAndBadges.GetDetailsForMembersAsync(
             members.Select(member => member.MemberKey).ToArray(),
             cancellationToken);
 
@@ -186,7 +179,7 @@ public sealed class KurinReportDataService
                 .OrderBy(item => item.ProbeId)
                 .Select(item =>
                 {
-                    var probe = _probesCatalogReader.GetGroupedProbeById(item.ProbeId);
+                    var probe = _probesAndBadges.GetGroupedProbeById(item.ProbeId);
                     return new KurinReportProbeModel(
                         item.ProbeId,
                         KurinReportProgressNames.ProbeTitle(item.ProbeId, probe),
@@ -202,7 +195,7 @@ public sealed class KurinReportDataService
                 .OrderBy(item => item.BadgeId)
                 .Select(item =>
                 {
-                    var badge = _badgesCatalogReader.GetBadgeById(item.BadgeId);
+                    var badge = _probesAndBadges.GetBadgeById(item.BadgeId);
                     return new KurinReportBadgeModel(
                         item.BadgeId,
                         badge?.Title ?? item.BadgeId,
