@@ -25,11 +25,11 @@ public sealed class CreateKurinDuesEntryCommandHandler : IRequestHandler<CreateK
 {
     private readonly DuesAccess _access;
     private readonly DuesEntryWriter _writer;
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public CreateKurinDuesEntryCommandHandler(DuesAccess access, DuesEntryWriter writer, IDuesUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
+    public CreateKurinDuesEntryCommandHandler(DuesAccess access, DuesEntryWriter writer, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _writer = writer;

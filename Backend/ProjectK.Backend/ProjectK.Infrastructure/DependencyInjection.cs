@@ -70,14 +70,6 @@ public static class DependencyInjection
         // and shares the request DbContext, so they are deliberately not registered individually.
         services.AddScoped<UnitOfWork>();
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
-        // The member module's facade is the same instance, so its writes still commit with the rest
-        // of the request. What it buys is that no one else can reach the member table at all.
-        services.AddScoped<IMemberUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
-        // The same for money: only the dues module can reach its tables.
-        services.AddScoped<IDuesUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
-        services.AddScoped<IScoreUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
-        // The journal writes on the request context and is saved by whoever saves the request.
-        services.AddScoped<IAuditUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
 
         services.AddScoped<IJwtService, JwtService>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();

@@ -1,6 +1,7 @@
 using MediatR;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Events.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Events;
@@ -13,9 +14,9 @@ public sealed class AccountContactSyncEventHandler :
     INotificationHandler<DomainEventNotification<AccountEmailChanged>>,
     INotificationHandler<DomainEventNotification<AccountPhoneChanged>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public AccountContactSyncEventHandler(IMemberUnitOfWork unitOfWork)
+    public AccountContactSyncEventHandler(IUnitOfWork unitOfWork)
     {
         _unitOfWork = unitOfWork;
     }

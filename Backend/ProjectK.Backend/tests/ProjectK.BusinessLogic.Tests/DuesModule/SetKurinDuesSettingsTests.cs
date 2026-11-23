@@ -14,7 +14,7 @@ public class SetKurinDuesSettingsTests
 {
     private static readonly Guid Kurin = Guid.NewGuid();
     private readonly Mock<IKurinDuesSettingsRepository> _settings = new();
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
+    private readonly Mock<IUnitOfWork> _dues = new();
     private readonly Mock<ICurrentUserContext> _user = new();
 
     public SetKurinDuesSettingsTests()

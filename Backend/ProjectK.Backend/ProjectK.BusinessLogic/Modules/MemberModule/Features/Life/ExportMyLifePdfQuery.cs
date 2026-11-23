@@ -4,6 +4,7 @@ using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
@@ -11,11 +12,11 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Life;
 
@@ -37,7 +38,7 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
 
     private readonly ICurrentMember _owner;
     private readonly ISender _sender;
-    private readonly IMemberUnitOfWork _members;
+    private readonly IUnitOfWork _members;
     private readonly IKurinDirectory _kurins;
     private readonly IHonoursCatalog _honours;
     private readonly IProbesCatalogReader _probes;
@@ -48,7 +49,7 @@ public sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePd
     public ExportMyLifePdfQueryHandler(
         ICurrentMember owner,
         ISender sender,
-        IMemberUnitOfWork members,
+        IUnitOfWork members,
         IKurinDirectory kurins,
         IHonoursCatalog honours,
         IProbesCatalogReader probes,

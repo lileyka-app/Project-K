@@ -8,9 +8,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule.Requests;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.DuesModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Concession;
 
@@ -38,14 +38,14 @@ public sealed class GrantDuesConcessionCommandValidator : AbstractValidator<Gran
 public sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantDuesConcessionCommand, ServiceResult<Guid>>
 {
     private readonly DuesAccess _access;
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
     private readonly IKraiProfileDirectory _profiles;
     private readonly ICurrentUserContext _currentUser;
 
     public GrantDuesConcessionCommandHandler(
         DuesAccess access,
-        IDuesUnitOfWork dues,
+        IUnitOfWork dues,
         IMembershipDirectory memberships,
         IKraiProfileDirectory profiles,
         ICurrentUserContext currentUser)

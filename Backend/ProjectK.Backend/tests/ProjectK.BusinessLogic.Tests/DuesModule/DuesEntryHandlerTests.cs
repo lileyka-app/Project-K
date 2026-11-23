@@ -31,7 +31,7 @@ public class DuesEntryHandlerTests
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 5, 10, 12, 0, 0, TimeSpan.Zero));
     private readonly List<DuesEntry> _entries = [];
     private readonly List<DuesCharge> _charges = [];
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
+    private readonly Mock<IUnitOfWork> _dues = new();
     private readonly Mock<ICurrentUserContext> _user = new();
 
     public DuesEntryHandlerTests()
@@ -61,7 +61,7 @@ public class DuesEntryHandlerTests
         groups.Setup(g => g.GetByKeyAsync(_group.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_group);
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.Groups).Returns(groups.Object);
-        return new DuesAccess(uow.Object, _dues.Object, _user.Object, Mock.Of<IDuesKurinShape>());
+        return new DuesAccess(uow.Object, _user.Object, Mock.Of<IDuesKurinShape>());
     }
 
     private DuesEntryWriter Writer()

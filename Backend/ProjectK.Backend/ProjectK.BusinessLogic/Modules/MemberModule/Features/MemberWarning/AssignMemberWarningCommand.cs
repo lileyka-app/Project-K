@@ -9,11 +9,11 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
 
@@ -39,14 +39,14 @@ public sealed class AssignMemberWarningCommandHandler : IRequestHandler<AssignMe
             [MemberWarningLevel.Level3] = 12
         };
 
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IResourceAccessService _access;
     private readonly IKurinAudit _audit;
 
     public AssignMemberWarningCommandHandler(
-        IMemberUnitOfWork unitOfWork,
+        IUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IResourceAccessService access,

@@ -15,9 +15,10 @@ namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 /// The real journal — actor, subject and redaction worked out by <see cref="KurinAudit"/> — with the
 /// write caught in a list instead of a database, and the people it names held here.
 /// </summary>
-internal sealed class JournalRecorder : IKurinAuditRepository, IAuditUnitOfWork
+internal sealed class JournalRecorder : IKurinAuditRepository
 {
     private readonly List<KurinPersonModel> _people = [];
+    private readonly Mock<IUnitOfWork> _reader = new();
 
     public JournalRecorder(ICurrentUserContext user, CurrentMember? actors = null)
     {
@@ -32,7 +33,9 @@ internal sealed class JournalRecorder : IKurinAuditRepository, IAuditUnitOfWork
             .ReturnsAsync((Guid userKey, CancellationToken _) => _people.FirstOrDefault(p => p.UserKey == userKey)?.Person);
 
         Actors = actors ?? new CurrentMember(user, People.Object, Mock.Of<IMembershipDirectory>());
-        Audit = new KurinAudit(Actors, user, People.Object, Placements.Object, this);
+        _reader.Setup(x => x.KurinAudit).Returns(this);
+        _reader.Setup(x => x.KurinJournal).Returns(() => new RecordedJournal(this));
+        Audit = new KurinAudit(Actors, user, People.Object, Placements.Object, _reader.Object);
     }
 
     /// <summary>What reached the writer, in order.</summary>
@@ -61,12 +64,16 @@ internal sealed class JournalRecorder : IKurinAuditRepository, IAuditUnitOfWork
     public List<IReadOnlyCollection<Guid>> SubjectReads { get; } = [];
 
     /// <summary>The journal's unit of work: writes land in <see cref="Entries"/>, reads come back from them.</summary>
-    public IAuditUnitOfWork Reader => this;
+    public IUnitOfWork Reader => _reader.Object;
 
-    public IKurinAuditRepository KurinAudit => this;
+    /// <summary>Lets <paramref name="unitOfWork"/> write to and read back this journal, for a handler that takes one unit of work.</summary>
+    public JournalRecorder Serves(Mock<IUnitOfWork> unitOfWork)
+    {
+        unitOfWork.SetupGet(x => x.KurinAudit).Returns(this);
+        unitOfWork.SetupGet(x => x.KurinJournal).Returns(() => new RecordedJournal(this));
+        return this;
+    }
 
-    /// <summary>The journal read back: what was recorded, as the database would return it.</summary>
-    public IKurinJournalRepository KurinJournal => new RecordedJournal(this);
 
     private sealed class RecordedJournal(JournalRecorder recorder) : IKurinJournalRepository
     {

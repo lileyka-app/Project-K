@@ -19,17 +19,16 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.IdentityModule;
-using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
 public class UpsertMemberProfileCommandHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _uowMock;
     private readonly Mock<IResourceAccessService> _access = new();
     private readonly Mock<IUnitOfWork> _kurinDataMock;
     private readonly Mock<IMemberRepository> _memberRepoMock;
@@ -45,7 +44,6 @@ public class UpsertMemberProfileCommandHandlerTests
 
     public UpsertMemberProfileCommandHandlerTests()
     {
-        _uowMock = new Mock<IMemberUnitOfWork>();
         _kurinDataMock = new Mock<IUnitOfWork>();
         _memberRepoMock = new Mock<IMemberRepository>();
         _groupRepoMock = new Mock<IGroupRepository>();
@@ -53,14 +51,14 @@ public class UpsertMemberProfileCommandHandlerTests
         _eventsMock = new Mock<IDomainEventPublisher>();
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(Guid.NewGuid());
 
-        _uowMock.Setup(u => u.Members).Returns(_memberRepoMock.Object);
+        _kurinDataMock.Setup(u => u.Members).Returns(_memberRepoMock.Object);
         _kurinDataMock.Setup(u => u.Groups).Returns(_groupRepoMock.Object);
         _kurinDataMock.Setup(u => u.Memberships).Returns(_membershipsMock.Object);
         _kurinDataMock.Setup(u => u.Kurins).Returns(_kurinsMock.Object);
         _membershipsMock
             .Setup(m => m.GetActiveForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
-        _uowMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        _kurinDataMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         _journal = new JournalRecorder(_currentUserContextMock.Object);
         _access.Setup(a => a.CheckSeniorYouthRecordAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
@@ -69,7 +67,6 @@ public class UpsertMemberProfileCommandHandlerTests
     }
 
     private UpsertMemberProfileCommandHandler Handler(IMemberFieldAccess fieldAccess) => new(
-        _uowMock.Object,
         _kurinDataMock.Object,
         _currentUserContextMock.Object,
         _eventsMock.Object,
@@ -358,7 +355,7 @@ public class UpsertMemberProfileCommandHandlerTests
         result.ErrorCode.Should().Be(MemberErrors.SeniorYouthRecord);
         existing.PlastLevelHistory.Select(entry => entry.PlastLevel).Should().Equal(PlastLevel.Starshoplastun);
         existing.ProfileVerificationStatus.Should().Be(MemberProfileVerificationStatus.VerifiedCurrent);
-        _uowMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _kurinDataMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -835,7 +832,7 @@ public class UpsertMemberProfileCommandHandlerTests
 
         ExistingMemberIs(null, cmd.MemberKey);
         GroupIs(group);
-        _uowMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(0);
+        _kurinDataMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(0);
 
         var result = await _handler.Handle(cmd, CancellationToken.None);
 

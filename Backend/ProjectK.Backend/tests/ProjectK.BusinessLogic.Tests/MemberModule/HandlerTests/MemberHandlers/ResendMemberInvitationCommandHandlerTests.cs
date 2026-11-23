@@ -5,6 +5,7 @@ using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.IdentityModule;
@@ -15,7 +16,7 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 /// <summary>A letter that went to a mistyped address is replaced by one sent to the address on the record.</summary>
 public class ResendMemberInvitationCommandHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _uowMock = new();
+    private readonly Mock<IUnitOfWork> _uowMock = new();
     private readonly Mock<IMemberRepository> _memberRepoMock = new();
     private readonly Mock<IAccountProvisioningService> _accountsMock = new();
     private readonly Mock<IEmailService> _emailServiceMock = new();

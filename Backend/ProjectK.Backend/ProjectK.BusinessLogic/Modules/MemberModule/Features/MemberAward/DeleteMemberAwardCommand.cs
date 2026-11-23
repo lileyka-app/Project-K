@@ -9,10 +9,10 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 
@@ -31,7 +31,7 @@ public sealed class DeleteMemberAwardCommand : IRequest<ServiceResult<Unit>>
 /// </summary>
 public sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMemberAwardCommand, ServiceResult<Unit>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
     private readonly IMemberDirectory _members;
     private readonly IResourceAccessService _access;
@@ -40,7 +40,6 @@ public sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMemb
     private readonly IKurinRepository _kurins;
 
     public DeleteMemberAwardCommandHandler(
-        IMemberUnitOfWork unitOfWork,
         ICurrentUserContext currentUser,
         IMemberDirectory members,
         IResourceAccessService access,
@@ -49,7 +48,7 @@ public sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMemb
         IUnitOfWork kurinData)
     {
         _kurins = kurinData.Kurins;
-        _unitOfWork = unitOfWork;
+        _unitOfWork = kurinData;
         _currentUser = currentUser;
         _members = members;
         _access = access;

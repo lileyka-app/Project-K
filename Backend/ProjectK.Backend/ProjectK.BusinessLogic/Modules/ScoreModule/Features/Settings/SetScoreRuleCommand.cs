@@ -36,11 +36,11 @@ public sealed class SetScoreRuleCommandValidator : AbstractValidator<SetScoreRul
 public sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleCommand, ServiceResult<Unit>>
 {
     private readonly ScoreAccess _access;
-    private readonly IScoreUnitOfWork _score;
+    private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public SetScoreRuleCommandHandler(ScoreAccess access, IScoreUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
+    public SetScoreRuleCommandHandler(ScoreAccess access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _score = score;

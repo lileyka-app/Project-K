@@ -31,7 +31,6 @@ public sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadgeRe
         ICurrentUserContext currentUserContext,
         IBlobReadLinks links,
         ICurrentPermissions permissions,
-        IAuditUnitOfWork audit,
         IResourceScopeReader scopeReader)
     {
         _unitOfWork = unitOfWork;
@@ -40,7 +39,7 @@ public sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadgeRe
         _scopeReader = scopeReader;
         _links = links;
         _permissions = permissions;
-        _journal = audit.KurinJournal;
+        _journal = unitOfWork.KurinJournal;
     }
 
     public async Task<ServiceResult<IEnumerable<BadgeProgressDto>>> Handle(GetBadgeReviewQueueQuery request, CancellationToken cancellationToken)

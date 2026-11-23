@@ -16,9 +16,9 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -34,7 +34,7 @@ public class GetMemberDossierHandlerTests
     private static readonly Guid KurinKey = Guid.NewGuid();
     private static readonly Guid GroupKey = Guid.NewGuid();
 
-    private readonly Mock<IMemberUnitOfWork> _uow = new();
+    private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IMemberRepository> _members = new();
     private readonly Mock<IMembershipDirectory> _memberships = new();
     private readonly Mock<IMemberProgressDirectory> _progress = new();

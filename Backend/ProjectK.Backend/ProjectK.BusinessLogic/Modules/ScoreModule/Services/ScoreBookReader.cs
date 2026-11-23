@@ -2,18 +2,19 @@ using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ScoreModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Models.ScoreModule;
+using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
 /// <summary>Opens a kurin's <see cref="ScoreBook"/>: the one place that knows what a read needs.</summary>
 public sealed class ScoreBookReader
 {
-    private readonly IScoreUnitOfWork _score;
+    private readonly IUnitOfWork _score;
     private readonly IAgendaDirectory _agenda;
     private readonly IKurinDirectory _kurins;
     private readonly IMembershipDirectory _memberships;
@@ -22,7 +23,7 @@ public sealed class ScoreBookReader
     private readonly TimeProvider _time;
 
     public ScoreBookReader(
-        IScoreUnitOfWork score,
+        IUnitOfWork score,
         IAgendaDirectory agenda,
         IKurinDirectory kurins,
         IMembershipDirectory memberships,

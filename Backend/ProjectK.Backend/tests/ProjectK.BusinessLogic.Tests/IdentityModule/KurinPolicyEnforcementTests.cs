@@ -5,8 +5,8 @@ using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
@@ -30,7 +30,7 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 public class KurinPolicyEnforcementTests
 {
     private readonly PolicyAccess _access = new();
-    private readonly Mock<IMemberUnitOfWork> _unitOfWork = new();
+    private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMemberRepository> _memberRepository = new();
     private readonly Mock<IMemberWarningRepository> _warnings = new();
     private readonly Mock<IMemberAwardRepository> _awards = new();
@@ -315,14 +315,14 @@ public class KurinPolicyEnforcementTests
                 .Select(key => new BadgeProgress { MemberKey = key, BadgeId = "badge", Status = BadgeProgressStatus.Submitted, SubmittedAtUtc = DateTime.UtcNow })
                 .ToList());
         var unitOfWork = new Mock<IUnitOfWork>();
+        new JournalRecorder(actor).Serves(unitOfWork);
         unitOfWork.SetupGet(x => x.BadgeProgresses).Returns(progresses.Object);
         var scopes = ScopeFacts.Repository();
         scopes.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), _access.KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => ScopeFacts.Leading(_access.LedGroups.ToArray()));
 
         var handler = new GetBadgeReviewQueueQueryHandler(
-            UnitOfWorks.WithScopes(scopes.Object, unitOfWork), members.Object, actor, FakeBlobReadLinks.Instance, _access.PermissionsFor(actor),
-            new JournalRecorder(actor).Reader, ScopeFacts.Reader(scopes.Object));
+            UnitOfWorks.WithScopes(scopes.Object, unitOfWork), members.Object, actor, FakeBlobReadLinks.Instance, _access.PermissionsFor(actor), ScopeFacts.Reader(scopes.Object));
         return await handler.Handle(new GetBadgeReviewQueueQuery(_access.KurinKey), CancellationToken.None);
     }
 

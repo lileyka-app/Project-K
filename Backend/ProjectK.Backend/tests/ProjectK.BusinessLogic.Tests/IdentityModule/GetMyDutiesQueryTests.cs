@@ -55,8 +55,8 @@ public class GetMyDutiesQueryTests
     private readonly List<ScoreAttendance> _marks = [];
     private readonly List<ScoreNotHeldOccurrence> _notHeld = [];
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IScoreUnitOfWork> _score = new();
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
+    private readonly Mock<IUnitOfWork> _score = new();
+    private readonly Mock<IUnitOfWork> _dues = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly List<DismissedDuty> _dismissed = [];
     private readonly Mock<IMemberProgressDirectory> _progress = new();

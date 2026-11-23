@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 /// <summary>What the member side does when an account is activated or changes its contacts.</summary>
 public class AccountEventHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _unitOfWork = new();
+    private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMemberRepository> _members = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Guid _userKey = Guid.NewGuid();

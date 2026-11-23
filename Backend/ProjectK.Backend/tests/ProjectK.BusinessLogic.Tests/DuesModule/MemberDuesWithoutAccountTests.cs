@@ -30,11 +30,10 @@ public class MemberDuesWithoutAccountTests
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.KurinKey).Returns(Kurin);
-        var dues = new Mock<IDuesUnitOfWork> { DefaultValue = DefaultValue.Mock };
+        var dues = new Mock<IUnitOfWork> { DefaultValue = DefaultValue.Mock };
         var unitOfWork = new Mock<IUnitOfWork> { DefaultValue = DefaultValue.Mock };
 
         return new GetMemberDuesQueryHandler(
-            dues.Object,
             new DuesLedgerReader(dues.Object, Mock.Of<IDuesAccrual>()),
             unitOfWork.Object,
             _memberships.Object,

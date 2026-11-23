@@ -32,7 +32,6 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberAwardHand
 /// </summary>
 public class SeniorAwardHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMemberRepository> _members = new();
     private readonly Mock<IMemberAwardRepository> _awards = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
@@ -53,8 +52,8 @@ public class SeniorAwardHandlerTests
     public SeniorAwardHandlerTests()
     {
         _member = new Member { MemberKey = Guid.NewGuid(), UserKey = _ownerUserKey, FirstName = "Ірина", LastName = "Федорів", DateOfBirth = new DateOnly(1990, 3, 1) };
-        _unitOfWork.SetupGet(u => u.Members).Returns(_members.Object);
-        _unitOfWork.SetupGet(u => u.MemberAwards).Returns(_awards.Object);
+        _kurinData.SetupGet(u => u.Members).Returns(_members.Object);
+        _kurinData.SetupGet(u => u.MemberAwards).Returns(_awards.Object);
         _members.Setup(m => m.GetByKeyAsync(_member.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(_member);
         _awards.Setup(a => a.Create(It.IsAny<MemberAward>(), It.IsAny<CancellationToken>()))
             .Callback((MemberAward award, CancellationToken _) => _stored.Add(award));
@@ -86,11 +85,11 @@ public class SeniorAwardHandlerTests
             .ReturnsAsync(ResourceAccessDecisionModel.Deny("Refused by the test."));
 
     private UpsertMemberAwardCommandHandler Upsert() => new(
-        _unitOfWork.Object, _currentUser.Object, _events.Object, UnitOfWorks.WithScopes(_scope.Object, _kurinData), _access.Object,
+_currentUser.Object, _events.Object, UnitOfWorks.WithScopes(_scope.Object, _kurinData), _access.Object,
         (_journal = new JournalRecorder(_currentUser.Object)).Audit, _honours.Object, ScopeFacts.Reader(_scope.Object), TimeProvider.System);
 
     private DeleteMemberAwardCommandHandler Delete() => new(
-        _unitOfWork.Object, _currentUser.Object, _directory.Object, _access.Object,
+_currentUser.Object, _directory.Object, _access.Object,
         (_journal = new JournalRecorder(_currentUser.Object)).Audit, _honours.Object, _kurinData.Object);
 
     private Task<Common.Models.Shared.ServiceResult<MemberAwardDto>> Record(string? catalogId, MemberAwardLevel? level = null) =>
@@ -287,7 +286,7 @@ public class SeniorAwardHandlerTests
     {
         await Record("orden-sv-yuriia-bronza");
         var review = new ReviewMemberAwardCommandHandler(
-            _unitOfWork.Object, _directory.Object, _currentUser.Object, _events.Object, _access.Object,
+            _kurinData.Object, _directory.Object, _currentUser.Object, _events.Object, _access.Object,
             new JournalRecorder(_currentUser.Object).Audit);
 
         var result = await review.Handle(
@@ -330,7 +329,7 @@ public class SeniorAwardHandlerTests
         _directory.Setup(m => m.FindByAccountAsync(_ownerUserKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(_member.MemberKey, _ownerUserKey, "Ірина", "Федорів", "i@example.com", null));
         _awards.Setup(a => a.GetByMemberKeyAsync(_member.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(() => _stored.ToList());
-        var pin = new ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.PinMyAwardCommandHandler(_unitOfWork.Object, new CurrentMember(_currentUser.Object, _directory.Object, Mock.Of<IMembershipDirectory>()));
+        var pin = new ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.PinMyAwardCommandHandler(_kurinData.Object, new CurrentMember(_currentUser.Object, _directory.Object, Mock.Of<IMembershipDirectory>()));
 
         var result = await pin.Handle(new ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.PinMyAwardCommand { CatalogId = "usp-hramota-podiaky", Pinned = true }, CancellationToken.None);
 

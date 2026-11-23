@@ -5,9 +5,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.KurinModule;
+using ProjectK.Common.Exceptions;
 using ProjectK.Common.Models.DuesModule;
 using ProjectK.Common.Models.KurinModule;
-using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
@@ -31,13 +31,13 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// </remarks>
 public sealed class DuesAccrual : IDuesAccrual
 {
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
     private readonly TimeProvider _time;
     private readonly IKraiProfileDirectory _profiles;
     private readonly IDuesKurinShape _shape;
 
-    public DuesAccrual(IDuesUnitOfWork dues, IMembershipDirectory memberships, TimeProvider time, IKraiProfileDirectory profiles, IDuesKurinShape shape)
+    public DuesAccrual(IUnitOfWork dues, IMembershipDirectory memberships, TimeProvider time, IKraiProfileDirectory profiles, IDuesKurinShape shape)
     {
         _dues = dues;
         _memberships = memberships;

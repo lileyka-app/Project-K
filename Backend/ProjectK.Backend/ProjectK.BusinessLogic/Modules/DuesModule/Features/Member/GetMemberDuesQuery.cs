@@ -24,8 +24,6 @@ public sealed record GetMemberDuesQuery(Guid MemberKey) : IRequest<ServiceResult
 public sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQuery, ServiceResult<MemberDuesDto>>
 {
     private const int RecentEntries = 8;
-
-    private readonly IDuesUnitOfWork _dues;
     private readonly DuesLedgerReader _ledgers;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
@@ -36,7 +34,6 @@ public sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQue
     private readonly IKraiProfileDirectory _profiles;
 
     public GetMemberDuesQueryHandler(
-        IDuesUnitOfWork dues,
         DuesLedgerReader ledgers,
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
@@ -46,7 +43,6 @@ public sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQue
         TimeProvider time,
         IKraiProfileDirectory profiles)
     {
-        _dues = dues;
         _ledgers = ledgers;
         _unitOfWork = unitOfWork;
         _memberships = memberships;
@@ -77,7 +73,7 @@ public sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQue
         }
 
         var ledger = await _ledgers.OpenAsync(kurinKey, cancellationToken);
-        var entries = await _dues.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
+        var entries = await _unitOfWork.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
         var groupNames = (await _unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
             .ToDictionary(g => g.GroupKey, g => g.Name);
 

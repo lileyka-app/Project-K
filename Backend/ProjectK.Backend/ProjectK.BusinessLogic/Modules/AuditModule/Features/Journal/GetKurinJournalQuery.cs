@@ -9,10 +9,10 @@ using ProjectK.Common.Entities.AuditModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.ProbesAndBadgesModule;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.ProbesAndBadgesModule;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AuditModule.Features.Journal;
 
@@ -49,7 +49,6 @@ public sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJourna
         ICurrentPermissions permissions,
         IUnitOfWork unitOfWork,
         ICurrentMember currentMember,
-        IAuditUnitOfWork audit,
         IProbesCatalogReader probes,
         IBadgesCatalogReader badges,
         IResourceScopeReader scopeReader)
@@ -58,7 +57,7 @@ public sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJourna
         _permissions = permissions;
         _scopeReader = scopeReader;
         _currentMember = currentMember;
-        _journal = audit.KurinJournal;
+        _journal = unitOfWork.KurinJournal;
         _probes = probes;
         _badges = badges;
     }

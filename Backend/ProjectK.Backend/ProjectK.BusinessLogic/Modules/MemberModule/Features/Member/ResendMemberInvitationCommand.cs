@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
@@ -19,13 +20,13 @@ public sealed record ResendMemberInvitationCommand(Guid MemberKey) : IRequest<Se
 public sealed class ResendMemberInvitationCommandHandler
     : IRequestHandler<ResendMemberInvitationCommand, ServiceResult<Guid>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IAccountProvisioningService _accounts;
     private readonly IEmailService _emailService;
     private readonly ILogger<ResendMemberInvitationCommandHandler> _logger;
 
     public ResendMemberInvitationCommandHandler(
-        IMemberUnitOfWork unitOfWork,
+        IUnitOfWork unitOfWork,
         IAccountProvisioningService accounts,
         IEmailService emailService,
         ILogger<ResendMemberInvitationCommandHandler> logger)

@@ -1,4 +1,5 @@
 using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Contracts.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
@@ -8,10 +9,10 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// </summary>
 public sealed class DuesLedgerReader
 {
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly IDuesAccrual _accrual;
 
-    public DuesLedgerReader(IDuesUnitOfWork dues, IDuesAccrual accrual)
+    public DuesLedgerReader(IUnitOfWork dues, IDuesAccrual accrual)
     {
         _dues = dues;
         _accrual = accrual;

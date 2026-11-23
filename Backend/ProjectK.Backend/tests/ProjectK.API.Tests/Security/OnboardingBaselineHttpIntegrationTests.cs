@@ -268,9 +268,7 @@ public class OnboardingBaselineHttpIntegrationTests
             mockUserManager.Setup(m => m.AddToRoleAsync(It.IsAny<AppUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
             mockUserManager.Setup(m => m.FindByIdAsync(It.IsAny<string>())).ReturnsAsync(new AppUser { Id = dummyInvitation.TargetUserKey.Value, Email = "test@example.com" });
             mockUserManager.Setup(m => m.AddPasswordAsync(It.IsAny<AppUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
-            var mockMemberUnitOfWork = new Mock<IMemberUnitOfWork>();
-            mockMemberUnitOfWork.Setup(u => u.Members).Returns(mockMemberRepo.Object);
-            builder.Services.AddSingleton(mockMemberUnitOfWork.Object);
+            mockUnitOfWork.Setup(u => u.Members).Returns(mockMemberRepo.Object);
             builder.Services.AddSingleton(mockUnitOfWork.Object);
             builder.Services.AddSingleton(mockEmailService.Object);
             // A new entry tells the administrators through the bell; the host has no notification store.

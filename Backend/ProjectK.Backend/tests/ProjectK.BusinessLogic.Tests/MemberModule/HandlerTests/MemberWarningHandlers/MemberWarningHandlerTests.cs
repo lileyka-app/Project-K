@@ -12,14 +12,14 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberWarningHandlers;
 
 public class MemberWarningHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _unitOfWorkMock;
+    private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IMemberRepository> _memberRepositoryMock;
     private readonly Mock<IMemberWarningRepository> _memberWarningRepositoryMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
@@ -34,7 +34,7 @@ public class MemberWarningHandlerTests
 
     public MemberWarningHandlerTests()
     {
-        _unitOfWorkMock = new Mock<IMemberUnitOfWork>();
+        _unitOfWorkMock = new Mock<IUnitOfWork>();
         _memberRepositoryMock = new Mock<IMemberRepository>();
         _memberWarningRepositoryMock = new Mock<IMemberWarningRepository>();
         _currentUserContextMock = new Mock<ICurrentUserContext>();

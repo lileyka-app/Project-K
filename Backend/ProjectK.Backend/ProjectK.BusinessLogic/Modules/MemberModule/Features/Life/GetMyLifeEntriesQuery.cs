@@ -1,5 +1,6 @@
 using MediatR;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
@@ -12,9 +13,9 @@ public sealed record GetMyLifeEntriesQuery : IRequest<ServiceResult<IReadOnlyLis
 public sealed class GetMyLifeEntriesQueryHandler : IRequestHandler<GetMyLifeEntriesQuery, ServiceResult<IReadOnlyList<MemberLifeEntryDto>>>
 {
     private readonly ICurrentMember _owner;
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public GetMyLifeEntriesQueryHandler(ICurrentMember owner, IMemberUnitOfWork unitOfWork)
+    public GetMyLifeEntriesQueryHandler(ICurrentMember owner, IUnitOfWork unitOfWork)
     {
         _owner = owner;
         _unitOfWork = unitOfWork;

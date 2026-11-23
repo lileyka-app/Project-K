@@ -7,9 +7,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
@@ -24,7 +24,7 @@ public sealed class GetMemberByKeyQuery : IRequest<ServiceResult<MemberDto>>
 
 public sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKeyQuery, ServiceResult<MemberDto>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IMemberFieldAccess _fieldAccess;
@@ -38,7 +38,6 @@ public sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKeyQ
     private readonly TimeProvider _time;
 
     public GetMemberByKeyQueryHandler(
-        IMemberUnitOfWork unitOfWork,
         IBlobReadLinks links,
         ICurrentUserContext currentUserContext,
         IMemberFieldAccess fieldAccess,
@@ -55,7 +54,7 @@ public sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKeyQ
         _time = time;
         _accounts = accounts;
         _tagVisibility = tagVisibility;
-        _unitOfWork = unitOfWork;
+        _unitOfWork = kurinData;
         _links = links;
         _currentUserContext = currentUserContext;
         _fieldAccess = fieldAccess;

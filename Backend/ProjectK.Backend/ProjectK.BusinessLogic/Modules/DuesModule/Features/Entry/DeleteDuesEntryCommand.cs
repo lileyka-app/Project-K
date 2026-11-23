@@ -13,11 +13,11 @@ public sealed record DeleteDuesEntryCommand(Guid GroupKey, Guid EntryKey) : IReq
 public sealed class DeleteDuesEntryCommandHandler : IRequestHandler<DeleteDuesEntryCommand, ServiceResult<Unit>>
 {
     private readonly DuesAccess _access;
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public DeleteDuesEntryCommandHandler(DuesAccess access, IDuesUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
+    public DeleteDuesEntryCommandHandler(DuesAccess access, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _dues = dues;

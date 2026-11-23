@@ -9,8 +9,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -23,7 +23,7 @@ public class MemberLevelConfirmationTests
     private static readonly Guid KurinKey = Guid.NewGuid();
     private static readonly DateTime Now = new(2026, 11, 17, 10, 0, 0, DateTimeKind.Utc);
 
-    private readonly Mock<IMemberUnitOfWork> _unitOfWork = new();
+    private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMemberRepository> _members = new();
     private readonly Mock<IResourceAccessService> _access = new();
     private readonly Mock<ICurrentPermissions> _permissions = new();

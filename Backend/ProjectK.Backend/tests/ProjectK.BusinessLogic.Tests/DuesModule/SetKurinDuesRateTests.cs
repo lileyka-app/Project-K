@@ -9,9 +9,9 @@ using ProjectK.Common.Dtos.DuesModule.Requests;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Models.DuesModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -23,7 +23,6 @@ public class SetKurinDuesRateTests
     private static readonly DuesQuarterModel Q2 = new(2026, 2);
 
     private readonly List<KurinDuesRate> _rates = [];
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
     private readonly Mock<IDuesKurinShape> _shape = new();
     private readonly Mock<ProjectK.Common.Contracts.Shared.IUnitOfWork> _unitOfWork = new();
     private readonly Mock<ICurrentUserContext> _user = new();
@@ -37,13 +36,13 @@ public class SetKurinDuesRateTests
             .ReturnsAsync(() => _rates.OrderBy(r => r.FromQuarter).ToList());
         rates.Setup(r => r.Create(It.IsAny<KurinDuesRate>(), It.IsAny<CancellationToken>()))
             .Callback<KurinDuesRate, CancellationToken>((r, _) => _rates.Add(r));
-        _dues.SetupGet(d => d.KurinDuesRates).Returns(rates.Object);
+        _unitOfWork.SetupGet(d => d.KurinDuesRates).Returns(rates.Object);
         _user.SetupGet(u => u.KurinKey).Returns(Kurin);
         _user.SetupGet(u => u.UserId).Returns(Guid.NewGuid());
     }
 
     private Task<Common.Models.Shared.ServiceResult<MediatR.Unit>> Send(SetKurinDuesRateRequest request) =>
-        new SetKurinDuesRateCommandHandler(_dues.Object, _user.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object, _unitOfWork.Object, _accrual.Object)
+        new SetKurinDuesRateCommandHandler(_user.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object, _unitOfWork.Object, _accrual.Object)
             .Handle(new SetKurinDuesRateCommand(Kurin, request), CancellationToken.None);
 
     private static QuarterRequest From(DuesQuarterModel q) => new() { Year = q.Year, Number = q.Number };

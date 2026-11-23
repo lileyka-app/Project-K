@@ -27,10 +27,10 @@ public sealed class SetGroupDuesRateCommandValidator : AbstractValidator<SetGrou
 public sealed class SetGroupDuesRateCommandHandler : IRequestHandler<SetGroupDuesRateCommand, ServiceResult<Unit>>
 {
     private readonly DuesAccess _access;
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
 
-    public SetGroupDuesRateCommandHandler(DuesAccess access, IDuesUnitOfWork dues, ICurrentUserContext currentUser)
+    public SetGroupDuesRateCommandHandler(DuesAccess access, IUnitOfWork dues, ICurrentUserContext currentUser)
     {
         _access = access;
         _dues = dues;

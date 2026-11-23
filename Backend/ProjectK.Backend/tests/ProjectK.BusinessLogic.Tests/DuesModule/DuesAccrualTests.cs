@@ -7,6 +7,7 @@ using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.DuesModule;
@@ -37,7 +38,7 @@ public class DuesAccrualTests
     private readonly List<DuesEntry> _entries = [];
     private readonly List<DuesCharge> _elsewhere = [];
     private readonly List<MembershipDto> _history = [];
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
+    private readonly Mock<IUnitOfWork> _dues = new();
     private readonly Mock<IDuesKurinShape> _shape = new();
 
     // No row: the kurin pays наперед.

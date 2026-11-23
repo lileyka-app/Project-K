@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Moq;
+using ProjectK.BusinessLogic.Modules.DuesModule;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
@@ -12,9 +13,8 @@ using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.KraiModule;
-using ProjectK.BusinessLogic.Modules.DuesModule;
 using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -26,7 +26,7 @@ public class KurinDuesHandlerTests
 
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 10, 6, 12, 0, 0, TimeSpan.Zero));
     private readonly List<DuesEntry> _entries = [];
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
+    private readonly Mock<IUnitOfWork> _dues = new();
     private readonly Mock<IDuesKurinShape> _shape = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private string _upstream = KraiDuesRules.Stanytsia;
@@ -43,7 +43,7 @@ public class KurinDuesHandlerTests
         _user.SetupGet(u => u.KurinKey).Returns(Kurin);
     }
 
-    private DuesAccess Access() => new(Mock.Of<IUnitOfWork>(), _dues.Object, _user.Object, Mock.Of<IDuesKurinShape>());
+    private DuesAccess Access() => new(_dues.Object, _user.Object, Mock.Of<IDuesKurinShape>());
 
     private IReadOnlyCollection<Guid> _collectorKurins = [Kurin];
 

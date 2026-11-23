@@ -96,7 +96,7 @@ flowchart TB
 | `DuesModule` | 6 · 22 · 4,1 тис. | вкладка: ставки, нарахування, операції гурткової й курінної каси, баланс людини; у старшому курені (без гуртків) рахунок людини в касі куреня (нарахування з `GroupKey = null`), ставки за тегом (`KurinDuesRate.TagKey`, тег запамʼятовує `DuesCharge.RateTagKey`, несплачений квартал переоцінюється), там платить і провід; статті для краю й передачі просто краю; годинник кварталів і формат чисел краю (`DuesKrai`); пільги краю, надані людям, і звіт, скільки вони зняли (`GetKraiConcessionReportQuery`, віддає `KraiController`); «моя вкладка» на головній. Передачі й записи, які чекають підтвердження, віддає в обовʼязки `DuesDutyReader` |
 | `ScoreModule` | 7 · 22 · 3,2 тис. | точкування: присутність на подіях, бали вручну й автоматично, таблиця гуртків, книга КВ. Події, їхні повторення й категорії бере з `IAgendaDirectory` (`AgendaEventSummaryModel`, `AgendaEventOccurrenceModel`, `AgendaCategorySummaryModel`), а не з таблиць агенди; «мої бали» на головній. Події без відміченої присутності віддає в обовʼязки `AttendanceDutyReader` |
 | `KraiModule` | 2 · 11 · 1,2 тис. | краї й профілі країв: які вмілості бачать курені, валюта, часовий пояс, формат чисел, поля картки, куди курені передають вкладку і які пільги дає край; ревізії профілю й відновлення давнішої; які поля прибирає зі своєї картки курінь. Додати й перейменувати край (`CreateKraiCommand`, `RenameKraiCommand`), публічний список для форми заявки (`GetKraiNamesQuery`); 28 країв засіває міграція |
-| `AuditModule` | 1 · 1 · 0,3 тис. | журнал дій куреня: хто, що й коли змінив (`KurinAuditEvent`). Інші модулі пишуть у нього через `IKurinAudit` перед своїм `SaveChanges`, читають — через `IAuditUnitOfWork.KurinJournal`; таблицю бачить лише цей модуль |
+| `AuditModule` | 1 · 1 · 0,3 тис. | журнал дій куреня: хто, що й коли змінив (`KurinAuditEvent`). Інші модулі пишуть у нього через `IKurinAudit` перед своїм `SaveChanges`, читають — через `IUnitOfWork.KurinJournal`; таблицю бачить лише цей модуль |
 
 У `API/Controllers/` є ще три теки без двійника в `BusinessLogic`: `DemoModule`, `DevModule` і
 `TestModule` — контролери, які існують лише в окремих середовищах і беруть запити з `IdentityModule`.
@@ -198,7 +198,7 @@ BusinessLogic/Modules/<M>/
 | `IBadgesCatalog`, `IProbesCatalog`, `IHonoursCatalog` | каталог | фіксовані довідники вмілостей, проб і відзначень |
 | `IDuesDirectory` | вкладка | які квартали закриті без боргу (для точкування) |
 | `IKraiProfileDirectory` | край | профіль краю чи куреня з усіма значеннями: вмілості, валюта, пояс, формат чисел, поля картки, вкладка (куди передають, пільги) |
-| `IKurinJournalRepository` | журнал | записи журналу дій за предметами (історія на картці проби й вмілості) і сторінка журналу з фільтрами; доступний лише як `IAuditUnitOfWork.KurinJournal` |
+| `IKurinJournalRepository` | журнал | записи журналу дій за предметами (історія на картці проби й вмілості) і сторінка журналу з фільтрами; на `IUnitOfWork.KurinJournal`; читати його поза журналом можуть лише проби й вмілості (`AuditBoundaryRules`) |
 
 Контракти запису:
 
@@ -218,10 +218,8 @@ BusinessLogic/Modules/<M>/
 Сутності правило `Entities_ShouldNotNavigateIntoAnotherModule` читає рефлексією: навігація з однієї
 теки `Common/Entities/<Module>` в іншу валить тест.
 
-Вкладка має свій фасад `IDuesUnitOfWork`, як мембер — `IMemberUnitOfWork`, журнал —
-`IAuditUnitOfWork`, точкування — `IScoreUnitOfWork`: до їхніх таблиць нема дороги з `IUnitOfWork`.
-Фасади прибирає фаза 5 плану ARCH — чужих таблиць і так не пускає тест межі модулів, тож лишиться
-один `IUnitOfWork`. Гуртки, курені й членства вкладка тримає ключами без зовнішніх ключів — історія
+Таблиці вкладки лежать у спільному `IUnitOfWork`; чужий модуль до них не дістається, бо тест
+`Modules_ShouldUseOnlyTheirOwnRepositories` валить звернення до чужого репозиторію. Гуртки, курені й членства вкладка тримає ключами без зовнішніх ключів — історія
 грошей переживає видалений гурток.
 
 Точкування теж тримає ключі без зовнішніх ключів. Правила
@@ -371,7 +369,7 @@ HTTP
   ↓  поведінки MediatR (BusinessLogic/Behaviors), ззовні всередину:
   ↓     RequestTimingBehavior → ValidationBehavior (FluentValidation; невдача — 400 ValidationFailed,
   ↓     хендлер не викликається) → TransactionBehavior (лише для ITransactionalRequest)
-  ↓  хендлер Features/<Area>/…Command.cs або …Query.cs: доменне рішення; дані — через фасади UoW
+  ↓  хендлер Features/<Area>/…Command.cs або …Query.cs: доменне рішення; дані — через `IUnitOfWork`
   ↓     і контракти інших модулів; людина за токеном — ICurrentMember
   ↓  <Area>Mapping: ToDto(…) для відповіді, ApplyTo(…) для зміни сутності
   ↓  IUnitOfWork.SaveChangesAsync → інтерсептори збереження (публічний код, гуртки членства)
@@ -496,7 +494,7 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 |---|---|---|
 | База | SQL Server, EF Core 10, міграції в збірці. Модель — по класу `IEntityTypeConfiguration` на сутність, `AppDbContext` бере їх зі збірки | `Infrastructure/Persistence`, `Infrastructure/Persistence/Configurations/<Module>`, `Infrastructure/Persistence/Migrations` |
 | Інтерсептори збереження | правила, які мають спрацювати на кожному збереженні, хоч би хто зберігав: публічний код нового члена (`MemberPublicIdInterceptor`) і гуртки членства для архіву (`MembershipGroupStintInterceptor`). Підключає їх `AddAppDbContextInterceptors` — у хості, у фабриці для `dotnet ef` і в тестах | `Infrastructure/Persistence/Interceptors` |
-| Доступ до даних | репозиторії поверх `BaseEntityRepository<T>`, по теці на модуль, лише через фасади UoW: `IUnitOfWork` і модульні `IMemberUnitOfWork`, `IDuesUnitOfWork`, `IScoreUnitOfWork`, `IAuditUnitOfWork` (`KurinAudit` пише журнал, `KurinJournal` читає). Усі пʼять реалізує один `UnitOfWork` на запит, тож зміна й запис журналу комітяться одним `SaveChanges`. Транзакцію на весь запит дає `TransactionBehavior` для `ITransactionalRequest` | `Infrastructure/Persistence/Repositories/<Module>`, `Infrastructure/Persistence/UnitOfWork.cs` |
+| Доступ до даних | репозиторії поверх `BaseEntityRepository<T>`, по теці на модуль, лише через один `IUnitOfWork` (`KurinAudit` пише журнал, `KurinJournal` читає; модуль бере тільки свої репозиторії — `Modules_ShouldUseOnlyTheirOwnRepositories`). Його реалізує один `UnitOfWork` на запит, тож зміна й запис журналу комітяться одним `SaveChanges`. Транзакцію на весь запит дає `TransactionBehavior` для `ITransactionalRequest` | `Infrastructure/Persistence/Repositories/<Module>`, `Infrastructure/Persistence/UnitOfWork.cs` |
 | Сховища | сесії й посилання на календар — `RefreshTokenStore`, `CalendarFeedStore`; каталог у памʼяті — `CatalogStore`. Стан у памʼяті процесу тримає модуль, якому він належить: позначки зміни прав (`AccessChangeStore`), живі зони небезпечного режиму архіву (`ArchiveDangerZoneStore`) | `Infrastructure/Persistence/Repositories/<Module>` (`RefreshTokenStore`, `CalendarFeedStore`), `Infrastructure/Integrations/Catalog` (`CatalogStore`); `BusinessLogic/Modules/<Module>/Services` |
 | Сесії | рядок на кожен вхід (`IRefreshTokenStore`); вихід обриває одну, зміна пароля, підтверджена зміна пошти й призупинення акаунта адміністратором — усі; призупинений (`OnboardingStatus.Suspended`) не проходить ні вхід, ні другий фактор, ні оновлення токена. Перемикач акаунтів тримає сесії інших акаунтів цього браузера в httpOnly-cookie `savedSessions` (`SavedSessionsCookie`, до 5, по одній на акаунт): `login?addAccount=true` відкладає поточну, `auth/accounts/switch` міняє місцями, вихід обриває всі. Зміна безпеки (`RefreshTokenInvalidation`) публікує `AccountSessionsEnded`; з неї агенда вимикає посилання на календар (`ICalendarFeedStore`, лише хеш токена) і кладе сповіщення в дзвіночок | `Infrastructure/Persistence/Repositories/IdentityModule`, `API/Security` |
 | Календар назовні | ICS-файл за секретним посиланням `GET /api/calendar/feed/{token}.ics` — анонімно, бо Google, Apple й Outlook забирають його зі своїх серверів без cookie; ліміт `CalendarFeedLimit` рахує за посиланням, не за IP. Свій серіалізатор RFC 5545 (`IcsRules`), повтори розгорнуті на сервері (`AgendaRecurrenceRules`), тож у файлі ні RRULE, ні VTIMEZONE. Вимкнене посилання 90 днів віддає подію-повідомлення замість мовчання | `AgendaModule/Features/CalendarFeed`, `API/Controllers/AgendaModule/CalendarFeedController` |

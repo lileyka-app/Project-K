@@ -48,6 +48,7 @@ public class SubmitBadgeProgressHandlerTests
         _journal = new JournalRecorder(
             _currentUserContextMock.Object,
             new CurrentMember(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
+        _journal.Serves(_unitOfWorkMock);
 
         _handler = new SubmitBadgeProgressCommandHandler(
             _unitOfWorkMock.Object,
@@ -57,7 +58,6 @@ public class SubmitBadgeProgressHandlerTests
             _eventsMock.Object,
             _kurinCatalogMock.Object,
             _journal.Audit,
-            _journal.Reader,
             _badges.Object);
 
         OfferedBadges("badge-1");

@@ -10,11 +10,11 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 
@@ -31,7 +31,7 @@ public sealed class ReviewMemberAwardCommand : IRequest<ServiceResult<MemberAwar
 
 public sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemberAwardCommand, ServiceResult<MemberAwardDto>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberDirectory _members;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
@@ -39,7 +39,7 @@ public sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemb
     private readonly IKurinAudit _audit;
 
     public ReviewMemberAwardCommandHandler(
-        IMemberUnitOfWork unitOfWork,
+        IUnitOfWork unitOfWork,
         IMemberDirectory members,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,

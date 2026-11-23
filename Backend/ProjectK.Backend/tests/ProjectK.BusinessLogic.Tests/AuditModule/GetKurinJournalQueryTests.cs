@@ -13,10 +13,10 @@ using ProjectK.Common.Entities.AuditModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.AuditModule;
 
@@ -56,7 +56,7 @@ public class GetKurinJournalQueryTests
         scopes.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => ScopeFacts.Leading(_access.LedGroups.ToArray()));
 
-        var handler = new GetKurinJournalQueryHandler(user, _access.PermissionsFor(user), UnitOfWorks.WithScopes(scopes.Object), new CurrentMember(user, _members.Object, Mock.Of<IMembershipDirectory>()), UnitOfWorks.WithJournal(_reader.Object), _probes.Object, _badges.Object, ScopeFacts.Reader(scopes.Object));
+        var handler = new GetKurinJournalQueryHandler(user, _access.PermissionsFor(user), UnitOfWorks.WithScopes(scopes.Object, UnitOfWorks.WithJournal(_reader.Object)), new CurrentMember(user, _members.Object, Mock.Of<IMembershipDirectory>()), _probes.Object, _badges.Object, ScopeFacts.Reader(scopes.Object));
         return handler.Handle(query ?? Query(), CancellationToken.None);
     }
 

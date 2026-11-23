@@ -1,6 +1,7 @@
 using MediatR;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
@@ -18,12 +19,12 @@ public sealed class MoveMemberAccountEmailCommandHandler
     : IRequestHandler<MoveMemberAccountEmailCommand, ServiceResult<Guid>>
 {
     private readonly IMediator _mediator;
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IAccountProvisioningService _accounts;
 
     public MoveMemberAccountEmailCommandHandler(
         IMediator mediator,
-        IMemberUnitOfWork unitOfWork,
+        IUnitOfWork unitOfWork,
         IAccountProvisioningService accounts)
     {
         _mediator = mediator;

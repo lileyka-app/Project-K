@@ -203,7 +203,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 `IKurinAudit.RecordAsync` перед власним `SaveChangesAsync`, тож запис і зміна комітяться разом. Дія —
 рядок з `AuditActionRules`, розділ — `AuditArea`; зміни — `AuditChangeRules` (лише змінене, особисті поля як
 «змінено» без значень). Історія на картці проби й вмілості читається з того ж журналу
-(`IAuditUnitOfWork.KurinJournal`). Строк — 365 днів, див. [зберігання](/dev/operations/data-retention/).
+(`IUnitOfWork.KurinJournal`). Строк — 365 днів, див. [зберігання](/dev/operations/data-retention/).
 
 ## Локальні дев-інструменти
 

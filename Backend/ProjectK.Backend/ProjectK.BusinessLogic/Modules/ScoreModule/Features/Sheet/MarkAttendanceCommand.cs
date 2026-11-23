@@ -13,9 +13,9 @@ using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Exceptions;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 
@@ -40,7 +40,7 @@ public sealed class MarkAttendanceCommandValidator : AbstractValidator<MarkAtten
 public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceCommand, ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>>
 {
     private readonly ScoreAccess _access;
-    private readonly IScoreUnitOfWork _score;
+    private readonly IUnitOfWork _score;
     private readonly IAgendaDirectory _agenda;
     private readonly IMembershipDirectory _memberships;
     private readonly ScoreBookReader _books;
@@ -51,7 +51,7 @@ public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanc
 
     public MarkAttendanceCommandHandler(
         ScoreAccess access,
-        IScoreUnitOfWork score,
+        IUnitOfWork score,
         IAgendaDirectory agenda,
         IMembershipDirectory memberships,
         ScoreBookReader books,

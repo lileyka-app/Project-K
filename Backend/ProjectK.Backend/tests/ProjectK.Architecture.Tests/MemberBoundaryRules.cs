@@ -33,8 +33,8 @@ public class MemberBoundaryRules
 {
     /// <summary>
     /// Everyone outside the member's own module who still reads member data directly. Emptied by
-    /// MM-03: every one of them now asks <c>IMemberDirectory</c>. It stays empty — MM-06 removes the
-    /// last way back in by taking <c>Members</c> off <c>IUnitOfWork</c>.
+    /// MM-03: every one of them now asks <c>IMemberDirectory</c>. It stays empty: <c>Members</c> sits on the
+    /// one <c>IUnitOfWork</c>, and this rule is what keeps every other module off it.
     /// </summary>
     private static readonly string[] ReachesMemberDataDirectly = [];
 
@@ -108,11 +108,11 @@ public class MemberBoundaryRules
     }
 
     private static readonly Regex MemberSide = new(
-        @"^ProjectK\.(Common\.\w+|BusinessLogic\.Modules|Infrastructure\.Repositories|Infrastructure\.Persistence\.Configurations|API\.Controllers)\.MemberModule(\.|$)",
+        @"^ProjectK\.(Common\.\w+|BusinessLogic\.Modules|Infrastructure\.Persistence\.Repositories|Infrastructure\.Persistence\.Configurations|API\.Controllers)\.MemberModule(\.|$)",
         RegexOptions.CultureInvariant);
 
     private static readonly Regex KurinSide = new(
-        @"^ProjectK\.(Common\.\w+|BusinessLogic\.Modules|Infrastructure\.Repositories|Infrastructure\.Persistence\.Configurations|API\.Controllers)\.KurinModule(\.|$)",
+        @"^ProjectK\.(Common\.\w+|BusinessLogic\.Modules|Infrastructure\.Persistence\.Repositories|Infrastructure\.Persistence\.Configurations|API\.Controllers)\.KurinModule(\.|$)",
         RegexOptions.CultureInvariant);
 
     /// <summary>

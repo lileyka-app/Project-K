@@ -1,5 +1,6 @@
 using System.Text.Json;
 using ProjectK.Common.Contracts.ScoreModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.ScoreModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
@@ -26,7 +27,7 @@ public static class ScoreTrail
 
     /// <summary>Appends one event: <paramref name="row"/> is serialized as it stands now.</summary>
     public static void Record(
-        IScoreUnitOfWork score,
+        IUnitOfWork score,
         Guid kurinKey,
         string subject,
         Guid subjectKey,

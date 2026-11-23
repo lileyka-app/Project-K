@@ -42,7 +42,7 @@ public sealed class ScoreRuleHandlerTests
         rules.Setup(r => r.Delete(It.IsAny<ScoreRule>(), It.IsAny<CancellationToken>()))
             .Callback((ScoreRule rule, CancellationToken _) => _rules.Remove(rule));
 
-        var score = new Mock<IScoreUnitOfWork>();
+        var score = new Mock<IUnitOfWork>();
         score.SetupGet(s => s.ScoreRules).Returns(rules.Object);
         score.SetupGet(s => s.ScoreTrailEvents).Returns(Mock.Of<IScoreTrailEventRepository>());
         score.Setup(s => s.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);

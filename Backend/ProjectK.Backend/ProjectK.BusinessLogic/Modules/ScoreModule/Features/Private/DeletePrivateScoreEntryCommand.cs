@@ -13,11 +13,11 @@ public sealed record DeletePrivateScoreEntryCommand(Guid KurinKey, Guid EntryKey
 public sealed class DeletePrivateScoreEntryCommandHandler : IRequestHandler<DeletePrivateScoreEntryCommand, ServiceResult<Unit>>
 {
     private readonly ScoreAccess _access;
-    private readonly IScoreUnitOfWork _score;
+    private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public DeletePrivateScoreEntryCommandHandler(ScoreAccess access, IScoreUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
+    public DeletePrivateScoreEntryCommandHandler(ScoreAccess access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _score = score;

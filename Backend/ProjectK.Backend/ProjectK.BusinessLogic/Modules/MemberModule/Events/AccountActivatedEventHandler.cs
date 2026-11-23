@@ -15,10 +15,10 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Events;
 /// </summary>
 public sealed class AccountActivatedEventHandler : INotificationHandler<DomainEventNotification<AccountActivated>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IDomainEventPublisher _events;
 
-    public AccountActivatedEventHandler(IMemberUnitOfWork unitOfWork, IDomainEventPublisher events)
+    public AccountActivatedEventHandler(IUnitOfWork unitOfWork, IDomainEventPublisher events)
     {
         _unitOfWork = unitOfWork;
         _events = events;

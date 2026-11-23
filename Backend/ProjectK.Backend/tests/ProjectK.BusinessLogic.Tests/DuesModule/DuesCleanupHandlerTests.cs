@@ -72,7 +72,7 @@ public class DuesCleanupHandlerTests
         entries
             .Setup(r => r.GetForMembershipsAsync(It.Is<IReadOnlyCollection<Guid>>(k => k.Contains(membershipKey)), It.IsAny<CancellationToken>()))
             .ReturnsAsync([payment]);
-        var dues = new Mock<IDuesUnitOfWork>();
+        var dues = new Mock<IUnitOfWork>();
         dues.SetupGet(d => d.DuesCharges).Returns(charges.Object);
         dues.SetupGet(d => d.DuesConcessions).Returns(concessions.Object);
         dues.SetupGet(d => d.DuesConcessionGrants).Returns(grants.Object);

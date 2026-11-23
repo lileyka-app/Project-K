@@ -39,7 +39,7 @@ public class PrivateScoreTests
     private readonly List<ScoreEntry> _publicEntries = [];
     private readonly List<KurinMembershipModel> _memberships = [];
     private readonly List<KurinPersonModel> _people = [];
-    private readonly Mock<IScoreUnitOfWork> _score = new();
+    private readonly Mock<IUnitOfWork> _score = new();
     private readonly Mock<IResourceAccessService> _resourceAccess = new();
     private readonly Guid _oksana;
     private readonly PrivateScoreCriterion _leadership = new() { KurinKey = Kurin, Name = "Лідерство" };

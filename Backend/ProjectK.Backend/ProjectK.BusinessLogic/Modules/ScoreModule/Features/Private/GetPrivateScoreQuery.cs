@@ -2,6 +2,7 @@ using FluentValidation;
 using MediatR;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.ScoreModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Enums.IdentityModule;
@@ -16,9 +17,9 @@ public sealed class GetPrivateScoreQueryHandler : IRequestHandler<GetPrivateScor
 {
     private readonly ScoreAccess _access;
     private readonly ScoreBookReader _books;
-    private readonly IScoreUnitOfWork _score;
+    private readonly IUnitOfWork _score;
 
-    public GetPrivateScoreQueryHandler(ScoreAccess access, ScoreBookReader books, IScoreUnitOfWork score)
+    public GetPrivateScoreQueryHandler(ScoreAccess access, ScoreBookReader books, IUnitOfWork score)
     {
         _access = access;
         _books = books;

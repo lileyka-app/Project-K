@@ -29,13 +29,13 @@ public sealed class SetDuesConcessionCommandValidator : AbstractValidator<SetDue
 public sealed class SetDuesConcessionCommandHandler : IRequestHandler<SetDuesConcessionCommand, ServiceResult<Unit>>
 {
     private readonly DuesAccess _access;
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentUserContext _currentUser;
 
     public SetDuesConcessionCommandHandler(
         DuesAccess access,
-        IDuesUnitOfWork dues,
+        IUnitOfWork dues,
         IMembershipDirectory memberships,
         ICurrentUserContext currentUser)
     {

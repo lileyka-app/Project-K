@@ -13,15 +13,14 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
 public class GetMemberByKeyHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _uowMock;
     private readonly Mock<IMemberRepository> _memberRepoMock;
     private readonly Mock<IUnitOfWork> _kurinDataMock = new();
     private readonly Mock<IMembershipRepository> _membershipsMock = new();
@@ -36,8 +35,7 @@ public class GetMemberByKeyHandlerTests
     {
         _memberRepoMock = new Mock<IMemberRepository>();
         _mentorRepoMock = new Mock<IMentorAssignmentRepository>();
-        _uowMock = new Mock<IMemberUnitOfWork>();
-        _uowMock.Setup(u => u.Members).Returns(_memberRepoMock.Object);
+        _kurinDataMock.Setup(u => u.Members).Returns(_memberRepoMock.Object);
 
         _currentUserContextMock = new Mock<ICurrentUserContext>();
         _currentUserContextMock.Setup(c => c.IsInRole(It.IsAny<string>())).Returns(true);
@@ -267,7 +265,6 @@ public class GetMemberByKeyHandlerTests
     }
 
     private GetMemberByKeyQueryHandler Handler(IMemberFieldAccess fieldAccess, MembershipDto? record = null, DateOnly? today = null) => new(
-        _uowMock.Object,
         FakeBlobReadLinks.Instance,
         _currentUserContextMock.Object,
         fieldAccess,

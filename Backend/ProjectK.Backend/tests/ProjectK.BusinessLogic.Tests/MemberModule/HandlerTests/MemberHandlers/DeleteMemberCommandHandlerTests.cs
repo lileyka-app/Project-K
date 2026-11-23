@@ -11,8 +11,8 @@ using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -25,7 +25,6 @@ public class DeleteMemberHandlerTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
     private readonly Mock<IMemberDirectory> _memberDirectory = new();
-    private readonly Mock<IMemberUnitOfWork> _memberData = new();
     private readonly Mock<IMemberRepository> _memberRepository = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<IAgendaItemRepository> _agendaItemRepositoryMock = new();
@@ -43,7 +42,7 @@ public class DeleteMemberHandlerTests
         _memberDirectory
             .Setup(d => d.ExistsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
-        _memberData.SetupGet(m => m.Members).Returns(_memberRepository.Object);
+        _unitOfWorkMock.SetupGet(m => m.Members).Returns(_memberRepository.Object);
         _memberRepository
             .Setup(r => r.GetByKeyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid key, CancellationToken _) => new Member { MemberKey = key });
@@ -51,7 +50,7 @@ public class DeleteMemberHandlerTests
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.KurinKey).Returns(_kurinKey);
         _journal = new JournalRecorder(user.Object);
-        _handler = new DeleteMemberCommandHandler(_unitOfWorkMock.Object, _memberData.Object, _memberDirectory.Object, _journal.Audit, _events.Object);
+        _handler = new DeleteMemberCommandHandler(_unitOfWorkMock.Object, _memberDirectory.Object, _journal.Audit, _events.Object);
     }
 
     [Fact]

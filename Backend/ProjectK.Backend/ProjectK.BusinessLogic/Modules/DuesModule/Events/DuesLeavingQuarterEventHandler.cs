@@ -3,6 +3,7 @@ using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Events.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Events;
@@ -16,11 +17,11 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Events;
 /// </summary>
 public sealed class DuesLeavingQuarterEventHandler : INotificationHandler<DomainEventNotification<MembershipLeft>>
 {
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly DuesLedgerReader _ledgers;
     private readonly IKraiProfileDirectory _profiles;
 
-    public DuesLeavingQuarterEventHandler(IDuesUnitOfWork dues, DuesLedgerReader ledgers, IKraiProfileDirectory profiles)
+    public DuesLeavingQuarterEventHandler(IUnitOfWork dues, DuesLedgerReader ledgers, IKraiProfileDirectory profiles)
     {
         _dues = dues;
         _ledgers = ledgers;

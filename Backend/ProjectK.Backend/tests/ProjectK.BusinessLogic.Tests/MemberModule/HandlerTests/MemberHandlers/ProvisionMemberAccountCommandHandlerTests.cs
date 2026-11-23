@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
 public class ProvisionMemberAccountCommandHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _uowMock = new();
+    private readonly Mock<IUnitOfWork> _uowMock = new();
     private readonly Mock<IMemberRepository> _memberRepoMock = new();
     private readonly Mock<IUnitOfWork> _kurinDataMock = new();
     private readonly Mock<IMembershipRepository> _membershipsMock = new();

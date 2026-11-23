@@ -1,12 +1,13 @@
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule.Requests;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
@@ -16,12 +17,12 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// </summary>
 public sealed class DuesEntryWriter
 {
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
     private readonly IKraiProfileDirectory _profiles;
     private readonly IDuesKurinShape _shape;
 
-    public DuesEntryWriter(IDuesUnitOfWork dues, IMembershipDirectory memberships, IKraiProfileDirectory profiles, IDuesKurinShape shape)
+    public DuesEntryWriter(IUnitOfWork dues, IMembershipDirectory memberships, IKraiProfileDirectory profiles, IDuesKurinShape shape)
     {
         _dues = dues;
         _memberships = memberships;

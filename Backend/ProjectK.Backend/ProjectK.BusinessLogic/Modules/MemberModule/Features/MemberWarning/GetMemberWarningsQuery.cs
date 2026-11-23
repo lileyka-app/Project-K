@@ -1,5 +1,6 @@
 using MediatR;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
@@ -18,9 +19,9 @@ public sealed class GetMemberWarningsQuery : IRequest<ServiceResult<IEnumerable<
 
 public sealed class GetMemberWarningsQueryHandler : IRequestHandler<GetMemberWarningsQuery, ServiceResult<IEnumerable<MemberWarningDto>>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public GetMemberWarningsQueryHandler(IMemberUnitOfWork unitOfWork)
+    public GetMemberWarningsQueryHandler(IUnitOfWork unitOfWork)
     {
         _unitOfWork = unitOfWork;
     }

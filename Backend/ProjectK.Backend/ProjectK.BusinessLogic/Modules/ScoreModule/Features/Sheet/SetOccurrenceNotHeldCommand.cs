@@ -9,10 +9,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Exceptions;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Exceptions;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 
@@ -27,7 +27,7 @@ public sealed record SetOccurrenceNotHeldCommand(Guid KurinKey, Guid AgendaItemK
 public sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOccurrenceNotHeldCommand, ServiceResult<Unit>>
 {
     private readonly ScoreAccess _access;
-    private readonly IScoreUnitOfWork _score;
+    private readonly IUnitOfWork _score;
     private readonly IAgendaDirectory _agenda;
     private readonly IKurinDirectory _kurins;
     private readonly ICurrentUserContext _currentUser;
@@ -37,7 +37,7 @@ public sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOccu
 
     public SetOccurrenceNotHeldCommandHandler(
         ScoreAccess access,
-        IScoreUnitOfWork score,
+        IUnitOfWork score,
         IAgendaDirectory agenda,
         IKurinDirectory kurins,
         ICurrentUserContext currentUser,

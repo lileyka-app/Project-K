@@ -110,7 +110,7 @@ public class SeniorDuesSeamTests
             .ReturnsAsync(new MemberSummaryModel(MemberKey, userKey, "Ірина", "Коваль", "i@example.org", null));
         members.Setup(m => m.GetLevelsAsync(MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
-        var dues = new Mock<IDuesUnitOfWork>();
+        var dues = new Mock<IUnitOfWork>();
         var rates = new Mock<IKurinDuesRateRepository>();
         rates.Setup(r => r.GetForKurinAsync(KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(
         [

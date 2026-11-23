@@ -9,12 +9,12 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
+using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Extensions;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
@@ -22,7 +22,6 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
 public sealed class MemberProfileVerificationService : IMemberProfileVerificationService
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IBlobReadLinks _links;
@@ -34,7 +33,6 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
     private readonly IOfficeDirectory _offices;
 
     public MemberProfileVerificationService(
-        IMemberUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IBlobReadLinks links,
@@ -47,7 +45,6 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
         _offices = offices;
         _fieldAccess = fieldAccess;
         _audit = audit;
-        _unitOfWork = unitOfWork;
         _currentUserContext = currentUserContext;
         _events = events;
         _links = links;
@@ -61,7 +58,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
         string? note,
         CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
+        var member = await _kurinData.Members.GetByKeyAsync(memberKey, cancellationToken);
         var (validation, groupKey) = await ValidateAsync(member, cancellationToken);
         if (validation is not null)
         {
@@ -91,7 +88,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
         Guid memberKey,
         CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
+        var member = await _kurinData.Members.GetByKeyAsync(memberKey, cancellationToken);
         var (validation, groupKey) = await ValidateAsync(member, cancellationToken);
         if (validation is not null)
         {
@@ -194,8 +191,8 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
 
     private async Task<ServiceResult<MemberDto>> SaveAsync(MemberEntity member, Guid? groupKey, CancellationToken cancellationToken)
     {
-        _unitOfWork.Members.Update(member, cancellationToken);
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        _kurinData.Members.Update(member, cancellationToken);
+        var changes = await _kurinData.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
             return ServiceResult<MemberDto>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The verification could not be saved.");

@@ -9,9 +9,9 @@ using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
@@ -25,7 +25,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 /// </summary>
 public sealed class PlastLevelConfirmationService
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IResourceAccessService _access;
     private readonly ICurrentPermissions _permissions;
     private readonly ICurrentUserContext _currentUser;
@@ -33,7 +33,7 @@ public sealed class PlastLevelConfirmationService
     private readonly TimeProvider _time;
 
     public PlastLevelConfirmationService(
-        IMemberUnitOfWork unitOfWork,
+        IUnitOfWork unitOfWork,
         IResourceAccessService access,
         ICurrentPermissions permissions,
         ICurrentUserContext currentUser,

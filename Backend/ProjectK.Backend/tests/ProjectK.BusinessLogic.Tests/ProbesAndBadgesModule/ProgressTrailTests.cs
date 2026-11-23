@@ -136,11 +136,12 @@ public class ProgressTrailTests
         var progresses = new Mock<IBadgeProgressRepository>();
         progresses.Setup(x => x.GetByMemberKeyAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync([first, second, third]);
         var unitOfWork = new Mock<IUnitOfWork>();
+        journal.Serves(unitOfWork);
         unitOfWork.SetupGet(x => x.BadgeProgresses).Returns(progresses.Object);
         var members = new Mock<IMemberDirectory>();
         members.Setup(x => x.ExistsAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
-        var result = await new GetBadgeProgressesQueryHandler(unitOfWork.Object, members.Object, journal.Reader)
+        var result = await new GetBadgeProgressesQueryHandler(unitOfWork.Object, members.Object)
             .Handle(new GetBadgeProgressesQuery(_memberKey), CancellationToken.None);
 
         var read = Assert.Single(journal.SubjectReads);
@@ -174,6 +175,7 @@ public class ProgressTrailTests
         progresses.Setup(x => x.GetByMemberKeysAsync(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([waiting, alsoWaiting, done]);
         var unitOfWork = new Mock<IUnitOfWork>();
+        journal.Serves(unitOfWork);
         unitOfWork.SetupGet(x => x.BadgeProgresses).Returns(progresses.Object);
         var permissions = new Mock<ICurrentPermissions>();
         permissions.Setup(x => x.ReachAsync(It.IsAny<KurinCapability>(), It.IsAny<CancellationToken>()))
@@ -181,7 +183,7 @@ public class ProgressTrailTests
 
         var result = await new GetBadgeReviewQueueQueryHandler(
                 UnitOfWorks.WithScopes(Mock.Of<IResourceScopeRepository>(), unitOfWork), members.Object, user.Object, FakeBlobReadLinks.Instance,
-                permissions.Object, journal.Reader, Mock.Of<IResourceScopeReader>())
+                permissions.Object, Mock.Of<IResourceScopeReader>())
             .Handle(new GetBadgeReviewQueueQuery(_kurinKey), CancellationToken.None);
 
         var read = Assert.Single(journal.SubjectReads);
@@ -208,12 +210,13 @@ public class ProgressTrailTests
         var points = new Mock<IProbePointProgressRepository>();
         points.Setup(x => x.GetByMemberAndProbeAsync(_memberKey, "probe-1", It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var unitOfWork = new Mock<IUnitOfWork>();
+        journal.Serves(unitOfWork);
         unitOfWork.SetupGet(x => x.ProbeProgresses).Returns(probes.Object);
         unitOfWork.SetupGet(x => x.ProbePointProgresses).Returns(points.Object);
         var members = new Mock<IMembershipDirectory>();
         members.Setup(x => x.FindInYouthKurinAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(KurinPeople.In(_memberKey, _kurinKey));
 
-        var result = await new GetProbeProgressQueryHandler(unitOfWork.Object, members.Object, journal.Reader)
+        var result = await new GetProbeProgressQueryHandler(unitOfWork.Object, members.Object)
             .Handle(new GetProbeProgressQuery(_memberKey, "probe-1"), CancellationToken.None);
 
         Assert.Equal([progress.ProbeProgressKey], Assert.Single(journal.SubjectReads));

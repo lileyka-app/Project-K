@@ -12,8 +12,8 @@ using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
@@ -55,13 +55,13 @@ public class UpdateProbePointSignatureHandlerTests
         _journal = new JournalRecorder(
             _currentUserContextMock.Object,
             new CurrentMember(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
+        _journal.Serves(_unitOfWorkMock);
 
         _handler = new UpdateProbePointSignatureCommandHandler(
             _unitOfWorkMock.Object,
             _memberships.Object,
             _journal.Actors,
             _journal.Audit,
-            _journal.Reader,
             Mock.Of<IProbesCatalogReader>(),
             _line.Object);
     }

@@ -1,6 +1,7 @@
 using MediatR;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.ScoreModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Events.KurinModule;
 
@@ -13,10 +14,10 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Events;
 public sealed class RecordScoreGroupMoveEventHandler
     : INotificationHandler<DomainEventNotification<MembershipMovedToGroup>>
 {
-    private readonly IScoreUnitOfWork _score;
+    private readonly IUnitOfWork _score;
     private readonly TimeProvider _time;
 
-    public RecordScoreGroupMoveEventHandler(IScoreUnitOfWork score, TimeProvider time)
+    public RecordScoreGroupMoveEventHandler(IUnitOfWork score, TimeProvider time)
     {
         _score = score;
         _time = time;

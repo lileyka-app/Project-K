@@ -12,12 +12,12 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
+using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Extensions;
 using GroupEntity = ProjectK.Common.Entities.KurinModule.Group;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
@@ -62,7 +62,6 @@ public sealed class UpsertMemberProfileCommand : IRequest<ServiceResult<MemberPr
 public sealed class UpsertMemberProfileCommandHandler
     : IRequestHandler<UpsertMemberProfileCommand, ServiceResult<MemberProfileWriteModel>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
     // Placement is the kurin's to record, so writing a member still means asking the kurin
     // which гурток is meant and telling it where the person now stands.
     private readonly IUnitOfWork _kurinData;
@@ -76,7 +75,6 @@ public sealed class UpsertMemberProfileCommandHandler
     private readonly IResourceAccessService _access;
 
     public UpsertMemberProfileCommandHandler(
-        IMemberUnitOfWork unitOfWork,
         IUnitOfWork kurinData,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
@@ -91,7 +89,6 @@ public sealed class UpsertMemberProfileCommandHandler
         _audit = audit;
         _accounts = accounts;
         _profiles = profiles;
-        _unitOfWork = unitOfWork;
         _kurinData = kurinData;
         _memberships = kurinData.Memberships;
         _currentUserContext = currentUserContext;
@@ -102,7 +99,7 @@ public sealed class UpsertMemberProfileCommandHandler
         UpsertMemberProfileCommand request,
         CancellationToken cancellationToken)
     {
-        var existing = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
+        var existing = await _kurinData.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         var before = existing is null ? null : MemberTrail.Of(existing);
 
         // Where they already stand. The record does not say any more, so it is read from the
@@ -205,7 +202,7 @@ public sealed class UpsertMemberProfileCommandHandler
 
             existing.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(existing.PlastLevelHistory);
 
-            _unitOfWork.Members.Create(existing, cancellationToken);
+            _kurinData.Members.Create(existing, cancellationToken);
             isCreated = true;
         }
         else
@@ -296,7 +293,7 @@ public sealed class UpsertMemberProfileCommandHandler
                 existing.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(existing.PlastLevelHistory);
             }
 
-            _unitOfWork.Members.Update(existing, cancellationToken);
+            _kurinData.Members.Update(existing, cancellationToken);
         }
 
         if (MemberTrail.RecordOf(existing, before, kurinKey, _currentUserContext.KurinKey) is { } record)
@@ -315,7 +312,7 @@ public sealed class UpsertMemberProfileCommandHandler
                 cancellationToken);
         }
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await _kurinData.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
             return ServiceResult<MemberProfileWriteModel>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The member could not be saved.");

@@ -2,6 +2,7 @@ using MediatR;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Events.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Events;
@@ -14,10 +15,10 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Events;
 /// </summary>
 public sealed class DuesCleanupEventHandler : INotificationHandler<DomainEventNotification<MembershipsRemoved>>
 {
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly TimeProvider _time;
 
-    public DuesCleanupEventHandler(IDuesUnitOfWork dues, TimeProvider time)
+    public DuesCleanupEventHandler(IUnitOfWork dues, TimeProvider time)
     {
         _dues = dues;
         _time = time;

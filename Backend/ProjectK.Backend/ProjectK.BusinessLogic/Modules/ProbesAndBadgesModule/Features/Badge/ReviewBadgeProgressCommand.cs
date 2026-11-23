@@ -10,10 +10,10 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 
@@ -52,7 +52,6 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
         IDomainEventPublisher events,
         ICurrentMember actors,
         IKurinAudit audit,
-        IAuditUnitOfWork journal,
         IBadgesCatalogReader badges)
     {
         _unitOfWork = unitOfWork;
@@ -61,7 +60,7 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
         _events = events;
         _actors = actors;
         _audit = audit;
-        _journal = journal.KurinJournal;
+        _journal = unitOfWork.KurinJournal;
         _badges = badges;
     }
 

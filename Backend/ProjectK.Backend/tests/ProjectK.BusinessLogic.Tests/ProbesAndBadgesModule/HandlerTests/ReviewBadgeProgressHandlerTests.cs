@@ -11,8 +11,8 @@ using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
@@ -47,6 +47,7 @@ public class ReviewBadgeProgressHandlerTests
         _journal = new JournalRecorder(
             _currentUserContextMock.Object,
             new CurrentMember(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
+        _journal.Serves(_unitOfWorkMock);
 
         _handler = new ReviewBadgeProgressCommandHandler(
             _unitOfWorkMock.Object,
@@ -55,7 +56,6 @@ public class ReviewBadgeProgressHandlerTests
             _eventsMock.Object,
             _journal.Actors,
             _journal.Audit,
-            _journal.Reader,
             Mock.Of<IBadgesCatalogReader>());
     }
 

@@ -2,6 +2,7 @@ using MediatR;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KurinModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
@@ -13,10 +14,10 @@ public sealed record DeleteDuesConcessionGrantCommand(Guid BoxKey, Guid GrantKey
 public sealed class DeleteDuesConcessionGrantCommandHandler : IRequestHandler<DeleteDuesConcessionGrantCommand, ServiceResult<Unit>>
 {
     private readonly DuesAccess _access;
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
 
-    public DeleteDuesConcessionGrantCommandHandler(DuesAccess access, IDuesUnitOfWork dues, IMembershipDirectory memberships)
+    public DeleteDuesConcessionGrantCommandHandler(DuesAccess access, IUnitOfWork dues, IMembershipDirectory memberships)
     {
         _access = access;
         _dues = dues;

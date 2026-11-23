@@ -7,15 +7,15 @@ using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.KraiModule;
-using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -43,7 +43,7 @@ public class KraiConcessionReportTests
         IReadOnlyList<DuesConcession> concessions = _concessions;
         IReadOnlyList<DuesConcessionGrant> grants = _grants;
 
-        var dues = new Mock<IDuesUnitOfWork>();
+        var dues = new Mock<IUnitOfWork>();
         dues.SetupGet(d => d.KurinDuesRates).Returns(Mock.Of<IKurinDuesRateRepository>(r => r.GetForKurinAsync(Kurin.KurinKey, It.IsAny<CancellationToken>()) == Task.FromResult(kurinRates)));
         dues.SetupGet(d => d.GroupDuesRates).Returns(Mock.Of<IGroupDuesRateRepository>(r => r.GetForKurinAsync(Kurin.KurinKey, It.IsAny<CancellationToken>()) == Task.FromResult(groupRates)));
         dues.SetupGet(d => d.DuesConcessions).Returns(Mock.Of<IDuesConcessionRepository>(r => r.GetForKurinAsync(Kurin.KurinKey, It.IsAny<CancellationToken>()) == Task.FromResult(concessions)));

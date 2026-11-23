@@ -1,6 +1,7 @@
 using FluentValidation;
 using MediatR;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Dtos.MemberModule.Requests;
 using ProjectK.Common.Entities.MemberModule;
@@ -35,9 +36,9 @@ public sealed class SaveMyLifeEntryCommandValidator : AbstractValidator<SaveMyLi
 public sealed class SaveMyLifeEntryCommandHandler : IRequestHandler<SaveMyLifeEntryCommand, ServiceResult<MemberLifeEntryDto>>
 {
     private readonly ICurrentMember _owner;
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public SaveMyLifeEntryCommandHandler(ICurrentMember owner, IMemberUnitOfWork unitOfWork)
+    public SaveMyLifeEntryCommandHandler(ICurrentMember owner, IUnitOfWork unitOfWork)
     {
         _owner = owner;
         _unitOfWork = unitOfWork;

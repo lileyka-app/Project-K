@@ -54,4 +54,21 @@ public static class Baseline
 
         Hold(found, baseline, rule);
     }
+
+    /// <summary>
+    /// The same file, for a rule read from IL: a Release build may optimise a reference away that a
+    /// Debug build keeps, so only a new offender fails; a fixed entry is struck by hand.
+    /// </summary>
+    public static void HoldSubsetFile(IEnumerable<string> offenders, string name, string rule)
+    {
+        var path = Path.Combine(SourceTree.BackendRoot, "tests", "ProjectK.Architecture.Tests", "Baselines", name + ".txt");
+        var baseline = File.Exists(path)
+            ? File.ReadAllLines(path).Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith('#')).ToHashSet(StringComparer.Ordinal)
+            : [];
+        var added = offenders.Distinct().Where(entry => !baseline.Contains(entry)).OrderBy(entry => entry, StringComparer.Ordinal).ToList();
+        if (added.Count > 0)
+        {
+            Assert.Fail(rule + SourceTree.Report(added));
+        }
+    }
 }

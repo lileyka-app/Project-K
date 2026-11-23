@@ -1,6 +1,7 @@
 using MediatR;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KurinModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule.Requests;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.Shared;
@@ -16,7 +17,7 @@ internal static class DuesConcessionGrantRules
 
     /// <summary>Whether the person already holds this пільга in any of the quarters from..to, leaving out one grant.</summary>
     public static async Task<bool> OverlapsAsync(
-        IDuesUnitOfWork dues, Guid kurinKey, Guid membershipKey, string concessionKey, int from, int? to, Guid? except, CancellationToken cancellationToken)
+        IUnitOfWork dues, Guid kurinKey, Guid membershipKey, string concessionKey, int from, int? to, Guid? except, CancellationToken cancellationToken)
     {
         return (await dues.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken))
             .Any(g => g.MembershipKey == membershipKey
@@ -29,7 +30,7 @@ internal static class DuesConcessionGrantRules
     /// <summary>The grant, when it belongs to someone who stands in the гурток the caller keeps.</summary>
     public static async Task<(DuesConcessionGrant? Grant, ServiceResult<Unit>? Failure)> OpenAsync(
         DuesAccess access,
-        IDuesUnitOfWork dues,
+        IUnitOfWork dues,
         IMembershipDirectory memberships,
         Guid boxKey,
         Guid grantKey,

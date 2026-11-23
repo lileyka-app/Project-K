@@ -16,12 +16,12 @@ using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Models.Shared;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
@@ -41,7 +41,7 @@ public sealed class UpsertMemberAwardCommand : IRequest<ServiceResult<MemberAwar
 
 public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemberAwardCommand, ServiceResult<MemberAwardDto>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IMembershipRepository _memberships;
@@ -53,7 +53,6 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
     private readonly TimeProvider _time;
 
     public UpsertMemberAwardCommandHandler(
-        IMemberUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IUnitOfWork kurinData,
@@ -67,7 +66,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
         _time = time;
         _kurins = kurinData.Kurins;
         _honours = honours;
-        _unitOfWork = unitOfWork;
+        _unitOfWork = kurinData;
         _currentUserContext = currentUserContext;
         _events = events;
         _memberships = kurinData.Memberships;

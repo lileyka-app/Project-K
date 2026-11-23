@@ -5,9 +5,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
@@ -23,14 +23,12 @@ public sealed class DeleteMemberCommand : IRequest<ServiceResult<Unit>>
 public sealed class DeleteMemberCommandHandler : IRequestHandler<DeleteMemberCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberUnitOfWork _memberData;
     private readonly IMemberDirectory _members;
     private readonly IKurinAudit _audit;
     private readonly IDomainEventPublisher _events;
-    public DeleteMemberCommandHandler(IUnitOfWork unitOfWork, IMemberUnitOfWork memberData, IMemberDirectory members, IKurinAudit audit, IDomainEventPublisher events)
+    public DeleteMemberCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IKurinAudit audit, IDomainEventPublisher events)
     {
         _unitOfWork = unitOfWork;
-        _memberData = memberData;
         _members = members;
         _audit = audit;
         _events = events;
@@ -65,9 +63,9 @@ public sealed class DeleteMemberCommandHandler : IRequestHandler<DeleteMemberCom
                 AuditChangeRules.Removed(("firstName", person?.FirstName), ("lastName", person?.LastName))),
             cancellationToken);
 
-        if (await _memberData.Members.GetByKeyAsync(request.MemberKey, cancellationToken) is { } member)
+        if (await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken) is { } member)
         {
-            _memberData.Members.Delete(member, cancellationToken);
+            _unitOfWork.Members.Delete(member, cancellationToken);
             await _events.PublishAsync(new MembersRemoved([request.MemberKey]), cancellationToken);
         }
 

@@ -21,7 +21,6 @@ public sealed record GetKurinDuesQuery(Guid KurinKey) : IRequest<ServiceResult<K
 public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery, ServiceResult<KurinDuesDto>>
 {
     private readonly DuesAccess _access;
-    private readonly IDuesUnitOfWork _dues;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDuesAccrual _accrual;
     private readonly IMembershipDirectory _memberships;
@@ -34,7 +33,6 @@ public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery
 
     public GetKurinDuesQueryHandler(
         DuesAccess access,
-        IDuesUnitOfWork dues,
         IUnitOfWork unitOfWork,
         IDuesAccrual accrual,
         IMembershipDirectory memberships,
@@ -46,7 +44,6 @@ public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery
         DuesAccountRows rows)
     {
         _access = access;
-        _dues = dues;
         _unitOfWork = unitOfWork;
         _accrual = accrual;
         _memberships = memberships;
@@ -68,12 +65,12 @@ public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery
         var kurinKey = request.KurinKey;
         await _accrual.AccrueKurinAsync(kurinKey, cancellationToken);
 
-        var rates = await _dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
-        var groupRates = await _dues.GroupDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
-        var concessions = await _dues.DuesConcessions.GetForKurinAsync(kurinKey, cancellationToken);
-        var charges = await _dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
-        var entries = await _dues.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
-        var grants = await _dues.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken);
+        var rates = await _unitOfWork.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var groupRates = await _unitOfWork.GroupDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var concessions = await _unitOfWork.DuesConcessions.GetForKurinAsync(kurinKey, cancellationToken);
+        var charges = await _unitOfWork.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
+        var entries = await _unitOfWork.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
+        var grants = await _unitOfWork.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken);
         var names = await DuesNames.LoadAsync(_memberships, _members, kurinKey, cancellationToken);
         var groupNames = (await _unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
             .ToDictionary(g => g.GroupKey, g => g.Name);
@@ -137,7 +134,7 @@ public sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery
             NumberLocale = krai.NumberLocale,
             Upstream = krai.Dues.Upstream,
             CurrentQuarter = current.ToDto(),
-            ChargeTiming = (await _dues.KurinDuesSettings.GetForKurinAsync(kurinKey, cancellationToken))?.ChargeTiming ?? DuesChargeTiming.InAdvance,
+            ChargeTiming = (await _unitOfWork.KurinDuesSettings.GetForKurinAsync(kurinKey, cancellationToken))?.ChargeTiming ?? DuesChargeTiming.InAdvance,
             Years = DuesMapping.Years(DuesQuarterModel.FromIndex(first), current),
             // With tags off, everyone pays the rate for everyone: the tags' rates stand idle and are not shown.
             Rates = rates.Where(r => r.TagKey is null || tags.All.Count > 0).Select(r => r.ToDto()).ToList(),

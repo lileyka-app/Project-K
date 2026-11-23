@@ -32,7 +32,7 @@ public sealed class KurinAudit : IKurinAudit
         ICurrentUserContext currentUser,
         IMemberDirectory members,
         IMembershipDirectory memberships,
-        IAuditUnitOfWork audit)
+        IUnitOfWork audit)
     {
         _actors = actors;
         _currentUser = currentUser;

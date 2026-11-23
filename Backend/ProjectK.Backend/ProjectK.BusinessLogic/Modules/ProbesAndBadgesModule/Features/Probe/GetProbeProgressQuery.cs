@@ -26,11 +26,11 @@ public sealed class GetProbeProgressQueryHandler : IRequestHandler<GetProbeProgr
     private readonly IMembershipDirectory _memberships;
     private readonly IKurinJournalRepository _journal;
 
-    public GetProbeProgressQueryHandler(IUnitOfWork unitOfWork, IMembershipDirectory memberships, IAuditUnitOfWork audit)
+    public GetProbeProgressQueryHandler(IUnitOfWork unitOfWork, IMembershipDirectory memberships)
     {
         _unitOfWork = unitOfWork;
         _memberships = memberships;
-        _journal = audit.KurinJournal;
+        _journal = unitOfWork.KurinJournal;
     }
 
     public async Task<ServiceResult<ProbeProgressDto>> Handle(GetProbeProgressQuery request, CancellationToken cancellationToken)

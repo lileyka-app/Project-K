@@ -14,11 +14,11 @@ public sealed class DeleteScoreEntryCommandHandler : IRequestHandler<DeleteScore
 {
     private readonly ScoreAccess _access;
     private readonly ScoreBookReader _books;
-    private readonly IScoreUnitOfWork _score;
+    private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public DeleteScoreEntryCommandHandler(ScoreAccess access, ScoreBookReader books, IScoreUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
+    public DeleteScoreEntryCommandHandler(ScoreAccess access, ScoreBookReader books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _books = books;

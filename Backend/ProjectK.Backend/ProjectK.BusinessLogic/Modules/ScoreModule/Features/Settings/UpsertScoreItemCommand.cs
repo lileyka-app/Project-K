@@ -29,11 +29,11 @@ public sealed class UpsertScoreItemCommandValidator : AbstractValidator<UpsertSc
 public sealed class UpsertScoreItemCommandHandler : IRequestHandler<UpsertScoreItemCommand, ServiceResult<Guid>>
 {
     private readonly ScoreAccess _access;
-    private readonly IScoreUnitOfWork _score;
+    private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public UpsertScoreItemCommandHandler(ScoreAccess access, IScoreUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
+    public UpsertScoreItemCommandHandler(ScoreAccess access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _score = score;

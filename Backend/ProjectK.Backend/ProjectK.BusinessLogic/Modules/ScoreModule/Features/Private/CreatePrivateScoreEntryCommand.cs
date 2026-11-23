@@ -26,11 +26,11 @@ public sealed class CreatePrivateScoreEntryCommandHandler : IRequestHandler<Crea
 {
     private readonly ScoreAccess _access;
     private readonly ScoreBookReader _books;
-    private readonly IScoreUnitOfWork _score;
+    private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public CreatePrivateScoreEntryCommandHandler(ScoreAccess access, ScoreBookReader books, IScoreUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
+    public CreatePrivateScoreEntryCommandHandler(ScoreAccess access, ScoreBookReader books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _books = books;

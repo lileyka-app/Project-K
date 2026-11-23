@@ -380,10 +380,10 @@ work. Так `MembersRemoved`, `GroupDissolved` і `KurinTagRemoved` приби�
 міняється. Фільтр запитів, якому потрібна чужа таблиця, пишеться в `AppDbContext.OnModelCreating`
 через ключ. Тримає це `Entities_ShouldNotNavigateIntoAnotherModule`.
 
-**Один `IUnitOfWork`.** Усі репозиторії — в ньому; окремих фасадів модулів немає (зараз ще є
-`IAuditUnitOfWork`, `IDuesUnitOfWork`, `IMemberUnitOfWork`, `IScoreUnitOfWork` — їх прибирає фаза 5).
-Що модуль не читає чужих таблиць, ловить `Modules_ShouldNotReachIntoEachOther` з IL і з тексту:
-звернення до чужого репозиторію валить тест навіть усередині методу.
+**Один `IUnitOfWork`.** Усі репозиторії — в ньому; окремих фасадів модулів немає. Що модуль не
+читає чужих таблиць, ловить `Modules_ShouldUseOnlyTheirOwnRepositories` з IL: `I…Repository` з
+`Common/Contracts/<Інший>/` валить тест навіть усередині методу. Давні перетини — у
+`Baselines/ModuleRepositories.txt`, список тільки коротшає.
 
 Борг, який ще не виправлений, заноситься **поіменно** в baseline відповідного правила. Baseline
 тільки коротшає: додати туди новий рядок — це визнати, що правило порушено свідомо, і такий рядок

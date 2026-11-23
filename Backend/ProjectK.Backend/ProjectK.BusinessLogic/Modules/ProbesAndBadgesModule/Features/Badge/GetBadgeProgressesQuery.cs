@@ -24,11 +24,11 @@ public sealed class GetBadgeProgressesQueryHandler : IRequestHandler<GetBadgePro
     private readonly IMemberDirectory _members;
     private readonly IKurinJournalRepository _journal;
 
-    public GetBadgeProgressesQueryHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IAuditUnitOfWork audit)
+    public GetBadgeProgressesQueryHandler(IUnitOfWork unitOfWork, IMemberDirectory members)
     {
         _unitOfWork = unitOfWork;
         _members = members;
-        _journal = audit.KurinJournal;
+        _journal = unitOfWork.KurinJournal;
     }
 
     public async Task<ServiceResult<IEnumerable<BadgeProgressDto>>> Handle(GetBadgeProgressesQuery request, CancellationToken cancellationToken)

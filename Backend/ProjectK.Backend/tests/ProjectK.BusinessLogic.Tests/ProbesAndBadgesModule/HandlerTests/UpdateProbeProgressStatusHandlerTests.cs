@@ -14,9 +14,9 @@ using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
@@ -68,13 +68,13 @@ public class UpdateProbeProgressStatusHandlerTests
         _journal = new JournalRecorder(
             _currentUserContextMock.Object,
             new CurrentMember(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
+        _journal.Serves(_unitOfWorkMock);
 
         _handler = new UpdateProbeProgressStatusCommandHandler(
             _unitOfWorkMock.Object,
             _memberships.Object,
             _journal.Actors,
             _journal.Audit,
-            _journal.Reader,
             _probesCatalogMock.Object,
             _access.Object,
             _line.Object);

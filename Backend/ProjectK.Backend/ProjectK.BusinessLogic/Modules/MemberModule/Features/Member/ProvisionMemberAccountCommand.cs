@@ -23,14 +23,14 @@ public sealed record ProvisionMemberAccountCommand(Guid MemberKey) : IRequest<Se
 public sealed class ProvisionMemberAccountCommandHandler
     : IRequestHandler<ProvisionMemberAccountCommand, ServiceResult<MemberInvitationModel>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IAccountProvisioningService _accountProvisioning;
     private readonly IDomainEventPublisher _events;
     private readonly IEmailService _emailService;
     private readonly ILogger<ProvisionMemberAccountCommandHandler> _logger;
 
     public ProvisionMemberAccountCommandHandler(
-        IMemberUnitOfWork unitOfWork,
+        IUnitOfWork unitOfWork,
         IAccountProvisioningService accountProvisioning,
         IDomainEventPublisher events,
         IEmailService emailService,

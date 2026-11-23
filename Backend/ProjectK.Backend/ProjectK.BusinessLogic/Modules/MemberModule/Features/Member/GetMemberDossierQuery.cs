@@ -8,8 +8,8 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
@@ -30,7 +30,7 @@ public sealed record GetMemberDossierQuery(
 public sealed class GetMemberDossierQueryHandler
     : IRequestHandler<GetMemberDossierQuery, ServiceResult<MemberDossierDto>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
     private readonly IMemberProgressDirectory _progress;
     private readonly IBlobReadLinks _links;
@@ -39,7 +39,7 @@ public sealed class GetMemberDossierQueryHandler
     private readonly IOfficeDirectory _offices;
 
     public GetMemberDossierQueryHandler(
-        IMemberUnitOfWork unitOfWork,
+        IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         IMemberProgressDirectory progress,
         IBlobReadLinks links,

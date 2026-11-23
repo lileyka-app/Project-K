@@ -16,14 +16,12 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 public sealed class DuesAccess
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IDuesUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDuesKurinShape _shape;
 
-    public DuesAccess(IUnitOfWork unitOfWork, IDuesUnitOfWork dues, ICurrentUserContext currentUser, IDuesKurinShape shape)
+    public DuesAccess(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IDuesKurinShape shape)
     {
         _unitOfWork = unitOfWork;
-        _dues = dues;
         _currentUser = currentUser;
         _shape = shape;
     }
@@ -34,14 +32,14 @@ public sealed class DuesAccess
     /// <summary>One of the kurin's own operations, tracked with its trail; null when it is not here.</summary>
     public async Task<DuesEntry?> OwnEntryAsync(Guid kurinKey, Guid entryKey, CancellationToken cancellationToken)
     {
-        var entry = await _dues.DuesEntries.GetByKeyAsync(entryKey, cancellationToken);
+        var entry = await _unitOfWork.DuesEntries.GetByKeyAsync(entryKey, cancellationToken);
         return entry is null || entry.KurinKey != kurinKey || entry.GroupKey is not null || entry.IsDeleted ? null : entry;
     }
 
     /// <summary>A гурток's transfer to this kurin, tracked with its trail; null when it is not one.</summary>
     public async Task<DuesEntry?> TransferAsync(Guid kurinKey, Guid entryKey, CancellationToken cancellationToken)
     {
-        var entry = await _dues.DuesEntries.GetByKeyAsync(entryKey, cancellationToken);
+        var entry = await _unitOfWork.DuesEntries.GetByKeyAsync(entryKey, cancellationToken);
         return entry is null || entry.KurinKey != kurinKey || entry.GroupKey is null
             || entry.Kind != DuesEntryKind.TransferToKurin || entry.IsDeleted ? null : entry;
     }

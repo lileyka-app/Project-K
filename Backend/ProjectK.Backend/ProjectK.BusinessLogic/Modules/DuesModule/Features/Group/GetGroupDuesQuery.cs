@@ -5,6 +5,7 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.IdentityModule;
@@ -23,7 +24,7 @@ public sealed record GetGroupDuesQuery(Guid GroupKey) : IRequest<ServiceResult<G
 public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery, ServiceResult<GroupDuesDto>>
 {
     private readonly DuesAccess _access;
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly IDuesAccrual _accrual;
     private readonly IMembershipDirectory _memberships;
     private readonly IMemberDirectory _members;
@@ -34,7 +35,7 @@ public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery
 
     public GetGroupDuesQueryHandler(
         DuesAccess access,
-        IDuesUnitOfWork dues,
+        IUnitOfWork dues,
         IDuesAccrual accrual,
         IMembershipDirectory memberships,
         IMemberDirectory members,

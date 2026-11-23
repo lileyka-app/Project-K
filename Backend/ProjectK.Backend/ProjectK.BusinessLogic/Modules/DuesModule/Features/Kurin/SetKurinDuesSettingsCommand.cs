@@ -26,10 +26,10 @@ public sealed class SetKurinDuesSettingsCommandValidator : AbstractValidator<Set
 
 public sealed class SetKurinDuesSettingsCommandHandler : IRequestHandler<SetKurinDuesSettingsCommand, ServiceResult<Unit>>
 {
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
 
-    public SetKurinDuesSettingsCommandHandler(IDuesUnitOfWork dues, ICurrentUserContext currentUser)
+    public SetKurinDuesSettingsCommandHandler(IUnitOfWork dues, ICurrentUserContext currentUser)
     {
         _dues = dues;
         _currentUser = currentUser;

@@ -5,7 +5,6 @@ IActivityLogger
 IAgendaDirectory
 IAgendaRsvpWriter
 IAgendaViewerDirectory
-IAuditUnitOfWork
 IAwardImagesCatalog
 IBadgesCatalog
 IBadgesCatalogReader
@@ -15,7 +14,6 @@ ICatalogKraiNames
 ICurrentMember
 ICurrentPermissions
 IDuesDirectory
-IDuesUnitOfWork
 IDutySource
 IGroupProbeEditions
 IHasCardExtras
@@ -36,7 +34,6 @@ IMemberFieldAccess
 IMemberImportWriter
 IMemberPersonalData
 IMemberProgressDirectory
-IMemberUnitOfWork
 IMembershipDirectory
 IOfficeDirectory
 IPermissionResolver
@@ -50,6 +47,5 @@ IReauthentication
 IRefreshTokenStore
 IResourceScopeReader
 IReviewNotificationRecipientReader
-IScoreUnitOfWork
 ISpreadsheetReader
 ISpreadsheetWriter

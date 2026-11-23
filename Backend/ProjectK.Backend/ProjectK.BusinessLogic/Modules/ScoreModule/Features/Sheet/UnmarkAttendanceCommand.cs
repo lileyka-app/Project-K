@@ -16,12 +16,12 @@ public sealed record UnmarkAttendanceCommand(Guid KurinKey, Guid AgendaItemKey, 
 public sealed class UnmarkAttendanceCommandHandler : IRequestHandler<UnmarkAttendanceCommand, ServiceResult<Unit>>
 {
     private readonly ScoreAccess _access;
-    private readonly IScoreUnitOfWork _score;
+    private readonly IUnitOfWork _score;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public UnmarkAttendanceCommandHandler(ScoreAccess access, IScoreUnitOfWork score, IMembershipDirectory memberships, ICurrentUserContext currentUser, TimeProvider time)
+    public UnmarkAttendanceCommandHandler(ScoreAccess access, IUnitOfWork score, IMembershipDirectory memberships, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _score = score;

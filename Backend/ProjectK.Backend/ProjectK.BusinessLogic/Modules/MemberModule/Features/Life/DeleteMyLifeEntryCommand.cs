@@ -1,5 +1,6 @@
 using MediatR;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
@@ -10,9 +11,9 @@ public sealed record DeleteMyLifeEntryCommand(Guid Key) : IRequest<ServiceResult
 public sealed class DeleteMyLifeEntryCommandHandler : IRequestHandler<DeleteMyLifeEntryCommand, ServiceResult<Unit>>
 {
     private readonly ICurrentMember _owner;
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public DeleteMyLifeEntryCommandHandler(ICurrentMember owner, IMemberUnitOfWork unitOfWork)
+    public DeleteMyLifeEntryCommandHandler(ICurrentMember owner, IUnitOfWork unitOfWork)
     {
         _owner = owner;
         _unitOfWork = unitOfWork;

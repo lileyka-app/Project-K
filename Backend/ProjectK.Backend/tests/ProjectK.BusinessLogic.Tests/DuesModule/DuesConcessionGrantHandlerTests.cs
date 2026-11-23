@@ -6,6 +6,7 @@ using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Dtos.DuesModule.Requests;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.DuesModule;
@@ -13,11 +14,10 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.KraiModule;
-using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Models.DuesModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -31,7 +31,7 @@ public class DuesConcessionGrantHandlerTests
     private readonly KurinMembershipModel _youth;
     private readonly KurinMembershipModel _elsewhere;
     private readonly List<DuesConcessionGrant> _grants = [];
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
+    private readonly Mock<IUnitOfWork> _dues = new();
     private readonly Mock<ICurrentUserContext> _user = new();
 
     public DuesConcessionGrantHandlerTests()
@@ -59,7 +59,7 @@ public class DuesConcessionGrantHandlerTests
         groups.Setup(g => g.GetByKeyAsync(_group.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_group);
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.Groups).Returns(groups.Object);
-        return new DuesAccess(uow.Object, _dues.Object, _user.Object, Mock.Of<IDuesKurinShape>());
+        return new DuesAccess(uow.Object, _user.Object, Mock.Of<IDuesKurinShape>());
     }
 
     private IMembershipDirectory Memberships()

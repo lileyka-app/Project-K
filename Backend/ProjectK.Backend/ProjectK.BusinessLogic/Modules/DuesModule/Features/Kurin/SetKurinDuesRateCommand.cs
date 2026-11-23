@@ -64,7 +64,6 @@ public sealed class SetKurinDuesRateCommandValidator : AbstractValidator<SetKuri
 
 public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDuesRateCommand, ServiceResult<Unit>>
 {
-    private readonly IDuesUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly IKraiProfileDirectory _profiles;
     private readonly IDuesKurinShape _shape;
@@ -72,7 +71,6 @@ public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDue
     private readonly IDuesAccrual _accrual;
 
     public SetKurinDuesRateCommandHandler(
-        IDuesUnitOfWork dues,
         ICurrentUserContext currentUser,
         IKraiProfileDirectory profiles,
         IDuesKurinShape shape,
@@ -80,7 +78,6 @@ public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDue
         IDuesAccrual accrual)
     {
         _accrual = accrual;
-        _dues = dues;
         _currentUser = currentUser;
         _profiles = profiles;
         _shape = shape;
@@ -115,7 +112,7 @@ public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDue
         }
 
         var from = new DuesQuarterModel(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
-        var rates = (await _dues.KurinDuesRates.GetForKurinAsync(request.KurinKey, cancellationToken))
+        var rates = (await _unitOfWork.KurinDuesRates.GetForKurinAsync(request.KurinKey, cancellationToken))
             .Where(r => r.TagKey == tagKey)
             .ToList();
         var existing = rates.FirstOrDefault(r => r.FromQuarter == from);
@@ -163,17 +160,17 @@ public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDue
                 SetByUserKey = _currentUser.UserId
             };
             rate.SetArticles(articles);
-            _dues.KurinDuesRates.Create(rate, cancellationToken);
+            _unitOfWork.KurinDuesRates.Create(rate, cancellationToken);
         }
         else
         {
             existing.SetArticles(articles);
             existing.SetByUserKey = _currentUser.UserId;
             existing.UpdatedDate = DateTime.UtcNow;
-            _dues.KurinDuesRates.Update(existing, cancellationToken);
+            _unitOfWork.KurinDuesRates.Update(existing, cancellationToken);
         }
 
-        await _dues.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         await _accrual.RepriceKurinAsync(request.KurinKey, DuesQuarterModel.FromIndex(from), cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

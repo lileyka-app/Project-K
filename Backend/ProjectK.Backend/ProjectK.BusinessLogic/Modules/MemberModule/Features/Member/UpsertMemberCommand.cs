@@ -8,10 +8,10 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
+using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Extensions;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
@@ -58,7 +58,7 @@ public sealed class UpsertMemberCommand : IRequest<ServiceResult<MemberDto>>, IH
 public sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberCommand, ServiceResult<MemberDto>>
 {
     private readonly IMediator _mediator;
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;
     private readonly IAccountProvisioningService _accountProvisioning;
     private readonly ICurrentUserContext _currentUserContext;
@@ -68,7 +68,7 @@ public sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberCom
 
     public UpsertMemberCommandHandler(
         IMediator mediator,
-        IMemberUnitOfWork unitOfWork,
+        IUnitOfWork unitOfWork,
         IBlobReadLinks links,
         IAccountProvisioningService accountProvisioning,
         ICurrentUserContext currentUserContext,

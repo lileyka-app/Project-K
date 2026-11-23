@@ -1,6 +1,7 @@
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
@@ -13,10 +14,10 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// </summary>
 public sealed class DuesDutyReader : IDutySource
 {
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly IKurinDirectory _kurins;
 
-    public DuesDutyReader(IDuesUnitOfWork dues, IKurinDirectory kurins)
+    public DuesDutyReader(IUnitOfWork dues, IKurinDirectory kurins)
     {
         _dues = dues;
         _kurins = kurins;

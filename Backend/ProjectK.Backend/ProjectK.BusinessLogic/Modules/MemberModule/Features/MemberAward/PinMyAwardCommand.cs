@@ -1,6 +1,7 @@
 using FluentValidation;
 using MediatR;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
@@ -33,10 +34,10 @@ public sealed class PinMyAwardCommandValidator : AbstractValidator<PinMyAwardCom
 
 public sealed class PinMyAwardCommandHandler : IRequestHandler<PinMyAwardCommand, ServiceResult<Unit>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentMember _currentMember;
 
-    public PinMyAwardCommandHandler(IMemberUnitOfWork unitOfWork, ICurrentMember currentMember)
+    public PinMyAwardCommandHandler(IUnitOfWork unitOfWork, ICurrentMember currentMember)
     {
         _unitOfWork = unitOfWork;
         _currentMember = currentMember;

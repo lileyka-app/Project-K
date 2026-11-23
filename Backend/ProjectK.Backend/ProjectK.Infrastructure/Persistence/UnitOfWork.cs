@@ -11,6 +11,7 @@ using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Exceptions;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
 using ProjectK.Infrastructure.Persistence.Repositories.AuditModule;
@@ -22,11 +23,10 @@ using ProjectK.Infrastructure.Persistence.Repositories.MemberModule;
 using ProjectK.Infrastructure.Persistence.Repositories.NotificationsModule;
 using ProjectK.Infrastructure.Persistence.Repositories.ProbesAndBadgesModule;
 using ProjectK.Infrastructure.Persistence.Repositories.ScoreModule;
-using ProjectK.Common.Exceptions;
 
 namespace ProjectK.Infrastructure.Persistence;
 
-public class UnitOfWork : IUnitOfWork, IMemberUnitOfWork, IDuesUnitOfWork, IScoreUnitOfWork, IAuditUnitOfWork
+public class UnitOfWork : IUnitOfWork
 {
     private readonly AppDbContext _context;
 

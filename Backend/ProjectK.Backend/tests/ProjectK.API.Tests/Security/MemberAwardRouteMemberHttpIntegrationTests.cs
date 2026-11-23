@@ -143,7 +143,7 @@ public class MemberAwardRouteMemberHttpIntegrationTests
             awards
                 .Setup(x => x.GetByKeyAsync(award.MemberAwardKey, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(award);
-            var unitOfWork = new Mock<IMemberUnitOfWork>();
+            var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.SetupGet(x => x.MemberAwards).Returns(awards.Object);
             unitOfWork.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
@@ -161,7 +161,7 @@ public class MemberAwardRouteMemberHttpIntegrationTests
                     Mock.Of<IDomainEventPublisher>(),
                     access,
                     Mock.Of<IKurinAudit>());
-                var delete = new DeleteMemberAwardCommandHandler(unitOfWork.Object, currentUser, members.Object, access, Mock.Of<IKurinAudit>(), Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalog>(), Mock.Of<ProjectK.Common.Contracts.Shared.IUnitOfWork>());
+                var delete = new DeleteMemberAwardCommandHandler(currentUser, members.Object, access, Mock.Of<IKurinAudit>(), Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalog>(), unitOfWork.Object);
 
                 var mediator = new Mock<IMediator>();
                 mediator

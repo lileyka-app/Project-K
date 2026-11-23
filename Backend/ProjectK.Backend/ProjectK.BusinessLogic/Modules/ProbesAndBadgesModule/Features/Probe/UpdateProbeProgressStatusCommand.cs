@@ -12,10 +12,10 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
 
@@ -51,7 +51,6 @@ public sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<Up
         IMembershipDirectory memberships,
         ICurrentMember actors,
         IKurinAudit audit,
-        IAuditUnitOfWork journal,
         IProbesCatalogReader probesCatalogReader,
         IResourceAccessService access,
         IMemberProbeLine line)
@@ -61,7 +60,7 @@ public sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<Up
         _memberships = memberships;
         _actors = actors;
         _audit = audit;
-        _journal = journal.KurinJournal;
+        _journal = unitOfWork.KurinJournal;
         _probesCatalogReader = probesCatalogReader;
         _access = access;
     }

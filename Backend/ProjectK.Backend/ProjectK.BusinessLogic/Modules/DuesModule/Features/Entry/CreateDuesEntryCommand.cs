@@ -26,14 +26,14 @@ public sealed class CreateDuesEntryCommandHandler : IRequestHandler<CreateDuesEn
 {
     private readonly DuesAccess _access;
     private readonly DuesEntryWriter _writer;
-    private readonly IDuesUnitOfWork _dues;
+    private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
     public CreateDuesEntryCommandHandler(
         DuesAccess access,
         DuesEntryWriter writer,
-        IDuesUnitOfWork dues,
+        IUnitOfWork dues,
         ICurrentUserContext currentUser,
         TimeProvider time)
     {
