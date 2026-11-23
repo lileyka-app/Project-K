@@ -8,9 +8,9 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -26,7 +26,7 @@ public sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<Del
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberDirectory _members;
     private readonly ArchiveDeletionService _gate;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IDuesDirectory _dues;
     private readonly IDomainEventPublisher _events;
 
@@ -34,7 +34,7 @@ public sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<Del
         IUnitOfWork unitOfWork,
         IMemberDirectory members,
         ArchiveDeletionService gate,
-        IKurinAudit audit,
+        IAuditModule audit,
         IDuesDirectory dues,
         IDomainEventPublisher events)
     {

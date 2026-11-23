@@ -34,7 +34,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
     public SetOccurrenceNotHeldCommandHandler(
         ScoreAccessService access,
@@ -44,7 +44,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
         ICurrentUserContext currentUser,
         TimeProvider time,
         IKraiModule profiles,
-        IKurinAudit audit)
+        IAuditModule audit)
     {
         _access = access;
         _score = score;
@@ -119,7 +119,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
     }
 
     /// <summary>The journal entry for either way, also written when a mark takes «did not take place» back.</summary>
-    internal static Task RecordAsync(IKurinAudit audit, Guid kurinKey, EventOccurrenceModel occurrence, bool notHeld, CancellationToken cancellationToken) =>
+    internal static Task RecordAsync(IAuditModule audit, Guid kurinKey, EventOccurrenceModel occurrence, bool notHeld, CancellationToken cancellationToken) =>
         audit.RecordAsync(
             new AuditModel(
                 AuditArea.Agenda,

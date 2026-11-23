@@ -27,9 +27,9 @@ public sealed class SetMemberPhotoCommandHandler
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPhotoService _photoService;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
-    public SetMemberPhotoCommandHandler(IUnitOfWork unitOfWork, IPhotoService photoService, IKurinAudit audit)
+    public SetMemberPhotoCommandHandler(IUnitOfWork unitOfWork, IPhotoService photoService, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _photoService = photoService;

@@ -6,10 +6,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -24,9 +24,9 @@ public sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<DeleteA
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberDirectory _members;
     private readonly ArchiveDeletionService _gate;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
-    public DeleteArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, ArchiveDeletionService gate, IKurinAudit audit)
+    public DeleteArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, ArchiveDeletionService gate, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _members = members;

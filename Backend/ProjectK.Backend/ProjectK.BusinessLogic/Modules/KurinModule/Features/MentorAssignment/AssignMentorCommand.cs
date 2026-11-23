@@ -7,10 +7,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MentorAssignment;
 
@@ -22,9 +22,9 @@ public sealed class AssignMentorCommandHandler : IRequestHandler<AssignMentorCom
     private readonly IMemberDirectory _members;
     private readonly IBackendCache _cache;
     private readonly IAccessChangeStore _accessChanges;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
-    public AssignMentorCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IBackendCache cache, IAccessChangeStore accessChanges, IKurinAudit audit)
+    public AssignMentorCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IBackendCache cache, IAccessChangeStore accessChanges, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _members = members;

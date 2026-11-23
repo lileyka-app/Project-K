@@ -6,10 +6,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.KurinModule;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
@@ -39,9 +39,9 @@ public sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand, 
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccessChangeStore _accessChanges;
     private readonly IMemberDirectory _members;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
-    public JoinKurinCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IAccessChangeStore accessChanges, IKurinAudit audit)
+    public JoinKurinCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IAccessChangeStore accessChanges, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _accessChanges = accessChanges;

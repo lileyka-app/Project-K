@@ -6,11 +6,11 @@ using ProjectK.Common.Dtos.AuditModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 
@@ -30,13 +30,13 @@ public sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKuri
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKurinAccessPolicyReader _policies;
     private readonly IAccessChangeStore _accessChanges;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
     public SetKurinAccessPolicyCommandHandler(
         IUnitOfWork unitOfWork,
         IKurinAccessPolicyReader policies,
         IAccessChangeStore accessChanges,
-        IKurinAudit audit)
+        IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _policies = policies;

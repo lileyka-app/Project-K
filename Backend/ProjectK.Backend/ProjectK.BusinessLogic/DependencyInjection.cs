@@ -94,7 +94,8 @@ public static class DependencyInjection
         // Domain events. The in-process delivery is the only thing a broker would replace.
         services.AddScoped<IDomainEventPublisher, InProcessDomainEventPublisher>();
 
-        services.AddScoped<IKurinAudit, KurinAudit>();
+        services.AddScoped<KurinAuditService>();
+        services.AddScoped<IAuditModule, Modules.AuditModule.AuditModule>();
 
         services.AddMemberModule();
         services.AddAgendaModule();

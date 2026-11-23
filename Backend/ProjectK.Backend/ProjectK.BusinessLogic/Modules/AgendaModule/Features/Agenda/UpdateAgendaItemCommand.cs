@@ -12,11 +12,11 @@ using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.AgendaModule;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -49,7 +49,7 @@ public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgend
     private readonly IAgendaAccess _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
     public UpdateAgendaItemCommandHandler(
         IUnitOfWork uow,
@@ -60,7 +60,7 @@ public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgend
         IAgendaAccess access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
-        IKurinAudit audit)
+        IAuditModule audit)
     {
         _uow = uow;
         _memberships = memberships;

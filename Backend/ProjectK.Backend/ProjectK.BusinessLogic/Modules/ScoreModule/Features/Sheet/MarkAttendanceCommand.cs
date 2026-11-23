@@ -49,7 +49,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly ScoreTrailService _trail;
 
     public MarkAttendanceCommandHandler(
@@ -61,7 +61,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
         ICurrentUserContext currentUser,
         TimeProvider time,
         IKraiModule profiles,
-        IKurinAudit audit, ScoreTrailService trail)
+        IAuditModule audit, ScoreTrailService trail)
     {
         _access = access;
         _score = score;

@@ -29,9 +29,9 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -127,7 +127,7 @@ public class KurinPolicyHttpIntegrationTests
                 scope.ServiceProvider.GetRequiredService<IUnitOfWork>(),
                 scope.ServiceProvider.GetRequiredService<IKurinAccessPolicyReader>(),
                 new Mock<IAccessChangeStore>().Object,
-                new Mock<IKurinAudit>().Object);
+                new Mock<IAuditModule>().Object);
             var result = await handler.Handle(
                 new SetKurinAccessPolicyCommand(Kurin.KurinKey, Matrix(capability, audience, reach)), CancellationToken.None);
             Assert.Equal(ResultType.Success, result.Type);

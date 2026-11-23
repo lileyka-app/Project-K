@@ -1,7 +1,7 @@
 namespace ProjectK.BusinessLogic.Modules.AuditModule;
 
 /// <summary>The codes a journal request fails with; the client picks its wording by them.</summary>
-public static class AuditErrors
+internal static class AuditErrors
 {
     /// <summary>The journal asked for is not the kurin the session acts in.</summary>
     public const string JournalOutsideKurin = "JournalOutsideKurin";

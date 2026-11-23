@@ -22,12 +22,12 @@ internal sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKuri
     private readonly IUnitOfWork _unitOfWork;
     private readonly KraiProfileService _profiles;
     private readonly IBackendCache _cache;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
     /// <summary>What the kurin's journal calls this setting.</summary>
     public const string Label = "Поля картки";
 
-    public SetKurinCardFieldsCommandHandler(IUnitOfWork unitOfWork, KraiProfileService profiles, IBackendCache cache, IKurinAudit audit)
+    public SetKurinCardFieldsCommandHandler(IUnitOfWork unitOfWork, KraiProfileService profiles, IBackendCache cache, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _profiles = profiles;

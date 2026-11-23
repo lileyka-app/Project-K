@@ -97,7 +97,6 @@ IHasCardExtras
 IHasParentContacts
 IHonoursCatalog
 IKurinAccessPolicyReader
-IKurinAudit
 IKurinCatalog
 IKurinDirectory
 IKurinFounderWriter
@@ -139,7 +138,6 @@ InProcessDomainEventPublisher
 KraiSeed
 KurinAccess
 KurinAccessPolicyReader
-KurinAudit
 KurinBranchRequesterNames
 KurinCatalog
 KurinCatalogView

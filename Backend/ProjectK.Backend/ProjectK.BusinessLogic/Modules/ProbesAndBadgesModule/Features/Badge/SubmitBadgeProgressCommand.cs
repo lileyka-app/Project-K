@@ -41,7 +41,7 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IKurinCatalog _kurinCatalog;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IKurinJournalRepository _journal;
     private readonly IBadgesCatalogReader _badges;
 
@@ -52,7 +52,7 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IKurinCatalog kurinCatalog,
-        IKurinAudit audit,
+        IAuditModule audit,
         IBadgesCatalogReader badges)
     {
         _unitOfWork = unitOfWork;

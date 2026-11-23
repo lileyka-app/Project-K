@@ -40,7 +40,7 @@ public sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<Up
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentMember _actors;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IKurinJournalRepository _journal;
     private readonly IProbesCatalogReader _probesCatalogReader;
     private readonly IResourceAccessService _access;
@@ -50,7 +50,7 @@ public sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<Up
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         ICurrentMember actors,
-        IKurinAudit audit,
+        IAuditModule audit,
         IProbesCatalogReader probesCatalogReader,
         IResourceAccessService access,
         IMemberProbeLine line)

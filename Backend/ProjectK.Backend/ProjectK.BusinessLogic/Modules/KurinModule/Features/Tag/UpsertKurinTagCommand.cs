@@ -8,11 +8,11 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Exceptions;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Exceptions;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 
@@ -27,9 +27,9 @@ public sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurinTa
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinTagVisibility _visibility;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
-    public UpsertKurinTagCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IKurinAudit audit)
+    public UpsertKurinTagCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IAuditModule audit)
     {
         _uow = uow;
         _visibility = visibility;

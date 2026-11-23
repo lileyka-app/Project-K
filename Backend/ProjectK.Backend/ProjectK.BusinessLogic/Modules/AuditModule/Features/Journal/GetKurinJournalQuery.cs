@@ -34,7 +34,7 @@ public sealed record GetKurinJournalQuery(
     public const int MaxTake = 50;
 }
 
-public sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJournalQuery, ServiceResult<KurinJournalPageDto>>
+internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJournalQuery, ServiceResult<KurinJournalPageDto>>
 {
     private readonly ICurrentUserContext _currentUser;
     private readonly ICurrentPermissions _permissions;

@@ -160,8 +160,8 @@ public class MemberAwardRouteMemberHttpIntegrationTests
                     currentUser,
                     Mock.Of<IDomainEventPublisher>(),
                     access,
-                    Mock.Of<IKurinAudit>());
-                var delete = new DeleteMemberAwardCommandHandler(currentUser, members.Object, access, Mock.Of<IKurinAudit>(), Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalog>(), unitOfWork.Object);
+                    Mock.Of<IAuditModule>());
+                var delete = new DeleteMemberAwardCommandHandler(currentUser, members.Object, access, Mock.Of<IAuditModule>(), Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalog>(), unitOfWork.Object);
 
                 var mediator = new Mock<IMediator>();
                 mediator

@@ -19,7 +19,6 @@ IHasCardExtras
 IHasParentContacts
 IHonoursCatalog
 IKurinAccessPolicyReader
-IKurinAudit
 IKurinDirectory
 IKurinFounderWriter
 IKurinReportMedia

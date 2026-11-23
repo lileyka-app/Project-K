@@ -10,13 +10,13 @@ using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Models.Shared;
 using LeadershipEntity = ProjectK.Common.Entities.KurinModule.Leadership;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Leadership;
@@ -63,7 +63,7 @@ public sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLeade
     private readonly IMemberDirectory _members;
     private readonly IBackendCache _cache;
     private readonly IAccessChangeStore _accessChanges;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
     public UpsertLeadershipCommandHandler(
         IUnitOfWork unitOfWork,
@@ -71,7 +71,7 @@ public sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLeade
         IMemberDirectory members,
         IBackendCache cache,
         IAccessChangeStore accessChanges,
-        IKurinAudit audit)
+        IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _currentUserContext = currentUserContext;

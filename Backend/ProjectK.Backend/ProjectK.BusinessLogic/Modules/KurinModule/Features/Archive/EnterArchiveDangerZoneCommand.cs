@@ -8,8 +8,8 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -28,7 +28,7 @@ public sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Enter
     private readonly IReauthentication _reauthentication;
     private readonly ICurrentUserContext _currentUser;
     private readonly ICurrentMember _currentMember;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IDomainEventPublisher _events;
 
     public EnterArchiveDangerZoneCommandHandler(
@@ -38,7 +38,7 @@ public sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Enter
         IReauthentication reauthentication,
         ICurrentUserContext currentUser,
         ICurrentMember currentMember,
-        IKurinAudit audit,
+        IAuditModule audit,
         IDomainEventPublisher events)
     {
         _unitOfWork = unitOfWork;

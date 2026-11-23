@@ -5,9 +5,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 
@@ -21,10 +21,10 @@ public sealed record DeleteKurinTagCommand(Guid KurinKey, Guid KurinTagKey) : IR
 public sealed class DeleteKurinTagCommandHandler : IRequestHandler<DeleteKurinTagCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IDomainEventPublisher _events;
 
-    public DeleteKurinTagCommandHandler(IUnitOfWork uow, IKurinAudit audit, IDomainEventPublisher events)
+    public DeleteKurinTagCommandHandler(IUnitOfWork uow, IAuditModule audit, IDomainEventPublisher events)
     {
         _uow = uow;
         _audit = audit;

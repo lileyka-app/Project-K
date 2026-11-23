@@ -33,14 +33,14 @@ public sealed class CancelMemberWarningCommandHandler : IRequestHandler<CancelMe
     private readonly ICurrentUserContext _currentUserContext;
     private readonly TimeProvider _timeProvider;
     private readonly IResourceAccessService _access;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
     public CancelMemberWarningCommandHandler(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         TimeProvider timeProvider,
         IResourceAccessService access,
-        IKurinAudit audit)
+        IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _currentUserContext = currentUserContext;

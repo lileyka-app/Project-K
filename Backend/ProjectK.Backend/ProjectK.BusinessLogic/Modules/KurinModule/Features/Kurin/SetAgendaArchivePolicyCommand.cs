@@ -4,9 +4,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 
@@ -23,9 +23,9 @@ public sealed class SetAgendaArchivePolicyCommandHandler : IRequestHandler<SetAg
     public const string Label = "Архів задач";
 
     private readonly IUnitOfWork _uow;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
-    public SetAgendaArchivePolicyCommandHandler(IUnitOfWork uow, IKurinAudit audit)
+    public SetAgendaArchivePolicyCommandHandler(IUnitOfWork uow, IAuditModule audit)
     {
         _uow = uow;
         _audit = audit;

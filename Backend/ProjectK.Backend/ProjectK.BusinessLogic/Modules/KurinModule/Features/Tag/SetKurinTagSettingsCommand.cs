@@ -7,9 +7,9 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 
@@ -28,9 +28,9 @@ public sealed class SetKurinTagSettingsCommandHandler : IRequestHandler<SetKurin
 
     private readonly IUnitOfWork _uow;
     private readonly IKurinTagVisibility _visibility;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
-    public SetKurinTagSettingsCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IKurinAudit audit)
+    public SetKurinTagSettingsCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IAuditModule audit)
     {
         _uow = uow;
         _visibility = visibility;

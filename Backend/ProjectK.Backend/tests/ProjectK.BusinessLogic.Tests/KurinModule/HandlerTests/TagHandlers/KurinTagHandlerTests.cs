@@ -12,12 +12,12 @@ using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
+using ProjectK.Common.Exceptions;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Models.KurinModule;
-using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.TagHandlers;
 
@@ -32,7 +32,7 @@ public class KurinTagHandlerTests
     private readonly Mock<IKurinTagVisibility> _visibility = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly List<AuditModel> _journal = [];
-    private readonly Mock<IKurinAudit> _audit = new();
+    private readonly Mock<IAuditModule> _audit = new();
     private readonly Mock<IUnitOfWorkTransaction> _transaction = new();
     private readonly List<string> _order = [];
 

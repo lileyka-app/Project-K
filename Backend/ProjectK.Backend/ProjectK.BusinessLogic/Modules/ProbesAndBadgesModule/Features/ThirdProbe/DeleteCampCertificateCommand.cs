@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 
@@ -20,7 +20,7 @@ public sealed class DeleteCampCertificateCommandHandler
         IUnitOfWork unitOfWork,
         IProbesAndBadgesAccess access,
         IPhotoService photos,
-        IKurinAudit audit,
+        IAuditModule audit,
         IProbesCatalogReader probes,
         IThirdProbeReader reader)
         : base(unitOfWork, access, photos, audit, probes, reader)

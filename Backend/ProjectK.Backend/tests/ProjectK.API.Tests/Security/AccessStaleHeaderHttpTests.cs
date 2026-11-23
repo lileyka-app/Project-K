@@ -24,9 +24,9 @@ using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Infrastructure.Integrations.Jwt;
-using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -110,7 +110,7 @@ public class AccessStaleHeaderHttpTests
             .ReturnsAsync([new MemberSummaryModel(memberKey, memberUserKey, "A", "B", "a@example.com", null)]);
 
         var handler = new UpsertLeadershipCommandHandler(
-            unitOfWork.Object, assigner.Object, members.Object, new Mock<IBackendCache>().Object, signal, new Mock<IKurinAudit>().Object);
+            unitOfWork.Object, assigner.Object, members.Object, new Mock<IBackendCache>().Object, signal, new Mock<IAuditModule>().Object);
         var request = new UpsertLeadershipRequest
         {
             Type = "kurin",

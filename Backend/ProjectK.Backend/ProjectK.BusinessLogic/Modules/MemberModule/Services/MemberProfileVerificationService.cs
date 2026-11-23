@@ -29,7 +29,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
     private readonly IUnitOfWork _kurinData;
     private readonly IMembershipRepository _memberships;
     private readonly IMemberFieldAccess _fieldAccess;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IOfficeDirectory _offices;
 
     public MemberProfileVerificationService(
@@ -38,7 +38,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
         IBlobReadLinks links,
         IUnitOfWork kurinData,
         IMemberFieldAccess fieldAccess,
-        IKurinAudit audit,
+        IAuditModule audit,
         IResourceScopeReader scopeReader,
         IOfficeDirectory offices)
     {

@@ -14,12 +14,12 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.ProbesAndBadgesModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.GroupHandlers;
 
@@ -37,7 +37,7 @@ public class GroupProbeEditionHandlerTests
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IProbesCatalog> _catalog = new();
-    private readonly Mock<IKurinAudit> _audit = new();
+    private readonly Mock<IAuditModule> _audit = new();
     private readonly Group _group;
     private readonly Kurin _kurin = new(47) { KraiCode = "ua" };
 

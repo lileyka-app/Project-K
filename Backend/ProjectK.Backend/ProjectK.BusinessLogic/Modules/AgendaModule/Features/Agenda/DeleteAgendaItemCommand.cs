@@ -8,9 +8,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.AgendaModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -26,7 +26,7 @@ public sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAgend
     private readonly IAgendaAccess _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
     public DeleteAgendaItemCommandHandler(
         IUnitOfWork uow,
@@ -37,7 +37,7 @@ public sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAgend
         IAgendaAccess access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
-        IKurinAudit audit)
+        IAuditModule audit)
     {
         _uow = uow;
         _memberships = memberships;

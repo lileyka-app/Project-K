@@ -15,11 +15,11 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule;
 
@@ -44,7 +44,7 @@ public class KurinArchiveHandlerTests
     private readonly Mock<IMemberDirectory> _members = new();
     private readonly Mock<IJwtService> _jwt = new();
     private readonly Mock<IReauthentication> _reauth = new();
-    private readonly Mock<IKurinAudit> _audit = new();
+    private readonly Mock<IAuditModule> _audit = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IKurinArchiveRepository> _archive = new();
     private readonly ArchiveDangerZoneStore _zones = new();

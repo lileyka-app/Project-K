@@ -5,9 +5,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -21,9 +21,9 @@ public sealed class DeleteDissolvedGroupCommandHandler : IRequestHandler<DeleteD
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ArchiveDeletionService _gate;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
-    public DeleteDissolvedGroupCommandHandler(IUnitOfWork unitOfWork, ArchiveDeletionService gate, IKurinAudit audit)
+    public DeleteDissolvedGroupCommandHandler(IUnitOfWork unitOfWork, ArchiveDeletionService gate, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _gate = gate;

@@ -6,10 +6,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 
@@ -24,9 +24,9 @@ public sealed class SetGroupProbeEditionCommandHandler : IRequestHandler<SetGrou
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IProbesCatalog _catalog;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
-    public SetGroupProbeEditionCommandHandler(IUnitOfWork unitOfWork, IProbesCatalog catalog, IKurinAudit audit)
+    public SetGroupProbeEditionCommandHandler(IUnitOfWork unitOfWork, IProbesCatalog catalog, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _catalog = catalog;

@@ -10,8 +10,8 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.GroupHandlers;
 
@@ -25,7 +25,7 @@ public class DeleteGroupHandlerTests
     private readonly Mock<IMembershipRepository> _membershipRepositoryMock = new();
     private readonly Mock<IMentorAssignmentRepository> _mentorRepositoryMock = new();
     private readonly Mock<IAgendaItemRepository> _agendaItemRepositoryMock = new();
-    private readonly Mock<IKurinAudit> _auditMock = new();
+    private readonly Mock<IAuditModule> _auditMock = new();
     private readonly Mock<IDuesDirectory> _dues = new();
     private readonly DeleteGroupCommandHandler _handler;
 

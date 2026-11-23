@@ -71,7 +71,7 @@ public sealed class UpsertMemberProfileCommandHandler
     private readonly IAccountProvisioningService _accounts;
     private readonly IKraiModule _profiles;
     private readonly IMemberFieldAccess _fieldAccess;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IResourceAccessService _access;
 
     public UpsertMemberProfileCommandHandler(
@@ -81,7 +81,7 @@ public sealed class UpsertMemberProfileCommandHandler
         IAccountProvisioningService accounts,
         IKraiModule profiles,
         IMemberFieldAccess fieldAccess,
-        IKurinAudit audit,
+        IAuditModule audit,
         IResourceAccessService access)
     {
         _access = access;

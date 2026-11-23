@@ -3,9 +3,9 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KurinModule;
-using ProjectK.Common.Models.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -16,10 +16,10 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 internal sealed class KurinTagAssignments
 {
     private readonly IUnitOfWork _uow;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IMembershipDirectory _memberships;
 
-    public KurinTagAssignments(IUnitOfWork uow, IKurinAudit audit, IMembershipDirectory memberships)
+    public KurinTagAssignments(IUnitOfWork uow, IAuditModule audit, IMembershipDirectory memberships)
     {
         _uow = uow;
         _audit = audit;

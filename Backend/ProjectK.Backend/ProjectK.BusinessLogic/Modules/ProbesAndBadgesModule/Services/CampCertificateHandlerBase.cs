@@ -4,9 +4,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
@@ -21,7 +21,7 @@ public abstract class CampCertificateHandlerBase
         IUnitOfWork unitOfWork,
         IProbesAndBadgesAccess access,
         IPhotoService photos,
-        IKurinAudit audit,
+        IAuditModule audit,
         IProbesCatalogReader probes,
         IThirdProbeReader reader)
     {
@@ -36,7 +36,7 @@ public abstract class CampCertificateHandlerBase
     protected IUnitOfWork UnitOfWork { get; }
     protected IProbesAndBadgesAccess Access { get; }
     protected IPhotoService Photos { get; }
-    protected IKurinAudit Audit { get; }
+    protected IAuditModule Audit { get; }
     protected IProbesCatalogReader Probes { get; }
     protected IThirdProbeReader Reader { get; }
 

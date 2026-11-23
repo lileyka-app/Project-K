@@ -24,9 +24,9 @@ public sealed class DeleteMemberCommandHandler : IRequestHandler<DeleteMemberCom
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberDirectory _members;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IDomainEventPublisher _events;
-    public DeleteMemberCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IKurinAudit audit, IDomainEventPublisher events)
+    public DeleteMemberCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, IAuditModule audit, IDomainEventPublisher events)
     {
         _unitOfWork = unitOfWork;
         _members = members;

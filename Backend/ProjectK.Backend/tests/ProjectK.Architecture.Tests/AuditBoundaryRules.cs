@@ -7,7 +7,7 @@ namespace ProjectK.Architecture.Tests;
 
 /// <summary>
 /// The kurin's journal is written in one way and read in few. A handler records through
-/// <c>IKurinAudit</c>, which stamps the actor and strips private data; reaching the writer or the
+/// <c>IAuditModule</c>, which stamps the actor and strips private data; reaching the writer or the
 /// table directly would skip both. Reading is the audit module's query, and the проби and вмілості,
 /// whose status history the journal holds — through <see cref="IKurinJournalRepository"/> only.
 /// Empty, and it stays empty.
@@ -26,7 +26,7 @@ public class AuditBoundaryRules
             .Should().NotDependOnAny(typeof(IKurinAuditRepository));
 
         ProjectKArchitecture.Violations(rule).Should().BeEmpty(
-            "every journal entry goes through IKurinAudit");
+            "every journal entry goes through IAuditModule");
     }
 
     [Fact]

@@ -6,9 +6,9 @@ using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 
@@ -32,7 +32,7 @@ public sealed class UploadCampCertificateCommandHandler
         IUnitOfWork unitOfWork,
         IProbesAndBadgesAccess access,
         IPhotoService photos,
-        IKurinAudit audit,
+        IAuditModule audit,
         IProbesCatalogReader probes,
         IThirdProbeReader reader,
         ThirdProbeFileWriter files)

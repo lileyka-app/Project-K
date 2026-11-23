@@ -54,7 +54,7 @@ public class ScoreHandlerTests
     private readonly List<ScoreTrailEvent> _trail = [];
     private readonly List<ScoreNotHeldOccurrence> _notHeld = [];
     private readonly List<AuditModel> _journal = [];
-    private readonly Mock<IKurinAudit> _audit = new();
+    private readonly Mock<IAuditModule> _audit = new();
     private readonly List<KurinMembershipModel> _memberships = [];
     private readonly List<KurinPersonModel> _people = [];
     // People who stand in no kurin any more: the directory reads them only by key.

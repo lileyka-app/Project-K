@@ -7,11 +7,11 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -42,9 +42,9 @@ public sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<Correc
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ArchiveReach _reach;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
-    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveReach reach, IKurinAudit audit)
+    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveReach reach, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _reach = reach;

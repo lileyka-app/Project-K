@@ -5,10 +5,10 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Exceptions;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
-using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 
@@ -32,7 +32,7 @@ public sealed class SetMemberTagsCommandHandler : IRequestHandler<SetMemberTagsC
     public SetMemberTagsCommandHandler(
         IUnitOfWork uow,
         IKurinTagVisibility visibility,
-        IKurinAudit audit,
+        IAuditModule audit,
         ICurrentUserContext currentUser,
         IMembershipDirectory memberships)
     {

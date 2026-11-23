@@ -8,13 +8,13 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
 using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 
@@ -66,13 +66,13 @@ public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinComma
     private readonly IBackendCache _cache;
     private readonly KurinNumberOptions _numbers;
     private readonly KraiOptions _krai;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IMembershipDirectory _memberships;
 
     /// <summary>What the kurin's journal calls these settings.</summary>
     public const string Label = "Дані куреня";
 
-    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCache cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IKurinAudit audit, IMembershipDirectory memberships)
+    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCache cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IAuditModule audit, IMembershipDirectory memberships)
     {
         _unitOfWork = unitOfWork;
         _links = links;

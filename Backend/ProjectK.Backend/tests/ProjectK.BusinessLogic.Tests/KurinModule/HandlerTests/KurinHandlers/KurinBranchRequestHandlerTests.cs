@@ -57,7 +57,7 @@ public class KurinBranchRequestHandlerTests
     private ReviewKurinBranchRequestCommandHandler Reviewer() => new(
         _unitOfWork.Object,
         _currentUser.Object,
-        Mock.Of<IKurinAudit>(),
+        Mock.Of<IAuditModule>(),
         _events.Object,
         Mock.Of<IBackendCache>());
 

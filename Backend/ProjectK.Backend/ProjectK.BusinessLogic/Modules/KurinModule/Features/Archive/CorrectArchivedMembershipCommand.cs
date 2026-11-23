@@ -9,9 +9,9 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -42,10 +42,10 @@ public sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<Co
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberDirectory _members;
     private readonly ArchiveReach _reach;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IDuesDirectory _dues;
 
-    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, ArchiveReach reach, IKurinAudit audit, IDuesDirectory dues)
+    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, ArchiveReach reach, IAuditModule audit, IDuesDirectory dues)
     {
         _dues = dues;
         _unitOfWork = unitOfWork;

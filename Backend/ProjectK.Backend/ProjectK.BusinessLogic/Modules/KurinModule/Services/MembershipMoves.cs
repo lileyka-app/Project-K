@@ -4,9 +4,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.AuditModule;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
@@ -19,12 +19,12 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 public sealed class MembershipMoves
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IDomainEventPublisher _events;
     private readonly IDuesDirectory _dues;
     private readonly TimeProvider _time;
 
-    public MembershipMoves(IUnitOfWork unitOfWork, IKurinAudit audit, IDomainEventPublisher events, IDuesDirectory dues, TimeProvider time)
+    public MembershipMoves(IUnitOfWork unitOfWork, IAuditModule audit, IDomainEventPublisher events, IDuesDirectory dues, TimeProvider time)
     {
         _time = time;
         _unitOfWork = unitOfWork;

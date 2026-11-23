@@ -12,7 +12,7 @@ using ProjectK.Common.Models.KurinModule;
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 
 /// <summary>
-/// The real journal — actor, subject and redaction worked out by <see cref="KurinAudit"/> — with the
+/// The real journal — actor, subject and redaction worked out by <see cref="KurinAuditService"/> — with the
 /// write caught in a list instead of a database, and the people it names held here.
 /// </summary>
 internal sealed class JournalRecorder : IKurinAuditRepository
@@ -35,7 +35,7 @@ internal sealed class JournalRecorder : IKurinAuditRepository
         Actors = actors ?? new CurrentMember(user, People.Object, Mock.Of<IMembershipDirectory>());
         _reader.Setup(x => x.KurinAudit).Returns(this);
         _reader.Setup(x => x.KurinJournal).Returns(() => new RecordedJournal(this));
-        Audit = new KurinAudit(Actors, user, People.Object, Placements.Object, _reader.Object);
+        Audit = new BusinessLogic.Modules.AuditModule.AuditModule(new KurinAuditService(Actors, user, People.Object, Placements.Object, _reader.Object));
     }
 
     /// <summary>What reached the writer, in order.</summary>
@@ -49,7 +49,7 @@ internal sealed class JournalRecorder : IKurinAuditRepository
 
     public CurrentMember Actors { get; }
 
-    public IKurinAudit Audit { get; }
+    public IAuditModule Audit { get; }
 
     /// <summary>Someone the journal can name: their kurin and гурток as they stand now.</summary>
     public JournalRecorder Knows(Guid memberKey, Guid kurinKey, Guid? groupKey, string firstName, string lastName, Guid? userKey = null)

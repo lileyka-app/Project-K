@@ -4,10 +4,10 @@ using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Events.AgendaModule;
-using ProjectK.Common.Rules.AgendaModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Rules.AgendaModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
@@ -18,10 +18,10 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 public sealed class AgendaStatusWriter
 {
     private readonly IUnitOfWork _uow;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IDomainEventPublisher _events;
 
-    public AgendaStatusWriter(IUnitOfWork uow, IKurinAudit audit, IDomainEventPublisher events)
+    public AgendaStatusWriter(IUnitOfWork uow, IAuditModule audit, IDomainEventPublisher events)
     {
         _uow = uow;
         _audit = audit;

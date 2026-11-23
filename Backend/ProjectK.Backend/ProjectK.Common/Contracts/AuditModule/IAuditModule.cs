@@ -8,7 +8,7 @@ namespace ProjectK.Common.Contracts.AuditModule;
 /// together or not at all. Recording after the save would need a second one, and a change that
 /// succeeded could then go unrecorded.
 /// </summary>
-public interface IKurinAudit
+public interface IAuditModule
 {
     /// <summary>Adds an entry to the request's pending changes. Writes nothing on its own.</summary>
     Task RecordAsync(AuditModel record, CancellationToken cancellationToken = default);

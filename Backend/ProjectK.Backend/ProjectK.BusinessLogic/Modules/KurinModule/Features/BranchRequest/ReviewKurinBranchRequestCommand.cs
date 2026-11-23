@@ -7,10 +7,10 @@ using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 
@@ -27,14 +27,14 @@ public sealed class ReviewKurinBranchRequestCommandHandler : IRequestHandler<Rev
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IDomainEventPublisher _events;
     private readonly IBackendCache _cache;
 
     public ReviewKurinBranchRequestCommandHandler(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUser,
-        IKurinAudit audit,
+        IAuditModule audit,
         IDomainEventPublisher events,
         IBackendCache cache)
     {

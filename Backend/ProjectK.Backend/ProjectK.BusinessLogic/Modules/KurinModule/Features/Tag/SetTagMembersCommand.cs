@@ -6,8 +6,8 @@ using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Exceptions;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 
@@ -25,7 +25,7 @@ public sealed class SetTagMembersCommandHandler : IRequestHandler<SetTagMembersC
     private readonly IKurinTagVisibility _visibility;
     private readonly KurinTagAssignments _assignments;
 
-    public SetTagMembersCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IKurinAudit audit, IMembershipDirectory memberships)
+    public SetTagMembersCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IAuditModule audit, IMembershipDirectory memberships)
     {
         _uow = uow;
         _visibility = visibility;

@@ -7,9 +7,9 @@ using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -32,7 +32,7 @@ public sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<Cha
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly TimeProvider _time;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly AgendaStatusWriter _statuses;
 
     public ChangeAgendaTargetStatusCommandHandler(
@@ -45,7 +45,7 @@ public sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<Cha
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
         TimeProvider time,
-        IKurinAudit audit,
+        IAuditModule audit,
         AgendaStatusWriter statuses)
     {
         _uow = uow;

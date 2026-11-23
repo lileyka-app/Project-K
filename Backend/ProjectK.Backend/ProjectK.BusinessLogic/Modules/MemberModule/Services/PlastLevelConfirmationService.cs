@@ -29,7 +29,7 @@ public sealed class PlastLevelConfirmationService
     private readonly IResourceAccessService _access;
     private readonly ICurrentPermissions _permissions;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly TimeProvider _time;
 
     public PlastLevelConfirmationService(
@@ -37,7 +37,7 @@ public sealed class PlastLevelConfirmationService
         IResourceAccessService access,
         ICurrentPermissions permissions,
         ICurrentUserContext currentUser,
-        IKurinAudit audit,
+        IAuditModule audit,
         TimeProvider time)
     {
         _unitOfWork = unitOfWork;

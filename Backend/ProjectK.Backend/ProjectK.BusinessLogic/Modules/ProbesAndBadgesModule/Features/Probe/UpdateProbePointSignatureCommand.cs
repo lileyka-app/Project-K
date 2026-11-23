@@ -40,7 +40,7 @@ public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<Up
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentMember _actors;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IKurinJournalRepository _journal;
     private readonly IProbesCatalogReader _probes;
     private readonly IMemberProbeLine _line;
@@ -49,7 +49,7 @@ public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<Up
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         ICurrentMember actors,
-        IKurinAudit audit,
+        IAuditModule audit,
         IProbesCatalogReader probes,
         IMemberProbeLine line)
     {

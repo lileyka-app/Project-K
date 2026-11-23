@@ -4,8 +4,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -19,9 +19,9 @@ public sealed class ArchiveDeletionService
     private readonly ArchiveReach _reach;
     private readonly ArchiveDangerZoneService _zone;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
-    public ArchiveDeletionService(ArchiveReach reach, ArchiveDangerZoneService zone, ICurrentUserContext currentUser, IKurinAudit audit)
+    public ArchiveDeletionService(ArchiveReach reach, ArchiveDangerZoneService zone, ICurrentUserContext currentUser, IAuditModule audit)
     {
         _reach = reach;
         _zone = zone;

@@ -6,9 +6,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 
@@ -25,7 +25,7 @@ public sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupComma
     private readonly IAccessChangeStore _accessChanges;
     private readonly IDomainEventPublisher _events;
     private readonly IMemberDirectory _members;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly ICurrentUserContext _currentUser;
 
     public MoveToGroupCommandHandler(
@@ -33,7 +33,7 @@ public sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupComma
         IDomainEventPublisher events,
         IAccessChangeStore accessChanges,
         IMemberDirectory members,
-        IKurinAudit audit,
+        IAuditModule audit,
         ICurrentUserContext currentUser)
     {
         _currentUser = currentUser;

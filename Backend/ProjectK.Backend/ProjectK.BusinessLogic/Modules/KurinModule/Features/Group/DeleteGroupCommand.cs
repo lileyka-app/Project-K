@@ -8,9 +8,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 
@@ -24,7 +24,7 @@ public sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupComma
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBackendCache _cache;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly TimeProvider _time;
     private readonly IDuesDirectory _dues;
     private readonly IDomainEventPublisher _events;
@@ -32,7 +32,7 @@ public sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupComma
     public DeleteGroupCommandHandler(
         IUnitOfWork unitOfWork,
         IBackendCache cache,
-        IKurinAudit audit,
+        IAuditModule audit,
         TimeProvider time,
         IDuesDirectory dues,
         IDomainEventPublisher events)

@@ -24,7 +24,6 @@ AgendaModule.CalendarFeedFile
 AgendaModule.IAgendaAccess
 AgendaModule.IcsEvent
 AgendaModule.IcsRules
-AuditModule.KurinAudit
 DuesModule.DuesAccess
 DuesModule.DuesAccountRows
 DuesModule.DuesAccountStandingRules

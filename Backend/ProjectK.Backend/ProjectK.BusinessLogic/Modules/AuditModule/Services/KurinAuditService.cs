@@ -18,7 +18,7 @@ namespace ProjectK.BusinessLogic.Modules.AuditModule.Services;
 /// cannot carry a phone number into the journal.
 /// </para>
 /// </summary>
-public sealed class KurinAudit : IKurinAudit
+internal sealed class KurinAuditService
 {
     private readonly ICurrentMember _actors;
     private readonly ICurrentUserContext _currentUser;
@@ -27,7 +27,7 @@ public sealed class KurinAudit : IKurinAudit
     private readonly IKurinAuditRepository _writer;
     private readonly Dictionary<(Guid? KurinKey, Guid MemberKey), Subject> _subjects = new();
 
-    public KurinAudit(
+    public KurinAuditService(
         ICurrentMember actors,
         ICurrentUserContext currentUser,
         IMemberDirectory members,

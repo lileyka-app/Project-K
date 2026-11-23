@@ -43,14 +43,14 @@ public sealed class AssignMemberWarningCommandHandler : IRequestHandler<AssignMe
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IResourceAccessService _access;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
 
     public AssignMemberWarningCommandHandler(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IResourceAccessService access,
-        IKurinAudit audit)
+        IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _currentUserContext = currentUserContext;

@@ -8,10 +8,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 
@@ -28,7 +28,7 @@ public sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThird
     private readonly IUnitOfWork _unitOfWork;
     private readonly IProbesAndBadgesAccess _access;
     private readonly ICurrentMember _actors;
-    private readonly IKurinAudit _audit;
+    private readonly IAuditModule _audit;
     private readonly IProbesCatalogReader _probes;
     private readonly IThirdProbeReader _reader;
     private readonly ThirdProbeFileWriter _files;
@@ -37,7 +37,7 @@ public sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThird
         IUnitOfWork unitOfWork,
         IProbesAndBadgesAccess access,
         ICurrentMember actors,
-        IKurinAudit audit,
+        IAuditModule audit,
         IProbesCatalogReader probes,
         IThirdProbeReader reader,
         ThirdProbeFileWriter files)

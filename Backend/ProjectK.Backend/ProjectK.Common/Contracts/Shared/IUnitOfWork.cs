@@ -73,7 +73,7 @@ public interface IUnitOfWork
     IPrivateScoreCriterionRepository PrivateScoreCriteria { get; }
     IPrivateScoreEntryRepository PrivateScoreEntries { get; }
 
-    /// <summary>Journal writes; only <c>IKurinAudit</c> uses it, so the actor and private data are always handled.</summary>
+    /// <summary>Journal writes; only <c>IAuditModule</c> uses it, so the actor and private data are always handled.</summary>
     IKurinAuditRepository KurinAudit { get; }
     IKurinJournalRepository KurinJournal { get; }
 
