@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.ScoreModule;
@@ -13,21 +14,23 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 public sealed record UnmarkAttendanceCommand(Guid KurinKey, Guid AgendaItemKey, DateTime OccurrenceStartUtc, Guid MembershipKey)
     : IRequest<ServiceResult<Unit>>;
 
-public sealed class UnmarkAttendanceCommandHandler : IRequestHandler<UnmarkAttendanceCommand, ServiceResult<Unit>>
+internal sealed class UnmarkAttendanceCommandHandler : IRequestHandler<UnmarkAttendanceCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccess _access;
+    private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
+    private readonly ScoreTrailService _trail;
 
-    public UnmarkAttendanceCommandHandler(ScoreAccess access, IUnitOfWork score, IMembershipDirectory memberships, ICurrentUserContext currentUser, TimeProvider time)
+    public UnmarkAttendanceCommandHandler(ScoreAccessService access, IUnitOfWork score, IMembershipDirectory memberships, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
     {
         _access = access;
         _score = score;
         _memberships = memberships;
         _currentUser = currentUser;
         _time = time;
+        _trail = trail;
     }
 
     public async Task<ServiceResult<Unit>> Handle(UnmarkAttendanceCommand request, CancellationToken cancellationToken)
@@ -56,7 +59,7 @@ public sealed class UnmarkAttendanceCommandHandler : IRequestHandler<UnmarkAtten
         mark.RemovedByUserKey = _currentUser.UserId;
         mark.UpdatedDate = now;
         _score.ScoreAttendances.Update(mark, cancellationToken);
-        ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.Attendance, mark.ScoreAttendanceKey, ScoreTrail.Deleted,
+        _trail.Record(request.KurinKey, ScoreTrailRules.Attendance, mark.ScoreAttendanceKey, ScoreTrailRules.Deleted,
             MarkAttendanceCommandHandler.Snapshot(mark), _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

@@ -26,4 +26,3 @@ MembershipPlacementSyncEventHandler
 MembershipRequestDecidedEventHandler
 MembershipRequestedEventHandler
 ProgressCleanupEventHandler
-RecordScoreGroupMoveEventHandler

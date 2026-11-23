@@ -1,4 +1,6 @@
 using FluentValidation;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Dtos.ScoreModule.Requests;
@@ -8,10 +10,10 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
-namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
+namespace ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 
 /// <summary>The checks a new and an edited entry share, with the book open.</summary>
-public static class ScoreEntryRules
+internal static class ScoreEntryRules
 {
     /// <summary>
     /// The shape of points given by hand: one target, a position or a free amount with a reason, and an
@@ -34,10 +36,10 @@ public static class ScoreEntryRules
 
     /// <summary>Null when the entry may be written as asked; otherwise why not.</summary>
     public static async Task<ServiceResult<T>?> CheckAsync<T>(
-        ScoreAccess access,
+        ScoreAccessService access,
         IAgendaDirectory agenda,
         IKraiProfileDirectory profiles,
-        ScoreBook book,
+        ScoreBookModel book,
         UpsertScoreEntryRequest request,
         Guid? editingKey,
         CancellationToken cancellationToken)
@@ -59,7 +61,7 @@ public static class ScoreEntryRules
 
         if (request.AgendaItemKey is { } eventKey)
         {
-            var occurrence = await EventOccurrence.LoadAsync(agenda, profiles, book.KurinKey, eventKey, request.OccurrenceStartUtc!.Value, cancellationToken);
+            var occurrence = await EventOccurrenceModel.LoadAsync(agenda, profiles, book.KurinKey, eventKey, request.OccurrenceStartUtc!.Value, cancellationToken);
             if (occurrence is null)
             {
                 return ScoreErrors.NotFound<T>("There is no such event, or it does not meet that day.");
@@ -74,7 +76,7 @@ public static class ScoreEntryRules
         return null;
     }
 
-    private static ServiceResult<T>? ResolveGroup<T>(ScoreBook book, UpsertScoreEntryRequest request, out Guid? groupKey)
+    private static ServiceResult<T>? ResolveGroup<T>(ScoreBookModel book, UpsertScoreEntryRequest request, out Guid? groupKey)
     {
         groupKey = null;
         if (request.MembershipKey is { } membershipKey)
@@ -98,7 +100,7 @@ public static class ScoreEntryRules
         return null;
     }
 
-    private static ServiceResult<T>? AlreadyGiven<T>(ScoreBook book, UpsertScoreEntryRequest request, Guid? editingKey, Guid positionKey, Guid eventKey, DateTime occurrenceStartUtc)
+    private static ServiceResult<T>? AlreadyGiven<T>(ScoreBookModel book, UpsertScoreEntryRequest request, Guid? editingKey, Guid positionKey, Guid eventKey, DateTime occurrenceStartUtc)
     {
         var already = book.Entries.FirstOrDefault(e =>
             e.ScoreEntryKey != editingKey
@@ -123,7 +125,7 @@ public static class ScoreEntryRules
     public static ServiceResult<T> GivenMeanwhile<T>() =>
         ServiceResult<T>.Failure(ResultType.Conflict, ScoreErrors.ItemAlreadyGiven, "Someone else has just given it.");
 
-    public static void Apply(ScoreEntry entry, UpsertScoreEntryRequest request, ScoreBook book)
+    public static void Apply(ScoreEntry entry, UpsertScoreEntryRequest request, ScoreBookModel book)
     {
         entry.ScoreItemKey = request.ScoreItemKey;
         entry.Points = request.ScoreItemKey is { } itemKey

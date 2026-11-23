@@ -1,15 +1,15 @@
 using ProjectK.Common.Entities.ScoreModule;
 
-namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
+namespace ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 
 /// <summary>
 /// The attendance part of a kurin's точкування alone: what a mark at an event is worth, which
 /// occurrences were marked, and which did not take place. For reads that never touch the ledger —
-/// three queries instead of the whole <see cref="ScoreBook"/>.
+/// three queries instead of the whole <see cref="ScoreBookModel"/>.
 /// </summary>
-public sealed class ScoreAttendanceBook
+internal sealed class ScoreAttendanceModel
 {
-    public ScoreAttendanceBook(
+    public ScoreAttendanceModel(
         IReadOnlyList<ScoreAttendanceRate> rates,
         IReadOnlyList<ScoreAttendance> attendances,
         IReadOnlyList<ScoreNotHeldOccurrence> notHeld)

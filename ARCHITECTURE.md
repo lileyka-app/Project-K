@@ -94,7 +94,7 @@ flowchart TB
 | `ProbesAndBadgesModule` | 5 · 28 · 4,3 тис. | каталоги проб, вмілостей і відзначень (лише читання); які проби склав і які вмілості здобув конкретний член; третя проба; «мій ріст» на головній (`Growth`). Вмілості, які чекають підтвердження, віддає в обовʼязки `BadgeDutyReader` |
 | `NotificationsModule` | 3 · 10 · 2 тис. | сповіщення (в застосунку, на телефон і поштою), «Повідомити про проблему», код для встановлення на телефон. Нічого, крім сповіщень: сховище файлів, QR, гео-блок і телеметрія — у `Shared`, JWT і рушій прав — в Identity |
 | `DuesModule` | 6 · 22 · 4,1 тис. | вкладка: ставки, нарахування, операції гурткової й курінної каси, баланс людини; у старшому курені (без гуртків) рахунок людини в касі куреня (нарахування з `GroupKey = null`), ставки за тегом (`KurinDuesRate.TagKey`, тег запамʼятовує `DuesCharge.RateTagKey`, несплачений квартал переоцінюється), там платить і провід; статті для краю й передачі просто краю; годинник кварталів і формат чисел краю (`DuesKrai`); пільги краю, надані людям, і звіт, скільки вони зняли (`GetKraiConcessionReportQuery`, віддає `KraiController`); «моя вкладка» на головній. Передачі й записи, які чекають підтвердження, віддає в обовʼязки `DuesDutyReader` |
-| `ScoreModule` | 7 · 22 · 3,2 тис. | точкування: присутність на подіях, бали вручну й автоматично, таблиця гуртків, книга КВ. Події, їхні повторення й категорії бере з `IAgendaDirectory` (`AgendaEventSummaryModel`, `AgendaEventOccurrenceModel`, `AgendaCategorySummaryModel`), а не з таблиць агенди; «мої бали» на головній. Події без відміченої присутності віддає в обовʼязки `AttendanceDutyReader` |
+| `ScoreModule` | 7 · 22 · 3,2 тис. | точкування: присутність на подіях, бали вручну й автоматично, таблиця гуртків, книга КВ. Події, їхні повторення й категорії бере з `IAgendaDirectory` (`AgendaEventSummaryModel`, `AgendaEventOccurrenceModel`, `AgendaCategorySummaryModel`), а не з таблиць агенди; «мої бали» на головній. Події без відміченої присутності віддає в обовʼязки через двері `IScoreModule.GetDutiesAsync` (`ScoreDutyService`). Перший модуль на шаблоні: двері `ScoreModule`, `Services/` (`ScoreAccessService`, `ScoreBookService`, `ScoreTrailService`…), `Rules/`, `Models/`, `EventHandlers/`, усе крім запитів — `internal` |
 | `KraiModule` | 2 · 11 · 1,2 тис. | краї й профілі країв: які вмілості бачать курені, валюта, часовий пояс, формат чисел, поля картки, куди курені передають вкладку і які пільги дає край; ревізії профілю й відновлення давнішої; які поля прибирає зі своєї картки курінь. Додати й перейменувати край (`CreateKraiCommand`, `RenameKraiCommand`), публічний список для форми заявки (`GetKraiNamesQuery`); 28 країв засіває міграція |
 | `AuditModule` | 1 · 1 · 0,3 тис. | журнал дій куреня: хто, що й коли змінив (`KurinAuditEvent`). Інші модулі пишуть у нього через `IKurinAudit` перед своїм `SaveChanges`, читають — через `IUnitOfWork.KurinJournal`; таблицю бачить лише цей модуль |
 
@@ -140,7 +140,7 @@ BusinessLogic/Modules/<M>/
 
 Сьогодні модулі ще мають `Events/` замість `EventHandlers/`, а `Services/` тримає все разом:
 `…Service`, `…Reader`, `…Writer`, `<M>Access`, `…Trail`, `…Rules`, `…Names` і доменні іменники
-(`DuesLedger`, `ScoreBook`). Кожен з них іде в `Services/`, `Rules/` чи `Models/` у фазі свого модуля.
+(`DuesLedger`). Кожен з них іде в `Services/`, `Rules/` чи `Models/` у фазі свого модуля; `ScoreModule` уже переведено.
 
 ### Межі модулів
 
@@ -192,7 +192,7 @@ BusinessLogic/Modules/<M>/
 | `IKurinTagVisibility` | курінь | чиї теги бачить глядач, перемикачі тегів куреня (`KurinTagSettingsStateModel`), чи може він ставити теги; заповнює видимі теги в рядках людей |
 | `IAgendaDirectory` | календар | лише значеннями: задачі й події, які бачить глядач, зі станом для нього (`AgendaViewerItemModel`, `AgendaViewerOccurrenceModel`) — для посилання на календар; категорії, подія та її повторення, відповіді на повторення (`AgendaCategorySummaryModel`, `AgendaEventSummaryModel`, `AgendaEventOccurrenceModel`) — для точкування |
 | `IAgendaViewerDirectory` | календар | як людина бачить агенду в кожному своєму курені (`AgendaKurinViewerModel`): «мої» задачі й події, обовʼязки |
-| `IDutySource` | обовʼязки (Identity) | що чекає на людину з проводу в одному курені (`PendingDutyModel`); реалізують `BadgeDutyReader`, `DuesDutyReader`, `AttendanceDutyReader`, `PlastLevelDutyReader`, збирає `Features/Duties` |
+| `IDutySource` | обовʼязки (Identity) | що чекає на людину з проводу в одному курені (`PendingDutyModel`); реалізують `BadgeDutyReader`, `DuesDutyReader`, `PlastLevelDutyReader` і двері точкування `ScoreModule`, збирає `Features/Duties` |
 | `IMemberProgressDirectory` | проби й вмілості | як далеко людина зайшла, підписані точки проби; що в курені підтверджено й підписано (для точкування) |
 | `IProbeEditionHolds` | проби й вмілості | де в черзі проб стоїть кожен юнак (для налаштувань редакції) |
 | `IBadgesCatalog`, `IProbesCatalog`, `IHonoursCatalog` | каталог | фіксовані довідники вмілостей, проб і відзначень |
@@ -482,7 +482,7 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 | Чисті правила: мапа ролей на дозволи, можливості куреня, аудиторії політики, діловодства, імена claims | `Common/Rules/IdentityModule/`: `RolePermissionRules`, `KurinCapabilityRules`, `PolicyAudienceRules`, `LeadershipOfficeRules`, `SystemRoleRules`, `AccessTokenClaimRules` |
 | Політика куреня, дозвіл, маска полів | `Common/Models/IdentityModule/` (`KurinAccessPolicyModel`, `PermissionModel`, `CapabilityDescriptorModel`), `Common/Models/MemberModule/MemberFieldMaskModel` |
 | Рушій: хто викликач, які в нього права, чи доступний обʼєкт | `BusinessLogic/Modules/IdentityModule/Services/`: `AccessContextResolver`, `PermissionResolver`, `CurrentPermissions`, `AccessSnapshotFactory`, `ResourceAccessService`, `MemberFieldAccess`, `AccessChangeStore`. `ResourceAccessService` — єдина точка рішення; «де діє дозвіл» рахує `ResourceScopeService`, «своє не підписують» — `SignOffRules`, закритий запис старшого — `SeniorYouthRecordService` |
-| Права всередині модуля (кого з людей і гуртків зачіпає дія) | один клас на модуль у його `Services/`: `KurinAccess`, `AgendaAccess`, `DuesAccess`, `ScoreAccess`, `ProbesAndBadgesAccess` |
+| Права всередині модуля (кого з людей і гуртків зачіпає дія) | один клас на модуль у його `Services/`: `KurinAccess`, `AgendaAccess`, `DuesAccess`, `ScoreAccessService`, `ProbesAndBadgesAccess` |
 | Політики й ресурсна перевірка на ендпоінті | `API/Security/AuthorizationPolicies`, `API/Filters/ResourceAuthorizeAttribute` і `ResourceAuthorizeFilter` |
 | Хто викликач у хендлері | `ICurrentUserContext` (акаунт і курінь з токена, `API/Security/HttpCurrentUserContext`), `ICurrentMember` (людина за ним) |
 

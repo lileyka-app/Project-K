@@ -3,28 +3,28 @@ using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Rules.DuesModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.ScoreModule;
+using ProjectK.Common.Rules.DuesModule;
 
-namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
+namespace ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 
 /// <summary>
 /// A kurin's точкування read whole: its rows, its youths with their names and гуртки, and the ledger
 /// built from them. Every read — the table, a гурток's page, a person's tile — opens the book and
 /// takes what it needs, so they never disagree about a number.
 /// </summary>
-public sealed class ScoreBook
+internal sealed class ScoreBookModel
 {
     private readonly IReadOnlyDictionary<Guid, MemberSummaryModel> _byMember;
     private readonly IReadOnlyDictionary<Guid, string> _byAccount;
 
-    internal ScoreBook(
+    internal ScoreBookModel(
         Guid kurinKey,
         DateOnly today,
         ScoreAlgorithm algorithm,
-        ScoreLedger ledger,
+        ScoreLedgerModel ledger,
         IReadOnlyDictionary<Guid, KurinMembershipModel> memberships,
         IReadOnlyDictionary<Guid, MemberSummaryModel> byMember,
         IReadOnlyDictionary<Guid, string> byAccount,
@@ -57,7 +57,7 @@ public sealed class ScoreBook
     public Guid KurinKey { get; }
     public DateOnly Today { get; }
     public ScoreAlgorithm Algorithm { get; }
-    public ScoreLedger Ledger { get; }
+    public ScoreLedgerModel Ledger { get; }
 
     /// <summary>Every membership the kurin has had, youths and not, by key.</summary>
     public IReadOnlyDictionary<Guid, KurinMembershipModel> Memberships { get; }
@@ -135,7 +135,7 @@ public sealed class ScoreBook
             .Where(x => x.Item2 is not null)
             .Select(x => (x.m, x.Item2!));
 
-    /// <inheritdoc cref="ScoreAttendanceBook.PointsFor"/>
+    /// <inheritdoc cref="ScoreAttendanceModel.PointsFor"/>
     public int AttendancePoints(Guid agendaItemKey, Guid? categoryKey) =>
-        ScoreAttendanceBook.PointsFor(AttendanceRates, agendaItemKey, categoryKey);
+        ScoreAttendanceModel.PointsFor(AttendanceRates, agendaItemKey, categoryKey);
 }

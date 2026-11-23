@@ -1,4 +1,5 @@
 using FluentValidation;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ScoreModule.Requests;
@@ -7,10 +8,10 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.Shared;
 
-namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
+namespace ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 
 /// <summary>What a new and an edited entry share: the youth is here, the criterion is on the list.</summary>
-public static class PrivateScoreEntryRules
+internal static class PrivateScoreEntryRules
 {
     /// <summary>A youth, a non-zero amount within bounds, what it was for, and a day not ahead of today.</summary>
     public static void AddShapeRules(AbstractValidator<UpsertPrivateScoreEntryRequest> rules, TimeProvider time)
@@ -23,7 +24,7 @@ public static class PrivateScoreEntryRules
         rules.RuleFor(r => r.OccurredOn).LessThanOrEqualTo(_ => DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime).AddDays(1));
     }
 
-    public static async Task<ServiceResult<T>?> CheckAsync<T>(IUnitOfWork score, ScoreBook book, UpsertPrivateScoreEntryRequest request, CancellationToken cancellationToken)
+    public static async Task<ServiceResult<T>?> CheckAsync<T>(IUnitOfWork score, ScoreBookModel book, UpsertPrivateScoreEntryRequest request, CancellationToken cancellationToken)
     {
         if (!book.Memberships.TryGetValue(request.MembershipKey, out var membership) || membership.Kind != MembershipKind.Youth)
         {

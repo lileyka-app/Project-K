@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
@@ -8,9 +9,9 @@ using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 
@@ -22,18 +23,18 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 public sealed record GetAttendanceSheetQuery(Guid KurinKey, Guid AgendaItemKey, DateTime OccurrenceStartUtc)
     : IRequest<ServiceResult<AttendanceSheetDto>>;
 
-public sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttendanceSheetQuery, ServiceResult<AttendanceSheetDto>>
+internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttendanceSheetQuery, ServiceResult<AttendanceSheetDto>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
+    private readonly ScoreAccessService _access;
+    private readonly ScoreBookService _books;
     private readonly IAgendaDirectory _agenda;
     private readonly IKraiProfileDirectory _profiles;
     private readonly IKurinTagVisibility _tags;
     private readonly IKurinTagDirectory _tagDirectory;
 
     public GetAttendanceSheetQueryHandler(
-        ScoreAccess access,
-        ScoreBookReader books,
+        ScoreAccessService access,
+        ScoreBookService books,
         IAgendaDirectory agenda,
         IKraiProfileDirectory profiles,
         IKurinTagVisibility tags,
@@ -54,7 +55,7 @@ public sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttendan
             return refused;
         }
 
-        var occurrence = await EventOccurrence.LoadAsync(_agenda, _profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
+        var occurrence = await EventOccurrenceModel.LoadAsync(_agenda, _profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
         if (occurrence is null)
         {
             return ScoreErrors.NotFound<AttendanceSheetDto>("There is no such event, or it does not meet that day.");

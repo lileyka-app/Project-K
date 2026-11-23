@@ -2,7 +2,7 @@ using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.ScoreModule;
 using ProjectK.Common.Models.ScoreModule;
 
-namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
+namespace ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 
 /// <summary>
 /// Works a kurin's точкування out from its rows: what each youth earned, from where, for which
@@ -17,7 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 /// either way, points given to the гурток as a whole are added after and never divided.</item>
 /// </list>
 /// </summary>
-public sealed class ScoreLedger
+internal sealed class ScoreLedgerModel
 {
     private readonly ScoreAlgorithm _algorithm;
     private readonly DateOnly _today;
@@ -30,7 +30,7 @@ public sealed class ScoreLedger
     /// Takes the kurin's rows as they are. <paramref name="eventCategories"/> is the group of each event
     /// a mark is for, null for an event with none.
     /// </summary>
-    public ScoreLedger(
+    public ScoreLedgerModel(
         ScoreAlgorithm algorithm,
         DateOnly today,
         IEnumerable<ScoreMemberModel> members,

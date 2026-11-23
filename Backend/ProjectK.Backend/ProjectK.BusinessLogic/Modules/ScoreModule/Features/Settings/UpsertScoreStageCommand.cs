@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
@@ -12,7 +13,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Settings;
 
 public sealed record UpsertScoreStageCommand(Guid KurinKey, Guid? ScoreStageKey, UpsertScoreStageRequest Request) : IRequest<ServiceResult<Guid>>;
 
-public sealed class UpsertScoreStageCommandValidator : AbstractValidator<UpsertScoreStageCommand>
+internal sealed class UpsertScoreStageCommandValidator : AbstractValidator<UpsertScoreStageCommand>
 {
     public UpsertScoreStageCommandValidator()
     {
@@ -25,19 +26,21 @@ public sealed class UpsertScoreStageCommandValidator : AbstractValidator<UpsertS
     }
 }
 
-public sealed class UpsertScoreStageCommandHandler : IRequestHandler<UpsertScoreStageCommand, ServiceResult<Guid>>
+internal sealed class UpsertScoreStageCommandHandler : IRequestHandler<UpsertScoreStageCommand, ServiceResult<Guid>>
 {
-    private readonly ScoreAccess _access;
+    private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
+    private readonly ScoreTrailService _trail;
 
-    public UpsertScoreStageCommandHandler(ScoreAccess access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
+    public UpsertScoreStageCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
     {
         _access = access;
         _score = score;
         _currentUser = currentUser;
         _time = time;
+        _trail = trail;
     }
 
     public async Task<ServiceResult<Guid>> Handle(UpsertScoreStageCommand request, CancellationToken cancellationToken)
@@ -69,7 +72,7 @@ public sealed class UpsertScoreStageCommandHandler : IRequestHandler<UpsertScore
         stage.FromDate = request.Request.FromDate;
         stage.ToDate = request.Request.ToDate;
         stage.UpdatedDate = now;
-        ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.Stage, stage.ScoreStageKey, request.ScoreStageKey is null ? ScoreTrail.Created : ScoreTrail.Updated,
+        _trail.Record(request.KurinKey, ScoreTrailRules.Stage, stage.ScoreStageKey, request.ScoreStageKey is null ? ScoreTrailRules.Created : ScoreTrailRules.Updated,
             new { stage.Name, stage.FromDate, stage.ToDate }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

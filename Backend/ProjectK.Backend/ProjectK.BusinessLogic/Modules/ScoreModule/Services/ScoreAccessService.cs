@@ -11,12 +11,12 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 /// scores the whole kurin, so the check for them runs against the kurin itself. Settings and the КВ's
 /// own book ask the same first question and then their own second one.
 /// </summary>
-public sealed class ScoreAccess
+internal sealed class ScoreAccessService
 {
     private readonly ICurrentUserContext _currentUser;
     private readonly IResourceAccessService _resourceAccess;
 
-    public ScoreAccess(ICurrentUserContext currentUser, IResourceAccessService resourceAccess)
+    public ScoreAccessService(ICurrentUserContext currentUser, IResourceAccessService resourceAccess)
     {
         _currentUser = currentUser;
         _resourceAccess = resourceAccess;

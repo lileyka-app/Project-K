@@ -17,13 +17,13 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Group;
 /// </summary>
 public sealed record GetGroupScoreQuery(Guid GroupKey, ScorePeriodRequest Period) : IRequest<ServiceResult<GroupScoreDto>>;
 
-public sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQuery, ServiceResult<GroupScoreDto>>
+internal sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQuery, ServiceResult<GroupScoreDto>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
+    private readonly ScoreAccessService _access;
+    private readonly ScoreBookService _books;
     private readonly IUnitOfWork _unitOfWork;
 
-    public GetGroupScoreQueryHandler(ScoreAccess access, ScoreBookReader books, IUnitOfWork unitOfWork)
+    public GetGroupScoreQueryHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork unitOfWork)
     {
         _access = access;
         _books = books;

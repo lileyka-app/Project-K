@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
@@ -13,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Settings;
 /// <summary>A new position on the list, or a change to one. A change does not touch what was already given by it.</summary>
 public sealed record UpsertScoreItemCommand(Guid KurinKey, Guid? ScoreItemKey, UpsertScoreItemRequest Request) : IRequest<ServiceResult<Guid>>;
 
-public sealed class UpsertScoreItemCommandValidator : AbstractValidator<UpsertScoreItemCommand>
+internal sealed class UpsertScoreItemCommandValidator : AbstractValidator<UpsertScoreItemCommand>
 {
     public UpsertScoreItemCommandValidator()
     {
@@ -26,19 +27,21 @@ public sealed class UpsertScoreItemCommandValidator : AbstractValidator<UpsertSc
     }
 }
 
-public sealed class UpsertScoreItemCommandHandler : IRequestHandler<UpsertScoreItemCommand, ServiceResult<Guid>>
+internal sealed class UpsertScoreItemCommandHandler : IRequestHandler<UpsertScoreItemCommand, ServiceResult<Guid>>
 {
-    private readonly ScoreAccess _access;
+    private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
+    private readonly ScoreTrailService _trail;
 
-    public UpsertScoreItemCommandHandler(ScoreAccess access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
+    public UpsertScoreItemCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
     {
         _access = access;
         _score = score;
         _currentUser = currentUser;
         _time = time;
+        _trail = trail;
     }
 
     public async Task<ServiceResult<Guid>> Handle(UpsertScoreItemCommand request, CancellationToken cancellationToken)
@@ -70,7 +73,7 @@ public sealed class UpsertScoreItemCommandHandler : IRequestHandler<UpsertScoreI
         item.Points = request.Request.Points;
         item.IsArchived = request.Request.IsArchived;
         item.UpdatedDate = now;
-        ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.Item, item.ScoreItemKey, request.ScoreItemKey is null ? ScoreTrail.Created : ScoreTrail.Updated,
+        _trail.Record(request.KurinKey, ScoreTrailRules.Item, item.ScoreItemKey, request.ScoreItemKey is null ? ScoreTrailRules.Created : ScoreTrailRules.Updated,
             new { item.Name, item.Points, item.IsArchived }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

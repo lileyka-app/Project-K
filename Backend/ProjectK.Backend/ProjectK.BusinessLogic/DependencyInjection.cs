@@ -24,6 +24,7 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
+using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Options.IdentityModule;
 using ProjectK.Common.Options.KraiModule;
@@ -51,7 +52,7 @@ public static class DependencyInjection
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
             cfg.AddOpenBehavior(typeof(TransactionBehavior<,>));
         });
-        services.AddValidatorsFromAssembly(assembly);
+        services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
         services.AddWolfPackOptimization();
 
         services.Configure<KurinNumberOptions>(configuration.GetSection(KurinNumberOptions.SectionName));
@@ -149,10 +150,14 @@ public static class DependencyInjection
 
     private static void AddScoreModule(this IServiceCollection services)
     {
-        services.AddScoped<ScoreAccess>();
-        services.AddScoped<ScoreBookReader>();
-        services.AddScoped<IScoreFactReader, ScoreFactReader>();
-        services.AddScoped<IDutySource, AttendanceDutyReader>();
+        services.AddScoped<ScoreAccessService>();
+        services.AddScoped<ScoreBookService>();
+        services.AddScoped<IScoreFactService, ScoreFactService>();
+        services.AddScoped<ScoreTrailService>();
+        services.AddScoped<ScoreDutyService>();
+        services.AddScoped<Modules.ScoreModule.ScoreModule>();
+        services.AddScoped<IScoreModule>(sp => sp.GetRequiredService<Modules.ScoreModule.ScoreModule>());
+        services.AddScoped<IDutySource>(sp => sp.GetRequiredService<Modules.ScoreModule.ScoreModule>());
     }
 
     private static void AddKurinModule(this IServiceCollection services)

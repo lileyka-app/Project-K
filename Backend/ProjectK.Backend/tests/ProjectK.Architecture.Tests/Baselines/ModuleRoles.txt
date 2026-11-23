@@ -179,17 +179,3 @@ ProbesAndBadgesModule.ThirdProbeFileWriter
 ProbesAndBadgesModule.ThirdProbeReader
 ProbesAndBadgesModule.ThirdProbeSignPart
 ProbesAndBadgesModule.ThirdProbeStagesInput
-ScoreModule.AttendanceDutyReader
-ScoreModule.EventOccurrence
-ScoreModule.IScoreFactReader
-ScoreModule.PrivateScoreEntryRules
-ScoreModule.RecordScoreGroupMoveEventHandler
-ScoreModule.ScoreAccess
-ScoreModule.ScoreAttendanceBook
-ScoreModule.ScoreBook
-ScoreModule.ScoreBookReader
-ScoreModule.ScoreEntryRules
-ScoreModule.ScoreFactReader
-ScoreModule.ScoreLedger
-ScoreModule.ScoreMapping
-ScoreModule.ScoreTrail

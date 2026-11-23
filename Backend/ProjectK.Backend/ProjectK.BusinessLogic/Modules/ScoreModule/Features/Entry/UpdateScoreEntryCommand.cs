@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
@@ -15,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Entry;
 /// <summary>Changes what was given, not to whom: the target of an entry is what it is.</summary>
 public sealed record UpdateScoreEntryCommand(Guid KurinKey, Guid EntryKey, UpsertScoreEntryRequest Request) : IRequest<ServiceResult<Unit>>;
 
-public sealed class UpdateScoreEntryCommandValidator : AbstractValidator<UpdateScoreEntryCommand>
+internal sealed class UpdateScoreEntryCommandValidator : AbstractValidator<UpdateScoreEntryCommand>
 {
     public UpdateScoreEntryCommandValidator(TimeProvider time)
     {
@@ -25,17 +26,18 @@ public sealed class UpdateScoreEntryCommandValidator : AbstractValidator<UpdateS
     }
 }
 
-public sealed class UpdateScoreEntryCommandHandler : IRequestHandler<UpdateScoreEntryCommand, ServiceResult<Unit>>
+internal sealed class UpdateScoreEntryCommandHandler : IRequestHandler<UpdateScoreEntryCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
+    private readonly ScoreAccessService _access;
+    private readonly ScoreBookService _books;
     private readonly IUnitOfWork _score;
     private readonly IAgendaDirectory _agenda;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiProfileDirectory _profiles;
+    private readonly ScoreTrailService _trail;
 
-    public UpdateScoreEntryCommandHandler(ScoreAccess access, ScoreBookReader books, IUnitOfWork score, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiProfileDirectory profiles)
+    public UpdateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiProfileDirectory profiles, ScoreTrailService trail)
     {
         _access = access;
         _books = books;
@@ -44,6 +46,7 @@ public sealed class UpdateScoreEntryCommandHandler : IRequestHandler<UpdateScore
         _currentUser = currentUser;
         _time = time;
         _profiles = profiles;
+        _trail = trail;
     }
 
     public async Task<ServiceResult<Unit>> Handle(UpdateScoreEntryCommand request, CancellationToken cancellationToken)
@@ -74,7 +77,7 @@ public sealed class UpdateScoreEntryCommandHandler : IRequestHandler<UpdateScore
         ScoreEntryRules.Apply(entry, request.Request, book);
         entry.UpdatedDate = now;
         _score.ScoreEntries.Update(entry, cancellationToken);
-        ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.Entry, entry.ScoreEntryKey, ScoreTrail.Updated, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreTrailRules.Entry, entry.ScoreEntryKey, ScoreTrailRules.Updated, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
 
         try
         {

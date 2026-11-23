@@ -58,10 +58,10 @@ public sealed class ScoreRuleHandlerTests
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         _handler = new SetScoreRuleCommandHandler(
-            new ScoreAccess(user.Object, resourceAccess.Object),
+            new ScoreAccessService(user.Object, resourceAccess.Object),
             score.Object,
             user.Object,
-            new FixedTimeProvider(new DateTimeOffset(2026, 10, 9, 12, 0, 0, TimeSpan.Zero)));
+            new FixedTimeProvider(new DateTimeOffset(2026, 10, 9, 12, 0, 0, TimeSpan.Zero)), new ScoreTrailService(score.Object));
     }
 
     private ScoreRule Given(int points, DateOnly from)

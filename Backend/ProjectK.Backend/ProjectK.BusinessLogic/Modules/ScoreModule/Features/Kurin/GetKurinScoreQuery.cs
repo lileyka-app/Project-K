@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -18,14 +19,14 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Kurin;
 /// </summary>
 public sealed record GetKurinScoreQuery(Guid KurinKey, ScorePeriodRequest Period) : IRequest<ServiceResult<KurinScoreDto>>;
 
-public sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQuery, ServiceResult<KurinScoreDto>>
+internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQuery, ServiceResult<KurinScoreDto>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
+    private readonly ScoreAccessService _access;
+    private readonly ScoreBookService _books;
     private readonly IResourceAccessService _resourceAccess;
     private readonly IKurinDirectory _kurins;
 
-    public GetKurinScoreQueryHandler(ScoreAccess access, ScoreBookReader books, IResourceAccessService resourceAccess, IKurinDirectory kurins)
+    public GetKurinScoreQueryHandler(ScoreAccessService access, ScoreBookService books, IResourceAccessService resourceAccess, IKurinDirectory kurins)
     {
         _access = access;
         _books = books;
@@ -77,7 +78,7 @@ public sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQue
     }
 
     /// <summary>Everyone in the kurin now, and anyone who has left but earned something in the period.</summary>
-    private static List<ScorePersonRowDto> People(ScoreBook book, ScorePeriodModel period)
+    private static List<ScorePersonRowDto> People(ScoreBookModel book, ScorePeriodModel period)
     {
         var scored = book.Ledger.People(period).ToDictionary(p => p.MembershipKey);
         return book.CurrentYouths()

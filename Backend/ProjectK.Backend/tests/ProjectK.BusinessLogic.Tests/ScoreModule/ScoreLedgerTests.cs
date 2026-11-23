@@ -1,4 +1,5 @@
 using FluentAssertions;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.ScoreModule;
@@ -36,7 +37,7 @@ public class ScoreLedgerTests
     private ScoreAlgorithm _algorithm = ScoreAlgorithm.Average;
     private DateOnly _today = new(2026, 10, 31);
 
-    private ScoreLedger Ledger() =>
+    private ScoreLedgerModel Ledger() =>
         new(_algorithm, _today, _members, _moves, _rules, _rates, _events, _marks, _entries, _facts);
 
     private Guid Youth(Guid? group, DateOnly? joined = null, DateOnly? left = null)

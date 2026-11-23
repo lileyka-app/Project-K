@@ -147,7 +147,7 @@ flowchart TB
 - **«Мої обовʼязки» збирає сервер.** Кожен модуль, що дає обовʼязки, відповідає на них методом
   `GetDutiesAsync` свого `I<M>Module`; Identity питає ці модулі явно, одним запитом, і сам відкидає
   приховані. Новий модуль з обовʼязками — ще один виклик у збирачі. (Зараз це `IDutySource` з
-  чотирма реалізаціями: `BadgeDutyReader`, `DuesDutyReader`, `AttendanceDutyReader`,
+  чотирма реалізаціями: `BadgeDutyReader`, `DuesDutyReader`, двері `ScoreModule`,
   `PlastLevelDutyReader`.)
 
 **Улад і повноліття людини каже сервер.** Улад рахує `UladRules` з підтверджених ступенів (без них —
@@ -275,10 +275,16 @@ Infrastructure/Persistence/
 **`<M>Module.cs`** — реалізує `I<M>Module`. Лише переадресація на сервіси модуля; віддає `…Model` з
 `Common/Models/<M>/`, ніколи сутність чи `…Dto`.
 
-**`<M>Errors.cs`** — `public const string` кодів; повідомлення — у хендлері.
+**`<M>Errors.cs`** — `internal static class` з `const string` кодів; повідомлення — у хендлері.
+Код, який ставить сам API (не розібрав адресу), живе в контролері.
 
 Doc-коментар — на сутностях, сервісах і контрактах. Усе в модулі, крім запитів `Features` (їх шле
-API) і `<M>Module`, — `internal`: інший модуль фізично не візьме чужий сервіс.
+API), — `internal`, двері `<M>Module` теж: інші модулі тримають `I<M>Module`, тож чужий сервіс
+фізично не взяти. Валідатори реєструються з `includeInternalTypes: true`, внутрішні хендлери MediatR
+знаходить сам; тести бачать нутрощі через `InternalsVisibleTo` (і `DynamicProxyGenAssembly2` — для
+Moq). Клас дверей зветься як тека модуля, тож поза модулем його пишуть повним іменем
+(`Modules.ScoreModule.ScoreModule`) — у DI й тестах; решта коду знає лише інтерфейс. Зразок —
+`ScoreModule`.
 
 #### Запит, хендлер, валідатор
 

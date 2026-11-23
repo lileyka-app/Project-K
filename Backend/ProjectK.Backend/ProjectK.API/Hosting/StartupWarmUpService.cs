@@ -1,7 +1,7 @@
 using MediatR;
-using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.ScoreModule;
 
 namespace ProjectK.API.Hosting;
 
@@ -62,7 +62,7 @@ public sealed class StartupWarmUpService : BackgroundService
             await members.GetLevelsAsync(Guid.Empty, stoppingToken);
             await provider.GetRequiredService<IMembershipDirectory>().GetPeopleInKurinAsync(Guid.Empty, stoppingToken);
             await provider.GetRequiredService<IMembershipDirectory>().GetCurrentForAccountAsync(Guid.Empty, stoppingToken);
-            await provider.GetRequiredService<ScoreBookReader>().OpenAsync(Guid.Empty, stoppingToken);
+            await provider.GetRequiredService<IScoreModule>().WarmUpAsync(stoppingToken);
 
             _logger.LogInformation("Warm-up finished in {ElapsedMs} ms.", watch.ElapsedMilliseconds);
         }

@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
@@ -12,7 +13,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Private;
 
 public sealed record UpdatePrivateScoreEntryCommand(Guid KurinKey, Guid EntryKey, UpsertPrivateScoreEntryRequest Request) : IRequest<ServiceResult<Unit>>;
 
-public sealed class UpdatePrivateScoreEntryCommandValidator : AbstractValidator<UpdatePrivateScoreEntryCommand>
+internal sealed class UpdatePrivateScoreEntryCommandValidator : AbstractValidator<UpdatePrivateScoreEntryCommand>
 {
     public UpdatePrivateScoreEntryCommandValidator(TimeProvider time)
     {
@@ -22,21 +23,23 @@ public sealed class UpdatePrivateScoreEntryCommandValidator : AbstractValidator<
     }
 }
 
-public sealed class UpdatePrivateScoreEntryCommandHandler : IRequestHandler<UpdatePrivateScoreEntryCommand, ServiceResult<Unit>>
+internal sealed class UpdatePrivateScoreEntryCommandHandler : IRequestHandler<UpdatePrivateScoreEntryCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
+    private readonly ScoreAccessService _access;
+    private readonly ScoreBookService _books;
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
+    private readonly ScoreTrailService _trail;
 
-    public UpdatePrivateScoreEntryCommandHandler(ScoreAccess access, ScoreBookReader books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
+    public UpdatePrivateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
     {
         _access = access;
         _books = books;
         _score = score;
         _currentUser = currentUser;
         _time = time;
+        _trail = trail;
     }
 
     public async Task<ServiceResult<Unit>> Handle(UpdatePrivateScoreEntryCommand request, CancellationToken cancellationToken)
@@ -67,7 +70,7 @@ public sealed class UpdatePrivateScoreEntryCommandHandler : IRequestHandler<Upda
         PrivateScoreEntryRules.Apply(entry, request.Request);
         entry.UpdatedDate = now;
         _score.PrivateScoreEntries.Update(entry, cancellationToken);
-        ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.PrivateEntry, entry.PrivateScoreEntryKey, ScoreTrail.Updated, PrivateScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreTrailRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreTrailRules.Updated, PrivateScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

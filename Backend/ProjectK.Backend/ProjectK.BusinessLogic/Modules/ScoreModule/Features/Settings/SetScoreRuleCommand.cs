@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
@@ -13,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Settings;
 
 public sealed record SetScoreRuleCommand(Guid KurinKey, SetScoreRuleRequest Request) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetScoreRuleCommandValidator : AbstractValidator<SetScoreRuleCommand>
+internal sealed class SetScoreRuleCommandValidator : AbstractValidator<SetScoreRuleCommand>
 {
     private static readonly ScoreSource[] Automatic =
         [ScoreSource.Skill, ScoreSource.ProbePoint, ScoreSource.Probe, ScoreSource.Dues, ScoreSource.Warning];
@@ -33,19 +34,21 @@ public sealed class SetScoreRuleCommandValidator : AbstractValidator<SetScoreRul
     }
 }
 
-public sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleCommand, ServiceResult<Unit>>
+internal sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccess _access;
+    private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
+    private readonly ScoreTrailService _trail;
 
-    public SetScoreRuleCommandHandler(ScoreAccess access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
+    public SetScoreRuleCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
     {
         _access = access;
         _score = score;
         _currentUser = currentUser;
         _time = time;
+        _trail = trail;
     }
 
     public async Task<ServiceResult<Unit>> Handle(SetScoreRuleCommand request, CancellationToken cancellationToken)
@@ -99,7 +102,7 @@ public sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleCom
         rule.Points = r.Points;
         rule.SetByUserKey = _currentUser.UserId;
         rule.UpdatedDate = now;
-        ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.Rule, rule.ScoreRuleKey, ScoreTrail.Updated,
+        _trail.Record(request.KurinKey, ScoreTrailRules.Rule, rule.ScoreRuleKey, ScoreTrailRules.Updated,
             new { rule.Source, rule.Variant, rule.FromDate, rule.Points }, _currentUser.UserId, now);
 
         await DropRulesThatChangeNothingAsync(request.KurinKey, history, rule, now, cancellationToken);
@@ -132,7 +135,7 @@ public sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleCom
             {
                 var redundant = key == changed.ScoreRuleKey ? changed : (await _score.ScoreRules.GetByKeyAsync(key, cancellationToken))!;
                 _score.ScoreRules.Delete(redundant, cancellationToken);
-                ScoreTrail.Record(_score, kurinKey, ScoreTrail.Rule, key, ScoreTrail.Deleted,
+                _trail.Record(kurinKey, ScoreTrailRules.Rule, key, ScoreTrailRules.Deleted,
                     new { redundant.Source, redundant.Variant, FromDate = fromDate, Points = points, Reason = "SameRateAsBefore" }, _currentUser.UserId, now);
                 continue;
             }

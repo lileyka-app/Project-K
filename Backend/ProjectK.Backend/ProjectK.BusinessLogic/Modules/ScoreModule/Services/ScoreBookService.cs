@@ -1,3 +1,4 @@
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -11,24 +12,24 @@ using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
-/// <summary>Opens a kurin's <see cref="ScoreBook"/>: the one place that knows what a read needs.</summary>
-public sealed class ScoreBookReader
+/// <summary>Opens a kurin's <see cref="ScoreBookModel"/>: the one place that knows what a read needs.</summary>
+internal sealed class ScoreBookService
 {
     private readonly IUnitOfWork _score;
     private readonly IAgendaDirectory _agenda;
     private readonly IKurinDirectory _kurins;
     private readonly IMembershipDirectory _memberships;
     private readonly IMemberDirectory _members;
-    private readonly IScoreFactReader _facts;
+    private readonly IScoreFactService _facts;
     private readonly TimeProvider _time;
 
-    public ScoreBookReader(
+    public ScoreBookService(
         IUnitOfWork score,
         IAgendaDirectory agenda,
         IKurinDirectory kurins,
         IMembershipDirectory memberships,
         IMemberDirectory members,
-        IScoreFactReader facts,
+        IScoreFactService facts,
         TimeProvider time)
     {
         _score = score;
@@ -40,7 +41,7 @@ public sealed class ScoreBookReader
         _time = time;
     }
 
-    public async Task<ScoreBook> OpenAsync(Guid kurinKey, CancellationToken cancellationToken)
+    public async Task<ScoreBookModel> OpenAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime);
         var settings = await _score.KurinScoreSettings.GetForKurinAsync(kurinKey, cancellationToken);
@@ -82,7 +83,7 @@ public sealed class ScoreBookReader
             .ToList();
 
         var algorithm = settings?.Algorithm ?? ScoreAlgorithm.Average;
-        var ledger = new ScoreLedger(algorithm, today, youths, moves, rules, rates, eventCategories, attendances, entries, kurinFacts);
+        var ledger = new ScoreLedgerModel(algorithm, today, youths, moves, rules, rates, eventCategories, attendances, entries, kurinFacts);
 
         var firstDay = attendances.Select(a => DateOnly.FromDateTime(a.OccurrenceStartUtc))
             .Concat(entries.Select(e => e.OccurredOn))
@@ -90,19 +91,19 @@ public sealed class ScoreBookReader
             .DefaultIfEmpty(today)
             .Min();
 
-        return new ScoreBook(
+        return new ScoreBookModel(
             kurinKey, today, algorithm, ledger, inKurin,
             people.ToDictionary(p => p.MemberKey),
             MemberSummaryRules.ByAccount(people),
             groupNames, rules, rates, items, stages, entries, attendances, firstDay);
     }
 
-    public async Task<ScoreAttendanceBook> OpenAttendanceAsync(Guid kurinKey, CancellationToken cancellationToken)
+    public async Task<ScoreAttendanceModel> OpenAttendanceAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
         var rates = await _score.ScoreAttendanceRates.GetForKurinAsync(kurinKey, cancellationToken);
         var attendances = await _score.ScoreAttendances.GetForKurinAsync(kurinKey, cancellationToken);
         var notHeld = await _score.ScoreNotHeldOccurrences.GetForKurinAsync(kurinKey, cancellationToken);
-        return new ScoreAttendanceBook(rates, attendances, notHeld);
+        return new ScoreAttendanceModel(rates, attendances, notHeld);
     }
 
     /// <summary>Whether one occurrence was said not to have taken place, and by whom; null when it was not.</summary>

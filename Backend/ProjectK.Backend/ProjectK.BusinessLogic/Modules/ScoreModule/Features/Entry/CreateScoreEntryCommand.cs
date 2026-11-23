@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
@@ -15,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Entry;
 
 public sealed record CreateScoreEntryCommand(Guid KurinKey, UpsertScoreEntryRequest Request) : IRequest<ServiceResult<Guid>>;
 
-public sealed class CreateScoreEntryCommandValidator : AbstractValidator<CreateScoreEntryCommand>
+internal sealed class CreateScoreEntryCommandValidator : AbstractValidator<CreateScoreEntryCommand>
 {
     public CreateScoreEntryCommandValidator(TimeProvider time)
     {
@@ -24,17 +25,18 @@ public sealed class CreateScoreEntryCommandValidator : AbstractValidator<CreateS
     }
 }
 
-public sealed class CreateScoreEntryCommandHandler : IRequestHandler<CreateScoreEntryCommand, ServiceResult<Guid>>
+internal sealed class CreateScoreEntryCommandHandler : IRequestHandler<CreateScoreEntryCommand, ServiceResult<Guid>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
+    private readonly ScoreAccessService _access;
+    private readonly ScoreBookService _books;
     private readonly IUnitOfWork _score;
     private readonly IAgendaDirectory _agenda;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiProfileDirectory _profiles;
+    private readonly ScoreTrailService _trail;
 
-    public CreateScoreEntryCommandHandler(ScoreAccess access, ScoreBookReader books, IUnitOfWork score, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiProfileDirectory profiles)
+    public CreateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiProfileDirectory profiles, ScoreTrailService trail)
     {
         _access = access;
         _books = books;
@@ -43,6 +45,7 @@ public sealed class CreateScoreEntryCommandHandler : IRequestHandler<CreateScore
         _currentUser = currentUser;
         _time = time;
         _profiles = profiles;
+        _trail = trail;
     }
 
     public async Task<ServiceResult<Guid>> Handle(CreateScoreEntryCommand request, CancellationToken cancellationToken)
@@ -70,7 +73,7 @@ public sealed class CreateScoreEntryCommandHandler : IRequestHandler<CreateScore
         };
         ScoreEntryRules.Apply(entry, request.Request, book);
         _score.ScoreEntries.Create(entry, cancellationToken);
-        ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.Entry, entry.ScoreEntryKey, ScoreTrail.Created, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreTrailRules.Entry, entry.ScoreEntryKey, ScoreTrailRules.Created, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
 
         try
         {

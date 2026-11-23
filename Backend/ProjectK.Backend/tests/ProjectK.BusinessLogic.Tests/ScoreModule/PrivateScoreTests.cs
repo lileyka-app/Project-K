@@ -91,12 +91,12 @@ public class PrivateScoreTests
         return membership;
     }
 
-    private ScoreAccess Access()
+    private ScoreAccessService Access()
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(Actor);
         user.SetupGet(u => u.KurinKey).Returns(Kurin);
-        return new ScoreAccess(user.Object, _resourceAccess.Object);
+        return new ScoreAccessService(user.Object, _resourceAccess.Object);
     }
 
     private ICurrentUserContext User()
@@ -107,7 +107,7 @@ public class PrivateScoreTests
         return user.Object;
     }
 
-    private ScoreBookReader Books()
+    private ScoreBookService Books()
     {
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(d => d.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
@@ -118,12 +118,12 @@ public class PrivateScoreTests
             g.GetAllAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult<IEnumerable<Group>>(new[] { new Group("Соколи", Kurin, null) { GroupKey = Sokoly } })));
         unitOfWork.SetupGet(u => u.AgendaItems).Returns(new Mock<IAgendaItemRepository>().Object);
         IReadOnlyList<ScoreFactModel> none = [];
-        var facts = Mock.Of<IScoreFactReader>(f => f.ForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(none));
-        return new ScoreBookReader(_score.Object, Agendas.Over(unitOfWork.Object), KurinDirectories.Over(unitOfWork.Object), memberships.Object, members.Object, facts, _time);
+        var facts = Mock.Of<IScoreFactService>(f => f.ForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(none));
+        return new ScoreBookService(_score.Object, Agendas.Over(unitOfWork.Object), KurinDirectories.Over(unitOfWork.Object), memberships.Object, members.Object, facts, _time);
     }
 
     private Task<ServiceResult<Guid>> Write(int points, Guid? criterion, string? note = null) =>
-        new CreatePrivateScoreEntryCommandHandler(Access(), Books(), _score.Object, User(), _time).Handle(
+        new CreatePrivateScoreEntryCommandHandler(Access(), Books(), _score.Object, User(), _time, new ScoreTrailService(_score.Object)).Handle(
             new CreatePrivateScoreEntryCommand(Kurin, new UpsertPrivateScoreEntryRequest
             {
                 MembershipKey = _oksana,

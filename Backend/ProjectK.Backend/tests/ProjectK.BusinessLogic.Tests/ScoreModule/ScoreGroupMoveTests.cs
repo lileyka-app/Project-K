@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Moq;
-using ProjectK.BusinessLogic.Modules.ScoreModule.Events;
+using ProjectK.BusinessLogic.Modules.ScoreModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.ScoreModule.EventHandlers;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.ScoreModule;

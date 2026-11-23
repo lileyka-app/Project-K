@@ -26,4 +26,11 @@
     <ProjectReference Include="..\ProjectK.Common\ProjectK.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- A module's insides are internal; its tests still build them, and Moq mocks its internal interfaces. -->
+    <InternalsVisibleTo Include="ProjectK.BusinessLogic.Tests" />
+    <InternalsVisibleTo Include="ProjectK.API.Tests" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
 </Project>

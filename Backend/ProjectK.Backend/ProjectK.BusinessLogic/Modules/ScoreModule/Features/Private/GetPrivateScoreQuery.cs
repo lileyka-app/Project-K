@@ -13,13 +13,13 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Private;
 
 public sealed record GetPrivateScoreQuery(Guid KurinKey, ScorePeriodRequest Period) : IRequest<ServiceResult<PrivateScoreDto>>;
 
-public sealed class GetPrivateScoreQueryHandler : IRequestHandler<GetPrivateScoreQuery, ServiceResult<PrivateScoreDto>>
+internal sealed class GetPrivateScoreQueryHandler : IRequestHandler<GetPrivateScoreQuery, ServiceResult<PrivateScoreDto>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
+    private readonly ScoreAccessService _access;
+    private readonly ScoreBookService _books;
     private readonly IUnitOfWork _score;
 
-    public GetPrivateScoreQueryHandler(ScoreAccess access, ScoreBookReader books, IUnitOfWork score)
+    public GetPrivateScoreQueryHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score)
     {
         _access = access;
         _books = books;

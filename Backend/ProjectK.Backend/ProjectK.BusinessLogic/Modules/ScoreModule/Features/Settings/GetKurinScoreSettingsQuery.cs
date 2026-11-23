@@ -10,13 +10,13 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Settings;
 
 public sealed record GetKurinScoreSettingsQuery(Guid KurinKey) : IRequest<ServiceResult<KurinScoreSettingsDto>>;
 
-public sealed class GetKurinScoreSettingsQueryHandler : IRequestHandler<GetKurinScoreSettingsQuery, ServiceResult<KurinScoreSettingsDto>>
+internal sealed class GetKurinScoreSettingsQueryHandler : IRequestHandler<GetKurinScoreSettingsQuery, ServiceResult<KurinScoreSettingsDto>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
+    private readonly ScoreAccessService _access;
+    private readonly ScoreBookService _books;
     private readonly IAgendaDirectory _agenda;
 
-    public GetKurinScoreSettingsQueryHandler(ScoreAccess access, ScoreBookReader books, IAgendaDirectory agenda)
+    public GetKurinScoreSettingsQueryHandler(ScoreAccessService access, ScoreBookService books, IAgendaDirectory agenda)
     {
         _access = access;
         _books = books;

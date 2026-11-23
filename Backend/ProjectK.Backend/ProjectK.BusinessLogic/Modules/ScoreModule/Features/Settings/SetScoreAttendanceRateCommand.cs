@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.ScoreModule;
@@ -14,7 +15,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Settings;
 
 public sealed record SetScoreAttendanceRateCommand(Guid KurinKey, SetScoreAttendanceRateRequest Request) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetScoreAttendanceRateCommandValidator : AbstractValidator<SetScoreAttendanceRateCommand>
+internal sealed class SetScoreAttendanceRateCommandValidator : AbstractValidator<SetScoreAttendanceRateCommand>
 {
     public SetScoreAttendanceRateCommandValidator()
     {
@@ -27,21 +28,23 @@ public sealed class SetScoreAttendanceRateCommandValidator : AbstractValidator<S
     }
 }
 
-public sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<SetScoreAttendanceRateCommand, ServiceResult<Unit>>
+internal sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<SetScoreAttendanceRateCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccess _access;
+    private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly IAgendaDirectory _agenda;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
+    private readonly ScoreTrailService _trail;
 
-    public SetScoreAttendanceRateCommandHandler(ScoreAccess access, IUnitOfWork score, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time)
+    public SetScoreAttendanceRateCommandHandler(ScoreAccessService access, IUnitOfWork score, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
     {
         _access = access;
         _score = score;
         _agenda = agenda;
         _currentUser = currentUser;
         _time = time;
+        _trail = trail;
     }
 
     public async Task<ServiceResult<Unit>> Handle(SetScoreAttendanceRateCommand request, CancellationToken cancellationToken)
@@ -67,7 +70,7 @@ public sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<SetSc
             if (rate is not null)
             {
                 _score.ScoreAttendanceRates.Delete(rate, cancellationToken);
-                ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreTrail.Deleted,
+                _trail.Record(request.KurinKey, ScoreTrailRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreTrailRules.Deleted,
                     new { rate.AgendaCategoryKey, rate.AgendaItemKey, rate.Points }, _currentUser.UserId, now);
                 await _score.SaveChangesAsync(cancellationToken);
             }
@@ -84,7 +87,7 @@ public sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<SetSc
         rate.Points = r.Points.Value;
         rate.SetByUserKey = _currentUser.UserId;
         rate.UpdatedDate = now;
-        ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreTrail.Updated,
+        _trail.Record(request.KurinKey, ScoreTrailRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreTrailRules.Updated,
             new { rate.AgendaCategoryKey, rate.AgendaItemKey, rate.Points }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

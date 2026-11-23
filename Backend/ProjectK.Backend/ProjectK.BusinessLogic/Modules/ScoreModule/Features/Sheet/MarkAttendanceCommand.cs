@@ -1,5 +1,7 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.AuditModule;
@@ -27,7 +29,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 public sealed record MarkAttendanceCommand(Guid KurinKey, Guid AgendaItemKey, DateTime OccurrenceStartUtc, MarkAttendanceRequest Request)
     : IRequest<ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>>;
 
-public sealed class MarkAttendanceCommandValidator : AbstractValidator<MarkAttendanceCommand>
+internal sealed class MarkAttendanceCommandValidator : AbstractValidator<MarkAttendanceCommand>
 {
     public MarkAttendanceCommandValidator()
     {
@@ -37,28 +39,29 @@ public sealed class MarkAttendanceCommandValidator : AbstractValidator<MarkAtten
     }
 }
 
-public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceCommand, ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>>
+internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceCommand, ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>>
 {
-    private readonly ScoreAccess _access;
+    private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly IAgendaDirectory _agenda;
     private readonly IMembershipDirectory _memberships;
-    private readonly ScoreBookReader _books;
+    private readonly ScoreBookService _books;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiProfileDirectory _profiles;
     private readonly IKurinAudit _audit;
+    private readonly ScoreTrailService _trail;
 
     public MarkAttendanceCommandHandler(
-        ScoreAccess access,
+        ScoreAccessService access,
         IUnitOfWork score,
         IAgendaDirectory agenda,
         IMembershipDirectory memberships,
-        ScoreBookReader books,
+        ScoreBookService books,
         ICurrentUserContext currentUser,
         TimeProvider time,
         IKraiProfileDirectory profiles,
-        IKurinAudit audit)
+        IKurinAudit audit, ScoreTrailService trail)
     {
         _access = access;
         _score = score;
@@ -69,6 +72,7 @@ public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanc
         _time = time;
         _profiles = profiles;
         _audit = audit;
+        _trail = trail;
     }
 
     public async Task<ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>> Handle(MarkAttendanceCommand request, CancellationToken cancellationToken)
@@ -78,7 +82,7 @@ public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanc
             return refused;
         }
 
-        var occurrence = await EventOccurrence.LoadAsync(_agenda, _profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
+        var occurrence = await EventOccurrenceModel.LoadAsync(_agenda, _profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
         if (occurrence is null)
         {
             return ScoreErrors.NotFound<IReadOnlyList<MarkAttendanceResultDto>>("There is no such event, or it does not meet that day.");
@@ -102,14 +106,14 @@ public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanc
 
     private async Task<ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>> MarkAsync(
         MarkAttendanceCommand request,
-        EventOccurrence occurrence,
+        EventOccurrenceModel occurrence,
         IReadOnlyDictionary<Guid, KurinMembershipModel> youths,
         CancellationToken cancellationToken)
     {
         var occurrenceStartUtc = occurrence.StartUtc;
         var results = new List<MarkAttendanceResultDto>();
         var now = _time.GetUtcNow().UtcDateTime;
-        ScoreBook? book = null;
+        ScoreBookModel? book = null;
 
         foreach (var membershipKey in request.Request.MembershipKeys.Distinct())
         {
@@ -143,7 +147,7 @@ public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanc
                 UpdatedDate = now
             };
             _score.ScoreAttendances.Create(mark, cancellationToken);
-            ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.Attendance, mark.ScoreAttendanceKey, ScoreTrail.Created, Snapshot(mark), _currentUser.UserId, now);
+            _trail.Record(request.KurinKey, ScoreTrailRules.Attendance, mark.ScoreAttendanceKey, ScoreTrailRules.Created, Snapshot(mark), _currentUser.UserId, now);
             results.Add(new MarkAttendanceResultDto { MembershipKey = membershipKey, Outcome = "Marked", MarkedByName = null });
         }
 

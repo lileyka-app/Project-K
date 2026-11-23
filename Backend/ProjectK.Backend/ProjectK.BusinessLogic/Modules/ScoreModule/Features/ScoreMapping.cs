@@ -1,14 +1,15 @@
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Models.ScoreModule;
 
-namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
+namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features;
 
 /// <summary>Score rows as every screen shows them: the table, a гурток's page, the sheet and the settings.</summary>
 internal static class ScoreMapping
 {
     /// <summary>An entry with its names read from <paramref name="book"/>; a person's points count for the гурток they stood in that day.</summary>
-    public static ScoreEntryDto ToDto(this ScoreEntry entry, ScoreBook book)
+    public static ScoreEntryDto ToDto(this ScoreEntry entry, ScoreBookModel book)
     {
         var groupKey = entry.GroupKey ?? (entry.MembershipKey is { } mk ? book.Ledger.GroupOn(mk, entry.OccurredOn) : null);
         return new ScoreEntryDto

@@ -17,7 +17,6 @@ ArchiveDangerZoneEntry
 ArchiveDangerZoneStore
 ArchiveReach
 ArchiveReachResult
-AttendanceDutyReader
 BadgeDutyReader
 BadgesCatalogReader
 CachePolicy
@@ -67,7 +66,6 @@ DuesNames
 DuesPrice
 DuesTagLens
 EfCoreUnitOfWorkTransaction
-EventOccurrence
 GitHubProblemReporter
 GroupProbeEditions
 GroupSilhouetteReferenceReader
@@ -134,7 +132,6 @@ IRefreshTokenStore
 IResourceScopeReader
 IReviewNotificationRecipientReader
 ISavedSessionList
-IScoreFactReader
 ISpreadsheetReader
 ISpreadsheetWriter
 IThirdProbeReader
@@ -210,13 +207,6 @@ RowOutcome
 RowResult
 SavedAccounts
 SavedSessionList
-ScoreAccess
-ScoreAttendanceBook
-ScoreBook
-ScoreBookReader
-ScoreFactReader
-ScoreLedger
-ScoreTrail
 SecretPathMaskingEnricher
 SecretPathTelemetryInitializer
 SignedBlobReadLinks

@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 using ProjectK.API.Extensions;
 using ProjectK.API.Filters;
 using ProjectK.API.Security;
-using ProjectK.BusinessLogic.Modules.ScoreModule;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Entry;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Group;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Kurin;
@@ -29,6 +28,9 @@ namespace ProjectK.API.Controllers.ScoreModule;
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
 public class KurinScoreController : ControllerBase
 {
+    /// <summary>The occurrence in the route is not an ISO 8601 UTC instant.</summary>
+    private const string BadOccurrence = "BadOccurrence";
+
     private readonly IMediator _mediator;
 
     public KurinScoreController(IMediator mediator)
@@ -224,7 +226,7 @@ public class KurinScoreController : ControllerBase
     {
         if (!TryParseOccurrence(occurrence, out var startUtc))
         {
-            return this.Failure(ResultType.BadRequest, ScoreErrors.BadOccurrence, "The occurrence is its start, as an ISO 8601 UTC instant.");
+            return this.Failure(ResultType.BadRequest, BadOccurrence, "The occurrence is its start, as an ISO 8601 UTC instant.");
         }
 
         var result = await _mediator.Send(request(startUtc));

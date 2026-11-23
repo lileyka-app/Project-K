@@ -126,12 +126,12 @@ public class GetMyDutiesQueryTests
 
         var kurins = KurinDirectories.Over(_unitOfWork.Object);
         var agenda = Agendas.Over(_unitOfWork.Object, memberships.Object);
-        var books = new ScoreBookReader(_score.Object, agenda, kurins, memberships.Object, members.Object, Mock.Of<IScoreFactReader>(), _time);
+        var books = new ScoreBookService(_score.Object, agenda, kurins, memberships.Object, members.Object, Mock.Of<IScoreFactService>(), _time);
 
         // Registered against the order the list comes in: the collector, not the registration, orders it.
         IDutySource[] sources =
         [
-            new AttendanceDutyReader(books, agenda, Mock.Of<IKraiProfileDirectory>(), kurins, _time),
+            new BusinessLogic.Modules.ScoreModule.ScoreModule(new ScoreDutyService(books, agenda, Mock.Of<IKraiProfileDirectory>(), kurins, _time), books),
             new DuesDutyReader(_dues.Object, kurins),
             new PlastLevelDutyReader(memberships.Object, members.Object),
             new BadgeDutyReader(memberships.Object, _progress.Object),

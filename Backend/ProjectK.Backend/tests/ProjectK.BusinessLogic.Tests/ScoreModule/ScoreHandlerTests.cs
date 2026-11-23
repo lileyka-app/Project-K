@@ -3,6 +3,7 @@ using Moq;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Entry;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
@@ -158,12 +159,12 @@ public class ScoreHandlerTests
         return membership;
     }
 
-    private ScoreAccess Access()
+    private ScoreAccessService Access()
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(Actor);
         user.SetupGet(u => u.KurinKey).Returns(Kurin);
-        return new ScoreAccess(user.Object, _resourceAccess.Object);
+        return new ScoreAccessService(user.Object, _resourceAccess.Object);
     }
 
     private ICurrentUserContext User()
@@ -182,23 +183,23 @@ public class ScoreHandlerTests
         return directory.Object;
     }
 
-    private static IScoreFactReader NoFacts()
+    private static IScoreFactService NoFacts()
     {
         IReadOnlyList<ScoreFactModel> none = [];
-        return Mock.Of<IScoreFactReader>(f => f.ForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(none));
+        return Mock.Of<IScoreFactService>(f => f.ForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(none));
     }
 
-    private ScoreBookReader Books()
+    private ScoreBookService Books()
     {
         var members = new Mock<IMemberDirectory>();
         members.Setup(m => m.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> keys, CancellationToken _) => _gone.Where(p => keys.Contains(p.MemberKey)).ToList());
-        return new ScoreBookReader(_score.Object, Agendas.Over(_unitOfWork.Object), KurinDirectories.Over(_unitOfWork.Object), Memberships(), members.Object, NoFacts(), _time);
+        return new ScoreBookService(_score.Object, Agendas.Over(_unitOfWork.Object), KurinDirectories.Over(_unitOfWork.Object), Memberships(), members.Object, NoFacts(), _time);
     }
 
-    private MarkAttendanceCommandHandler Marker() => new(Access(), _score.Object, Agendas.Over(_unitOfWork.Object), Memberships(), Books(), User(), _time, Mock.Of<IKraiProfileDirectory>(), _audit.Object);
+    private MarkAttendanceCommandHandler Marker() => new(Access(), _score.Object, Agendas.Over(_unitOfWork.Object), Memberships(), Books(), User(), _time, Mock.Of<IKraiProfileDirectory>(), _audit.Object, new ScoreTrailService(_score.Object));
 
-    private CreateScoreEntryCommandHandler Giver() => new(Access(), Books(), _score.Object, Agendas.Over(_unitOfWork.Object), User(), _time, Mock.Of<IKraiProfileDirectory>());
+    private CreateScoreEntryCommandHandler Giver() => new(Access(), Books(), _score.Object, Agendas.Over(_unitOfWork.Object), User(), _time, Mock.Of<IKraiProfileDirectory>(), new ScoreTrailService(_score.Object));
 
     private static MarkAttendanceCommand MarkCommand(params Guid[] keys) =>
         new(Kurin, Skhodyny, Start, new MarkAttendanceRequest { MembershipKeys = keys });
@@ -309,7 +310,7 @@ public class ScoreHandlerTests
         result.Type.Should().Be(ResultType.Success);
         result.Data!.Single().Outcome.Should().Be("Marked");
         _marks.Should().ContainSingle().Which.Should().BeEquivalentTo(new { MembershipKey = _oksana, AgendaItemKey = Skhodyny, OccurrenceStartUtc = Start, MarkedByUserKey = (Guid?)Actor });
-        _trail.Should().ContainSingle(t => t.Subject == ScoreTrail.Attendance && t.Action == ScoreTrail.Created);
+        _trail.Should().ContainSingle(t => t.Subject == ScoreTrailRules.Attendance && t.Action == ScoreTrailRules.Created);
         _score.Verify(s => s.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once());
     }
 

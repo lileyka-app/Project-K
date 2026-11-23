@@ -11,4 +11,3 @@ KurinBranchRequesterNames
 KurinReportProgressNames
 MemberTrail
 ProgressTrail
-ScoreTrail

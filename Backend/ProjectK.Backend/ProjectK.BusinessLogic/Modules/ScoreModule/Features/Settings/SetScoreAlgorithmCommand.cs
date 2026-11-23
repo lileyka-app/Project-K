@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
@@ -12,7 +13,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Settings;
 
 public sealed record SetScoreAlgorithmCommand(Guid KurinKey, SetScoreAlgorithmRequest Request) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetScoreAlgorithmCommandValidator : AbstractValidator<SetScoreAlgorithmCommand>
+internal sealed class SetScoreAlgorithmCommandValidator : AbstractValidator<SetScoreAlgorithmCommand>
 {
     public SetScoreAlgorithmCommandValidator()
     {
@@ -21,19 +22,21 @@ public sealed class SetScoreAlgorithmCommandValidator : AbstractValidator<SetSco
     }
 }
 
-public sealed class SetScoreAlgorithmCommandHandler : IRequestHandler<SetScoreAlgorithmCommand, ServiceResult<Unit>>
+internal sealed class SetScoreAlgorithmCommandHandler : IRequestHandler<SetScoreAlgorithmCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccess _access;
+    private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
+    private readonly ScoreTrailService _trail;
 
-    public SetScoreAlgorithmCommandHandler(ScoreAccess access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time)
+    public SetScoreAlgorithmCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
     {
         _access = access;
         _score = score;
         _currentUser = currentUser;
         _time = time;
+        _trail = trail;
     }
 
     public async Task<ServiceResult<Unit>> Handle(SetScoreAlgorithmCommand request, CancellationToken cancellationToken)
@@ -54,7 +57,7 @@ public sealed class SetScoreAlgorithmCommandHandler : IRequestHandler<SetScoreAl
         settings.Algorithm = request.Request.Algorithm;
         settings.SetByUserKey = _currentUser.UserId;
         settings.UpdatedDate = now;
-        ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.Settings, settings.KurinScoreSettingsKey, ScoreTrail.Updated, new { settings.Algorithm }, _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreTrailRules.Settings, settings.KurinScoreSettingsKey, ScoreTrailRules.Updated, new { settings.Algorithm }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

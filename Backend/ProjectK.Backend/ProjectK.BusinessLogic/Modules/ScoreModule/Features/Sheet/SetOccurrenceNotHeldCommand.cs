@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.AuditModule;
@@ -24,9 +25,9 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 public sealed record SetOccurrenceNotHeldCommand(Guid KurinKey, Guid AgendaItemKey, DateTime OccurrenceStartUtc, bool NotHeld)
     : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOccurrenceNotHeldCommand, ServiceResult<Unit>>
+internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOccurrenceNotHeldCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccess _access;
+    private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly IAgendaDirectory _agenda;
     private readonly IKurinDirectory _kurins;
@@ -36,7 +37,7 @@ public sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOccu
     private readonly IKurinAudit _audit;
 
     public SetOccurrenceNotHeldCommandHandler(
-        ScoreAccess access,
+        ScoreAccessService access,
         IUnitOfWork score,
         IAgendaDirectory agenda,
         IKurinDirectory kurins,
@@ -62,7 +63,7 @@ public sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOccu
             return refused;
         }
 
-        var occurrence = await EventOccurrence.LoadAsync(_agenda, _profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
+        var occurrence = await EventOccurrenceModel.LoadAsync(_agenda, _profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
         if (occurrence is null)
         {
             return ScoreErrors.NotFound<Unit>("There is no such event, or it does not meet that day.");
@@ -118,7 +119,7 @@ public sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOccu
     }
 
     /// <summary>The journal entry for either way, also written when a mark takes «did not take place» back.</summary>
-    internal static Task RecordAsync(IKurinAudit audit, Guid kurinKey, EventOccurrence occurrence, bool notHeld, CancellationToken cancellationToken) =>
+    internal static Task RecordAsync(IKurinAudit audit, Guid kurinKey, EventOccurrenceModel occurrence, bool notHeld, CancellationToken cancellationToken) =>
         audit.RecordAsync(
             new AuditModel(
                 AuditArea.Agenda,

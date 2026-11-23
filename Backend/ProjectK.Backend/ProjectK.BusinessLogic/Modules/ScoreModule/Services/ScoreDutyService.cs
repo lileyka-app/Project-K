@@ -4,9 +4,9 @@ using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
@@ -15,17 +15,17 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 /// present — the sheet nobody opened — unless someone said that occurrence did not take place. Only
 /// for someone who scores at least one гурток there, and never in a kurin that switched точкування off.
 /// </summary>
-public sealed class AttendanceDutyReader : IDutySource
+internal sealed class ScoreDutyService
 {
     private const int AttendanceWindowDays = 14;
 
-    private readonly ScoreBookReader _books;
+    private readonly ScoreBookService _books;
     private readonly IAgendaDirectory _agenda;
     private readonly IKraiProfileDirectory _profiles;
     private readonly IKurinDirectory _kurins;
     private readonly TimeProvider _time;
 
-    public AttendanceDutyReader(ScoreBookReader books, IAgendaDirectory agenda, IKraiProfileDirectory profiles, IKurinDirectory kurins, TimeProvider time)
+    public ScoreDutyService(ScoreBookService books, IAgendaDirectory agenda, IKraiProfileDirectory profiles, IKurinDirectory kurins, TimeProvider time)
     {
         _books = books;
         _agenda = agenda;

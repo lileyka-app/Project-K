@@ -5,13 +5,13 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Events.KurinModule;
 
-namespace ProjectK.BusinessLogic.Modules.ScoreModule.Events;
+namespace ProjectK.BusinessLogic.Modules.ScoreModule.EventHandlers;
 
 /// <summary>
 /// Writes the move down before the membership forgets the old гурток, so the points earned there stay
 /// there. Not saved here: the move commits with the command that made it, or not at all.
 /// </summary>
-public sealed class RecordScoreGroupMoveEventHandler
+internal sealed class RecordScoreGroupMoveEventHandler
     : INotificationHandler<DomainEventNotification<MembershipMovedToGroup>>
 {
     private readonly IUnitOfWork _score;

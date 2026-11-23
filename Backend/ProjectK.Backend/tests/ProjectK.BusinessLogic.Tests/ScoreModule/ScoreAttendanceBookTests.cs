@@ -1,4 +1,5 @@
 using FluentAssertions;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Entities.ScoreModule;
 
@@ -11,7 +12,7 @@ public class ScoreAttendanceBookTests
     private static readonly Guid Tabir = Guid.NewGuid();
     private static readonly Guid Event = Guid.NewGuid();
 
-    private static ScoreAttendanceBook Book(params ScoreAttendanceRate[] rates) => new(rates, [], []);
+    private static ScoreAttendanceModel Book(params ScoreAttendanceRate[] rates) => new(rates, [], []);
 
     [Fact]
     public void AttendancePoints_TakesTheEventsOwnRate_OverItsGroups()
