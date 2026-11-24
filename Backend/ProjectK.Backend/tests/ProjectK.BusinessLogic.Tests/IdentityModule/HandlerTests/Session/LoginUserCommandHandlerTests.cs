@@ -24,17 +24,17 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Session;
 public class LoginUserCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
-    private readonly Mock<IRefreshTokenStore> _refreshTokensMock;
-    private readonly Mock<IAccessContextResolver> _accessMock = FakeAccessContext.Resolver();
+    private readonly Mock<IRefreshTokenStoreService> _refreshTokensMock;
+    private readonly Mock<IAccessContextService> _accessMock = FakeAccessContext.Resolver();
     private readonly Mock<SignInManager<AppUser>> _signInManagerMock;
     private readonly Mock<IJwtService> _jwtServiceMock;
     private readonly Mock<IUnitOfWork> _uowMock;
     private Mock<IMemberModule> _memberDirectoryMock;
     private readonly ILoginResponseService _loginResponseService;
-    private readonly Mock<IActivityLogger> _activityLoggerMock;
+    private readonly Mock<IActivityLogService> _activityLoggerMock;
     private readonly Mock<IConfiguration> _configurationMock;
     private const int ThrottleLimit = 3;
-    private readonly ILoginThrottle _throttle = new LoginThrottle(
+    private readonly ILoginThrottleService _throttle = new LoginThrottleService(
         new MemoryCache(new MemoryCacheOptions()),
         Options.Create(new LoginThrottleOptions { FailureLimit = ThrottleLimit }));
 
@@ -52,7 +52,7 @@ public class LoginUserCommandHandlerTests
             _userManagerMock.Object, contextAccessorMock.Object, userPrincipalFactoryMock.Object, null, null, null, null);
 
         _jwtServiceMock = new Mock<IJwtService>();
-        _activityLoggerMock = new Mock<IActivityLogger>();
+        _activityLoggerMock = new Mock<IActivityLogService>();
         _configurationMock = new Mock<IConfiguration>();
         var sectionMock = new Mock<IConfigurationSection>();
         sectionMock.Setup(s => s.Value).Returns((string?)null);
@@ -63,8 +63,8 @@ public class LoginUserCommandHandlerTests
             .ReturnsAsync((MemberSummaryModel?)null);
         _uowMock = new Mock<IUnitOfWork>();
 
-        _refreshTokensMock = new Mock<IRefreshTokenStore>();
-        _loginResponseService = new LoginResponseService(_accessMock.Object, _jwtServiceMock.Object, _memberDirectoryMock.Object, _refreshTokensMock.Object, new AccessSnapshotFactory(new PermissionResolver(new FixedKurinAccessPolicyProvider())));
+        _refreshTokensMock = new Mock<IRefreshTokenStoreService>();
+        _loginResponseService = new LoginResponseService(_accessMock.Object, _jwtServiceMock.Object, _memberDirectoryMock.Object, _refreshTokensMock.Object, new AccessSnapshotService(new PermissionService(new FixedKurinAccessPolicyProvider())));
         _handler = CreateHandler(_configurationMock.Object, Environments.Development);
     }
 

@@ -4,7 +4,7 @@ using ProjectK.Common.Entities.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
-public class SystemSettingsService : ISystemSettingsService
+internal sealed class SystemSettingsService : ISystemSettingsService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBackendCache _cache;

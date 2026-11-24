@@ -8,11 +8,7 @@ using ProjectK.Common.Models.ProbesAndBadgesModule;
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule;
 
 /// <summary>The door of проби й вмілості: forwards to the module's progress, catalogue and duty services.</summary>
-/// <remarks>
-/// Also registered as an <see cref="IDutySource"/>: «Справи» still collect every source, until they
-/// ask each module's door instead (ARCH phase 7).
-/// </remarks>
-internal sealed class ProbesAndBadgesModule : IProbesAndBadgesModule, IDutySource
+internal sealed class ProbesAndBadgesModule : IProbesAndBadgesModule
 {
     private readonly MemberProgressService _progress;
     private readonly IProbeCatalogService _probes;

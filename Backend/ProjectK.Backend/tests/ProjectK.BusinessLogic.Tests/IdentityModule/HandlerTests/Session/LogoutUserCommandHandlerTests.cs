@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Session;
 public class LogoutUserCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
-    private readonly Mock<IRefreshTokenStore> _refreshTokensMock;
+    private readonly Mock<IRefreshTokenStoreService> _refreshTokensMock;
     private readonly LogoutUserCommandHandler _handler;
 
     public LogoutUserCommandHandlerTests()
@@ -19,7 +19,7 @@ public class LogoutUserCommandHandlerTests
         var userStoreMock = new Mock<IUserStore<AppUser>>();
         _userManagerMock = new Mock<UserManager<AppUser>>(
             userStoreMock.Object, null, null, null, null, null, null, null, null);
-        _refreshTokensMock = new Mock<IRefreshTokenStore>();
+        _refreshTokensMock = new Mock<IRefreshTokenStoreService>();
         _handler = new LogoutUserCommandHandler(_userManagerMock.Object, _refreshTokensMock.Object);
     }
 
@@ -330,7 +330,7 @@ public class LogoutUserCommandHandlerTests
     public void Constructor_ShouldInitializeUserManagerCorrectly()
     {
         // Arrange & Act
-        var handler = new LogoutUserCommandHandler(_userManagerMock.Object, new Mock<IRefreshTokenStore>().Object);
+        var handler = new LogoutUserCommandHandler(_userManagerMock.Object, new Mock<IRefreshTokenStoreService>().Object);
 
         // Assert
         Assert.NotNull(handler);

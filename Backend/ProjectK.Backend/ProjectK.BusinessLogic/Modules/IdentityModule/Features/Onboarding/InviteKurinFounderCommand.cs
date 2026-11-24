@@ -12,11 +12,11 @@ using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.IdentityModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
@@ -33,7 +33,7 @@ public sealed record InviteKurinFounderCommand(
     int? KurinNumber,
     string? KraiCode) : IRequest<ServiceResult<KurinFounderInvitationDto>>;
 
-public sealed class InviteKurinFounderCommandValidator : AbstractValidator<InviteKurinFounderCommand>
+internal sealed class InviteKurinFounderCommandValidator : AbstractValidator<InviteKurinFounderCommand>
 {
     public InviteKurinFounderCommandValidator(IOptions<KurinNumberOptions> numbers)
     {
@@ -61,7 +61,7 @@ public sealed class InviteKurinFounderCommandValidator : AbstractValidator<Invit
 /// Activation then takes the founder into the kurin and seats them as Зв'язковий, as it does for an
 /// application — so there is one path by which a kurin gets its first Зв'язковий, not two.
 /// </summary>
-public sealed class InviteKurinFounderCommandHandler
+internal sealed class InviteKurinFounderCommandHandler
     : IRequestHandler<InviteKurinFounderCommand, ServiceResult<KurinFounderInvitationDto>>
 {
     private readonly IUnitOfWork _unitOfWork;

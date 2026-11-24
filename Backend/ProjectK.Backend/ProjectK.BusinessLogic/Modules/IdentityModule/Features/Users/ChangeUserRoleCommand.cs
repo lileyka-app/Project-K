@@ -5,25 +5,25 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
 
 public sealed record ChangeUserRoleCommand(Guid TargetUserId, UserRole NewRole) : IRequest<ServiceResult<Unit>>;
 
-public sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserRoleCommand, ServiceResult<Unit>>
+internal sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserRoleCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
     private readonly IAccessChangeStore _accessChanges;
 
     public ChangeUserRoleCommandHandler(
         UserManager<AppUser> userManager,
         ICurrentUserContext currentUserContext,
-        IActivityLogger activityLogger,
+        IActivityLogService activityLogger,
         IAccessChangeStore accessChanges)
     {
         _userManager = userManager;

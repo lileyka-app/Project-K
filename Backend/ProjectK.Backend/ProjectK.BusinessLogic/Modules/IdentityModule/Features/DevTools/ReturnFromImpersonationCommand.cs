@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 
@@ -16,20 +16,20 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 /// </summary>
 public sealed record ReturnFromImpersonationCommand(string Ticket, IReadOnlyList<string> RefreshTokens) : IRequest<ServiceResult<LoginUserDto>>;
 
-public sealed class ReturnFromImpersonationCommandHandler : IRequestHandler<ReturnFromImpersonationCommand, ServiceResult<LoginUserDto>>
+internal sealed class ReturnFromImpersonationCommandHandler : IRequestHandler<ReturnFromImpersonationCommand, ServiceResult<LoginUserDto>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IJwtService _jwtService;
-    private readonly IRefreshTokenStore _refreshTokens;
+    private readonly IRefreshTokenStoreService _refreshTokens;
     private readonly ILoginResponseService _loginResponseService;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
 
     public ReturnFromImpersonationCommandHandler(
         UserManager<AppUser> userManager,
         IJwtService jwtService,
-        IRefreshTokenStore refreshTokens,
+        IRefreshTokenStoreService refreshTokens,
         ILoginResponseService loginResponseService,
-        IActivityLogger activityLogger)
+        IActivityLogService activityLogger)
     {
         _userManager = userManager;
         _jwtService = jwtService;

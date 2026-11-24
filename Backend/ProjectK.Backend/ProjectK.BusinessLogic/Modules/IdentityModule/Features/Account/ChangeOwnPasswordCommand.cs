@@ -4,9 +4,8 @@ using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
-
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Account;
@@ -14,16 +13,16 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Account;
 public sealed record ChangeOwnPasswordCommand(Guid UserKey, string CurrentPassword, string NewPassword)
     : IRequest<ServiceResult<Unit>>;
 
-public sealed class ChangeOwnPasswordCommandHandler : IRequestHandler<ChangeOwnPasswordCommand, ServiceResult<Unit>>
+internal sealed class ChangeOwnPasswordCommandHandler : IRequestHandler<ChangeOwnPasswordCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly RefreshTokenInvalidation _sessions;
-    private readonly IActivityLogger _activityLogger;
+    private readonly RefreshTokenInvalidationService _sessions;
+    private readonly IActivityLogService _activityLogger;
 
     public ChangeOwnPasswordCommandHandler(
         UserManager<AppUser> userManager,
-        IActivityLogger activityLogger,
-        RefreshTokenInvalidation sessions)
+        IActivityLogService activityLogger,
+        RefreshTokenInvalidationService sessions)
     {
         _userManager = userManager;
         _activityLogger = activityLogger;

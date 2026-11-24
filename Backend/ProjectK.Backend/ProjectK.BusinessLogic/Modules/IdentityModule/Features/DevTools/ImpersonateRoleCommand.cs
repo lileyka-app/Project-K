@@ -23,31 +23,28 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 /// </summary>
 public sealed record ImpersonateRoleCommand(DevRole Role, Guid? KurinKey) : IRequest<ServiceResult<DevImpersonationDto>>;
 
-public sealed class ImpersonateRoleCommandHandler : IRequestHandler<ImpersonateRoleCommand, ServiceResult<DevImpersonationDto>>
+internal sealed class ImpersonateRoleCommandHandler : IRequestHandler<ImpersonateRoleCommand, ServiceResult<DevImpersonationDto>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly IMembershipDirectory _memberships;
+    private readonly DemoSeatService _seats;
     private readonly ILoginResponseService _loginResponseService;
     private readonly IJwtService _jwtService;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
 
     public ImpersonateRoleCommandHandler(
         UserManager<AppUser> userManager,
         IUnitOfWork unitOfWork,
-        IMemberModule members,
-        IMembershipDirectory memberships,
+        DemoSeatService seats,
         ILoginResponseService loginResponseService,
         IJwtService jwtService,
         ICurrentUserContext currentUser,
-        IActivityLogger activityLogger)
+        IActivityLogService activityLogger)
     {
         _userManager = userManager;
         _unitOfWork = unitOfWork;
-        _members = members;
-        _memberships = memberships;
+        _seats = seats;
         _loginResponseService = loginResponseService;
         _jwtService = jwtService;
         _currentUser = currentUser;
@@ -75,7 +72,7 @@ public sealed class ImpersonateRoleCommandHandler : IRequestHandler<ImpersonateR
             return ServiceResult<DevImpersonationDto>.Failure(ResultType.NotFound, IdentityErrors.NoKurin, "There is no kurin to step into.");
         }
 
-        var target = await new DemoSeatReader(_userManager, _unitOfWork, _members, _memberships)
+        var target = await _seats
             .FindAsync(request.Role, kurinKey.Value, actorKey, cancellationToken);
         if (target is null)
         {

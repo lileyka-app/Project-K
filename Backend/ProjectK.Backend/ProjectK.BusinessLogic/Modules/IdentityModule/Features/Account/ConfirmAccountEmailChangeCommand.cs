@@ -8,9 +8,8 @@ using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
-
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Account;
@@ -18,20 +17,20 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Account;
 public sealed record ConfirmAccountEmailChangeCommand(Guid UserKey, string Email, string Token)
     : IRequest<ServiceResult<AccountSettingsDto>>;
 
-public sealed class ConfirmAccountEmailChangeCommandHandler : IRequestHandler<ConfirmAccountEmailChangeCommand, ServiceResult<AccountSettingsDto>>
+internal sealed class ConfirmAccountEmailChangeCommandHandler : IRequestHandler<ConfirmAccountEmailChangeCommand, ServiceResult<AccountSettingsDto>>
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly RefreshTokenInvalidation _sessions;
+    private readonly RefreshTokenInvalidationService _sessions;
     private readonly IDomainEventPublisher _events;
     private readonly IMediator _mediator;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
 
     public ConfirmAccountEmailChangeCommandHandler(
         UserManager<AppUser> userManager,
         IDomainEventPublisher events,
         IMediator mediator,
-        IActivityLogger activityLogger,
-        RefreshTokenInvalidation sessions)
+        IActivityLogService activityLogger,
+        RefreshTokenInvalidationService sessions)
     {
         _userManager = userManager;
         _events = events;

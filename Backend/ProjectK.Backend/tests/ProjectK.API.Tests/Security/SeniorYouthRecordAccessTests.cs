@@ -6,8 +6,8 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -44,7 +44,7 @@ public class SeniorYouthRecordAccessTests
         reader.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Leading([_groupKey]));
         reader.Setup(x => x.GetOpenMembershipBranchesAsync(It.IsAny<ResourceType>(), _memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(senior));
 
-        var service = new ResourceAccessService(Mock.Of<IUnitOfWork>(u => u.ResourceScopes == reader.Object), user.Object, new PassThroughCache(), new CurrentPermissions(user.Object, new FixedKurinAccessPolicyProvider()));
+        var service = new ResourceAccessService(Mock.Of<IUnitOfWork>(u => u.ResourceScopes == reader.Object), user.Object, new PassThroughCache(), new CurrentPermissionsService(user.Object, new FixedKurinAccessPolicyProvider()));
         return (service, reader);
     }
 

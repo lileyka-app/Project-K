@@ -5,26 +5,25 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
-
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 
 public sealed record EnableMfaCommand(Guid UserKey, string Code) : IRequest<ServiceResult<MfaEnableResponseDto>>;
 
-public sealed class EnableMfaCommandHandler : IRequestHandler<EnableMfaCommand, ServiceResult<MfaEnableResponseDto>>
+internal sealed class EnableMfaCommandHandler : IRequestHandler<EnableMfaCommand, ServiceResult<MfaEnableResponseDto>>
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly RefreshTokenInvalidation _sessions;
+    private readonly RefreshTokenInvalidationService _sessions;
     private readonly ILoginResponseService _loginResponses;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
 
     public EnableMfaCommandHandler(
         UserManager<AppUser> userManager,
-        IActivityLogger activityLogger,
-        RefreshTokenInvalidation sessions,
+        IActivityLogService activityLogger,
+        RefreshTokenInvalidationService sessions,
         ILoginResponseService loginResponses)
     {
         _userManager = userManager;

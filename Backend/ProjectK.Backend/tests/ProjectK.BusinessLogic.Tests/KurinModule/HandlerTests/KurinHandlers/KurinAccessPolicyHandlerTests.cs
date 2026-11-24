@@ -13,8 +13,8 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.AuditModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.KurinHandlers;
 
@@ -24,7 +24,7 @@ public class KurinAccessPolicyHandlerTests
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IBackendCache> _cache = new();
     private readonly Mock<IAccessChangeStore> _accessChanges = new();
-    private readonly KurinAccessPolicyReader _provider;
+    private readonly KurinAccessPolicyService _provider;
     private readonly Kurin _kurin = new(5);
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
 
@@ -40,7 +40,7 @@ public class KurinAccessPolicyHandlerTests
 
         _unitOfWork.Setup(u => u.Kurins).Returns(_kurins.Object);
         _kurins.Setup(r => r.GetByKeyAsync(_kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(_kurin);
-        _provider = new KurinAccessPolicyReader(_unitOfWork.Object, _cache.Object, NullLogger<KurinAccessPolicyReader>.Instance);
+        _provider = new KurinAccessPolicyService(_unitOfWork.Object, _cache.Object, NullLogger<KurinAccessPolicyService>.Instance);
     }
 
     private static Dictionary<string, IReadOnlyDictionary<string, string?>> Matrix(

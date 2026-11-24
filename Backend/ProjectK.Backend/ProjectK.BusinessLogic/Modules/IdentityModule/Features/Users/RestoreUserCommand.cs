@@ -5,25 +5,25 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
 
 /// <summary>Lets a suspended account sign in again. Sessions are not restored; the person signs in anew.</summary>
 public sealed record RestoreUserCommand(Guid TargetUserKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class RestoreUserCommandHandler : IRequestHandler<RestoreUserCommand, ServiceResult<Unit>>
+internal sealed class RestoreUserCommandHandler : IRequestHandler<RestoreUserCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
 
     public RestoreUserCommandHandler(
         UserManager<AppUser> userManager,
         ICurrentUserContext currentUserContext,
-        IActivityLogger activityLogger)
+        IActivityLogService activityLogger)
     {
         _userManager = userManager;
         _currentUserContext = currentUserContext;

@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 
 public sealed record GetMfaSetupQuery(Guid UserKey) : IRequest<ServiceResult<MfaSetupResponseDto>>;
 
-public sealed class GetMfaSetupQueryHandler : IRequestHandler<GetMfaSetupQuery, ServiceResult<MfaSetupResponseDto>>
+internal sealed class GetMfaSetupQueryHandler : IRequestHandler<GetMfaSetupQuery, ServiceResult<MfaSetupResponseDto>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IQrCodeService _qrCodes;

@@ -8,7 +8,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
 public sealed record RejectWaitlistEntryCommand(Guid WaitlistEntryKey, string? Note) : IRequest<ServiceResult<Guid>>;
 
-public sealed class RejectWaitlistEntryCommandHandler : IRequestHandler<RejectWaitlistEntryCommand, ServiceResult<Guid>>
+internal sealed class RejectWaitlistEntryCommandHandler : IRequestHandler<RejectWaitlistEntryCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;

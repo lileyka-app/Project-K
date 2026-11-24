@@ -179,8 +179,8 @@ public class KurinPolicyHttpIntegrationTests
             builder.Services.AddSingleton(mediator.Object);
             builder.Services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
             builder.Services.AddScoped<IResourceAccessService, ResourceAccessService>();
-            builder.Services.AddScoped<ICurrentPermissions, CurrentPermissions>();
-            builder.Services.AddScoped<IKurinAccessPolicyReader, KurinAccessPolicyReader>();
+            builder.Services.AddScoped<ICurrentPermissions, CurrentPermissionsService>();
+            builder.Services.AddScoped<IKurinAccessPolicyReader, KurinAccessPolicyService>();
             builder.Services.AddMemoryCache();
             builder.Services.AddSingleton<IBackendCache, MemoryBackendCache>();
             builder.Services.AddControllers().AddApplicationPart(typeof(MemberProgressController).Assembly);

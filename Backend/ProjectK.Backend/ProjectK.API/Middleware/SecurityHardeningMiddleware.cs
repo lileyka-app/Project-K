@@ -16,7 +16,7 @@ public sealed class SecurityHardeningMiddleware
         _options = options;
     }
 
-    public async Task InvokeAsync(HttpContext context, IGeoIPService geoIPService, IActivityLogger activityLogger)
+    public async Task InvokeAsync(HttpContext context, IGeoIPService geoIPService, IActivityLogService activityLogger)
     {
         var remoteIp = context.Connection.RemoteIpAddress?.ToString();
 

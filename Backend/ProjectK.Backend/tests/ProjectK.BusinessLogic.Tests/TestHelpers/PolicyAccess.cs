@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 
@@ -56,10 +56,10 @@ internal sealed class PolicyAccess
         scopes.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => ScopeFacts.Leading(LedGroups.ToArray()));
 
-        return new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user, new PassThroughBackendCache(), new CurrentPermissions(user, Policies));
+        return new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user, new PassThroughBackendCache(), new CurrentPermissionsService(user, Policies));
     }
 
-    public ICurrentPermissions PermissionsFor(ICurrentUserContext user) => new CurrentPermissions(user, Policies);
+    public ICurrentPermissions PermissionsFor(ICurrentUserContext user) => new CurrentPermissionsService(user, Policies);
 
     public static string Office(LeadershipType type, LeadershipRole role) => SystemRoleRules.ForOffice(type, role);
 

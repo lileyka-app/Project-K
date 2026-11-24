@@ -13,15 +13,15 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
-using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Options.NotificationsModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Account;
 
 public class AccountEmailConfirmationHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
-    private readonly Mock<IRefreshTokenStore> _refreshTokensMock = new();
+    private readonly Mock<IRefreshTokenStoreService> _refreshTokensMock = new();
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
     private readonly Mock<IDomainEventPublisher> _eventsMock = new();
     private readonly Mock<IMediator> _mediatorMock = new();
@@ -309,7 +309,7 @@ public class AccountEmailConfirmationHandlerTests
             _mediatorMock.Object,
             _emailServiceMock.Object,
             Options.Create(new EmailOptions { BaseUrl = "http://localhost:4200/" }),
-            new Mock<IActivityLogger>().Object);
+            new Mock<IActivityLogService>().Object);
     }
 
     private ConfirmAccountEmailChangeCommandHandler CreateConfirmHandler()
@@ -318,7 +318,7 @@ public class AccountEmailConfirmationHandlerTests
             _userManagerMock.Object,
             _eventsMock.Object,
             _mediatorMock.Object,
-            new Mock<IActivityLogger>().Object,
+            new Mock<IActivityLogService>().Object,
             Revocations.Of(_refreshTokensMock.Object));
     }
 }

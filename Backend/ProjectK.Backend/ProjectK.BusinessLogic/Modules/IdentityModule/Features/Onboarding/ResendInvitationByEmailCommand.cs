@@ -8,14 +8,14 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
 public sealed record ResendInvitationByEmailCommand(string Email) : IRequest<ServiceResult<Unit>>, ITransactionalRequest;
 
-public sealed class ResendInvitationByEmailCommandValidator : AbstractValidator<ResendInvitationByEmailCommand>
+internal sealed class ResendInvitationByEmailCommandValidator : AbstractValidator<ResendInvitationByEmailCommand>
 {
     public ResendInvitationByEmailCommandValidator()
     {
@@ -25,7 +25,7 @@ public sealed class ResendInvitationByEmailCommandValidator : AbstractValidator<
     }
 }
 
-public sealed class ResendInvitationByEmailCommandHandler : IRequestHandler<ResendInvitationByEmailCommand, ServiceResult<Unit>>
+internal sealed class ResendInvitationByEmailCommandHandler : IRequestHandler<ResendInvitationByEmailCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;

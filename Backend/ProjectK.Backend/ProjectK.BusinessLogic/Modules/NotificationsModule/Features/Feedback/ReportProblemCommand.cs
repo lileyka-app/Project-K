@@ -36,13 +36,13 @@ internal sealed class ReportProblemCommandHandler
 
     private readonly IProblemReportService _reporter;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
     private readonly ILogger<ReportProblemCommandHandler> _logger;
 
     public ReportProblemCommandHandler(
         IProblemReportService reporter,
         ICurrentUserContext currentUser,
-        IActivityLogger activityLogger,
+        IActivityLogService activityLogger,
         ILogger<ReportProblemCommandHandler> logger)
     {
         _reporter = reporter;

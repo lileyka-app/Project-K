@@ -2,14 +2,14 @@ using FluentValidation;
 using MediatR;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.TileLayout;
 
 public sealed record ResetTileLayoutCommand(Guid UserKey, string BoardKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class ResetTileLayoutCommandValidator : AbstractValidator<ResetTileLayoutCommand>
+internal sealed class ResetTileLayoutCommandValidator : AbstractValidator<ResetTileLayoutCommand>
 {
     public ResetTileLayoutCommandValidator()
     {
@@ -19,7 +19,7 @@ public sealed class ResetTileLayoutCommandValidator : AbstractValidator<ResetTil
     }
 }
 
-public sealed class ResetTileLayoutCommandHandler : IRequestHandler<ResetTileLayoutCommand, ServiceResult<Unit>>
+internal sealed class ResetTileLayoutCommandHandler : IRequestHandler<ResetTileLayoutCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
 

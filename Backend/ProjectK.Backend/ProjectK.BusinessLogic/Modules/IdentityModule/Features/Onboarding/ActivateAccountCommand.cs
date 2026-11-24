@@ -22,7 +22,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 /// </summary>
 public sealed record ActivateAccountCommand(string Token, string Password) : IRequest<ServiceResult<LoginUserDto>>;
 
-public sealed class ActivateAccountCommandValidator : AbstractValidator<ActivateAccountCommand>
+internal sealed class ActivateAccountCommandValidator : AbstractValidator<ActivateAccountCommand>
 {
     public ActivateAccountCommandValidator()
     {
@@ -32,7 +32,7 @@ public sealed class ActivateAccountCommandValidator : AbstractValidator<Activate
     }
 }
 
-public sealed class ActivateAccountCommandHandler : IRequestHandler<ActivateAccountCommand, ServiceResult<LoginUserDto>>
+internal sealed class ActivateAccountCommandHandler : IRequestHandler<ActivateAccountCommand, ServiceResult<LoginUserDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;

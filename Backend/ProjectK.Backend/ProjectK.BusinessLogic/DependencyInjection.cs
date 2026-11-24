@@ -62,32 +62,35 @@ public static class DependencyInjection
         // The clock a kurin's week repeats by (DST-safe recurrence); Kyiv unless configured.
         AgendaRecurrenceRules.DefaultZone = AgendaRecurrenceRules.ResolveZone(configuration["Agenda:TimeZone"] ?? "Europe/Kyiv");
 
-        services.AddScoped<IAccessContextResolver, AccessContextResolver>();
+        services.AddScoped<IAccessContextService, AccessContextService>();
         services.AddScoped<ILoginResponseService, LoginResponseService>();
-        services.AddSingleton<ILoginThrottle, LoginThrottle>();
-        services.AddScoped<IReauthentication, Reauthentication>();
-        services.AddScoped<ISavedSessionList, SavedSessionList>();
+        services.AddSingleton<ILoginThrottleService, LoginThrottleService>();
+        services.AddScoped<IReauthentication, ReauthenticationService>();
+        services.AddScoped<ISavedSessionService, SavedSessionService>();
         services.AddScoped<IAccountProvisioningService, AccountProvisioningService>();
         services.AddScoped<ISystemSettingsService, SystemSettingsService>();
         services.AddScoped<KraiProfileService>();
         services.AddScoped<IKraiModule, Modules.KraiModule.KraiModule>();
-        services.AddScoped<IKurinAccessPolicyReader, KurinAccessPolicyReader>();
-        services.AddScoped<IResourceScopeReader, ResourceScopeReader>();
-        services.AddScoped<IPermissionResolver, PermissionResolver>();
-        services.AddScoped<IAccessSnapshotFactory, AccessSnapshotFactory>();
-        services.AddSingleton<IAccessChangeStore, AccessChangeStore>();
-        services.AddScoped<ICurrentPermissions, CurrentPermissions>();
-        services.AddScoped<IMemberFieldAccess, MemberFieldAccess>();
+        services.AddScoped<IKurinAccessPolicyReader, KurinAccessPolicyService>();
+        services.AddScoped<IResourceScopeReader, ResourceScopeReadService>();
+        services.AddScoped<IPermissionService, PermissionService>();
+        services.AddScoped<IAccessSnapshotService, AccessSnapshotService>();
+        services.AddSingleton<IAccessChangeStore, AccessChangeStoreService>();
+        services.AddScoped<ICurrentPermissions, CurrentPermissionsService>();
+        services.AddScoped<IMemberFieldAccess, MemberFieldAccessService>();
         services.AddScoped<IKurinTagVisibility, KurinTagVisibilityService>();
         services.AddScoped<IKurinTagDirectory, KurinTagService>();
         services.AddScoped<IKurinDirectory, KurinService>();
         services.AddScoped<KraiProfileRevisionService>();
-        services.AddScoped<IMfaEnforcementReader, MfaEnforcementReader>();
+        services.AddScoped<MfaEnforcementService>();
         services.AddScoped<ResourceAccessService>();
         services.AddScoped<IResourceAccessService>(sp =>
-            new ResourceAccessServiceInstrumentationDecorator(
+            new ResourceAccessInstrumentationService(
                 sp.GetRequiredService<ResourceAccessService>(),
-                sp.GetRequiredService<ILogger<ResourceAccessServiceInstrumentationDecorator>>()));
+                sp.GetRequiredService<ILogger<ResourceAccessInstrumentationService>>()));
+        services.AddScoped<DemoSeatService>();
+        services.AddScoped<AccountNameService>();
+        services.AddScoped<IIdentityModule, Modules.IdentityModule.IdentityModule>();
 
         services.AddSingleton<IBackendCache, MemoryBackendCache>();
 
@@ -102,7 +105,7 @@ public static class DependencyInjection
         services.AddDuesModule();
         services.AddScoreModule();
         services.AddKurinModule();
-        services.AddScoped<RefreshTokenInvalidation>();
+        services.AddScoped<RefreshTokenInvalidationService>();
 
         services.AddScoped<KurinReportHeaderService>();
         services.AddScoped<KurinReportTagService>();
@@ -128,7 +131,6 @@ public static class DependencyInjection
         services.AddScoped<BadgeDutyService>();
         services.AddScoped<Modules.ProbesAndBadgesModule.ProbesAndBadgesModule>();
         services.AddScoped<IProbesAndBadgesModule>(sp => sp.GetRequiredService<Modules.ProbesAndBadgesModule.ProbesAndBadgesModule>());
-        services.AddScoped<IDutySource>(sp => sp.GetRequiredService<Modules.ProbesAndBadgesModule.ProbesAndBadgesModule>());
 
         return services;
     }
@@ -163,7 +165,6 @@ public static class DependencyInjection
         services.AddScoped<DuesDutyService>();
         services.AddScoped<Modules.DuesModule.DuesModule>();
         services.AddScoped<IDuesModule>(sp => sp.GetRequiredService<Modules.DuesModule.DuesModule>());
-        services.AddScoped<IDutySource>(sp => sp.GetRequiredService<Modules.DuesModule.DuesModule>());
     }
 
     private static void AddScoreModule(this IServiceCollection services)
@@ -175,7 +176,6 @@ public static class DependencyInjection
         services.AddScoped<ScoreDutyService>();
         services.AddScoped<Modules.ScoreModule.ScoreModule>();
         services.AddScoped<IScoreModule>(sp => sp.GetRequiredService<Modules.ScoreModule.ScoreModule>());
-        services.AddScoped<IDutySource>(sp => sp.GetRequiredService<Modules.ScoreModule.ScoreModule>());
     }
 
     private static void AddKurinModule(this IServiceCollection services)
@@ -186,7 +186,6 @@ public static class DependencyInjection
         services.AddScoped<ProbeEditionStandingService>();
         services.AddScoped<Modules.KurinModule.KurinModule>();
         services.AddScoped<IKurinModule>(sp => sp.GetRequiredService<Modules.KurinModule.KurinModule>());
-        services.AddScoped<IDutySource>(sp => sp.GetRequiredService<Modules.KurinModule.KurinModule>());
         services.AddScoped<IOfficeDirectory, OfficeService>();
         services.AddScoped<IKurinFounderWriter, KurinFounderService>();
         services.AddScoped<MembershipMoveService>();

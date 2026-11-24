@@ -29,7 +29,7 @@ public class EnterDemoCommandHandlerTests
     private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IMembershipDirectory> _memberships = new();
     private readonly Mock<ILoginResponseService> _loginResponses = new();
-    private readonly Mock<IActivityLogger> _activityLogger = new();
+    private readonly Mock<IActivityLogService> _activityLogger = new();
     private readonly IUnitOfWork _unitOfWork;
     private readonly Kurin _demoKurin = new(1) { KurinKey = Guid.NewGuid() };
 
@@ -52,7 +52,7 @@ public class EnterDemoCommandHandlerTests
     }
 
     private EnterDemoCommandHandler Handler() => new(
-        _environment.Object, _userManager.Object, _unitOfWork, _members.Object, _memberships.Object,
+        _environment.Object, _userManager.Object, _unitOfWork, new DemoSeatService(_userManager.Object, _unitOfWork, _members.Object, _memberships.Object),
         _loginResponses.Object, _activityLogger.Object);
 
     private AppUser Account(string email)

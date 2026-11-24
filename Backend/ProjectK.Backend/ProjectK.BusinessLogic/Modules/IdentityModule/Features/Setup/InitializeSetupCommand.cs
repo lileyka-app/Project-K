@@ -6,9 +6,9 @@ using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Setup;
 
@@ -21,7 +21,7 @@ public sealed record InitializeSetupCommand(
     bool SeedDemoData = false
 ) : IRequest<ServiceResult<LoginUserDto>>;
 
-public sealed class InitializeSetupCommandHandler : IRequestHandler<InitializeSetupCommand, ServiceResult<LoginUserDto>>
+internal sealed class InitializeSetupCommandHandler : IRequestHandler<InitializeSetupCommand, ServiceResult<LoginUserDto>>
 {
     // Guards against two concurrent initialize calls both passing the "no admins yet" check.
     private static readonly SemaphoreSlim InitializationLock = new(1, 1);

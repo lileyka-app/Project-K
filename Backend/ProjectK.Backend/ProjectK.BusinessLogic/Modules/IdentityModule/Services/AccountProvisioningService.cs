@@ -4,27 +4,27 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <inheritdoc />
-public sealed class AccountProvisioningService : IAccountProvisioningService
+internal sealed class AccountProvisioningService : IAccountProvisioningService
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly RefreshTokenInvalidation _sessions;
+    private readonly RefreshTokenInvalidationService _sessions;
 
     public AccountProvisioningService(
         UserManager<AppUser> userManager,
         IUnitOfWork unitOfWork,
         TimeProvider timeProvider,
         ICurrentUserContext currentUserContext,
-        RefreshTokenInvalidation sessions)
+        RefreshTokenInvalidationService sessions)
     {
         _userManager = userManager;
         _unitOfWork = unitOfWork;

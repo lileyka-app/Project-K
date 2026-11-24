@@ -1,12 +1,13 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.LoadTest;
 
@@ -18,20 +19,20 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.LoadTest;
 /// </summary>
 public sealed record LoadTestLoginCommand(string ApiKey) : IRequest<ServiceResult<LoadTestSessionDto>>;
 
-public sealed class LoadTestLoginCommandHandler : IRequestHandler<LoadTestLoginCommand, ServiceResult<LoadTestSessionDto>>
+internal sealed class LoadTestLoginCommandHandler : IRequestHandler<LoadTestLoginCommand, ServiceResult<LoadTestSessionDto>>
 {
     public const string LoadTestAccountEmail = "loadtest@projectk.com";
 
     private readonly IConfiguration _configuration;
     private readonly UserManager<AppUser> _userManager;
     private readonly IJwtService _jwtService;
-    private readonly IAccessContextResolver _access;
+    private readonly IAccessContextService _access;
 
     public LoadTestLoginCommandHandler(
         IConfiguration configuration,
         UserManager<AppUser> userManager,
         IJwtService jwtService,
-        IAccessContextResolver access)
+        IAccessContextService access)
     {
         _configuration = configuration;
         _userManager = userManager;

@@ -4,25 +4,24 @@ using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
-
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 
 public sealed record ResetOwnMfaCommand(Guid UserKey, string CurrentPassword) : IRequest<ServiceResult<Unit>>;
 
-public sealed class ResetOwnMfaCommandHandler : IRequestHandler<ResetOwnMfaCommand, ServiceResult<Unit>>
+internal sealed class ResetOwnMfaCommandHandler : IRequestHandler<ResetOwnMfaCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly RefreshTokenInvalidation _sessions;
-    private readonly IActivityLogger _activityLogger;
+    private readonly RefreshTokenInvalidationService _sessions;
+    private readonly IActivityLogService _activityLogger;
 
     public ResetOwnMfaCommandHandler(
         UserManager<AppUser> userManager,
-        IActivityLogger activityLogger,
-        RefreshTokenInvalidation sessions)
+        IActivityLogService activityLogger,
+        RefreshTokenInvalidationService sessions)
     {
         _userManager = userManager;
         _activityLogger = activityLogger;

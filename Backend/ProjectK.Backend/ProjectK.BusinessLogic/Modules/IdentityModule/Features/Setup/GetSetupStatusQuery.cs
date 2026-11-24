@@ -3,14 +3,14 @@ using Microsoft.AspNetCore.Identity;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Setup;
 
 public sealed record GetSetupStatusQuery() : IRequest<ServiceResult<SetupStatusDto>>;
 
-public sealed class GetSetupStatusQueryHandler : IRequestHandler<GetSetupStatusQuery, ServiceResult<SetupStatusDto>>
+internal sealed class GetSetupStatusQueryHandler : IRequestHandler<GetSetupStatusQuery, ServiceResult<SetupStatusDto>>
 {
     private readonly UserManager<AppUser> _userManager;
 

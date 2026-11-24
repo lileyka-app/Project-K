@@ -13,10 +13,8 @@ ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding.InviteKurinFou
 ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding.InviteKurinFounderCommandHandler -> IKurinRepository
 ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding.SubmitWaitlistRegistrationCommandValidator -> IKraiRepository
 ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users.DeleteUserCommandHandler -> IMentorAssignmentRepository
-ProjectK.BusinessLogic.Modules.IdentityModule.Services.DemoSeatReader -> ILeadershipRepository
-ProjectK.BusinessLogic.Modules.IdentityModule.Services.DemoSeatReader -> IMentorAssignmentRepository
-ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile.GetKraiProfileRevisionsQueryHandler -> IAppUserRepository
-ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin.DeleteKurinCommandHandler -> IAppUserRepository
+ProjectK.BusinessLogic.Modules.IdentityModule.Services.DemoSeatService -> ILeadershipRepository
+ProjectK.BusinessLogic.Modules.IdentityModule.Services.DemoSeatService -> IMentorAssignmentRepository
 ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin.SetKurinKraiCommandHandler -> IKraiRepository
 ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin.UpsertKurinCommandHandler -> IKraiRepository
 ProjectK.BusinessLogic.Modules.MemberModule.Features.Member.GetMemberByKeyQueryHandler -> IMembershipRepository

@@ -7,7 +7,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Settings;
 
 public sealed record UpdateSystemSettingCommand(string Key, string Value) : IRequest<ServiceResult<Unit>>;
 
-public sealed class UpdateSystemSettingCommandHandler : IRequestHandler<UpdateSystemSettingCommand, ServiceResult<Unit>>
+internal sealed class UpdateSystemSettingCommandHandler : IRequestHandler<UpdateSystemSettingCommand, ServiceResult<Unit>>
 {
     private readonly ISystemSettingsService _systemSettings;
 

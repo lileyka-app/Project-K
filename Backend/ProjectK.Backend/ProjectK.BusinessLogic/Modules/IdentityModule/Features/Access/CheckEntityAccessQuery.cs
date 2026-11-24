@@ -16,7 +16,7 @@ public sealed class CheckEntityAccessQuery : IRequest<ServiceResult<bool>>
     public string? ActiveKurinKey { get; set; }
 }
 
-public sealed class CheckEntityAccessQueryHandler : IRequestHandler<CheckEntityAccessQuery, ServiceResult<bool>>
+internal sealed class CheckEntityAccessQueryHandler : IRequestHandler<CheckEntityAccessQuery, ServiceResult<bool>>
 {
     private readonly IResourceAccessService _resourceAccessService;
 

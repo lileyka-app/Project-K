@@ -28,10 +28,10 @@ sidebar:
 - `POST /refresh` · `POST /logout` — оновлення й завершення сесії. Сесія — рядок у
   `UserRefreshTokens`; вхід додає рядок, вихід завершує один, зміна пароля чи MFA завершує всі.
   Вихід не чіпає `mfaTrust`. Зміни акаунта — новий пароль, підтверджена пошта,
-  призупинення — обривають усі сесії ще до відповіді (`RefreshTokenInvalidation`), а подія
+  призупинення — обривають усі сесії ще до відповіді (`RefreshTokenInvalidationService`), а подія
   `AccountSessionsEnded` вимикає й посилання на календар.
   Рефреш наново читає діловодства з бази й поруч із токенами віддає
-  `access` — `{ isAdmin, roles, permissions, kurinKey }` (`IAccessSnapshotFactory`, те саме, що й при
+  `access` — `{ isAdmin, roles, permissions, kurinKey }` (`IAccessSnapshotService`, те саме, що й при
   вході), тож нові права доходять без перезаходу.
 - `POST /kurin-scope` — вибір активного куреня; токен доступу несе ролі саме для нього.
   `GET /kurin-scope/options` — з яких куренів можна обирати (усі активні членства).
@@ -68,7 +68,7 @@ sidebar:
 TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → `POST /mfa/recovery-codes`
 (резервні коди, за поточним паролем). `GET /mfa/status` каже, чи увімкнено і чи вимагається.
 
-**Примус для проводу:** `PrivilegedMfaEnforcementMiddleware` + `IMfaEnforcementReader` вимагають
+**Примус для проводу:** `PrivilegedMfaEnforcementMiddleware` + `IIdentityModule.IsPrivilegedMfaRequiredAsync` вимагають
 другий фактор для адміністратора і Звʼязкового на `Production` і `Staging`; `Security:EnforcePrivilegedMFA`
 керує цим на self-host. Ключ `E2E:BypassPrivilegedMfa` читається лише на тестових тирах. Гейт не ходить
 у базу: access-токен несе клейм `amr` (`mfa` / `pwd`, `AccessTokenClaimRules`), записаний при видачі —
@@ -82,7 +82,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 - `[Authorize(Policy = …)]` — грубі політики (`RequireUser`, `RequireAdmin`, `RequireKurinManagement`…).
 - `[ResourceAuthorize(ResourceType, ResourceAction, "route:key")]` — дозвіл на конкретний ресурс:
   `RolePermissionRules` перекладає ролі з діловодств у дозволи зі скоупом (`KurinWide`, `OwnGroups`, `Own`),
-  а `AccessContextResolver` визначає, в якому курені людина стоїть і які діловодства тримає.
+  а `AccessContextService` визначає, в якому курені людина стоїть і які діловодства тримає.
 - Рішення приймає `ResourceAccessService` — одна точка на весь бекенд. Чи досягає дозвіл ресурсу
   (весь курінь, свої гуртки, свій запис), рахує `ResourceScopeService`; «своє ніхто не підписує» —
   `SignOffRules`; закритий юнацький запис старшого — `SeniorYouthRecordService`.
@@ -102,7 +102,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 замовчуванням у `Kurin.AccessPolicy`.
 
 - Дозволи людини = статична частина `RolePermissionRules` + гранти політики її куреня
-  (`IPermissionResolver`, у межах запиту — `ICurrentPermissions`). Політика кешується на хвилину й
+  (`IPermissionService`, у межах запиту — `ICurrentPermissions`). Політика кешується на хвилину й
   скидається при збереженні, тож сервер застосовує її з наступного ж запиту.
 - Рівні перевіряє обробник (`KurinCapabilityRules.GiveWarning(level)`, `ConfirmAward(level)`), решту —
   `IResourceAccessService.CheckCapabilityAsync`.

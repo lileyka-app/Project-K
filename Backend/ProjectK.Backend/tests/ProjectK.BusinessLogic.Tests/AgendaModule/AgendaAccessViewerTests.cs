@@ -78,7 +78,7 @@ public class AgendaAccessViewerTests
         user.Setup(x => x.IsInRole(It.IsAny<string>())).Returns((string r) => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
         var scopes = ScopeFacts.Repository();
-        var permissions = new CurrentPermissions(user.Object, new FixedKurinAccessPolicyProvider());
+        var permissions = new CurrentPermissionsService(user.Object, new FixedKurinAccessPolicyProvider());
         var resourceAccess = new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user.Object, new PassThroughBackendCache(), permissions);
         return new AgendaAccessService(user.Object, UnitOfWorks.WithScopes(scopes.Object), _memberships.Object, resourceAccess, permissions, new Mock<IKurinTagDirectory>().Object, new Mock<IOfficeDirectory>().Object, ScopeFacts.Reader(scopes.Object));
     }

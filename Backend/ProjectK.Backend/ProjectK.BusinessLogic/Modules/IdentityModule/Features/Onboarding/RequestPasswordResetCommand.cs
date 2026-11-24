@@ -18,7 +18,7 @@ public sealed record RequestPasswordResetCommand(string Email) : IRequest<Servic
 /// rejected with BadRequest before the handler runs. Well-formed unknown emails still pass
 /// (the handler keeps its anti-enumeration behaviour).
 /// </summary>
-public sealed class RequestPasswordResetCommandValidator : AbstractValidator<RequestPasswordResetCommand>
+internal sealed class RequestPasswordResetCommandValidator : AbstractValidator<RequestPasswordResetCommand>
 {
     public RequestPasswordResetCommandValidator()
     {
@@ -28,17 +28,17 @@ public sealed class RequestPasswordResetCommandValidator : AbstractValidator<Req
     }
 }
 
-public sealed class RequestPasswordResetCommandHandler : IRequestHandler<RequestPasswordResetCommand, ServiceResult<Unit>>
+internal sealed class RequestPasswordResetCommandHandler : IRequestHandler<RequestPasswordResetCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IEmailService _emailService;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
     private readonly ILogger<RequestPasswordResetCommandHandler> _logger;
 
     public RequestPasswordResetCommandHandler(
         UserManager<AppUser> userManager,
         IEmailService emailService,
-        IActivityLogger activityLogger,
+        IActivityLogService activityLogger,
         ILogger<RequestPasswordResetCommandHandler> logger)
     {
         _userManager = userManager;

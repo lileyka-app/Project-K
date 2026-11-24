@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.TileLayout;
 
@@ -17,7 +17,7 @@ public sealed record SaveTileLayoutCommand(
     IReadOnlyList<string> HiddenTileKeys,
     int SchemaVersion) : IRequest<ServiceResult<TileLayoutDto>>;
 
-public sealed partial class SaveTileLayoutCommandValidator : AbstractValidator<SaveTileLayoutCommand>
+internal sealed partial class SaveTileLayoutCommandValidator : AbstractValidator<SaveTileLayoutCommand>
 {
     private const int MaxTileCount = 40;
     private const int MaxTileKeyLength = 64;
@@ -58,7 +58,7 @@ public sealed partial class SaveTileLayoutCommandValidator : AbstractValidator<S
     private static partial Regex TileKeyPattern();
 }
 
-public sealed class SaveTileLayoutCommandHandler : IRequestHandler<SaveTileLayoutCommand, ServiceResult<TileLayoutDto>>
+internal sealed class SaveTileLayoutCommandHandler : IRequestHandler<SaveTileLayoutCommand, ServiceResult<TileLayoutDto>>
 {
     private const int MaxOrderJsonLength = 2000;
 

@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using FluentAssertions;
-using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -70,13 +69,17 @@ public class MemberBoundaryRules
             "the member module's boundary may shrink but never grow — update the baseline in the same commit");
     }
 
+    /// <summary>Internal to the identity module, so looked up by name rather than written as <c>typeof</c>.</summary>
+    private static readonly Type LoginResponses = typeof(ProjectK.BusinessLogic.DependencyInjection).Assembly
+        .GetType("ProjectK.BusinessLogic.Modules.IdentityModule.Services.ILoginResponseService", throwOnError: true)!;
+
     [Fact]
     public void Authorization_ShouldNotKnowAboutMember()
     {
         var rule = Types()
             .That().ImplementInterface(typeof(IResourceAccessService))
             .Or().ImplementInterface(typeof(IResourceScopeRepository))
-            .Or().ImplementInterface(typeof(ILoginResponseService))
+            .Or().ImplementInterface(LoginResponses)
             .Should().NotDependOnAny(typeof(Member), typeof(IMemberRepository));
 
         ProjectKArchitecture.Violations(rule).Should().BeSubsetOf(

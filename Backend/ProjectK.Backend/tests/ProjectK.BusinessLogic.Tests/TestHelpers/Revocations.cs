@@ -6,10 +6,10 @@ using ProjectK.Common.Contracts.Shared;
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 
 /// <summary>The revocation a security change runs, over a session store the test watches.</summary>
-public static class Revocations
+internal static class Revocations
 {
-    public static RefreshTokenInvalidation Of(
-        IRefreshTokenStore refreshTokens,
+    public static RefreshTokenInvalidationService Of(
+        IRefreshTokenStoreService refreshTokens,
         IDomainEventPublisher? events = null) =>
         new(refreshTokens, events ?? new Mock<IDomainEventPublisher>().Object);
 }

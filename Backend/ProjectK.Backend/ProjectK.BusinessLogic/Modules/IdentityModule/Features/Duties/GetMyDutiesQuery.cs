@@ -1,7 +1,11 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Rules;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Contracts.KurinModule;
+using ProjectK.Common.Contracts.ProbesAndBadgesModule;
+using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Dtos.KurinModule;
@@ -13,31 +17,42 @@ using ProjectK.Common.Models.Shared;
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Duties;
 
 /// <summary>
-/// What waits on the person as провід, in every kurin where they hold an office, collected from every
-/// <see cref="IDutySource"/>: вмілості to confirm, money to acknowledge or verify, past events nobody
-/// marked attendance at. Each source answers only what the person's offices there give the right to
-/// act on, so the list never names a thing the page behind it would refuse. What the person hid
-/// stays out while it has not grown, and is counted instead.
+/// What waits on the person as провід, in every kurin where they hold an office, asked of each module
+/// that gives the провід things to do: вмілості to confirm, money to acknowledge or verify, past events
+/// nobody marked attendance at. The viewer arrives with the kurin, the agenda's view of the person
+/// there and their rights there already worked out, so a module never reads the person's offices
+/// again, and answers only what those rights let the person act on: the list never names a thing the
+/// page behind it would refuse. What the person hid stays out while it has not grown, and is counted
+/// instead.
 /// </summary>
 public sealed record GetMyDutiesQuery : IRequest<ServiceResult<MyDutiesDto>>;
 
-public sealed class GetMyDutiesQueryHandler : IRequestHandler<GetMyDutiesQuery, ServiceResult<MyDutiesDto>>
+internal sealed class GetMyDutiesQueryHandler : IRequestHandler<GetMyDutiesQuery, ServiceResult<MyDutiesDto>>
 {
     private readonly IAgendaModule _viewers;
-    private readonly IEnumerable<IDutySource> _sources;
-    private readonly IPermissionResolver _permissions;
+    private readonly IDuesModule _dues;
+    private readonly IScoreModule _score;
+    private readonly IKurinModule _kurins;
+    private readonly IProbesAndBadgesModule _progress;
+    private readonly IPermissionService _permissions;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
 
     public GetMyDutiesQueryHandler(
         IAgendaModule viewers,
-        IEnumerable<IDutySource> sources,
-        IPermissionResolver permissions,
+        IDuesModule dues,
+        IScoreModule score,
+        IKurinModule kurins,
+        IProbesAndBadgesModule progress,
+        IPermissionService permissions,
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUser)
     {
         _viewers = viewers;
-        _sources = sources;
+        _dues = dues;
+        _score = score;
+        _kurins = kurins;
+        _progress = progress;
         _permissions = permissions;
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
@@ -60,12 +75,12 @@ public sealed class GetMyDutiesQueryHandler : IRequestHandler<GetMyDutiesQuery, 
             var kurin = MyKurinRefDto.Of(context.Membership, _currentUser.KurinKey);
 
             var found = new List<PendingDutyModel>();
-            foreach (var source in _sources)
-            {
-                found.AddRange(await source.GetDutiesAsync(viewer, cancellationToken));
-            }
+            found.AddRange(await _dues.GetDutiesAsync(viewer, cancellationToken));
+            found.AddRange(await _score.GetDutiesAsync(viewer, cancellationToken));
+            found.AddRange(await _kurins.GetDutiesAsync(viewer, cancellationToken));
+            found.AddRange(await _progress.GetDutiesAsync(viewer, cancellationToken));
 
-            // By kind, not by the order the sources happen to be registered in; OrderBy is stable, so a source's own order stays.
+            // By kind, not by the order the modules are asked in; OrderBy is stable, so a module's own order stays.
             duties.AddRange(found.OrderBy(duty => duty.Kind).Select(duty => ToDto(duty, kurin)));
         }
 

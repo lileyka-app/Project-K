@@ -4,15 +4,15 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
 
 public sealed record GetUserQuery(Guid UserKey) : IRequest<ServiceResult<UserDto>>;
 
-public sealed class GetUserQueryHandler : IRequestHandler<GetUserQuery, ServiceResult<UserDto>>
+internal sealed class GetUserQueryHandler : IRequestHandler<GetUserQuery, ServiceResult<UserDto>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IMembershipDirectory _memberships;

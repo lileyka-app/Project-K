@@ -11,7 +11,7 @@ public class MfaEnforcementPolicyTests
     [Fact]
     public async Task IsPrivilegedMfaRequiredAsync_ShouldBeFalse_InDevelopment()
     {
-        var policy = new MfaEnforcementReader(
+        var policy = new MfaEnforcementService(
             CreateEnvironment(Environments.Development),
             CreateConfiguration(),
             CreateSystemSettings(enforce: true).Object);
@@ -22,7 +22,7 @@ public class MfaEnforcementPolicyTests
     [Fact]
     public async Task IsPrivilegedMfaRequiredAsync_ShouldBeFalse_WhenE2EBypassEnabled()
     {
-        var policy = new MfaEnforcementReader(
+        var policy = new MfaEnforcementService(
             CreateEnvironment("E2E"),
             CreateConfiguration(bypassE2E: true),
             CreateSystemSettings(enforce: true).Object);
@@ -33,7 +33,7 @@ public class MfaEnforcementPolicyTests
     [Fact]
     public async Task IsPrivilegedMfaRequiredAsync_ShouldBeTrue_InNonSelfHostProduction()
     {
-        var policy = new MfaEnforcementReader(
+        var policy = new MfaEnforcementService(
             CreateEnvironment("Production"),
             CreateConfiguration(),
             CreateSystemSettings(enforce: false).Object);
@@ -44,7 +44,7 @@ public class MfaEnforcementPolicyTests
     [Fact]
     public async Task IsPrivilegedMfaRequiredAsync_ShouldBeFalse_InSelfHostWhenSettingDisabled()
     {
-        var policy = new MfaEnforcementReader(
+        var policy = new MfaEnforcementService(
             CreateEnvironment("SelfHost"),
             CreateConfiguration(),
             CreateSystemSettings(enforce: false).Object);
@@ -55,7 +55,7 @@ public class MfaEnforcementPolicyTests
     [Fact]
     public async Task IsPrivilegedMfaRequiredAsync_ShouldBeTrue_InSelfHostWhenSettingEnabled()
     {
-        var policy = new MfaEnforcementReader(
+        var policy = new MfaEnforcementService(
             CreateEnvironment("SelfHost"),
             CreateConfiguration(),
             CreateSystemSettings(enforce: true).Object);

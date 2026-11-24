@@ -17,9 +17,9 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.SavedAccount;
 /// </summary>
 public class SavedAccountHandlerTests
 {
-    private readonly Mock<IRefreshTokenStore> _store = new();
+    private readonly Mock<IRefreshTokenStoreService> _store = new();
     private readonly Dictionary<string, UserRefreshToken> _sessions = new(StringComparer.Ordinal);
-    private readonly SavedSessionList _saved;
+    private readonly SavedSessionService _saved;
 
     public SavedAccountHandlerTests()
     {
@@ -27,7 +27,7 @@ public class SavedAccountHandlerTests
             .ReturnsAsync((string token, CancellationToken _) => _sessions.GetValueOrDefault(token));
         _store.Setup(s => s.RevokeAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string token, CancellationToken _) => _sessions.Remove(token));
-        _saved = new SavedSessionList(_store.Object);
+        _saved = new SavedSessionService(_store.Object);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public class SavedAccountHandlerTests
     public async Task Tidy_ShouldKeepTheNewestSessionPerAccount_AndCapTheList()
     {
         var tokens = new List<string>();
-        for (var i = 0; i < SavedSessionList.MaxAccounts + 2; i++)
+        for (var i = 0; i < SavedSessionService.MaxAccounts + 2; i++)
         {
             tokens.Add(GivenSession($"account-{i}", Guid.NewGuid()));
         }
@@ -62,7 +62,7 @@ public class SavedAccountHandlerTests
 
         var kept = await _saved.TidyAsync(tokens, Guid.NewGuid(), CancellationToken.None);
 
-        Assert.Equal(SavedSessionList.MaxAccounts, kept.Count);
+        Assert.Equal(SavedSessionService.MaxAccounts, kept.Count);
         Assert.Equal("repeat-new", kept[^1].Token);
         Assert.Equal(kept.Count, kept.Select(s => s.UserKey).Distinct().Count());
         // Everything left out is ended.

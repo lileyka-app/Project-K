@@ -7,9 +7,9 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Session;
 
@@ -31,26 +31,26 @@ public sealed class LoginUserCommand : IRequest<ServiceResult<LoginUserDto>>
     }
 }
 
-public sealed class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, ServiceResult<LoginUserDto>>
+internal sealed class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, ServiceResult<LoginUserDto>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly SignInManager<AppUser> _signInManager;
     private readonly ILoginResponseService _loginResponseService;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
     private readonly IConfiguration _configuration;
     private readonly IJwtService _jwtService;
     private readonly IHostEnvironment _environment;
-    private readonly ILoginThrottle _throttle;
+    private readonly ILoginThrottleService _throttle;
 
     public LoginUserCommandHandler(
         UserManager<AppUser> userManager,
         SignInManager<AppUser> signInManager,
         ILoginResponseService loginResponseService,
-        IActivityLogger activityLogger,
+        IActivityLogService activityLogger,
         IConfiguration configuration,
         IJwtService jwtService,
         IHostEnvironment environment,
-        ILoginThrottle throttle)
+        ILoginThrottleService throttle)
     {
         _userManager = userManager;
         _signInManager = signInManager;

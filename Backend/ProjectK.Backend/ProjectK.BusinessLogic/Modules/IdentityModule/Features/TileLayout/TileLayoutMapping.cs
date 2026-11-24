@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.TileLayout;
 /// A stored board layout and its answer. The tile lists live in the row as JSON arrays; a value that
 /// does not read back as one is an empty list, so a damaged row falls back to the default board.
 /// </summary>
-public static class TileLayoutMapping
+internal static class TileLayoutMapping
 {
     public static TileLayoutDto ToDto(this UserTileLayout layout) => new(
         layout.BoardKey,

@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Dtos.IdentityModule;
@@ -11,14 +12,14 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Account;
 
 public sealed record GetAccountSettingsQuery(Guid UserKey) : IRequest<ServiceResult<AccountSettingsDto>>;
 
-public sealed class GetAccountSettingsQueryHandler : IRequestHandler<GetAccountSettingsQuery, ServiceResult<AccountSettingsDto>>
+internal sealed class GetAccountSettingsQueryHandler : IRequestHandler<GetAccountSettingsQuery, ServiceResult<AccountSettingsDto>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IMemberModule _members;
 
-    private readonly IAccessContextResolver _access;
+    private readonly IAccessContextService _access;
 
-    public GetAccountSettingsQueryHandler(UserManager<AppUser> userManager, IMemberModule members, IAccessContextResolver access)
+    public GetAccountSettingsQueryHandler(UserManager<AppUser> userManager, IMemberModule members, IAccessContextService access)
     {
         _userManager = userManager;
         _members = members;

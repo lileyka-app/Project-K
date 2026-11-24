@@ -71,7 +71,7 @@ public class AgendaAccessAuthorizeTargetTests
         user.SetupGet(x => x.Roles).Returns(roles);
         user.Setup(x => x.IsInRole(It.IsAny<string>())).Returns((string r) => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
-        var permissions = new CurrentPermissions(user.Object, _policies);
+        var permissions = new CurrentPermissionsService(user.Object, _policies);
         var resourceAccess = new ResourceAccessService(UnitOfWorks.WithScopes(_scopes.Object), user.Object, new PassThroughBackendCache(), permissions);
         return new AgendaAccessService(user.Object, UnitOfWorks.WithScopes(_scopes.Object), Mock.Of<IMembershipDirectory>(), resourceAccess, permissions, _tags.Object, Mock.Of<IOfficeDirectory>(), ScopeFacts.Reader(_scopes.Object));
     }

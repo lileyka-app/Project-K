@@ -7,9 +7,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
 
@@ -17,7 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
 public sealed record SetKurinScopeCommand(Guid UserKey, Guid? KurinKey)
     : IRequest<ServiceResult<LoginUserDto>>;
 
-public sealed class SetKurinScopeCommandValidator : AbstractValidator<SetKurinScopeCommand>
+internal sealed class SetKurinScopeCommandValidator : AbstractValidator<SetKurinScopeCommand>
 {
     public SetKurinScopeCommandValidator()
     {
@@ -26,7 +26,7 @@ public sealed class SetKurinScopeCommandValidator : AbstractValidator<SetKurinSc
     }
 }
 
-public sealed class SetKurinScopeCommandHandler : IRequestHandler<SetKurinScopeCommand, ServiceResult<LoginUserDto>>
+internal sealed class SetKurinScopeCommandHandler : IRequestHandler<SetKurinScopeCommand, ServiceResult<LoginUserDto>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;

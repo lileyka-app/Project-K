@@ -1,10 +1,11 @@
+using ProjectK.BusinessLogic.Modules.IdentityModule.Rules;
 using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
@@ -22,10 +23,10 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// The collaborators share this request's user, scope reader and cache, so they are built here
 /// rather than injected.
 /// </remarks>
-public class ResourceAccessService : IResourceAccessService
+internal sealed class ResourceAccessService : IResourceAccessService
 {
     private readonly IResourceScopeRepository _scopeRepository;
-    private readonly ResourceScopeReader _scopeReader;
+    private readonly ResourceScopeReadService _scopeReader;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly ICurrentPermissions _permissions;
     private readonly ResourceScopeService _scopes;
@@ -38,7 +39,7 @@ public class ResourceAccessService : IResourceAccessService
         ICurrentPermissions permissions)
     {
         _scopeRepository = unitOfWork.ResourceScopes;
-        _scopeReader = new ResourceScopeReader(unitOfWork);
+        _scopeReader = new ResourceScopeReadService(unitOfWork);
         _currentUserContext = currentUserContext;
         _permissions = permissions;
         _scopes = new ResourceScopeService(_scopeRepository, _scopeReader, currentUserContext, cache);

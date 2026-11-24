@@ -156,7 +156,7 @@ public class MfaRecoveryCodesHandlerTests
             _userManagerMock.Object,
             loginResponseService,
             new Mock<ILogger<VerifyMfaLoginCommandHandler>>().Object,
-            new Mock<IActivityLogger>().Object,
+            new Mock<IActivityLogService>().Object,
             jwtServiceMock.Object);
     }
 
@@ -178,7 +178,7 @@ public class MfaRecoveryCodesHandlerTests
 
         var handler = new GenerateMfaRecoveryCodesCommandHandler(
             _userManagerMock.Object,
-            new Mock<IActivityLogger>().Object);
+            new Mock<IActivityLogService>().Object);
 
         // Act
         var result = await handler.Handle(
@@ -210,7 +210,7 @@ public class MfaRecoveryCodesHandlerTests
 
         var handler = new GenerateMfaRecoveryCodesCommandHandler(
             _userManagerMock.Object,
-            new Mock<IActivityLogger>().Object);
+            new Mock<IActivityLogService>().Object);
 
         // Act
         var result = await handler.Handle(

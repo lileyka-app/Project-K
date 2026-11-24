@@ -4,26 +4,26 @@ using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 
 public sealed record DisableOwnMfaCommand(Guid UserKey, string CurrentPassword) : IRequest<ServiceResult<Unit>>;
 
-public sealed class DisableOwnMfaCommandHandler : IRequestHandler<DisableOwnMfaCommand, ServiceResult<Unit>>
+internal sealed class DisableOwnMfaCommandHandler : IRequestHandler<DisableOwnMfaCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly RefreshTokenInvalidation _sessions;
-    private readonly IActivityLogger _activityLogger;
-    private readonly IAccessContextResolver _access;
+    private readonly RefreshTokenInvalidationService _sessions;
+    private readonly IActivityLogService _activityLogger;
+    private readonly IAccessContextService _access;
 
     public DisableOwnMfaCommandHandler(
         UserManager<AppUser> userManager,
-        IActivityLogger activityLogger,
-        RefreshTokenInvalidation sessions,
-        IAccessContextResolver access)
+        IActivityLogService activityLogger,
+        RefreshTokenInvalidationService sessions,
+        IAccessContextService access)
     {
         _userManager = userManager;
         _activityLogger = activityLogger;

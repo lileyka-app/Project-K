@@ -6,9 +6,9 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 
@@ -19,7 +19,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 public sealed record VerifyMfaLoginCommand(string Email, string Code, bool RememberMe, string? MfaToken = null)
     : IRequest<ServiceResult<LoginUserDto>>;
 
-public sealed class VerifyMfaLoginCommandHandler : IRequestHandler<VerifyMfaLoginCommand, ServiceResult<LoginUserDto>>
+internal sealed class VerifyMfaLoginCommandHandler : IRequestHandler<VerifyMfaLoginCommand, ServiceResult<LoginUserDto>>
 {
     private const string InvalidCredentialsCode = IdentityErrors.InvalidCredentials;
     private const string InvalidCredentialsMessage = "Invalid verification code or recovery code.";
@@ -27,14 +27,14 @@ public sealed class VerifyMfaLoginCommandHandler : IRequestHandler<VerifyMfaLogi
     private readonly UserManager<AppUser> _userManager;
     private readonly ILoginResponseService _loginResponseService;
     private readonly ILogger<VerifyMfaLoginCommandHandler> _logger;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
     private readonly IJwtService _jwtService;
 
     public VerifyMfaLoginCommandHandler(
         UserManager<AppUser> userManager,
         ILoginResponseService loginResponseService,
         ILogger<VerifyMfaLoginCommandHandler> logger,
-        IActivityLogger activityLogger,
+        IActivityLogService activityLogger,
         IJwtService jwtService)
     {
         _userManager = userManager;

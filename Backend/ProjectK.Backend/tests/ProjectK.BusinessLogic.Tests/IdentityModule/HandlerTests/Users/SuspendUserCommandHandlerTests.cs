@@ -18,8 +18,8 @@ public class SuspendUserCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManager;
     private readonly Mock<ICurrentUserContext> _currentUser = new();
-    private readonly Mock<IRefreshTokenStore> _refreshTokens = new();
-    private readonly Mock<IActivityLogger> _activityLogger = new();
+    private readonly Mock<IRefreshTokenStoreService> _refreshTokens = new();
+    private readonly Mock<IActivityLogService> _activityLogger = new();
     private readonly Guid _adminKey = Guid.NewGuid();
 
     public SuspendUserCommandHandlerTests()

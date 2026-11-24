@@ -1,13 +1,13 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
-using ProjectK.BusinessLogic.Modules.IdentityModule.Models;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.SavedAccount;
 
@@ -18,18 +18,18 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.SavedAccount;
 public sealed record SwitchSavedAccountCommand(
     Guid UserKey,
     IReadOnlyList<string> SavedTokens,
-    IReadOnlyList<string> ActiveTokens) : IRequest<ServiceResult<SwitchedAccount>>;
+    IReadOnlyList<string> ActiveTokens) : IRequest<ServiceResult<SwitchedAccountModel>>;
 
-public sealed class SwitchSavedAccountCommandHandler : IRequestHandler<SwitchSavedAccountCommand, ServiceResult<SwitchedAccount>>
+internal sealed class SwitchSavedAccountCommandHandler : IRequestHandler<SwitchSavedAccountCommand, ServiceResult<SwitchedAccountModel>>
 {
-    private readonly ISavedSessionList _saved;
-    private readonly IRefreshTokenStore _refreshTokens;
+    private readonly ISavedSessionService _saved;
+    private readonly IRefreshTokenStoreService _refreshTokens;
     private readonly UserManager<AppUser> _userManager;
     private readonly ILoginResponseService _loginResponses;
 
     public SwitchSavedAccountCommandHandler(
-        ISavedSessionList saved,
-        IRefreshTokenStore refreshTokens,
+        ISavedSessionService saved,
+        IRefreshTokenStoreService refreshTokens,
         UserManager<AppUser> userManager,
         ILoginResponseService loginResponses)
     {
@@ -39,13 +39,13 @@ public sealed class SwitchSavedAccountCommandHandler : IRequestHandler<SwitchSav
         _loginResponses = loginResponses;
     }
 
-    public async Task<ServiceResult<SwitchedAccount>> Handle(SwitchSavedAccountCommand request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<SwitchedAccountModel>> Handle(SwitchSavedAccountCommand request, CancellationToken cancellationToken)
     {
         var live = await _saved.ReadAsync(request.SavedTokens, cancellationToken);
         var target = live.LastOrDefault(session => session.UserKey == request.UserKey);
         if (target is null)
         {
-            return ServiceResult<SwitchedAccount>.Failure(
+            return ServiceResult<SwitchedAccountModel>.Failure(
                 ResultType.NotFound,
                 IdentityErrors.AccountNotSaved,
                 "This browser holds no live session for that account.");
@@ -54,14 +54,14 @@ public sealed class SwitchSavedAccountCommandHandler : IRequestHandler<SwitchSav
         var user = await _userManager.FindByIdAsync(target.UserKey.ToString());
         if (user is null || !user.CanSignIn())
         {
-            return IdentityErrors.SessionEnded<SwitchedAccount>();
+            return IdentityErrors.SessionEnded<SwitchedAccountModel>();
         }
 
         // Spent before a new one is issued, and only by the call that spent it — the same race the
         // refresh guards against.
         if (!await _refreshTokens.RevokeAsync(target.Token, cancellationToken))
         {
-            return IdentityErrors.SessionEnded<SwitchedAccount>();
+            return IdentityErrors.SessionEnded<SwitchedAccountModel>();
         }
 
         var login = await _loginResponses.CreateAsync(user, cancellationToken);
@@ -71,6 +71,6 @@ public sealed class SwitchSavedAccountCommandHandler : IRequestHandler<SwitchSav
             user.Id,
             cancellationToken);
 
-        return new ServiceResult<SwitchedAccount>(ResultType.Success, new SwitchedAccount(login, saved));
+        return new ServiceResult<SwitchedAccountModel>(ResultType.Success, new SwitchedAccountModel(login, saved));
     }
 }

@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// <see cref="AccessScope"/> reaches a resource in the kurin the current user acts in — the whole
 /// kurin, the гуртки they lead, or only their own record.
 /// </summary>
-public sealed class ResourceScopeService
+internal sealed class ResourceScopeService
 {
     private readonly IResourceScopeRepository _scopeRepository;
     private readonly IResourceScopeReader _scopeReader;

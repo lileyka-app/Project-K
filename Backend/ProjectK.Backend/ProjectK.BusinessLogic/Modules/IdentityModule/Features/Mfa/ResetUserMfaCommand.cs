@@ -6,29 +6,29 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 
 public sealed record ResetUserMfaCommand(Guid TargetUserKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class ResetUserMfaCommandHandler : IRequestHandler<ResetUserMfaCommand, ServiceResult<Unit>>
+internal sealed class ResetUserMfaCommandHandler : IRequestHandler<ResetUserMfaCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly RefreshTokenInvalidation _sessions;
+    private readonly RefreshTokenInvalidationService _sessions;
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly IActivityLogger _activityLogger;
-    private readonly IAccessContextResolver _access;
+    private readonly IActivityLogService _activityLogger;
+    private readonly IAccessContextService _access;
     private readonly IMembershipDirectory _memberships;
 
     public ResetUserMfaCommandHandler(
         UserManager<AppUser> userManager,
         ICurrentUserContext currentUserContext,
-        IActivityLogger activityLogger,
-        RefreshTokenInvalidation sessions,
-        IAccessContextResolver access,
+        IActivityLogService activityLogger,
+        RefreshTokenInvalidationService sessions,
+        IAccessContextService access,
         IMembershipDirectory memberships)
     {
         _userManager = userManager;

@@ -22,7 +22,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Demo;
 /// </summary>
 public sealed record EnterDemoCommand(DemoSeat Seat) : IRequest<ServiceResult<LoginUserDto>>;
 
-public sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand, ServiceResult<LoginUserDto>>
+internal sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand, ServiceResult<LoginUserDto>>
 {
     /// <summary>The only environment where a password-less sign-in is a feature rather than a hole.</summary>
     public const string Environment = "Demo";
@@ -33,25 +33,22 @@ public sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand, 
     private readonly IHostEnvironment _environment;
     private readonly UserManager<AppUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly IMembershipDirectory _memberships;
+    private readonly DemoSeatService _seats;
     private readonly ILoginResponseService _loginResponseService;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
 
     public EnterDemoCommandHandler(
         IHostEnvironment environment,
         UserManager<AppUser> userManager,
         IUnitOfWork unitOfWork,
-        IMemberModule members,
-        IMembershipDirectory memberships,
+        DemoSeatService seats,
         ILoginResponseService loginResponseService,
-        IActivityLogger activityLogger)
+        IActivityLogService activityLogger)
     {
         _environment = environment;
         _userManager = userManager;
         _unitOfWork = unitOfWork;
-        _members = members;
-        _memberships = memberships;
+        _seats = seats;
         _loginResponseService = loginResponseService;
         _activityLogger = activityLogger;
     }
@@ -79,8 +76,7 @@ public sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand, 
             _ => throw new ArgumentOutOfRangeException(nameof(request))
         };
 
-        var locator = new DemoSeatReader(_userManager, _unitOfWork, _members, _memberships);
-        var account = await locator.FindAsync(role, kurin.KurinKey, excludeAccountKey: null, cancellationToken);
+        var account = await _seats.FindAsync(role, kurin.KurinKey, excludeAccountKey: null, cancellationToken);
         if (account is null)
         {
             return ServiceResult<LoginUserDto>.Failure(ResultType.NotFound, IdentityErrors.NoAccountForSeat, $"Nobody in the demo kurin holds {request.Seat}.");

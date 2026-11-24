@@ -3,6 +3,7 @@ using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Duties;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
@@ -123,28 +124,24 @@ public class GetMyDutiesQueryTests
             .ReturnsAsync([new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
         var scopes = new AgendaViewerService(new CurrentMemberService(_user.Object, members.Object, memberships.Object), memberships.Object, members.Object, offices.Object, Mock.Of<IKurinTagDirectory>(), Mock.Of<IResourceScopeReader>());
 
-        var permissions = new Mock<IPermissionResolver>();
+        var permissions = new Mock<IPermissionService>();
         permissions.Setup(p => p.ResolveAsync(It.IsAny<IEnumerable<string>>(), Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _permissions);
 
         var kurins = KurinDirectories.Over(_unitOfWork.Object);
         var agenda = Agendas.Over(_unitOfWork.Object, memberships.Object);
         var books = new ScoreBookService(_score.Object, agenda, kurins, memberships.Object, members.Object, Mock.Of<IScoreFactService>(), _time);
 
-        // Registered against the order the list comes in: the collector, not the registration, orders it.
-        IDutySource[] sources =
-        [
-            new BusinessLogic.Modules.ScoreModule.ScoreModule(new ScoreDutyService(books, agenda, Mock.Of<IKraiModule>(), kurins, _time), books),
-            new BusinessLogic.Modules.DuesModule.DuesModule(
-                new DuesReadService(new DuesLedgerService(_dues.Object, Mock.Of<IDuesAccrualService>()), _time, Mock.Of<IKraiModule>(), new DuesKraiService(Mock.Of<IKraiModule>())),
-                new DuesDutyService(_dues.Object, kurins)),
-            new BusinessLogic.Modules.KurinModule.KurinModule(
-                Mock.Of<IKurinDirectory>(), Mock.Of<IKurinTagDirectory>(), Mock.Of<IKurinTagVisibility>(), memberships.Object,
-                Mock.Of<IOfficeDirectory>(), Mock.Of<IGroupProbeEditions>(), Mock.Of<IKurinFounderWriter>(),
-                new PlastLevelDutyService(memberships.Object, members.Object)),
-            new BusinessLogic.Modules.ProbesAndBadgesModule.ProbesAndBadgesModule(null!, null!, null!, null!, null!, new BadgeDutyService(memberships.Object, new MemberProgressService(_unitOfWork.Object))),
-        ];
+        var score = new BusinessLogic.Modules.ScoreModule.ScoreModule(new ScoreDutyService(books, agenda, Mock.Of<IKraiModule>(), kurins, _time), books);
+        var dues = new BusinessLogic.Modules.DuesModule.DuesModule(
+            new DuesReadService(new DuesLedgerService(_dues.Object, Mock.Of<IDuesAccrualService>()), _time, Mock.Of<IKraiModule>(), new DuesKraiService(Mock.Of<IKraiModule>())),
+            new DuesDutyService(_dues.Object, kurins));
+        var kurinDoor = new BusinessLogic.Modules.KurinModule.KurinModule(
+            Mock.Of<IKurinDirectory>(), Mock.Of<IKurinTagDirectory>(), Mock.Of<IKurinTagVisibility>(), memberships.Object,
+            Mock.Of<IOfficeDirectory>(), Mock.Of<IGroupProbeEditions>(), Mock.Of<IKurinFounderWriter>(),
+            new PlastLevelDutyService(memberships.Object, members.Object));
+        var progress = new BusinessLogic.Modules.ProbesAndBadgesModule.ProbesAndBadgesModule(null!, null!, null!, null!, null!, new BadgeDutyService(memberships.Object, new MemberProgressService(_unitOfWork.Object)));
 
-        return new GetMyDutiesQueryHandler(Agendas.Door(Agendas.Reads(_unitOfWork.Object, memberships.Object), memberships.Object, scopes), sources, permissions.Object, _unitOfWork.Object, _user.Object);
+        return new GetMyDutiesQueryHandler(Agendas.Door(Agendas.Reads(_unitOfWork.Object, memberships.Object), memberships.Object, scopes), dues, score, kurinDoor, progress, permissions.Object, _unitOfWork.Object, _user.Object);
     }
 
     private async Task<MyDutiesDto> ReadAsync() =>

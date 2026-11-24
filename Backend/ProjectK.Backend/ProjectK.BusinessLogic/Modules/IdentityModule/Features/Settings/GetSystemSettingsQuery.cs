@@ -7,7 +7,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Settings;
 
 public sealed record GetSystemSettingsQuery() : IRequest<ServiceResult<Dictionary<string, string>>>;
 
-public sealed class GetSystemSettingsQueryHandler : IRequestHandler<GetSystemSettingsQuery, ServiceResult<Dictionary<string, string>>>
+internal sealed class GetSystemSettingsQueryHandler : IRequestHandler<GetSystemSettingsQuery, ServiceResult<Dictionary<string, string>>>
 {
     private readonly IUnitOfWork _unitOfWork;
 

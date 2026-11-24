@@ -19,9 +19,9 @@ internal sealed class IssueCalendarFeedCommandHandler : IRequestHandler<IssueCal
 {
     private readonly ICalendarFeedStore _feeds;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
 
-    public IssueCalendarFeedCommandHandler(ICalendarFeedStore feeds, ICurrentUserContext currentUser, IActivityLogger activityLogger)
+    public IssueCalendarFeedCommandHandler(ICalendarFeedStore feeds, ICurrentUserContext currentUser, IActivityLogService activityLogger)
     {
         _feeds = feeds;
         _currentUser = currentUser;

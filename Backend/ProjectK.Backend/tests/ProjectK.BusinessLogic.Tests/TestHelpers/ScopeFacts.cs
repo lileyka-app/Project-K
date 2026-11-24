@@ -10,7 +10,7 @@ namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 
 /// <summary>
 /// Stored facts a faked <see cref="IResourceScopeRepository"/> hands back, shaped so the real rules
-/// give the answer a test wants, and the real <see cref="ResourceScopeReader"/> over it.
+/// give the answer a test wants, and the real <see cref="ResourceScopeReadService"/> over it.
 /// </summary>
 internal static class ScopeFacts
 {
@@ -23,7 +23,7 @@ internal static class ScopeFacts
 
     /// <summary>The real reader, asking <paramref name="repository"/>.</summary>
     public static IResourceScopeReader Reader(IResourceScopeRepository repository) =>
-        new ResourceScopeReader(UnitOfWorks.WithScopes(repository));
+        new ResourceScopeReadService(UnitOfWorks.WithScopes(repository));
 
     /// <summary>
     /// A faked repository under which nobody stands anywhere and nobody leads anything until the test

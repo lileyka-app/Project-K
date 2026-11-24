@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
 public sealed record ResetPasswordCommand(string Email, string Token, string NewPassword) : IRequest<ServiceResult<Unit>>;
 
-public sealed class ResetPasswordCommandValidator : AbstractValidator<ResetPasswordCommand>
+internal sealed class ResetPasswordCommandValidator : AbstractValidator<ResetPasswordCommand>
 {
     public ResetPasswordCommandValidator()
     {
@@ -23,16 +23,16 @@ public sealed class ResetPasswordCommandValidator : AbstractValidator<ResetPassw
     }
 }
 
-public sealed class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand, ServiceResult<Unit>>
+internal sealed class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly IActivityLogger _activityLogger;
-    private readonly RefreshTokenInvalidation _sessions;
+    private readonly IActivityLogService _activityLogger;
+    private readonly RefreshTokenInvalidationService _sessions;
 
     public ResetPasswordCommandHandler(
         UserManager<AppUser> userManager,
-        IActivityLogger activityLogger,
-        RefreshTokenInvalidation sessions)
+        IActivityLogService activityLogger,
+        RefreshTokenInvalidationService sessions)
     {
         _userManager = userManager;
         _activityLogger = activityLogger;

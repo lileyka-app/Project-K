@@ -282,11 +282,11 @@ public class OnboardingBaselineHttpIntegrationTests
             builder.Services.AddSingleton(mockLoginResponses.Object);
             builder.Services.AddSingleton(mockUserManager.Object);
             builder.Services.AddSingleton(TimeProvider.System);
-            builder.Services.AddSingleton(new Mock<IRefreshTokenStore>().Object);
+            builder.Services.AddSingleton(new Mock<IRefreshTokenStoreService>().Object);
             builder.Services.AddSingleton(new Mock<ICalendarFeedStore>().Object);
             builder.Services.AddSingleton(new Mock<IBackendCache>().Object);
             builder.Services.AddSingleton(new Mock<IBlobReadLinks>().Object);
-            builder.Services.AddScoped<RefreshTokenInvalidation>();
+            builder.Services.AddScoped<RefreshTokenInvalidationService>();
             builder.Services.AddScoped<IAccountProvisioningService, AccountProvisioningService>();
             builder.Services.AddScoped<IDomainEventPublisher, InProcessDomainEventPublisher>();
             builder.Services.AddScoped<MemberDirectoryService>();
@@ -300,7 +300,7 @@ public class OnboardingBaselineHttpIntegrationTests
                 cfg.RegisterServicesFromAssembly(typeof(SubmitWaitlistRegistrationCommand).Assembly);
                 cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
             });
-            builder.Services.AddValidatorsFromAssembly(typeof(SubmitWaitlistRegistrationCommand).Assembly);
+            builder.Services.AddValidatorsFromAssembly(typeof(SubmitWaitlistRegistrationCommand).Assembly, includeInternalTypes: true);
 
             builder.Services
                 .AddAuthentication(options =>

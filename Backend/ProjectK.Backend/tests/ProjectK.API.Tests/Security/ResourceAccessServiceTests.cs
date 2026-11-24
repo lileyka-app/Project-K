@@ -8,8 +8,8 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -490,7 +490,7 @@ public class ResourceAccessServiceTests
             .ReturnsAsync(ScopeFacts.Leading(new[] { groupKey }));
 
         var cache = new MemoryBackendCache(new MemoryCache(new MemoryCacheOptions()), NullLogger<MemoryBackendCache>.Instance);
-        var service = new ResourceAccessService(Mock.Of<IUnitOfWork>(u => u.ResourceScopes == scopeReader.Object), currentUserContext.Object, cache, new CurrentPermissions(currentUserContext.Object, new FixedKurinAccessPolicyProvider()));
+        var service = new ResourceAccessService(Mock.Of<IUnitOfWork>(u => u.ResourceScopes == scopeReader.Object), currentUserContext.Object, cache, new CurrentPermissionsService(currentUserContext.Object, new FixedKurinAccessPolicyProvider()));
         return (service, scopeReader, cache);
     }
 
@@ -531,7 +531,7 @@ public class ResourceAccessServiceTests
             .Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ScopeFacts.Leading(groupKey.HasValue ? new[] { groupKey.Value } : Array.Empty<Guid>()));
 
-        var service = new ResourceAccessService(Mock.Of<IUnitOfWork>(u => u.ResourceScopes == scopeReader.Object), currentUserContext.Object, new PassThroughBackendCache(), new CurrentPermissions(currentUserContext.Object, new FixedKurinAccessPolicyProvider()));
+        var service = new ResourceAccessService(Mock.Of<IUnitOfWork>(u => u.ResourceScopes == scopeReader.Object), currentUserContext.Object, new PassThroughBackendCache(), new CurrentPermissionsService(currentUserContext.Object, new FixedKurinAccessPolicyProvider()));
         return new ResourceAccessFixture(service, scopeReader);
     }
 

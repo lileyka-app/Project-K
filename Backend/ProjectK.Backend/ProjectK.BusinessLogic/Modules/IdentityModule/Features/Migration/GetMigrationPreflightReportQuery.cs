@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Migration;
 
 public sealed record GetMigrationPreflightReportQuery : IRequest<ServiceResult<MigrationPreflightReportDto>>;
 
-public sealed class GetMigrationPreflightReportQueryHandler : IRequestHandler<GetMigrationPreflightReportQuery, ServiceResult<MigrationPreflightReportDto>>
+internal sealed class GetMigrationPreflightReportQueryHandler : IRequestHandler<GetMigrationPreflightReportQuery, ServiceResult<MigrationPreflightReportDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;

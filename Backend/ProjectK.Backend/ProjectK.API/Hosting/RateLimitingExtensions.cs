@@ -1,9 +1,9 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Extensions;
 
 namespace ProjectK.API.Hosting;
 
@@ -128,7 +128,7 @@ public static class RateLimitingExtensions
                 var endpoint = context.HttpContext.GetEndpoint();
                 // No endpoint policy means the global limiter turned it away — said so, rather than left empty.
                 var policyName = endpoint?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName ?? "global";
-                var activityLogger = context.HttpContext.RequestServices.GetService<IActivityLogger>();
+                var activityLogger = context.HttpContext.RequestServices.GetService<IActivityLogService>();
                 activityLogger?.ReportRateLimitRejection(policyName);
                 await context.HttpContext.Response.WriteAsync("Too many requests. Please try again later.", token);
             };

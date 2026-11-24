@@ -43,7 +43,7 @@ public sealed record SubmitWaitlistRegistrationCommand(
     int? UspNumber = null,
     int? UpsNumber = null) : IRequest<ServiceResult<Guid>>;
 
-public sealed class SubmitWaitlistRegistrationCommandValidator : AbstractValidator<SubmitWaitlistRegistrationCommand>
+internal sealed class SubmitWaitlistRegistrationCommandValidator : AbstractValidator<SubmitWaitlistRegistrationCommand>
 {
     private readonly IUnitOfWork _unitOfWork;
 
@@ -114,7 +114,7 @@ public sealed class SubmitWaitlistRegistrationCommandValidator : AbstractValidat
     }
 }
 
-public sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<SubmitWaitlistRegistrationCommand, ServiceResult<Guid>>
+internal sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<SubmitWaitlistRegistrationCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;

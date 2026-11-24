@@ -27,7 +27,7 @@ public class ImpersonateMemberCommandHandlerTests
     private readonly Mock<ILoginResponseService> _loginResponses = new();
     private readonly Mock<IJwtService> _jwt = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
-    private readonly Mock<IActivityLogger> _activityLogger = new();
+    private readonly Mock<IActivityLogService> _activityLogger = new();
     private readonly Guid _adminKey = Guid.NewGuid();
     private readonly Guid _onScreenKurin = Guid.NewGuid();
 

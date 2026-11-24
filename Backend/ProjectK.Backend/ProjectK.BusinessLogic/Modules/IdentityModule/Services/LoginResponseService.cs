@@ -5,20 +5,20 @@ using ProjectK.Common.Entities.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
-public class LoginResponseService : ILoginResponseService
+internal sealed class LoginResponseService : ILoginResponseService
 {
-    private readonly IAccessContextResolver _access;
+    private readonly IAccessContextService _access;
     private readonly IJwtService _jwtService;
     private readonly IMemberModule _members;
-    private readonly IRefreshTokenStore _refreshTokens;
-    private readonly IAccessSnapshotFactory _snapshots;
+    private readonly IRefreshTokenStoreService _refreshTokens;
+    private readonly IAccessSnapshotService _snapshots;
 
     public LoginResponseService(
-        IAccessContextResolver access,
+        IAccessContextService access,
         IJwtService jwtService,
         IMemberModule members,
-        IRefreshTokenStore refreshTokens,
-        IAccessSnapshotFactory snapshots)
+        IRefreshTokenStoreService refreshTokens,
+        IAccessSnapshotService snapshots)
     {
         _access = access;
         _jwtService = jwtService;

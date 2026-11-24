@@ -3,8 +3,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Moq;
 using ProjectK.API.Middleware;
-using ProjectK.BusinessLogic.Modules.IdentityModule;
-using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
+using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
@@ -102,7 +101,7 @@ public class PrivilegedMfaEnforcementMiddlewareTests
 
         context.Response.Body.Position = 0;
         using var body = await JsonDocument.ParseAsync(context.Response.Body);
-        Assert.Equal(IdentityErrors.PrivilegedMfaRequired, body.RootElement.GetProperty("error").GetString());
+        Assert.Equal("PrivilegedMfaRequired", body.RootElement.GetProperty("error").GetString());
         Assert.Equal("MFA is required for privileged accounts.", body.RootElement.GetProperty("message").GetString());
     }
 
@@ -177,9 +176,9 @@ public class PrivilegedMfaEnforcementMiddlewareTests
         return context;
     }
 
-    private static Mock<IMfaEnforcementReader> CreatePolicy(bool required)
+    private static Mock<IIdentityModule> CreatePolicy(bool required)
     {
-        var mock = new Mock<IMfaEnforcementReader>();
+        var mock = new Mock<IIdentityModule>();
         mock.Setup(x => x.IsPrivilegedMfaRequiredAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(required);
         return mock;

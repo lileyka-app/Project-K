@@ -7,11 +7,7 @@ using ProjectK.Common.Models.ProbesAndBadgesModule;
 namespace ProjectK.BusinessLogic.Modules.DuesModule;
 
 /// <summary>The door of вкладки: forwards to the module's read and duty services.</summary>
-/// <remarks>
-/// Also registered as an <see cref="IDutySource"/>: «Справи» still collect every source, until they
-/// ask each module's door instead (ARCH phase 7).
-/// </remarks>
-internal sealed class DuesModule : IDuesModule, IDutySource
+internal sealed class DuesModule : IDuesModule
 {
     private readonly DuesReadService _reads;
     private readonly DuesDutyService _duties;

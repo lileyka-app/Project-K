@@ -1,12 +1,13 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Session;
 
@@ -20,20 +21,20 @@ public sealed class RefreshTokenCommand : IRequest<ServiceResult<RefreshTokenRes
     }
 }
 
-public sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, ServiceResult<RefreshTokenResponseDto>>
+internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, ServiceResult<RefreshTokenResponseDto>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IJwtService _jwtService;
-    private readonly IRefreshTokenStore _refreshTokens;
-    private readonly IAccessContextResolver _access;
-    private readonly IAccessSnapshotFactory _snapshots;
+    private readonly IRefreshTokenStoreService _refreshTokens;
+    private readonly IAccessContextService _access;
+    private readonly IAccessSnapshotService _snapshots;
 
     public RefreshTokenCommandHandler(
         UserManager<AppUser> userManager,
         IJwtService jwtService,
-        IRefreshTokenStore refreshTokens,
-        IAccessContextResolver access,
-        IAccessSnapshotFactory snapshots)
+        IRefreshTokenStoreService refreshTokens,
+        IAccessContextService access,
+        IAccessSnapshotService snapshots)
     {
         _userManager = userManager;
         _jwtService = jwtService;

@@ -13,10 +13,9 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule;
 /// <summary>The kurin's door: answers every face of <see cref="IKurinModule"/> through the module's own services.</summary>
 /// <remarks>
 /// Each face is also registered on its own service, so a consumer that holds one face never reaches
-/// the door; the door is the whole, and the module's <see cref="IDutySource"/> until «Справи» ask
-/// each module's door instead (ARCH phase 7).
+/// the door; the door is the whole.
 /// </remarks>
-internal sealed class KurinModule : IKurinModule, IDutySource
+internal sealed class KurinModule : IKurinModule
 {
     private readonly IKurinDirectory _kurins;
     private readonly IKurinTagDirectory _tags;

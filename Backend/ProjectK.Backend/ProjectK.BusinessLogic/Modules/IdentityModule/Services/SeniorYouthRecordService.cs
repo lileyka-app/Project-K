@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// archive, they do not enter their own, and only the kurin-wide right changes the rest. It only
 /// ever refuses, on top of the ordinary check.
 /// </summary>
-public sealed class SeniorYouthRecordService
+internal sealed class SeniorYouthRecordService
 {
     private const string SeniorProbe = "A senior's probes are an archive: nobody signs or changes them.";
     private const string SeniorOwnYouthRecord = "A senior does not enter their own youth record.";

@@ -18,7 +18,7 @@ public class ReportProblemCommandHandlerTests
 {
     private readonly Mock<IProblemReportService> _reporter = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
-    private readonly Mock<IActivityLogger> _activityLogger = new();
+    private readonly Mock<IActivityLogService> _activityLogger = new();
     private readonly Guid _userKey = Guid.NewGuid();
     private readonly Guid _kurinKey = Guid.NewGuid();
 

@@ -32,8 +32,8 @@ public class ImpersonateRoleCommandHandlerTests
     private readonly Mock<ILoginResponseService> _loginResponses = new();
     private readonly Mock<IJwtService> _jwt = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
-    private readonly Mock<IActivityLogger> _activityLogger = new();
-    private readonly Mock<IRefreshTokenStore> _refreshTokens = new();
+    private readonly Mock<IActivityLogService> _activityLogger = new();
+    private readonly Mock<IRefreshTokenStoreService> _refreshTokens = new();
     private readonly Guid _adminKey = Guid.NewGuid();
     private readonly Guid _kurinKey = Guid.NewGuid();
 
@@ -59,7 +59,7 @@ public class ImpersonateRoleCommandHandlerTests
     private readonly IUnitOfWork _unitOfWork;
 
     private ImpersonateRoleCommandHandler Handler() => new(
-        _userManager.Object, _unitOfWork, _members.Object, _memberships.Object,
+        _userManager.Object, _unitOfWork, new DemoSeatService(_userManager.Object, _unitOfWork, _members.Object, _memberships.Object),
         _loginResponses.Object, _jwt.Object, _currentUser.Object, _activityLogger.Object);
 
     private AppUser Account(string email)

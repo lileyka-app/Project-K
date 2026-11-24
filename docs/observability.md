@@ -63,7 +63,7 @@ union isfuzzy=true
 ### Аудит безпеки
 
 Безпекові події (`Auth.*`, `Mfa.*`, `Dev.Impersonate`, призупинення акаунтів) пишуться через
-`IActivityLogger` як структуровані трейси:
+`IActivityLogService` як структуровані трейси:
 
 ```kusto
 traces

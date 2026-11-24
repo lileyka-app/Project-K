@@ -1,11 +1,12 @@
 using FluentValidation;
 using MediatR;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Rules;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Exceptions;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Duties;
 
@@ -15,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Duties;
 /// </summary>
 public sealed record DismissDutyCommand(string Key, string Fingerprint) : IRequest<ServiceResult<Unit>>;
 
-public sealed class DismissDutyCommandValidator : AbstractValidator<DismissDutyCommand>
+internal sealed class DismissDutyCommandValidator : AbstractValidator<DismissDutyCommand>
 {
     public DismissDutyCommandValidator()
     {
@@ -24,7 +25,7 @@ public sealed class DismissDutyCommandValidator : AbstractValidator<DismissDutyC
     }
 }
 
-public sealed class DismissDutyCommandHandler : IRequestHandler<DismissDutyCommand, ServiceResult<Unit>>
+internal sealed class DismissDutyCommandHandler : IRequestHandler<DismissDutyCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;

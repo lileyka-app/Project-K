@@ -8,8 +8,8 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests;
 
@@ -23,7 +23,7 @@ public class AccessContextResolverTests
     private readonly Mock<IOfficeDirectory> _offices = new();
     private readonly Mock<IMembershipDirectory> _memberships = new();
     private readonly Mock<IKurinRepository> _kurins = new();
-    private readonly AccessContextResolver _resolver;
+    private readonly AccessContextService _resolver;
 
     public AccessContextResolverTests()
     {
@@ -40,7 +40,7 @@ public class AccessContextResolverTests
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.Setup(u => u.Kurins).Returns(_kurins.Object);
 
-        _resolver = new AccessContextResolver(_userManager.Object, _offices.Object, _memberships.Object, unitOfWork.Object);
+        _resolver = new AccessContextService(_userManager.Object, _offices.Object, _memberships.Object, unitOfWork.Object);
     }
 
     private AppUser Account(Guid? activeKurinKey = null, bool isAdmin = false)

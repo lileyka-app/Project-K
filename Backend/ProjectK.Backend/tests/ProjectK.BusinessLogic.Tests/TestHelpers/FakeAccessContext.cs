@@ -1,9 +1,10 @@
 using Moq;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 
@@ -13,9 +14,9 @@ namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 /// </summary>
 internal static class FakeAccessContext
 {
-    internal static Mock<IAccessContextResolver> Resolver(params string[] roles)
+    internal static Mock<IAccessContextService> Resolver(params string[] roles)
     {
-        var mock = new Mock<IAccessContextResolver>();
+        var mock = new Mock<IAccessContextService>();
         var answer = roles.Length == 0 ? [SystemRoleRules.Member] : roles;
 
         mock.Setup(r => r.ResolveAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -29,5 +30,5 @@ internal static class FakeAccessContext
         return mock;
     }
 
-    internal static IAccessContextResolver With(params string[] roles) => Resolver(roles).Object;
+    internal static IAccessContextService With(params string[] roles) => Resolver(roles).Object;
 }

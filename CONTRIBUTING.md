@@ -146,9 +146,8 @@ flowchart TB
   «мої задачі» — в Agenda, «мій життєпис» — у Member. Сторінку «Я» складає фронт.
 - **«Мої обовʼязки» збирає сервер.** Кожен модуль, що дає обовʼязки, відповідає на них методом
   `GetDutiesAsync` свого `I<M>Module`; Identity питає ці модулі явно, одним запитом, і сам відкидає
-  приховані. Новий модуль з обовʼязками — ще один виклик у збирачі. (Зараз це `IDutySource` з
-  чотирма реалізаціями: двері `ProbesAndBadgesModule`, двері `DuesModule`, двері `ScoreModule`,
-  двері `KurinModule`.)
+  приховані. Новий модуль з обовʼязками — ще один виклик у збирачі (`GetMyDutiesQuery`). Зараз
+  їх чотири: двері `DuesModule`, `ScoreModule`, `KurinModule` і `ProbesAndBadgesModule`.
 
 **Улад і повноліття людини каже сервер.** Улад рахує `UladRules` з підтверджених ступенів (без них —
 гілка куреня), повноліття — `AdulthoodRules` з дати народження (без дати — неповнолітній); DTO
@@ -344,9 +343,10 @@ Moq). Клас дверей зветься як тека модуля, тож п
 Акаунт із токена — `ICurrentUserContext` там само, реалізація в API. Обидва — про запит, а не про
 модуль, тому живуть поруч, а не в дверях `IMemberModule`.
 
-**Рушій прав** в `IdentityModule` (`PermissionResolver`, `AccessContextResolver`,
-`AccessSnapshotFactory`, `CurrentPermissions`) — не права модуля, а сам механізм; у фазі Identity він
-теж іде до `Service` / `Rules` / `Model`.
+**Рушій прав** в `IdentityModule` (`PermissionService`, `AccessContextService`,
+`AccessSnapshotService`, `CurrentPermissionsService`) — не права модуля, а сам механізм. Він живе в
+`Services/` модуля, а назовні його грані (`IResourceAccessService`, `ICurrentPermissions`,
+`IResourceScopeReader` та інші) зібрані в двері `IIdentityModule`.
 
 ### Межі модулів
 
@@ -364,8 +364,9 @@ Moq). Клас дверей зветься як тека модуля, тож п
 відповідь ще не зібрана. Пиши контракт так, ніби виклик піде по мережі: читання, що повертає
 багатьох, робиться **одним** методом, бо «один за ключем» перетворює список на N звернень. Правило чи
 сталий рядок, потрібний двом модулям, переїжджає в `Common/Rules/<M>/`, а не береться з чужих
-`Rules/`. (Зараз ці двері — шість механізмів: `I…Directory`, `I…Writer`, `IDutySource`,
-`I…Catalog` і поодинокі контракти; кожен зливається в `I<M>Module` у фазі свого модуля.)
+`Rules/`. (Двері куреня й Identity стоять над вузькими гранями: `IKurinModule` успадковує `I…Directory` і
+`I…Writer` куреня, `IIdentityModule` — грані рушія прав. Споживач ще тримає ту грань, що йому
+потрібна; грані лишаються в baseline `ModuleContracts`.)
 
 **Подія замість виклику.** Коли після дії має статися щось у чужому модулі — оголошуй подію
 (`Common/Events/<M>/`) і публікуй через `IDomainEventPublisher`. Подія зветься тим, що вже сталося

@@ -5,8 +5,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 
@@ -17,16 +17,16 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 /// </summary>
 public sealed record GetMfaStatusQuery : IRequest<ServiceResult<MfaStatusDto>>;
 
-public sealed class GetMfaStatusQueryHandler : IRequestHandler<GetMfaStatusQuery, ServiceResult<MfaStatusDto>>
+internal sealed class GetMfaStatusQueryHandler : IRequestHandler<GetMfaStatusQuery, ServiceResult<MfaStatusDto>>
 {
     private readonly ICurrentUserContext _currentUser;
     private readonly UserManager<AppUser> _userManager;
-    private readonly IMfaEnforcementReader _policy;
+    private readonly MfaEnforcementService _policy;
 
     public GetMfaStatusQueryHandler(
         ICurrentUserContext currentUser,
         UserManager<AppUser> userManager,
-        IMfaEnforcementReader policy)
+        MfaEnforcementService policy)
     {
         _currentUser = currentUser;
         _userManager = userManager;

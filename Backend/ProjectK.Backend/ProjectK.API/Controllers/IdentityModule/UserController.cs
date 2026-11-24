@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ProjectK.API.Extensions;
 using ProjectK.API.Security;
-using ProjectK.BusinessLogic.Modules.IdentityModule;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Account;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.TileLayout;
@@ -25,6 +24,9 @@ namespace ProjectK.API.Controllers.IdentityModule;
 [ApiController]
 public class UserController : ControllerBase
 {
+    /// <summary>The account role asked for is not one the system knows.</summary>
+    private const string InvalidRole = "InvalidRole";
+
     private readonly IMediator _mediator;
     public UserController(IMediator mediator)
     {
@@ -309,7 +311,7 @@ public class UserController : ControllerBase
     {
         if (!Enum.IsDefined(newRole))
         {
-            return this.Failure(ResultType.BadRequest, IdentityErrors.InvalidRole, "Unknown user role.");
+            return this.Failure(ResultType.BadRequest, InvalidRole, "Unknown user role.");
         }
 
         var request = new ChangeUserRoleCommand(userId, newRole);

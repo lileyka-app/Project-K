@@ -12,7 +12,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Moq;
 using ProjectK.API.Middleware;
-using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
+using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Infrastructure.Integrations.Jwt;
 
 namespace ProjectK.API.Tests.Security;
@@ -98,7 +98,7 @@ public class PrivilegedMfaGateHttpTests
             var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
             builder.WebHost.UseTestServer();
 
-            var policy = new Mock<IMfaEnforcementReader>();
+            var policy = new Mock<IIdentityModule>();
             policy.Setup(p => p.IsPrivilegedMfaRequiredAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
             builder.Services.AddSingleton(policy.Object);
 

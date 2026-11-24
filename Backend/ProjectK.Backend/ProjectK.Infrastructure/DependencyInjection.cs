@@ -72,7 +72,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
 
         services.AddScoped<IJwtService, JwtService>();
-        services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
+        services.AddScoped<IRefreshTokenStoreService, RefreshTokenStoreService>();
         services.AddScoped<ICalendarFeedStore, CalendarFeedStore>();
         services.AddSingleton<IQrCodeService, QrCodeService>();
         services.AddSingleton<ICardTokenService, CardTokenSigner>();
@@ -90,7 +90,7 @@ public static class DependencyInjection
 
         services.AddScoped<IGeoIPService, GeoIPService>();
         services.AddScoped<IDemoDataSeeder, DemoDataSeeder>();
-        services.AddSingleton<IActivityLogger, ActivityLogger>();
+        services.AddSingleton<IActivityLogService, ActivityLogService>();
 
         AddCatalog(services, configuration);
         AddEmail(services, configuration);

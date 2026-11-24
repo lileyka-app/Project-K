@@ -17,7 +17,7 @@ public class ChangeUserRoleCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
-    private readonly Mock<IActivityLogger> _activityLoggerMock;
+    private readonly Mock<IActivityLogService> _activityLoggerMock;
     private readonly Mock<IAccessChangeStore> _accessChanges = new();
     private readonly ChangeUserRoleCommandHandler _handler;
 
@@ -26,7 +26,7 @@ public class ChangeUserRoleCommandHandlerTests
         var store = new Mock<IUserStore<AppUser>>();
         _userManagerMock = new Mock<UserManager<AppUser>>(store.Object, null, null, null, null, null, null, null, null);
         _currentUserContextMock = new Mock<ICurrentUserContext>();
-        _activityLoggerMock = new Mock<IActivityLogger>();
+        _activityLoggerMock = new Mock<IActivityLogService>();
 
         _handler = new ChangeUserRoleCommandHandler(
             _userManagerMock.Object,

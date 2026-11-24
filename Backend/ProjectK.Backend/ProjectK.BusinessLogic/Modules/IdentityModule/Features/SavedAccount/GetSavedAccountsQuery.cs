@@ -1,6 +1,5 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
-using ProjectK.BusinessLogic.Modules.IdentityModule.Models;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -9,6 +8,7 @@ using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
@@ -19,22 +19,22 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.SavedAccount;
 /// refresh: whoever holds a session may see whose it is, and nobody else can name one.
 /// </summary>
 public sealed record GetSavedAccountsQuery(IReadOnlyList<string> SavedTokens, IReadOnlyList<string> ActiveTokens)
-    : IRequest<ServiceResult<SavedAccounts>>;
+    : IRequest<ServiceResult<SavedAccountsModel>>;
 
-public sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAccountsQuery, ServiceResult<SavedAccounts>>
+internal sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAccountsQuery, ServiceResult<SavedAccountsModel>>
 {
-    private readonly ISavedSessionList _saved;
-    private readonly IRefreshTokenStore _refreshTokens;
+    private readonly ISavedSessionService _saved;
+    private readonly IRefreshTokenStoreService _refreshTokens;
     private readonly UserManager<AppUser> _userManager;
-    private readonly IAccessContextResolver _access;
+    private readonly IAccessContextService _access;
     private readonly IMemberModule _members;
     private readonly IBlobReadLinks _links;
 
     public GetSavedAccountsQueryHandler(
-        ISavedSessionList saved,
-        IRefreshTokenStore refreshTokens,
+        ISavedSessionService saved,
+        IRefreshTokenStoreService refreshTokens,
         UserManager<AppUser> userManager,
-        IAccessContextResolver access,
+        IAccessContextService access,
         IMemberModule members,
         IBlobReadLinks links)
     {
@@ -46,7 +46,7 @@ public sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAccou
         _links = links;
     }
 
-    public async Task<ServiceResult<SavedAccounts>> Handle(GetSavedAccountsQuery request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<SavedAccountsModel>> Handle(GetSavedAccountsQuery request, CancellationToken cancellationToken)
     {
         var activeUsers = new HashSet<Guid>();
         foreach (var token in request.ActiveTokens.Distinct(StringComparer.Ordinal))
@@ -90,6 +90,6 @@ public sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAccou
         }
 
         accounts.Reverse();
-        return new ServiceResult<SavedAccounts>(ResultType.Success, new SavedAccounts(accounts, live));
+        return new ServiceResult<SavedAccountsModel>(ResultType.Success, new SavedAccountsModel(accounts, live));
     }
 }

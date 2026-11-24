@@ -10,25 +10,25 @@ using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
+using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Extensions;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Account;
 
 public sealed record UpdateAccountProfileCommand(Guid UserKey, string Email, string? PhoneNumber, string? CurrentPassword = null)
     : IRequest<ServiceResult<AccountSettingsDto>>;
 
-public sealed class UpdateAccountProfileCommandHandler : IRequestHandler<UpdateAccountProfileCommand, ServiceResult<AccountSettingsDto>>
+internal sealed class UpdateAccountProfileCommandHandler : IRequestHandler<UpdateAccountProfileCommand, ServiceResult<AccountSettingsDto>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IDomainEventPublisher _events;
     private readonly IMediator _mediator;
     private readonly IEmailService _emailService;
     private readonly EmailOptions _emailSettings;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
 
     public UpdateAccountProfileCommandHandler(
         UserManager<AppUser> userManager,
@@ -36,7 +36,7 @@ public sealed class UpdateAccountProfileCommandHandler : IRequestHandler<UpdateA
         IMediator mediator,
         IEmailService emailService,
         IOptions<EmailOptions> emailSettings,
-        IActivityLogger activityLogger)
+        IActivityLogService activityLogger)
     {
         _userManager = userManager;
         _events = events;

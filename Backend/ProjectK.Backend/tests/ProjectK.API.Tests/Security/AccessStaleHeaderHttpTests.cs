@@ -172,7 +172,7 @@ public class AccessStaleHeaderHttpTests
             builder.WebHost.UseTestServer();
             builder.Configuration.AddConfiguration(Configuration());
             builder.Services.AddSingleton(TimeProvider.System);
-            builder.Services.AddSingleton<IAccessChangeStore, AccessChangeStore>();
+            builder.Services.AddSingleton<IAccessChangeStore, AccessChangeStoreService>();
 
             builder.Services
                 .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

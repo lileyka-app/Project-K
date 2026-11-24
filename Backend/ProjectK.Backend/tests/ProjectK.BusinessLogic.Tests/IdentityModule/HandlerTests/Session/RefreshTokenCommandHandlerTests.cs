@@ -19,7 +19,7 @@ public class RefreshTokenCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
     private readonly Mock<IJwtService> _jwtServiceMock;
-    private readonly Mock<IRefreshTokenStore> _refreshTokensMock;
+    private readonly Mock<IRefreshTokenStoreService> _refreshTokensMock;
     private readonly RefreshTokenCommandHandler _handler;
 
     public RefreshTokenCommandHandlerTests()
@@ -28,13 +28,13 @@ public class RefreshTokenCommandHandlerTests
         _userManagerMock = new Mock<UserManager<AppUser>>(
             userStoreMock.Object, null, null, null, null, null, null, null, null);
         _jwtServiceMock = new Mock<IJwtService>();
-        _refreshTokensMock = new Mock<IRefreshTokenStore>();
+        _refreshTokensMock = new Mock<IRefreshTokenStoreService>();
         _handler = HandlerFor(FakeAccessContext.With());
     }
 
-    private RefreshTokenCommandHandler HandlerFor(IAccessContextResolver access) => new(
+    private RefreshTokenCommandHandler HandlerFor(IAccessContextService access) => new(
         _userManagerMock.Object, _jwtServiceMock.Object, _refreshTokensMock.Object,
-        access, new AccessSnapshotFactory(new PermissionResolver(new FixedKurinAccessPolicyProvider())));
+        access, new AccessSnapshotService(new PermissionService(new FixedKurinAccessPolicyProvider())));
 
     [Fact]
     public async Task Handle_ShouldCarryTheAccess_OfAnOfficeAssignedSinceTheLastToken()
@@ -43,7 +43,7 @@ public class RefreshTokenCommandHandlerTests
         var user = CreateUser(kurinKey);
         var vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
         var roles = new List<string> { SystemRoleRules.Member };
-        var access = new Mock<IAccessContextResolver>();
+        var access = new Mock<IAccessContextService>();
         access.Setup(r => r.ResolveAsync(user, It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => new AccessContextModel(user.Id, kurinKey, roles.ToArray()));
         var handler = HandlerFor(access.Object);
@@ -70,7 +70,7 @@ public class RefreshTokenCommandHandlerTests
         var kurinKey = Guid.NewGuid();
         var user = CreateUser(kurinKey);
         var access = FakeAccessContext.With(SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy));
-        var snapshots = new AccessSnapshotFactory(new PermissionResolver(new FixedKurinAccessPolicyProvider()));
+        var snapshots = new AccessSnapshotService(new PermissionService(new FixedKurinAccessPolicyProvider()));
         var members = new Mock<IMemberModule>();
         var login = new LoginResponseService(access, _jwtServiceMock.Object, members.Object, _refreshTokensMock.Object, snapshots);
         GivenActiveSession("session", user);

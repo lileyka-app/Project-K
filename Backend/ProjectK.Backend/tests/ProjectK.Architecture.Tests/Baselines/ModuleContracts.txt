@@ -1,10 +1,6 @@
 IAccessChangeStore
-IAccessContextResolver
-IAccessSnapshotFactory
-IActivityLogger
 ICalendarFeedStore
 ICurrentPermissions
-IDutySource
 IGroupProbeEditions
 IHasCardExtras
 IHasParentContacts
@@ -17,7 +13,5 @@ IMemberFieldAccess
 IMemberPersonalData
 IMembershipDirectory
 IOfficeDirectory
-IPermissionResolver
 IReauthentication
-IRefreshTokenStore
 IResourceScopeReader

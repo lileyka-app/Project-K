@@ -20,7 +20,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 /// </summary>
 public sealed record ImpersonateMemberCommand(Guid MemberKey) : IRequest<ServiceResult<DevImpersonationDto>>;
 
-public sealed class ImpersonateMemberCommandHandler : IRequestHandler<ImpersonateMemberCommand, ServiceResult<DevImpersonationDto>>
+internal sealed class ImpersonateMemberCommandHandler : IRequestHandler<ImpersonateMemberCommand, ServiceResult<DevImpersonationDto>>
 {
     /// <summary>What the answer calls the seat when it is a named person rather than an office.</summary>
     public const string PersonRole = "Person";
@@ -31,7 +31,7 @@ public sealed class ImpersonateMemberCommandHandler : IRequestHandler<Impersonat
     private readonly ILoginResponseService _loginResponseService;
     private readonly IJwtService _jwtService;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
 
     public ImpersonateMemberCommandHandler(
         UserManager<AppUser> userManager,
@@ -40,7 +40,7 @@ public sealed class ImpersonateMemberCommandHandler : IRequestHandler<Impersonat
         ILoginResponseService loginResponseService,
         IJwtService jwtService,
         ICurrentUserContext currentUser,
-        IActivityLogger activityLogger)
+        IActivityLogService activityLogger)
     {
         _userManager = userManager;
         _members = members;

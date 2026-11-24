@@ -2,8 +2,8 @@ using MediatR;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
 
@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
 public sealed record GetKurinScopeOptionsQuery(Guid UserKey)
     : IRequest<ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>>;
 
-public sealed class GetKurinScopeOptionsQueryHandler
+internal sealed class GetKurinScopeOptionsQueryHandler
     : IRequestHandler<GetKurinScopeOptionsQuery, ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>>
 {
     private readonly IMembershipDirectory _memberships;

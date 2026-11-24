@@ -5,9 +5,8 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
-
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
@@ -15,15 +14,15 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 public sealed record GenerateMfaRecoveryCodesCommand(Guid UserKey, string CurrentPassword)
     : IRequest<ServiceResult<MfaRecoveryCodesResponseDto>>;
 
-public sealed class GenerateMfaRecoveryCodesCommandHandler
+internal sealed class GenerateMfaRecoveryCodesCommandHandler
     : IRequestHandler<GenerateMfaRecoveryCodesCommand, ServiceResult<MfaRecoveryCodesResponseDto>>
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
 
     public GenerateMfaRecoveryCodesCommandHandler(
         UserManager<AppUser> userManager,
-        IActivityLogger activityLogger)
+        IActivityLogService activityLogger)
     {
         _userManager = userManager;
         _activityLogger = activityLogger;

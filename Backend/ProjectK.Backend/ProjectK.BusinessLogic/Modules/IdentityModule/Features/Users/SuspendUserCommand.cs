@@ -6,9 +6,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
 
@@ -21,18 +21,18 @@ public sealed record SuspendUserCommand(Guid TargetUserKey) : IRequest<ServiceRe
 /// for a season: none of these is a reason to destroy the account and everything it is linked
 /// to, and all of them are reasons it must not open a session tomorrow.
 /// </summary>
-public sealed class SuspendUserCommandHandler : IRequestHandler<SuspendUserCommand, ServiceResult<Unit>>
+internal sealed class SuspendUserCommandHandler : IRequestHandler<SuspendUserCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly RefreshTokenInvalidation _sessions;
-    private readonly IActivityLogger _activityLogger;
+    private readonly RefreshTokenInvalidationService _sessions;
+    private readonly IActivityLogService _activityLogger;
 
     public SuspendUserCommandHandler(
         UserManager<AppUser> userManager,
         ICurrentUserContext currentUserContext,
-        RefreshTokenInvalidation sessions,
-        IActivityLogger activityLogger)
+        RefreshTokenInvalidationService sessions,
+        IActivityLogService activityLogger)
     {
         _userManager = userManager;
         _currentUserContext = currentUserContext;

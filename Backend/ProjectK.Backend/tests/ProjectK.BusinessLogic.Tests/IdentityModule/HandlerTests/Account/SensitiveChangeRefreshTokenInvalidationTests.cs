@@ -20,15 +20,15 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Account;
 public class SensitiveChangeRefreshTokenInvalidationTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
-    private readonly Mock<IActivityLogger> _activityLoggerMock;
-    private readonly Mock<IRefreshTokenStore> _refreshTokensMock;
+    private readonly Mock<IActivityLogService> _activityLoggerMock;
+    private readonly Mock<IRefreshTokenStoreService> _refreshTokensMock;
     private readonly Mock<ILoginResponseService> _loginResponsesMock;
 
     public SensitiveChangeRefreshTokenInvalidationTests()
     {
         _userManagerMock = CreateUserManagerMock();
-        _activityLoggerMock = new Mock<IActivityLogger>();
-        _refreshTokensMock = new Mock<IRefreshTokenStore>();
+        _activityLoggerMock = new Mock<IActivityLogService>();
+        _refreshTokensMock = new Mock<IRefreshTokenStoreService>();
         _loginResponsesMock = new Mock<ILoginResponseService>();
         _loginResponsesMock
             .Setup(f => f.CreateAsync(It.IsAny<AppUser>(), It.IsAny<CancellationToken>()))

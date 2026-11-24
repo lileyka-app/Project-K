@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule;
 /// codes are shared on purpose: several failures answer with one code so that a caller cannot tell an
 /// unknown address from a wrong password. Keep it that way when adding a case.
 /// </summary>
-public static class IdentityErrors
+internal static class IdentityErrors
 {
     // Sessions and credentials
     /// <summary>The signed-in account is gone; answered through <see cref="AccountMissing{T}"/>.</summary>
@@ -29,9 +29,6 @@ public static class IdentityErrors
     public const string MfaDisableFailed = "MfaDisableFailed";
     public const string MfaResetFailed = "MfaResetFailed";
     public const string CannotResetPrivilegedMfa = "CannotResetPrivilegedMfa";
-
-    /// <summary>A privileged account without a second factor tried to change something.</summary>
-    public const string PrivilegedMfaRequired = "PrivilegedMfaRequired";
 
     // Access checks and kurin scope
     public const string Forbidden = "Forbidden";
@@ -86,8 +83,6 @@ public static class IdentityErrors
     public const string LayoutTooLarge = "LayoutTooLarge";
 
     // Account administration
-    /// <summary>The account role asked for is not one the system knows.</summary>
-    public const string InvalidRole = "InvalidRole";
     public const string AdminRoleNotGranted = "AdminRoleNotGranted";
     public const string AdminRoleNotRevoked = "AdminRoleNotRevoked";
     public const string UserNotDeleted = "UserNotDeleted";

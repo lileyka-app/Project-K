@@ -132,7 +132,7 @@ flowchart TB
         direction LR
         ENT["Entities<br/>Member · Membership · Kurin · Group · AgendaItem …"]
         IFACE["Contracts<br/>IUnitOfWork · IEmailService · IPhotoService …"]
-        CONTRACTS["Контракти між модулями<br/>IMemberDirectory · ICurrentMember · IMembershipDirectory<br/>IOfficeDirectory · IMemberProgressDirectory · IAgendaDirectory · IAgendaViewerDirectory<br/>IKurinDirectory · IKurinTagDirectory · IDuesDirectory · IKraiProfileDirectory · IDutySource<br/>запис: IMemberImportWriter · IKurinFounderWriter · IAgendaRsvpWriter"]
+        CONTRACTS["Двері модулів<br/>IMemberModule · IKurinModule · IAgendaModule · IDuesModule · IScoreModule<br/>IProbesAndBadgesModule · IKraiModule · IAuditModule · INotificationsModule · IIdentityModule<br/>про запит: ICurrentMember · ICurrentUserContext"]
         KINDS["Dtos · Records · Events<br/>Enums · Rules · Options"]
     end
 
