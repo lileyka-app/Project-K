@@ -567,11 +567,11 @@ export class MemberCardComponent implements OnInit {
   }
 
   /**
-   * Юнацьке старшого в життєписі виправляє лише Звʼязковий його куреня, і не про себе: проби,
+   * Юнацтво старшого в життєписі лише для перегляду: життєпис відкривається тільки власникові, а проби,
    * вмілості й відзначення УПЮ людина собі не ставить. У юнака все лишається як на картці.
    */
   get youthRecordLocked(): boolean {
-    return this.isLifeView && this.isClosedYouthRecord && (this.isOwnCard || !this.isZvyazkovyiHere);
+    return this.isLifeView && this.isClosedYouthRecord;
   }
 
   /**
@@ -586,11 +586,11 @@ export class MemberCardComponent implements OnInit {
   }
 
   /**
-   * An УПЮ відзначення is added only in an УПЮ kurin (AWARD-02, the owner kept it so): in a senior's
-   * life story the Звʼязковий confirms or removes what is there, but adds and edits nothing.
+   * An УПЮ відзначення is added only in an УПЮ kurin (AWARD-02, the owner kept it so): a senior's
+   * life story shows what is there and changes nothing.
    */
   get canEditYouthAwards(): boolean {
-    return this.canEditMember && !this.youthRecordLocked && !(this.isLifeView && this.isClosedYouthRecord);
+    return this.canEditMember && !this.youthRecordLocked;
   }
 
   /**

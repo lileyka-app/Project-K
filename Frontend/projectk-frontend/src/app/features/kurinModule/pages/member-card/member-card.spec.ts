@@ -874,20 +874,15 @@ describe('MemberCardComponent', () => {
       expect(component.lifeOffices.map(office => office.kurin)).toEqual(['к. ч. 1']);
     });
 
-    it('юнацьке старшого виправляє лише Звʼязковий куреня, де той стоїть зараз', () => {
+    it('юнацтво старшого в життєписі лише для перегляду, і для Звʼязкового', () => {
       openLife(true);
-      expect(component.youthRecordLocked).toBe(false);
+      expect(component.youthRecordLocked).toBe(true);
+      expect(component.canEditYouthAwards).toBe(false);
     });
 
-    it('впорядникові юнацьке старшого лише для перегляду', () => {
+    it('впорядникові юнацтво старшого так само лише для перегляду', () => {
       openLife(false);
       expect(component.youthRecordLocked).toBe(true);
-    });
-
-    it('відзначення УПЮ старшого Звʼязковий не додає й не править, лише розглядає', () => {
-      openLife(true);
-      expect(component.youthRecordLocked).toBe(false);
-      expect(component.canEditYouthAwards).toBe(false);
     });
 
     it('поки юнацьке членство в курені УПЮ відкрите, людина ще юнак', () => {
