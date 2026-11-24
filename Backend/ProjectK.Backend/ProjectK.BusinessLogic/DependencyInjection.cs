@@ -183,6 +183,7 @@ public static class DependencyInjection
         services.AddScoped<IMembershipDirectory, MembershipService>();
         services.AddScoped<PlastLevelDutyService>();
         services.AddScoped<KurinBranchRequesterService>();
+        services.AddScoped<ProbeEditionStandingService>();
         services.AddScoped<Modules.KurinModule.KurinModule>();
         services.AddScoped<IKurinModule>(sp => sp.GetRequiredService<Modules.KurinModule.KurinModule>());
         services.AddScoped<IDutySource>(sp => sp.GetRequiredService<Modules.KurinModule.KurinModule>());

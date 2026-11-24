@@ -23,6 +23,7 @@ import { MenuItem } from '@openng/optimus-ui/api';
 import { MenuItemsCache } from '../../functions/menu-items-cache';
 import { IMAGE_TOO_LARGE_DETAIL, isImageTooLarge } from '../../../../shared/functions/image-upload.function';
 import { MenuEndDirective } from '../../../../shared/menu-end/menu-end.directive';
+import { KurinProbeEditionsComponent } from '../../components/kurin-probe-editions/kurin-probe-editions';
 
 @Component({
   selector: 'app-group-panel',
@@ -39,7 +40,8 @@ import { MenuEndDirective } from '../../../../shared/menu-end/menu-end.directive
     TextareaModule,
     LeadershipPanelComponent,
     ImageCropDialogComponent,
-    MenuModule
+    MenuModule,
+    KurinProbeEditionsComponent
   ],
   templateUrl: './group-panel.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -68,6 +70,7 @@ export class GroupPanelComponent implements OnInit {
   mentorSaveInProgress = false;
   canCreateMembers = false;
   canEditGroupProfile = false;
+  probeEditionSaving = false;
   // Both rights arrive together; until they do, the action menu is not offered at all.
   accessResolved = false;
   profileEditMode = false;
@@ -347,6 +350,18 @@ export class GroupPanelComponent implements OnInit {
         console.error('Error deleting group silhouette:', err);
         this.silhouetteError = 'Не вдалося видалити сильветку.';
         this.silhouetteSaving = false;
+      }
+    });
+  }
+
+  /** Зберігає пробу гуртка; розділ сам перечитує, як стало. */
+  saveProbeEdition(editions: KurinProbeEditionsComponent): void {
+    this.probeEditionSaving = true;
+    editions.save().subscribe({
+      next: () => (this.probeEditionSaving = false),
+      error: (err) => {
+        console.error('Error saving the group probe edition:', err);
+        this.probeEditionSaving = false;
       }
     });
   }

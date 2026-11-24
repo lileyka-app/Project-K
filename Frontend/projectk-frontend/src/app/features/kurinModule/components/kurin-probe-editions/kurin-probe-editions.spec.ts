@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 import { GroupMemberStandingDto, KurinProbeEditionsDto, probeEditionLabel } from '../../models/group-probe-edition.dto';
 import { GroupService } from '../../services/group-service/group.service';
 import { KurinProbeEditionsComponent, memberOutcome } from './kurin-probe-editions';
@@ -64,19 +65,48 @@ describe('memberOutcome', () => {
 
 describe('KurinProbeEditionsComponent', () => {
   let fixture: ComponentFixture<KurinProbeEditionsComponent>;
-  let groups: { getKurinProbeEditions: ReturnType<typeof vi.fn>; setProbeEdition: ReturnType<typeof vi.fn> };
+  let groups: {
+    getKurinProbeEditions: ReturnType<typeof vi.fn>;
+    getGroupProbeEditions: ReturnType<typeof vi.fn>;
+    setProbeEdition: ReturnType<typeof vi.fn>;
+  };
 
-  async function create(state: KurinProbeEditionsDto): Promise<HTMLElement> {
-    groups = { getKurinProbeEditions: vi.fn(() => of(state)), setProbeEdition: vi.fn(() => of(undefined)) };
+  async function create(state: KurinProbeEditionsDto, groupKey: string | null = null, refused = false): Promise<HTMLElement> {
+    groups = {
+      getKurinProbeEditions: vi.fn(() => of(state)),
+      getGroupProbeEditions: vi.fn(() => refused ? throwError(() => new HttpErrorResponse({ status: 403 })) : of(state)),
+      setProbeEdition: vi.fn(() => of(undefined))
+    };
     await TestBed.configureTestingModule({
       imports: [KurinProbeEditionsComponent],
       providers: [{ provide: GroupService, useValue: groups }]
     }).compileComponents();
     fixture = TestBed.createComponent(KurinProbeEditionsComponent);
-    fixture.componentRef.setInput('kurinKey', 'k1');
+    if (groupKey) {
+      fixture.componentRef.setInput('groupKey', groupKey);
+    } else {
+      fixture.componentRef.setInput('kurinKey', 'k1');
+    }
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
+
+  it('reads one гурток for its own page, without naming it again', async () => {
+    const one = kurinState();
+    const element = await create({ ...one, groups: [one.groups[0]] }, 'g1');
+
+    expect(groups.getGroupProbeEditions).toHaveBeenCalledWith('g1');
+    expect(groups.getKurinProbeEditions).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.offersChoice()).toBe(true);
+    expect(element.querySelector('.editions__name')).toBeNull();
+  });
+
+  it('stays hidden on a гурток page the caller may not switch', async () => {
+    const element = await create(kurinState(), 'g1', true);
+
+    expect(fixture.componentInstance.offersChoice()).toBe(false);
+    expect(element.textContent).not.toContain('Не вдалося');
+  });
 
   it('offers no choice while the catalogue has one edition', async () => {
     await create(kurinState(1));

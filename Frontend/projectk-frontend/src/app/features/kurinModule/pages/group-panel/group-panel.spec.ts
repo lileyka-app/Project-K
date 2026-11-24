@@ -2,7 +2,8 @@ import type { MockedObject } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GroupPanelComponent } from './group-panel';
 import { ActivatedRoute, convertToParamMap, ParamMap, Router } from '@angular/router';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MemberService } from '../../services/member-service/member.service';
 import { GroupService } from '../../services/group-service/group.service';
 import { LeadershipService } from '../../services/leadership-service/leadership.service';
@@ -54,7 +55,8 @@ describe('GroupPanelComponent', () => {
       revokeMentor: vi.fn(),
       update: vi.fn(),
       uploadSilhouette: vi.fn(),
-      deleteSilhouette: vi.fn()
+      deleteSilhouette: vi.fn(),
+      getGroupProbeEditions: vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 403 })))
     } as MockedObject<GroupService>;
     leadershipServiceSpy = {
       getLeadershipByTypeAndKey: vi.fn()

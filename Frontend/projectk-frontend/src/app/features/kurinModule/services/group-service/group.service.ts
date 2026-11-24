@@ -90,6 +90,11 @@ export class GroupService {
     return this.http.get<KurinProbeEditionsDto>(`${environment.apiUrl}/kurin/${kurinKey}/probe-editions`);
   }
 
+  /** Проба одного гуртка, для сторінки гуртка; лише тому, хто може її змінити. */
+  getGroupProbeEditions(groupKey: string): Observable<KurinProbeEditionsDto> {
+    return this.http.get<KurinProbeEditionsDto>(`${this.apiUrl}/${groupKey}/probe-editions`);
+  }
+
   setProbeEdition(groupKey: string, edition: string | null): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${groupKey}/probe-edition`, { edition });
   }

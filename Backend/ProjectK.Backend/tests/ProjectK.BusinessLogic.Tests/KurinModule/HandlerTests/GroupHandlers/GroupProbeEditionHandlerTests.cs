@@ -134,7 +134,7 @@ public class GroupProbeEditionHandlerTests
         access.Setup(x => x.CheckAccessAsync(ResourceType.GroupProbeEdition, ResourceAction.Update, _group.GroupKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
-        var result = await new GetKurinProbeEditionsQueryHandler(_unitOfWork.Object, _catalog.Object, holds.Object, members.Object, access.Object, new MembershipService(_unitOfWork.Object))
+        var result = await new GetKurinProbeEditionsQueryHandler(_unitOfWork.Object, Standings(holds.Object, members.Object, access.Object))
             .Handle(new GetKurinProbeEditionsQuery(_kurin.KurinKey), CancellationToken.None);
 
         var dto = result.Data!;
@@ -163,9 +163,43 @@ public class GroupProbeEditionHandlerTests
         access.Setup(x => x.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
-        var result = await new GetKurinProbeEditionsQueryHandler(_unitOfWork.Object, _catalog.Object, holds.Object, Mock.Of<IMemberModule>(), access.Object, new MembershipService(_unitOfWork.Object))
+        var result = await new GetKurinProbeEditionsQueryHandler(_unitOfWork.Object, Standings(holds.Object, Mock.Of<IMemberModule>(), access.Object))
             .Handle(new GetKurinProbeEditionsQuery(_kurin.KurinKey), CancellationToken.None);
 
         result.Data!.Groups.Single().Edition.Should().BeNull();
     }
+    [Fact]
+    public async Task GetForGroup_AnswersWithThatGroupOnly()
+    {
+        var other = new Group("Вовки", _kurin.KurinKey);
+        _groups.Setup(x => x.GetAllAsync(_kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([_group, other]);
+        _memberships.Setup(x => x.GetRecordsInKurinAsync(_kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        var holds = new Mock<IProbesAndBadgesModule>();
+        holds.Setup(x => x.GetEditionHoldsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, ProbeEditionHoldModel>());
+        var access = new Mock<IResourceAccessService>();
+        access.Setup(x => x.CheckAccessAsync(ResourceType.GroupProbeEdition, ResourceAction.Update, _group.GroupKey, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
+
+        var result = await new GetGroupProbeEditionsQueryHandler(_unitOfWork.Object, Standings(holds.Object, Mock.Of<IMemberModule>(), access.Object))
+            .Handle(new GetGroupProbeEditionsQuery(_group.GroupKey), CancellationToken.None);
+
+        result.Type.Should().Be(ResultType.Success);
+        result.Data!.Editions.Select(e => e.Id).Should().Equal(null, New);
+        var group = result.Data.Groups.Should().ContainSingle().Subject;
+        group.GroupKey.Should().Be(_group.GroupKey);
+        group.CanChange.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task GetForGroup_AnUnknownGroup_IsNotFound()
+    {
+        var result = await new GetGroupProbeEditionsQueryHandler(_unitOfWork.Object, Standings(Mock.Of<IProbesAndBadgesModule>(), Mock.Of<IMemberModule>(), Mock.Of<IResourceAccessService>()))
+            .Handle(new GetGroupProbeEditionsQuery(Guid.NewGuid()), CancellationToken.None);
+
+        result.Type.Should().Be(ResultType.NotFound);
+    }
+
+    private ProbeEditionStandingService Standings(IProbesAndBadgesModule holds, IMemberModule members, IResourceAccessService access) =>
+        new(_catalog.Object, holds, members, access, new MembershipService(_unitOfWork.Object));
 }

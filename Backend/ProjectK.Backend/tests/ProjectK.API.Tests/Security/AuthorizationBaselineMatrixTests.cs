@@ -229,6 +229,7 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<GroupController, Guid, UploadImageRequest, CancellationToken>>(nameof(GroupController.UploadSilhouette), "RequireUser");
         yield return Row<Action<GroupController, Guid, CancellationToken>>(nameof(GroupController.DeleteSilhouette), "RequireUser");
         yield return Row<Action<GroupController, Guid>>(nameof(GroupController.Delete), "RequireUser");
+        yield return Row<Action<GroupController, Guid, CancellationToken>>(nameof(GroupController.GetProbeEditions), "RequireUser");
         yield return Row<Action<GroupController, Guid, SetGroupProbeEditionRequest>>(nameof(GroupController.SetProbeEdition), "RequireUser");
         yield return Row<Action<GroupController, Guid>>(nameof(GroupController.GetMentors), "RequireUser");
         yield return Row<Action<GroupController, Guid>>(nameof(GroupController.GetKurinMentorAssignments), "RequireUser");

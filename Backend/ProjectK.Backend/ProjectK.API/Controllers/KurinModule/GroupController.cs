@@ -114,6 +114,25 @@ public class GroupController : ControllerBase
     }
 
     /// <summary>
+    /// The group's probe edition for its own page: the editions the catalogue offers the kurin's край,
+    /// and this group with where each youth stands.
+    /// </summary>
+    /// <remarks>
+    /// The same shape as <c>GET api/kurin/{kurinKey}/probe-editions</c>, held to whoever may switch the
+    /// group, since the youths' standings are progress data.
+    /// </remarks>
+    [Authorize(Policy = AuthorizationPolicies.RequireUser)]
+    [HttpGet("{groupKey:guid}/probe-editions")]
+    [ResourceAuthorize(ResourceType.GroupProbeEdition, ResourceAction.Update, "route:groupKey")]
+    [ProducesResponseType(typeof(KurinProbeEditionsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetProbeEditions(Guid groupKey, CancellationToken cancellationToken)
+    {
+        var response = await _mediator.Send(new GetGroupProbeEditionsQuery(groupKey), cancellationToken);
+        return response.ToActionResult(this);
+    }
+
+    /// <summary>
     /// Moves the group to another edition of the probe programme.
     /// </summary>
     /// <remarks>
