@@ -23,7 +23,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 public sealed record UpsertKurinTagCommand(Guid KurinKey, Guid? KurinTagKey, string Name, string ColorHex)
     : IRequest<ServiceResult<KurinTagDto>>;
 
-public sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurinTagCommand, ServiceResult<KurinTagDto>>
+internal sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurinTagCommand, ServiceResult<KurinTagDto>>
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinTagVisibility _visibility;
@@ -106,7 +106,7 @@ public sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurinTa
     }
 }
 
-public sealed class UpsertKurinTagCommandValidator : AbstractValidator<UpsertKurinTagCommand>
+internal sealed class UpsertKurinTagCommandValidator : AbstractValidator<UpsertKurinTagCommand>
 {
     public UpsertKurinTagCommandValidator()
     {

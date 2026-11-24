@@ -12,7 +12,7 @@ public sealed class GetKurinsQuery : IRequest<ServiceResult<IEnumerable<KurinDto
 {
 }
 
-public sealed class GetKurinsQueryHandler : IRequestHandler<GetKurinsQuery, ServiceResult<IEnumerable<KurinDto>>>
+internal sealed class GetKurinsQueryHandler : IRequestHandler<GetKurinsQuery, ServiceResult<IEnumerable<KurinDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;

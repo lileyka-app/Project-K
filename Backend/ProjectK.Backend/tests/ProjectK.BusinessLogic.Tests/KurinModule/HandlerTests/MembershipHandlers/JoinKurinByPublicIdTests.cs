@@ -62,7 +62,7 @@ public class JoinKurinByPublicIdTests
 
         _memberships.Setup(r => r.GetRecordsForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _join = new JoinKurinCommandHandler(_unitOfWork.Object, _members.Object, _accessChanges.Object, _journal.Audit);
-        _lookup = new FindMemberByPublicIdQueryHandler(_members.Object, _unitOfWork.Object, new MembershipAskRouting(_unitOfWork.Object, _members.Object));
+        _lookup = new FindMemberByPublicIdQueryHandler(_members.Object, _unitOfWork.Object, new MembershipAskRoutingService(_unitOfWork.Object, _members.Object));
     }
 
     [Fact]

@@ -6,8 +6,8 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Exceptions;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
 
@@ -17,12 +17,12 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
 /// </summary>
 public sealed record AnswerMyInvitationCommand(Guid MembershipRequestKey, bool Accept) : IRequest<ServiceResult<Unit>>;
 
-public sealed class AnswerMyInvitationCommandHandler : IRequestHandler<AnswerMyInvitationCommand, ServiceResult<Unit>>
+internal sealed class AnswerMyInvitationCommandHandler : IRequestHandler<AnswerMyInvitationCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentMember _currentMember;
-    private readonly MembershipMoves _moves;
-    private readonly MembershipAskRouting _routing;
+    private readonly MembershipMoveService _moves;
+    private readonly MembershipAskRoutingService _routing;
     private readonly IDomainEventPublisher _events;
     private readonly ICurrentUserContext _currentUser;
     private readonly IAccessChangeStore _accessChanges;
@@ -31,8 +31,8 @@ public sealed class AnswerMyInvitationCommandHandler : IRequestHandler<AnswerMyI
     public AnswerMyInvitationCommandHandler(
         IUnitOfWork unitOfWork,
         ICurrentMember currentMember,
-        MembershipMoves moves,
-        MembershipAskRouting routing,
+        MembershipMoveService moves,
+        MembershipAskRoutingService routing,
         IDomainEventPublisher events,
         ICurrentUserContext currentUser,
         IAccessChangeStore accessChanges,

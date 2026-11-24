@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 using Moq;
+using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
@@ -60,8 +61,8 @@ public sealed class KurinReportPartsTests
             new ProbeSectionDto("s1", "Б", "Section", [new ProbePointDto("a", ""), new ProbePointDto("b", "Вузли")])
         ]);
 
-        KurinReportProgressNames.ProbeTitle("p1", null).Should().Be("p1");
-        KurinReportProgressNames.ProbeTitle("p1", probe).Should().Be("Перша проба");
+        KurinReportProgressRules.ProbeTitle("p1", null).Should().Be("p1");
+        KurinReportProgressRules.ProbeTitle("p1", probe).Should().Be("Перша проба");
     }
 
     [Fact]
@@ -75,13 +76,13 @@ public sealed class KurinReportPartsTests
             [userKey] = new() { Id = userKey, FirstName = "Олена", LastName = "Пчілка", Email = "o@example.com" }
         };
 
-        var header = new KurinReportHeaderReader(user.Object, new ConfigurationBuilder().Build()).Read(users);
+        var header = new KurinReportHeaderService(user.Object, new ConfigurationBuilder().Build()).Read(users);
 
         header.GeneratedByName.Should().Be("Олена Пчілка");
         header.GeneratedByEmail.Should().Be("o@example.com");
         header.BackendVersion.Should().Be("unknown");
 
-        var stranger = new KurinReportHeaderReader(Mock.Of<ICurrentUserContext>(), new ConfigurationBuilder()
+        var stranger = new KurinReportHeaderService(Mock.Of<ICurrentUserContext>(), new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["ReleaseInfo:Version"] = "v1.3" })
             .Build()).Read(users);
         stranger.GeneratedByName.Should().Be("Unknown user");

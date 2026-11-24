@@ -34,7 +34,7 @@ public sealed record JoinKurinCommand(
     string? PublicId = null,
     bool OnlyIfStandingNowhere = false) : IRequest<ServiceResult<Guid>>;
 
-public sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand, ServiceResult<Guid>>
+internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccessChangeStore _accessChanges;

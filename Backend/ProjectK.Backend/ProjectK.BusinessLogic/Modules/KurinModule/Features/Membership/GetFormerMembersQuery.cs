@@ -19,7 +19,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 public sealed record GetFormerMembersQuery(Guid KurinKey)
     : IRequest<ServiceResult<IReadOnlyCollection<FormerMemberDto>>>;
 
-public sealed class GetFormerMembersQueryHandler
+internal sealed class GetFormerMembersQueryHandler
     : IRequestHandler<GetFormerMembersQuery, ServiceResult<IReadOnlyCollection<FormerMemberDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;

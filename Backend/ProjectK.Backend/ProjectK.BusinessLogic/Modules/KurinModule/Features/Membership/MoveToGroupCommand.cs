@@ -19,7 +19,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 public sealed record MoveToGroupCommand(Guid MemberKey, Guid KurinKey, Guid? GroupKey)
     : IRequest<ServiceResult<Unit>>;
 
-public sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCommand, ServiceResult<Unit>>
+internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccessChangeStore _accessChanges;

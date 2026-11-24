@@ -14,14 +14,14 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// kurin and a live danger zone on the way in, one deletion counted off on the way out. The zone
 /// that has none left ends there and then, and the journal says why.
 /// </summary>
-public sealed class ArchiveDeletionService
+internal sealed class ArchiveDeletionService
 {
-    private readonly ArchiveReach _reach;
+    private readonly ArchiveReachService _reach;
     private readonly ArchiveDangerZoneService _zone;
     private readonly ICurrentUserContext _currentUser;
     private readonly IAuditModule _audit;
 
-    public ArchiveDeletionService(ArchiveReach reach, ArchiveDangerZoneService zone, ICurrentUserContext currentUser, IAuditModule audit)
+    public ArchiveDeletionService(ArchiveReachService reach, ArchiveDangerZoneService zone, ICurrentUserContext currentUser, IAuditModule audit)
     {
         _reach = reach;
         _zone = zone;
@@ -29,7 +29,7 @@ public sealed class ArchiveDeletionService
         _audit = audit;
     }
 
-    public sealed record Pass(ArchiveReachResult Reach, ArchiveDangerZoneEntry Zone);
+    public sealed record Pass(ArchiveReachModel Reach, ArchiveDangerZoneEntryModel Zone);
 
     /// <summary>The pass, or why there is none.</summary>
     public async Task<(Pass? Pass, ServiceResult<ArchiveDeletionDto>? Refusal)> OpenAsync(Guid kurinKey, string? ticket, CancellationToken cancellationToken)

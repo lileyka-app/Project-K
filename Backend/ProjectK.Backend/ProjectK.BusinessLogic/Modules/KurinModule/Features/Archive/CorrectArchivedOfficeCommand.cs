@@ -27,7 +27,7 @@ public sealed record CorrectArchivedOfficeCommand(
     DateOnly StartDate,
     DateOnly EndDate) : IRequest<ServiceResult<Unit>>;
 
-public sealed class CorrectArchivedOfficeCommandValidator : AbstractValidator<CorrectArchivedOfficeCommand>
+internal sealed class CorrectArchivedOfficeCommandValidator : AbstractValidator<CorrectArchivedOfficeCommand>
 {
     public CorrectArchivedOfficeCommandValidator(TimeProvider time)
     {
@@ -38,13 +38,13 @@ public sealed class CorrectArchivedOfficeCommandValidator : AbstractValidator<Co
     }
 }
 
-public sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<CorrectArchivedOfficeCommand, ServiceResult<Unit>>
+internal sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<CorrectArchivedOfficeCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveReach _reach;
+    private readonly ArchiveReachService _reach;
     private readonly IAuditModule _audit;
 
-    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveReach reach, IAuditModule audit)
+    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveReachService reach, IAuditModule audit)
     {
         _unitOfWork = unitOfWork;
         _reach = reach;

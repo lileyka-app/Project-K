@@ -26,7 +26,7 @@ public sealed record CorrectArchivedMembershipCommand(
     DateOnly JoinedOn,
     DateOnly LeftOn) : IRequest<ServiceResult<Unit>>;
 
-public sealed class CorrectArchivedMembershipCommandValidator : AbstractValidator<CorrectArchivedMembershipCommand>
+internal sealed class CorrectArchivedMembershipCommandValidator : AbstractValidator<CorrectArchivedMembershipCommand>
 {
     public CorrectArchivedMembershipCommandValidator(TimeProvider time)
     {
@@ -37,15 +37,15 @@ public sealed class CorrectArchivedMembershipCommandValidator : AbstractValidato
     }
 }
 
-public sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<CorrectArchivedMembershipCommand, ServiceResult<Unit>>
+internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<CorrectArchivedMembershipCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly ArchiveReach _reach;
+    private readonly ArchiveReachService _reach;
     private readonly IAuditModule _audit;
     private readonly IDuesModule _dues;
 
-    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveReach reach, IAuditModule audit, IDuesModule dues)
+    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveReachService reach, IAuditModule audit, IDuesModule dues)
     {
         _dues = dues;
         _unitOfWork = unitOfWork;

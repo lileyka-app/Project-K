@@ -76,8 +76,8 @@ public class MemberCardServiceTests
 
     private MemberCardService Cards() => new(
         UnitOfWorks.WithScopes(_scope.Object, _unitOfWork),
-        new MembershipDirectory(_unitOfWork.Object),
-        new KurinDirectory(_unitOfWork.Object),
+        new MembershipService(_unitOfWork.Object),
+        new KurinService(_unitOfWork.Object),
         _members.Object,
         Mock.Of<IProbesAndBadgesModule>(p => p.GetForMemberAsync(_person, It.IsAny<CancellationToken>()) == Task.FromResult(MemberProgressDto.Empty)),
         new FakeBlobReadLinks(),

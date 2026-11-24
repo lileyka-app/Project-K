@@ -1,15 +1,16 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
+using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.KurinModule;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
 
@@ -22,7 +23,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
 /// a column removed from the app should not break a saved choice.
 /// </param>
 public sealed record ExportRegistryQuery(Guid KurinKey, IReadOnlyList<string> ColumnIds)
-    : IRequest<ServiceResult<RegistryFile>>;
+    : IRequest<ServiceResult<RegistryFileModel>>;
 
 /// <summary>
 /// Writes the roster the caller can already see, as the three sheets the screen shows: юнаки,
@@ -34,17 +35,17 @@ public sealed record ExportRegistryQuery(Guid KurinKey, IReadOnlyList<string> Co
 /// would be a way around it.
 /// </para>
 /// </summary>
-public sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistryQuery, ServiceResult<RegistryFile>>
+internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistryQuery, ServiceResult<RegistryFileModel>>
 {
     private readonly ISender _sender;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ISpreadsheetWriter _spreadsheet;
+    private readonly ISpreadsheetWriteService _spreadsheet;
     private readonly TimeProvider _timeProvider;
 
     public ExportRegistryQueryHandler(
         ISender sender,
         IUnitOfWork unitOfWork,
-        ISpreadsheetWriter spreadsheet,
+        ISpreadsheetWriteService spreadsheet,
         TimeProvider timeProvider)
     {
         _sender = sender;
@@ -53,20 +54,20 @@ public sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistryQ
         _timeProvider = timeProvider;
     }
 
-    public async Task<ServiceResult<RegistryFile>> Handle(
+    public async Task<ServiceResult<RegistryFileModel>> Handle(
         ExportRegistryQuery request,
         CancellationToken cancellationToken)
     {
         var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
-            return KurinErrors.NotFound<RegistryFile>();
+            return KurinErrors.NotFound<RegistryFileModel>();
         }
 
         var listed = await _sender.Send(new GetMembersQuery(Guid.Empty, request.KurinKey), cancellationToken);
         if (listed.Type != ResultType.Success)
         {
-            return new ServiceResult<RegistryFile>(listed.Type) { ErrorCode = listed.ErrorCode, ErrorMessage = listed.ErrorMessage };
+            return new ServiceResult<RegistryFileModel>(listed.Type) { ErrorCode = listed.ErrorCode, ErrorMessage = listed.ErrorMessage };
         }
 
         var members = listed.Data?.ToList() ?? [];
@@ -102,9 +103,9 @@ public sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistryQ
         var content = _spreadsheet.Write(sheets);
         var stamp = _timeProvider.GetUtcNow().UtcDateTime.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
 
-        return new ServiceResult<RegistryFile>(
+        return new ServiceResult<RegistryFileModel>(
             ResultType.Success,
-            new RegistryFile(content, $"reyestr-kurin-{KurinBranchRules.InFileName(kurin.Number)}-{stamp}.xlsx"));
+            new RegistryFileModel(content, $"reyestr-kurin-{KurinBranchRules.InFileName(kurin.Number)}-{stamp}.xlsx"));
     }
 
     /// <summary>One sheet of people, in the columns asked for, name first.</summary>

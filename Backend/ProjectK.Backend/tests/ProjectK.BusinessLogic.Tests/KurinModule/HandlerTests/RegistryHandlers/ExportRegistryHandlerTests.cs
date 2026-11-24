@@ -25,7 +25,7 @@ public class ExportRegistryHandlerTests
     private readonly Mock<ISender> _sender = new();
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IKurinRepository> _kurins = new();
-    private readonly Mock<ISpreadsheetWriter> _writer = new();
+    private readonly Mock<ISpreadsheetWriteService> _writer = new();
     private readonly Mock<IKurinTagRepository> _tags = new();
     private readonly ExportRegistryQueryHandler _handler;
 
@@ -84,7 +84,7 @@ public class ExportRegistryHandlerTests
             .Setup(s => s.Send(It.Is<GetMembersQuery>(q => q.KurinKey == _kurinKey && q.GroupKey == Guid.Empty), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ServiceResult<IEnumerable<MemberDto>>(ResultType.Success, people));
 
-    private Task<ServiceResult<RegistryFile>> Export(params string[] columnIds)
+    private Task<ServiceResult<RegistryFileModel>> Export(params string[] columnIds)
         => _handler.Handle(new ExportRegistryQuery(_kurinKey, columnIds), CancellationToken.None);
 
     private Dictionary<string, int?> Tally()

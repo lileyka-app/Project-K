@@ -20,10 +20,10 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 /// </summary>
 public sealed record EnterArchiveDangerZoneCommand(Guid KurinKey, string? Password, string? Code) : IRequest<ServiceResult<ArchiveDangerZoneDto>>;
 
-public sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<EnterArchiveDangerZoneCommand, ServiceResult<ArchiveDangerZoneDto>>
+internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<EnterArchiveDangerZoneCommand, ServiceResult<ArchiveDangerZoneDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveReach _reach;
+    private readonly ArchiveReachService _reach;
     private readonly ArchiveDangerZoneService _zone;
     private readonly IReauthentication _reauthentication;
     private readonly ICurrentUserContext _currentUser;
@@ -33,7 +33,7 @@ public sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Enter
 
     public EnterArchiveDangerZoneCommandHandler(
         IUnitOfWork unitOfWork,
-        ArchiveReach reach,
+        ArchiveReachService reach,
         ArchiveDangerZoneService zone,
         IReauthentication reauthentication,
         ICurrentUserContext currentUser,

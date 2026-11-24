@@ -11,11 +11,11 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
 
 /// <summary>
 /// The kurins waiting on the signed-in person's own answer: requests across the youth and senior
-/// lines that no kurin answers for them (<see cref="MembershipAskRouting"/>).
+/// lines that no kurin answers for them (<see cref="MembershipAskRoutingService"/>).
 /// </summary>
 public sealed record GetMyInvitationsQuery : IRequest<ServiceResult<IReadOnlyList<MembershipInvitationDto>>>;
 
-public sealed class GetMyInvitationsQueryHandler
+internal sealed class GetMyInvitationsQueryHandler
     : IRequestHandler<GetMyInvitationsQuery, ServiceResult<IReadOnlyList<MembershipInvitationDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;

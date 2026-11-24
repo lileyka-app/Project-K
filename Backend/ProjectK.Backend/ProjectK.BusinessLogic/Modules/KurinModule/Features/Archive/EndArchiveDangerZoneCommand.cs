@@ -15,7 +15,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 /// </summary>
 public sealed record EndArchiveDangerZoneCommand(Guid KurinKey, ArchiveDangerZoneEnd Reason) : IRequest<ServiceResult<Unit>>;
 
-public sealed class EndArchiveDangerZoneCommandHandler : IRequestHandler<EndArchiveDangerZoneCommand, ServiceResult<Unit>>
+internal sealed class EndArchiveDangerZoneCommandHandler : IRequestHandler<EndArchiveDangerZoneCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ArchiveDangerZoneService _zone;

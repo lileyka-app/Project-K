@@ -20,12 +20,12 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
 public sealed record DecideMembershipRequestCommand(Guid KurinKey, Guid MembershipRequestKey, bool Approve)
     : IRequest<ServiceResult<Unit>>;
 
-public sealed class DecideMembershipRequestCommandHandler : IRequestHandler<DecideMembershipRequestCommand, ServiceResult<Unit>>
+internal sealed class DecideMembershipRequestCommandHandler : IRequestHandler<DecideMembershipRequestCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly MembershipMoves _moves;
-    private readonly MembershipAskRouting _routing;
+    private readonly MembershipMoveService _moves;
+    private readonly MembershipAskRoutingService _routing;
     private readonly IDomainEventPublisher _events;
     private readonly ICurrentUserContext _currentUser;
     private readonly IAccessChangeStore _accessChanges;
@@ -34,8 +34,8 @@ public sealed class DecideMembershipRequestCommandHandler : IRequestHandler<Deci
     public DecideMembershipRequestCommandHandler(
         IUnitOfWork unitOfWork,
         IMemberModule members,
-        MembershipMoves moves,
-        MembershipAskRouting routing,
+        MembershipMoveService moves,
+        MembershipAskRoutingService routing,
         IDomainEventPublisher events,
         ICurrentUserContext currentUser,
         IAccessChangeStore accessChanges,

@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
 /// </summary>
 public sealed record CountWaitingMembershipRequestsQuery(Guid KurinKey) : IRequest<ServiceResult<int>>;
 
-public sealed class CountWaitingMembershipRequestsQueryHandler
+internal sealed class CountWaitingMembershipRequestsQueryHandler
     : IRequestHandler<CountWaitingMembershipRequestsQuery, ServiceResult<int>>
 {
     private readonly IUnitOfWork _unitOfWork;

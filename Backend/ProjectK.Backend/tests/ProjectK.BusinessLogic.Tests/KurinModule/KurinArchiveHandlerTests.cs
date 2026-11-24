@@ -47,7 +47,7 @@ public class KurinArchiveHandlerTests
     private readonly Mock<IAuditModule> _audit = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IKurinArchiveRepository> _archive = new();
-    private readonly ArchiveDangerZoneStore _zones = new();
+    private readonly ArchiveDangerZoneStoreService _zones = new();
     private readonly List<AuditModel> _journal = [];
 
     public KurinArchiveHandlerTests()
@@ -88,7 +88,7 @@ public class KurinArchiveHandlerTests
         }
     }
 
-    private ArchiveReach Reach() => new(_user.Object, _permissions.Object, UnitOfWorks.WithScopes(_scopes.Object), new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), ScopeFacts.Reader(_scopes.Object));
+    private ArchiveReachService Reach() => new(_user.Object, _permissions.Object, UnitOfWorks.WithScopes(_scopes.Object), new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), ScopeFacts.Reader(_scopes.Object));
     private ArchiveDangerZoneService Zone() => new(_zones, _jwt.Object, _reauth.Object, _user.Object, _time);
     private ArchiveDeletionService Gate() => new(Reach(), Zone(), _user.Object, _audit.Object);
 

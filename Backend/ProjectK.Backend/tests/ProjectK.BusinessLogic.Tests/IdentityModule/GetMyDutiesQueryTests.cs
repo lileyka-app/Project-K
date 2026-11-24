@@ -137,7 +137,10 @@ public class GetMyDutiesQueryTests
             new BusinessLogic.Modules.DuesModule.DuesModule(
                 new DuesReadService(new DuesLedgerService(_dues.Object, Mock.Of<IDuesAccrualService>()), _time, Mock.Of<IKraiModule>(), new DuesKraiService(Mock.Of<IKraiModule>())),
                 new DuesDutyService(_dues.Object, kurins)),
-            new PlastLevelDutyReader(memberships.Object, members.Object),
+            new BusinessLogic.Modules.KurinModule.KurinModule(
+                Mock.Of<IKurinDirectory>(), Mock.Of<IKurinTagDirectory>(), Mock.Of<IKurinTagVisibility>(), memberships.Object,
+                Mock.Of<IOfficeDirectory>(), Mock.Of<IGroupProbeEditions>(), Mock.Of<IKurinFounderWriter>(),
+                new PlastLevelDutyService(memberships.Object, members.Object)),
             new BusinessLogic.Modules.ProbesAndBadgesModule.ProbesAndBadgesModule(null!, null!, null!, null!, null!, new BadgeDutyService(memberships.Object, new MemberProgressService(_unitOfWork.Object))),
         ];
 

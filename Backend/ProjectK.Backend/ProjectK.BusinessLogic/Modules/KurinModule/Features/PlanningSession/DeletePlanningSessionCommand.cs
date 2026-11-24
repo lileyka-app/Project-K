@@ -10,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.PlanningSession;
 /// </summary>
 public sealed record DeletePlanningSessionCommand(Guid planningSessionKey) : IRequest<ServiceResult<string>>;
 
-public sealed class DeletePlanningSessionCommandHandler : IRequestHandler<DeletePlanningSessionCommand, ServiceResult<string>>
+internal sealed class DeletePlanningSessionCommandHandler : IRequestHandler<DeletePlanningSessionCommand, ServiceResult<string>>
 {
     private readonly IUnitOfWork _uow;
     public DeletePlanningSessionCommandHandler(IUnitOfWork uow)

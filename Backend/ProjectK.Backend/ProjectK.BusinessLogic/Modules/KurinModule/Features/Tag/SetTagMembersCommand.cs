@@ -19,17 +19,17 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 public sealed record SetTagMembersCommand(Guid KurinKey, Guid KurinTagKey, IReadOnlyCollection<Guid> MemberKeys)
     : IRequest<ServiceResult<KurinTagDto>>;
 
-public sealed class SetTagMembersCommandHandler : IRequestHandler<SetTagMembersCommand, ServiceResult<KurinTagDto>>
+internal sealed class SetTagMembersCommandHandler : IRequestHandler<SetTagMembersCommand, ServiceResult<KurinTagDto>>
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinTagVisibility _visibility;
-    private readonly KurinTagAssignments _assignments;
+    private readonly KurinTagAssignmentService _assignments;
 
     public SetTagMembersCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IAuditModule audit, IMembershipDirectory memberships)
     {
         _uow = uow;
         _visibility = visibility;
-        _assignments = new KurinTagAssignments(uow, audit, memberships);
+        _assignments = new KurinTagAssignmentService(uow, audit, memberships);
     }
 
     public async Task<ServiceResult<KurinTagDto>> Handle(SetTagMembersCommand request, CancellationToken cancellationToken)

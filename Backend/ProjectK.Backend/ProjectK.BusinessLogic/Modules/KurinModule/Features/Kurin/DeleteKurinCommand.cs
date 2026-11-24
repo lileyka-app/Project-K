@@ -16,7 +16,7 @@ public sealed class DeleteKurinCommand : IRequest<ServiceResult<Unit>>
     }
 }
 
-public sealed class DeleteKurinCommandHandler : IRequestHandler<DeleteKurinCommand, ServiceResult<Unit>>
+internal sealed class DeleteKurinCommandHandler : IRequestHandler<DeleteKurinCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBackendCache _cache;

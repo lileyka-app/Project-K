@@ -1,9 +1,10 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
@@ -29,7 +30,7 @@ public sealed record RosterPreview(
     IReadOnlyList<SheetRowDto> Rows,
     RosterImportShape Shape);
 
-public sealed class PreviewRosterImportQueryHandler
+internal sealed class PreviewRosterImportQueryHandler
     : IRequestHandler<PreviewRosterImportQuery, ServiceResult<RosterPreview>>
 {
     /// <summary>
@@ -38,10 +39,10 @@ public sealed class PreviewRosterImportQueryHandler
     /// </summary>
     private const int MaxRows = 2_000;
 
-    private readonly ISpreadsheetReader _reader;
+    private readonly ISpreadsheetReadService _reader;
     private readonly IUnitOfWork _kurinData;
 
-    public PreviewRosterImportQueryHandler(ISpreadsheetReader reader, IUnitOfWork kurinData)
+    public PreviewRosterImportQueryHandler(ISpreadsheetReadService reader, IUnitOfWork kurinData)
     {
         _reader = reader;
         _kurinData = kurinData;

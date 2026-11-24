@@ -16,7 +16,7 @@ public sealed class GetGroupByKeyQuery : IRequest<ServiceResult<GroupDto>>
     }
 }
 
-public sealed class GetGroupByKeyQueryHandler : IRequestHandler<GetGroupByKeyQuery, ServiceResult<GroupDto>>
+internal sealed class GetGroupByKeyQueryHandler : IRequestHandler<GetGroupByKeyQuery, ServiceResult<GroupDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;

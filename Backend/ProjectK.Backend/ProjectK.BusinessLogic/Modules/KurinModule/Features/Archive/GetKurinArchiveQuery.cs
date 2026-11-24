@@ -18,13 +18,13 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 /// </summary>
 public sealed record GetKurinArchiveQuery(Guid KurinKey) : IRequest<ServiceResult<KurinArchiveDto>>;
 
-public sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiveQuery, ServiceResult<KurinArchiveDto>>
+internal sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiveQuery, ServiceResult<KurinArchiveDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly ArchiveReach _reach;
+    private readonly ArchiveReachService _reach;
 
-    public GetKurinArchiveQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveReach reach)
+    public GetKurinArchiveQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveReachService reach)
     {
         _unitOfWork = unitOfWork;
         _members = members;
@@ -65,7 +65,7 @@ public sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiv
                 deleting?.KurinWide == true));
     }
 
-    private static ArchivedOfficeDto ToDto(ArchivedOfficeModel office, IReadOnlyDictionary<Guid, string> names, ArchiveReachResult reach, ArchiveReachResult? correcting)
+    private static ArchivedOfficeDto ToDto(ArchivedOfficeModel office, IReadOnlyDictionary<Guid, string> names, ArchiveReachModel reach, ArchiveReachModel? correcting)
     {
         var own = reach.IsOwn(office.MemberKey);
         return new ArchivedOfficeDto(
@@ -83,7 +83,7 @@ public sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiv
             own);
     }
 
-    private static ArchivedMembershipDto ToDto(ArchivedMembershipModel membership, IReadOnlyDictionary<Guid, string> names, ArchiveReachResult reach, ArchiveReachResult? correcting)
+    private static ArchivedMembershipDto ToDto(ArchivedMembershipModel membership, IReadOnlyDictionary<Guid, string> names, ArchiveReachModel reach, ArchiveReachModel? correcting)
     {
         var own = reach.IsOwn(membership.MemberKey);
         return new ArchivedMembershipDto(

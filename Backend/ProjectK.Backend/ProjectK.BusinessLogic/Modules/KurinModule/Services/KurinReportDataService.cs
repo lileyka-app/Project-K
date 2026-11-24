@@ -1,3 +1,4 @@
+using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
@@ -12,28 +13,28 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// <summary>
 /// Gathers the звіт куреня: the kurin, its гуртки and each person with their way, progress and roles,
 /// split into кадра and youth. Who stands where comes from <see cref="KurinReportRosterRules"/>, the
-/// header from <see cref="KurinReportHeaderReader"/>, the tags from <see cref="KurinReportTagReader"/>.
+/// header from <see cref="KurinReportHeaderService"/>, the tags from <see cref="KurinReportTagService"/>.
 /// </summary>
-public sealed class KurinReportDataService
+internal sealed class KurinReportDataService
 {
     private readonly IKurinReportRepository _source;
     private readonly ICurrentUserContext _currentUser;
     private readonly IBlobReadLinks _links;
-    private readonly IKurinReportMedia _media;
+    private readonly IKurinReportMediaService _media;
     private readonly IProbesAndBadgesModule _probesAndBadges;
     private readonly IHonoursCatalogService _honours;
-    private readonly KurinReportHeaderReader _header;
-    private readonly KurinReportTagReader _tags;
+    private readonly KurinReportHeaderService _header;
+    private readonly KurinReportTagService _tags;
 
     public KurinReportDataService(
         ICurrentUserContext currentUser,
         IBlobReadLinks links,
-        IKurinReportMedia media,
+        IKurinReportMediaService media,
         IProbesAndBadgesModule probesAndBadges,
         IUnitOfWork unitOfWork,
         IHonoursCatalogService honours,
-        KurinReportHeaderReader header,
-        KurinReportTagReader tags)
+        KurinReportHeaderService header,
+        KurinReportTagService tags)
     {
         _honours = honours;
         _source = unitOfWork.KurinReports;
@@ -182,7 +183,7 @@ public sealed class KurinReportDataService
                     var probe = _probesAndBadges.GetGroupedProbeById(item.ProbeId);
                     return new KurinReportProbeModel(
                         item.ProbeId,
-                        KurinReportProgressNames.ProbeTitle(item.ProbeId, probe),
+                        KurinReportProgressRules.ProbeTitle(item.ProbeId, probe),
                         item.Status,
                         KurinReportRules.ProbeStatus(item.Status),
                         item.CompletedAtUtc,

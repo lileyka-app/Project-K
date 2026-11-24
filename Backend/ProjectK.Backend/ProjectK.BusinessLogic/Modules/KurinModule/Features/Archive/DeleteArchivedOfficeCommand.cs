@@ -19,7 +19,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 /// </summary>
 public sealed record DeleteArchivedOfficeCommand(Guid KurinKey, Guid HistoryKey, string? Ticket) : IRequest<ServiceResult<ArchiveDeletionDto>>;
 
-public sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<DeleteArchivedOfficeCommand, ServiceResult<ArchiveDeletionDto>>
+internal sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<DeleteArchivedOfficeCommand, ServiceResult<ArchiveDeletionDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;

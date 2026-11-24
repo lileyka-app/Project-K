@@ -78,9 +78,9 @@ public static class DependencyInjection
         services.AddSingleton<IAccessChangeStore, AccessChangeStore>();
         services.AddScoped<ICurrentPermissions, CurrentPermissions>();
         services.AddScoped<IMemberFieldAccess, MemberFieldAccess>();
-        services.AddScoped<IKurinTagVisibility, KurinTagVisibility>();
-        services.AddScoped<IKurinTagDirectory, KurinTagDirectory>();
-        services.AddScoped<IKurinDirectory, KurinDirectory>();
+        services.AddScoped<IKurinTagVisibility, KurinTagVisibilityService>();
+        services.AddScoped<IKurinTagDirectory, KurinTagService>();
+        services.AddScoped<IKurinDirectory, KurinService>();
         services.AddScoped<KraiProfileRevisionService>();
         services.AddScoped<IMfaEnforcementReader, MfaEnforcementReader>();
         services.AddScoped<ResourceAccessService>();
@@ -104,8 +104,8 @@ public static class DependencyInjection
         services.AddKurinModule();
         services.AddScoped<RefreshTokenInvalidation>();
 
-        services.AddScoped<KurinReportHeaderReader>();
-        services.AddScoped<KurinReportTagReader>();
+        services.AddScoped<KurinReportHeaderService>();
+        services.AddScoped<KurinReportTagService>();
         services.AddScoped<KurinReportDataService>();
 
         services.AddScoped<INotificationService, NotificationService>();
@@ -124,7 +124,7 @@ public static class DependencyInjection
         services.AddScoped<IProbesAndBadgesAccessService, ProbesAndBadgesAccessService>();
         services.AddScoped<ThirdProbeFileService>();
         services.AddScoped<IThirdProbeService, ThirdProbeService>();
-        services.AddScoped<IGroupProbeEditions, GroupProbeEditions>();
+        services.AddScoped<IGroupProbeEditions, GroupProbeEditionService>();
         services.AddScoped<BadgeDutyService>();
         services.AddScoped<Modules.ProbesAndBadgesModule.ProbesAndBadgesModule>();
         services.AddScoped<IProbesAndBadgesModule>(sp => sp.GetRequiredService<Modules.ProbesAndBadgesModule.ProbesAndBadgesModule>());
@@ -180,14 +180,18 @@ public static class DependencyInjection
 
     private static void AddKurinModule(this IServiceCollection services)
     {
-        services.AddScoped<IMembershipDirectory, MembershipDirectory>();
-        services.AddScoped<IDutySource, PlastLevelDutyReader>();
-        services.AddScoped<IOfficeDirectory, OfficeDirectory>();
-        services.AddScoped<IKurinFounderWriter, KurinFounderWriter>();
-        services.AddScoped<MembershipMoves>();
-        services.AddScoped<MembershipAskRouting>();
-        services.AddScoped<ArchiveReach>();
-        services.AddSingleton<ArchiveDangerZoneStore>();
+        services.AddScoped<IMembershipDirectory, MembershipService>();
+        services.AddScoped<PlastLevelDutyService>();
+        services.AddScoped<KurinBranchRequesterService>();
+        services.AddScoped<Modules.KurinModule.KurinModule>();
+        services.AddScoped<IKurinModule>(sp => sp.GetRequiredService<Modules.KurinModule.KurinModule>());
+        services.AddScoped<IDutySource>(sp => sp.GetRequiredService<Modules.KurinModule.KurinModule>());
+        services.AddScoped<IOfficeDirectory, OfficeService>();
+        services.AddScoped<IKurinFounderWriter, KurinFounderService>();
+        services.AddScoped<MembershipMoveService>();
+        services.AddScoped<MembershipAskRoutingService>();
+        services.AddScoped<ArchiveReachService>();
+        services.AddSingleton<ArchiveDangerZoneStoreService>();
         services.AddScoped<ArchiveDangerZoneService>();
         services.AddScoped<ArchiveDeletionService>();
     }

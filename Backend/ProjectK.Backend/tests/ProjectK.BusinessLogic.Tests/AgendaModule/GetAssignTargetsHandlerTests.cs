@@ -85,7 +85,7 @@ public class GetAssignTargetsHandlerTests
             .ReturnsAsync([new ProjectK.Common.Models.KurinModule.KurinTagSummaryModel(_novices.KurinTagKey, _novices.Name, _novices.ColorHex)]);
         TagsOn(true);
 
-        _handler = new GetAssignTargetsQueryHandler(_people.Object, _access.Object, _tags.Object, KurinDirectories.Over(_uow.Object), new OfficeDirectory(_uow.Object));
+        _handler = new GetAssignTargetsQueryHandler(_people.Object, _access.Object, _tags.Object, KurinDirectories.Over(_uow.Object), new OfficeService(_uow.Object));
     }
 
     private void Reach(CapabilityReach kurin, CapabilityReach groups, CapabilityReach members, CapabilityReach provid, params Guid[] led) =>

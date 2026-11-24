@@ -96,12 +96,12 @@ public class MembershipRequestTests
         return membership;
     }
 
-    private MembershipMoves Moves() => new(_unitOfWork.Object, _journal.Audit, _events.Object, _dues.Object, _time);
+    private MembershipMoveService Moves() => new(_unitOfWork.Object, _journal.Audit, _events.Object, _dues.Object, _time);
 
     private CreateMembershipRequestCommandHandler Create() =>
         new(_unitOfWork.Object, _members.Object, Moves(), Routing(), _events.Object, _user.Object, Mock.Of<IAccessChangeStore>(), _time);
 
-    private MembershipAskRouting Routing() => new(_unitOfWork.Object, _members.Object);
+    private MembershipAskRoutingService Routing() => new(_unitOfWork.Object, _members.Object);
 
     private DecideMembershipRequestCommandHandler Decide() =>
         new(_unitOfWork.Object, _members.Object, Moves(), Routing(), _events.Object, _user.Object, Mock.Of<IAccessChangeStore>(), _time);

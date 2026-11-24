@@ -22,7 +22,7 @@ public sealed class UploadGroupSilhouetteCommand : IRequest<ServiceResult<GroupD
     }
 }
 
-public sealed class UploadGroupSilhouetteCommandHandler : IRequestHandler<UploadGroupSilhouetteCommand, ServiceResult<GroupDto>>
+internal sealed class UploadGroupSilhouetteCommandHandler : IRequestHandler<UploadGroupSilhouetteCommand, ServiceResult<GroupDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPhotoService _photoService;

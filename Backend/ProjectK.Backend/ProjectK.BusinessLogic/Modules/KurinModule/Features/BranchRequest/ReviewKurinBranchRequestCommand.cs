@@ -20,7 +20,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 /// </summary>
 public sealed record ReviewKurinBranchRequestCommand(Guid KurinBranchRequestKey, bool Approve) : IRequest<ServiceResult<Unit>>;
 
-public sealed class ReviewKurinBranchRequestCommandHandler : IRequestHandler<ReviewKurinBranchRequestCommand, ServiceResult<Unit>>
+internal sealed class ReviewKurinBranchRequestCommandHandler : IRequestHandler<ReviewKurinBranchRequestCommand, ServiceResult<Unit>>
 {
     /// <summary>What the kurin's journal calls the change.</summary>
     public const string Label = "Улади й числа";

@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
@@ -9,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.PlanningSession;
 
 public sealed record GetPlanningSessionByKeyQuery(Guid entityKey) : IRequest<ServiceResult<PlanningSessionDto>>;
 
-public sealed class GetPlanningSessionByKeyQueryHandler : IRequestHandler<GetPlanningSessionByKeyQuery, ServiceResult<PlanningSessionDto>>
+internal sealed class GetPlanningSessionByKeyQueryHandler : IRequestHandler<GetPlanningSessionByKeyQuery, ServiceResult<PlanningSessionDto>>
 {
     private readonly IUnitOfWork _uow;
     private readonly ICurrentUserContext _currentUser;
@@ -29,7 +30,7 @@ public sealed class GetPlanningSessionByKeyQueryHandler : IRequestHandler<GetPla
             return ServiceResult<PlanningSessionDto>.Failure(ResultType.NotFound, KurinErrors.PlanningSessionNotFound, "Planning session was not found.");
         }
 
-        var dto = entity.ToDto(KurinAccess.CanDeletePlanningSession(_currentUser, entity.CreatedByUserKey));
+        var dto = entity.ToDto(KurinAccessRules.CanDeletePlanningSession(_currentUser, entity.CreatedByUserKey));
         return new ServiceResult<PlanningSessionDto>(ResultType.Success, dto);
     }
 }

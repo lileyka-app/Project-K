@@ -14,14 +14,14 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
 /// </summary>
 public sealed record GetFormerStandingQuery(Guid KurinKey) : IRequest<ServiceResult<IReadOnlyList<FormerMemberStandingDto>>>;
 
-public sealed class GetFormerStandingQueryHandler
+internal sealed class GetFormerStandingQueryHandler
     : IRequestHandler<GetFormerStandingQuery, ServiceResult<IReadOnlyList<FormerMemberStandingDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
-    private readonly MembershipAskRouting _routing;
+    private readonly MembershipAskRoutingService _routing;
 
-    public GetFormerStandingQueryHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, MembershipAskRouting routing)
+    public GetFormerStandingQueryHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, MembershipAskRoutingService routing)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;

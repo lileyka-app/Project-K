@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 /// <summary>Moves a kurin to another край. Admin-only: the край decides what the kurin sees.</summary>
 public sealed record SetKurinKraiCommand(Guid KurinKey, string KraiCode) : IRequest<ServiceResult<KurinDto>>;
 
-public sealed class SetKurinKraiCommandHandler : IRequestHandler<SetKurinKraiCommand, ServiceResult<KurinDto>>
+internal sealed class SetKurinKraiCommandHandler : IRequestHandler<SetKurinKraiCommand, ServiceResult<KurinDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;

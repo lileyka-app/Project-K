@@ -4,8 +4,8 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 
@@ -17,7 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 public sealed record UploadKurinEmblemCommand(Guid KurinKey, byte[] BlobContent, string BlobFileName)
     : IRequest<ServiceResult<KurinDto>>;
 
-public sealed class UploadKurinEmblemCommandHandler : IRequestHandler<UploadKurinEmblemCommand, ServiceResult<KurinDto>>
+internal sealed class UploadKurinEmblemCommandHandler : IRequestHandler<UploadKurinEmblemCommand, ServiceResult<KurinDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPhotoService _photoService;

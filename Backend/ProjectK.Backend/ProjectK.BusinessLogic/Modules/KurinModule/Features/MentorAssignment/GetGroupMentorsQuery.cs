@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MentorAssignment;
 
 public sealed record GetGroupMentorsQuery(Guid GroupKey) : IRequest<ServiceResult<IEnumerable<MemberLookupDto>>>;
 
-public sealed class GetGroupMentorsQueryHandler : IRequestHandler<GetGroupMentorsQuery, ServiceResult<IEnumerable<MemberLookupDto>>>
+internal sealed class GetGroupMentorsQueryHandler : IRequestHandler<GetGroupMentorsQuery, ServiceResult<IEnumerable<MemberLookupDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;

@@ -16,14 +16,14 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 public sealed record FindMemberByPublicIdQuery(Guid KurinKey, string PublicId)
     : IRequest<ServiceResult<MembershipCandidateDto>>;
 
-public sealed class FindMemberByPublicIdQueryHandler
+internal sealed class FindMemberByPublicIdQueryHandler
     : IRequestHandler<FindMemberByPublicIdQuery, ServiceResult<MembershipCandidateDto>>
 {
     private readonly IMemberModule _members;
     private readonly IUnitOfWork _kurinData;
-    private readonly MembershipAskRouting _routing;
+    private readonly MembershipAskRoutingService _routing;
 
-    public FindMemberByPublicIdQueryHandler(IMemberModule members, IUnitOfWork kurinData, MembershipAskRouting routing)
+    public FindMemberByPublicIdQueryHandler(IMemberModule members, IUnitOfWork kurinData, MembershipAskRoutingService routing)
     {
         _members = members;
         _kurinData = kurinData;

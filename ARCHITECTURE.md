@@ -52,7 +52,7 @@ flowchart TB
 Модульний моноліт: десять модулів — вертикальні зрізи через усі шари (`Controllers/<M>`,
 `Modules/<M>`, `Persistence/Repositories/<M>`, `Common/<Вид>/<M>`). `Infrastructure` і
 `BusinessLogic` не знають одне про одного: коли бізнес-логіці потрібен зовнішній світ, інтерфейс
-оголошується в `Common`, а реалізується в `Infrastructure` (`IUnitOfWork`, `ISpreadsheetWriter`,
+оголошується в `Common`, а реалізується в `Infrastructure` (`IUnitOfWork`, `ISpreadsheetWriteService`,
 `IEmailService`). Напрям залежностей тримає `ProjectK.Architecture.Tests`.
 
 Теки кожного проєкту (шляхи — від `Backend/ProjectK.Backend/`). Бекенд іде до цієї розкладки
@@ -184,6 +184,7 @@ BusinessLogic/Modules/<M>/
 |---|---|---|
 | `IMemberModule` | мембер | хто ця людина: за ключем, публічним кодом, акаунтом чи поштою; її ступені, дата народження, підтверджені відзначення; кілька людей одним читанням (`GetByKeysAsync`, `GetLookupsAsync`); чинні перестороги, видані куренем (для точкування); хто може стояти за рядками файлу (`FindPossibleMatchesAsync`, для імпорту); старші ступені, що чекають підтвердження, у багатьох людей одним читанням (`GetWaitingLevelsAsync`). Про курінь не відповідає |
 | `ICurrentMember` | мембер | хто я: людина за токеном запиту, прочитана раз на запит |
+| `IKurinModule` | курінь | двері куреня над вузькими гранями нижче (`IMembershipDirectory`, `IOfficeDirectory`, `IKurinDirectory`, `IKurinTagDirectory`, `IKurinTagVisibility`, `IGroupProbeEditions`, `IKurinFounderWriter`) і обовʼязки (`GetDutiesAsync`); споживач тримає ту грань, яка йому потрібна |
 | `IMembershipDirectory` | курінь | де людина належить і належала; хто стоїть у курені й у якому гуртку (`GetPeopleInKurinAsync`, запис `KurinPersonModel`) і людина з її останнім членством (`FindInLatestKurinAsync`), з членством у курені, про який питають (`FindInKurinByAccountAsync`), чи в її курені УПЮ, де ведуться проби (`FindInYouthKurinAsync`); скільки людей у курені зараз (`CountCurrentInKurinAsync`, `CountCurrentInKurinsAsync` — `currentUserCount` у картці куреня) |
 | `IOfficeDirectory` | курінь | які діловодства акаунт тримає в цьому курені; проводи куреня, хто в них зараз сидить і в яких сидить людина — за ключем члена (для календаря) |
 | `IGroupProbeEditions` | курінь | яку редакцію проб обрав гурток |
@@ -192,7 +193,7 @@ BusinessLogic/Modules/<M>/
 | `IKurinTagVisibility` | курінь | чиї теги бачить глядач, перемикачі тегів куреня (`KurinTagSettingsStateModel`), чи може він ставити теги; заповнює видимі теги в рядках людей |
 | `IAgendaModule` | календар | лише значеннями: задачі й події, які бачить глядач, зі станом для нього (`AgendaViewerItemModel`, `AgendaViewerOccurrenceModel`) — для посилання на календар; категорії, подія та її повторення, відповіді на повторення (`AgendaCategorySummaryModel`, `AgendaEventSummaryModel`, `AgendaEventOccurrenceModel`) — для точкування |
 | `IAgendaModule.GetFor…AccountAsync` | календар | як людина бачить агенду в кожному своєму курені (`AgendaKurinViewerModel`): «мої» задачі й події, обовʼязки |
-| `IDutySource` | обовʼязки (Identity) | що чекає на людину з проводу в одному курені (`PendingDutyModel`); реалізують двері `ProbesAndBadgesModule`, двері `DuesModule`, `PlastLevelDutyReader` і двері точкування `ScoreModule`, збирає `Features/Duties` |
+| `IDutySource` | обовʼязки (Identity) | що чекає на людину з проводу в одному курені (`PendingDutyModel`); реалізують двері `ProbesAndBadgesModule`, двері `DuesModule`, двері `KurinModule` і двері точкування `ScoreModule`, збирає `Features/Duties` |
 | `IProbesAndBadgesModule` | проби й вмілості | як далеко людина зайшла, підписані точки проби; що в курені підтверджено й підписано (для точкування) |
 | `IProbesAndBadgesModule.GetEditionHoldsAsync` | проби й вмілості | де в черзі проб стоїть кожен юнак (для налаштувань редакції) |
 | `IBadgesCatalogService`, `IProbesCatalogService`, `IHonoursCatalogService` | каталог | фіксовані довідники вмілостей, проб і відзначень |
@@ -482,7 +483,7 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 | Чисті правила: мапа ролей на дозволи, можливості куреня, аудиторії політики, діловодства, імена claims | `Common/Rules/IdentityModule/`: `RolePermissionRules`, `KurinCapabilityRules`, `PolicyAudienceRules`, `LeadershipOfficeRules`, `SystemRoleRules`, `AccessTokenClaimRules` |
 | Політика куреня, дозвіл, маска полів | `Common/Models/IdentityModule/` (`KurinAccessPolicyModel`, `PermissionModel`, `CapabilityDescriptorModel`), `Common/Models/MemberModule/MemberFieldMaskModel` |
 | Рушій: хто викликач, які в нього права, чи доступний обʼєкт | `BusinessLogic/Modules/IdentityModule/Services/`: `AccessContextResolver`, `PermissionResolver`, `CurrentPermissions`, `AccessSnapshotFactory`, `ResourceAccessService`, `MemberFieldAccess`, `AccessChangeStore`. `ResourceAccessService` — єдина точка рішення; «де діє дозвіл» рахує `ResourceScopeService`, «своє не підписують» — `SignOffRules`, закритий запис старшого — `SeniorYouthRecordService` |
-| Права всередині модуля (кого з людей і гуртків зачіпає дія) | один клас на модуль у його `Services/`: `KurinAccess`, `AgendaAccessService`, `DuesAccessService`, `ScoreAccessService`, `ProbesAndBadgesAccessService` |
+| Права всередині модуля (кого з людей і гуртків зачіпає дія) | один клас на модуль у його `Services/`: `KurinAccessRules`, `AgendaAccessService`, `DuesAccessService`, `ScoreAccessService`, `ProbesAndBadgesAccessService` |
 | Політики й ресурсна перевірка на ендпоінті | `API/Security/AuthorizationPolicies`, `API/Filters/ResourceAuthorizeAttribute` і `ResourceAuthorizeFilter` |
 | Хто викликач у хендлері | `ICurrentUserContext` (акаунт і курінь з токена, `API/Security/HttpCurrentUserContext`), `ICurrentMember` (людина за ним) |
 
@@ -500,7 +501,7 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 | Календар назовні | ICS-файл за секретним посиланням `GET /api/calendar/feed/{token}.ics` — анонімно, бо Google, Apple й Outlook забирають його зі своїх серверів без cookie; ліміт `CalendarFeedLimit` рахує за посиланням, не за IP. Свій серіалізатор RFC 5545 (`IcsRules`), повтори розгорнуті на сервері (`AgendaRecurrenceRules`), тож у файлі ні RRULE, ні VTIMEZONE. Вимкнене посилання 90 днів віддає подію-повідомлення замість мовчання | `AgendaModule/Features/CalendarFeed`, `API/Controllers/AgendaModule/CalendarFeedController` |
 | Файли | Azure Blob Storage (локально — Azurite) | `Infrastructure/Integrations/Blobs` |
 | Пошта | запрошення, скидання пароля, сповіщення | `Infrastructure/Integrations/Email` |
-| PDF | QuestPDF; звіт куреня збирає `KurinReportDataService` з `IKurinReportRepository` (люди, членства й впорядники — значеннями `KurinReportSource…`) і своїх частин: шапка — `KurinReportHeaderReader`, видимі читачеві теги — `KurinReportTagReader`, хто в якому гуртку й хто кадра — `KurinReportRosterRules`, назви проб — `KurinReportProgressNames`; малює `KurinReportPdfRenderer`; життєпис — `LifeStoryPdfRenderer` | `Infrastructure/Integrations/Reports`, `BusinessLogic/Modules/KurinModule/Services` |
+| PDF | QuestPDF; звіт куреня збирає `KurinReportDataService` з `IKurinReportRepository` (люди, членства й впорядники — значеннями `KurinReportSource…`) і своїх частин: шапка — `KurinReportHeaderReader`, видимі читачеві теги — `KurinReportTagReader`, хто в якому гуртку й хто кадра — `KurinReportRosterRules`, назви проб — `KurinReportProgressRules`; малює `KurinReportPdfRenderer`; життєпис — `LifeStoryPdfRenderer` | `Infrastructure/Integrations/Reports`, `BusinessLogic/Modules/KurinModule/Services` |
 | Логи | Serilog: файл, Application Insights, Telegram-сінк для дев-алертів (події безпеки й помилки; читабельний HTML, однотипні за 5 хв — одним зведенням, черга замість відкидання) | `API/Program.cs`, `Infrastructure/Integrations/Logging/TelegramDevAlerts` |
 | Зворотний звʼязок | «Повідомити про проблему» → GitHub issue токеном сервера (`Feedback:GitHub`), без токена — в лог; скриншоти в `feedback-screenshots` того ж контейнера | `Infrastructure/Integrations/Feedback`, `API/Controllers/NotificationsModule/FeedbackController` |
 | Каталог | вмілості, проби й відзначення з сервісу каталогу (`GET /v1/catalog`, секція `Catalog`); тримаються в памʼяті (`CatalogStore`), остання вдала відповідь — на диску, без мережі — копія, вбудована в збірку | `Infrastructure/Integrations/Catalog` |

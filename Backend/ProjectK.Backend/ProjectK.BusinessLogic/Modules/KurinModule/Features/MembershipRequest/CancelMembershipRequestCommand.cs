@@ -2,15 +2,15 @@ using MediatR;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Exceptions;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
 
 /// <summary>The asking kurin withdraws a request nobody has answered yet.</summary>
 public sealed record CancelMembershipRequestCommand(Guid KurinKey, Guid MembershipRequestKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class CancelMembershipRequestCommandHandler : IRequestHandler<CancelMembershipRequestCommand, ServiceResult<Unit>>
+internal sealed class CancelMembershipRequestCommandHandler : IRequestHandler<CancelMembershipRequestCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;

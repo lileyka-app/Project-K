@@ -5,7 +5,7 @@ using ProjectK.Common.Models.KurinModule;
 namespace ProjectK.Infrastructure.Integrations.Spreadsheets;
 
 /// <inheritdoc />
-public sealed class ClosedXmlSpreadsheetWriter : ISpreadsheetWriter
+public sealed class ClosedXmlSpreadsheetWriter : ISpreadsheetWriteService
 {
     /// <summary>
     /// The one format a провід can open without being told how. CSV was the other candidate and lost:

@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule;
 /// client picks its wording by them, so a code is a contract: rename one only together with the
 /// clients.
 /// </summary>
-public static class KurinErrors
+internal static class KurinErrors
 {
     public const string KurinNotFound = "KurinNotFound";
     public const string KurinKeyRequired = "KurinKeyRequired";
@@ -123,9 +123,6 @@ public static class KurinErrors
     public const string MentorFromAnotherKurin = "MentorFromAnotherKurin";
     public const string MentorAlreadyAssigned = "MentorAlreadyAssigned";
     public const string MentorAssignmentNotFound = "MentorAssignmentNotFound";
-
-    /// <summary>The roster upload carried no file.</summary>
-    public const string NoFile = "NoFile";
 
     public const string EmptyFile = "EmptyFile";
     public const string UnreadableFile = "UnreadableFile";

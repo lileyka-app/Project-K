@@ -18,7 +18,7 @@ public sealed class GetKurinByKeyQuery : IRequest<ServiceResult<KurinDto>>
     }
 }
 
-public sealed class GetKurinByKeyQueryHandler : IRequestHandler<GetKurinByKeyQuery, ServiceResult<KurinDto>>
+internal sealed class GetKurinByKeyQueryHandler : IRequestHandler<GetKurinByKeyQuery, ServiceResult<KurinDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;

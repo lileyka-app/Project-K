@@ -26,7 +26,7 @@ public sealed class KurinReportDataServiceTests
 {
     private readonly Mock<IKurinReportRepository> _source = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
-    private readonly Mock<IKurinReportMedia> _media = new();
+    private readonly Mock<IKurinReportMediaService> _media = new();
     private readonly Mock<IProbesAndBadgesModule> _progress = new();
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IKurinTagRepository> _tags = new();
@@ -70,8 +70,8 @@ public sealed class KurinReportDataServiceTests
             _progress.Object,
             unitOfWork,
             Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalogService>(),
-            new KurinReportHeaderReader(_currentUser.Object, new ConfigurationBuilder().Build()),
-            new KurinReportTagReader(unitOfWork, _tagVisibility.Object));
+            new KurinReportHeaderService(_currentUser.Object, new ConfigurationBuilder().Build()),
+            new KurinReportTagService(unitOfWork, _tagVisibility.Object));
     }
 
     private void TagsOn(bool enabled, Func<Guid?, Guid?, bool>? shows = null)

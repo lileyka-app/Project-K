@@ -22,6 +22,9 @@ namespace ProjectK.API.Controllers.KurinModule;
 [ApiController]
 public class KurinRosterController : ControllerBase
 {
+    /// <summary>The import came without a file, or with an empty one.</summary>
+    private const string NoFile = "NoFile";
+
     /// <summary>
     /// A kurin's roster is a few dozen rows. Five megabytes is far more than that could ever be,
     /// and is here so a wrong file is refused at the door rather than read into memory.
@@ -54,7 +57,7 @@ public class KurinRosterController : ControllerBase
     {
         if (request.File is null || request.File.Length == 0)
         {
-            return this.Failure(ResultType.BadRequest, KurinErrors.NoFile, "No file was uploaded.");
+            return this.Failure(ResultType.BadRequest, NoFile, "No file was uploaded.");
         }
 
         await using var content = request.File.OpenReadStream();

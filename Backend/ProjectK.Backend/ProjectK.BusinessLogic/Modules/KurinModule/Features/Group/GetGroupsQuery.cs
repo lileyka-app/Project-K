@@ -16,7 +16,7 @@ public sealed class GetGroupsQuery : IRequest<ServiceResult<IEnumerable<GroupDto
     }
 }
 
-public sealed class GetGroupsQueryHandler : IRequestHandler<GetGroupsQuery, ServiceResult<IEnumerable<GroupDto>>>
+internal sealed class GetGroupsQueryHandler : IRequestHandler<GetGroupsQuery, ServiceResult<IEnumerable<GroupDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;

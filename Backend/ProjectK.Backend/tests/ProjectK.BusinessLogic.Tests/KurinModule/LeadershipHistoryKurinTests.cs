@@ -26,7 +26,7 @@ public class LeadershipHistoryKurinTests
         StartDate = new DateOnly(2025, 9, 1)
     };
 
-    private static OfficeDirectory DirectoryHolding(LeadershipHistory history, params Group[] groups)
+    private static OfficeService DirectoryHolding(LeadershipHistory history, params Group[] groups)
     {
         var leaderships = new Mock<ILeadershipRepository>();
         leaderships.Setup(l => l.GetHistoriesForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([history]);
@@ -37,7 +37,7 @@ public class LeadershipHistoryKurinTests
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.SetupGet(u => u.Leaderships).Returns(leaderships.Object);
         unitOfWork.SetupGet(u => u.Groups).Returns(groupRepository.Object);
-        return new OfficeDirectory(unitOfWork.Object);
+        return new OfficeService(unitOfWork.Object);
     }
 
     [Fact]

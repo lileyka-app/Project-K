@@ -11,8 +11,6 @@ IHasParentContacts
 IKurinAccessPolicyReader
 IKurinDirectory
 IKurinFounderWriter
-IKurinReportMedia
-IKurinReportPdfRenderer
 IKurinTagDirectory
 IKurinTagVisibility
 IMemberFieldAccess
@@ -23,5 +21,3 @@ IPermissionResolver
 IReauthentication
 IRefreshTokenStore
 IResourceScopeReader
-ISpreadsheetReader
-ISpreadsheetWriter

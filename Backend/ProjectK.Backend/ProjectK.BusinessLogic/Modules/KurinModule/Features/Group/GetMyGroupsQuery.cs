@@ -18,7 +18,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 /// </summary>
 public sealed record GetMyGroupsQuery : IRequest<ServiceResult<IReadOnlyList<MyGroupDto>>>;
 
-public sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery, ServiceResult<IReadOnlyList<MyGroupDto>>>
+internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery, ServiceResult<IReadOnlyList<MyGroupDto>>>
 {
     private readonly ICurrentMember _me;
     private readonly IResourceScopeReader _scopeReader;

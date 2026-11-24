@@ -22,7 +22,7 @@ public sealed record SetKurinAccessPolicyCommand(
     Guid KurinKey,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>> Grants) : IRequest<ServiceResult<KurinAccessPolicyDto>>;
 
-public sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKurinAccessPolicyCommand, ServiceResult<KurinAccessPolicyDto>>
+internal sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKurinAccessPolicyCommand, ServiceResult<KurinAccessPolicyDto>>
 {
     /// <summary>What the kurin's journal calls this setting.</summary>
     public const string Label = "Права й видимість";

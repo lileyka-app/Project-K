@@ -6,7 +6,7 @@ using ProjectK.Common.Options.Shared;
 
 namespace ProjectK.Infrastructure.Integrations.Reports;
 
-public sealed class KurinReportMediaService : IKurinReportMedia
+public sealed class KurinReportMediaService : IKurinReportMediaService
 {
     private const long MaxReportImageBytes = 5 * 1024 * 1024;
 

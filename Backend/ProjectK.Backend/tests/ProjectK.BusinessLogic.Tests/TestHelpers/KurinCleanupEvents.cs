@@ -1,4 +1,5 @@
-using ProjectK.BusinessLogic.Modules.KurinModule.Events;
+using ProjectK.BusinessLogic.Modules.KurinModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.KurinModule.EventHandlers;
 using ProjectK.BusinessLogic.Services.Events;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Events.KurinModule;

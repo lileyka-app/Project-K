@@ -16,7 +16,7 @@ public sealed class GetLeadershipHistoriesQuery : IRequest<ServiceResult<IEnumer
     }
 }
 
-public sealed class GetLeadershipHistoriesQueryHandler : IRequestHandler<GetLeadershipHistoriesQuery, ServiceResult<IEnumerable<LeadershipHistoryMemberDto>>>
+internal sealed class GetLeadershipHistoriesQueryHandler : IRequestHandler<GetLeadershipHistoriesQuery, ServiceResult<IEnumerable<LeadershipHistoryMemberDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;

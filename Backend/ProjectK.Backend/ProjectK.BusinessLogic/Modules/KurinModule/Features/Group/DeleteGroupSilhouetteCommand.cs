@@ -18,7 +18,7 @@ public sealed class DeleteGroupSilhouetteCommand : IRequest<ServiceResult<GroupD
     }
 }
 
-public sealed class DeleteGroupSilhouetteCommandHandler : IRequestHandler<DeleteGroupSilhouetteCommand, ServiceResult<GroupDto>>
+internal sealed class DeleteGroupSilhouetteCommandHandler : IRequestHandler<DeleteGroupSilhouetteCommand, ServiceResult<GroupDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPhotoService _photoService;

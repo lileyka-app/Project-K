@@ -16,19 +16,19 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
 /// </summary>
 public sealed record GetMembershipRequestsQuery(Guid KurinKey) : IRequest<ServiceResult<MembershipRequestsDto>>;
 
-public sealed class GetMembershipRequestsQueryHandler
+internal sealed class GetMembershipRequestsQueryHandler
     : IRequestHandler<GetMembershipRequestsQuery, ServiceResult<MembershipRequestsDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly MembershipMoves _moves;
+    private readonly MembershipMoveService _moves;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
     public GetMembershipRequestsQueryHandler(
         IUnitOfWork unitOfWork,
         IMemberModule members,
-        MembershipMoves moves,
+        MembershipMoveService moves,
         ICurrentUserContext currentUser,
         TimeProvider time)
     {

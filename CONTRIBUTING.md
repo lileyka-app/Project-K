@@ -37,7 +37,7 @@ flowchart TB
 
 `Infrastructure` і `BusinessLogic` **не знають одне про одного**. Коли бізнес-логіці треба щось із
 зовнішнього світу, інтерфейс оголошується в `Common`, а реалізується в `Infrastructure`
-(`IUnitOfWork`, `ISpreadsheetWriter`, `IEmailService`).
+(`IUnitOfWork`, `ISpreadsheetWriteService`, `IEmailService`).
 
 | Шар | Що | Чого там не буває |
 |---|---|---|
@@ -148,7 +148,7 @@ flowchart TB
   `GetDutiesAsync` свого `I<M>Module`; Identity питає ці модулі явно, одним запитом, і сам відкидає
   приховані. Новий модуль з обовʼязками — ще один виклик у збирачі. (Зараз це `IDutySource` з
   чотирма реалізаціями: двері `ProbesAndBadgesModule`, двері `DuesModule`, двері `ScoreModule`,
-  `PlastLevelDutyReader`.)
+  двері `KurinModule`.)
 
 **Улад і повноліття людини каже сервер.** Улад рахує `UladRules` з підтверджених ступенів (без них —
 гілка куреня), повноліття — `AdulthoodRules` з дати народження (без дати — неповнолітній); DTO
@@ -569,7 +569,7 @@ Enum із `HasConversion<int>()` лежить у базі числами, тож
 через `KurinRosterRules` і `SystemRoleRules`; звіт робить те саме в `KurinReportRosterRules`. Тест
 `GetListRowsByKurinKeyAsync_ShouldAgreeWithTheSharedStaffRule` тримає реєстр і правило разом. Так
 само «закріплений за гуртком виховник — це Виховник КВ» сказано раз, у `MentorOfficeRules`
-(`Common/Rules/MemberModule`): його читають `OfficeDirectory` (звідти права), список КВ і отримувачі
+(`Common/Rules/MemberModule`): його читають `OfficeService` (звідти права), список КВ і отримувачі
 сповіщень про перевірку.
 
 ### Час читача приносить браузер

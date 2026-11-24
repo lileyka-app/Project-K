@@ -3,10 +3,10 @@ using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.ImportHandlers;
@@ -21,8 +21,8 @@ public class RosterImportTemplateTests
 
     private readonly Mock<IUnitOfWork> _kurinData = new();
     private readonly Mock<IKurinRepository> _kurins = new();
-    private readonly Mock<ISpreadsheetWriter> _writer = new();
-    private readonly Mock<ISpreadsheetReader> _reader = new();
+    private readonly Mock<ISpreadsheetWriteService> _writer = new();
+    private readonly Mock<ISpreadsheetReadService> _reader = new();
     private IReadOnlyList<SheetTableModel> _written = [];
 
     public RosterImportTemplateTests()

@@ -1,10 +1,11 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KurinModule.Models;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule.Requests;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Optimization.Abstractions;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Optimization.Abstractions;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.PlanningSession;
 
@@ -18,7 +19,7 @@ public sealed class CreatePlanningSessionCommand : IRequest<ServiceResult<Guid>>
     public List<ParticipantRequest> Participants { get; set; } = [];
 }
 
-public sealed class CreatePlanningSessionCommandHandler : IRequestHandler<CreatePlanningSessionCommand, ServiceResult<Guid>>
+internal sealed class CreatePlanningSessionCommandHandler : IRequestHandler<CreatePlanningSessionCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _uow;
     private readonly IOptimizer _optimizer;
@@ -35,7 +36,7 @@ public sealed class CreatePlanningSessionCommandHandler : IRequestHandler<Create
         var session = request.ToEntity();
         session.CreatedByUserKey = _currentUserContext.UserId;
 
-        var problem = new CampDateProblem(
+        var problem = new CampDateProblemModel(
             session.SearchStart,
             session.SearchEnd,
             session.DurationDays,

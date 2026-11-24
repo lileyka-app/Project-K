@@ -18,7 +18,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 /// </summary>
 public sealed record DeleteKurinTagCommand(Guid KurinKey, Guid KurinTagKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class DeleteKurinTagCommandHandler : IRequestHandler<DeleteKurinTagCommand, ServiceResult<Unit>>
+internal sealed class DeleteKurinTagCommandHandler : IRequestHandler<DeleteKurinTagCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _uow;
     private readonly IAuditModule _audit;

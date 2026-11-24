@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 public sealed record SetKurinCardSharingCommand(Guid KurinKey, bool MinorsMayShare, CardField MinorFields, bool MinorsMayLink)
     : IRequest<ServiceResult<KurinCardSharingDto>>;
 
-public sealed class SetKurinCardSharingCommandHandler : IRequestHandler<SetKurinCardSharingCommand, ServiceResult<KurinCardSharingDto>>
+internal sealed class SetKurinCardSharingCommandHandler : IRequestHandler<SetKurinCardSharingCommand, ServiceResult<KurinCardSharingDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;

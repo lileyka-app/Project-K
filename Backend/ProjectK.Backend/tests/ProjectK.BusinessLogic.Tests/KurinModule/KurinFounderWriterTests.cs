@@ -19,11 +19,11 @@ namespace ProjectK.BusinessLogic.Tests.KurinModule;
 public class KurinFounderWriterTests
 {
     private readonly Mock<ISender> _sender = new();
-    private readonly KurinFounderWriter _writer;
+    private readonly KurinFounderService _writer;
 
     public KurinFounderWriterTests()
     {
-        _writer = new KurinFounderWriter(_sender.Object);
+        _writer = new KurinFounderService(_sender.Object);
     }
 
     [Fact]

@@ -12,16 +12,18 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 /// <summary>The request one kurin is waiting on, if any; read by its settings.</summary>
 public sealed record GetKurinBranchRequestQuery(Guid KurinKey) : IRequest<ServiceResult<KurinBranchRequestDto?>>;
 
-public sealed class GetKurinBranchRequestQueryHandler
+internal sealed class GetKurinBranchRequestQueryHandler
     : IRequestHandler<GetKurinBranchRequestQuery, ServiceResult<KurinBranchRequestDto?>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly UserManager<AppUser> _userManager;
+    private readonly KurinBranchRequesterService _requesters;
 
-    public GetKurinBranchRequestQueryHandler(IUnitOfWork unitOfWork, UserManager<AppUser> userManager)
+    public GetKurinBranchRequestQueryHandler(IUnitOfWork unitOfWork, UserManager<AppUser> userManager, KurinBranchRequesterService requesters)
     {
         _unitOfWork = unitOfWork;
         _userManager = userManager;
+        _requesters = requesters;
     }
 
     public async Task<ServiceResult<KurinBranchRequestDto?>> Handle(GetKurinBranchRequestQuery request, CancellationToken cancellationToken)
@@ -35,6 +37,6 @@ public sealed class GetKurinBranchRequestQueryHandler
         var open = await _unitOfWork.KurinBranchRequests.GetPendingForKurinAsync(request.KurinKey, cancellationToken);
         return new ServiceResult<KurinBranchRequestDto?>(
             ResultType.Success,
-            open is null ? null : open.ToDto(kurin, await KurinBranchRequesterNames.NameOfAsync(_userManager, open)));
+            open is null ? null : open.ToDto(kurin, await _requesters.NameOfAsync(open)));
     }
 }

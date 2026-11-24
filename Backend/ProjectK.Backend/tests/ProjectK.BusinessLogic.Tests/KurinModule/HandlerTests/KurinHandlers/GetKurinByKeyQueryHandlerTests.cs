@@ -35,7 +35,7 @@ public class GetKurinByKeyHandlerTests
             .ReturnsAsync(0);
         _unitOfWorkMock.Setup(uow => uow.Memberships).Returns(_membershipRepositoryMock.Object);
 
-        _handler = new GetKurinByKeyQueryHandler(_unitOfWorkMock.Object, _links, CreateCache(), new MembershipDirectory(_unitOfWorkMock.Object));
+        _handler = new GetKurinByKeyQueryHandler(_unitOfWorkMock.Object, _links, CreateCache(), new MembershipService(_unitOfWorkMock.Object));
     }
 
     private static IBackendCache CreateCache() =>

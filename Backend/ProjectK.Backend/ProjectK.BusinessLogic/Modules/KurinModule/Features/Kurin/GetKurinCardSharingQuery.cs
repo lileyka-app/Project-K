@@ -10,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 
 public sealed record GetKurinCardSharingQuery(Guid KurinKey) : IRequest<ServiceResult<KurinCardSharingDto>>;
 
-public sealed class GetKurinCardSharingQueryHandler : IRequestHandler<GetKurinCardSharingQuery, ServiceResult<KurinCardSharingDto>>
+internal sealed class GetKurinCardSharingQueryHandler : IRequestHandler<GetKurinCardSharingQuery, ServiceResult<KurinCardSharingDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
 

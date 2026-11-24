@@ -20,7 +20,7 @@ public sealed class GetMembersQuery : IRequest<ServiceResult<IEnumerable<MemberD
     }
 }
 
-public sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, ServiceResult<IEnumerable<MemberDto>>>
+internal sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, ServiceResult<IEnumerable<MemberDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;

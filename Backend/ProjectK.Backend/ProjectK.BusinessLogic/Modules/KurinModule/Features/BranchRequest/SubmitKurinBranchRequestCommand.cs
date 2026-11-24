@@ -7,10 +7,10 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 
@@ -23,7 +23,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 public sealed record SubmitKurinBranchRequestCommand(Guid KurinKey, int? UspNumber, int? UpsNumber, string? Note)
     : IRequest<ServiceResult<KurinBranchRequestDto>>;
 
-public sealed class SubmitKurinBranchRequestCommandHandler
+internal sealed class SubmitKurinBranchRequestCommandHandler
     : IRequestHandler<SubmitKurinBranchRequestCommand, ServiceResult<KurinBranchRequestDto>>
 {
     private readonly IUnitOfWork _unitOfWork;

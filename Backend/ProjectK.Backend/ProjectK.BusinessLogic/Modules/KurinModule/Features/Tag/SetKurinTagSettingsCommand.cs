@@ -21,7 +21,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 public sealed record SetKurinTagSettingsCommand(Guid KurinKey, bool Enabled, bool OwnTagsVisible)
     : IRequest<ServiceResult<KurinTagSettingsDto>>;
 
-public sealed class SetKurinTagSettingsCommandHandler : IRequestHandler<SetKurinTagSettingsCommand, ServiceResult<KurinTagSettingsDto>>
+internal sealed class SetKurinTagSettingsCommandHandler : IRequestHandler<SetKurinTagSettingsCommand, ServiceResult<KurinTagSettingsDto>>
 {
     /// <summary>What the kurin's journal calls this setting.</summary>
     public const string Label = "Теги";

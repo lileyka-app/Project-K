@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MentorAssignment;
 
 public sealed record AssignMentorCommand(Guid MentorUserKey, Guid GroupKey) : IRequest<ServiceResult<Guid>>;
 
-public sealed class AssignMentorCommandHandler : IRequestHandler<AssignMentorCommand, ServiceResult<Guid>>
+internal sealed class AssignMentorCommandHandler : IRequestHandler<AssignMentorCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;

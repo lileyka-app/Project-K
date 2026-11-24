@@ -56,7 +56,7 @@ public sealed class UpsertLeadershipCommand : IRequest<ServiceResult<LeadershipD
     }
 }
 
-public sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLeadershipCommand, ServiceResult<LeadershipDto>>
+internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLeadershipCommand, ServiceResult<LeadershipDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;

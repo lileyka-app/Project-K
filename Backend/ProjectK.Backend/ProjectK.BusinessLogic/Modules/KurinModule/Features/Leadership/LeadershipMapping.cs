@@ -1,17 +1,18 @@
+using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.IdentityModule;
 using LeadershipEntity = ProjectK.Common.Entities.KurinModule.Leadership;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Leadership;
 
 /// <summary>A провід and the people who held its roles, as the client reads them.</summary>
-public static class LeadershipMapping
+internal static class LeadershipMapping
 {
     /// <summary>
     /// The провід with every holder it has had; the entity it leads is its kurin or its гурток. The

@@ -10,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 /// <summary>The kurin's «Права й видимість», every cell with its default and lock.</summary>
 public sealed record GetKurinAccessPolicyQuery(Guid KurinKey) : IRequest<ServiceResult<KurinAccessPolicyDto>>;
 
-public sealed class GetKurinAccessPolicyQueryHandler : IRequestHandler<GetKurinAccessPolicyQuery, ServiceResult<KurinAccessPolicyDto>>
+internal sealed class GetKurinAccessPolicyQueryHandler : IRequestHandler<GetKurinAccessPolicyQuery, ServiceResult<KurinAccessPolicyDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKurinAccessPolicyReader _policies;

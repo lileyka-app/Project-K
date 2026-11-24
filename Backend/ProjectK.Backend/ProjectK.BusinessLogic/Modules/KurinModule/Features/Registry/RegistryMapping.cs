@@ -1,14 +1,14 @@
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
-using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
 
 /// <summary>A kurin's roster row as the registry screen and file read it.</summary>
-public static class RegistryMapping
+internal static class RegistryMapping
 {
     /// <summary>
     /// A roster row in the shape of the full card, with what the row only holds as facts decided

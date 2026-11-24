@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
@@ -9,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.PlanningSession;
 
 public sealed record GetPlanningSessionsQuery(Guid kurinKey) : IRequest<ServiceResult<IEnumerable<PlanningSessionDto>>>;
 
-public sealed class GetPlanningSessionsQueryHandler : IRequestHandler<GetPlanningSessionsQuery, ServiceResult<IEnumerable<PlanningSessionDto>>>
+internal sealed class GetPlanningSessionsQueryHandler : IRequestHandler<GetPlanningSessionsQuery, ServiceResult<IEnumerable<PlanningSessionDto>>>
 {
     private readonly IUnitOfWork _uow;
     private readonly ICurrentUserContext _currentUser;
@@ -23,7 +24,7 @@ public sealed class GetPlanningSessionsQueryHandler : IRequestHandler<GetPlannin
     {
         var entities = (await _uow.PlanningSessions.GetAllByKurinKeyAsync(request.kurinKey, cancellationToken)).ToList();
         var dtos = entities
-            .Select(entity => entity.ToDto(KurinAccess.CanDeletePlanningSession(_currentUser, entity.CreatedByUserKey)))
+            .Select(entity => entity.ToDto(KurinAccessRules.CanDeletePlanningSession(_currentUser, entity.CreatedByUserKey)))
             .ToList();
 
         return new ServiceResult<IEnumerable<PlanningSessionDto>>(ResultType.Success, dtos);

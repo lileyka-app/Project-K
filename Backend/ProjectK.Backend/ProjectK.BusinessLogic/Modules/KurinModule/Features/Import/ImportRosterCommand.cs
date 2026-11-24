@@ -1,6 +1,7 @@
 using MediatR;
 using ProjectK.BusinessLogic.Behaviors;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
+using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
@@ -85,20 +86,20 @@ public sealed record RosterImportReport(
 /// the rules that could disagree with it.
 /// </para>
 /// </summary>
-public sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterCommand, ServiceResult<RosterImportReport>>
+internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterCommand, ServiceResult<RosterImportReport>>
 {
     private readonly IUnitOfWork _kurinData;
     private readonly IMemberModule _members;
     private readonly IMemberModule _people;
     private readonly ISender _sender;
-    private readonly MembershipAskRouting _routing;
+    private readonly MembershipAskRoutingService _routing;
 
     public ImportRosterCommandHandler(
         IUnitOfWork kurinData,
         IMemberModule members,
         IMemberModule people,
         ISender sender,
-        MembershipAskRouting routing)
+        MembershipAskRoutingService routing)
     {
         _routing = routing;
         _kurinData = kurinData;

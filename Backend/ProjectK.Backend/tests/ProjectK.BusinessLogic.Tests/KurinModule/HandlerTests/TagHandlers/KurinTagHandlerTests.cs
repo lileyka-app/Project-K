@@ -296,10 +296,10 @@ public class KurinTagHandlerTests
     }
 
     private SetMemberTagsCommandHandler MemberTagsHandler() =>
-        new(_uow.Object, _visibility.Object, _audit.Object, _currentUser.Object, new MembershipDirectory(_uow.Object));
+        new(_uow.Object, _visibility.Object, _audit.Object, _currentUser.Object, new MembershipService(_uow.Object));
 
     private SetTagMembersCommandHandler TagMembersHandler() =>
-        new(_uow.Object, _visibility.Object, _audit.Object, new MembershipDirectory(_uow.Object));
+        new(_uow.Object, _visibility.Object, _audit.Object, new MembershipService(_uow.Object));
 
     private static MembershipDto CurrentIn(Guid kurinKey) =>
         new(Guid.NewGuid(), kurinKey, 1, KurinBranch.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-1), null);

@@ -1,1 +1,0 @@
-ProjectK.BusinessLogic/Modules/KurinModule/Events/

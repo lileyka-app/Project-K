@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 /// <summary>The kurin's real directories over a test's unit of work, so its Groups, Kurins and KurinTags setups answer.</summary>
 internal static class KurinDirectories
 {
-    public static IKurinDirectory Over(IUnitOfWork unitOfWork) => new KurinDirectory(unitOfWork);
+    public static IKurinDirectory Over(IUnitOfWork unitOfWork) => new KurinService(unitOfWork);
 
     /// <summary>A kurin directory that knows no гуртки: a card's offices then come back without one.</summary>
     public static IKurinDirectory WithoutGroups()
@@ -41,5 +41,5 @@ internal static class KurinDirectories
     }
 
     public static IKurinTagDirectory TagsOver(IUnitOfWork unitOfWork, IKurinTagVisibility? visibility = null)
-        => new KurinTagDirectory(visibility ?? Mock.Of<IKurinTagVisibility>(), unitOfWork);
+        => new KurinTagService(visibility ?? Mock.Of<IKurinTagVisibility>(), unitOfWork);
 }

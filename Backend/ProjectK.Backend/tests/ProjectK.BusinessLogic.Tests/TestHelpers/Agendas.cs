@@ -16,7 +16,7 @@ internal static class Agendas
     public static AgendaReadService Reads(IUnitOfWork unitOfWork, IMembershipDirectory? memberships = null)
     {
         var people = memberships ?? Mock.Of<IMembershipDirectory>();
-        var offices = new OfficeDirectory(unitOfWork);
+        var offices = new OfficeService(unitOfWork);
         var tags = KurinDirectories.TagsOver(unitOfWork);
         return new AgendaReadService(unitOfWork, people, offices, tags, new AgendaRosterService(people, offices, tags));
     }

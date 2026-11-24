@@ -9,7 +9,7 @@ public sealed class ExistsGroupByKeyQuery(Guid groupKey) : IRequest<ServiceResul
     public Guid GroupKey { get; set; } = groupKey;
 }
 
-public sealed class ExistsGroupByKeyQueryHandler : IRequestHandler<ExistsGroupByKeyQuery, ServiceResult<bool>>
+internal sealed class ExistsGroupByKeyQueryHandler : IRequestHandler<ExistsGroupByKeyQuery, ServiceResult<bool>>
 {
     private readonly IUnitOfWork _unitOfWork;
     public ExistsGroupByKeyQueryHandler(IUnitOfWork unitOfWork)

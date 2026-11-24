@@ -6,7 +6,7 @@ using ProjectK.Common.Dtos.KurinModule;
 namespace ProjectK.Infrastructure.Integrations.Spreadsheets;
 
 /// <inheritdoc />
-public sealed class ClosedXmlSpreadsheetReader : ISpreadsheetReader
+public sealed class ClosedXmlSpreadsheetReader : ISpreadsheetReadService
 {
     public IReadOnlyList<SheetRowDto> Read(Stream content, int maxRows)
     {

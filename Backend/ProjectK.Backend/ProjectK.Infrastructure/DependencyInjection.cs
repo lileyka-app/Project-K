@@ -82,11 +82,11 @@ public static class DependencyInjection
         services.AddHostedService<AgendaArchiveBackgroundService>();
         services.AddHostedService<DemoResetBackgroundService>();
 
-        services.AddScoped<IKurinReportMedia, KurinReportMediaService>();
-        services.AddSingleton<IKurinReportPdfRenderer, KurinReportPdfRenderer>();
+        services.AddScoped<IKurinReportMediaService, KurinReportMediaService>();
+        services.AddSingleton<IKurinReportPdfService, KurinReportPdfRenderer>();
         services.AddSingleton<ILifeStoryPdfService, LifeStoryPdfRenderer>();
-        services.AddSingleton<ISpreadsheetWriter, ClosedXmlSpreadsheetWriter>();
-        services.AddSingleton<ISpreadsheetReader, ClosedXmlSpreadsheetReader>();
+        services.AddSingleton<ISpreadsheetWriteService, ClosedXmlSpreadsheetWriter>();
+        services.AddSingleton<ISpreadsheetReadService, ClosedXmlSpreadsheetReader>();
 
         services.AddScoped<IGeoIPService, GeoIPService>();
         services.AddScoped<IDemoDataSeeder, DemoDataSeeder>();

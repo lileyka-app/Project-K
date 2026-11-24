@@ -1,6 +1,3 @@
 DataSeeder
 E2eFixtureSeeder
 KraiSeed
-KurinAccess
-KurinBranchRequesterNames
-KurinReportProgressNames

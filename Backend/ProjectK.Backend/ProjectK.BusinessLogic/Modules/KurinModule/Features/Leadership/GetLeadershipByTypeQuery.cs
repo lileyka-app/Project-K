@@ -19,7 +19,7 @@ public sealed class GetLeadershipByTypeQuery : IRequest<ServiceResult<Leadership
     }
 }
 
-public sealed class GetLeadershipByTypeQueryHandler : IRequestHandler<GetLeadershipByTypeQuery, ServiceResult<LeadershipDto>>
+internal sealed class GetLeadershipByTypeQueryHandler : IRequestHandler<GetLeadershipByTypeQuery, ServiceResult<LeadershipDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;

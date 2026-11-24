@@ -1,15 +1,15 @@
 using System.Globalization;
 using ProjectK.Common.Contracts.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Integrations.Reports;
 
-public sealed class KurinReportPdfRenderer : IKurinReportPdfRenderer
+public sealed class KurinReportPdfRenderer : IKurinReportPdfService
 {
     private const string PhoneLabel = "Телефон";
     private const string LevelLabel = "Ступінь";

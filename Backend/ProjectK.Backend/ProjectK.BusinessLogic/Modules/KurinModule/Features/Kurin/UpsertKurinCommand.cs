@@ -59,7 +59,7 @@ public sealed class UpsertKurinCommand : IRequest<ServiceResult<KurinDto>>
     }
 }
 
-public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCommand, ServiceResult<KurinDto>>
+internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCommand, ServiceResult<KurinDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;

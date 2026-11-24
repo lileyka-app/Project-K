@@ -15,7 +15,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
 
 /// <summary>
 /// The asking kurin's Звʼязковий asks for a person — by the code the person handed over, or by key
-/// for someone who once stood in the asking kurin. Who answers is <see cref="MembershipAskRouting"/>'s:
+/// for someone who once stood in the asking kurin. Who answers is <see cref="MembershipAskRoutingService"/>'s:
 /// the Звʼязковий of a kurin of the same line, the person themself across the youth and senior lines,
 /// or nobody when they are taken in at once.
 /// </summary>
@@ -30,7 +30,7 @@ public sealed record CreateMembershipRequestCommand(
     MembershipKind MembershipKind,
     Guid? FromKurinKey = null) : IRequest<ServiceResult<MembershipRequestSentDto>>;
 
-public sealed class CreateMembershipRequestCommandValidator : AbstractValidator<CreateMembershipRequestCommand>
+internal sealed class CreateMembershipRequestCommandValidator : AbstractValidator<CreateMembershipRequestCommand>
 {
     public CreateMembershipRequestCommandValidator()
     {
@@ -42,13 +42,13 @@ public sealed class CreateMembershipRequestCommandValidator : AbstractValidator<
     }
 }
 
-public sealed class CreateMembershipRequestCommandHandler
+internal sealed class CreateMembershipRequestCommandHandler
     : IRequestHandler<CreateMembershipRequestCommand, ServiceResult<MembershipRequestSentDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly MembershipMoves _moves;
-    private readonly MembershipAskRouting _routing;
+    private readonly MembershipMoveService _moves;
+    private readonly MembershipAskRoutingService _routing;
     private readonly IDomainEventPublisher _events;
     private readonly ICurrentUserContext _currentUser;
     private readonly IAccessChangeStore _accessChanges;
@@ -57,8 +57,8 @@ public sealed class CreateMembershipRequestCommandHandler
     public CreateMembershipRequestCommandHandler(
         IUnitOfWork unitOfWork,
         IMemberModule members,
-        MembershipMoves moves,
-        MembershipAskRouting routing,
+        MembershipMoveService moves,
+        MembershipAskRoutingService routing,
         IDomainEventPublisher events,
         ICurrentUserContext currentUser,
         IAccessChangeStore accessChanges,

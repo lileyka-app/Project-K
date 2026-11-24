@@ -4,16 +4,16 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.IdentityModule;
+using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 
 /// <summary>The administrators' inbox beside the applications: every request still waiting and the latest settled ones, newest first.</summary>
 public sealed record GetKurinBranchRequestsQuery : IRequest<ServiceResult<IReadOnlyList<KurinBranchRequestDto>>>;
 
-public sealed class GetKurinBranchRequestsQueryHandler
+internal sealed class GetKurinBranchRequestsQueryHandler
     : IRequestHandler<GetKurinBranchRequestsQuery, ServiceResult<IReadOnlyList<KurinBranchRequestDto>>>
 {
     /// <summary>How many settled requests the inbox keeps showing under the waiting ones.</summary>
@@ -21,11 +21,13 @@ public sealed class GetKurinBranchRequestsQueryHandler
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly UserManager<AppUser> _userManager;
+    private readonly KurinBranchRequesterService _requesters;
 
-    public GetKurinBranchRequestsQueryHandler(IUnitOfWork unitOfWork, UserManager<AppUser> userManager)
+    public GetKurinBranchRequestsQueryHandler(IUnitOfWork unitOfWork, UserManager<AppUser> userManager, KurinBranchRequesterService requesters)
     {
         _unitOfWork = unitOfWork;
         _userManager = userManager;
+        _requesters = requesters;
     }
 
     public async Task<ServiceResult<IReadOnlyList<KurinBranchRequestDto>>> Handle(GetKurinBranchRequestsQuery request, CancellationToken cancellationToken)
@@ -50,7 +52,7 @@ public sealed class GetKurinBranchRequestsQueryHandler
 
             if (!names.TryGetValue(asked.RequestedByUserKey, out var name))
             {
-                name = names[asked.RequestedByUserKey] = await KurinBranchRequesterNames.NameOfAsync(_userManager, asked);
+                name = names[asked.RequestedByUserKey] = await _requesters.NameOfAsync(asked);
             }
 
             responses.Add(asked.ToDto(kurin, name));

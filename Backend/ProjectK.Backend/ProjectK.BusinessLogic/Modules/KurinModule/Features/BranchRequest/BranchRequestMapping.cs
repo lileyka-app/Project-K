@@ -5,7 +5,7 @@ using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 
 /// <summary>A kurin's request to change its гілки, as the kurin and the administrator read it.</summary>
-public static class BranchRequestMapping
+internal static class BranchRequestMapping
 {
     public static KurinBranchRequestDto ToDto(this KurinBranchRequest request, KurinEntity kurin, string? requestedByName) => new(
         KurinBranchRequestKey: request.KurinBranchRequestKey,

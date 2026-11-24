@@ -34,7 +34,7 @@ public class GetKurinsHandlerTests
             .ReturnsAsync(new Dictionary<Guid, int>());
         _unitOfWorkMock.Setup(uow => uow.Memberships).Returns(_membershipRepositoryMock.Object);
 
-        _handler = new GetKurinsQueryHandler(_unitOfWorkMock.Object, _links, CreateCache(), new MembershipDirectory(_unitOfWorkMock.Object));
+        _handler = new GetKurinsQueryHandler(_unitOfWorkMock.Object, _links, CreateCache(), new MembershipService(_unitOfWorkMock.Object));
     }
 
     [Fact]

@@ -20,7 +20,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 /// </summary>
 public sealed record DeleteGroupCommand(Guid GroupKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCommand, ServiceResult<Unit>>
+internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBackendCache _cache;
