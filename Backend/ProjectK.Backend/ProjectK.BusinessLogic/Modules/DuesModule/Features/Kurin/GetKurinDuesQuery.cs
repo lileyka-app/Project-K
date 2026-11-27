@@ -25,7 +25,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
     private readonly DuesAccessService _access;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDuesChargeService _accrual;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
     private readonly IResourceAccessService _resourceAccess;
     private readonly TimeProvider _time;
@@ -39,7 +39,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         DuesAccessService access,
         IUnitOfWork unitOfWork,
         IDuesChargeService accrual,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         IMemberModule members,
         IResourceAccessService resourceAccess,
         TimeProvider time,
@@ -50,7 +50,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         _access = access;
         _unitOfWork = unitOfWork;
         _accrual = accrual;
-        _memberships = memberships;
+        _kurin = memberships;
         _members = members;
         _resourceAccess = resourceAccess;
         _time = time;

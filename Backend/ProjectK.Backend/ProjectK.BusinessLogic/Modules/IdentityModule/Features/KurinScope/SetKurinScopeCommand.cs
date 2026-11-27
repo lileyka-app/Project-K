@@ -31,18 +31,18 @@ internal sealed class SetKurinScopeCommandHandler : IRequestHandler<SetKurinScop
     private readonly UserManager<AppUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILoginResponseService _loginResponseService;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
 
     public SetKurinScopeCommandHandler(
         UserManager<AppUser> userManager,
         IUnitOfWork unitOfWork,
         ILoginResponseService loginResponseService,
-        IMembershipDirectory memberships)
+        IKurinModule memberships)
     {
         _userManager = userManager;
         _unitOfWork = unitOfWork;
         _loginResponseService = loginResponseService;
-        _memberships = memberships;
+        _kurin = memberships;
     }
 
     public async Task<ServiceResult<LoginUserDto>> Handle(
@@ -83,7 +83,7 @@ internal sealed class SetKurinScopeCommandHandler : IRequestHandler<SetKurinScop
 
             if (!isAdmin)
             {
-                var belongsTo = await _memberships.GetKurinKeysForAccountAsync(user.Id, cancellationToken);
+                var belongsTo = await _kurin.GetKurinKeysForAccountAsync(user.Id, cancellationToken);
                 if (!belongsTo.Contains(request.KurinKey.Value))
                 {
                     return ServiceResult<LoginUserDto>.Failure(

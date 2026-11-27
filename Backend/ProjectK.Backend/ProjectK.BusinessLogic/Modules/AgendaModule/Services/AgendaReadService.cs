@@ -12,17 +12,13 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 internal sealed class AgendaReadService
 {
     private readonly IUnitOfWork _uow;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IOfficeDirectory _offices;
-    private readonly IKurinTagDirectory _tags;
+    private readonly IKurinModule _kurin;
     private readonly AgendaRosterService _roster;
 
-    public AgendaReadService(IUnitOfWork uow, IMembershipDirectory memberships, IOfficeDirectory offices, IKurinTagDirectory tags, AgendaRosterService roster)
+    public AgendaReadService(IUnitOfWork uow, IKurinModule memberships, AgendaRosterService roster)
     {
         _uow = uow;
-        _memberships = memberships;
-        _offices = offices;
-        _tags = tags;
+        _kurin = memberships;
         _roster = roster;
     }
 

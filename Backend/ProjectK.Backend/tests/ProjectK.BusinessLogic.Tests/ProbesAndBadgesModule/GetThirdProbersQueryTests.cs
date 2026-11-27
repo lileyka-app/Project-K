@@ -23,7 +23,7 @@ public class GetThirdProbersQueryTests
     private readonly Mock<IProbeProjectRepository> _projects = new();
     private readonly Mock<IProbeProgressRepository> _progress = new();
     private readonly Mock<IBadgeProgressRepository> _badges = new();
-    private readonly Mock<IMembershipDirectory> _members = new();
+    private readonly Mock<IKurinModule> _members = new();
     private readonly Mock<IMemberProbeSequenceService> _line = new();
     private readonly Mock<IProbesAndBadgesAccessService> _access = new();
     private readonly Guid _kurinKey = Guid.NewGuid();

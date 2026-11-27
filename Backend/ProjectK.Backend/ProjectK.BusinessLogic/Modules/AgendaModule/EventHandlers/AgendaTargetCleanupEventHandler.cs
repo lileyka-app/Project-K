@@ -19,12 +19,12 @@ internal sealed class AgendaTargetCleanupEventHandler :
     INotificationHandler<DomainEventNotification<KurinTagRemoved>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IOfficeDirectory _offices;
+    private readonly IKurinModule _kurin;
 
-    public AgendaTargetCleanupEventHandler(IUnitOfWork unitOfWork, IOfficeDirectory offices)
+    public AgendaTargetCleanupEventHandler(IUnitOfWork unitOfWork, IKurinModule offices)
     {
         _unitOfWork = unitOfWork;
-        _offices = offices;
+        _kurin = offices;
     }
 
     public Task Handle(DomainEventNotification<MembersRemoved> notification, CancellationToken cancellationToken)
@@ -34,7 +34,7 @@ internal sealed class AgendaTargetCleanupEventHandler :
     public async Task Handle(DomainEventNotification<GroupDissolved> notification, CancellationToken cancellationToken)
     {
         var (kurinKey, groupKey, _) = notification.Event;
-        var leadershipKeys = (await _offices.GetLeadershipsInKurinAsync(kurinKey, cancellationToken))
+        var leadershipKeys = (await _kurin.GetLeadershipsInKurinAsync(kurinKey, cancellationToken))
             .Where(leadership => leadership.GroupKey == groupKey)
             .Select(leadership => leadership.LeadershipKey);
 

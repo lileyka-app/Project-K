@@ -15,10 +15,10 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// </summary>
 internal sealed class PlastLevelDutyService
 {
-    private readonly IMembershipDirectory _memberships;
+    private readonly IMembershipService _memberships;
     private readonly IMemberModule _members;
 
-    public PlastLevelDutyService(IMembershipDirectory memberships, IMemberModule members)
+    public PlastLevelDutyService(IMembershipService memberships, IMemberModule members)
     {
         _memberships = memberships;
         _members = members;

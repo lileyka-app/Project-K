@@ -17,7 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// reaching the whole kurin or the гуртки they lead, and their own tags when the kurin shows people
 /// theirs. Whoever may manage tags sees them all. Every read that hands tags out goes through here.
 /// </summary>
-internal sealed class KurinTagVisibilityService : IKurinTagVisibility
+internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;

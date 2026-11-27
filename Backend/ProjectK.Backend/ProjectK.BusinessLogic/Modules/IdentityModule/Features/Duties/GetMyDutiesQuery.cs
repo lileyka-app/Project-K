@@ -32,7 +32,7 @@ internal sealed class GetMyDutiesQueryHandler : IRequestHandler<GetMyDutiesQuery
     private readonly IAgendaModule _viewers;
     private readonly IDuesModule _dues;
     private readonly IScoreModule _score;
-    private readonly IKurinModule _kurins;
+    private readonly IKurinModule _kurin;
     private readonly IProbesAndBadgesModule _progress;
     private readonly IPermissionService _permissions;
     private readonly IUnitOfWork _unitOfWork;
@@ -51,7 +51,7 @@ internal sealed class GetMyDutiesQueryHandler : IRequestHandler<GetMyDutiesQuery
         _viewers = viewers;
         _dues = dues;
         _score = score;
-        _kurins = kurins;
+        _kurin = kurins;
         _progress = progress;
         _permissions = permissions;
         _unitOfWork = unitOfWork;
@@ -77,7 +77,7 @@ internal sealed class GetMyDutiesQueryHandler : IRequestHandler<GetMyDutiesQuery
             var found = new List<PendingDutyModel>();
             found.AddRange(await _dues.GetDutiesAsync(viewer, cancellationToken));
             found.AddRange(await _score.GetDutiesAsync(viewer, cancellationToken));
-            found.AddRange(await _kurins.GetDutiesAsync(viewer, cancellationToken));
+            found.AddRange(await _kurin.GetDutiesAsync(viewer, cancellationToken));
             found.AddRange(await _progress.GetDutiesAsync(viewer, cancellationToken));
 
             // By kind, not by the order the modules are asked in; OrderBy is stable, so a module's own order stays.

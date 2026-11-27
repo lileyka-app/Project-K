@@ -27,12 +27,11 @@ public class GetAssignTargetsHandlerTests
     private const CapabilityScope N = CapabilityScope.None;
 
     private readonly Mock<IUnitOfWork> _uow = new();
-    private readonly Mock<IMembershipDirectory> _people = new();
+    private readonly Mock<IKurinModule> _people = new();
     private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<IGroupRepository> _groupRepo = new();
     private readonly Mock<ILeadershipRepository> _leadershipRepo = new();
     private readonly Mock<IKurinTagRepository> _tagRepo = new();
-    private readonly Mock<IKurinTagDirectory> _tags = new();
     private readonly KurinTag _novices;
     private readonly GetAssignTargetsQueryHandler _handler;
 
@@ -81,11 +80,11 @@ public class GetAssignTargetsHandlerTests
         _novices = new KurinTag { KurinKey = _kurinKey, Name = "Новики", ColorHex = "#2F855A" };
         _uow.Setup(u => u.KurinTags).Returns(_tagRepo.Object);
         _tagRepo.Setup(r => r.GetForKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([_novices]);
-        _tags.Setup(t => t.GetTagsAsync(_kurinKey, It.IsAny<CancellationToken>()))
+        _people.Setup(t => t.GetTagsAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([new ProjectK.Common.Models.KurinModule.KurinTagSummaryModel(_novices.KurinTagKey, _novices.Name, _novices.ColorHex)]);
         TagsOn(true);
 
-        _handler = new GetAssignTargetsQueryHandler(_people.Object, _access.Object, _tags.Object, KurinDirectories.Over(_uow.Object), new OfficeService(_uow.Object));
+        _handler = new GetAssignTargetsQueryHandler(KurinDoor.Over(_people.Object, kurins: new KurinService(_uow.Object), offices: new OfficeService(_uow.Object)), _access.Object);
     }
 
     private void Reach(CapabilityScope kurin, CapabilityScope groups, CapabilityScope members, CapabilityScope provid, params Guid[] led) =>
@@ -97,7 +96,7 @@ public class GetAssignTargetsHandlerTests
             .ReturnsAsync(new AgendaAssignScopeModel(N, N, N, N, new HashSet<Guid>(), _viewerUserKey, tags));
 
     private void TagsOn(bool enabled) =>
-        _tags.Setup(v => v.IsEnabledAsync(_kurinKey, It.IsAny<CancellationToken>()))
+        _people.Setup(v => v.IsEnabledAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(enabled);
 
     /// <summary>

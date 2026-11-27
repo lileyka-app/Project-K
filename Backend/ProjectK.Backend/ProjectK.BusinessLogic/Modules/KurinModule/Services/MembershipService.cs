@@ -8,7 +8,7 @@ using ProjectK.Common.Models.KurinModule;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <inheritdoc />
-internal sealed class MembershipService : IMembershipDirectory
+internal sealed class MembershipService : IMembershipService
 {
     private readonly IUnitOfWork _unitOfWork;
 

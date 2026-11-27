@@ -2,10 +2,10 @@ using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
 
-namespace ProjectK.Common.Contracts.KurinModule;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <summary>Whose tags the viewer sees, and the kurin's tag switches. See <c>KurinTagVisibility</c>.</summary>
-public interface IKurinTagVisibility
+internal interface IKurinTagVisibilityService
 {
     /// <summary>The kurin's switches with its defaults filled in; null when there is no such kurin.</summary>
     Task<KurinTagSettingsStateModel?> SettingsAsync(Guid kurinKey, CancellationToken cancellationToken = default);

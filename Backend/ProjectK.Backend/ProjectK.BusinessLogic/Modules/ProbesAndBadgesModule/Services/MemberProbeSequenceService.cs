@@ -13,19 +13,16 @@ internal sealed class MemberProbeSequenceService : IMemberProbeSequenceService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IProbeCatalogService _catalog;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IGroupProbeEditions _groupEditions;
+    private readonly IKurinModule _kurin;
 
     public MemberProbeSequenceService(
         IUnitOfWork unitOfWork,
         IProbeCatalogService catalog,
-        IMembershipDirectory memberships,
-        IGroupProbeEditions groupEditions)
+        IKurinModule memberships)
     {
         _unitOfWork = unitOfWork;
         _catalog = catalog;
-        _memberships = memberships;
-        _groupEditions = groupEditions;
+        _kurin = memberships;
     }
 
     public async Task<IReadOnlyList<ProbeSummaryDto>> ForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default)
@@ -95,13 +92,13 @@ internal sealed class MemberProbeSequenceService : IMemberProbeSequenceService
         Guid memberKey,
         CancellationToken cancellationToken)
     {
-        if ((await _memberships.FindInYouthKurinAsync(memberKey, cancellationToken))?.KurinKey is not { } kurinKey)
+        if ((await _kurin.FindInYouthKurinAsync(memberKey, cancellationToken))?.KurinKey is not { } kurinKey)
         {
             return null;
         }
 
         var progress = Statuses(await _unitOfWork.ProbeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken));
-        var groupEdition = await _groupEditions.ForMemberAsync(memberKey, kurinKey, cancellationToken);
+        var groupEdition = await _kurin.ForMemberAsync(memberKey, kurinKey, cancellationToken);
 
         return (ProbeSequenceRules.Of(_catalog.GetProbeSummaries(), progress, groupEdition), progress);
     }

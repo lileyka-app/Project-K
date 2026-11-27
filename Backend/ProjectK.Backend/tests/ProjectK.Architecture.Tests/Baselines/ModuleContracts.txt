@@ -1,13 +1,6 @@
 IAccessChangeStore
 ICurrentPermissions
-IGroupProbeEditions
 IKurinAccessPolicyReader
-IKurinDirectory
-IKurinFounderWriter
-IKurinTagDirectory
-IKurinTagVisibility
 IMemberFieldAccess
-IMembershipDirectory
-IOfficeDirectory
 IReauthentication
 IResourceScopeReader

@@ -467,9 +467,9 @@ public class SensitiveChangeRefreshTokenInvalidationTests
     }
 
     /// <summary>Where the target actually stands, which is what the check reads.</summary>
-    private static IMembershipDirectory StandingIn(Guid userKey, params Guid[] kurinKeys)
+    private static IKurinModule StandingIn(Guid userKey, params Guid[] kurinKeys)
     {
-        var directory = new Mock<IMembershipDirectory>();
+        var directory = new Mock<IKurinModule>();
         directory
             .Setup(x => x.GetKurinKeysForAccountAsync(userKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(kurinKeys);

@@ -17,9 +17,9 @@ internal sealed class KurinTagAssignmentService
 {
     private readonly IUnitOfWork _uow;
     private readonly IJournalModule _audit;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IMembershipService _memberships;
 
-    public KurinTagAssignmentService(IUnitOfWork uow, IJournalModule audit, IMembershipDirectory memberships)
+    public KurinTagAssignmentService(IUnitOfWork uow, IJournalModule audit, IMembershipService memberships)
     {
         _uow = uow;
         _audit = audit;

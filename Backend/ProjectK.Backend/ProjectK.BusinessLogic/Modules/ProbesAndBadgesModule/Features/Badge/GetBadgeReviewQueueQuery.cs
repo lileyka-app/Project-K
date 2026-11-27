@@ -18,7 +18,7 @@ public sealed record GetBadgeReviewQueueQuery(Guid KurinKey) : IRequest<ServiceR
 internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadgeReviewQueueQuery, ServiceResult<IEnumerable<BadgeProgressDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IResourceScopeReader _scopeReader;
     private readonly IBlobReadLinkService _links;
@@ -27,14 +27,14 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
 
     public GetBadgeReviewQueueQueryHandler(
         IUnitOfWork unitOfWork,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         ICurrentUserContext currentUserContext,
         IBlobReadLinkService links,
         ICurrentPermissions permissions,
         IResourceScopeReader scopeReader)
     {
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
+        _kurin = memberships;
         _currentUserContext = currentUserContext;
         _scopeReader = scopeReader;
         _links = links;
@@ -64,7 +64,7 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
             allowedGroupKeys = await _scopeReader.GetLedGroupKeysAsync(_currentUserContext.UserId.Value, request.KurinKey, cancellationToken);
         }
 
-        var membersInKurin = await _memberships.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
+        var membersInKurin = await _kurin.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
         var membersDict = membersInKurin.ToDictionary(m => m.MemberKey);
 
         var filteredMembers = allowedGroupKeys != null

@@ -34,16 +34,16 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 internal sealed class DuesChargeService : IDuesChargeService
 {
     private readonly IUnitOfWork _dues;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
     private readonly IDuesKurinService _shape;
     private readonly DuesKraiService _krai;
 
-    public DuesChargeService(IUnitOfWork dues, IMembershipDirectory memberships, TimeProvider time, IKraiModule profiles, IDuesKurinService shape, DuesKraiService krai)
+    public DuesChargeService(IUnitOfWork dues, IKurinModule memberships, TimeProvider time, IKraiModule profiles, IDuesKurinService shape, DuesKraiService krai)
     {
         _dues = dues;
-        _memberships = memberships;
+        _kurin = memberships;
         _time = time;
         _profiles = profiles;
         _shape = shape;
@@ -58,7 +58,7 @@ internal sealed class DuesChargeService : IDuesChargeService
             return;
         }
 
-        var memberships = await _memberships.GetInKurinAsync(kurinKey, cancellationToken);
+        var memberships = await _kurin.GetInKurinAsync(kurinKey, cancellationToken);
         var pricing = await PricingAsync(kurinKey, rates, cancellationToken);
         var charged = await ChargedAsync(kurinKey, cancellationToken);
         var krai = await _krai.ForKurinAsync(kurinKey, cancellationToken);
@@ -93,7 +93,7 @@ internal sealed class DuesChargeService : IDuesChargeService
         }
 
         var pricing = await PricingAsync(kurinKey, rates, cancellationToken);
-        var membership = (await _memberships.GetInKurinAsync(kurinKey, cancellationToken))
+        var membership = (await _kurin.GetInKurinAsync(kurinKey, cancellationToken))
             .FirstOrDefault(m => m.MembershipKey == membershipKey && IsCharged(m, groupKey, pricing));
         if (membership is null)
         {
@@ -124,7 +124,7 @@ internal sealed class DuesChargeService : IDuesChargeService
             return;
         }
 
-        var memberships = await _memberships.GetInKurinAsync(kurinKey, cancellationToken);
+        var memberships = await _kurin.GetInKurinAsync(kurinKey, cancellationToken);
         if (await RepriceAsync(kurinKey, pricing, memberships, from, cancellationToken))
         {
             await SaveAsync(cancellationToken);
@@ -224,7 +224,7 @@ internal sealed class DuesChargeService : IDuesChargeService
             return new HashSet<Guid>();
         }
 
-        var history = await _memberships.GetForMembersAsync(arriving.Select(a => a.Membership.MemberKey).Distinct().ToList(), cancellationToken);
+        var history = await _kurin.GetForMembersAsync(arriving.Select(a => a.Membership.MemberKey).Distinct().ToList(), cancellationToken);
         var came = new List<(Guid Arriving, Guid Left, int Quarter)>();
         foreach (var (membership, quarter) in arriving)
         {

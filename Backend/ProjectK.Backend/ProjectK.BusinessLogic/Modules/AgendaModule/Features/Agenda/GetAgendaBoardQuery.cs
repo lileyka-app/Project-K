@@ -49,10 +49,7 @@ internal sealed class GetAgendaBoardQueryHandler
     private static readonly AgendaItemStatus[] Columns = [AgendaItemStatus.Todo, AgendaItemStatus.InProgress, AgendaItemStatus.Done];
 
     private readonly IUnitOfWork _uow;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IOfficeDirectory _offices;
-    private readonly IKurinDirectory _kurins;
-    private readonly IKurinTagDirectory _tags;
+    private readonly IKurinModule _kurin;
     private readonly IAgendaAccessService _access;
     private readonly UserManager<AppUser> _userManager;
     private readonly AgendaNameService _names;
@@ -60,13 +57,10 @@ internal sealed class GetAgendaBoardQueryHandler
     private readonly AgendaRosterService _roster;
 
     public GetAgendaBoardQueryHandler(IUnitOfWork uow,
-        IMembershipDirectory memberships, IOfficeDirectory offices, IKurinDirectory kurins, IKurinTagDirectory tags, IAgendaAccessService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
+        IKurinModule memberships, IAgendaAccessService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
     {
         _uow = uow;
-        _memberships = memberships;
-        _offices = offices;
-        _kurins = kurins;
-        _tags = tags;
+        _kurin = memberships;
         _access = access;
         _userManager = userManager;
         _names = names;

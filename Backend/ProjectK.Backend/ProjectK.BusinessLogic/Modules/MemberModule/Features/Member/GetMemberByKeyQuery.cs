@@ -33,9 +33,7 @@ internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKe
     private readonly IMembershipRepository _memberships;
     private readonly IMentorAssignmentRepository _mentorAssignments;
     private readonly IAccountProvisioningService _accounts;
-    private readonly IKurinTagVisibility _tagVisibility;
-    private readonly IOfficeDirectory _offices;
-    private readonly IMembershipDirectory _membershipRecords;
+    private readonly IKurinModule _kurin;
     private readonly TimeProvider _time;
 
     public GetMemberByKeyQueryHandler(
@@ -45,16 +43,12 @@ internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKe
         IResourceAccessService resourceAccess,
         IUnitOfWork kurinData,
         IAccountProvisioningService accounts,
-        IKurinTagVisibility tagVisibility,
-        IOfficeDirectory offices,
-        IMembershipDirectory membershipRecords,
+        IKurinModule tagVisibility,
         TimeProvider time)
     {
-        _offices = offices;
-        _membershipRecords = membershipRecords;
         _time = time;
         _accounts = accounts;
-        _tagVisibility = tagVisibility;
+        _kurin = tagVisibility;
         _unitOfWork = kurinData;
         _links = links;
         _currentUserContext = currentUserContext;
@@ -76,7 +70,7 @@ internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKe
         var here = placement.FirstOrDefault(m => m.KurinKey == _currentUserContext.KurinKey)
             ?? placement.FirstOrDefault();
 
-        var offices = await _offices.GetHeldByMemberAsync(member.MemberKey, cancellationToken);
+        var offices = await _kurin.GetHeldByMemberAsync(member.MemberKey, cancellationToken);
         var memberResponse = member.ToDto(_links, offices);
         memberResponse.KurinKey = here?.KurinKey ?? Guid.Empty;
         memberResponse.GroupKey = here?.GroupKey ?? Guid.Empty;
@@ -84,7 +78,7 @@ internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKe
         // The улад as seen in this kurin: a confirmed senior ступінь outweighs it, else its гілка decides.
         var branchHere = here is null
             ? null
-            : (await _membershipRecords.GetForMemberAsync(member.MemberKey, cancellationToken))
+            : (await _kurin.GetForMemberAsync(member.MemberKey, cancellationToken))
                 .FirstOrDefault(m => m.IsCurrent && m.KurinKey == here.KurinKey)?.Branch;
         memberResponse.Ulad = UladRules.Of(PlastLevelHistoryRules.CountingLevels(member.PlastLevelHistory, member.LatestPlastLevel), branchHere);
         memberResponse.IsAdult = AdulthoodRules.IsAdult(member.DateOfBirth, DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime));
@@ -100,7 +94,7 @@ internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKe
         memberResponse.MaskFor(await _fieldAccess.ForViewerAsync(cancellationToken), here?.GroupKey);
         if (here is not null)
         {
-            await _tagVisibility.FillAsync(here.KurinKey, [memberResponse], cancellationToken);
+            await _kurin.FillAsync(here.KurinKey, [memberResponse], cancellationToken);
         }
 
         // Whether the invitation is still waiting is for whoever may act on it: the people who may edit them.

@@ -13,27 +13,23 @@ namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 internal static class Agendas
 {
     /// <summary>The read service itself, for a handler inside the agenda module.</summary>
-    public static AgendaReadService Reads(IUnitOfWork unitOfWork, IMembershipDirectory? memberships = null)
+    public static AgendaReadService Reads(IUnitOfWork unitOfWork, IKurinModule? memberships = null)
     {
-        var people = memberships ?? Mock.Of<IMembershipDirectory>();
-        var offices = new OfficeService(unitOfWork);
-        var tags = KurinDirectories.TagsOver(unitOfWork);
-        return new AgendaReadService(unitOfWork, people, offices, tags, new AgendaRosterService(people, offices, tags));
+        var people = memberships ?? Mock.Of<IKurinModule>();
+        return new AgendaReadService(unitOfWork, KurinDirectories.Reads(unitOfWork, people), new AgendaRosterService(people));
     }
 
     /// <summary>The agenda's door over the same reads, for another module; it sees no accounts.</summary>
-    public static IAgendaModule Over(IUnitOfWork unitOfWork, IMembershipDirectory? memberships = null)
+    public static IAgendaModule Over(IUnitOfWork unitOfWork, IKurinModule? memberships = null)
         => Door(Reads(unitOfWork, memberships), memberships);
 
     /// <summary>The agenda's door over <paramref name="reads"/> and, when given, <paramref name="viewers"/>.</summary>
-    public static IAgendaModule Door(AgendaReadService reads, IMembershipDirectory? memberships = null, AgendaViewerService? viewers = null)
+    public static IAgendaModule Door(AgendaReadService reads, IKurinModule? memberships = null, AgendaViewerService? viewers = null)
         => new BusinessLogic.Modules.AgendaModule.AgendaModule(
             reads,
             viewers ?? new AgendaViewerService(
                 Mock.Of<ICurrentMember>(),
-                memberships ?? Mock.Of<IMembershipDirectory>(),
+                memberships ?? Mock.Of<IKurinModule>(),
                 Mock.Of<IMemberModule>(),
-                Mock.Of<IOfficeDirectory>(),
-                Mock.Of<IKurinTagDirectory>(),
                 Mock.Of<IResourceScopeReader>()));
 }

@@ -110,7 +110,7 @@ public class GetMyDutiesQueryTests
 
     private GetMyDutiesQueryHandler Handler()
     {
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>()))
             .ReturnsAsync([Standing]);
         var members = new Mock<IMemberModule>();
@@ -119,26 +119,22 @@ public class GetMyDutiesQueryTests
         memberships.Setup(m => m.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
         members.Setup(m => m.GetWaitingLevelsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> keys, CancellationToken _) => _waitingLevels.Where(l => keys.Contains(l.MemberKey)).ToList());
-        var offices = new Mock<IOfficeDirectory>();
-        offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
+        memberships.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync([new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi)]);
-        var scopes = new AgendaViewerService(new CurrentMemberService(_user.Object, members.Object, memberships.Object), memberships.Object, members.Object, offices.Object, Mock.Of<IKurinTagDirectory>(), Mock.Of<IResourceScopeReader>());
+        var scopes = new AgendaViewerService(new CurrentMemberService(_user.Object, members.Object, memberships.Object), memberships.Object, members.Object, Mock.Of<IResourceScopeReader>());
 
         var permissions = new Mock<IPermissionService>();
         permissions.Setup(p => p.ResolveAsync(It.IsAny<IEnumerable<string>>(), Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _permissions);
 
-        var kurins = KurinDirectories.Over(_unitOfWork.Object);
+        var kurins = KurinDirectories.Over(_unitOfWork.Object, memberships.Object);
         var agenda = Agendas.Over(_unitOfWork.Object, memberships.Object);
-        var books = new KurinScoreService(_score.Object, agenda, kurins, memberships.Object, members.Object, Mock.Of<IScoreFactService>(), _time);
+        var books = new KurinScoreService(_score.Object, agenda, kurins, members.Object, Mock.Of<IScoreFactService>(), _time);
 
         var score = new BusinessLogic.Modules.ScoreModule.ScoreModule(new ScoreDutyService(books, agenda, Mock.Of<IKraiModule>(), kurins, _time), books);
         var dues = new BusinessLogic.Modules.DuesModule.DuesModule(
             new DuesReadService(new KurinDuesService(_dues.Object, Mock.Of<IDuesChargeService>()), _time, Mock.Of<IKraiModule>(), new DuesKraiService(Mock.Of<IKraiModule>())),
             new DuesDutyService(_dues.Object, kurins));
-        var kurinDoor = new BusinessLogic.Modules.KurinModule.KurinModule(
-            Mock.Of<IKurinDirectory>(), Mock.Of<IKurinTagDirectory>(), Mock.Of<IKurinTagVisibility>(), memberships.Object,
-            Mock.Of<IOfficeDirectory>(), Mock.Of<IGroupProbeEditions>(), Mock.Of<IKurinFounderWriter>(),
-            new PlastLevelDutyService(memberships.Object, members.Object));
+        var kurinDoor = KurinDoor.Over(memberships.Object, duties: new PlastLevelDutyService(KurinDoor.Face<IMembershipService>(memberships.Object), members.Object));
         var progress = new BusinessLogic.Modules.ProbesAndBadgesModule.ProbesAndBadgesModule(null!, null!, null!, null!, null!, new BadgeDutyService(memberships.Object, new MemberProgressService(_unitOfWork.Object)));
 
         return new GetMyDutiesQueryHandler(Agendas.Door(Agendas.Reads(_unitOfWork.Object, memberships.Object), memberships.Object, scopes), dues, score, kurinDoor, progress, permissions.Object, _unitOfWork.Object, _user.Object);

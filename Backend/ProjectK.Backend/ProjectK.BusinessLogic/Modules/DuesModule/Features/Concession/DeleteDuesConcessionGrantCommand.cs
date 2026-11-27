@@ -15,14 +15,14 @@ internal sealed class DeleteDuesConcessionGrantCommandHandler : IRequestHandler<
 {
     private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly DuesConcessionGrantService _grants;
 
-    public DeleteDuesConcessionGrantCommandHandler(DuesAccessService access, IUnitOfWork dues, IMembershipDirectory memberships, DuesConcessionGrantService grants)
+    public DeleteDuesConcessionGrantCommandHandler(DuesAccessService access, IUnitOfWork dues, IKurinModule memberships, DuesConcessionGrantService grants)
     {
         _access = access;
         _dues = dues;
-        _memberships = memberships;
+        _kurin = memberships;
         _grants = grants;
     }
 

@@ -21,7 +21,7 @@ public class CurrentMemberPersonTests
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(User);
-        var directory = new Mock<IMembershipDirectory>();
+        var directory = new Mock<IKurinModule>();
         directory.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(memberships);
         var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
@@ -66,7 +66,7 @@ public class CurrentMemberPersonTests
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(User);
 
-        (await new CurrentMemberService(user.Object, members.Object, Mock.Of<IMembershipDirectory>()).ReadMemberAsync(CancellationToken.None)).Should().BeNull();
+        (await new CurrentMemberService(user.Object, members.Object, Mock.Of<IKurinModule>()).ReadMemberAsync(CancellationToken.None)).Should().BeNull();
     }
 
     [Fact]

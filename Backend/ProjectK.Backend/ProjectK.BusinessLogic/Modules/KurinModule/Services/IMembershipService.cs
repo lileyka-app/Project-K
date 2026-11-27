@@ -2,14 +2,14 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Models.KurinModule;
 
-namespace ProjectK.Common.Contracts.KurinModule;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <summary>
 /// What the kurin module will tell others about a person's belonging. The counterpart of
 /// <c>IMemberDirectory</c>: that one answers "who is this person", this one answers "where have they
 /// been", and no other module reads the membership table to do it.
 /// </summary>
-public interface IMembershipDirectory
+internal interface IMembershipService
 {
     /// <summary>
     /// Every kurin this person has belonged to, current first and then by when they joined. Past

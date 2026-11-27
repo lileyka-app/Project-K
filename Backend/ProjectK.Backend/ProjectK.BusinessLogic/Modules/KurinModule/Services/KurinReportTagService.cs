@@ -13,9 +13,9 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 internal sealed class KurinReportTagService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinTagVisibility _tags;
+    private readonly IKurinTagVisibilityService _tags;
 
-    public KurinReportTagService(IUnitOfWork unitOfWork, IKurinTagVisibility tags)
+    public KurinReportTagService(IUnitOfWork unitOfWork, IKurinTagVisibilityService tags)
     {
         _unitOfWork = unitOfWork;
         _tags = tags;

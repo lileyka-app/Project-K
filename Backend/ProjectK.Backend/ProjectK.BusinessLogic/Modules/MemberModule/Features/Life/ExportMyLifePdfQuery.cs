@@ -39,7 +39,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
     private readonly ICurrentMember _owner;
     private readonly ISender _sender;
     private readonly IUnitOfWork _members;
-    private readonly IKurinDirectory _kurins;
+    private readonly IKurinModule _kurin;
     private readonly IAwardsCatalogService _honours;
     private readonly IProbesAndBadgesModule _probesAndBadges;
     private readonly ILifeStoryPdfService _renderer;
@@ -49,7 +49,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
         ICurrentMember owner,
         ISender sender,
         IUnitOfWork members,
-        IKurinDirectory kurins,
+        IKurinModule kurins,
         IAwardsCatalogService honours,
         IProbesAndBadgesModule probesAndBadges,
         ILifeStoryPdfService renderer,
@@ -58,7 +58,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
         _owner = owner;
         _sender = sender;
         _members = members;
-        _kurins = kurins;
+        _kurin = kurins;
         _honours = honours;
         _probesAndBadges = probesAndBadges;
         _renderer = renderer;
@@ -123,7 +123,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
         var names = new Dictionary<Guid, IReadOnlyDictionary<OfficeRole, string>>();
         foreach (var kurinKey in offices.Select(o => o.KurinKey).OfType<Guid>().Distinct())
         {
-            if (await _kurins.GetRoleNamesAsync(kurinKey, cancellationToken) is { } own)
+            if (await _kurin.GetRoleNamesAsync(kurinKey, cancellationToken) is { } own)
             {
                 names[kurinKey] = own;
             }

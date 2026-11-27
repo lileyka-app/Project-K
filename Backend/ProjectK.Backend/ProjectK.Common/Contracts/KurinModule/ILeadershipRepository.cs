@@ -61,7 +61,7 @@ public interface ILeadershipRepository
     /// the dependency.
     /// </para>
     /// Only the seats: a mentor assignment, which also counts as an office, is folded in by the
-    /// kurin module (<c>MentorOfficeRules</c>), which answers through <see cref="IOfficeDirectory"/>.
+    /// kurin module (<c>MentorOfficeRules</c>), which answers through <see cref="IKurinModule"/>.
     /// </summary>
     Task<IReadOnlyList<OfficeModel>> GetActiveOfficesForAccountInKurinAsync(
         Guid userKey,

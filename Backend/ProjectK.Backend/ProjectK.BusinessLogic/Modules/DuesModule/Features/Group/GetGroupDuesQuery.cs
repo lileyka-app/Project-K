@@ -28,7 +28,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
     private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
     private readonly IDuesChargeService _accrual;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
     private readonly IResourceAccessService _resourceAccess;
     private readonly TimeProvider _time;
@@ -41,7 +41,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
         DuesAccessService access,
         IUnitOfWork dues,
         IDuesChargeService accrual,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         IMemberModule members,
         IResourceAccessService resourceAccess,
         TimeProvider time,
@@ -51,7 +51,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
         _access = access;
         _dues = dues;
         _accrual = accrual;
-        _memberships = memberships;
+        _kurin = memberships;
         _members = members;
         _resourceAccess = resourceAccess;
         _time = time;

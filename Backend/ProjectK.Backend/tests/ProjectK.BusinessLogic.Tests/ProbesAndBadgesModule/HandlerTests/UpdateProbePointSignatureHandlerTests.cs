@@ -21,7 +21,7 @@ public class UpdateProbePointSignatureHandlerTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IMemberModule> _memberDirectoryMock;
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IKurinModule> _memberships = new();
     private readonly Mock<IProbeProgressRepository> _probeProgressRepositoryMock;
     private readonly Mock<IProbePointProgressRepository> _probePointProgressRepositoryMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
@@ -54,7 +54,7 @@ public class UpdateProbePointSignatureHandlerTests
 
         _journal = new JournalRecorder(
             _currentUserContextMock.Object,
-            new CurrentMemberService(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
+            new CurrentMemberService(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IKurinModule>()));
         _journal.Serves(_unitOfWorkMock);
 
         _handler = new UpdateProbePointSignatureCommandHandler(

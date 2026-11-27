@@ -22,10 +22,10 @@ public sealed record SetTagMembersCommand(Guid KurinKey, Guid KurinTagKey, IRead
 internal sealed class SetTagMembersCommandHandler : IRequestHandler<SetTagMembersCommand, ServiceResult<KurinTagDto>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IKurinTagVisibility _visibility;
+    private readonly IKurinTagVisibilityService _visibility;
     private readonly KurinTagAssignmentService _assignments;
 
-    public SetTagMembersCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IJournalModule audit, IMembershipDirectory memberships)
+    public SetTagMembersCommandHandler(IUnitOfWork uow, IKurinTagVisibilityService visibility, IJournalModule audit, IMembershipService memberships)
     {
         _uow = uow;
         _visibility = visibility;

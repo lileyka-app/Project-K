@@ -37,7 +37,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IKurinCatalogService _kurinCatalog;
@@ -48,7 +48,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
     public SubmitBadgeProgressCommandHandler(
         IUnitOfWork unitOfWork,
         IMemberModule members,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IKurinCatalogService kurinCatalog,
@@ -57,7 +57,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
     {
         _unitOfWork = unitOfWork;
         _members = members;
-        _memberships = memberships;
+        _kurin = memberships;
         _currentUserContext = currentUserContext;
         _events = events;
         _kurinCatalog = kurinCatalog;
@@ -75,7 +75,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
 
         // Someone who stands nowhere is still found, placed in an empty kurin: their вмілість goes on
         // being theirs, and a new one is turned away as not offered rather than as nobody's.
-        var member = await _memberships.FindInYouthKurinAsync(request.MemberKey, cancellationToken)
+        var member = await _kurin.FindInYouthKurinAsync(request.MemberKey, cancellationToken)
             ?? (await _members.FindAsync(request.MemberKey, cancellationToken) is { } person
                 ? new KurinMemberModel(person, Guid.Empty, null)
                 : null);

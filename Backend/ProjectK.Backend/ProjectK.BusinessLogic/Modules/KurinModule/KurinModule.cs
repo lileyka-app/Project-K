@@ -12,29 +12,29 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule;
 
 /// <summary>The kurin's door: answers every face of <see cref="IKurinModule"/> through the module's own services.</summary>
 /// <remarks>
-/// Each face is also registered on its own service, so a consumer that holds one face never reaches
-/// the door; the door is the whole.
+/// Each service is resolved on first use: the identity door asks this one about offices, and this one asks
+/// it about rights, so building every service with the door would close a cycle.
 /// </remarks>
 internal sealed class KurinModule : IKurinModule
 {
-    private readonly IKurinDirectory _kurins;
-    private readonly IKurinTagDirectory _tags;
-    private readonly IKurinTagVisibility _tagVisibility;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IOfficeDirectory _offices;
-    private readonly IGroupProbeEditions _probeEditions;
-    private readonly IKurinFounderWriter _founders;
-    private readonly PlastLevelDutyService _duties;
+    private readonly Lazy<IKurinService> _kurins;
+    private readonly Lazy<IKurinTagService> _tags;
+    private readonly Lazy<IKurinTagVisibilityService> _tagVisibility;
+    private readonly Lazy<IMembershipService> _memberships;
+    private readonly Lazy<IOfficeService> _offices;
+    private readonly Lazy<IGroupProbeEditionService> _probeEditions;
+    private readonly Lazy<IKurinFounderService> _founders;
+    private readonly Lazy<PlastLevelDutyService> _duties;
 
     public KurinModule(
-        IKurinDirectory kurins,
-        IKurinTagDirectory tags,
-        IKurinTagVisibility tagVisibility,
-        IMembershipDirectory memberships,
-        IOfficeDirectory offices,
-        IGroupProbeEditions probeEditions,
-        IKurinFounderWriter founders,
-        PlastLevelDutyService duties)
+        Lazy<IKurinService> kurins,
+        Lazy<IKurinTagService> tags,
+        Lazy<IKurinTagVisibilityService> tagVisibility,
+        Lazy<IMembershipService> memberships,
+        Lazy<IOfficeService> offices,
+        Lazy<IGroupProbeEditionService> probeEditions,
+        Lazy<IKurinFounderService> founders,
+        Lazy<PlastLevelDutyService> duties)
     {
         _kurins = kurins;
         _tags = tags;
@@ -47,137 +47,137 @@ internal sealed class KurinModule : IKurinModule
     }
 
     public Task<IReadOnlyDictionary<Guid, string>> GetGroupNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _kurins.GetGroupNamesAsync(kurinKey, cancellationToken);
+        _kurins.Value.GetGroupNamesAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyDictionary<Guid, GroupSummaryModel>> GetGroupsAsync(IReadOnlyCollection<Guid> groupKeys, CancellationToken cancellationToken = default) =>
-        _kurins.GetGroupsAsync(groupKeys, cancellationToken);
+        _kurins.Value.GetGroupsAsync(groupKeys, cancellationToken);
 
     public Task<KurinTaskArchivePolicyModel?> GetTaskArchivePolicyAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _kurins.GetTaskArchivePolicyAsync(kurinKey, cancellationToken);
+        _kurins.Value.GetTaskArchivePolicyAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyDictionary<OfficeRole, string>?> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _kurins.GetRoleNamesAsync(kurinKey, cancellationToken);
+        _kurins.Value.GetRoleNamesAsync(kurinKey, cancellationToken);
 
     public Task<bool> HasGroupsAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _kurins.HasGroupsAsync(kurinKey, cancellationToken);
+        _kurins.Value.HasGroupsAsync(kurinKey, cancellationToken);
 
     public Task<bool> IsScoreEnabledAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _kurins.IsScoreEnabledAsync(kurinKey, cancellationToken);
+        _kurins.Value.IsScoreEnabledAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyCollection<MinorCardSharingModel>> GetMinorCardSharingAsync(IReadOnlyCollection<Guid> kurinKeys, CancellationToken cancellationToken = default) =>
-        _kurins.GetMinorCardSharingAsync(kurinKeys, cancellationToken);
+        _kurins.Value.GetMinorCardSharingAsync(kurinKeys, cancellationToken);
 
     public Task<bool> IsEnabledAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _tags.IsEnabledAsync(kurinKey, cancellationToken);
+        _tags.Value.IsEnabledAsync(kurinKey, cancellationToken);
 
     public Task<CapabilityScope> GetCarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _tags.GetCarrierScopeAsync(kurinKey, cancellationToken);
+        _tags.Value.GetCarrierScopeAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyList<KurinTagSummaryModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _tags.GetTagsAsync(kurinKey, cancellationToken);
+        _tags.Value.GetTagsAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyList<Guid>> GetTagKeysOfMemberAsync(Guid kurinKey, Guid memberKey, CancellationToken cancellationToken = default) =>
-        _tags.GetTagKeysOfMemberAsync(kurinKey, memberKey, cancellationToken);
+        _tags.Value.GetTagKeysOfMemberAsync(kurinKey, memberKey, cancellationToken);
 
     public Task<IReadOnlyDictionary<Guid, IReadOnlyList<Guid>>> GetCarriersAsync(IReadOnlyCollection<Guid> kurinTagKeys, CancellationToken cancellationToken = default) =>
-        _tags.GetCarriersAsync(kurinTagKeys, cancellationToken);
+        _tags.Value.GetCarriersAsync(kurinTagKeys, cancellationToken);
 
     public Task<KurinTagSettingsStateModel?> SettingsAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _tagVisibility.SettingsAsync(kurinKey, cancellationToken);
+        _tagVisibility.Value.SettingsAsync(kurinKey, cancellationToken);
 
     public Task<bool> CanManageAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _tagVisibility.CanManageAsync(kurinKey, cancellationToken);
+        _tagVisibility.Value.CanManageAsync(kurinKey, cancellationToken);
 
     public Task<Func<Guid?, Guid?, bool>> ShowsTagsOfAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _tagVisibility.ShowsTagsOfAsync(kurinKey, cancellationToken);
+        _tagVisibility.Value.ShowsTagsOfAsync(kurinKey, cancellationToken);
 
     public Task<CapabilityScope> CarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _tagVisibility.CarrierScopeAsync(kurinKey, cancellationToken);
+        _tagVisibility.Value.CarrierScopeAsync(kurinKey, cancellationToken);
 
     public Task FillAsync(Guid kurinKey, IReadOnlyCollection<MemberDto> rows, CancellationToken cancellationToken = default) =>
-        _tagVisibility.FillAsync(kurinKey, rows, cancellationToken);
+        _tagVisibility.Value.FillAsync(kurinKey, rows, cancellationToken);
 
     public Task<IReadOnlyCollection<MembershipDto>> GetForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
-        _memberships.GetForMemberAsync(memberKey, cancellationToken);
+        _memberships.Value.GetForMemberAsync(memberKey, cancellationToken);
 
     public Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipDto>>> GetForMembersAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default) =>
-        _memberships.GetForMembersAsync(memberKeys, cancellationToken);
+        _memberships.Value.GetForMembersAsync(memberKeys, cancellationToken);
 
     public Task<int> CountForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
-        _memberships.CountForMemberAsync(memberKey, cancellationToken);
+        _memberships.Value.CountForMemberAsync(memberKey, cancellationToken);
 
     public Task<IReadOnlyCollection<Guid>> GetCurrentKurinKeysForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
-        _memberships.GetCurrentKurinKeysForMemberAsync(memberKey, cancellationToken);
+        _memberships.Value.GetCurrentKurinKeysForMemberAsync(memberKey, cancellationToken);
 
     public Task<IReadOnlyCollection<KurinMemberModel>> GetMembersInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _memberships.GetMembersInKurinAsync(kurinKey, cancellationToken);
+        _memberships.Value.GetMembersInKurinAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyCollection<KurinMemberModel>> GetMembersInKurinAsync(Guid kurinKey, MemberSelectionModel selection, CancellationToken cancellationToken = default) =>
-        _memberships.GetMembersInKurinAsync(kurinKey, selection, cancellationToken);
+        _memberships.Value.GetMembersInKurinAsync(kurinKey, selection, cancellationToken);
 
     public Task<KurinMemberModel?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
-        _memberships.FindInLatestKurinAsync(memberKey, cancellationToken);
+        _memberships.Value.FindInLatestKurinAsync(memberKey, cancellationToken);
 
     public Task<KurinMemberModel?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
-        _memberships.FindInYouthKurinAsync(memberKey, cancellationToken);
+        _memberships.Value.FindInYouthKurinAsync(memberKey, cancellationToken);
 
     public Task<KurinMemberModel?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default) =>
-        _memberships.FindInLatestKurinByAccountAsync(userKey, cancellationToken);
+        _memberships.Value.FindInLatestKurinByAccountAsync(userKey, cancellationToken);
 
     public Task<KurinMemberModel?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _memberships.FindInKurinByAccountAsync(userKey, kurinKey, cancellationToken);
+        _memberships.Value.FindInKurinByAccountAsync(userKey, kurinKey, cancellationToken);
 
     public Task<IReadOnlyCollection<Guid>> GetKurinKeysForAccountAsync(Guid userKey, CancellationToken cancellationToken = default) =>
-        _memberships.GetKurinKeysForAccountAsync(userKey, cancellationToken);
+        _memberships.Value.GetKurinKeysForAccountAsync(userKey, cancellationToken);
 
     public Task<IReadOnlyCollection<MembershipDto>> GetCurrentForAccountAsync(Guid userKey, CancellationToken cancellationToken = default) =>
-        _memberships.GetCurrentForAccountAsync(userKey, cancellationToken);
+        _memberships.Value.GetCurrentForAccountAsync(userKey, cancellationToken);
 
     public Task<IReadOnlyDictionary<Guid, IReadOnlyCollection<MembershipDto>>> GetCurrentForAccountsAsync(IReadOnlyCollection<Guid> userKeys, CancellationToken cancellationToken = default) =>
-        _memberships.GetCurrentForAccountsAsync(userKeys, cancellationToken);
+        _memberships.Value.GetCurrentForAccountsAsync(userKeys, cancellationToken);
 
     public Task<IReadOnlyCollection<Guid>> GetAccountKeysInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _memberships.GetAccountKeysInKurinAsync(kurinKey, cancellationToken);
+        _memberships.Value.GetAccountKeysInKurinAsync(kurinKey, cancellationToken);
 
     public Task<int> CountCurrentInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _memberships.CountCurrentInKurinAsync(kurinKey, cancellationToken);
+        _memberships.Value.CountCurrentInKurinAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyDictionary<Guid, int>> CountCurrentInKurinsAsync(IReadOnlyCollection<Guid> kurinKeys, CancellationToken cancellationToken = default) =>
-        _memberships.CountCurrentInKurinsAsync(kurinKeys, cancellationToken);
+        _memberships.Value.CountCurrentInKurinsAsync(kurinKeys, cancellationToken);
 
     public Task<IReadOnlyCollection<KurinMembershipModel>> GetInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _memberships.GetInKurinAsync(kurinKey, cancellationToken);
+        _memberships.Value.GetInKurinAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyCollection<MemberLookupDto>> GetLookupByKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _memberships.GetLookupByKurinAsync(kurinKey, cancellationToken);
+        _memberships.Value.GetLookupByKurinAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyCollection<OfficeModel>> GetForAccountInKurinAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _offices.GetForAccountInKurinAsync(userKey, kurinKey, cancellationToken);
+        _offices.Value.GetForAccountInKurinAsync(userKey, kurinKey, cancellationToken);
 
     public Task<IReadOnlyList<OfficeDto>> GetHeldByMemberAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
-        _offices.GetHeldByMemberAsync(memberKey, cancellationToken);
+        _offices.Value.GetHeldByMemberAsync(memberKey, cancellationToken);
 
     public Task<IReadOnlyList<Guid>> GetLeadershipKeysForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
-        _offices.GetLeadershipKeysForMemberAsync(memberKey, cancellationToken);
+        _offices.Value.GetLeadershipKeysForMemberAsync(memberKey, cancellationToken);
 
     public Task<IReadOnlyList<LeadershipRefModel>> GetLeadershipsInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _offices.GetLeadershipsInKurinAsync(kurinKey, cancellationToken);
+        _offices.Value.GetLeadershipsInKurinAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyDictionary<Guid, IReadOnlyList<Guid>>> GetHolderMemberKeysAsync(IReadOnlyCollection<Guid> leadershipKeys, CancellationToken cancellationToken = default) =>
-        _offices.GetHolderMemberKeysAsync(leadershipKeys, cancellationToken);
+        _offices.Value.GetHolderMemberKeysAsync(leadershipKeys, cancellationToken);
 
     public Task<IReadOnlyList<Guid>> GetHolderAccountKeysAsync(Guid leadershipKey, CancellationToken cancellationToken = default) =>
-        _offices.GetHolderAccountKeysAsync(leadershipKey, cancellationToken);
+        _offices.Value.GetHolderAccountKeysAsync(leadershipKey, cancellationToken);
 
     public Task<string?> ForMemberAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _probeEditions.ForMemberAsync(memberKey, kurinKey, cancellationToken);
+        _probeEditions.Value.ForMemberAsync(memberKey, kurinKey, cancellationToken);
 
     public Task JoinFoundedKurinAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _founders.JoinFoundedKurinAsync(memberKey, kurinKey, cancellationToken);
+        _founders.Value.JoinFoundedKurinAsync(memberKey, kurinKey, cancellationToken);
 
     public Task SeatFounderAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _founders.SeatFounderAsync(memberKey, kurinKey, cancellationToken);
+        _founders.Value.SeatFounderAsync(memberKey, kurinKey, cancellationToken);
 
     public Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default) =>
-        _duties.GetDutiesAsync(viewer, cancellationToken);
+        _duties.Value.GetDutiesAsync(viewer, cancellationToken);
 }

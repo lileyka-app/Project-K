@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -25,11 +26,11 @@ internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinkService _links;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IOfficeDirectory _offices;
+    private readonly IOfficeService _offices;
 
     public GetMyGroupsQueryHandler(
         ICurrentMember me,
-        IOfficeDirectory offices,
+        IOfficeService offices,
         IUnitOfWork unitOfWork,
         IBlobReadLinkService links,
         ICurrentUserContext currentUser,

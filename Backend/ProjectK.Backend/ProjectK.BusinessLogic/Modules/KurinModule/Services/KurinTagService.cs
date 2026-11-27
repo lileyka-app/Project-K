@@ -6,12 +6,12 @@ using ProjectK.Common.Models.KurinModule;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <inheritdoc />
-internal sealed class KurinTagService : IKurinTagDirectory
+internal sealed class KurinTagService : IKurinTagService
 {
-    private readonly IKurinTagVisibility _visibility;
+    private readonly IKurinTagVisibilityService _visibility;
     private readonly IUnitOfWork _unitOfWork;
 
-    public KurinTagService(IKurinTagVisibility visibility, IUnitOfWork unitOfWork)
+    public KurinTagService(IKurinTagVisibilityService visibility, IUnitOfWork unitOfWork)
     {
         _visibility = visibility;
         _unitOfWork = unitOfWork;

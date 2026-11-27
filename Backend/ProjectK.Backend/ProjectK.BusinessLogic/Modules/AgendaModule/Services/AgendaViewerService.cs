@@ -18,26 +18,20 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 internal sealed class AgendaViewerService
 {
     private readonly ICurrentMember _currentMember;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
-    private readonly IOfficeDirectory _offices;
     private readonly IResourceScopeReader _scopeReader;
-    private readonly IKurinTagDirectory _tags;
 
     public AgendaViewerService(
         ICurrentMember currentMember,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         IMemberModule members,
-        IOfficeDirectory offices,
-        IKurinTagDirectory tags,
         IResourceScopeReader scopeReader)
     {
         _currentMember = currentMember;
-        _memberships = memberships;
+        _kurin = memberships;
         _members = members;
-        _offices = offices;
         _scopeReader = scopeReader;
-        _tags = tags;
     }
 
     public async Task<IReadOnlyList<AgendaKurinViewerModel>> GetForCurrentAccountAsync(CancellationToken cancellationToken = default) =>
@@ -55,12 +49,12 @@ internal sealed class AgendaViewerService
             return [];
         }
 
-        var leadershipKeys = await _offices.GetLeadershipKeysForMemberAsync(person.MemberKey, cancellationToken);
+        var leadershipKeys = await _kurin.GetLeadershipKeysForMemberAsync(person.MemberKey, cancellationToken);
         var contexts = new List<AgendaKurinViewerModel>();
 
-        foreach (var membership in (await _memberships.GetCurrentForAccountAsync(userKey, cancellationToken)).OrderBy(m => m.KurinNumber))
+        foreach (var membership in (await _kurin.GetCurrentForAccountAsync(userKey, cancellationToken)).OrderBy(m => m.KurinNumber))
         {
-            var offices = await _offices.GetForAccountInKurinAsync(userKey, membership.KurinKey, cancellationToken);
+            var offices = await _kurin.GetForAccountInKurinAsync(userKey, membership.KurinKey, cancellationToken);
             var roles = offices.Select(o => SystemRoleRules.ForOffice(o.Type, o.Role)).ToList();
             var canSeeWholeKurin = RolePermissionRules.GrantsWholeKurinManagement(roles);
 
@@ -69,7 +63,7 @@ internal sealed class AgendaViewerService
                 : new HashSet<Guid>();
 
             // An item aimed at a tag reaches whoever carries it in that kurin now.
-            var tagKeys = await _tags.GetTagKeysOfMemberAsync(membership.KurinKey, person.MemberKey, cancellationToken);
+            var tagKeys = await _kurin.GetTagKeysOfMemberAsync(membership.KurinKey, person.MemberKey, cancellationToken);
 
             var groups = new HashSet<Guid>(led);
             if (membership.GroupKey is { } ownGroup)

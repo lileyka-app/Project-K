@@ -77,9 +77,9 @@ public static class DependencyInjection
         services.AddSingleton<IAccessChangeStore, AccessChangeStoreService>();
         services.AddScoped<ICurrentPermissions, CurrentPermissionsService>();
         services.AddScoped<IMemberFieldAccess, MemberFieldAccessService>();
-        services.AddScoped<IKurinTagVisibility, KurinTagVisibilityService>();
-        services.AddScoped<IKurinTagDirectory, KurinTagService>();
-        services.AddScoped<IKurinDirectory, KurinService>();
+        services.AddScoped<IKurinTagVisibilityService, KurinTagVisibilityService>();
+        services.AddScoped<IKurinTagService, KurinTagService>();
+        services.AddScoped<IKurinService, KurinService>();
         services.AddScoped<KraiProfileRevisionService>();
         services.AddScoped<MfaEnforcementService>();
         services.AddScoped<ResourceAccessService>();
@@ -95,6 +95,9 @@ public static class DependencyInjection
 
         // Domain events. The in-process delivery is the only thing a broker would replace.
         services.AddScoped<IDomainEventPublisher, DomainEventPublisherService>();
+
+        // The kurin and identity doors take their services as Lazy<T>: they ask each other, and built eagerly they would close a cycle.
+        services.AddScoped(typeof(Lazy<>), typeof(LazyService<>));
 
         services.AddScoped<KurinJournalService>();
         services.AddScoped<IJournalModule, Modules.JournalModule.JournalModule>();
@@ -127,7 +130,7 @@ public static class DependencyInjection
         services.AddScoped<ThirdProbeFileService>();
         services.AddScoped<CampCertificateService>();
         services.AddScoped<IThirdProbeService, ThirdProbeService>();
-        services.AddScoped<IGroupProbeEditions, GroupProbeEditionService>();
+        services.AddScoped<IGroupProbeEditionService, GroupProbeEditionService>();
         services.AddScoped<BadgeDutyService>();
         services.AddScoped<Modules.ProbesAndBadgesModule.ProbesAndBadgesModule>();
         services.AddScoped<IProbesAndBadgesModule>(sp => sp.GetRequiredService<Modules.ProbesAndBadgesModule.ProbesAndBadgesModule>());
@@ -180,14 +183,14 @@ public static class DependencyInjection
 
     private static void AddKurinModule(this IServiceCollection services)
     {
-        services.AddScoped<IMembershipDirectory, MembershipService>();
+        services.AddScoped<IMembershipService, MembershipService>();
         services.AddScoped<PlastLevelDutyService>();
         services.AddScoped<UladChangeRequesterService>();
         services.AddScoped<ProbeEditionStandingService>();
         services.AddScoped<Modules.KurinModule.KurinModule>();
         services.AddScoped<IKurinModule>(sp => sp.GetRequiredService<Modules.KurinModule.KurinModule>());
-        services.AddScoped<IOfficeDirectory, OfficeService>();
-        services.AddScoped<IKurinFounderWriter, KurinFounderService>();
+        services.AddScoped<IOfficeService, OfficeService>();
+        services.AddScoped<IKurinFounderService, KurinFounderService>();
         services.AddScoped<MembershipMoveService>();
         services.AddScoped<MembershipTransferOptionsService>();
         services.AddScoped<ArchiveScopeService>();

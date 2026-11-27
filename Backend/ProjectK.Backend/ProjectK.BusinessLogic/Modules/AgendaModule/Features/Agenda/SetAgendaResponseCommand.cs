@@ -25,16 +25,16 @@ public sealed record SetAgendaResponseCommand(Guid AgendaItemKey, DateTime? Occu
 internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgendaResponseCommand, ServiceResult<AgendaResponsesDto>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IKraiModule _profiles;
     private readonly IAgendaResponseService _rsvps;
 
-    public SetAgendaResponseCommandHandler(IUnitOfWork uow, IMembershipDirectory memberships, IAgendaAccessService access, ICurrentUserContext currentUser, IKraiModule profiles, IAgendaResponseService rsvps)
+    public SetAgendaResponseCommandHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaAccessService access, ICurrentUserContext currentUser, IKraiModule profiles, IAgendaResponseService rsvps)
     {
         _uow = uow;
-        _memberships = memberships;
+        _kurin = memberships;
         _access = access;
         _currentUser = currentUser;
         _profiles = profiles;
@@ -83,7 +83,7 @@ internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgend
         await _uow.SaveChangesAsync(cancellationToken);
 
         var responses = await _uow.AgendaResponses.GetForItemAsync(item.AgendaItemKey, occurrenceKey, cancellationToken);
-        var names = AgendaCreatorRules.FromMembers((await _memberships.GetMembersInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
+        var names = AgendaCreatorRules.FromMembers((await _kurin.GetMembersInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
 
         int? capacity = null;
         var waitlistEnabled = false;

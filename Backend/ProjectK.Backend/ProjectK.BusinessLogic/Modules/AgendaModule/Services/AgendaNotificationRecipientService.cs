@@ -14,22 +14,18 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 /// </summary>
 internal sealed class AgendaNotificationRecipientService
 {
-    private readonly IMembershipDirectory _memberships;
-    private readonly IOfficeDirectory _offices;
-    private readonly IKurinTagDirectory _tags;
+    private readonly IKurinModule _kurin;
 
-    public AgendaNotificationRecipientService(IMembershipDirectory memberships, IOfficeDirectory offices, IKurinTagDirectory tags)
+    public AgendaNotificationRecipientService(IKurinModule memberships)
     {
-        _memberships = memberships;
-        _offices = offices;
-        _tags = tags;
+        _kurin = memberships;
     }
 
     public async Task<IReadOnlyCollection<Guid>> ResolveAsync(AgendaItem item, Guid actorUserKey, CancellationToken cancellationToken)
     {
         // This runs on every agenda write: only the people the targets reach are read, and the
         // whole kurin only when the kurin itself is a target.
-        var members = await _memberships.ReadMembersAsync(item.KurinKey, AgendaMemberSelectionRules.ToNotify(item), cancellationToken);
+        var members = await _kurin.ReadMembersAsync(item.KurinKey, AgendaMemberSelectionRules.ToNotify(item), cancellationToken);
         var recipients = new HashSet<Guid>();
 
         foreach (var assignment in item.Assignments)
@@ -56,10 +52,10 @@ internal sealed class AgendaNotificationRecipientService
                     break;
 
                 case AgendaTargetType.Tag:
-                    var carriers = (await _tags.GetCarriersAsync([assignment.TargetKey], cancellationToken))[assignment.TargetKey];
+                    var carriers = (await _kurin.GetCarriersAsync([assignment.TargetKey], cancellationToken))[assignment.TargetKey];
                     IReadOnlyCollection<KurinMemberModel> carrierAccounts = carriers.Count == 0
                         ? []
-                        : await _memberships.GetMembersInKurinAsync(item.KurinKey, new MemberSelectionModel(carriers.ToList(), [], []), cancellationToken);
+                        : await _kurin.GetMembersInKurinAsync(item.KurinKey, new MemberSelectionModel(carriers.ToList(), [], []), cancellationToken);
                     foreach (var carrier in carrierAccounts)
                     {
                         AddIfLinked(recipients, carrier.UserKey);
@@ -67,7 +63,7 @@ internal sealed class AgendaNotificationRecipientService
                     break;
 
                 case AgendaTargetType.Leadership:
-                    var officeUserKeys = await _offices.GetHolderAccountKeysAsync(assignment.TargetKey, cancellationToken);
+                    var officeUserKeys = await _kurin.GetHolderAccountKeysAsync(assignment.TargetKey, cancellationToken);
                     foreach (var userKey in officeUserKeys)
                     {
                         AddIfLinked(recipients, userKey);

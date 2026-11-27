@@ -30,7 +30,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
     private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly IAgendaModule _agenda;
-    private readonly IKurinDirectory _kurins;
+    private readonly IKurinModule _kurin;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
@@ -40,7 +40,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
         ScoreAccessService access,
         IUnitOfWork score,
         IAgendaModule agenda,
-        IKurinDirectory kurins,
+        IKurinModule kurins,
         ICurrentUserContext currentUser,
         TimeProvider time,
         IKraiModule profiles,
@@ -49,7 +49,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
         _access = access;
         _score = score;
         _agenda = agenda;
-        _kurins = kurins;
+        _kurin = kurins;
         _currentUser = currentUser;
         _time = time;
         _profiles = profiles;
@@ -69,7 +69,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
             return ScoreErrors.NotFound<Unit>("There is no such event, or it does not meet that day.");
         }
 
-        var groupKeys = (await _kurins.GetGroupNamesAsync(request.KurinKey, cancellationToken)).Keys;
+        var groupKeys = (await _kurin.GetGroupNamesAsync(request.KurinKey, cancellationToken)).Keys;
         if (!await _access.MayMarkAnyoneAsync(request.KurinKey, groupKeys, cancellationToken))
         {
             return ScoreErrors.Refused<Unit>();

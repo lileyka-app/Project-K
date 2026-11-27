@@ -24,7 +24,7 @@ namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 public class ChangeAgendaTargetStatusHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uow = new();
-    private readonly Mock<IMembershipDirectory> _people = new();
+    private readonly Mock<IKurinModule> _people = new();
     private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IAgendaItemRepository> _agendaRepo = new();
@@ -76,7 +76,7 @@ public class ChangeAgendaTargetStatusHandlerTests
         _journal = new JournalRecorder(_currentUser.Object).Knows(_youth, _kurinKey, _groupKey, "Марта", "Мельник");
         var events = Mock.Of<IDomainEventPublisher>();
         _handler = new ChangeAgendaTargetStatusCommandHandler(
-            _uow.Object, _people.Object, new OfficeService(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, events, TimeProvider.System, _journal.Audit, new AgendaStatusService(_uow.Object, _journal.Audit, events), new AgendaTargetNameService(_people.Object, new OfficeService(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object)), new AgendaRosterService(_people.Object, new OfficeService(_uow.Object), KurinDirectories.TagsOver(_uow.Object)));
+            _uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), _access.Object, _currentUser.Object, events, TimeProvider.System, _journal.Audit, new AgendaStatusService(_uow.Object, _journal.Audit, events), new AgendaTargetNameService(KurinDirectories.Reads(_uow.Object, _people.Object)), new AgendaRosterService(KurinDirectories.Reads(_uow.Object, _people.Object)));
     }
 
     [Fact]

@@ -28,16 +28,16 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
     ];
 
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IKurinAccessPolicyReader _policies;
 
     public ReviewNotificationRecipientService(
         IUnitOfWork unitOfWork,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         IKurinAccessPolicyReader policies)
     {
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
+        _kurin = memberships;
         _policies = policies;
     }
 
@@ -137,7 +137,7 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
             return;
         }
 
-        var memberToUser = (await _memberships.GetLookupByKurinAsync(kurinKey, cancellationToken))
+        var memberToUser = (await _kurin.GetLookupByKurinAsync(kurinKey, cancellationToken))
             .Where(candidate => candidate.UserKey.HasValue)
             .GroupBy(candidate => candidate.MemberKey)
             .ToDictionary(group => group.Key, group => group.First().UserKey!.Value);

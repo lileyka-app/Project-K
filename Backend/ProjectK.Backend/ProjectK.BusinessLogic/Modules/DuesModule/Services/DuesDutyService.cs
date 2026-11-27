@@ -15,12 +15,12 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 internal sealed class DuesDutyService
 {
     private readonly IUnitOfWork _dues;
-    private readonly IKurinDirectory _kurins;
+    private readonly IKurinModule _kurin;
 
-    public DuesDutyService(IUnitOfWork dues, IKurinDirectory kurins)
+    public DuesDutyService(IUnitOfWork dues, IKurinModule kurins)
     {
         _dues = dues;
-        _kurins = kurins;
+        _kurin = kurins;
     }
 
     public async Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default)
@@ -60,7 +60,7 @@ internal sealed class DuesDutyService
             return duties;
         }
 
-        var groupNames = await _kurins.GetGroupNamesAsync(viewer.KurinKey, cancellationToken);
+        var groupNames = await _kurin.GetGroupNamesAsync(viewer.KurinKey, cancellationToken);
         duties.AddRange(unverified.Select(group => new PendingDutyModel(
             MyDutyKind.EntriesToVerify,
             group.Count(),

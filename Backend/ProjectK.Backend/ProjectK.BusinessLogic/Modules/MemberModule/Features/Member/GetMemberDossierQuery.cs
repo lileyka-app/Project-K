@@ -31,25 +31,22 @@ internal sealed class GetMemberDossierQueryHandler
     : IRequestHandler<GetMemberDossierQuery, ServiceResult<MemberDossierDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IProbesAndBadgesModule _progress;
     private readonly IBlobReadLinkService _links;
     private readonly IMemberFieldAccess _fieldAccess;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IOfficeDirectory _offices;
 
     public GetMemberDossierQueryHandler(
         IUnitOfWork unitOfWork,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         IProbesAndBadgesModule progress,
         IBlobReadLinkService links,
         IMemberFieldAccess fieldAccess,
-        ICurrentUserContext currentUser,
-        IOfficeDirectory offices)
+        ICurrentUserContext currentUser)
     {
-        _offices = offices;
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
+        _kurin = memberships;
         _progress = progress;
         _links = links;
         _fieldAccess = fieldAccess;
@@ -88,13 +85,13 @@ internal sealed class GetMemberDossierQueryHandler
 
         // The person's own record already carries everything the member module keeps about them,
         // and mapping it reuses the profile's own photo and history mapping rather than repeating it.
-        var offices = await _offices.GetHeldByMemberAsync(person.MemberKey, cancellationToken);
+        var offices = await _kurin.GetHeldByMemberAsync(person.MemberKey, cancellationToken);
         var mapped = person.ToDto(_links, offices);
 
         var wants = new HashSet<string>(request.Include, StringComparer.OrdinalIgnoreCase);
 
         var memberships = wants.Contains(MemberDossierFolderRules.Memberships)
-            ? await _memberships.GetForMemberAsync(request.MemberKey, cancellationToken)
+            ? await _kurin.GetForMemberAsync(request.MemberKey, cancellationToken)
             : null;
 
         var mask = await _fieldAccess.ForViewerAsync(cancellationToken);
@@ -110,7 +107,7 @@ internal sealed class GetMemberDossierQueryHandler
         // A folder that was read is counted from what came back; one that was not is counted by
         // the module that holds it, so the index costs nothing beyond two counts.
         var membershipCount = memberships?.Count
-            ?? await _memberships.CountForMemberAsync(request.MemberKey, cancellationToken);
+            ?? await _kurin.CountForMemberAsync(request.MemberKey, cancellationToken);
         var progressCount = progress?.Count
             ?? await _progress.CountForMemberAsync(request.MemberKey, cancellationToken);
 
@@ -172,7 +169,7 @@ internal sealed class GetMemberDossierQueryHandler
         IReadOnlyCollection<MembershipDto>? memberships,
         CancellationToken cancellationToken)
     {
-        memberships ??= await _memberships.GetForMemberAsync(memberKey, cancellationToken);
+        memberships ??= await _kurin.GetForMemberAsync(memberKey, cancellationToken);
         return memberships.FirstOrDefault(m => m.IsCurrent && m.KurinKey == _currentUser.KurinKey)?.GroupKey;
     }
 }

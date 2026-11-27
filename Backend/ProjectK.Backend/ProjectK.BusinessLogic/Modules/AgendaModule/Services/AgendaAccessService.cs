@@ -25,27 +25,21 @@ internal sealed class AgendaAccessService : IAgendaAccessService
     ];
 
     private readonly ICurrentUserContext _currentUser;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IResourceScopeReader _scopeReader;
     private readonly IResourceAccessService _resourceAccess;
     private readonly ICurrentPermissions _permissions;
-    private readonly IKurinTagDirectory _tags;
-    private readonly IOfficeDirectory _offices;
 
     public AgendaAccessService(
         ICurrentUserContext currentUser,
         IUnitOfWork uow,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         IResourceAccessService resourceAccess,
         ICurrentPermissions permissions,
-        IKurinTagDirectory tags,
-        IOfficeDirectory offices,
         IResourceScopeReader scopeReader)
     {
-        _tags = tags;
-        _offices = offices;
         _currentUser = currentUser;
-        _memberships = memberships;
+        _kurin = memberships;
         _scopeReader = scopeReader;
         _resourceAccess = resourceAccess;
         _permissions = permissions;
@@ -66,7 +60,7 @@ internal sealed class AgendaAccessService : IAgendaAccessService
         {
             // The membership in this kurin, not the newest one: someone who stands in two kurins is
             // a member of both, and an item aimed at them or their гурток here must reach them here.
-            var member = await _memberships.FindInKurinByAccountAsync(userKey.Value, kurinKey, cancellationToken);
+            var member = await _kurin.FindInKurinByAccountAsync(userKey.Value, kurinKey, cancellationToken);
             if (member is not null)
             {
                 memberKey = member.MemberKey;
@@ -76,12 +70,12 @@ internal sealed class AgendaAccessService : IAgendaAccessService
 
         // Проводи/КВ the viewer belongs to — so an item aimed at their провід is visible to them.
         var leadershipKeys = memberKey.HasValue
-            ? await _offices.GetLeadershipKeysForMemberAsync(memberKey.Value, cancellationToken)
+            ? await _kurin.GetLeadershipKeysForMemberAsync(memberKey.Value, cancellationToken)
             : (IReadOnlyList<Guid>)Array.Empty<Guid>();
 
         // The tags the viewer carries in this kurin: an item aimed at a tag reaches whoever has it now.
         var tagKeys = memberKey.HasValue
-            ? await _tags.GetTagKeysOfMemberAsync(kurinKey, memberKey.Value, cancellationToken)
+            ? await _kurin.GetTagKeysOfMemberAsync(kurinKey, memberKey.Value, cancellationToken)
             : [];
 
         var visibilityGroups = new HashSet<Guid>();
@@ -114,7 +108,7 @@ internal sealed class AgendaAccessService : IAgendaAccessService
             IsLeadership: isLeadership,
             LedGroupKeysOrNull: ledGroups,
             ViewerTagKeysOrNull: tagKeys,
-            TagCarriersReach: await _tags.GetCarrierScopeAsync(kurinKey, cancellationToken));
+            TagCarriersReach: await _kurin.GetCarrierScopeAsync(kurinKey, cancellationToken));
     }
 
     public async Task<ResourceAccessDecisionModel> AuthorizeTargetAsync(
@@ -123,7 +117,7 @@ internal sealed class AgendaAccessService : IAgendaAccessService
     {
         // A kurin with tags off takes no new tag targets; those it already has stay (only new ones come here).
         if (target.TargetType == AgendaTargetType.Tag
-            && (_currentUser.KurinKey is not { } kurinKey || !await _tags.IsEnabledAsync(kurinKey, cancellationToken)))
+            && (_currentUser.KurinKey is not { } kurinKey || !await _kurin.IsEnabledAsync(kurinKey, cancellationToken)))
         {
             return ResourceAccessDecisionModel.Deny("The kurin has tags turned off.");
         }

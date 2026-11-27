@@ -329,7 +329,7 @@ _currentUser.Object, _directory.Object, _access.Object,
         _directory.Setup(m => m.FindByAccountAsync(_ownerUserKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(_member.MemberKey, _ownerUserKey, "Ірина", "Федорів", "i@example.com", null));
         _awards.Setup(a => a.GetByMemberKeyAsync(_member.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(() => _stored.ToList());
-        var pin = new ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.PinMyAwardCommandHandler(_kurinData.Object, new CurrentMemberService(_currentUser.Object, _directory.Object, Mock.Of<IMembershipDirectory>()));
+        var pin = new ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.PinMyAwardCommandHandler(_kurinData.Object, new CurrentMemberService(_currentUser.Object, _directory.Object, Mock.Of<IKurinModule>()));
 
         var result = await pin.Handle(new ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.PinMyAwardCommand { CatalogId = "usp-hramota-podiaky", Pinned = true }, CancellationToken.None);
 

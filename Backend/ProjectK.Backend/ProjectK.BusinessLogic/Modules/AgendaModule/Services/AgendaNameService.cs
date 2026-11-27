@@ -14,36 +14,30 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 internal sealed class AgendaNameService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IOfficeDirectory _offices;
-    private readonly IKurinDirectory _kurins;
-    private readonly IKurinTagDirectory _tags;
+    private readonly IKurinModule _kurin;
 
-    public AgendaNameService(IUnitOfWork unitOfWork, IMembershipDirectory memberships, IOfficeDirectory offices, IKurinDirectory kurins, IKurinTagDirectory tags)
+    public AgendaNameService(IUnitOfWork unitOfWork, IKurinModule memberships)
     {
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
-        _offices = offices;
-        _kurins = kurins;
-        _tags = tags;
+        _kurin = memberships;
     }
 
     public async Task<AgendaNamesModel> LoadAsync(Guid kurinKey, IEnumerable<AgendaItem> items, CancellationToken cancellationToken)
     {
-        var groupNames = await _kurins.GetGroupNamesAsync(kurinKey, cancellationToken);
-        var members = await _memberships.ReadMembersAsync(kurinKey, AgendaMemberSelectionRules.ToLabel(items), cancellationToken);
+        var groupNames = await _kurin.GetGroupNamesAsync(kurinKey, cancellationToken);
+        var members = await _kurin.ReadMembersAsync(kurinKey, AgendaMemberSelectionRules.ToLabel(items), cancellationToken);
 
         var memberNames = members.ToDictionary(m => m.MemberKey, m => m.Person.FullName);
 
         // Creators are app users; resolve their display name through the linked member record.
         var creatorNames = AgendaCreatorRules.FromMembers(members.Select(m => m.Person));
 
-        var leadershipRefs = await _offices.GetLeadershipsInKurinAsync(kurinKey, cancellationToken);
+        var leadershipRefs = await _kurin.GetLeadershipsInKurinAsync(kurinKey, cancellationToken);
         // Проводи and tags are named by the kurin, not by a person or a гурток; one table labels both.
         var targetLabels = leadershipRefs.ToDictionary(
             r => r.LeadershipKey,
             r => AgendaNameRules.LabelFor(r.Type, r.GroupKey, groupNames));
-        foreach (var tag in await _tags.GetTagsAsync(kurinKey, cancellationToken))
+        foreach (var tag in await _kurin.GetTagsAsync(kurinKey, cancellationToken))
         {
             targetLabels[tag.KurinTagKey] = AgendaNameRules.TagLabel(tag.Name);
         }

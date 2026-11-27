@@ -33,12 +33,7 @@ IAccessContextService
 IAccessSnapshotService
 IAgendaAccessService
 IKurinAccessPolicyReader
-IKurinDirectory
-IKurinFounderWriter
-IKurinTagDirectory
 IMemberFieldAccess
-IMembershipDirectory
-IOfficeDirectory
 IProbesAndBadgesAccessService
 IResourceAccessService
 IResourceScopeReader

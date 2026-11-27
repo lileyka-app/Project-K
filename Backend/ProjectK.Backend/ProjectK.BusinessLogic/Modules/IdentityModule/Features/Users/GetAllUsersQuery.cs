@@ -20,16 +20,16 @@ internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
 
     public GetAllUsersQueryHandler(
         UserManager<AppUser> userManager,
         IUnitOfWork unitOfWork,
-        IMembershipDirectory memberships)
+        IKurinModule memberships)
     {
         _userManager = userManager;
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
+        _kurin = memberships;
     }
     public async Task<ServiceResult<IEnumerable<UserDto>>> Handle(GetAllUsersQuery request, CancellationToken cancellationToken)
     {
@@ -38,7 +38,7 @@ internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery
         // Where each account stands is read from membership in one go. The row shows a single
         // kurin because that is the shape of the list; someone standing in two is shown in the
         // one they joined most recently.
-        var standing = await _memberships.GetCurrentForAccountsAsync(
+        var standing = await _kurin.GetCurrentForAccountsAsync(
             users.Select(user => user.Id).ToList(),
             cancellationToken);
 

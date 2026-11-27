@@ -271,8 +271,6 @@ public class GetMemberByKeyHandlerTests
         _accessMock.Object,
         _kurinDataMock.Object,
         _accountsMock.Object,
-        Mock.Of<IKurinTagVisibility>(),
-        KurinDirectories.WithoutOffices(),
         record is null ? KurinDirectories.MembershipsOf() : KurinDirectories.MembershipsOf(record),
         today is { } day ? new FixedClock(day) : TimeProvider.System);
 

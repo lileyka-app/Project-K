@@ -67,7 +67,7 @@ public class DuesEntryHandlerTests
 
     private DuesEntryService Writer()
     {
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetInKurinAsync(_kurin.KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([_youth, _moved]);
         memberships.Setup(m => m.GetCurrentKurinKeysForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([_kurin.KurinKey]);

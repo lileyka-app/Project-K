@@ -24,11 +24,11 @@ internal sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, 
     private readonly ICurrentMember _me;
     private readonly KurinScoreService _books;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IKurinDirectory _kurins;
+    private readonly IKurinModule _kurin;
 
-    public GetMyScoreQueryHandler(ICurrentMember me, KurinScoreService books, ICurrentUserContext currentUser, IKurinDirectory kurins)
+    public GetMyScoreQueryHandler(ICurrentMember me, KurinScoreService books, ICurrentUserContext currentUser, IKurinModule kurins)
     {
-        _kurins = kurins;
+        _kurin = kurins;
         _me = me;
         _books = books;
         _currentUser = currentUser;
@@ -46,7 +46,7 @@ internal sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, 
         foreach (var membership in me.Memberships.Where(m => m.Kind == MembershipKind.Youth && m.GroupKey.HasValue && me.HasYouthProgramIn(m)))
         {
             // Switched off, точкування keeps its records but shows nowhere.
-            if (!await _kurins.IsScoreEnabledAsync(membership.KurinKey, cancellationToken))
+            if (!await _kurin.IsScoreEnabledAsync(membership.KurinKey, cancellationToken))
             {
                 continue;
             }

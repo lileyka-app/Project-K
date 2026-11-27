@@ -1,4 +1,4 @@
-namespace ProjectK.Common.Contracts.KurinModule;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <summary>
 /// The kurin module's write door for an account activation that founds a kurin: take the founder
@@ -17,7 +17,7 @@ namespace ProjectK.Common.Contracts.KurinModule;
 /// Neither call reports a refusal back: activation goes on and signs the person in either way.
 /// </para>
 /// </summary>
-public interface IKurinFounderWriter
+internal interface IKurinFounderService
 {
     /// <summary>
     /// Takes the person into the kurin they founded. Joining rather than placing: someone who

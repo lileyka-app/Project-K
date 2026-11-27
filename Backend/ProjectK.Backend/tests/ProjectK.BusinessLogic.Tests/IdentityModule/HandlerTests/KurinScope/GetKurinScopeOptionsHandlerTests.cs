@@ -15,7 +15,7 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.KurinScope;
 /// </summary>
 public class GetKurinScopeOptionsHandlerTests
 {
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IKurinModule> _memberships = new();
     private readonly GetKurinScopeOptionsQueryHandler _handler;
     private readonly Guid _userKey = Guid.NewGuid();
 

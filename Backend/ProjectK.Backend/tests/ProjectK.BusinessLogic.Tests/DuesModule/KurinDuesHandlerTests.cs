@@ -50,7 +50,7 @@ public class KurinDuesHandlerTests
 
     private DuesEntryService Writer()
     {
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetCurrentKurinKeysForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _collectorKurins);
         return new DuesEntryService(_dues.Object, memberships.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object, new DuesKraiService(KraiProfiles.Paying(Kurin, _upstream)));
     }
@@ -188,7 +188,7 @@ public class KurinDuesHandlerTests
     {
         // A kurin paying за пройдений квартал has not charged a new member yet; everyone there pays.
         var membershipKey = Guid.NewGuid();
-        var directory = new Mock<IMembershipDirectory>();
+        var directory = new Mock<IKurinModule>();
         directory.Setup(m => m.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync([new KurinMembershipModel(membershipKey, Guid.NewGuid(), null, MembershipKind.Staff, new DateTime(2026, 9, 1), null)]);
         _dues.SetupGet(d => d.DuesCharges).Returns(Mock.Of<IDuesChargeRepository>(r =>

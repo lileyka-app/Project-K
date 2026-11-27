@@ -21,14 +21,14 @@ internal sealed class ProbeEditionStandingService
     private readonly IProbesAndBadgesModule _progress;
     private readonly IMemberModule _members;
     private readonly IResourceAccessService _access;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IMembershipService _memberships;
 
     public ProbeEditionStandingService(
         IProbesCatalogService catalog,
         IProbesAndBadgesModule progress,
         IMemberModule members,
         IResourceAccessService access,
-        IMembershipDirectory memberships)
+        IMembershipService memberships)
     {
         _catalog = catalog;
         _progress = progress;

@@ -32,7 +32,7 @@ internal sealed class JournalRecorder : IKurinJournalEntryRepository
         People.Setup(x => x.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid userKey, CancellationToken _) => _people.FirstOrDefault(p => p.UserKey == userKey)?.Person);
 
-        Actors = actors ?? new CurrentMemberService(user, People.Object, Mock.Of<IMembershipDirectory>());
+        Actors = actors ?? new CurrentMemberService(user, People.Object, Mock.Of<IKurinModule>());
         _reader.Setup(x => x.KurinJournalEntries).Returns(this);
         _reader.Setup(x => x.KurinJournal).Returns(() => new RecordedJournal(this));
         Audit = new BusinessLogic.Modules.JournalModule.JournalModule(new KurinJournalService(Actors, user, People.Object, Placements.Object, _reader.Object));
@@ -45,7 +45,7 @@ internal sealed class JournalRecorder : IKurinJournalEntryRepository
     public Mock<IMemberModule> People { get; } = new();
 
     /// <summary>The directory the journal places people from: their kurin and гурток.</summary>
-    public Mock<IMembershipDirectory> Placements { get; } = new();
+    public Mock<IKurinModule> Placements { get; } = new();
 
     public CurrentMemberService Actors { get; }
 

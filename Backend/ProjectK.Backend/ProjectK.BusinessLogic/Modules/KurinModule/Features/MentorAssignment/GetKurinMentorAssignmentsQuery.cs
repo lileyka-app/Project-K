@@ -14,12 +14,12 @@ public sealed record GetKurinMentorAssignmentsQuery(Guid KurinKey) : IRequest<Se
 internal sealed class GetKurinMentorAssignmentsQueryHandler : IRequestHandler<GetKurinMentorAssignmentsQuery, ServiceResult<IEnumerable<MentorAssignmentDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IMembershipService _memberships;
 
     private readonly IBlobReadLinkService _links;
-    private readonly IKurinDirectory _kurins;
+    private readonly IKurinService _kurins;
 
-    public GetKurinMentorAssignmentsQueryHandler(IUnitOfWork unitOfWork, IMembershipDirectory memberships, IBlobReadLinkService links, IKurinDirectory kurins)
+    public GetKurinMentorAssignmentsQueryHandler(IUnitOfWork unitOfWork, IMembershipService memberships, IBlobReadLinkService links, IKurinService kurins)
     {
         _unitOfWork = unitOfWork;
         _memberships = memberships;

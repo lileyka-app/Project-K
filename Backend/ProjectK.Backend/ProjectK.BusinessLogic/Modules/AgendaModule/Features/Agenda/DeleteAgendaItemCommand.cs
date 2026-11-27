@@ -20,10 +20,7 @@ public sealed record DeleteAgendaItemCommand(Guid AgendaItemKey) : IRequest<Serv
 internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAgendaItemCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IOfficeDirectory _offices;
-    private readonly IKurinDirectory _kurins;
-    private readonly IKurinTagDirectory _tags;
+    private readonly IKurinModule _kurin;
     private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
@@ -33,20 +30,14 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
 
     public DeleteAgendaItemCommandHandler(
         IUnitOfWork uow,
-        IMembershipDirectory memberships,
-        IOfficeDirectory offices,
-        IKurinDirectory kurins,
-        IKurinTagDirectory tags,
+        IKurinModule memberships,
         IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
         IJournalModule audit, AgendaTargetNameService targetNames, AgendaNotificationRecipientService recipients)
     {
         _uow = uow;
-        _memberships = memberships;
-        _offices = offices;
-        _kurins = kurins;
-        _tags = tags;
+        _kurin = memberships;
         _access = access;
         _currentUser = currentUser;
         _events = events;

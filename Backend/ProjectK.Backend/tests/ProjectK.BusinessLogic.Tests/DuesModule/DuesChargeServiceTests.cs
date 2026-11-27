@@ -73,7 +73,7 @@ public class DuesChargeServiceTests
 
     private DuesChargeService Charges()
     {
-        var directory = new Mock<IMembershipDirectory>();
+        var directory = new Mock<IKurinModule>();
         directory.Setup(d => d.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
         directory.Setup(d => d.GetForMembersAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> keys, CancellationToken _) =>

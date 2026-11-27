@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KraiModule;
@@ -27,7 +28,7 @@ public class SetKurinKraiCommandHandlerTests
         _unitOfWork.Setup(u => u.Krais).Returns(_krais.Object);
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
-        _handler = new SetKurinKraiCommandHandler(_unitOfWork.Object, FakeBlobReadLinks.Instance, new Mock<IBackendCacheService>().Object, Mock.Of<IMembershipDirectory>());
+        _handler = new SetKurinKraiCommandHandler(_unitOfWork.Object, FakeBlobReadLinks.Instance, new Mock<IBackendCacheService>().Object, Mock.Of<IMembershipService>());
     }
 
     private Kurin Given(int? number, string krai = "ua")

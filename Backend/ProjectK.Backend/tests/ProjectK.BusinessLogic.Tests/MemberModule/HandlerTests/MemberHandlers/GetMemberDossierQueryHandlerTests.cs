@@ -36,7 +36,7 @@ public class GetMemberDossierHandlerTests
 
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IMemberRepository> _members = new();
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IKurinModule> _memberships = new();
     private readonly Mock<IProbesAndBadgesModule> _progress = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly GetMemberDossierQueryHandler _handler;
@@ -210,6 +210,9 @@ public class GetMemberDossierHandlerTests
         elsewhere.Data.Profile.PublicId.Should().BeNull();
     }
 
-    private GetMemberDossierQueryHandler Handler(IMemberFieldAccess fieldAccess) => new(
-        _uow.Object, _memberships.Object, _progress.Object, FakeBlobReadLinks.Instance, fieldAccess, _currentUser.Object, KurinDirectories.WithoutOffices(new OfficeDto()));
+    private GetMemberDossierQueryHandler Handler(IMemberFieldAccess fieldAccess)
+    {
+        _memberships.Setup(d => d.GetHeldByMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([new OfficeDto()]);
+        return new(_uow.Object, _memberships.Object, _progress.Object, FakeBlobReadLinks.Instance, fieldAccess, _currentUser.Object);
+    }
 }

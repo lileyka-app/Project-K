@@ -74,7 +74,7 @@ public class SeniorDuesSeamTests
 
     private static async Task<DuesNamesModel> Names()
     {
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetInKurinAsync(KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([Membership]);
         var members = new Mock<IMemberModule>();
         memberships.Setup(m => m.GetMembersInKurinAsync(KurinKey, It.IsAny<CancellationToken>()))
@@ -103,7 +103,7 @@ public class SeniorDuesSeamTests
         var userKey = Guid.NewGuid();
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(userKey);
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(userKey, It.IsAny<CancellationToken>())).ReturnsAsync(
             [new MembershipDto(Membership.MembershipKey, KurinKey, 1, Ulad.USP, null, null, null, MembershipKind.Youth, Membership.JoinedAtUtc, null)]);
         var members = new Mock<IMemberModule>();

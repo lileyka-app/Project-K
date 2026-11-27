@@ -31,19 +31,19 @@ internal sealed class UpdateDuesConcessionGrantCommandHandler : IRequestHandler<
 {
     private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly ICurrentUserContext _currentUser;
     private readonly DuesConcessionGrantService _grants;
 
     public UpdateDuesConcessionGrantCommandHandler(
         DuesAccessService access,
         IUnitOfWork dues,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         ICurrentUserContext currentUser, DuesConcessionGrantService grants)
     {
         _access = access;
         _dues = dues;
-        _memberships = memberships;
+        _kurin = memberships;
         _currentUser = currentUser;
         _grants = grants;
     }

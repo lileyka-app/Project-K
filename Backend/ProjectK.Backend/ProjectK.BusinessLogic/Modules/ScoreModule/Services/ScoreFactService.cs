@@ -18,20 +18,20 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 /// </remarks>
 internal sealed class ScoreFactService : IScoreFactService
 {
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IProbesAndBadgesModule _progress;
     private readonly IMemberModule _members;
     private readonly IDuesModule _dues;
     private readonly TimeProvider _time;
 
     public ScoreFactService(
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         IProbesAndBadgesModule progress,
         IMemberModule members,
         IDuesModule dues,
         TimeProvider time)
     {
-        _memberships = memberships;
+        _kurin = memberships;
         _progress = progress;
         _members = members;
         _dues = dues;
@@ -41,7 +41,7 @@ internal sealed class ScoreFactService : IScoreFactService
     public async Task<IReadOnlyList<ScoreFactModel>> ForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var now = _time.GetUtcNow().UtcDateTime;
-        var stays = (await _memberships.GetInKurinAsync(kurinKey, cancellationToken))
+        var stays = (await _kurin.GetInKurinAsync(kurinKey, cancellationToken))
             .Where(m => m.Kind == MembershipKind.Youth)
             .ToLookup(m => m.MemberKey);
 

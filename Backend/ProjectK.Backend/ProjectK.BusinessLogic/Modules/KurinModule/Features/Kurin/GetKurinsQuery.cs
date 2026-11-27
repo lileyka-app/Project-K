@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Shared.Rules;
 using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KurinModule;
@@ -18,9 +19,9 @@ internal sealed class GetKurinsQueryHandler : IRequestHandler<GetKurinsQuery, Se
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinkService _links;
     private readonly IBackendCacheService _cache;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IMembershipService _memberships;
 
-    public GetKurinsQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache, IMembershipDirectory memberships)
+    public GetKurinsQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache, IMembershipService memberships)
     {
         _unitOfWork = unitOfWork;
         _links = links;

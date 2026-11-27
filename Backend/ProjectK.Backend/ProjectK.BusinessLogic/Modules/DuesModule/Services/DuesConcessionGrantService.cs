@@ -12,13 +12,13 @@ internal sealed class DuesConcessionGrantService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly DuesAccessService _access;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
 
-    public DuesConcessionGrantService(IUnitOfWork unitOfWork, DuesAccessService access, IMembershipDirectory memberships)
+    public DuesConcessionGrantService(IUnitOfWork unitOfWork, DuesAccessService access, IKurinModule memberships)
     {
         _unitOfWork = unitOfWork;
         _access = access;
-        _memberships = memberships;
+        _kurin = memberships;
     }
 
     /// <summary>Whether the person already holds this пільга in any of the quarters from..to, leaving out one grant.</summary>
@@ -48,7 +48,7 @@ internal sealed class DuesConcessionGrantService
         var grant = await _unitOfWork.DuesConcessionGrants.GetForUpdateAsync(grantKey, cancellationToken);
         var membership = grant is null || grant.KurinKey != group.KurinKey
             ? null
-            : (await _memberships.GetInKurinAsync(group.KurinKey, cancellationToken)).FirstOrDefault(m => m.MembershipKey == grant.MembershipKey);
+            : (await _kurin.GetInKurinAsync(group.KurinKey, cancellationToken)).FirstOrDefault(m => m.MembershipKey == grant.MembershipKey);
         if (grant is null || membership is null || membership.GroupKey != group.GroupKey)
         {
             return (null, ServiceResult<Unit>.Failure(ResultType.NotFound, DuesErrors.GrantNotFound, "There is no such пільга in this гурток."));

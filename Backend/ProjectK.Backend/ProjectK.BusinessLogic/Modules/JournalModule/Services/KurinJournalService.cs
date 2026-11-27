@@ -23,7 +23,7 @@ internal sealed class KurinJournalService
     private readonly ICurrentMember _actors;
     private readonly ICurrentUserContext _currentUser;
     private readonly IMemberModule _members;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IKurinJournalEntryRepository _writer;
     private readonly Dictionary<(Guid? KurinKey, Guid MemberKey), Subject> _subjects = new();
 
@@ -31,13 +31,13 @@ internal sealed class KurinJournalService
         ICurrentMember actors,
         ICurrentUserContext currentUser,
         IMemberModule members,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         IUnitOfWork audit)
     {
         _actors = actors;
         _currentUser = currentUser;
         _members = members;
-        _memberships = memberships;
+        _kurin = memberships;
         _writer = audit.KurinJournalEntries;
     }
 
@@ -93,7 +93,7 @@ internal sealed class KurinJournalService
         KurinMemberModel? standing = null;
         if (kurinKey is { } inKurin)
         {
-            var found = await _memberships.GetMembersInKurinAsync(inKurin, new MemberSelectionModel([memberKey], [], []), cancellationToken);
+            var found = await _kurin.GetMembersInKurinAsync(inKurin, new MemberSelectionModel([memberKey], [], []), cancellationToken);
             standing = found.FirstOrDefault(member => member.MemberKey == memberKey);
         }
 
@@ -102,7 +102,7 @@ internal sealed class KurinJournalService
         {
             subject = new Subject(standing.Person.FullName, standing.GroupKey, standing.KurinKey);
         }
-        else if (await _memberships.FindInLatestKurinAsync(memberKey, cancellationToken) is { } latest)
+        else if (await _kurin.FindInLatestKurinAsync(memberKey, cancellationToken) is { } latest)
         {
             subject = new Subject(latest.Person.FullName, null, latest.KurinKey);
         }

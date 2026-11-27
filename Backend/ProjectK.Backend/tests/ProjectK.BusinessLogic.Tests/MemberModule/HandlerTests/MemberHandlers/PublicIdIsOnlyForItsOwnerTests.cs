@@ -93,8 +93,6 @@ public class PublicIdIsOnlyForItsOwnerTests
             access.Object,
             _kurinData.Object,
             new Mock<ProjectK.Common.Contracts.IdentityModule.IAccountProvisioningService>().Object,
-            Mock.Of<IKurinTagVisibility>(),
-            KurinDirectories.WithoutOffices(),
             KurinDirectories.MembershipsOf(),
             TimeProvider.System);
     }

@@ -166,7 +166,7 @@ public class ProgressHistoryRulesTests
         var done = new BadgeProgress { MemberKey = _memberKey, KurinKey = _kurinKey, BadgeId = "c", Status = BadgeProgressStatus.Confirmed };
         journal.Entries.Add(Entry(waiting.BadgeProgressKey, JournalActionRules.Badge.Submitted, null, "Submitted", 0, "прошу"));
 
-        var members = new Mock<IMembershipDirectory>();
+        var members = new Mock<IKurinModule>();
         members.Setup(x => x.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             KurinPeople.Of(_memberKey, null, _kurinKey, null, "Олесь", "Юнак", "", null),
@@ -214,7 +214,7 @@ public class ProgressHistoryRulesTests
         journal.Serves(unitOfWork);
         unitOfWork.SetupGet(x => x.ProbeProgresses).Returns(probes.Object);
         unitOfWork.SetupGet(x => x.ProbePointProgresses).Returns(points.Object);
-        var members = new Mock<IMembershipDirectory>();
+        var members = new Mock<IKurinModule>();
         members.Setup(x => x.FindInYouthKurinAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(KurinPeople.In(_memberKey, _kurinKey));
 
         var result = await new GetProbeProgressQueryHandler(unitOfWork.Object, members.Object)

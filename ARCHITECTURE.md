@@ -147,7 +147,7 @@ BusinessLogic/Modules/<M>/
 помилок одне одного. Ціль — два механізми: **один контракт `I<M>Module`** на всі питання й синхронні
 записи до модуля і **доменні події** для реакцій «після», над одним `IUnitOfWork`
 ([CONTRIBUTING.md](CONTRIBUTING.md#межі-модулів)). Нижче — як є сьогодні: у кожного модуля, якого питають, є
-`I<M>Module`; двері куреня й Identity стоять над вузькими гранями, і споживачі ще тримають грань,
+`I<M>Module`; двері Identity ще стоять над вузькими гранями, і їхні споживачі тримають грань,
 а не двері. Чотири правила, кожне з яких перевіряє `ProjectK.Architecture.Tests`:
 
 - **Питання — через контракт.** Усе, що один модуль питає в іншого, проходить через інтерфейс у
@@ -184,13 +184,13 @@ BusinessLogic/Modules/<M>/
 |---|---|---|
 | `IMemberModule` | мембер | хто ця людина: за ключем, публічним кодом, акаунтом чи поштою; її ступені, дата народження, підтверджені відзначення; кілька людей одним читанням (`GetByKeysAsync`, `GetLookupsAsync`); чинні перестороги, видані куренем (для точкування); хто може стояти за рядками файлу (`FindPossibleMatchesAsync`, для імпорту); старші ступені, що чекають підтвердження, у багатьох людей одним читанням (`GetWaitingLevelsAsync`). Про курінь не відповідає |
 | `ICurrentMember` | мембер | хто я: людина за токеном запиту, прочитана раз на запит |
-| `IKurinModule` | курінь | двері куреня над вузькими гранями нижче (`IMembershipDirectory`, `IOfficeDirectory`, `IKurinDirectory`, `IKurinTagDirectory`, `IKurinTagVisibility`, `IGroupProbeEditions`, `IKurinFounderWriter`) і обовʼязки (`GetDutiesAsync`); споживач тримає ту грань, яка йому потрібна |
-| `IMembershipDirectory` | курінь | де людина належить і належала; хто стоїть у курені й у якому гуртку (`GetMembersInKurinAsync`, запис `KurinMemberModel`) і людина з її останнім членством (`FindInLatestKurinAsync`), з членством у курені, про який питають (`FindInKurinByAccountAsync`), чи в її курені УПЮ, де ведуться проби (`FindInYouthKurinAsync`); скільки людей у курені зараз (`CountCurrentInKurinAsync`, `CountCurrentInKurinsAsync` — `currentUserCount` у картці куреня) |
-| `IOfficeDirectory` | курінь | які діловодства акаунт тримає в цьому курені; проводи куреня, хто в них зараз сидить і в яких сидить людина — за ключем члена (для календаря) |
-| `IGroupProbeEditions` | курінь | яку редакцію проб обрав гурток |
-| `IKurinDirectory` | курінь | назви гуртків куреня; скільки зроблені задачі лишаються на дошці й скільки живе архів (`KurinTaskArchivePolicyModel`) — для календаря |
-| `IKurinTagDirectory` | курінь | чи курінь користується тегами і як далеко глядач бачить, хто їх носить; теги куреня (`GetTagsAsync`), теги однієї людини (`GetTagKeysOfMemberAsync`), хто носить кожен тег (`GetCarriersAsync`) — для календаря й точкування |
-| `IKurinTagVisibility` | курінь | чиї теги бачить глядач, перемикачі тегів куреня (`KurinTagSettingsStateModel`), чи може він ставити теги; заповнює видимі теги в рядках людей |
+| `IKurinModule` | курінь | двері куреня, один контракт: питання нижче й обовʼязки (`GetDutiesAsync`). Двері беруть свої сервіси як `Lazy<T>`: Identity питає курінь про діловодства, а курінь Identity — про права |
+| `IKurinModule` — членства | курінь | де людина належить і належала; хто стоїть у курені й у якому гуртку (`GetMembersInKurinAsync`, запис `KurinMemberModel`) і людина з її останнім членством (`FindInLatestKurinAsync`), з членством у курені, про який питають (`FindInKurinByAccountAsync`), чи в її курені УПЮ, де ведуться проби (`FindInYouthKurinAsync`); скільки людей у курені зараз (`CountCurrentInKurinAsync`, `CountCurrentInKurinsAsync` — `currentUserCount` у картці куреня) |
+| `IKurinModule` — діловодства | курінь | які діловодства акаунт тримає в цьому курені; проводи куреня, хто в них зараз сидить і в яких сидить людина — за ключем члена (для календаря) |
+| `IKurinModule` — редакція проб гуртка | курінь | яку редакцію проб обрав гурток |
+| `IKurinModule` — курінь і гуртки | курінь | назви гуртків куреня; скільки зроблені задачі лишаються на дошці й скільки живе архів (`KurinTaskArchivePolicyModel`) — для календаря |
+| `IKurinModule` — теги | курінь | чи курінь користується тегами і як далеко глядач бачить, хто їх носить; теги куреня (`GetTagsAsync`), теги однієї людини (`GetTagKeysOfMemberAsync`), хто носить кожен тег (`GetCarriersAsync`) — для календаря й точкування |
+| `IKurinModule` — видимість тегів | курінь | чиї теги бачить глядач, перемикачі тегів куреня (`KurinTagSettingsStateModel`), чи може він ставити теги; заповнює видимі теги в рядках людей |
 | `IAgendaModule` | календар | лише значеннями: задачі й події, які бачить глядач, зі станом для нього (`AgendaViewerItemModel`, `AgendaViewerOccurrenceModel`) — для посилання на календар; категорії, подія та її повторення, відповіді на повторення (`AgendaCategorySummaryModel`, `AgendaEventSummaryModel`, `AgendaEventOccurrenceModel`) — для точкування |
 | `IAgendaModule.GetFor…AccountAsync` | календар | як людина бачить агенду в кожному своєму курені (`AgendaKurinViewerModel`): «мої» задачі й події, обовʼязки |
 | `IIdentityModule` | акаунти й права | двері Identity над гранями рушія (`IResourceAccessService`, `ICurrentPermissions`, `IResourceScopeReader`, `IKurinAccessPolicyReader`, `IMemberFieldAccess`, `IReauthentication`, `IAccountProvisioningService`, `IAccessChangeStore`); імена акаунтів одним читанням (`GetAccountNamesAsync`, для історії профілю краю); чи вимагає інстанс MFA від проводу (`IsPrivilegedMfaRequiredAsync`, для `PrivilegedMfaEnforcementMiddleware`) |
@@ -206,7 +206,7 @@ BusinessLogic/Modules/<M>/
 | Контракт | Чий | Хто пише і навіщо |
 |---|---|---|
 | `IMemberModule.CreateImportedAsync` / `InviteImportedAsync` | мембер | імпорт реєстру: завести нову людину й надіслати їй запрошення — ключ нової людини потрібен одразу, а весь файл лягає однією транзакцією |
-| `IKurinFounderWriter` | курінь | активація акаунта засновника: прийняти його в курінь, який відкрило схвалення, і поставити Звʼязковим — до того, як активація відповість сесією з цим куренем і роллю |
+| `IKurinModule` — засновник | курінь | активація акаунта засновника: прийняти його в курінь, який відкрило схвалення, і поставити Звʼязковим — до того, як активація відповість сесією з цим куренем і роллю |
 | `IAgendaResponseService` (усередині модуля) | календар | відповідь «буду / не буду» з головної: той самий рядок, що й з календаря, збережений у транзакції того, хто відповідає, і одразу у відповіді. Приймає ключі, а не сутність: `AnswerAsync` сам перевіряє подію, видимість і повторення й повертає `AgendaResponseOutcome` |
 
 Межі тримає не домовленість, а `ProjectK.Architecture.Tests`: правила читають IL, тож звернення до
@@ -404,7 +404,7 @@ HTTP
 
 ```
 активний курінь у токені            у якому курені людина зараз діє
-        ↓ IOfficeDirectory           діловодства цього акаунта саме в цьому курені
+        ↓ IKurinModule               діловодства цього акаунта саме в цьому курені
 OfficeRole + LeadershipType      діловодство, яке людина тримає
         ↓ SystemRoleRules.ForOffice()
 SystemRoleRules                      роль доступу, дзеркало діловодства

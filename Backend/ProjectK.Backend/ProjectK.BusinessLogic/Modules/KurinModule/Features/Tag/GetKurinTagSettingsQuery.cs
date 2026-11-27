@@ -13,9 +13,9 @@ public sealed record GetKurinTagSettingsQuery(Guid KurinKey) : IRequest<ServiceR
 
 internal sealed class GetKurinTagSettingsQueryHandler : IRequestHandler<GetKurinTagSettingsQuery, ServiceResult<KurinTagSettingsDto>>
 {
-    private readonly IKurinTagVisibility _visibility;
+    private readonly IKurinTagVisibilityService _visibility;
 
-    public GetKurinTagSettingsQueryHandler(IKurinTagVisibility visibility)
+    public GetKurinTagSettingsQueryHandler(IKurinTagVisibilityService visibility)
     {
         _visibility = visibility;
     }

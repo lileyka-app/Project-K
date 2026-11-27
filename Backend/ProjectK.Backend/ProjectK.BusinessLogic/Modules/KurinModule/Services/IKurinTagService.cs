@@ -1,14 +1,14 @@
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
 
-namespace ProjectK.Common.Contracts.KurinModule;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <summary>
 /// What the kurin module tells others about its tags: whether the kurin uses them, which it has, who
 /// carries them, and how far the current viewer sees who carries one. Tags are the kurin's, so the
 /// kurin answers all of it.
 /// </summary>
-public interface IKurinTagDirectory
+internal interface IKurinTagService
 {
     /// <summary>Whether the kurin has tags on, its default filled in; false when there is no such kurin.</summary>
     Task<bool> IsEnabledAsync(Guid kurinKey, CancellationToken cancellationToken = default);

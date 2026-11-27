@@ -26,7 +26,7 @@ public class DuesNamesTests
 
     private Task<DuesNamesModel> Load()
     {
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync([Staying, Left]);
         memberships.Setup(m => m.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>()))

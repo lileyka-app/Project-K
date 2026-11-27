@@ -22,22 +22,22 @@ internal sealed class ScoreDutyService
     private readonly KurinScoreService _books;
     private readonly IAgendaModule _agenda;
     private readonly IKraiModule _profiles;
-    private readonly IKurinDirectory _kurins;
+    private readonly IKurinModule _kurin;
     private readonly TimeProvider _time;
 
-    public ScoreDutyService(KurinScoreService books, IAgendaModule agenda, IKraiModule profiles, IKurinDirectory kurins, TimeProvider time)
+    public ScoreDutyService(KurinScoreService books, IAgendaModule agenda, IKraiModule profiles, IKurinModule kurins, TimeProvider time)
     {
         _books = books;
         _agenda = agenda;
         _profiles = profiles;
-        _kurins = kurins;
+        _kurin = kurins;
         _time = time;
     }
 
     public async Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default)
     {
         if (!viewer.Rights.ForAnyGroup(ResourceType.GroupScore, ResourceAction.Create)
-            || !await _kurins.IsScoreEnabledAsync(viewer.KurinKey, cancellationToken))
+            || !await _kurin.IsScoreEnabledAsync(viewer.KurinKey, cancellationToken))
         {
             return [];
         }

@@ -30,18 +30,18 @@ internal sealed class SetDuesConcessionCommandHandler : IRequestHandler<SetDuesC
 {
     private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly ICurrentUserContext _currentUser;
 
     public SetDuesConcessionCommandHandler(
         DuesAccessService access,
         IUnitOfWork dues,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         ICurrentUserContext currentUser)
     {
         _access = access;
         _dues = dues;
-        _memberships = memberships;
+        _kurin = memberships;
         _currentUser = currentUser;
     }
 
@@ -53,7 +53,7 @@ internal sealed class SetDuesConcessionCommandHandler : IRequestHandler<SetDuesC
             return failure!;
         }
 
-        var membership = (await _memberships.GetInKurinAsync(group.KurinKey, cancellationToken))
+        var membership = (await _kurin.GetInKurinAsync(group.KurinKey, cancellationToken))
             .FirstOrDefault(m => m.MembershipKey == request.MembershipKey);
         if (membership is null || membership.GroupKey != group.GroupKey || membership.LeftAtUtc.HasValue)
         {

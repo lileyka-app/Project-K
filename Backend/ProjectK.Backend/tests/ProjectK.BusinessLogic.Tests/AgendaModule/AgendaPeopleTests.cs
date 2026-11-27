@@ -91,7 +91,7 @@ public sealed class AgendaPeopleTests
     [Fact]
     public async Task ReadAsync_AsksForTheSelection_AndForTheKurinOnlyWithoutOne()
     {
-        var directory = new Mock<IMembershipDirectory>();
+        var directory = new Mock<IKurinModule>();
         directory.Setup(d => d.GetMembersInKurinAsync(Kurin, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         directory.Setup(d => d.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var selection = new MemberSelectionModel([Guid.NewGuid()], [], []);

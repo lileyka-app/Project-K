@@ -27,10 +27,10 @@ internal sealed class SetKurinTagSettingsCommandHandler : IRequestHandler<SetKur
     public const string Label = "Теги";
 
     private readonly IUnitOfWork _uow;
-    private readonly IKurinTagVisibility _visibility;
+    private readonly IKurinTagVisibilityService _visibility;
     private readonly IJournalModule _audit;
 
-    public SetKurinTagSettingsCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IJournalModule audit)
+    public SetKurinTagSettingsCommandHandler(IUnitOfWork uow, IKurinTagVisibilityService visibility, IJournalModule audit)
     {
         _uow = uow;
         _visibility = visibility;

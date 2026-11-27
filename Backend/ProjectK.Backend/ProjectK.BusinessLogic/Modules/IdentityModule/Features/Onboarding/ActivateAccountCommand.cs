@@ -37,19 +37,19 @@ internal sealed class ActivateAccountCommandHandler : IRequestHandler<ActivateAc
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
     private readonly UserManager<AppUser> _userManager;
-    private readonly IKurinFounderWriter _activation;
+    private readonly IKurinModule _kurin;
     private readonly TimeProvider _timeProvider;
     private readonly ILoginResponseService _loginResponseService;
     private readonly IDomainEventPublisher _events;
 
-    public ActivateAccountCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, UserManager<AppUser> userManager, IKurinFounderWriter activation, TimeProvider timeProvider, ILoginResponseService loginResponseService, IDomainEventPublisher events)
+    public ActivateAccountCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, UserManager<AppUser> userManager, IKurinModule activation, TimeProvider timeProvider, ILoginResponseService loginResponseService, IDomainEventPublisher events)
     {
         _loginResponseService = loginResponseService;
         _events = events;
         _unitOfWork = unitOfWork;
         _members = members;
         _userManager = userManager;
-        _activation = activation;
+        _kurin = activation;
         _timeProvider = timeProvider;
     }
 
@@ -136,13 +136,13 @@ internal sealed class ActivateAccountCommandHandler : IRequestHandler<ActivateAc
         var foundedKurinKey = entry?.FoundedKurinKey;
         if (foundedKurinKey.HasValue && foundedKurinKey.Value != Guid.Empty)
         {
-            await _activation.JoinFoundedKurinAsync(memberKey, foundedKurinKey.Value, cancellationToken);
+            await _kurin.JoinFoundedKurinAsync(memberKey, foundedKurinKey.Value, cancellationToken);
         }
 
         // 6. A kurin-leader candidate becomes the kurin's Зв'язковий; the office sync grants the role.
         if (isKurinLeaderCandidate && foundedKurinKey.HasValue && foundedKurinKey.Value != Guid.Empty)
         {
-            await _activation.SeatFounderAsync(memberKey, foundedKurinKey.Value, cancellationToken);
+            await _kurin.SeatFounderAsync(memberKey, foundedKurinKey.Value, cancellationToken);
         }
 
         // Signed in on the spot: the password was just chosen, asking for it again is a wall.

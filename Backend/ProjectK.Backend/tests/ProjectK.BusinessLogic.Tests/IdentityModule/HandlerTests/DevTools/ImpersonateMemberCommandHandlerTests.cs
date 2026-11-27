@@ -23,7 +23,7 @@ public class ImpersonateMemberCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManager;
     private readonly Mock<IMemberModule> _members = new();
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IKurinModule> _memberships = new();
     private readonly Mock<ILoginResponseService> _loginResponses = new();
     private readonly Mock<IJwtService> _jwt = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();

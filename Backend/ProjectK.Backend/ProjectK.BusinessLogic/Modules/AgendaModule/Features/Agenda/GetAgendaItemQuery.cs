@@ -20,10 +20,7 @@ public sealed record GetAgendaItemQuery(Guid AgendaItemKey) : IRequest<ServiceRe
 internal sealed class GetAgendaItemQueryHandler : IRequestHandler<GetAgendaItemQuery, ServiceResult<AgendaItemDto>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IOfficeDirectory _offices;
-    private readonly IKurinDirectory _kurins;
-    private readonly IKurinTagDirectory _tags;
+    private readonly IKurinModule _kurin;
     private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly UserManager<AppUser> _userManager;
@@ -31,13 +28,10 @@ internal sealed class GetAgendaItemQueryHandler : IRequestHandler<GetAgendaItemQ
     private readonly AgendaCreatorService _creators;
     private readonly AgendaRosterService _roster;
 
-    public GetAgendaItemQueryHandler(IUnitOfWork uow, IMembershipDirectory memberships, IOfficeDirectory offices, IKurinDirectory kurins, IKurinTagDirectory tags, IAgendaAccessService access, ICurrentUserContext currentUser, UserManager<AppUser> userManager, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
+    public GetAgendaItemQueryHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaAccessService access, ICurrentUserContext currentUser, UserManager<AppUser> userManager, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
     {
         _uow = uow;
-        _memberships = memberships;
-        _offices = offices;
-        _kurins = kurins;
-        _tags = tags;
+        _kurin = memberships;
         _access = access;
         _currentUser = currentUser;
         _userManager = userManager;

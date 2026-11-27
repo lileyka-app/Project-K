@@ -20,24 +20,15 @@ public sealed record GetAssignTargetsQuery(Guid KurinKey)
 internal sealed class GetAssignTargetsQueryHandler
     : IRequestHandler<GetAssignTargetsQuery, ServiceResult<AgendaAssignTargetsDto>>
 {
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IAgendaAccessService _access;
-    private readonly IKurinTagDirectory _tags;
-    private readonly IKurinDirectory _kurins;
-    private readonly IOfficeDirectory _offices;
 
     public GetAssignTargetsQueryHandler(
-        IMembershipDirectory memberships,
-        IAgendaAccessService access,
-        IKurinTagDirectory tags,
-        IKurinDirectory kurins,
-        IOfficeDirectory offices)
+        IKurinModule memberships,
+        IAgendaAccessService access)
     {
-        _memberships = memberships;
+        _kurin = memberships;
         _access = access;
-        _tags = tags;
-        _kurins = kurins;
-        _offices = offices;
     }
 
     public async Task<ServiceResult<AgendaAssignTargetsDto>> Handle(GetAssignTargetsQuery request, CancellationToken cancellationToken)
@@ -51,10 +42,10 @@ internal sealed class GetAssignTargetsQueryHandler
                 ResultType.Forbidden, AgendaErrors.AgendaAuthorForbidden, "The kurin's policy lets this user assign nothing.");
         }
 
-        var groupNames = await _kurins.GetGroupNamesAsync(request.KurinKey, cancellationToken);
-        var members = await _memberships.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
+        var groupNames = await _kurin.GetGroupNamesAsync(request.KurinKey, cancellationToken);
+        var members = await _kurin.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
 
-        var leaderships = await _offices.GetLeadershipsInKurinAsync(request.KurinKey, cancellationToken);
+        var leaderships = await _kurin.GetLeadershipsInKurinAsync(request.KurinKey, cancellationToken);
         var groupLeaderships = leaderships
             .Where(l => l.Type == LeadershipType.Group && l.GroupKey.HasValue)
             .GroupBy(l => l.GroupKey!.Value)
@@ -72,7 +63,7 @@ internal sealed class GetAssignTargetsQueryHandler
         var kv = leaderships.FirstOrDefault(l => l.Type == LeadershipType.KV);
         var kvMembers = kv is null
             ? new HashSet<Guid>()
-            : (await _offices.GetHolderMemberKeysAsync([kv.LeadershipKey], cancellationToken)).GetValueOrDefault(kv.LeadershipKey, []).ToHashSet();
+            : (await _kurin.GetHolderMemberKeysAsync([kv.LeadershipKey], cancellationToken)).GetValueOrDefault(kv.LeadershipKey, []).ToHashSet();
 
         var kurinLeaderships = leaderships
             .Where(l => l.Type is LeadershipType.KV or LeadershipType.Kurin)
@@ -121,9 +112,9 @@ internal sealed class GetAssignTargetsQueryHandler
 
         // Tags are offered only while the kurin uses them; an item aimed at one earlier keeps it.
         var tagTargets = new List<AgendaTagTargetDto>();
-        if (reach.ReachesTags && await _tags.IsEnabledAsync(request.KurinKey, cancellationToken))
+        if (reach.ReachesTags && await _kurin.IsEnabledAsync(request.KurinKey, cancellationToken))
         {
-            tagTargets = (await _tags.GetTagsAsync(request.KurinKey, cancellationToken))
+            tagTargets = (await _kurin.GetTagsAsync(request.KurinKey, cancellationToken))
                 .Select(tag => new AgendaTagTargetDto { KurinTagKey = tag.KurinTagKey, Name = tag.Name, ColorHex = tag.ColorHex })
                 .ToList();
         }

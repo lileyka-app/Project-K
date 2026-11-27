@@ -18,16 +18,16 @@ internal sealed class UnmarkAttendanceCommandHandler : IRequestHandler<UnmarkAtt
 {
     private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly ScoreHistoryService _trail;
 
-    public UnmarkAttendanceCommandHandler(ScoreAccessService access, IUnitOfWork score, IMembershipDirectory memberships, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
+    public UnmarkAttendanceCommandHandler(ScoreAccessService access, IUnitOfWork score, IKurinModule memberships, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
-        _memberships = memberships;
+        _kurin = memberships;
         _currentUser = currentUser;
         _time = time;
         _trail = trail;
@@ -47,7 +47,7 @@ internal sealed class UnmarkAttendanceCommandHandler : IRequestHandler<UnmarkAtt
             return ScoreErrors.NotFound<Unit>("Nobody is marked here.");
         }
 
-        var membership = (await _memberships.GetInKurinAsync(request.KurinKey, cancellationToken))
+        var membership = (await _kurin.GetInKurinAsync(request.KurinKey, cancellationToken))
             .FirstOrDefault(m => m.MembershipKey == request.MembershipKey);
         if (!await _access.MayScoreAsync(request.KurinKey, membership?.LeftAtUtc is null ? membership?.GroupKey : null, ResourceAction.Delete, cancellationToken))
         {

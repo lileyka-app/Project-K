@@ -302,7 +302,7 @@ public class KurinPolicyEnforcementTests
     {
         var inGroup = Guid.NewGuid();
         var inOtherGroup = Guid.NewGuid();
-        var members = new Mock<IMembershipDirectory>();
+        var members = new Mock<IKurinModule>();
         members.Setup(x => x.GetMembersInKurinAsync(_access.KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [

@@ -15,7 +15,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 /// <summary>
 /// Makes <paramref name="TagKeys"/> exactly the kurin's tags a person carries, in the kurin the caller
 /// acts in. An administrator who has not chosen a kurin manages tags anywhere (as
-/// <see cref="IKurinTagVisibility.CanManageAsync"/> lets them): they name the kurin, or the person's
+/// <see cref="IKurinTagVisibilityService.CanManageAsync"/> lets them): they name the kurin, or the person's
 /// only kurin is taken. Answers with the tags they carry after it.
 /// </summary>
 public sealed record SetMemberTagsCommand(Guid MemberKey, IReadOnlyCollection<Guid> TagKeys, Guid? KurinKey = null)
@@ -24,17 +24,17 @@ public sealed record SetMemberTagsCommand(Guid MemberKey, IReadOnlyCollection<Gu
 internal sealed class SetMemberTagsCommandHandler : IRequestHandler<SetMemberTagsCommand, ServiceResult<IReadOnlyList<Guid>>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IKurinTagVisibility _visibility;
+    private readonly IKurinTagVisibilityService _visibility;
     private readonly KurinTagAssignmentService _assignments;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IMembershipService _memberships;
 
     public SetMemberTagsCommandHandler(
         IUnitOfWork uow,
-        IKurinTagVisibility visibility,
+        IKurinTagVisibilityService visibility,
         IJournalModule audit,
         ICurrentUserContext currentUser,
-        IMembershipDirectory memberships)
+        IMembershipService memberships)
     {
         _uow = uow;
         _visibility = visibility;

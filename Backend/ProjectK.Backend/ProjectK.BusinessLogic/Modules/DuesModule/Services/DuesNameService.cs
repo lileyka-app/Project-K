@@ -9,19 +9,19 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// <summary>Reads the names a kurin's dues are shown with, in one read each.</summary>
 internal sealed class DuesNameService
 {
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
 
-    public DuesNameService(IMembershipDirectory memberships, IMemberModule members)
+    public DuesNameService(IKurinModule memberships, IMemberModule members)
     {
-        _memberships = memberships;
+        _kurin = memberships;
         _members = members;
     }
 
     public async Task<DuesNamesModel> LoadAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var inKurin = (await _memberships.GetInKurinAsync(kurinKey, cancellationToken)).ToDictionary(m => m.MembershipKey);
-        var people = (await _memberships.GetMembersInKurinAsync(kurinKey, cancellationToken)).Select(p => p.Person).ToList();
+        var inKurin = (await _kurin.GetInKurinAsync(kurinKey, cancellationToken)).ToDictionary(m => m.MembershipKey);
+        var people = (await _kurin.GetMembersInKurinAsync(kurinKey, cancellationToken)).Select(p => p.Person).ToList();
 
         // The kurin's people are those who stand in it now, but its dues still hold everyone who left
         // or moved on with a debt; read those by key, or their rows in «вибулі з боргом» say «—».

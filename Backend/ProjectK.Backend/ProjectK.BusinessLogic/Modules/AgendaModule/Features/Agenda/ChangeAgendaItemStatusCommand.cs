@@ -22,9 +22,7 @@ public sealed record ChangeAgendaItemStatusCommand(Guid AgendaItemKey, AgendaIte
 internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<ChangeAgendaItemStatusCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IOfficeDirectory _offices;
-    private readonly IKurinTagDirectory _tags;
+    private readonly IKurinModule _kurin;
     private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
@@ -35,9 +33,7 @@ internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Cha
 
     public ChangeAgendaItemStatusCommandHandler(
         IUnitOfWork uow,
-        IMembershipDirectory memberships,
-        IOfficeDirectory offices,
-        IKurinTagDirectory tags,
+        IKurinModule memberships,
         IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
@@ -46,9 +42,7 @@ internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Cha
         AgendaStatusService statuses, AgendaRosterService roster)
     {
         _uow = uow;
-        _memberships = memberships;
-        _offices = offices;
-        _tags = tags;
+        _kurin = memberships;
         _access = access;
         _currentUser = currentUser;
         _events = events;

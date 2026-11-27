@@ -22,23 +22,17 @@ public sealed record GetAgendaArchiveQuery(Guid KurinKey, string? Search, int Sk
 internal sealed class GetAgendaArchiveQueryHandler : IRequestHandler<GetAgendaArchiveQuery, ServiceResult<AgendaArchivePageDto>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IOfficeDirectory _offices;
-    private readonly IKurinDirectory _kurins;
-    private readonly IKurinTagDirectory _tags;
+    private readonly IKurinModule _kurin;
     private readonly IAgendaAccessService _access;
     private readonly UserManager<AppUser> _userManager;
     private readonly AgendaNameService _names;
     private readonly AgendaCreatorService _creators;
     private readonly AgendaRosterService _roster;
 
-    public GetAgendaArchiveQueryHandler(IUnitOfWork uow, IMembershipDirectory memberships, IOfficeDirectory offices, IKurinDirectory kurins, IKurinTagDirectory tags, IAgendaAccessService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
+    public GetAgendaArchiveQueryHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaAccessService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
     {
         _uow = uow;
-        _memberships = memberships;
-        _offices = offices;
-        _kurins = kurins;
-        _tags = tags;
+        _kurin = memberships;
         _access = access;
         _userManager = userManager;
         _names = names;
@@ -48,7 +42,7 @@ internal sealed class GetAgendaArchiveQueryHandler : IRequestHandler<GetAgendaAr
 
     public async Task<ServiceResult<AgendaArchivePageDto>> Handle(GetAgendaArchiveQuery request, CancellationToken cancellationToken)
     {
-        var policy = await _kurins.GetTaskArchivePolicyAsync(request.KurinKey, cancellationToken);
+        var policy = await _kurin.GetTaskArchivePolicyAsync(request.KurinKey, cancellationToken);
         if (policy is null)
         {
             return ServiceResult<AgendaArchivePageDto>.Failure(ResultType.NotFound, AgendaErrors.KurinNotFound, "Kurin was not found.");

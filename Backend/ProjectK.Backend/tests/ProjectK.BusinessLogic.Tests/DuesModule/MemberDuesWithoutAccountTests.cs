@@ -24,7 +24,7 @@ public class MemberDuesWithoutAccountTests
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Person = Guid.NewGuid();
 
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IKurinModule> _memberships = new();
 
     private GetMemberDuesQueryHandler Handler()
     {

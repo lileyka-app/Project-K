@@ -52,7 +52,7 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
     private readonly UserManager<AppUser> _userManager;
     private readonly AgendaViewerService _scopes;
     private readonly AgendaReadService _agenda;
-    private readonly IKurinDirectory _kurins;
+    private readonly IKurinModule _kurin;
     private readonly IKraiModule _profiles;
     private readonly TimeProvider _time;
     private readonly string _siteUrl;
@@ -62,7 +62,7 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
         UserManager<AppUser> userManager,
         AgendaViewerService scopes,
         AgendaReadService agenda,
-        IKurinDirectory kurins,
+        IKurinModule kurins,
         IKraiModule profiles,
         TimeProvider time,
         IOptions<EmailOptions> site)
@@ -71,7 +71,7 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
         _userManager = userManager;
         _scopes = scopes;
         _agenda = agenda;
-        _kurins = kurins;
+        _kurin = kurins;
         _profiles = profiles;
         _time = time;
         _siteUrl = site.Value.BaseUrl.TrimEnd('/');
@@ -149,7 +149,7 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
         var categories = (await _agenda.GetCategoriesAsync(kurinKey, includeArchived: true, cancellationToken))
             .ToDictionary(c => c.AgendaCategoryKey);
         var groupNames = feed.IncludeSchedules
-            ? await _kurins.GetGroupNamesAsync(kurinKey, cancellationToken)
+            ? await _kurin.GetGroupNamesAsync(kurinKey, cancellationToken)
             : new Dictionary<Guid, string>();
         var kurinLine = severalKurins && context.Membership.KurinNumber is { } number ? $"Курінь {number}" : null;
 

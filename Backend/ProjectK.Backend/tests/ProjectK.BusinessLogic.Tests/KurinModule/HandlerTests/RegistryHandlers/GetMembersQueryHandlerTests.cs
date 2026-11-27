@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KurinModule;
@@ -33,7 +34,7 @@ public class GetMembersHandlerTests
         _currentUserContextMock = new Mock<ICurrentUserContext>();
         _currentUserContextMock.Setup(c => c.IsInRole(It.IsAny<string>())).Returns(true); // Allow all by default for tests
 
-        _handler = new GetMembersQueryHandler(_uowMock.Object, FakeBlobReadLinks.Instance, FieldAccess.SeesEverything(), Mock.Of<IKurinTagVisibility>());
+        _handler = new GetMembersQueryHandler(_uowMock.Object, FakeBlobReadLinks.Instance, FieldAccess.SeesEverything(), Mock.Of<IKurinTagVisibilityService>());
     }
 
     private static MemberListRowModel MakeItem(Guid groupKey, Guid kurinKey, string first, string last,
@@ -235,7 +236,7 @@ public class GetMembersHandlerTests
                 [MemberDataGroup.Birthday] = CapabilityScope.Kurin
             },
             [ownGroup]);
-        var handler = new GetMembersQueryHandler(_uowMock.Object, FakeBlobReadLinks.Instance, FieldAccess.Of(mask), Mock.Of<IKurinTagVisibility>());
+        var handler = new GetMembersQueryHandler(_uowMock.Object, FakeBlobReadLinks.Instance, FieldAccess.Of(mask), Mock.Of<IKurinTagVisibilityService>());
 
         var result = (await handler.Handle(new GetMembersQuery(Guid.Empty, kurinKey), CancellationToken.None)).Data!.ToList();
 

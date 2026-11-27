@@ -5,12 +5,12 @@ using ProjectK.Common.Contracts.Shared;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <inheritdoc />
-internal sealed class GroupProbeEditionService : IGroupProbeEditions
+internal sealed class GroupProbeEditionService : IGroupProbeEditionService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IMembershipService _memberships;
 
-    public GroupProbeEditionService(IUnitOfWork unitOfWork, IMembershipDirectory memberships)
+    public GroupProbeEditionService(IUnitOfWork unitOfWork, IMembershipService memberships)
     {
         _unitOfWork = unitOfWork;
         _memberships = memberships;

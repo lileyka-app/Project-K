@@ -29,7 +29,7 @@ public class KurinTagHandlerTests
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IKurinTagRepository> _tags = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
-    private readonly Mock<IKurinTagVisibility> _visibility = new();
+    private readonly Mock<IKurinTagVisibilityService> _visibility = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly List<KurinJournalEntryModel> _journal = [];
     private readonly Mock<IJournalModule> _audit = new();

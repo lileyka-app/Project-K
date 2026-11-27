@@ -18,9 +18,9 @@ public sealed record GetKurinTagsQuery(Guid KurinKey) : IRequest<ServiceResult<K
 internal sealed class GetKurinTagsQueryHandler : IRequestHandler<GetKurinTagsQuery, ServiceResult<KurinTagsDto>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IKurinTagVisibility _visibility;
+    private readonly IKurinTagVisibilityService _visibility;
 
-    public GetKurinTagsQueryHandler(IUnitOfWork uow, IKurinTagVisibility visibility)
+    public GetKurinTagsQueryHandler(IUnitOfWork uow, IKurinTagVisibilityService visibility)
     {
         _uow = uow;
         _visibility = visibility;

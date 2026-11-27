@@ -7,7 +7,7 @@ using ProjectK.Common.Rules.KurinModule;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <inheritdoc />
-internal sealed class KurinService : IKurinDirectory
+internal sealed class KurinService : IKurinService
 {
     private readonly IUnitOfWork _unitOfWork;
 

@@ -9,12 +9,12 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 /// <summary>«Справи» from вмілості: those handed in by the youths whose progress the viewer may confirm.</summary>
 internal sealed class BadgeDutyService
 {
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly MemberProgressService _progress;
 
-    public BadgeDutyService(IMembershipDirectory memberships, MemberProgressService progress)
+    public BadgeDutyService(IKurinModule memberships, MemberProgressService progress)
     {
-        _memberships = memberships;
+        _kurin = memberships;
         _progress = progress;
     }
 
@@ -26,7 +26,7 @@ internal sealed class BadgeDutyService
             return [];
         }
 
-        var people = (await _memberships.GetMembersInKurinAsync(viewer.KurinKey, cancellationToken))
+        var people = (await _kurin.GetMembersInKurinAsync(viewer.KurinKey, cancellationToken))
             .Where(p => rights.ForGroup(ResourceType.BadgeProgress, ResourceAction.Update, p.GroupKey))
             .Select(p => p.MemberKey)
             .ToList();

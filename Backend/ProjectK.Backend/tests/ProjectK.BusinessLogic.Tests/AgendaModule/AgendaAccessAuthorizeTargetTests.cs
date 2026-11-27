@@ -56,7 +56,7 @@ public class AgendaAccessAuthorizeTargetTests
             .ReturnsAsync(ScopeFacts.Leading(new[] { _ledGroup }));
     }
 
-    private readonly Mock<IKurinTagDirectory> _tags = new();
+    private readonly Mock<IKurinModule> _tags = new();
 
     private void Scope(ResourceType type, Guid key, ResourceScopeModel scope) =>
         _scopes.Setup(x => x.GetScopeAsync(type, key, It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(scope);
@@ -73,7 +73,7 @@ public class AgendaAccessAuthorizeTargetTests
 
         var permissions = new CurrentPermissionsService(user.Object, _policies);
         var resourceAccess = new ResourceAccessService(UnitOfWorks.WithScopes(_scopes.Object), user.Object, new PassThroughBackendCache(), permissions);
-        return new AgendaAccessService(user.Object, UnitOfWorks.WithScopes(_scopes.Object), Mock.Of<IMembershipDirectory>(), resourceAccess, permissions, _tags.Object, Mock.Of<IOfficeDirectory>(), ScopeFacts.Reader(_scopes.Object));
+        return new AgendaAccessService(user.Object, UnitOfWorks.WithScopes(_scopes.Object), _tags.Object, resourceAccess, permissions, ScopeFacts.Reader(_scopes.Object));
     }
 
     private static AgendaTargetRequest Target(AgendaTargetType type, Guid key) => new() { TargetType = type, TargetKey = key };

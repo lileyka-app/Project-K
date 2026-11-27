@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KurinModule;
@@ -34,7 +35,7 @@ public class GetMyGroupsQueryTests
         user.SetupGet(u => u.UserId).Returns(User);
         user.SetupGet(u => u.KurinKey).Returns(Kurin);
 
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IMembershipService>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             new MembershipDto(Guid.NewGuid(), Kurin, 51, Ulad.UPYu, null, ownGroup, null, MembershipKind.Youth, DateTime.UtcNow, null)
@@ -55,12 +56,12 @@ public class GetMyGroupsQueryTests
         var links = new Mock<IBlobReadLinkService>();
         links.Setup(l => l.For(It.IsAny<string?>())).Returns((string? name) => name is null ? null : $"https://blob/{name}");
 
-        var offices = new Mock<IOfficeDirectory>();
+        var offices = new Mock<IOfficeService>();
         offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync(holdsOffice ? [new OfficeModel(LeadershipType.Group, OfficeRole.Hurtkoviy)] : []);
 
         return new GetMyGroupsQueryHandler(
-            new CurrentMemberService(user.Object, members.Object, memberships.Object), offices.Object, UnitOfWorks.WithScopes(scopes.Object, unitOfWork), links.Object, user.Object, ScopeFacts.Reader(scopes.Object));
+            new CurrentMemberService(user.Object, members.Object, KurinDoor.Over(memberships: memberships.Object)), offices.Object, UnitOfWorks.WithScopes(scopes.Object, unitOfWork), links.Object, user.Object, ScopeFacts.Reader(scopes.Object));
     }
 
     [Fact]

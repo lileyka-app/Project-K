@@ -21,21 +21,21 @@ internal sealed class GetThirdProbersQueryHandler
     : IRequestHandler<GetThirdProbersQuery, ServiceResult<IReadOnlyList<ThirdProberStatusDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IMemberProbeSequenceService _line;
     private readonly IProbesAndBadgesAccessService _access;
 
-    public GetThirdProbersQueryHandler(IUnitOfWork unitOfWork, IMembershipDirectory memberships, IMemberProbeSequenceService line, IProbesAndBadgesAccessService access)
+    public GetThirdProbersQueryHandler(IUnitOfWork unitOfWork, IKurinModule memberships, IMemberProbeSequenceService line, IProbesAndBadgesAccessService access)
     {
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
+        _kurin = memberships;
         _line = line;
         _access = access;
     }
 
     public async Task<ServiceResult<IReadOnlyList<ThirdProberStatusDto>>> Handle(GetThirdProbersQuery request, CancellationToken cancellationToken)
     {
-        var people = await _memberships.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
+        var people = await _kurin.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
         var keys = people.Select(person => person.MemberKey).ToList();
         var files = (await _unitOfWork.ProbeProjects.GetFilesForMembersAsync(keys, cancellationToken))
             .GroupBy(file => (file.MemberKey, file.ProbeId))

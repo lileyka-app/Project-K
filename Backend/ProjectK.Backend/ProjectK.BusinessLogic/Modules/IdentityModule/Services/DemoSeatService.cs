@@ -22,18 +22,18 @@ internal sealed class DemoSeatService
     private readonly UserManager<AppUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
 
     public DemoSeatService(
         UserManager<AppUser> userManager,
         IUnitOfWork unitOfWork,
         IMemberModule members,
-        IMembershipDirectory memberships)
+        IKurinModule memberships)
     {
         _userManager = userManager;
         _unitOfWork = unitOfWork;
         _members = members;
-        _memberships = memberships;
+        _kurin = memberships;
     }
 
     /// <summary>Somebody who can sign in and holds <paramref name="role"/> in the kurin; never <paramref name="excludeAccountKey"/>.</summary>
@@ -88,7 +88,7 @@ internal sealed class DemoSeatService
     /// </summary>
     private async Task<AppUser?> FindPlainMemberAsync(Guid kurinKey, Guid? excludeAccountKey, CancellationToken cancellationToken)
     {
-        var accounts = await _memberships.GetAccountKeysInKurinAsync(kurinKey, cancellationToken);
+        var accounts = await _kurin.GetAccountKeysInKurinAsync(kurinKey, cancellationToken);
         foreach (var accountKey in accounts)
         {
             if (accountKey == excludeAccountKey)

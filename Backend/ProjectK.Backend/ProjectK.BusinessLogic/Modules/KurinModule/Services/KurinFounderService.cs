@@ -10,7 +10,7 @@ using ProjectK.Common.Enums.KurinModule;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <inheritdoc />
-internal sealed class KurinFounderService : IKurinFounderWriter
+internal sealed class KurinFounderService : IKurinFounderService
 {
     private readonly ISender _sender;
 

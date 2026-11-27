@@ -30,7 +30,7 @@ public sealed class KurinReportDataServiceTests
     private readonly Mock<IProbesAndBadgesModule> _progress = new();
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IKurinTagRepository> _tags = new();
-    private readonly Mock<IKurinTagVisibility> _tagVisibility = new();
+    private readonly Mock<IKurinTagVisibilityService> _tagVisibility = new();
     private readonly KurinReportDataService _service;
 
     private readonly Guid _kurinKey = Guid.NewGuid();

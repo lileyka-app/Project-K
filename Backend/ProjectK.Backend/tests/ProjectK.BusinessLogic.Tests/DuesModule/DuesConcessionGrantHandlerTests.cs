@@ -62,9 +62,9 @@ public class DuesConcessionGrantHandlerTests
         return new DuesAccessService(uow.Object, _user.Object, Mock.Of<IDuesKurinService>());
     }
 
-    private IMembershipDirectory Memberships()
+    private IKurinModule Memberships()
     {
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetInKurinAsync(_kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([_youth, _elsewhere]);
         return memberships.Object;
     }

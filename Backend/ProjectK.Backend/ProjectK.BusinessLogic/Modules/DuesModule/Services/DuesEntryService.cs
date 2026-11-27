@@ -19,15 +19,15 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 internal sealed class DuesEntryService
 {
     private readonly IUnitOfWork _dues;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IKraiModule _profiles;
     private readonly IDuesKurinService _shape;
     private readonly DuesKraiService _krai;
 
-    public DuesEntryService(IUnitOfWork dues, IMembershipDirectory memberships, IKraiModule profiles, IDuesKurinService shape, DuesKraiService krai)
+    public DuesEntryService(IUnitOfWork dues, IKurinModule memberships, IKraiModule profiles, IDuesKurinService shape, DuesKraiService krai)
     {
         _dues = dues;
-        _memberships = memberships;
+        _kurin = memberships;
         _profiles = profiles;
         _shape = shape;
         _krai = krai;
@@ -42,7 +42,7 @@ internal sealed class DuesEntryService
     {
         if (request.MembershipKey is { } membershipKey)
         {
-            var membership = (await _memberships.GetInKurinAsync(group.KurinKey, cancellationToken))
+            var membership = (await _kurin.GetInKurinAsync(group.KurinKey, cancellationToken))
                 .FirstOrDefault(m => m.MembershipKey == membershipKey);
             var standsHere = membership is not null && membership.GroupKey == group.GroupKey && membership.LeftAtUtc is null;
             var chargedHere = membership is not null
@@ -76,7 +76,7 @@ internal sealed class DuesEntryService
                 return ServiceResult<T>.Failure(ResultType.BadRequest, DuesErrors.DuesPaidInGroup, "In this kurin people pay their гурток.");
             }
 
-            var membership = (await _memberships.GetInKurinAsync(kurinKey, cancellationToken))
+            var membership = (await _kurin.GetInKurinAsync(kurinKey, cancellationToken))
                 .FirstOrDefault(m => m.MembershipKey == membershipKey);
             var standsHere = membership is not null && membership.LeftAtUtc is null;
             var chargedHere = membership is not null
@@ -94,7 +94,7 @@ internal sealed class DuesEntryService
     private async Task<ServiceResult<T>?> CheckCollectorAsync<T>(Guid kurinKey, UpsertDuesEntryRequest request, CancellationToken cancellationToken)
     {
         if (request.CollectedByMemberKey is { } collector
-            && !(await _memberships.GetCurrentKurinKeysForMemberAsync(collector, cancellationToken)).Contains(kurinKey))
+            && !(await _kurin.GetCurrentKurinKeysForMemberAsync(collector, cancellationToken)).Contains(kurinKey))
         {
             return ServiceResult<T>.Failure(ResultType.BadRequest, DuesErrors.CollectorNotInKurin, "Whoever collected it has to be of this kurin.");
         }

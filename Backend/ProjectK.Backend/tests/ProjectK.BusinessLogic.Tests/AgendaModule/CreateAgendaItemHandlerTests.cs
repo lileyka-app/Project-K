@@ -24,7 +24,7 @@ namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 public class CreateAgendaItemHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uow = new();
-    private readonly Mock<IMembershipDirectory> _people = new();
+    private readonly Mock<IKurinModule> _people = new();
     private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
@@ -43,7 +43,7 @@ public class CreateAgendaItemHandlerTests
         _uow.Setup(u => u.Groups).Returns(Mock.Of<IGroupRepository>());
         _access.Setup(a => a.CanAuthorAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _journal = new JournalRecorder(_currentUser.Object);
-        _handler = new CreateAgendaItemCommandHandler(_uow.Object, _people.Object, new OfficeService(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, _events.Object, _journal.Audit, new AgendaTargetNameService(_people.Object, new OfficeService(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object)), new AgendaNotificationRecipientService(_people.Object, new OfficeService(_uow.Object), KurinDirectories.TagsOver(_uow.Object)));
+        _handler = new CreateAgendaItemCommandHandler(_uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), _access.Object, _currentUser.Object, _events.Object, _journal.Audit, new AgendaTargetNameService(KurinDirectories.Reads(_uow.Object, _people.Object)), new AgendaNotificationRecipientService(KurinDirectories.Reads(_uow.Object, _people.Object)));
     }
 
     private static CreateAgendaItemCommand CommandWith(Guid kurinKey, params AgendaTargetRequest[] targets) => new()

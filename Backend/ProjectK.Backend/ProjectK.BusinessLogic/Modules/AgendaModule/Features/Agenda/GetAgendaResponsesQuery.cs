@@ -23,15 +23,15 @@ public sealed record GetAgendaResponsesQuery(Guid AgendaItemKey, DateTime? Occur
 internal sealed class GetAgendaResponsesQueryHandler : IRequestHandler<GetAgendaResponsesQuery, ServiceResult<AgendaResponsesDto>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IKraiModule _profiles;
 
-    public GetAgendaResponsesQueryHandler(IUnitOfWork uow, IMembershipDirectory memberships, IAgendaAccessService access, ICurrentUserContext currentUser, IKraiModule profiles)
+    public GetAgendaResponsesQueryHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaAccessService access, ICurrentUserContext currentUser, IKraiModule profiles)
     {
         _uow = uow;
-        _memberships = memberships;
+        _kurin = memberships;
         _access = access;
         _currentUser = currentUser;
         _profiles = profiles;
@@ -70,7 +70,7 @@ internal sealed class GetAgendaResponsesQueryHandler : IRequestHandler<GetAgenda
         }
 
         var responses = await _uow.AgendaResponses.GetForItemAsync(item.AgendaItemKey, occurrenceKey, cancellationToken);
-        var names = AgendaCreatorRules.FromMembers((await _memberships.GetMembersInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
+        var names = AgendaCreatorRules.FromMembers((await _kurin.GetMembersInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
 
         int? capacity = null;
         var waitlistEnabled = false;

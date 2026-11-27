@@ -26,10 +26,10 @@ public sealed record UpsertKurinTagCommand(Guid KurinKey, Guid? KurinTagKey, str
 internal sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurinTagCommand, ServiceResult<KurinTagDto>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IKurinTagVisibility _visibility;
+    private readonly IKurinTagVisibilityService _visibility;
     private readonly IJournalModule _audit;
 
-    public UpsertKurinTagCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IJournalModule audit)
+    public UpsertKurinTagCommandHandler(IUnitOfWork uow, IKurinTagVisibilityService visibility, IJournalModule audit)
     {
         _uow = uow;
         _visibility = visibility;

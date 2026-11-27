@@ -40,7 +40,7 @@ internal sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantD
 {
     private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IKraiModule _profiles;
     private readonly ICurrentUserContext _currentUser;
     private readonly DuesConcessionGrantService _grants;
@@ -48,13 +48,13 @@ internal sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantD
     public GrantDuesConcessionCommandHandler(
         DuesAccessService access,
         IUnitOfWork dues,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         IKraiModule profiles,
         ICurrentUserContext currentUser, DuesConcessionGrantService grants)
     {
         _access = access;
         _dues = dues;
-        _memberships = memberships;
+        _kurin = memberships;
         _profiles = profiles;
         _currentUser = currentUser;
         _grants = grants;
@@ -68,7 +68,7 @@ internal sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantD
             return failure!;
         }
 
-        var membership = (await _memberships.GetInKurinAsync(group.KurinKey, cancellationToken))
+        var membership = (await _kurin.GetInKurinAsync(group.KurinKey, cancellationToken))
             .FirstOrDefault(m => m.MembershipKey == request.MembershipKey);
         if (membership is null || membership.GroupKey != group.GroupKey || membership.LeftAtUtc.HasValue)
         {

@@ -291,8 +291,10 @@ public class OnboardingBaselineHttpIntegrationTests
             builder.Services.AddScoped<MemberDirectoryService>();
             builder.Services.AddScoped<MemberImportService>();
             builder.Services.AddScoped<IMemberModule, ProjectK.BusinessLogic.Modules.MemberModule.MemberModule>();
-            builder.Services.AddScoped<IMembershipDirectory, MembershipService>();
-            builder.Services.AddScoped<IKurinFounderWriter, KurinFounderService>();
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
+            builder.Services.AddScoped<IKurinFounderService, KurinFounderService>();
+            builder.Services.AddScoped<IKurinModule, ProjectK.BusinessLogic.Modules.KurinModule.KurinModule>();
+            builder.Services.AddScoped(typeof(Lazy<>), typeof(LazyService<>));
 
             builder.Services.AddMediatR(cfg =>
             {

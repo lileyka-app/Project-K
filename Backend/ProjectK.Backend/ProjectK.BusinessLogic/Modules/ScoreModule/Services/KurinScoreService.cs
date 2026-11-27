@@ -17,8 +17,7 @@ internal sealed class KurinScoreService
 {
     private readonly IUnitOfWork _score;
     private readonly IAgendaModule _agenda;
-    private readonly IKurinDirectory _kurins;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
     private readonly IScoreFactService _facts;
     private readonly TimeProvider _time;
@@ -26,16 +25,14 @@ internal sealed class KurinScoreService
     public KurinScoreService(
         IUnitOfWork score,
         IAgendaModule agenda,
-        IKurinDirectory kurins,
-        IMembershipDirectory memberships,
+        IKurinModule kurins,
         IMemberModule members,
         IScoreFactService facts,
         TimeProvider time)
     {
         _score = score;
         _agenda = agenda;
-        _kurins = kurins;
-        _memberships = memberships;
+        _kurin = kurins;
         _members = members;
         _facts = facts;
         _time = time;
@@ -54,8 +51,8 @@ internal sealed class KurinScoreService
         var entries = await _score.ScoreEntries.GetForKurinAsync(kurinKey, cancellationToken);
         var kurinFacts = await _facts.ForKurinAsync(kurinKey, cancellationToken);
 
-        var inKurin = (await _memberships.GetInKurinAsync(kurinKey, cancellationToken)).ToDictionary(m => m.MembershipKey);
-        var current = (await _memberships.GetMembersInKurinAsync(kurinKey, cancellationToken)).Select(p => p.Person).ToList();
+        var inKurin = (await _kurin.GetInKurinAsync(kurinKey, cancellationToken)).ToDictionary(m => m.MembershipKey);
+        var current = (await _kurin.GetMembersInKurinAsync(kurinKey, cancellationToken)).Select(p => p.Person).ToList();
 
         // The kurin's people are those who stand in it now, but a youth who left still has a row in
         // their гурток's table below; read them by key, or that row is named «—».
@@ -65,7 +62,7 @@ internal sealed class KurinScoreService
             ? []
             : await _members.GetByKeysAsync(leftKeys, cancellationToken) ?? [];
         var people = current.Concat(left).GroupBy(p => p.MemberKey).Select(g => g.First()).ToList();
-        var groupNames = await _kurins.GetGroupNamesAsync(kurinKey, cancellationToken);
+        var groupNames = await _kurin.GetGroupNamesAsync(kurinKey, cancellationToken);
 
         // The ledger prices a mark by its event's group, so every marked event's group is read at once.
         var eventKeys = attendances.Select(a => a.AgendaItemKey).Distinct().ToList();

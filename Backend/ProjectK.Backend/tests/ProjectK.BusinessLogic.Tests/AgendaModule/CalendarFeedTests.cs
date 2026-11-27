@@ -64,7 +64,7 @@ public class CalendarFeedTests
     };
 
     private readonly Mock<ICalendarFeedService> _feeds = new();
-    private readonly Mock<IOfficeDirectory> _offices = new();
+    private readonly Mock<IKurinModule> _offices = new();
     private readonly List<AgendaItem> _items = [];
     private CalendarFeed _feed = new() { UserId = User, TokenHash = SecretHashRules.Sha256Hex(Token) };
     private OnboardingStatus _status = OnboardingStatus.Active;
@@ -82,8 +82,7 @@ public class CalendarFeedTests
     private RenderCalendarFeedQueryHandler Handler()
     {
         var currentUser = new Mock<ICurrentUserContext>();
-        var memberships = new Mock<IMembershipDirectory>();
-        memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(
+        _offices.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(
             [new MembershipDto(Guid.NewGuid(), Kurin, 12, Ulad.UPYu, null, Sokoly, "Соколи", MembershipKind.Youth, DateTime.UtcNow, null)]);
         var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
@@ -114,13 +113,13 @@ public class CalendarFeedTests
         unitOfWork.SetupGet(u => u.Groups).Returns(groups.Object);
         unitOfWork.SetupGet(u => u.AgendaResponses).Returns(responses.Object);
 
-        var scopes = new AgendaViewerService(new CurrentMemberService(currentUser.Object, members.Object, memberships.Object), memberships.Object, members.Object, _offices.Object, Mock.Of<IKurinTagDirectory>(), ScopeFacts.Reader(scopeReader.Object));
+        var scopes = new AgendaViewerService(new CurrentMemberService(currentUser.Object, members.Object, _offices.Object), _offices.Object, members.Object, ScopeFacts.Reader(scopeReader.Object));
 
         var userManager = new Mock<UserManager<AppUser>>(new Mock<IUserStore<AppUser>>().Object, null!, null!, null!, null!, null!, null!, null!, null!);
         userManager.Setup(m => m.FindByIdAsync(User.ToString())).ReturnsAsync(() => new AppUser { Id = User, OnboardingStatus = _status });
 
         return new RenderCalendarFeedQueryHandler(
-            _feeds.Object, userManager.Object, scopes, Agendas.Reads(unitOfWork.Object, memberships.Object), KurinDirectories.Over(unitOfWork.Object),
+            _feeds.Object, userManager.Object, scopes, Agendas.Reads(unitOfWork.Object, _offices.Object), KurinDirectories.Over(unitOfWork.Object, _offices.Object),
             new Mock<IKraiModule>().Object, new FixedTimeProvider(Now),
             Options.Create(new EmailOptions { BaseUrl = "https://lileyka.app" }));
     }

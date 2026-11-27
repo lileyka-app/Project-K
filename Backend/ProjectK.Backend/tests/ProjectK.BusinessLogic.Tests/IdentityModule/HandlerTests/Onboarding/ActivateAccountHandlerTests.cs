@@ -31,7 +31,7 @@ public class ActivateAccountHandlerTests
     private readonly Mock<IAccountInvitationRepository> _invitations = new();
     private readonly Mock<IWaitlistRepository> _waitlistEntries = new();
     private readonly Mock<IMemberRepository> _members = new();
-    private readonly Mock<IKurinFounderWriter> _activation = new();
+    private readonly Mock<IKurinModule> _activation = new();
     private readonly Mock<ILoginResponseService> _loginResponses = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<UserManager<AppUser>> _userManager;

@@ -13,19 +13,16 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 internal sealed class AccessContextService : IAccessContextService
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly IOfficeDirectory _offices;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IUnitOfWork _unitOfWork;
 
     public AccessContextService(
         UserManager<AppUser> userManager,
-        IOfficeDirectory offices,
-        IMembershipDirectory memberships,
+        IKurinModule offices,
         IUnitOfWork unitOfWork)
     {
         _userManager = userManager;
-        _offices = offices;
-        _memberships = memberships;
+        _kurin = offices;
         _unitOfWork = unitOfWork;
     }
 
@@ -64,7 +61,7 @@ internal sealed class AccessContextService : IAccessContextService
         }
 
         var (kurinKey, offices) = chosen.HasValue
-            ? (chosen, await _offices.GetForAccountInKurinAsync(user.Id, chosen.Value, cancellationToken))
+            ? (chosen, await _kurin.GetForAccountInKurinAsync(user.Id, chosen.Value, cancellationToken))
             : await WhereTheyStandAsync(user.Id, cancellationToken);
 
         foreach (var office in offices)
@@ -92,7 +89,7 @@ internal sealed class AccessContextService : IAccessContextService
         Guid userKey,
         CancellationToken cancellationToken)
     {
-        var memberships = await _memberships.GetCurrentForAccountAsync(userKey, cancellationToken);
+        var memberships = await _kurin.GetCurrentForAccountAsync(userKey, cancellationToken);
         var newestFirst = memberships
             .OrderByDescending(membership => membership.JoinedAtUtc)
             .ToList();
@@ -104,7 +101,7 @@ internal sealed class AccessContextService : IAccessContextService
 
         foreach (var kurinKey in newestFirst.Select(membership => membership.KurinKey))
         {
-            var offices = await _offices.GetForAccountInKurinAsync(userKey, kurinKey, cancellationToken);
+            var offices = await _kurin.GetForAccountInKurinAsync(userKey, kurinKey, cancellationToken);
             if (offices.Count > 0)
             {
                 return (kurinKey, offices);

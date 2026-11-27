@@ -672,7 +672,7 @@ public class MembershipTransferTests
     }
 
     private AnswerMyMembershipTransferCommandHandler Answer() =>
-        new(_unitOfWork.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), Moves(), Routing(), _events.Object, _user.Object, Mock.Of<IAccessChangeStore>(), _time);
+        new(_unitOfWork.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()), Moves(), Routing(), _events.Object, _user.Object, Mock.Of<IAccessChangeStore>(), _time);
 
     [Fact]
     public async Task AcceptingAnInvitation_AddsAMembership_AndClosesNothing()

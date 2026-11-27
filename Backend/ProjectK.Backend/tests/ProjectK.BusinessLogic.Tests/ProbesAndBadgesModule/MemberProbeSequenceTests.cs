@@ -21,7 +21,7 @@ public class MemberProbeSequenceTests
     private readonly Guid _memberKey = Guid.NewGuid();
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly Mock<IProbeProgressRepository> _progress = new();
-    private readonly Mock<IGroupProbeEditions> _groupEditions = new();
+    private readonly Mock<IKurinModule> _groupEditions = new();
     private readonly MemberProbeSequenceService _line;
 
     public MemberProbeSequenceTests()
@@ -36,11 +36,10 @@ public class MemberProbeSequenceTests
             Probe("probe-1-2026", 1, New),
             Probe("probe-2-2026", 2, New),
         ]);
-        var members = new Mock<IMembershipDirectory>();
-        members.Setup(x => x.FindInYouthKurinAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(KurinPeople.In(_memberKey, _kurinKey));
+        _groupEditions.Setup(x => x.FindInYouthKurinAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(KurinPeople.In(_memberKey, _kurinKey));
         Given();
 
-        _line = new MemberProbeSequenceService(unitOfWork.Object, catalog.Object, members.Object, _groupEditions.Object);
+        _line = new MemberProbeSequenceService(unitOfWork.Object, catalog.Object, _groupEditions.Object);
     }
 
     private static ProbeSummaryDto Probe(string id, int order, string? edition = null) =>

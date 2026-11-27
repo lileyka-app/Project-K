@@ -10,22 +10,18 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 /// <summary>Reads the <see cref="AgendaRosterModel"/> a page of items needs, and nobody it does not.</summary>
 internal sealed class AgendaRosterService
 {
-    private readonly IMembershipDirectory _memberships;
-    private readonly IOfficeDirectory _offices;
-    private readonly IKurinTagDirectory _tags;
+    private readonly IKurinModule _kurin;
 
-    public AgendaRosterService(IMembershipDirectory memberships, IOfficeDirectory offices, IKurinTagDirectory tags)
+    public AgendaRosterService(IKurinModule memberships)
     {
-        _memberships = memberships;
-        _offices = offices;
-        _tags = tags;
+        _kurin = memberships;
     }
 
     /// <summary>Reads the people the items stand for and the holders of every провід they aim at.</summary>
     public async Task<AgendaRosterModel> LoadAsync(Guid kurinKey, IEnumerable<AgendaItem> items, CancellationToken cancellationToken)
     {
         var list = items as IReadOnlyCollection<AgendaItem> ?? items.ToList();
-        var members = await _memberships.ReadMembersAsync(kurinKey, AgendaMemberSelectionRules.ToLabel(list), cancellationToken);
+        var members = await _kurin.ReadMembersAsync(kurinKey, AgendaMemberSelectionRules.ToLabel(list), cancellationToken);
         return await LoadAsync(members.GroupBy(m => m.MemberKey).ToDictionary(g => g.Key, g => g.First().GroupKey), list, cancellationToken);
     }
 
@@ -44,7 +40,7 @@ internal sealed class AgendaRosterService
 
         IReadOnlyDictionary<Guid, IReadOnlyList<Guid>> leadershipMembers = leadershipKeys.Count == 0
             ? new Dictionary<Guid, IReadOnlyList<Guid>>()
-            : await _offices.GetHolderMemberKeysAsync(leadershipKeys, cancellationToken);
+            : await _kurin.GetHolderMemberKeysAsync(leadershipKeys, cancellationToken);
 
         var tagKeys = items
             .SelectMany(item => item.Assignments)
@@ -54,7 +50,7 @@ internal sealed class AgendaRosterService
             .ToList();
         IReadOnlyDictionary<Guid, IReadOnlyList<Guid>> tagMembers = tagKeys.Count == 0
             ? new Dictionary<Guid, IReadOnlyList<Guid>>()
-            : await _tags.GetCarriersAsync(tagKeys, cancellationToken);
+            : await _kurin.GetCarriersAsync(tagKeys, cancellationToken);
 
         return new AgendaRosterModel(memberGroups, leadershipMembers, tagMembers);
     }

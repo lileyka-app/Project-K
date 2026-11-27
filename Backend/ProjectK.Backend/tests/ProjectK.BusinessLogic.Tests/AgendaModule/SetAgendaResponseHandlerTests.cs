@@ -18,7 +18,7 @@ namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 public class SetAgendaResponseHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uow = new();
-    private readonly Mock<IMembershipDirectory> _people = new();
+    private readonly Mock<IKurinModule> _people = new();
     private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IAgendaItemRepository> _items = new();

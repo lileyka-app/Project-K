@@ -27,7 +27,7 @@ internal sealed class ImpersonateMemberCommandHandler : IRequestHandler<Imperson
 
     private readonly UserManager<AppUser> _userManager;
     private readonly IMemberModule _members;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly ILoginResponseService _loginResponseService;
     private readonly IJwtService _jwtService;
     private readonly ICurrentUserContext _currentUser;
@@ -36,7 +36,7 @@ internal sealed class ImpersonateMemberCommandHandler : IRequestHandler<Imperson
     public ImpersonateMemberCommandHandler(
         UserManager<AppUser> userManager,
         IMemberModule members,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         ILoginResponseService loginResponseService,
         IJwtService jwtService,
         ICurrentUserContext currentUser,
@@ -44,7 +44,7 @@ internal sealed class ImpersonateMemberCommandHandler : IRequestHandler<Imperson
     {
         _userManager = userManager;
         _members = members;
-        _memberships = memberships;
+        _kurin = memberships;
         _loginResponseService = loginResponseService;
         _jwtService = jwtService;
         _currentUser = currentUser;
@@ -77,12 +77,12 @@ internal sealed class ImpersonateMemberCommandHandler : IRequestHandler<Imperson
 
         // Land where the tester is looking when the person stands there too; otherwise in the
         // person's own kurin, so the borrowed session opens on something rather than on a chooser.
-        var kurins = await _memberships.GetKurinKeysForAccountAsync(target.Id, cancellationToken);
+        var kurins = await _kurin.GetKurinKeysForAccountAsync(target.Id, cancellationToken);
         var kurinKey = _currentUser.KurinKey is { } onScreen && kurins.Contains(onScreen)
             ? onScreen
             : kurins.Count > 0
                 ? kurins.First()
-                : (await _memberships.GetCurrentKurinKeysForMemberAsync(person.MemberKey, cancellationToken)).FirstOrDefault();
+                : (await _kurin.GetCurrentKurinKeysForMemberAsync(person.MemberKey, cancellationToken)).FirstOrDefault();
 
         target.ActiveKurinKey = kurinKey;
         await _userManager.UpdateAsync(target);

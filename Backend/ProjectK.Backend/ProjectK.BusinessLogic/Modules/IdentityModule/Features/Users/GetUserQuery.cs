@@ -15,12 +15,12 @@ public sealed record GetUserQuery(Guid UserKey) : IRequest<ServiceResult<UserDto
 internal sealed class GetUserQueryHandler : IRequestHandler<GetUserQuery, ServiceResult<UserDto>>
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
 
-    public GetUserQueryHandler(UserManager<AppUser> userManager, IMembershipDirectory memberships)
+    public GetUserQueryHandler(UserManager<AppUser> userManager, IKurinModule memberships)
     {
         _userManager = userManager;
-        _memberships = memberships;
+        _kurin = memberships;
     }
 
     public async Task<ServiceResult<UserDto>> Handle(GetUserQuery request, CancellationToken cancellationToken)
@@ -33,7 +33,7 @@ internal sealed class GetUserQueryHandler : IRequestHandler<GetUserQuery, Servic
 
         // The kurin comes from membership; the account record's own copy is a snapshot from the
         // day it was opened and is not kept up to date.
-        var here = (await _memberships.GetCurrentForAccountAsync(user.Id, cancellationToken)).FirstOrDefault();
+        var here = (await _kurin.GetCurrentForAccountAsync(user.Id, cancellationToken)).FirstOrDefault();
 
         // Only the system role is shown here; offices belong to a kurin and are asked for per kurin.
         var isAdmin = await _userManager.IsInRoleAsync(user, SystemRoleRules.Admin);

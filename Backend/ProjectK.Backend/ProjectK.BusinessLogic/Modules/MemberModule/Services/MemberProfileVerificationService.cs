@@ -31,7 +31,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
     private readonly IMembershipRepository _memberships;
     private readonly IMemberFieldAccess _fieldAccess;
     private readonly IJournalModule _audit;
-    private readonly IOfficeDirectory _offices;
+    private readonly IKurinModule _kurin;
 
     public MemberProfileVerificationService(
         ICurrentUserContext currentUserContext,
@@ -41,9 +41,9 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
         IMemberFieldAccess fieldAccess,
         IJournalModule audit,
         IResourceScopeReader scopeReader,
-        IOfficeDirectory offices)
+        IKurinModule offices)
     {
-        _offices = offices;
+        _kurin = offices;
         _fieldAccess = fieldAccess;
         _audit = audit;
         _currentUserContext = currentUserContext;
@@ -200,7 +200,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
         }
 
         var mask = await _fieldAccess.ForViewerAsync(cancellationToken);
-        var offices = await _offices.GetHeldByMemberAsync(member.MemberKey, cancellationToken);
+        var offices = await _kurin.GetHeldByMemberAsync(member.MemberKey, cancellationToken);
         return new ServiceResult<MemberDto>(ResultType.Success, member.ToDto(_links, offices).MaskFor(mask, groupKey));
     }
 

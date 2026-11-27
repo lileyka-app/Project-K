@@ -18,13 +18,13 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 internal sealed class DuesAccountRowService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinTagVisibility _tagVisibility;
+    private readonly IKurinModule _kurin;
     private readonly IDuesKurinService _shape;
 
-    public DuesAccountRowService(IUnitOfWork unitOfWork, IKurinTagVisibility tagVisibility, IDuesKurinService shape)
+    public DuesAccountRowService(IUnitOfWork unitOfWork, IKurinModule tagVisibility, IDuesKurinService shape)
     {
         _unitOfWork = unitOfWork;
-        _tagVisibility = tagVisibility;
+        _kurin = tagVisibility;
         _shape = shape;
     }
 
@@ -36,7 +36,7 @@ internal sealed class DuesAccountRowService
             return new DuesTagsModel([], new Dictionary<Guid, IReadOnlyCollection<Guid>>(), (_, _) => false);
         }
 
-        var shows = await _tagVisibility.ShowsTagsOfAsync(kurinKey, cancellationToken);
+        var shows = await _kurin.ShowsTagsOfAsync(kurinKey, cancellationToken);
         var tags = (await _unitOfWork.KurinTags.GetForKurinAsync(kurinKey, cancellationToken))
             .Select(t => new DuesTagDto { TagKey = t.KurinTagKey, Name = t.Name, ColorHex = t.ColorHex })
             .ToList();

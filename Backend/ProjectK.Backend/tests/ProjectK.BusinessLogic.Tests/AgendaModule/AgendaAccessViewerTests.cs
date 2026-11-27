@@ -24,7 +24,7 @@ public class AgendaAccessViewerTests
     private readonly Guid _olderGroup = Guid.NewGuid();
     private readonly Guid _newerKurin = Guid.NewGuid();
     private readonly Guid _newerGroup = Guid.NewGuid();
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IKurinModule> _memberships = new();
 
     public AgendaAccessViewerTests()
     {
@@ -80,6 +80,6 @@ public class AgendaAccessViewerTests
         var scopes = ScopeFacts.Repository();
         var permissions = new CurrentPermissionsService(user.Object, new FixedKurinAccessPolicyProvider());
         var resourceAccess = new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user.Object, new PassThroughBackendCache(), permissions);
-        return new AgendaAccessService(user.Object, UnitOfWorks.WithScopes(scopes.Object), _memberships.Object, resourceAccess, permissions, new Mock<IKurinTagDirectory>().Object, new Mock<IOfficeDirectory>().Object, ScopeFacts.Reader(scopes.Object));
+        return new AgendaAccessService(user.Object, UnitOfWorks.WithScopes(scopes.Object), _memberships.Object, resourceAccess, permissions, ScopeFacts.Reader(scopes.Object));
     }
 }

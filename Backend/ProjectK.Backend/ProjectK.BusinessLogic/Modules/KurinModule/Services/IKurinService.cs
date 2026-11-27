@@ -1,13 +1,13 @@
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Models.KurinModule;
 
-namespace ProjectK.Common.Contracts.KurinModule;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <summary>
 /// What the kurin module tells others about the kurin itself and its гуртки. Tags have their own door,
-/// <see cref="IKurinTagDirectory"/>.
+/// <see cref="IKurinTagService"/>.
 /// </summary>
-public interface IKurinDirectory
+internal interface IKurinService
 {
     /// <summary>The kurin's гуртки by key, with their names; empty when there is no such kurin.</summary>
     Task<IReadOnlyDictionary<Guid, string>> GetGroupNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default);

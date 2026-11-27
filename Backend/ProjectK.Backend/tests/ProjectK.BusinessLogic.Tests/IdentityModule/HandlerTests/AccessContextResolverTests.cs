@@ -20,8 +20,7 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests;
 public class AccessContextResolverTests
 {
     private readonly Mock<UserManager<AppUser>> _userManager;
-    private readonly Mock<IOfficeDirectory> _offices = new();
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IKurinModule> _memberships = new();
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly AccessContextService _resolver;
 
@@ -40,7 +39,7 @@ public class AccessContextResolverTests
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.Setup(u => u.Kurins).Returns(_kurins.Object);
 
-        _resolver = new AccessContextService(_userManager.Object, _offices.Object, _memberships.Object, unitOfWork.Object);
+        _resolver = new AccessContextService(_userManager.Object, _memberships.Object, unitOfWork.Object);
     }
 
     private AppUser Account(Guid? activeKurinKey = null, bool isAdmin = false)
@@ -60,7 +59,7 @@ public class AccessContextResolverTests
     }
 
     private void HoldsInKurin(AppUser user, Guid kurinKey, params OfficeModel[] offices) =>
-        _offices
+        _memberships
             .Setup(d => d.GetForAccountInKurinAsync(user.Id, kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(offices);
 
@@ -107,7 +106,7 @@ public class AccessContextResolverTests
 
         access.KurinKey.Should().Be(steppedInto);
         access.Roles.Should().BeEquivalentTo([SystemRoleRules.Member, SystemRoleRules.Admin]);
-        _offices.Verify(
+        _memberships.Verify(
             d => d.GetForAccountInKurinAsync(user.Id, ownKurin, It.IsAny<CancellationToken>()),
             Times.Never);
     }
@@ -122,7 +121,7 @@ public class AccessContextResolverTests
         access.KurinKey.Should().BeNull();
         access.IsAdmin.Should().BeTrue();
         access.Roles.Should().BeEquivalentTo([SystemRoleRules.Member, SystemRoleRules.Admin]);
-        _offices.Verify(
+        _memberships.Verify(
             d => d.GetForAccountInKurinAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
@@ -222,7 +221,7 @@ public class AccessContextResolverTests
 
         access.KurinKey.Should().Be(real);
         access.Roles.Should().Contain(SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk));
-        _offices.Verify(
+        _memberships.Verify(
             d => d.GetForAccountInKurinAsync(user.Id, gone, It.IsAny<CancellationToken>()),
             Times.Never);
     }

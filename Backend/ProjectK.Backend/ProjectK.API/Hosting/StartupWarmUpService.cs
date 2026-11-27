@@ -60,8 +60,8 @@ public sealed class StartupWarmUpService : BackgroundService
             var members = provider.GetRequiredService<IMemberModule>();
             await members.FindByAccountAsync(Guid.Empty, stoppingToken);
             await members.GetLevelsAsync(Guid.Empty, stoppingToken);
-            await provider.GetRequiredService<IMembershipDirectory>().GetMembersInKurinAsync(Guid.Empty, stoppingToken);
-            await provider.GetRequiredService<IMembershipDirectory>().GetCurrentForAccountAsync(Guid.Empty, stoppingToken);
+            await provider.GetRequiredService<IKurinModule>().GetMembersInKurinAsync(Guid.Empty, stoppingToken);
+            await provider.GetRequiredService<IKurinModule>().GetCurrentForAccountAsync(Guid.Empty, stoppingToken);
             await provider.GetRequiredService<IScoreModule>().WarmUpAsync(stoppingToken);
 
             _logger.LogInformation("Warm-up finished in {ElapsedMs} ms.", watch.ElapsedMilliseconds);

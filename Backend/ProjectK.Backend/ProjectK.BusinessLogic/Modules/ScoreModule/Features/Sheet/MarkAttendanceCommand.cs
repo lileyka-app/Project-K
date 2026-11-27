@@ -44,7 +44,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
     private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly IAgendaModule _agenda;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly KurinScoreService _books;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
@@ -56,7 +56,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
         ScoreAccessService access,
         IUnitOfWork score,
         IAgendaModule agenda,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         KurinScoreService books,
         ICurrentUserContext currentUser,
         TimeProvider time,
@@ -66,7 +66,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
         _access = access;
         _score = score;
         _agenda = agenda;
-        _memberships = memberships;
+        _kurin = memberships;
         _books = books;
         _currentUser = currentUser;
         _time = time;
@@ -88,7 +88,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
             return ScoreErrors.NotFound<IReadOnlyList<MarkAttendanceResultDto>>("There is no such event, or it does not meet that day.");
         }
 
-        var youths = (await _memberships.GetInKurinAsync(request.KurinKey, cancellationToken))
+        var youths = (await _kurin.GetInKurinAsync(request.KurinKey, cancellationToken))
             .Where(m => m.Kind == MembershipKind.Youth && m.LeftAtUtc is null)
             .ToDictionary(m => m.MembershipKey);
 

@@ -19,7 +19,7 @@ public class AgendaTargetCleanupEventHandlerTests
 
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IAgendaItemRepository> _items = new();
-    private readonly Mock<IOfficeDirectory> _offices = new();
+    private readonly Mock<IKurinModule> _offices = new();
     private readonly AgendaTargetCleanupEventHandler _handler;
 
     public AgendaTargetCleanupEventHandlerTests()

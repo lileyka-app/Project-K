@@ -29,19 +29,16 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
     private readonly KurinScoreService _books;
     private readonly IAgendaModule _agenda;
     private readonly IKraiModule _profiles;
-    private readonly IKurinTagVisibility _tags;
-    private readonly IKurinTagDirectory _tagDirectory;
+    private readonly IKurinModule _kurin;
 
     public GetAttendanceSheetQueryHandler(
         ScoreAccessService access,
         KurinScoreService books,
         IAgendaModule agenda,
         IKraiModule profiles,
-        IKurinTagVisibility tags,
-        IKurinTagDirectory tagDirectory)
+        IKurinModule tags)
     {
-        _tags = tags;
-        _tagDirectory = tagDirectory;
+        _kurin = tags;
         _access = access;
         _books = books;
         _agenda = agenda;
@@ -91,9 +88,9 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
         var tagCarriers = new HashSet<Guid>();
         if (item.TagKeys.Count > 0)
         {
-            tagCarriers.UnionWith((await _tagDirectory.GetCarriersAsync(item.TagKeys, cancellationToken)).Values.SelectMany(carriers => carriers));
+            tagCarriers.UnionWith((await _kurin.GetCarriersAsync(item.TagKeys, cancellationToken)).Values.SelectMany(carriers => carriers));
         }
-        var showsTagsOf = tagCarriers.Count > 0 ? await _tags.ShowsTagsOfAsync(request.KurinKey, cancellationToken) : (_, _) => false;
+        var showsTagsOf = tagCarriers.Count > 0 ? await _kurin.ShowsTagsOfAsync(request.KurinKey, cancellationToken) : (_, _) => false;
 
         var people = book.CurrentYouths()
             .Select(y => new SheetMemberDto

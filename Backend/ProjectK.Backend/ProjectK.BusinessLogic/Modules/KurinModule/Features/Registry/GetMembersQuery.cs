@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -25,13 +26,13 @@ internal sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, 
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinkService _links;
     private readonly IMemberFieldAccess _fieldAccess;
-    private readonly IKurinTagVisibility _tagVisibility;
+    private readonly IKurinTagVisibilityService _tagVisibility;
 
     public GetMembersQueryHandler(
         IUnitOfWork unitOfWork,
         IBlobReadLinkService links,
         IMemberFieldAccess fieldAccess,
-        IKurinTagVisibility tagVisibility)
+        IKurinTagVisibilityService tagVisibility)
     {
         _unitOfWork = unitOfWork;
         _links = links;

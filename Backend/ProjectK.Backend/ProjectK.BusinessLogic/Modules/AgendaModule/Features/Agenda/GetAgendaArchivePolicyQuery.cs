@@ -11,16 +11,16 @@ public sealed record GetAgendaArchivePolicyQuery(Guid KurinKey) : IRequest<Servi
 
 internal sealed class GetAgendaArchivePolicyQueryHandler : IRequestHandler<GetAgendaArchivePolicyQuery, ServiceResult<AgendaArchivePolicyDto>>
 {
-    private readonly IKurinDirectory _kurins;
+    private readonly IKurinModule _kurin;
 
-    public GetAgendaArchivePolicyQueryHandler(IKurinDirectory kurins)
+    public GetAgendaArchivePolicyQueryHandler(IKurinModule kurins)
     {
-        _kurins = kurins;
+        _kurin = kurins;
     }
 
     public async Task<ServiceResult<AgendaArchivePolicyDto>> Handle(GetAgendaArchivePolicyQuery request, CancellationToken cancellationToken)
     {
-        var policy = await _kurins.GetTaskArchivePolicyAsync(request.KurinKey, cancellationToken);
+        var policy = await _kurin.GetTaskArchivePolicyAsync(request.KurinKey, cancellationToken);
         return policy is null
             ? ServiceResult<AgendaArchivePolicyDto>.Failure(ResultType.NotFound, AgendaErrors.KurinNotFound, "Kurin was not found.")
             : new ServiceResult<AgendaArchivePolicyDto>(ResultType.Success,

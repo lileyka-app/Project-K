@@ -53,7 +53,7 @@ public class ProbeProjectHandlerTests
         _links.Setup(l => l.For(It.IsAny<string?>())).Returns<string?>(name => $"https://blob/{name}?sig");
         _user.SetupGet(u => u.UserId).Returns(Guid.NewGuid());
         _user.SetupGet(u => u.KurinKey).Returns(Guid.NewGuid());
-        _journal = new JournalRecorder(_user.Object, new CurrentMemberService(_user.Object, new Mock<IMemberModule>().Object, Mock.Of<IMembershipDirectory>()));
+        _journal = new JournalRecorder(_user.Object, new CurrentMemberService(_user.Object, new Mock<IMemberModule>().Object, Mock.Of<IKurinModule>()));
         _reader.Setup(r => r.ReadAsync(_memberKey, ProbeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ThirdProbeDto(true, true, true, true, null, [], [], null!));
         _projects.Setup(r => r.GetForMemberProbeAsync(_memberKey, ProbeId, It.IsAny<CancellationToken>())).ReturnsAsync(() => _stored.ToList());

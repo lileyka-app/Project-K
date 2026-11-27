@@ -28,7 +28,7 @@ public class ImpersonateRoleCommandHandlerTests
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<ILeadershipRepository> _leaderships = new();
     private readonly Mock<IMemberModule> _members = new();
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IKurinModule> _memberships = new();
     private readonly Mock<ILoginResponseService> _loginResponses = new();
     private readonly Mock<IJwtService> _jwt = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();

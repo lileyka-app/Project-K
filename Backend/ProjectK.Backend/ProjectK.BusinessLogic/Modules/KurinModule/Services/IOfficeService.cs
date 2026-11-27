@@ -1,7 +1,7 @@
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Models.IdentityModule;
 
-namespace ProjectK.Common.Contracts.KurinModule;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <summary>
 /// What the kurin module will tell others about who holds which office: the проводи of a kurin, who
@@ -13,7 +13,7 @@ namespace ProjectK.Common.Contracts.KurinModule;
 /// reads that name a person do so by member key, and hand back keys rather than people.
 /// </para>
 /// </summary>
-public interface IOfficeDirectory
+internal interface IOfficeService
 {
     /// <summary>
     /// The offices this account currently holds inside one kurin. An office of another kurin, or one

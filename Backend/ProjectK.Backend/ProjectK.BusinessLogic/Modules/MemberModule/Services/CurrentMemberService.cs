@@ -14,17 +14,17 @@ internal sealed class CurrentMemberService : ICurrentMember
 {
     private readonly ICurrentUserContext _currentUser;
     private readonly IMemberModule _members;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
 
     private bool _personRead;
     private MemberSummaryModel? _person;
     private JournalAuthorModel? _actor;
 
-    public CurrentMemberService(ICurrentUserContext currentUser, IMemberModule members, IMembershipDirectory memberships)
+    public CurrentMemberService(ICurrentUserContext currentUser, IMemberModule members, IKurinModule memberships)
     {
         _currentUser = currentUser;
         _members = members;
-        _memberships = memberships;
+        _kurin = memberships;
     }
 
     public Guid? UserKey => _currentUser.UserId;
@@ -56,7 +56,7 @@ internal sealed class CurrentMemberService : ICurrentMember
         }
 
         var levels = (await _members.GetLevelsAsync(person.MemberKey, cancellationToken)).ToList();
-        var memberships = (await _memberships.GetCurrentForAccountAsync(userKey, cancellationToken))
+        var memberships = (await _kurin.GetCurrentForAccountAsync(userKey, cancellationToken))
             .OrderBy(m => m.KurinNumber)
             .ToList();
         var born = await _members.GetDateOfBirthAsync(person.MemberKey, cancellationToken);

@@ -24,14 +24,14 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
     private readonly ScoreAccessService _access;
     private readonly KurinScoreService _books;
     private readonly IResourceAccessService _resourceAccess;
-    private readonly IKurinDirectory _kurins;
+    private readonly IKurinModule _kurin;
 
-    public GetKurinScoreQueryHandler(ScoreAccessService access, KurinScoreService books, IResourceAccessService resourceAccess, IKurinDirectory kurins)
+    public GetKurinScoreQueryHandler(ScoreAccessService access, KurinScoreService books, IResourceAccessService resourceAccess, IKurinModule kurins)
     {
         _access = access;
         _books = books;
         _resourceAccess = resourceAccess;
-        _kurins = kurins;
+        _kurin = kurins;
     }
 
     public async Task<ServiceResult<KurinScoreDto>> Handle(GetKurinScoreQuery request, CancellationToken cancellationToken)
@@ -58,7 +58,7 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
 
         canScore |= await _access.MayScoreAsync(request.KurinKey, null, ResourceAction.Create, cancellationToken);
 
-        var hasGroups = await _kurins.HasGroupsAsync(request.KurinKey, cancellationToken);
+        var hasGroups = await _kurin.HasGroupsAsync(request.KurinKey, cancellationToken);
 
         return new ServiceResult<KurinScoreDto>(ResultType.Success, new KurinScoreDto
         {

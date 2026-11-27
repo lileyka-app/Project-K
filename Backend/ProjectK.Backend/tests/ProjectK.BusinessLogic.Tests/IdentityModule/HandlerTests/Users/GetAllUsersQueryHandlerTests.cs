@@ -22,7 +22,7 @@ public class GetAllUsersQueryHandlerTests
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IAppUserRepository> _appUserRepositoryMock = new();
     private readonly Mock<IKurinRepository> _kurinRepositoryMock;
-    private readonly Mock<IMembershipDirectory> _membershipsMock = new();
+    private readonly Mock<IKurinModule> _membershipsMock = new();
     private readonly GetAllUsersQueryHandler _handler;
 
     public GetAllUsersQueryHandlerTests()

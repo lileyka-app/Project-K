@@ -28,7 +28,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
     private const int RecentEntries = 8;
     private readonly KurinDuesService _ledgers;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
     private readonly IResourceAccessService _resourceAccess;
     private readonly ICurrentUserContext _currentUser;
@@ -40,7 +40,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
     public GetMemberDuesQueryHandler(
         KurinDuesService ledgers,
         IUnitOfWork unitOfWork,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         IMemberModule members,
         IResourceAccessService resourceAccess,
         ICurrentUserContext currentUser,
@@ -49,7 +49,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
     {
         _ledgers = ledgers;
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
+        _kurin = memberships;
         _members = members;
         _resourceAccess = resourceAccess;
         _currentUser = currentUser;
@@ -68,7 +68,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
 
         var krai = await _krai.ForKurinAsync(kurinKey, cancellationToken);
         var current = krai.QuarterOf(_time.GetUtcNow());
-        var everywhere = await _memberships.GetForMemberAsync(request.MemberKey, cancellationToken);
+        var everywhere = await _kurin.GetForMemberAsync(request.MemberKey, cancellationToken);
         var elsewhere = await ElsewhereAsync(request.MemberKey, kurinKey, everywhere, cancellationToken);
         var memberships = everywhere
             .Where(m => m.KurinKey == kurinKey)

@@ -39,7 +39,7 @@ public sealed class UpdateProbeProgressStatusCommand : IRequest<ServiceResult<Pr
 internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<UpdateProbeProgressStatusCommand, ServiceResult<ProbeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly ICurrentMember _actors;
     private readonly IJournalModule _audit;
     private readonly IKurinJournalRepository _journal;
@@ -49,7 +49,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
 
     public UpdateProbeProgressStatusCommandHandler(
         IUnitOfWork unitOfWork,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         ICurrentMember actors,
         IJournalModule audit,
         IProbeCatalogService probesCatalogReader,
@@ -58,7 +58,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
     {
         _line = line;
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
+        _kurin = memberships;
         _actors = actors;
         _audit = audit;
         _journal = unitOfWork.KurinJournal;
@@ -73,7 +73,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
             return ServiceResult<ProbeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.InvalidProbeStatus, "A probe id and a status other than NotStarted are required.");
         }
 
-        var memberKurinKey = (await _memberships.FindInYouthKurinAsync(request.MemberKey, cancellationToken))?.KurinKey;
+        var memberKurinKey = (await _kurin.FindInYouthKurinAsync(request.MemberKey, cancellationToken))?.KurinKey;
         if (memberKurinKey is null)
         {
             return ServiceResult<ProbeProgressDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.MemberNotFound, "Member not found.");

@@ -21,7 +21,7 @@ internal sealed class ResetUserMfaCommandHandler : IRequestHandler<ResetUserMfaC
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IActivityLogService _activityLogger;
     private readonly IAccessContextService _access;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
 
     public ResetUserMfaCommandHandler(
         UserManager<AppUser> userManager,
@@ -29,14 +29,14 @@ internal sealed class ResetUserMfaCommandHandler : IRequestHandler<ResetUserMfaC
         IActivityLogService activityLogger,
         RefreshTokenInvalidationService sessions,
         IAccessContextService access,
-        IMembershipDirectory memberships)
+        IKurinModule memberships)
     {
         _userManager = userManager;
         _currentUserContext = currentUserContext;
         _activityLogger = activityLogger;
         _sessions = sessions;
         _access = access;
-        _memberships = memberships;
+        _kurin = memberships;
     }
 
     public async Task<ServiceResult<Unit>> Handle(ResetUserMfaCommand request, CancellationToken cancellationToken)
@@ -62,7 +62,7 @@ internal sealed class ResetUserMfaCommandHandler : IRequestHandler<ResetUserMfaC
             // since moved on still carries their old kurin — and resetting MFA is the one lever
             // that hands an account to whoever pulls it.
             var managerKurinKey = _currentUserContext.KurinKey;
-            var targetKurinKeys = await _memberships.GetKurinKeysForAccountAsync(targetUser.Id, cancellationToken);
+            var targetKurinKeys = await _kurin.GetKurinKeysForAccountAsync(targetUser.Id, cancellationToken);
             if (!managerKurinKey.HasValue || !targetKurinKeys.Contains(managerKurinKey.Value))
             {
                 return ServiceResult<Unit>.Failure(ResultType.Forbidden, IdentityErrors.Forbidden, "Kurin managers can reset MFA only in their own Kurin.");

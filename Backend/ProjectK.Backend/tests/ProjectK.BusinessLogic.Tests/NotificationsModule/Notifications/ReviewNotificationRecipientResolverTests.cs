@@ -36,7 +36,7 @@ public class ReviewNotificationRecipientResolverTests
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<ILeadershipRepository> _leaderships = new();
     private readonly Mock<IMentorAssignmentRepository> _mentors = new();
-    private readonly Mock<IMembershipDirectory> _members = new();
+    private readonly Mock<IKurinModule> _members = new();
     private readonly FixedKurinAccessPolicyProvider _policies = new();
     private readonly ReviewNotificationRecipientService _resolver;
 

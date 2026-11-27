@@ -23,13 +23,13 @@ public sealed class GetProbeProgressQuery : IRequest<ServiceResult<ProbeProgress
 internal sealed class GetProbeProgressQueryHandler : IRequestHandler<GetProbeProgressQuery, ServiceResult<ProbeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly IKurinJournalRepository _journal;
 
-    public GetProbeProgressQueryHandler(IUnitOfWork unitOfWork, IMembershipDirectory memberships)
+    public GetProbeProgressQueryHandler(IUnitOfWork unitOfWork, IKurinModule memberships)
     {
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
+        _kurin = memberships;
         _journal = unitOfWork.KurinJournal;
     }
 
@@ -40,7 +40,7 @@ internal sealed class GetProbeProgressQueryHandler : IRequestHandler<GetProbePro
             return ServiceResult<ProbeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.ProbeIdRequired, "A probe id is required.");
         }
 
-        var memberKurinKey = (await _memberships.FindInYouthKurinAsync(request.MemberKey, cancellationToken))?.KurinKey;
+        var memberKurinKey = (await _kurin.FindInYouthKurinAsync(request.MemberKey, cancellationToken))?.KurinKey;
         if (memberKurinKey is null)
         {
             return ServiceResult<ProbeProgressDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.MemberNotFound, "Member not found.");

@@ -47,7 +47,7 @@ public class ReviewBadgeProgressHandlerTests
 
         _journal = new JournalRecorder(
             _currentUserContextMock.Object,
-            new CurrentMemberService(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
+            new CurrentMemberService(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IKurinModule>()));
         _journal.Serves(_unitOfWorkMock);
 
         _handler = new ReviewBadgeProgressCommandHandler(

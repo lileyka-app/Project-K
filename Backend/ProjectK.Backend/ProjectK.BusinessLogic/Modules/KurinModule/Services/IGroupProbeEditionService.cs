@@ -1,7 +1,7 @@
-namespace ProjectK.Common.Contracts.KurinModule;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <summary>Which edition of the probe programme a person's гурток walks, for the probes module.</summary>
-public interface IGroupProbeEditions
+internal interface IGroupProbeEditionService
 {
     /// <summary>
     /// The edition chosen by the гурток the person currently stands in within that kurin; null for

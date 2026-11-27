@@ -17,11 +17,11 @@ public sealed record GetKurinScopeOptionsQuery(Guid UserKey)
 internal sealed class GetKurinScopeOptionsQueryHandler
     : IRequestHandler<GetKurinScopeOptionsQuery, ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>>
 {
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
 
-    public GetKurinScopeOptionsQueryHandler(IMembershipDirectory memberships)
+    public GetKurinScopeOptionsQueryHandler(IKurinModule memberships)
     {
-        _memberships = memberships;
+        _kurin = memberships;
     }
 
     public async Task<ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>> Handle(
@@ -31,7 +31,7 @@ internal sealed class GetKurinScopeOptionsQueryHandler
         // Only current memberships: a kurin someone has left is part of their history, not a place
         // they may still act in. An admin's reach beyond this list is not membership and is not
         // offered here — that is what the admin panel is.
-        var memberships = await _memberships.GetCurrentForAccountAsync(request.UserKey, cancellationToken);
+        var memberships = await _kurin.GetCurrentForAccountAsync(request.UserKey, cancellationToken);
 
         IReadOnlyCollection<KurinScopeOptionDto> options =
         [

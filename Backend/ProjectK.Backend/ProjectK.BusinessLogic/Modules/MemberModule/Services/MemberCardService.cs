@@ -32,8 +32,7 @@ internal sealed class MemberCardService
     public const string LinkPath = "/c/";
 
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IKurinDirectory _kurins;
+    private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
     private readonly IProbesAndBadgesModule _probesAndBadges;
     private readonly IBlobReadLinkService _links;
@@ -44,8 +43,7 @@ internal sealed class MemberCardService
 
     public MemberCardService(
         IUnitOfWork unitOfWork,
-        IMembershipDirectory memberships,
-        IKurinDirectory kurins,
+        IKurinModule memberships,
         IMemberModule members,
         IProbesAndBadgesModule probesAndBadges,
         IBlobReadLinkService links,
@@ -58,8 +56,7 @@ internal sealed class MemberCardService
         _honours = honours;
         _time = time;
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
-        _kurins = kurins;
+        _kurin = memberships;
         _members = members;
         _probesAndBadges = probesAndBadges;
         _links = links;
@@ -78,10 +75,10 @@ internal sealed class MemberCardService
             return new CardAllowanceDto(MayShare: true, IsAdult: true, CardField.All, MayLink: true);
         }
 
-        var kurinKeys = await _memberships.GetCurrentKurinKeysForMemberAsync(memberKey, cancellationToken);
+        var kurinKeys = await _kurin.GetCurrentKurinKeysForMemberAsync(memberKey, cancellationToken);
         var settings = kurinKeys.Count == 0
             ? []
-            : await _kurins.GetMinorCardSharingAsync(kurinKeys, cancellationToken);
+            : await _kurin.GetMinorCardSharingAsync(kurinKeys, cancellationToken);
 
         // Every kurin the person stands in has to allow it: one that never said yes has not said yes.
         if (kurinKeys.Count == 0 || settings.Count < kurinKeys.Count || settings.Any(s => !s.MayShare))
@@ -168,7 +165,7 @@ internal sealed class MemberCardService
         IReadOnlyList<PublicCardKurinDto>? kurins = null;
         if (fields.HasFlag(CardField.Kurin))
         {
-            kurins = (await _memberships.GetForMemberAsync(memberKey, cancellationToken))
+            kurins = (await _kurin.GetForMemberAsync(memberKey, cancellationToken))
                 .Where(m => m.IsCurrent)
                 .OrderBy(m => m.KurinNumber)
                 .Select(m => new PublicCardKurinDto(m.KurinNumber, m.KurinNamedAfter, m.GroupName, m.Numbering))

@@ -8,7 +8,7 @@ using ProjectK.Common.Rules.KurinModule;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <inheritdoc />
-internal sealed class OfficeService : IOfficeDirectory
+internal sealed class OfficeService : IOfficeService
 {
     private readonly IUnitOfWork _unitOfWork;
 

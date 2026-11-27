@@ -39,7 +39,7 @@ public sealed class UpdateProbePointSignatureCommand : IRequest<ServiceResult<Pr
 internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<UpdateProbePointSignatureCommand, ServiceResult<ProbeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly ICurrentMember _actors;
     private readonly IJournalModule _audit;
     private readonly IKurinJournalRepository _journal;
@@ -48,7 +48,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
 
     public UpdateProbePointSignatureCommandHandler(
         IUnitOfWork unitOfWork,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         ICurrentMember actors,
         IJournalModule audit,
         IProbeCatalogService probes,
@@ -56,7 +56,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
     {
         _line = line;
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
+        _kurin = memberships;
         _actors = actors;
         _audit = audit;
         _journal = unitOfWork.KurinJournal;
@@ -73,7 +73,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
         var normalizedProbeId = request.ProbeId.Trim();
         var normalizedPointId = request.PointId.Trim();
 
-        var memberKurinKey = (await _memberships.FindInYouthKurinAsync(request.MemberKey, cancellationToken))?.KurinKey;
+        var memberKurinKey = (await _kurin.FindInYouthKurinAsync(request.MemberKey, cancellationToken))?.KurinKey;
         if (memberKurinKey is null)
         {
             return ServiceResult<ProbeProgressDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
