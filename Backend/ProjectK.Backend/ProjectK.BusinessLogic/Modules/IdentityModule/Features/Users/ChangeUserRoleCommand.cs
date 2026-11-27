@@ -19,13 +19,13 @@ internal sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserR
     private readonly UserManager<AppUser> _userManager;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IActivityLogService _activityLogger;
-    private readonly IAccessChangeService _accessChanges;
+    private readonly IPermissionChangeService _accessChanges;
 
     public ChangeUserRoleCommandHandler(
         UserManager<AppUser> userManager,
         ICurrentUserContext currentUserContext,
         IActivityLogService activityLogger,
-        IAccessChangeService accessChanges)
+        IPermissionChangeService accessChanges)
     {
         _userManager = userManager;
         _currentUserContext = currentUserContext;

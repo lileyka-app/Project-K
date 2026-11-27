@@ -42,7 +42,7 @@ internal sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, 
 
     public async Task<ServiceResult<IEnumerable<MemberDto>>> Handle(GetMembersQuery request, CancellationToken cancellationToken)
     {
-        IReadOnlyList<MemberListRowModel> rows;
+        IReadOnlyList<MemberListItemModel> rows;
         if (request.KurinKey == Guid.Empty)
         {
             rows = await _unitOfWork.Memberships.GetRosterRowsByGroupAsync(request.GroupKey, cancellationToken);

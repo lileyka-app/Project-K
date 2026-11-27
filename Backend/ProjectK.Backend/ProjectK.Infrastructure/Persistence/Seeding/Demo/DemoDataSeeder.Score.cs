@@ -28,12 +28,12 @@ public partial class DemoDataSeeder
         var since = PlastYearRules.FirstDay(PlastYearRules.Of(today) - 1);
         var judge = zvyazkovyi.UserKey;
 
-        _dbContext.KurinScoreSettings.Add(new KurinScoreSettings { KurinKey = kurinKey, Algorithm = ScoreAlgorithm.Average, SetByUserKey = judge });
+        _dbContext.KurinScoreSettings.Add(new KurinScoreSetup { KurinKey = kurinKey, Algorithm = ScoreAlgorithm.Average, SetByUserKey = judge });
 
         foreach (var (source, variant, points) in new[]
         {
-            (ScoreSource.Skill, 0, 5), (ScoreSource.ProbePoint, 0, 1), (ScoreSource.Probe, 0, 10), (ScoreSource.Dues, 0, 3),
-            (ScoreSource.Warning, 1, -3), (ScoreSource.Warning, 2, -6), (ScoreSource.Warning, 3, -10)
+            (ScoreOrigin.Skill, 0, 5), (ScoreOrigin.ProbePoint, 0, 1), (ScoreOrigin.Probe, 0, 10), (ScoreOrigin.Dues, 0, 3),
+            (ScoreOrigin.Warning, 1, -3), (ScoreOrigin.Warning, 2, -6), (ScoreOrigin.Warning, 3, -10)
         })
         {
             _dbContext.ScoreRules.Add(new ScoreRule

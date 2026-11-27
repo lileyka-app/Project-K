@@ -15,7 +15,7 @@ public sealed record KraiCardExtraFieldDto
     public bool Required { get; init; }
 }
 
-public sealed record KraiCardFieldsDocumentDto
+public sealed record KraiCardFieldsJsonDto
 {
     /// <summary>
     /// How the card treats each of its own fields that a край may change, by name
@@ -69,7 +69,7 @@ public sealed record KraiCardFieldsSettingsDto(
     }
 }
 
-public sealed record KraiCatalogDocumentDto
+public sealed record KraiCatalogJsonDto
 {
     /// <summary>Which краї's вмілості the kurins see, by the catalogue's own krai mark.</summary>
     /// <remarks>Проби are not set here: the three юнацькі проби are the same across Plast.</remarks>
@@ -88,7 +88,7 @@ public sealed record KraiCatalogSettingsDto(
 /// full вкладка changed by this rule; the край's rules are copied onto each grant, so a later edit
 /// here changes only what is granted after it.
 /// </summary>
-public sealed record KraiConcessionDocumentDto
+public sealed record KraiConcessionJsonDto
 {
     /// <summary>Stays the same when the name changes: the grants point at it.</summary>
     public string Key { get; init; } = string.Empty;
@@ -108,7 +108,7 @@ public sealed record KraiConcessionDocumentDto
 /// <summary>A край this instance knows, with how many kurins it holds.</summary>
 public sealed record KraiDto(string Code, string Name, int KurinCount);
 
-public sealed record KraiDuesDocumentDto
+public sealed record KraiDuesJsonDto
 {
     /// <summary>
     /// Where the kurins hand up the вкладка: <see cref="KraiDuesRules.Stanytsia"/>,
@@ -117,7 +117,7 @@ public sealed record KraiDuesDocumentDto
     public string? Upstream { get; init; }
 
     /// <summary>The край's own пільги and знижки, which a гурток gives a person on top of the kurin's пільга.</summary>
-    public IReadOnlyList<KraiConcessionDocumentDto>? Concessions { get; init; }
+    public IReadOnlyList<KraiConcessionJsonDto>? Concessions { get; init; }
 }
 
 /// <summary>Where the kurins of the край hand up their вкладка.</summary>
@@ -132,7 +132,7 @@ public sealed record KraiDuesSettingsDto(string Upstream)
     public IReadOnlyList<DuesConcessionRuleDto> Concessions { get; init; } = [];
 }
 
-public sealed record KraiLocaleDocumentDto
+public sealed record KraiLocaleJsonDto
 {
     /// <summary>ISO 4217 code, such as UAH or CZK.</summary>
     public string? Currency { get; init; }
@@ -161,14 +161,14 @@ public sealed record KraiNameDto(string Code, string Name, bool IsDefault);
 /// setting. Adding a setting means a nullable field here, its default in
 /// <c>KraiProfileDirectory</c> and its place in <see cref="KraiProfileDto"/>.
 /// </summary>
-public sealed record KraiProfileDocumentDto
+public sealed record KraiProfileJsonDto
 {
     public const int CurrentSchemaVersion = 1;
 
-    public KraiCatalogDocumentDto? Catalog { get; init; }
-    public KraiLocaleDocumentDto? Locale { get; init; }
-    public KraiCardFieldsDocumentDto? CardFields { get; init; }
-    public KraiDuesDocumentDto? Dues { get; init; }
+    public KraiCatalogJsonDto? Catalog { get; init; }
+    public KraiLocaleJsonDto? Locale { get; init; }
+    public KraiCardFieldsJsonDto? CardFields { get; init; }
+    public KraiDuesJsonDto? Dues { get; init; }
 }
 
 /// <summary>A край's profile with every value filled in: what the rest of Lilejka reads.</summary>
@@ -185,7 +185,7 @@ public sealed record KraiProfileDto(
 /// A край's profile for the admin editor: the stored document, not the resolved values.
 /// <see cref="Revision"/> is the one in force; 0 when none was ever saved.
 /// </summary>
-public sealed record KraiProfileEditorDto(string KraiCode, string KraiName, int Revision, KraiProfileDocumentDto Document);
+public sealed record KraiProfileEditorDto(string KraiCode, string KraiName, int Revision, KraiProfileJsonDto Document);
 
 /// <summary>One saved revision of a край's profile, as the history list shows it.</summary>
 public sealed record KraiProfileRevisionDto(int Revision, DateTime CreatedAtUtc, string? CreatedByName, string? Note);
@@ -197,10 +197,10 @@ public sealed record KurinCardFieldDto(string Key, string Label, bool Hidden);
 /// A край to add. <see cref="Document"/> is its first profile; left out, the край reads Ukraine's
 /// вмілості and the defaults in code for the rest.
 /// </summary>
-public sealed record CreateKraiRequest(string Code, string Name, KraiProfileDocumentDto? Document);
+public sealed record CreateKraiRequest(string Code, string Name, KraiProfileJsonDto? Document);
 
 /// <summary>A край's new name; its code stays.</summary>
 public sealed record RenameKraiRequest(string Name);
 
 /// <summary>A new revision: <see cref="BaseRevision"/> is the one the editor started from.</summary>
-public sealed record SaveKraiProfileRequest(int BaseRevision, KraiProfileDocumentDto Document, string? Note);
+public sealed record SaveKraiProfileRequest(int BaseRevision, KraiProfileJsonDto Document, string? Note);

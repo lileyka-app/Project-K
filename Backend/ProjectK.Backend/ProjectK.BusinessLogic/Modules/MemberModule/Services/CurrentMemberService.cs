@@ -17,7 +17,7 @@ internal sealed class CurrentMemberService : ICurrentMember
     private readonly IKurinModule _kurin;
 
     private bool _personRead;
-    private MemberSummaryModel? _person;
+    private MemberModel? _person;
     private JournalAuthorModel? _actor;
 
     public CurrentMemberService(ICurrentUserContext currentUser, IMemberModule members, IKurinModule memberships)
@@ -29,7 +29,7 @@ internal sealed class CurrentMemberService : ICurrentMember
 
     public Guid? UserKey => _currentUser.UserId;
 
-    public async Task<MemberSummaryModel?> FindAsync(CancellationToken cancellationToken = default)
+    public async Task<MemberModel?> FindAsync(CancellationToken cancellationToken = default)
     {
         if (_personRead)
         {

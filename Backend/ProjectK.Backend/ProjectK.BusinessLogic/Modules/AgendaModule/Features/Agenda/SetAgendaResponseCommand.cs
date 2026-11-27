@@ -26,12 +26,12 @@ internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgend
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
+    private readonly IAgendaPermissionService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IKraiModule _profiles;
     private readonly IAgendaResponseService _rsvps;
 
-    public SetAgendaResponseCommandHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaAccessService access, ICurrentUserContext currentUser, IKraiModule profiles, IAgendaResponseService rsvps)
+    public SetAgendaResponseCommandHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaPermissionService access, ICurrentUserContext currentUser, IKraiModule profiles, IAgendaResponseService rsvps)
     {
         _uow = uow;
         _kurin = memberships;
@@ -68,7 +68,7 @@ internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgend
         }
 
         var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
-        if (!AgendaAccessService.IsVisibleTo(item, viewer))
+        if (!AgendaPermissionService.IsVisibleTo(item, viewer))
         {
             return ServiceResult<AgendaResponsesDto>.Failure(ResultType.Forbidden, AgendaErrors.AgendaNotVisible, "You cannot respond to this event.");
         }

@@ -10,7 +10,7 @@ namespace ProjectK.Common.Models.KurinModule;
 /// A person as a kurin holds them: who they are, and where in that kurin they stand now. The
 /// placement is one open membership, so the same person read from another kurin answers differently.
 /// </summary>
-public sealed record KurinMemberModel(MemberSummaryModel Person, Guid KurinKey, Guid? GroupKey)
+public sealed record KurinMemberModel(MemberModel Person, Guid KurinKey, Guid? GroupKey)
 {
     public Guid MemberKey => Person.MemberKey;
 
@@ -54,7 +54,7 @@ public sealed record MemberListLevelModel(
 /// masked afterwards.
 /// </para>
 /// </summary>
-public sealed record MemberListRowModel
+public sealed record MemberListItemModel
 {
     public required Guid MemberKey { get; init; }
     public required Guid? GroupKey { get; init; }
@@ -115,7 +115,7 @@ public sealed record MemberListWarningModel(
 /// none. The office is read as stored: a виховник closed over a гурток but never seated comes back
 /// without one, and counting the assignment as an office is <c>MentorOfficeRules</c>' to do.
 /// </summary>
-public sealed record MemberLookupRowModel(
+public sealed record MemberLookupModel(
     Guid MemberKey,
     Guid? UserKey,
     string FirstName,

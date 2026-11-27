@@ -22,7 +22,7 @@ internal sealed class KurinReportTagService
     }
 
     /// <summary>The tags of the people in <paramref name="source"/>, read only when the reader sees some.</summary>
-    public async Task<KurinReportTagsModel> ReadAsync(Guid kurinKey, KurinReportSourceDataModel source, CancellationToken cancellationToken)
+    public async Task<KurinReportTagsModel> ReadAsync(Guid kurinKey, KurinReportInputModel source, CancellationToken cancellationToken)
     {
         var showsTagsOf = await _tags.ShowsTagsOfAsync(kurinKey, cancellationToken);
         var tagsShown = source.Members.Any(member => showsTagsOf(member.UserKey, KurinReportRosterRules.GroupOf(source, member.MemberKey)));

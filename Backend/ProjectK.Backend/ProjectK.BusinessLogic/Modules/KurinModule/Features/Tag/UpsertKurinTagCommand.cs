@@ -94,7 +94,7 @@ internal sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurin
         {
             await _uow.SaveChangesAsync(cancellationToken);
         }
-        catch (DuplicateRowException)
+        catch (DuplicateKeyException)
         {
             // Someone saved a tag of that name between the check above and this save.
             return ServiceResult<KurinTagDto>.Failure(ResultType.Conflict, KurinErrors.TagNameTaken, "The kurin already has a tag with this name.");

@@ -13,13 +13,13 @@ public sealed record DeleteKvBookEntryCommand(Guid KurinKey, Guid EntryKey) : IR
 
 internal sealed class DeleteKvBookEntryCommandHandler : IRequestHandler<DeleteKvBookEntryCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccessService _access;
+    private readonly ScorePermissionService _access;
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly ScoreHistoryService _trail;
 
-    public DeleteKvBookEntryCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
+    public DeleteKvBookEntryCommandHandler(ScorePermissionService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;

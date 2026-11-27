@@ -25,7 +25,7 @@ internal sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<C
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
+    private readonly IAgendaPermissionService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly TimeProvider _time;
@@ -37,7 +37,7 @@ internal sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<C
     public ChangeAgendaTargetStatusCommandHandler(
         IUnitOfWork uow,
         IKurinModule memberships,
-        IAgendaAccessService access,
+        IAgendaPermissionService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
         TimeProvider time,

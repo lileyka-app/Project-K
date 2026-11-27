@@ -16,33 +16,33 @@ public sealed record SetScoreRuleCommand(Guid KurinKey, SetScoreRuleRequest Requ
 
 internal sealed class SetScoreRuleCommandValidator : AbstractValidator<SetScoreRuleCommand>
 {
-    private static readonly ScoreSource[] Automatic =
-        [ScoreSource.Skill, ScoreSource.ProbePoint, ScoreSource.Probe, ScoreSource.Dues, ScoreSource.Warning];
+    private static readonly ScoreOrigin[] Automatic =
+        [ScoreOrigin.Skill, ScoreOrigin.ProbePoint, ScoreOrigin.Probe, ScoreOrigin.Dues, ScoreOrigin.Warning];
 
     public SetScoreRuleCommandValidator()
     {
         RuleFor(c => c.KurinKey).NotEmpty();
         RuleFor(c => c.Request.Source).Must(s => Automatic.Contains(s))
             .WithMessage("Only an automatic source has a rule; attendance is priced by event.");
-        RuleFor(c => c.Request.Variant).InclusiveBetween(1, 3).When(c => c.Request.Source == ScoreSource.Warning)
+        RuleFor(c => c.Request.Variant).InclusiveBetween(1, 3).When(c => c.Request.Source == ScoreOrigin.Warning)
             .WithMessage("A пересторога has a level of 1 to 3.");
-        RuleFor(c => c.Request.Variant).Equal(0).When(c => c.Request.Source != ScoreSource.Warning);
+        RuleFor(c => c.Request.Variant).Equal(0).When(c => c.Request.Source != ScoreOrigin.Warning);
         RuleFor(c => c.Request.Points).InclusiveBetween(-1000, 1000);
-        RuleFor(c => c.Request.Points).LessThanOrEqualTo(0).When(c => c.Request.Source == ScoreSource.Warning)
+        RuleFor(c => c.Request.Points).LessThanOrEqualTo(0).When(c => c.Request.Source == ScoreOrigin.Warning)
             .WithMessage("A пересторога takes points, never gives them.");
-        RuleFor(c => c.Request.Points).GreaterThanOrEqualTo(0).When(c => c.Request.Source != ScoreSource.Warning);
+        RuleFor(c => c.Request.Points).GreaterThanOrEqualTo(0).When(c => c.Request.Source != ScoreOrigin.Warning);
     }
 }
 
 internal sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccessService _access;
+    private readonly ScorePermissionService _access;
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly ScoreHistoryService _trail;
 
-    public SetScoreRuleCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
+    public SetScoreRuleCommandHandler(ScorePermissionService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;

@@ -167,7 +167,7 @@ internal sealed class DuesChargeService : IDuesChargeService
         {
             await _dues.SaveChangesAsync(cancellationToken);
         }
-        catch (DuplicateRowException)
+        catch (DuplicateKeyException)
         {
         }
     }

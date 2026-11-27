@@ -72,11 +72,11 @@ public class GetMemberDossierHandlerTests
         _progress
             .Setup(d => d.GetForMemberAsync(MemberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberProgressDto(
-                [new ProbeProgressSummaryDto("upu-1", ProbeProgressStatus.Completed, Guid.NewGuid(), null, null)],
+                [new ProbeStatusDto("upu-1", ProbeProgressStatus.Completed, Guid.NewGuid(), null, null)],
                 []));
 
         _currentUser.SetupGet(c => c.KurinKey).Returns(KurinKey);
-        _handler = Handler(FieldAccess.SeesEverything());
+        _handler = Handler(FieldMasks.SeesEverything());
     }
 
     private static MembershipDto Belonging() => new(
@@ -179,7 +179,7 @@ public class GetMemberDossierHandlerTests
     [Fact]
     public async Task ThePublicCode_ShouldBeToldOnlyToItsOwner()
     {
-        var owners = await Handler(FieldAccess.SeesNothing(OwnerUserKey))
+        var owners = await Handler(FieldMasks.SeesNothing(OwnerUserKey))
             .Handle(new GetMemberDossierQuery(MemberKey, []), CancellationToken.None);
 
         owners.Data!.Profile.PublicId.Should().Be("PL-ABCDE-12345");
@@ -200,9 +200,9 @@ public class GetMemberDossierHandlerTests
             new Dictionary<MemberDataGroup, CapabilityScope> { [MemberDataGroup.BirthDate] = CapabilityScope.OwnGroup },
             groups);
 
-        var inTheirGroup = await Handler(FieldAccess.Of(MaskOver(GroupKey)))
+        var inTheirGroup = await Handler(FieldMasks.Of(MaskOver(GroupKey)))
             .Handle(new GetMemberDossierQuery(MemberKey, []), CancellationToken.None);
-        var elsewhere = await Handler(FieldAccess.Of(MaskOver(Guid.NewGuid())))
+        var elsewhere = await Handler(FieldMasks.Of(MaskOver(Guid.NewGuid())))
             .Handle(new GetMemberDossierQuery(MemberKey, []), CancellationToken.None);
 
         inTheirGroup.Data!.Profile.DateOfBirth.Should().Be(new DateOnly(2010, 5, 17));

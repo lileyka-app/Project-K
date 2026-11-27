@@ -8,13 +8,13 @@ namespace ProjectK.Common.Contracts.KurinModule;
 public interface IMembershipRepository : IBaseEntityRepository<Membership>
 {
     /// <summary>
-    /// A kurin's roster, one row per open membership, read as stored (<see cref="MemberListRowModel"/>):
+    /// A kurin's roster, one row per open membership, read as stored (<see cref="MemberListItemModel"/>):
     /// the membership joined with the person behind it in one query.
     /// </summary>
-    Task<IReadOnlyList<MemberListRowModel>> GetRosterRowsByKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MemberListItemModel>> GetRosterRowsByKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>A гурток's roster, one row per open membership in it, read as stored.</summary>
-    Task<IReadOnlyList<MemberListRowModel>> GetRosterRowsByGroupAsync(Guid groupKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MemberListItemModel>> GetRosterRowsByGroupAsync(Guid groupKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The people standing in a kurin now, each placed by their membership there: the membership
@@ -52,7 +52,7 @@ public interface IMembershipRepository : IBaseEntityRepository<Membership>
     /// The kurin's people who have an account, each with the first office they hold in this kurin
     /// (by провід, then role), or none.
     /// </summary>
-    Task<IReadOnlyList<MemberLookupRowModel>> GetMentorCandidatesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MemberLookupModel>> GetMentorCandidatesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurins a person currently belongs to, newest first.</summary>
     Task<IReadOnlyCollection<Membership>> GetActiveForMemberAsync(

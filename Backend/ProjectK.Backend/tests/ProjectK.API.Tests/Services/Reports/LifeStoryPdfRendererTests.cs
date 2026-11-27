@@ -17,8 +17,8 @@ public sealed class LifeStoryPdfRendererTests
     {
         var body = Render(new LifeStoryDataModel("Тарас Шевченко", DateTime.UtcNow,
         [
-            new LifeStorySectionModel("Членства", [new LifeStoryRowModel("01.09.2015 – дотепер", "Курінь ч. 47", "гурток Леви")]),
-            new LifeStorySectionModel("Вишколи", [new LifeStoryRowModel("01.07.2024 – 10.07.2024", "12-й КВЗ", "комендант: Ярема")])
+            new LifeStorySectionModel("Членства", [new LifeStoryItemModel("01.09.2015 – дотепер", "Курінь ч. 47", "гурток Леви")]),
+            new LifeStorySectionModel("Вишколи", [new LifeStoryItemModel("01.07.2024 – 10.07.2024", "12-й КВЗ", "комендант: Ярема")])
         ]));
 
         Assert.StartsWith("%PDF-1.", body);

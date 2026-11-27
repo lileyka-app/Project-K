@@ -141,8 +141,8 @@ internal sealed class KurinReportDataService
     }
 
     private async Task<KurinReportMemberModel> BuildMemberReportAsync(
-        KurinReportSourceMemberModel member,
-        KurinReportSourceDataModel source,
+        KurinReportInputMemberModel member,
+        KurinReportInputModel source,
         MemberProgressDetailModel progress,
         Guid kurinKey,
         IReadOnlyDictionary<Guid, string> groupNamesByKey,

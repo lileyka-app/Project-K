@@ -44,7 +44,7 @@ public interface IProbesAndBadgesModule
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default);
     /// <summary>Every probe of the catalogue the API shows, in catalogue order.</summary>
-    IReadOnlyList<ProbeSummaryDto> GetProbeSummaries();
+    IReadOnlyList<ProbeDto> GetProbeSummaries();
 
     /// <summary>One probe with its points in sections; null when the catalogue has no such probe.</summary>
     GroupedProbeDto? GetGroupedProbeById(string probeId);

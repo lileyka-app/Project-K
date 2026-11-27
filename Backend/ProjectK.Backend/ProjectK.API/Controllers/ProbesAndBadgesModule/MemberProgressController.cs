@@ -85,7 +85,7 @@ public class MemberProgressController : ControllerBase
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("probes/line")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, "route:memberKey", ResourceType.Member)]
-    [ProducesResponseType(typeof(IReadOnlyList<ProbeSummaryDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IReadOnlyList<ProbeDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetProbeLine(Guid memberKey)
     {
         var response = await _mediator.Send(new GetMemberProbeSequenceQuery(memberKey));

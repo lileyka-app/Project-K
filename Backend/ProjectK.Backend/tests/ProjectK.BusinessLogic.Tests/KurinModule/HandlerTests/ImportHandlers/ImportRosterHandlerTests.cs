@@ -81,7 +81,7 @@ public class ImportRosterHandlerTests
         new(7, RosterField.Email)
     ];
 
-    private static SheetRowDto Row(int number, params string[] cells) => new(number, cells);
+    private static SheetItemDto Row(int number, params string[] cells) => new(number, cells);
 
     /// <summary>
     /// A senior kurin has no гуртки: a row needs none, goes into the kurin itself, and a гурток the
@@ -134,7 +134,7 @@ public class ImportRosterHandlerTests
             .ReturnsAsync(new Kurin(5, Ulad.USP) { KurinKey = KurinKey });
         _knownPeople = [new MemberIdentityModel(memberKey, "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2008, 1, 1))];
         _members.Setup(m => m.FindAsync(memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummaryModel(memberKey, Guid.NewGuid(), "Іван", "Петренко", "ivan@example.com", null));
+            .ReturnsAsync(new MemberModel(memberKey, Guid.NewGuid(), "Іван", "Петренко", "ivan@example.com", null));
         _members.Setup(m => m.GetLevelsAsync(memberKey, It.IsAny<CancellationToken>())).ReturnsAsync([level]);
         _members.Setup(m => m.GetWaitingLevelsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _memberships.Setup(r => r.GetRecordsForMemberAsync(memberKey, It.IsAny<CancellationToken>()))
@@ -235,7 +235,7 @@ public class ImportRosterHandlerTests
     }
 
     private Task<ServiceResult<RosterImportReportDto>> RunAsync(
-        IReadOnlyList<SheetRowDto> rows,
+        IReadOnlyList<SheetItemDto> rows,
         bool createMissingGroups = false)
         => _handler.Handle(
             new ImportRosterCommand(KurinKey, rows, FullMapping, createMissingGroups, DryRun: true),

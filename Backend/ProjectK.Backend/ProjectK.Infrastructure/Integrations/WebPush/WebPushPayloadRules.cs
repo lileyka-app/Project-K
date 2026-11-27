@@ -12,7 +12,7 @@ namespace ProjectK.Infrastructure.Integrations.WebPush;
 /// </summary>
 public static class WebPushPayloadRules
 {
-    public const string Icon = PushRouteRules.Base + "icons/icon-192.png";
+    public const string Icon = PushLinkRules.Base + "icons/icon-192.png";
     private const int MaxTitle = 120;
     private const int MaxBody = 500;
 

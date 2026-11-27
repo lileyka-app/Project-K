@@ -105,7 +105,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
         };
     }
 
-    public async Task<IReadOnlyList<MembershipUladRowModel>> GetOpenMembershipUladsAsync(
+    public async Task<IReadOnlyList<MembershipUladModel>> GetOpenMembershipUladsAsync(
         ResourceType resourceType,
         Guid resourceKey,
         CancellationToken cancellationToken = default)
@@ -119,7 +119,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
                 from membership in _context.Memberships
                 where membership.MemberKey == memberKey && membership.LeftAtUtc == null
                 join branch in _context.Set<UladNumber>() on membership.KurinKey equals branch.KurinKey
-                select new MembershipUladRowModel(membership.Kind, branch.Branch))
+                select new MembershipUladModel(membership.Kind, branch.Branch))
             .ToListAsync(cancellationToken);
     }
 
@@ -183,7 +183,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
             : await MembershipScopeAsync(memberKey, inKurinKey, cancellationToken);
     }
 
-    public async Task<LedGroupSourcesRowModel> GetLedGroupSourcesAsync(
+    public async Task<LedGroupGrantsModel> GetLedGroupSourcesAsync(
         Guid userKey,
         Guid kurinKey,
         CancellationToken cancellationToken = default)
@@ -217,7 +217,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
             .Select(ms => ms.GroupKey)
             .FirstOrDefaultAsync(cancellationToken);
 
-        return new LedGroupSourcesRowModel(officeGroups, assigned, ownGroupKey);
+        return new LedGroupGrantsModel(officeGroups, assigned, ownGroupKey);
     }
 
     /// <summary>

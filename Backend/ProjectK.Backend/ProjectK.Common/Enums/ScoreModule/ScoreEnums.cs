@@ -16,7 +16,7 @@ public enum ScoreAlgorithm
 /// Where a point came from. The table of a гурток breaks a youth's points down by these, so a new
 /// source is a new column there — append, never renumber: the number is stored with every rule.
 /// </summary>
-public enum ScoreSource
+public enum ScoreOrigin
 {
     /// <summary>A mark that the person was at an event.</summary>
     Attendance = 0,

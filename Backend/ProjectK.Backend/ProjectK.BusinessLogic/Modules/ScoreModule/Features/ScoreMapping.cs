@@ -42,7 +42,7 @@ internal static class ScoreMapping
     };
 
     /// <summary>A гурток's row in the kurin's table, at <paramref name="place"/>.</summary>
-    public static ScoreGroupRowDto ToDto(this ScoreGroupTotalModel total, int place, string name, bool canOpen) => new()
+    public static ScoreGroupDto ToDto(this ScoreGroupTotalModel total, int place, string name, bool canOpen) => new()
     {
         GroupKey = total.GroupKey,
         GroupName = name,

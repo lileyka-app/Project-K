@@ -29,12 +29,12 @@ public class RefreshTokenCommandHandlerTests
             userStoreMock.Object, null, null, null, null, null, null, null, null);
         _jwtServiceMock = new Mock<IJwtService>();
         _refreshTokensMock = new Mock<ISessionService>();
-        _handler = HandlerFor(FakeAccessContext.With());
+        _handler = HandlerFor(FakePermissionContext.With());
     }
 
-    private RefreshTokenCommandHandler HandlerFor(IAccessContextService access) => new(
+    private RefreshTokenCommandHandler HandlerFor(IPermissionContextService access) => new(
         _userManagerMock.Object, _jwtServiceMock.Object, _refreshTokensMock.Object,
-        access, new AccessSnapshotService(new PermissionService(new FixedKurinAccessPolicyProvider())));
+        access, new PermissionSetService(new PermissionService(new FixedKurinAccessPolicyProvider())));
 
     [Fact]
     public async Task Handle_ShouldCarryTheAccess_OfAnOfficeAssignedSinceTheLastToken()
@@ -43,9 +43,9 @@ public class RefreshTokenCommandHandlerTests
         var user = CreateUser(kurinKey);
         var vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
         var roles = new List<string> { SystemRoleRules.Member };
-        var access = new Mock<IAccessContextService>();
+        var access = new Mock<IPermissionContextService>();
         access.Setup(r => r.ResolveAsync(user, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => new AccessContextModel(user.Id, kurinKey, roles.ToArray()));
+            .ReturnsAsync(() => new PermissionContextModel(user.Id, kurinKey, roles.ToArray()));
         var handler = HandlerFor(access.Object);
         GivenActiveSession("before", user);
         GivenIssuedTokens(user, "access", "rotated");
@@ -59,7 +59,7 @@ public class RefreshTokenCommandHandlerTests
         Assert.Contains(vykhovnyk, after.Data!.Access.Roles);
         Assert.False(after.Data.Access.IsAdmin);
         Assert.Equal(kurinKey.ToString(), after.Data.Access.KurinKey);
-        var expected = RolePermissionRules.Resolve(roles, KurinAccessPolicyModel.Default).Select(p => p.ToClaimValue());
+        var expected = RolePermissionRules.Resolve(roles, KurinCapabilitiesModel.Default).Select(p => p.ToClaimValue());
         Assert.Equal(expected.Order(), after.Data.Access.Permissions.Order());
         Assert.NotEqual(before.Data.Access.Permissions.Order(), after.Data.Access.Permissions.Order());
     }
@@ -69,8 +69,8 @@ public class RefreshTokenCommandHandlerTests
     {
         var kurinKey = Guid.NewGuid();
         var user = CreateUser(kurinKey);
-        var access = FakeAccessContext.With(SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy));
-        var snapshots = new AccessSnapshotService(new PermissionService(new FixedKurinAccessPolicyProvider()));
+        var access = FakePermissionContext.With(SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy));
+        var snapshots = new PermissionSetService(new PermissionService(new FixedKurinAccessPolicyProvider()));
         var members = new Mock<IMemberModule>();
         var login = new LoginResponseService(access, _jwtServiceMock.Object, members.Object, _refreshTokensMock.Object, snapshots);
         GivenActiveSession("session", user);

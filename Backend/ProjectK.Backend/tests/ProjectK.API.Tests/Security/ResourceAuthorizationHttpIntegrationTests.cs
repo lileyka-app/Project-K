@@ -96,9 +96,9 @@ public class ResourceAuthorizationHttpIntegrationTests
 
             builder.Services.AddScoped(_ => Mock.Of<ProjectK.Common.Contracts.Shared.IUnitOfWork>(u => u.ResourceScopes == scopeReader.Object));
             builder.Services.AddScoped<ICurrentUserContext, CurrentUserContextService>();
-            builder.Services.AddScoped<IResourceAccessService, ResourceAccessService>();
+            builder.Services.AddScoped<IResourcePermissionService, ResourcePermissionService>();
             builder.Services.AddScoped<ICurrentPermissionsService, CurrentPermissionsService>();
-            builder.Services.AddSingleton<IKurinAccessPolicyService>(new FixedKurinAccessPolicyProvider());
+            builder.Services.AddSingleton<IKurinCapabilitiesService>(new FixedKurinCapabilities());
             builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
             builder.Services.AddScoped(typeof(Lazy<>), typeof(ProjectK.BusinessLogic.Shared.Services.LazyService<>));
             builder.Services.AddMemoryCache();

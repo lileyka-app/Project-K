@@ -13,7 +13,7 @@ public sealed record LifeStoryDataModel(
 public sealed record LifeStoryPdfModel(byte[] Content, string FileName);
 
 /// <summary>A line: when, what, and whatever else names it — the kurin, the комендант, a note.</summary>
-public sealed record LifeStoryRowModel(string When, string What, string? Detail);
+public sealed record LifeStoryItemModel(string When, string What, string? Detail);
 
 /// <summary>One part of the story — «Членства», «Ролі», «Вишколи». An empty one is left out.</summary>
-public sealed record LifeStorySectionModel(string Title, IReadOnlyList<LifeStoryRowModel> Rows);
+public sealed record LifeStorySectionModel(string Title, IReadOnlyList<LifeStoryItemModel> Rows);

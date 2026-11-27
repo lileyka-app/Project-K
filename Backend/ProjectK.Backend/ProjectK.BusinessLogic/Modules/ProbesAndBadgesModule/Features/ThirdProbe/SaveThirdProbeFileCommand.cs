@@ -45,7 +45,7 @@ public sealed record SaveThirdProbeFileCommand(Guid MemberKey, string ProbeId, S
 internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThirdProbeFileCommand, ServiceResult<ThirdProbeDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccessService _access;
+    private readonly IProbesAndBadgesPermissionService _access;
     private readonly ICurrentMember _actors;
     private readonly IJournalModule _audit;
     private readonly IProbeCatalogService _probes;
@@ -54,7 +54,7 @@ internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThi
 
     public SaveThirdProbeFileCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccessService access,
+        IProbesAndBadgesPermissionService access,
         ICurrentMember actors,
         IJournalModule audit,
         IProbeCatalogService probes,

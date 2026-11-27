@@ -35,7 +35,7 @@ internal interface IAccountProvisioningService
         CancellationToken cancellationToken = default);
 
     /// <summary>The account as it stands now, or <c>null</c> when there is none under this key.</summary>
-    Task<AccountSnapshotModel?> FindAsync(
+    Task<MemberAccountModel?> FindAsync(
         Guid userKey,
         CancellationToken cancellationToken = default);
 
@@ -146,10 +146,10 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
             new AccountProvisioningModel(user.Id, invitation.AccountInvitationKey, invitation.Token));
     }
 
-    public async Task<AccountSnapshotModel?> FindAsync(Guid userKey, CancellationToken cancellationToken = default)
+    public async Task<MemberAccountModel?> FindAsync(Guid userKey, CancellationToken cancellationToken = default)
     {
         var user = await _userManager.FindByIdAsync(userKey.ToString());
-        return user is null ? null : new AccountSnapshotModel(user.Id, user.Email ?? string.Empty, user.OnboardingStatus);
+        return user is null ? null : new MemberAccountModel(user.Id, user.Email ?? string.Empty, user.OnboardingStatus);
     }
 
     public async Task<ServiceResult<AccountProvisioningModel>> ReissueAccountInvitationAsync(
@@ -292,7 +292,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
             PhoneNumber = request.PhoneNumber ?? string.Empty,
             DateOfBirth = (request.DateOfBirth ?? DateOnly.FromDateTime(now)).ToDateTime(TimeOnly.MinValue),
             IsKurinLeaderCandidate = false,
-            Source = WaitlistEntrySource.DirectAdd,
+            Source = WaitlistEntryOrigin.DirectAdd,
             VerificationStatus = WaitlistVerificationStatus.ApprovedForInvitation,
             RequestedAtUtc = now,
             ReviewedAtUtc = now,

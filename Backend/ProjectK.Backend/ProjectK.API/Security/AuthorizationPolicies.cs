@@ -31,7 +31,7 @@ public static class AuthorizationPolicies
 
     /// <summary>
     /// Registers every policy. The coarse gates are expressed as permissions so nothing checks role
-    /// names; <c>ResourceAccessService</c> still applies scope per request on top of them.
+    /// names; <c>ResourcePermissionService</c> still applies scope per request on top of them.
     /// </summary>
     public static AuthorizationOptions AddProjectPolicies(this AuthorizationOptions options)
     {

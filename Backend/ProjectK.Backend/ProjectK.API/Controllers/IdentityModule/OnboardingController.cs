@@ -67,7 +67,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<KraiNameDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetKraiNames()
     {
-        var response = await _mediator.Send(new GetKraiNamesQuery());
+        var response = await _mediator.Send(new GetKraiOptionsQuery());
         return response.ToActionResult(this);
     }
 

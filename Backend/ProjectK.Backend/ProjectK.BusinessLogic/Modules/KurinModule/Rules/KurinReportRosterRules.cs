@@ -17,7 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 internal static class KurinReportRosterRules
 {
     /// <summary>Which гурток of this kurin the person is in — their membership says, not their record.</summary>
-    public static Guid? GroupOf(KurinReportSourceDataModel source, Guid memberKey)
+    public static Guid? GroupOf(KurinReportInputModel source, Guid memberKey)
         => source.MembershipByMemberKey.TryGetValue(memberKey, out var membership) ? membership.GroupKey : null;
 
     /// <summary>
@@ -26,7 +26,7 @@ internal static class KurinReportRosterRules
     /// оновлюється записом, і звіт показував би не те, що реєстр, у кожного, кому ступінь додали
     /// заднім числом.
     /// </summary>
-    public static PlastLevel? LatestLevelOf(KurinReportSourceMemberModel member)
+    public static PlastLevel? LatestLevelOf(KurinReportInputMemberModel member)
         => member.Levels
             .OrderByDescending(history => history.DateAchieved)
             .Select(history => (PlastLevel?)history.PlastLevel)
@@ -41,7 +41,7 @@ internal static class KurinReportRosterRules
     /// </para>
     /// </summary>
     public static bool BelongsToKurin(
-        KurinReportSourceOfficeModel office,
+        KurinReportInputOfficeModel office,
         Guid kurinKey,
         IReadOnlyDictionary<Guid, string> groupsHere)
         => office.Type == LeadershipType.Group
@@ -50,7 +50,7 @@ internal static class KurinReportRosterRules
 
     /// <summary>The names of the гуртки each виховник is assigned to, by their account.</summary>
     public static Dictionary<Guid, IReadOnlyList<string>> MentoredGroupsByUser(
-        IEnumerable<KurinReportSourceMentorModel> mentorAssignments,
+        IEnumerable<KurinReportInputMentorModel> mentorAssignments,
         IReadOnlyDictionary<Guid, string> groupNamesByKey)
     {
         // Де закріплений виховник — питається в закріплень, а не в його власного членства: воно
@@ -70,8 +70,8 @@ internal static class KurinReportRosterRules
 
     /// <summary>The members of this kurin who count as кадра rather than youth.</summary>
     public static HashSet<Guid> StaffKeys(
-        IEnumerable<KurinReportSourceMemberModel> members,
-        IReadOnlyList<KurinReportSourceMentorModel> mentorAssignments,
+        IEnumerable<KurinReportInputMemberModel> members,
+        IReadOnlyList<KurinReportInputMentorModel> mentorAssignments,
         IEnumerable<Group> groups,
         Guid kurinKey)
     {
@@ -128,8 +128,8 @@ internal static class KurinReportRosterRules
     /// <summary>The виховники of a гурток by name: as a member if they are one here, else by their account.</summary>
     public static IReadOnlyList<string> MentorNames(
         Guid groupKey,
-        IEnumerable<KurinReportSourceMentorModel> mentorAssignments,
-        IReadOnlyDictionary<Guid, KurinReportSourceMemberModel> memberByUserKey,
+        IEnumerable<KurinReportInputMentorModel> mentorAssignments,
+        IReadOnlyDictionary<Guid, KurinReportInputMemberModel> memberByUserKey,
         IReadOnlyDictionary<Guid, AppUser> usersByKey)
     {
         return mentorAssignments
@@ -155,14 +155,14 @@ internal static class KurinReportRosterRules
     }
 
     /// <summary>The first letters of the person's names, upper case.</summary>
-    public static string Initials(KurinReportSourceMemberModel member)
+    public static string Initials(KurinReportInputMemberModel member)
         => string.Concat(new[] { member.FirstName, member.MiddleName, member.LastName }
             .Where(part => !string.IsNullOrWhiteSpace(part))
             .Select(part => char.ToUpperInvariant(part![0])));
 
     /// <summary>What a role is held over, beside its type; null when the type already says it.</summary>
     public static string? LeadershipScopeName(
-        KurinReportSourceOfficeModel leadership,
+        KurinReportInputOfficeModel leadership,
         IReadOnlyDictionary<Guid, string> groupNamesByKey)
     {
         if (!string.IsNullOrWhiteSpace(leadership.Name))

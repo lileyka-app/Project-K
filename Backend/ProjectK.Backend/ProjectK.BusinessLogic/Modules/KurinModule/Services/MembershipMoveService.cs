@@ -100,7 +100,7 @@ internal sealed class MembershipMoveService
     }
 
     /// <summary>Opens a membership in a kurin, outside any гурток.</summary>
-    public async Task<MembershipEntity> OpenAsync(MemberSummaryModel person, Guid kurinKey, MembershipKind kind, CancellationToken cancellationToken)
+    public async Task<MembershipEntity> OpenAsync(MemberModel person, Guid kurinKey, MembershipKind kind, CancellationToken cancellationToken)
     {
         var membership = new MembershipEntity
         {

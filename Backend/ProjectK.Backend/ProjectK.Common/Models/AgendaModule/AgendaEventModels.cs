@@ -5,14 +5,14 @@ namespace ProjectK.Common.Models.AgendaModule;
 /// <summary>One occurrence of an event, checked to be a day the series really falls on.</summary>
 /// <param name="StartUtc">The occurrence's start, marked UTC.</param>
 /// <param name="OccurrenceKey">What answers to this occurrence are kept under: its start for a series, null for a one-off.</param>
-public sealed record AgendaEventOccurrenceModel(AgendaEventSummaryModel Event, DateTime StartUtc, DateTime? EndUtc, DateTime? OccurrenceKey);
+public sealed record AgendaEventOccurrenceModel(AgendaEventModel Event, DateTime StartUtc, DateTime? EndUtc, DateTime? OccurrenceKey);
 
 /// <summary>An event of a kurin, as another module reads it: what it is called and whom it is aimed at.</summary>
 /// <param name="IsAimedAtKurin">Aimed at the whole kurin.</param>
 /// <param name="GroupKeys">The гуртки it is aimed at.</param>
 /// <param name="MemberKeys">The people it is aimed at by name.</param>
 /// <param name="TagKeys">The tags it is aimed at.</param>
-public sealed record AgendaEventSummaryModel(
+public sealed record AgendaEventModel(
     Guid AgendaItemKey,
     Guid KurinKey,
     string Title,

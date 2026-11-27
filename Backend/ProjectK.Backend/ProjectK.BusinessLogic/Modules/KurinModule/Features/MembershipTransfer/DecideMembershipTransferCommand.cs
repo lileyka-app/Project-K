@@ -139,7 +139,7 @@ internal sealed class DecideMembershipTransferCommandHandler : IRequestHandler<D
                 cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (StaleRowException)
+        catch (ConcurrencyConflictException)
         {
             return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
         }

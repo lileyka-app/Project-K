@@ -20,12 +20,12 @@ public sealed record SetAgendaItemArchivedCommand(Guid AgendaItemKey, bool Archi
 internal sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetAgendaItemArchivedCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IAgendaAccessService _access;
+    private readonly IAgendaPermissionService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IJournalModule _audit;
 
-    public SetAgendaItemArchivedCommandHandler(IUnitOfWork uow, IAgendaAccessService access, ICurrentUserContext currentUser, TimeProvider time, IJournalModule audit)
+    public SetAgendaItemArchivedCommandHandler(IUnitOfWork uow, IAgendaPermissionService access, ICurrentUserContext currentUser, TimeProvider time, IJournalModule audit)
     {
         _uow = uow;
         _access = access;
@@ -53,7 +53,7 @@ internal sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetA
             return AgendaErrors.OtherKurin<Unit>();
         }
 
-        if (!AgendaAccessService.CanManage(item, viewer))
+        if (!AgendaPermissionService.CanManage(item, viewer))
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may archive this task.");
         }

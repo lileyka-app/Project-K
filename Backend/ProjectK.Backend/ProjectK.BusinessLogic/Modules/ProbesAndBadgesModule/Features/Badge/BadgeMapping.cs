@@ -17,7 +17,7 @@ internal static class BadgeMapping
     public static BadgeProgressDto ToDto(
         this BadgeProgress entity,
         IEnumerable<KurinJournalEntry> journal,
-        MemberSummaryModel? member = null,
+        MemberModel? member = null,
         string? memberPhotoUrl = null) => new()
         {
             BadgeProgressKey = entity.BadgeProgressKey,

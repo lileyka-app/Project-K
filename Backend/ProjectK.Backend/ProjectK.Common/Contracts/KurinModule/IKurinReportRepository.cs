@@ -14,7 +14,7 @@ public interface IKurinReportRepository
     /// <paramref name="currentUserKey"/> is included in the account lookup so the report can name
     /// whoever asked for it.
     /// </summary>
-    Task<KurinReportSourceDataModel?> LoadAsync(
+    Task<KurinReportInputModel?> LoadAsync(
         Guid kurinKey,
         Guid? currentUserKey,
         CancellationToken cancellationToken = default);

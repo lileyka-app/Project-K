@@ -70,7 +70,7 @@ public class RefreshTokenDto
 /// </summary>
 public sealed class RefreshTokenResponseDto : JwtResponseDto
 {
-    public AccessSnapshotDto Access { get; set; } = new();
+    public PermissionSetDto Access { get; set; } = new();
 }
 
 /// <summary>

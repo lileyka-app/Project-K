@@ -68,7 +68,7 @@ public class MemberAwardHandlerTests
 
         // Whatever the kurin's policy allows is the policy tests' business; here it allows all.
         _access.Setup(x => x.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
+            .ReturnsAsync(PermissionDecisionModel.Allow());
 
         _upsertHandler = new UpsertMemberAwardCommandHandler(
             _currentUserContextMock.Object,
@@ -91,7 +91,7 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
     private void Refuse(KurinCapability capability)
     {
         _access.Setup(x => x.CheckCapabilityAsync(capability, It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Refused by the test."));
+            .ReturnsAsync(PermissionDecisionModel.Deny("Refused by the test."));
     }
 
     [Fact]
@@ -149,7 +149,7 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
             .Setup(x => x.GetByKeyAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Member { MemberKey = memberKey });
         _access.Setup(x => x.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Create, memberKey, false, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Deny("A senior does not enter their own youth record."));
+            .ReturnsAsync(PermissionDecisionModel.Deny("A senior does not enter their own youth record."));
 
         var result = await _upsertHandler.Handle(new UpsertMemberAwardCommand
         {

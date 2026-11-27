@@ -11,10 +11,10 @@ namespace ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 /// <summary>The people a kurin's screens list: roster rows, a person found in their kurin, the kurin's members and the mentor candidates.</summary>
 public partial class MembershipRepository
 {
-    public Task<IReadOnlyList<MemberListRowModel>> GetRosterRowsByKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<MemberListItemModel>> GetRosterRowsByKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => ProjectRosterRowsAsync(OpenMemberships.Where(ms => ms.KurinKey == kurinKey), cancellationToken);
 
-    public Task<IReadOnlyList<MemberListRowModel>> GetRosterRowsByGroupAsync(Guid groupKey, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<MemberListItemModel>> GetRosterRowsByGroupAsync(Guid groupKey, CancellationToken cancellationToken = default)
         => ProjectRosterRowsAsync(OpenMemberships.Where(ms => ms.GroupKey == groupKey), cancellationToken);
 
     // Single projection shared by the kurin- and group-scoped roster reads. It reads a list of
@@ -22,7 +22,7 @@ public partial class MembershipRepository
     // entries, each placed by its own membership. One SQL, no Include graph. Every field is read as
     // stored: who is кадра and which office names them is RegistryMapping's to say, what the caller
     // may see is GetMembersQuery's to mask.
-    private async Task<IReadOnlyList<MemberListRowModel>> ProjectRosterRowsAsync(
+    private async Task<IReadOnlyList<MemberListItemModel>> ProjectRosterRowsAsync(
         IQueryable<Membership> memberships,
         CancellationToken cancellationToken)
     {
@@ -31,7 +31,7 @@ public partial class MembershipRepository
                      select new { Placement = ms, Person = person };
 
         return await source
-            .Select(x => new MemberListRowModel
+            .Select(x => new MemberListItemModel
             {
                 MemberKey = x.Person.MemberKey,
                 GroupKey = x.Placement.GroupKey,
@@ -110,7 +110,7 @@ public partial class MembershipRepository
                 .ThenByDescending(candidate => candidate.JoinedAtUtc)
                 .Take(1)
             select new KurinMemberModel(
-                new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+                new MemberModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
                 ms.KurinKey,
                 ms.GroupKey))
             .FirstOrDefaultAsync(cancellationToken);
@@ -122,7 +122,7 @@ public partial class MembershipRepository
                 .OrderByDescending(candidate => candidate.JoinedAtUtc)
                 .Take(1)
             select new KurinMemberModel(
-                new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+                new MemberModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
                 ms.KurinKey,
                 ms.GroupKey))
             .FirstOrDefaultAsync(cancellationToken);
@@ -134,7 +134,7 @@ public partial class MembershipRepository
                .OrderByDescending(candidate => candidate.JoinedAtUtc)
                .Take(1)
            select new KurinMemberModel(
-               new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+               new MemberModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
                ms.KurinKey,
                ms.GroupKey);
 
@@ -144,7 +144,7 @@ public partial class MembershipRepository
         => await (from ms in OpenMemberships.Where(ms => ms.KurinKey == kurinKey)
                   join m in Context.Members on ms.MemberKey equals m.MemberKey
                   select new KurinMemberModel(
-                      new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+                      new MemberModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
                       ms.KurinKey,
                       ms.GroupKey))
             .ToListAsync(cancellationToken);
@@ -161,13 +161,13 @@ public partial class MembershipRepository
                           || (ms.GroupKey != null && groupKeys.Contains(ms.GroupKey.Value))
                           || (m.UserKey != null && accountKeys.Contains(m.UserKey.Value))
                       select new KurinMemberModel(
-                          new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+                          new MemberModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
                           ms.KurinKey,
                           ms.GroupKey))
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<MemberLookupRowModel>> GetMentorCandidatesAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<MemberLookupModel>> GetMentorCandidatesAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         // One row per candidate, with the first office they hold in this kurin. It used to fan out
         // over the identity store's roles and collapse them again, which also meant showing an
@@ -199,7 +199,7 @@ public partial class MembershipRepository
             .ToListAsync(cancellationToken);
 
         return rows
-            .Select(row => new MemberLookupRowModel(
+            .Select(row => new MemberLookupModel(
                 row.MemberKey,
                 row.UserKey,
                 row.FirstName,

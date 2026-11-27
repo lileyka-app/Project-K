@@ -24,13 +24,13 @@ internal sealed class UpdateKurinDuesEntryCommandValidator : AbstractValidator<U
 
 internal sealed class UpdateKurinDuesEntryCommandHandler : IRequestHandler<UpdateKurinDuesEntryCommand, ServiceResult<Unit>>
 {
-    private readonly DuesAccessService _access;
+    private readonly DuesPermissionService _access;
     private readonly DuesEntryService _writer;
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public UpdateKurinDuesEntryCommandHandler(DuesAccessService access, DuesEntryService writer, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
+    public UpdateKurinDuesEntryCommandHandler(DuesPermissionService access, DuesEntryService writer, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _writer = writer;

@@ -91,7 +91,7 @@ internal sealed class KurinScoreService
         return new KurinScoreModel(
             kurinKey, today, algorithm, ledger, inKurin,
             people.ToDictionary(p => p.MemberKey),
-            MemberSummaryRules.ByAccount(people),
+            MemberNameRules.ByAccount(people),
             groupNames, rules, rates, items, stages, entries, attendances, firstDay);
     }
 

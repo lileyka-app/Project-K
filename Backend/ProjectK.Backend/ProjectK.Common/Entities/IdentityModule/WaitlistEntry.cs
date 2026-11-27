@@ -73,7 +73,7 @@ public class WaitlistEntry : Entity
     /// How the entry came to be: a зв'язковий applied through the form, or a провід added the person
     /// straight into a kurin and the entry exists only for their invitation to hang off.
     /// </summary>
-    public WaitlistEntrySource Source { get; set; } = WaitlistEntrySource.Application;
+    public WaitlistEntryOrigin Source { get; set; } = WaitlistEntryOrigin.Application;
 
     /// <summary>
     /// The kurin this applicant's approval opened for them, when they applied as its leader.

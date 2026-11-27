@@ -25,14 +25,14 @@ public sealed record GetAttendanceSheetQuery(Guid KurinKey, Guid AgendaItemKey, 
 
 internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttendanceSheetQuery, ServiceResult<AttendanceSheetDto>>
 {
-    private readonly ScoreAccessService _access;
+    private readonly ScorePermissionService _access;
     private readonly KurinScoreService _books;
     private readonly IAgendaModule _agenda;
     private readonly IKraiModule _profiles;
     private readonly IKurinModule _kurin;
 
     public GetAttendanceSheetQueryHandler(
-        ScoreAccessService access,
+        ScorePermissionService access,
         KurinScoreService books,
         IAgendaModule agenda,
         IKraiModule profiles,
@@ -166,7 +166,7 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
         return canScoreIn;
     }
 
-    private async Task<AgendaCategorySummaryModel?> CategoryOfAsync(Guid? categoryKey, CancellationToken cancellationToken) =>
+    private async Task<AgendaCategoryModel?> CategoryOfAsync(Guid? categoryKey, CancellationToken cancellationToken) =>
         categoryKey is { } key
             ? await _agenda.FindCategoryAsync(key, cancellationToken)
             : null;

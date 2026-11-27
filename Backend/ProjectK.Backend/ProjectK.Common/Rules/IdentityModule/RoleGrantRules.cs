@@ -25,7 +25,7 @@ namespace ProjectK.Common.Rules.IdentityModule;
 /// <item>the bare <b>Member</b> — read within the kurin plus own profile/progress.</item>
 /// </list>
 /// The pairs listed in <see cref="KurinCapabilityRules"/> are not granted here: each kurin sets them in
-/// its <see cref="KurinAccessPolicyModel"/>, and <see cref="RolePermissionRules.Resolve(IEnumerable{string}, KurinAccessPolicyModel)"/>
+/// its <see cref="KurinCapabilitiesModel"/>, and <see cref="RolePermissionRules.Resolve(IEnumerable{string}, KurinCapabilitiesModel)"/>
 /// adds them on top. Only the self-service <c>Own</c> grants of those pairs stay static.
 /// </summary>
 public static class RoleGrantRules

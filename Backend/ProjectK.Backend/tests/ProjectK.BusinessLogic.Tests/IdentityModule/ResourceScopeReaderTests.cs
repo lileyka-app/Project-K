@@ -21,7 +21,7 @@ public class ResourceScopeReaderTests
     private static readonly Guid B = Guid.NewGuid();
     private static readonly Guid C = Guid.NewGuid();
 
-    private static MembershipUladRowModel Row(MembershipKind kind, Ulad branch) => new(kind, branch);
+    private static MembershipUladModel Row(MembershipKind kind, Ulad branch) => new(kind, branch);
 
     [Fact]
     public void ASeniorServingAsStaffInAYouthKurin_IsASenior() =>
@@ -51,19 +51,19 @@ public class ResourceScopeReaderTests
 
     [Fact]
     public void AMentorWithoutAnOffice_LeadsTheAssignedGroup() =>
-        LedGroupRules.LedGroupKeys(new LedGroupSourcesRowModel([], [A], null)).Should().Equal(A);
+        LedGroupRules.LedGroupKeys(new LedGroupGrantsModel([], [A], null)).Should().Equal(A);
 
     [Fact]
     public void TheOwnGroup_IsLed_WithNothingElse() =>
-        LedGroupRules.LedGroupKeys(new LedGroupSourcesRowModel([], [], C)).Should().Equal(C);
+        LedGroupRules.LedGroupKeys(new LedGroupGrantsModel([], [], C)).Should().Equal(C);
 
     [Fact]
     public void LedGroups_AreOfficesThenAssignmentsThenTheOwnGroup_EachOnce() =>
-        LedGroupRules.LedGroupKeys(new LedGroupSourcesRowModel([A, B], [B, C], A)).Should().Equal(A, B, C);
+        LedGroupRules.LedGroupKeys(new LedGroupGrantsModel([A, B], [B, C], A)).Should().Equal(A, B, C);
 
     [Fact]
     public void NothingHeld_LeadsNothing() =>
-        LedGroupRules.LedGroupKeys(new LedGroupSourcesRowModel([], [], null)).Should().BeEmpty();
+        LedGroupRules.LedGroupKeys(new LedGroupGrantsModel([], [], null)).Should().BeEmpty();
 
     [Fact]
     public async Task TheReader_AppliesTheRules_ToWhatTheRepositoryReads()
@@ -73,7 +73,7 @@ public class ResourceScopeReaderTests
         var person = Guid.NewGuid();
         var repository = new Mock<IResourceScopeRepository>();
         repository.Setup(r => r.GetLedGroupSourcesAsync(user, kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new LedGroupSourcesRowModel([A], [B], A));
+            .ReturnsAsync(new LedGroupGrantsModel([A], [B], A));
         repository.Setup(r => r.GetOpenMembershipUladsAsync(ResourceType.BadgeProgress, person, It.IsAny<CancellationToken>()))
             .ReturnsAsync([Row(MembershipKind.Staff, Ulad.UPYu), Row(MembershipKind.Youth, Ulad.UPS)]);
         var reader = ScopeFacts.Reader(repository.Object);

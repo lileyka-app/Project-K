@@ -15,7 +15,7 @@ public static class SeniorStandingRules
     /// Whether the open memberships make the person a senior. While they are still a юнак in an УПЮ
     /// kurin, they are a юнак, whatever else they are too.
     /// </summary>
-    public static bool StandsInSeniorKurin(IReadOnlyCollection<MembershipUladRowModel> open)
+    public static bool StandsInSeniorKurin(IReadOnlyCollection<MembershipUladModel> open)
         => open.Any(row => KurinUladSetRules.IsSenior(row.Branch))
            && !open.Any(row => row.Branch == Ulad.UPYu && row.Kind == MembershipKind.Youth);
 }

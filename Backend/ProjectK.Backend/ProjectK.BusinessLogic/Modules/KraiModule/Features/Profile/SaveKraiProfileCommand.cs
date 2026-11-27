@@ -6,7 +6,7 @@ using ProjectK.Common.Models.Shared;
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 
 /// <summary>Saves the край's profile as a new revision. Also how an imported file is saved.</summary>
-public sealed record SaveKraiProfileCommand(string KraiCode, int BaseRevision, KraiProfileDocumentDto Document, string? Note)
+public sealed record SaveKraiProfileCommand(string KraiCode, int BaseRevision, KraiProfileJsonDto Document, string? Note)
     : IRequest<ServiceResult<KraiProfileEditorDto>>;
 
 internal sealed class SaveKraiProfileCommandHandler : IRequestHandler<SaveKraiProfileCommand, ServiceResult<KraiProfileEditorDto>>

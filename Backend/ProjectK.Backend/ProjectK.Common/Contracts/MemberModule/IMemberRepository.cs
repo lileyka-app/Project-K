@@ -15,10 +15,10 @@ public interface IMemberRepository : IBaseEntityRepository<Member>
 
     // Summary projections for IMemberDirectory: other modules read people through the contract,
     // and none of them needs the entity graph these narrow reads replace.
-    Task<MemberSummaryModel?> GetSummaryByKeyAsync(Guid memberKey, CancellationToken cancellationToken = default);
-    Task<MemberSummaryModel?> GetSummaryByUserKeyAsync(Guid userKey, CancellationToken cancellationToken = default);
-    Task<IReadOnlyCollection<MemberSummaryModel>> GetAllSummariesAsync(CancellationToken cancellationToken = default);
-    Task<IReadOnlyCollection<MemberSummaryModel>> GetSummariesByKeysAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default);
+    Task<MemberModel?> GetSummaryByKeyAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<MemberModel?> GetSummaryByUserKeyAsync(Guid userKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<MemberModel>> GetAllSummariesAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<MemberModel>> GetSummariesByKeysAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default);
     Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
 
     /// <summary>The person a public code names, with how many kurins they currently belong to.</summary>

@@ -42,7 +42,7 @@ public class DuesChargeServiceTests
     private readonly Mock<IDuesKurinService> _shape = new();
 
     // No row: the kurin pays наперед.
-    private KurinDuesSettings? _settings;
+    private KurinDuesSetup? _settings;
 
     public DuesChargeServiceTests()
     {
@@ -239,7 +239,7 @@ public class DuesChargeServiceTests
     [Fact]
     public async Task PayingInArrears_TheRunningQuarterIsNotChargedYet()
     {
-        _settings = new KurinDuesSettings { KurinKey = Kurin, ChargeTiming = DuesChargeTiming.InArrears };
+        _settings = new KurinDuesSetup { KurinKey = Kurin, ChargeTiming = DuesChargeTiming.InArrears };
         RateFrom(new DuesQuarterModel(2025, 4));
         var youth = Member(GroupA, new DateTime(2024, 3, 1));
 
@@ -251,7 +251,7 @@ public class DuesChargeServiceTests
     [Fact]
     public async Task PayingInArrears_LeavingAtTheStartOfAQuarter_OwesTheOneBefore()
     {
-        _settings = new KurinDuesSettings { KurinKey = Kurin, ChargeTiming = DuesChargeTiming.InArrears };
+        _settings = new KurinDuesSetup { KurinKey = Kurin, ChargeTiming = DuesChargeTiming.InArrears };
         RateFrom(new DuesQuarterModel(2025, 4));
         var youth = Member(GroupA, new DateTime(2024, 3, 1), left: new DateTime(2026, 4, 3));
 

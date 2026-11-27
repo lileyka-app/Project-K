@@ -27,7 +27,7 @@ internal sealed class CreateScoreEntryCommandValidator : AbstractValidator<Creat
 
 internal sealed class CreateScoreEntryCommandHandler : IRequestHandler<CreateScoreEntryCommand, ServiceResult<Guid>>
 {
-    private readonly ScoreAccessService _access;
+    private readonly ScorePermissionService _access;
     private readonly KurinScoreService _books;
     private readonly IUnitOfWork _score;
     private readonly IAgendaModule _agenda;
@@ -36,7 +36,7 @@ internal sealed class CreateScoreEntryCommandHandler : IRequestHandler<CreateSco
     private readonly IKraiModule _profiles;
     private readonly ScoreHistoryService _trail;
 
-    public CreateScoreEntryCommandHandler(ScoreAccessService access, KurinScoreService books, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, ScoreHistoryService trail)
+    public CreateScoreEntryCommandHandler(ScorePermissionService access, KurinScoreService books, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, ScoreHistoryService trail)
     {
         _access = access;
         _books = books;
@@ -79,7 +79,7 @@ internal sealed class CreateScoreEntryCommandHandler : IRequestHandler<CreateSco
         {
             await _score.SaveChangesAsync(cancellationToken);
         }
-        catch (DuplicateRowException)
+        catch (DuplicateKeyException)
         {
             return ScoreEntryRules.GivenMeanwhile<Guid>();
         }

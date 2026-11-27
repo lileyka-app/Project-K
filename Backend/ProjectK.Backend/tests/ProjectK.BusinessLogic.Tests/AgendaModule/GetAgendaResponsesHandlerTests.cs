@@ -19,7 +19,7 @@ public class GetAgendaResponsesHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IKurinModule> _people = new();
-    private readonly Mock<IAgendaAccessService> _access = new();
+    private readonly Mock<IAgendaPermissionService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IAgendaItemRepository> _items = new();
     private readonly Mock<IAgendaResponseRepository> _responses = new();

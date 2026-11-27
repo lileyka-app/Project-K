@@ -14,8 +14,8 @@ internal static class AgendaCreatorRules
     /// The members' names by the account they sign in with — the cheap first pass that
     /// <c>AgendaNameService</c> fills in. An empty account key is never an author, so it is left out.
     /// </summary>
-    public static IReadOnlyDictionary<Guid, string> FromMembers(IEnumerable<MemberSummaryModel> members)
-        => MemberSummaryRules.ByAccount(members.Where(member => member.UserKey != Guid.Empty));
+    public static IReadOnlyDictionary<Guid, string> FromMembers(IEnumerable<MemberModel> members)
+        => MemberNameRules.ByAccount(members.Where(member => member.UserKey != Guid.Empty));
 
     /// <summary>Authors, and whoever last moved a target or a part, or archived — the board names them all.</summary>
     public static IEnumerable<Guid> AccountsNamedBy(IEnumerable<AgendaItem> items) =>

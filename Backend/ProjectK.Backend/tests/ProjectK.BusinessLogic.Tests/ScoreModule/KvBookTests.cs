@@ -60,7 +60,7 @@ public class KvBookTests
 
         IReadOnlyList<ScoreEntry> publicEntries = _publicEntries;
         _score.SetupGet(s => s.ScoreEntries).Returns(Mock.Of<IScoreEntryRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(publicEntries)));
-        _score.SetupGet(s => s.KurinScoreSettings).Returns(Mock.Of<IKurinScoreSettingsRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult<KurinScoreSettings?>(null)));
+        _score.SetupGet(s => s.KurinScoreSettings).Returns(Mock.Of<IKurinScoreSettingsRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult<KurinScoreSetup?>(null)));
         var rules = None<ScoreRule>();
         var rates = None<ScoreAttendanceRate>();
         var items = None<ScoreItem>();
@@ -76,7 +76,7 @@ public class KvBookTests
 
         // The Звʼязковий: everything.
         _resourceAccess.Setup(r => r.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
+            .ReturnsAsync(PermissionDecisionModel.Allow());
     }
 
     private static IReadOnlyList<T> None<T>() => [];
@@ -90,12 +90,12 @@ public class KvBookTests
         return membership;
     }
 
-    private ScoreAccessService Access()
+    private ScorePermissionService Access()
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(Actor);
         user.SetupGet(u => u.KurinKey).Returns(Kurin);
-        return new ScoreAccessService(user.Object, _resourceAccess.Object);
+        return new ScorePermissionService(user.Object, _resourceAccess.Object);
     }
 
     private ICurrentUserContext User()
@@ -165,7 +165,7 @@ public class KvBookTests
     public async Task WhoeverLacksTheGrant_SeesNothing_AndWritesNothing()
     {
         _resourceAccess.Setup(r => r.CheckAccessAsync(ResourceType.KurinScorePrivate, It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Deny("not КВ"));
+            .ReturnsAsync(PermissionDecisionModel.Deny("not КВ"));
 
         (await Read()).Type.Should().Be(ResultType.Forbidden);
         (await Write(3, _leadership.PrivateScoreCriterionKey)).Type.Should().Be(ResultType.Forbidden);

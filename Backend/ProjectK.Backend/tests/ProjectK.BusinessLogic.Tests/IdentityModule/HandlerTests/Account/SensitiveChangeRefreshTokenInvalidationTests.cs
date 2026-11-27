@@ -271,7 +271,7 @@ public class SensitiveChangeRefreshTokenInvalidationTests
             _userManagerMock.Object,
             _activityLoggerMock.Object,
             Revocations.Of(_refreshTokensMock.Object),
-            FakeAccessContext.With("Member"));
+            FakePermissionContext.With("Member"));
 
         _userManagerMock.Setup(x => x.FindByIdAsync(user.Id.ToString())).ReturnsAsync(user);
         _userManagerMock.Setup(x => x.CheckPasswordAsync(user, "current-password"))
@@ -305,7 +305,7 @@ public class SensitiveChangeRefreshTokenInvalidationTests
             _userManagerMock.Object,
             _activityLoggerMock.Object,
             Revocations.Of(_refreshTokensMock.Object),
-            FakeAccessContext.With(role));
+            FakePermissionContext.With(role));
 
         _userManagerMock.Setup(x => x.FindByIdAsync(user.Id.ToString())).ReturnsAsync(user);
         _userManagerMock.Setup(x => x.CheckPasswordAsync(user, "current-password"))
@@ -339,7 +339,7 @@ public class SensitiveChangeRefreshTokenInvalidationTests
             currentUserContextMock.Object,
             _activityLoggerMock.Object,
             Revocations.Of(_refreshTokensMock.Object),
-            FakeAccessContext.With("Member"),
+            FakePermissionContext.With("Member"),
             StandingIn(targetUser.Id, kurinKey));
 
         _userManagerMock.Setup(x => x.FindByIdAsync(targetUser.Id.ToString())).ReturnsAsync(targetUser);
@@ -377,7 +377,7 @@ public class SensitiveChangeRefreshTokenInvalidationTests
             currentUserContextMock.Object,
             _activityLoggerMock.Object,
             Revocations.Of(_refreshTokensMock.Object),
-            FakeAccessContext.With("KV.Zvyazkovyi"),
+            FakePermissionContext.With("KV.Zvyazkovyi"),
             StandingIn(targetUser.Id, kurinKey));
 
         _userManagerMock.Setup(x => x.FindByIdAsync(targetUser.Id.ToString())).ReturnsAsync(targetUser);
@@ -414,7 +414,7 @@ public class SensitiveChangeRefreshTokenInvalidationTests
             currentUserContextMock.Object,
             _activityLoggerMock.Object,
             Revocations.Of(_refreshTokensMock.Object),
-            FakeAccessContext.With("Member"),
+            FakePermissionContext.With("Member"),
             StandingIn(targetUser.Id, newKurinKey));
 
         _userManagerMock.Setup(x => x.FindByIdAsync(targetUser.Id.ToString())).ReturnsAsync(targetUser);
@@ -447,7 +447,7 @@ public class SensitiveChangeRefreshTokenInvalidationTests
             currentUserContextMock.Object,
             _activityLoggerMock.Object,
             Revocations.Of(_refreshTokensMock.Object),
-            FakeAccessContext.With("Member"),
+            FakePermissionContext.With("Member"),
             StandingIn(targetUser.Id, kurinKey));
 
         _userManagerMock.Setup(x => x.FindByIdAsync(targetUser.Id.ToString())).ReturnsAsync(targetUser);

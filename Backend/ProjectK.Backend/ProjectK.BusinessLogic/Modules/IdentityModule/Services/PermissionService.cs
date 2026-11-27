@@ -25,9 +25,9 @@ internal interface IPermissionService
 /// <inheritdoc />
 internal sealed class PermissionService : IPermissionService
 {
-    private readonly IKurinAccessPolicyService _policies;
+    private readonly IKurinCapabilitiesService _policies;
 
-    public PermissionService(IKurinAccessPolicyService policies)
+    public PermissionService(IKurinCapabilitiesService policies)
     {
         _policies = policies;
     }
@@ -39,7 +39,7 @@ internal sealed class PermissionService : IPermissionService
     {
         var policy = kurinKey is { } key
             ? await _policies.GetAsync(key, cancellationToken)
-            : KurinAccessPolicyModel.Default;
+            : KurinCapabilitiesModel.Default;
 
         return RolePermissionRules.Resolve(roles, policy);
     }

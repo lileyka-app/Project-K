@@ -68,7 +68,7 @@ internal sealed class DismissDutyCommandHandler : IRequestHandler<DismissDutyCom
         {
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (DuplicateRowException)
+        catch (DuplicateKeyException)
         {
             // The same duty hidden twice at once, from two tabs: one row stands, which is all that was asked.
         }

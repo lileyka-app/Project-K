@@ -61,7 +61,7 @@ public static class DependencyInjection
         // The clock a kurin's week repeats by (DST-safe recurrence); Kyiv unless configured.
         AgendaRecurrenceRules.DefaultZone = AgendaRecurrenceRules.ResolveZone(configuration["Agenda:TimeZone"] ?? "Europe/Kyiv");
 
-        services.AddScoped<IAccessContextService, AccessContextService>();
+        services.AddScoped<IPermissionContextService, PermissionContextService>();
         services.AddScoped<ILoginResponseService, LoginResponseService>();
         services.AddSingleton<ILoginThrottleService, LoginThrottleService>();
         services.AddScoped<IReauthenticationService, ReauthenticationService>();
@@ -70,23 +70,23 @@ public static class DependencyInjection
         services.AddScoped<ISystemSettingsService, SystemSettingsService>();
         services.AddScoped<KraiProfileService>();
         services.AddScoped<IKraiModule, Modules.KraiModule.KraiModule>();
-        services.AddScoped<IKurinAccessPolicyService, KurinAccessPolicyService>();
+        services.AddScoped<IKurinCapabilitiesService, KurinCapabilitiesService>();
         services.AddScoped<IResourceScopeReadService, ResourceScopeReadService>();
         services.AddScoped<IPermissionService, PermissionService>();
-        services.AddScoped<IAccessSnapshotService, AccessSnapshotService>();
-        services.AddSingleton<IAccessChangeService, AccessChangeService>();
+        services.AddScoped<IPermissionSetService, PermissionSetService>();
+        services.AddSingleton<IPermissionChangeService, PermissionChangeService>();
         services.AddScoped<ICurrentPermissionsService, CurrentPermissionsService>();
-        services.AddScoped<IMemberFieldAccessService, MemberFieldAccessService>();
+        services.AddScoped<IMemberFieldMaskService, MemberFieldMaskService>();
         services.AddScoped<IKurinTagVisibilityService, KurinTagVisibilityService>();
         services.AddScoped<IKurinTagService, KurinTagService>();
         services.AddScoped<IKurinService, KurinService>();
         services.AddScoped<KraiProfileRevisionService>();
         services.AddScoped<MfaEnforcementService>();
-        services.AddScoped<ResourceAccessService>();
-        services.AddScoped<IResourceAccessService>(sp =>
-            new ResourceAccessInstrumentationService(
-                sp.GetRequiredService<ResourceAccessService>(),
-                sp.GetRequiredService<ILogger<ResourceAccessInstrumentationService>>()));
+        services.AddScoped<ResourcePermissionService>();
+        services.AddScoped<IResourcePermissionService>(sp =>
+            new ResourcePermissionTelemetryService(
+                sp.GetRequiredService<ResourcePermissionService>(),
+                sp.GetRequiredService<ILogger<ResourcePermissionTelemetryService>>()));
         services.AddScoped<DemoSeatService>();
         services.AddScoped<AccountNameService>();
         services.AddScoped<IIdentityModule, Modules.IdentityModule.IdentityModule>();
@@ -126,7 +126,7 @@ public static class DependencyInjection
         services.AddScoped<MemberProgressService>();
         services.AddScoped<MemberProbeSequenceService>();
         services.AddScoped<IMemberProbeSequenceService>(sp => sp.GetRequiredService<MemberProbeSequenceService>());
-        services.AddScoped<IProbesAndBadgesAccessService, ProbesAndBadgesAccessService>();
+        services.AddScoped<IProbesAndBadgesPermissionService, ProbesAndBadgesPermissionService>();
         services.AddScoped<IThirdProbeService, ThirdProbeService>();
         services.AddScoped<IGroupProbeEditionService, GroupProbeEditionService>();
         services.AddScoped<BadgeDutyService>();
@@ -138,7 +138,7 @@ public static class DependencyInjection
 
     private static void AddAgendaModule(this IServiceCollection services)
     {
-        services.AddScoped<IAgendaAccessService, AgendaAccessService>();
+        services.AddScoped<IAgendaPermissionService, AgendaPermissionService>();
         services.AddScoped<AgendaStatusService>();
         services.AddScoped<IAgendaResponseService, AgendaResponseService>();
         services.AddScoped<AgendaReadService>();
@@ -152,10 +152,10 @@ public static class DependencyInjection
     {
         services.AddScoped<IDuesChargeService, DuesChargeService>();
         services.AddScoped<IDuesKurinService, DuesKurinService>();
-        services.AddScoped<DuesAccountRowService>();
+        services.AddScoped<DuesRegisterService>();
         services.AddScoped<DuesReadService>();
         services.AddScoped<DuesConcessionGrantService>();
-        services.AddScoped<DuesAccessService>();
+        services.AddScoped<DuesPermissionService>();
         services.AddScoped<DuesEntryService>();
         services.AddScoped<DuesDutyService>();
         services.AddScoped<Modules.DuesModule.DuesModule>();
@@ -164,7 +164,7 @@ public static class DependencyInjection
 
     private static void AddScoreModule(this IServiceCollection services)
     {
-        services.AddScoped<ScoreAccessService>();
+        services.AddScoped<ScorePermissionService>();
         services.AddScoped<KurinScoreService>();
         services.AddScoped<IScoreFactService, ScoreFactService>();
         services.AddScoped<ScoreHistoryService>();
@@ -185,7 +185,7 @@ public static class DependencyInjection
         services.AddScoped<IKurinFounderService, KurinFounderService>();
         services.AddScoped<MembershipMoveService>();
         services.AddScoped<ArchiveService>();
-        services.AddSingleton<ArchiveDangerZoneStoreService>();
+        services.AddSingleton<ArchiveDangerZoneService>();
     }
 
     /// <summary>
@@ -194,8 +194,7 @@ public static class DependencyInjection
     /// </summary>
     private static void AddMemberModule(this IServiceCollection services)
     {
-        services.AddScoped<MemberDirectoryService>();
-        services.AddScoped<MemberImportService>();
+        services.AddScoped<MemberService>();
         services.AddScoped<IMemberModule, Modules.MemberModule.MemberModule>();
         services.AddScoped<ICurrentMember, CurrentMemberService>();
         services.AddScoped<IMemberProfileVerificationService, MemberProfileVerificationService>();

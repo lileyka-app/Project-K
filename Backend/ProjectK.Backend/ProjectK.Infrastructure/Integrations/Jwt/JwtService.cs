@@ -7,9 +7,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.Infrastructure.Integrations.Jwt;
 
@@ -51,15 +51,15 @@ public class JwtService : IJwtService
         {
             new Claim(JwtRegisteredClaimNames.Sub, userId),
             new Claim(JwtRegisteredClaimNames.Email, email),
-            new Claim(AccessTokenClaimRules.AuthenticationMethods, hasSecondFactor ? AccessTokenClaimRules.Mfa : AccessTokenClaimRules.Password),
-            new Claim(AccessTokenClaimRules.IssuedAt, now.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), ClaimValueTypes.Integer64)
+            new Claim(JwtClaimRules.AuthenticationMethods, hasSecondFactor ? JwtClaimRules.Mfa : JwtClaimRules.Password),
+            new Claim(JwtClaimRules.IssuedAt, now.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), ClaimValueTypes.Integer64)
         };
 
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
         if (kurinKey != null)
         {
-            claims.Add(new Claim(AccessTokenClaimRules.KurinKey, kurinKey));
+            claims.Add(new Claim(JwtClaimRules.KurinKey, kurinKey));
         }
 
         var creds = new SigningCredentials(SigningKey, SecurityAlgorithms.HmacSha256);

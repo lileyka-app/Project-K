@@ -14,11 +14,11 @@ public sealed record GetKvBookQuery(Guid KurinKey, ScorePeriodRequest Period) : 
 
 internal sealed class GetKvBookQueryHandler : IRequestHandler<GetKvBookQuery, ServiceResult<KvBookDto>>
 {
-    private readonly ScoreAccessService _access;
+    private readonly ScorePermissionService _access;
     private readonly KurinScoreService _books;
     private readonly IUnitOfWork _score;
 
-    public GetKvBookQueryHandler(ScoreAccessService access, KurinScoreService books, IUnitOfWork score)
+    public GetKvBookQueryHandler(ScorePermissionService access, KurinScoreService books, IUnitOfWork score)
     {
         _access = access;
         _books = books;

@@ -73,7 +73,7 @@ internal sealed class MemberProgressService
         return new MemberProgressDto(
             [.. probes
                 .OrderBy(progress => progress.ProbeId)
-                .Select(progress => new ProbeProgressSummaryDto(
+                .Select(progress => new ProbeStatusDto(
                     progress.ProbeId,
                     progress.Status,
                     progress.KurinKey,
@@ -81,7 +81,7 @@ internal sealed class MemberProgressService
                     progress.VerifiedAtUtc))],
             [.. badges
                 .OrderBy(progress => progress.BadgeId)
-                .Select(progress => new BadgeProgressSummaryDto(
+                .Select(progress => new BadgeStatusDto(
                     progress.BadgeId,
                     progress.Status,
                     progress.KurinKey,

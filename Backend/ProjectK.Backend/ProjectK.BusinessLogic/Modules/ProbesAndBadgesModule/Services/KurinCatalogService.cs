@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 internal interface IKurinCatalogService
 {
     /// <summary>Null when the kurin does not exist.</summary>
-    Task<KurinCatalogViewModel?> ForAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<KurinCatalogModel?> ForAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 }
 
 internal sealed class KurinCatalogService : IKurinCatalogService
@@ -28,7 +28,7 @@ internal sealed class KurinCatalogService : IKurinCatalogService
         _badges = badges;
     }
 
-    public async Task<KurinCatalogViewModel?> ForAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<KurinCatalogModel?> ForAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var profile = await _profiles.GetForKurinAsync(kurinKey, cancellationToken);
         if (profile is null)
@@ -41,7 +41,7 @@ internal sealed class KurinCatalogService : IKurinCatalogService
         var hiddenBadges = catalog.HiddenBadges.ToHashSet(StringComparer.Ordinal);
 
         // A вмілість the catalogue gives no край belongs to no source, so no kurin is offered it.
-        return new KurinCatalogViewModel(
+        return new KurinCatalogModel(
             _badges.GetAll().Where(b => badgeSources.Contains(b.KraiCode) && !hiddenBadges.Contains(b.Id)).ToList());
     }
 }

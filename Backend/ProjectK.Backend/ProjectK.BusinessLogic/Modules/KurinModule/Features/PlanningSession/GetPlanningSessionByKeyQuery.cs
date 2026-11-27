@@ -30,7 +30,7 @@ internal sealed class GetPlanningSessionByKeyQueryHandler : IRequestHandler<GetP
             return ServiceResult<PlanningSessionDto>.Failure(ResultType.NotFound, KurinErrors.PlanningSessionNotFound, "Planning session was not found.");
         }
 
-        var dto = entity.ToDto(KurinAccessRules.CanDeletePlanningSession(_currentUser, entity.CreatedByUserKey));
+        var dto = entity.ToDto(KurinPermissionRules.CanDeletePlanningSession(_currentUser, entity.CreatedByUserKey));
         return new ServiceResult<PlanningSessionDto>(ResultType.Success, dto);
     }
 }

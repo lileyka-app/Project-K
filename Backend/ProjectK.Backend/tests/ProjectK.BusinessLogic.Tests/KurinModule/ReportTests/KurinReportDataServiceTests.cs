@@ -197,11 +197,11 @@ public sealed class KurinReportDataServiceTests
         _kurin.SetUlads([new KurinNumberingDto(branch, 7)]);
         _source
             .Setup(s => s.LoadAsync(_kurinKey, It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KurinReportSourceDataModel(
+            .ReturnsAsync(new KurinReportInputModel(
                 _kurin,
                 [_alpha, _beta],
                 _mentorAssignments
-                    .Select(assignment => new KurinReportSourceMentorModel(assignment.MentorUserKey, assignment.GroupKey, assignment.RevokedAtUtc))
+                    .Select(assignment => new KurinReportInputMentorModel(assignment.MentorUserKey, assignment.GroupKey, assignment.RevokedAtUtc))
                     .ToList(),
                 _members.Select(ToSource).ToList(),
                 new Dictionary<Guid, AppUser>(),
@@ -219,7 +219,7 @@ public sealed class KurinReportDataServiceTests
     }
 
     /// <summary>The person as the report's repository hands them over: values read off the entity.</summary>
-    private KurinReportSourceMemberModel ToSource(Member member) => new(
+    private KurinReportInputMemberModel ToSource(Member member) => new(
         member.MemberKey,
         member.UserKey,
         member.FirstName,
@@ -233,11 +233,11 @@ public sealed class KurinReportDataServiceTests
         member.ProfilePhotoBlobName,
         member.LatestPlastLevel,
         member.PlastLevelHistory.Select(history => new KurinReportPlastLevelModel(history.PlastLevel, history.DateAchieved)).ToList(),
-        member.MemberWarnings.Select(warning => new KurinReportSourceWarningModel(warning.Level, warning.IssuedAtUtc, warning.ExpiresAtUtc, warning.RevokedAtUtc)).ToList(),
-        member.MemberAwards.Select(award => new KurinReportSourceAwardModel(award.Level, award.CatalogId, award.DateAcquired, award.Note, award.Status)).ToList(),
+        member.MemberWarnings.Select(warning => new KurinReportInputWarningModel(warning.Level, warning.IssuedAtUtc, warning.ExpiresAtUtc, warning.RevokedAtUtc)).ToList(),
+        member.MemberAwards.Select(award => new KurinReportInputAwardModel(award.Level, award.CatalogId, award.DateAcquired, award.Note, award.Status)).ToList(),
         _offices
             .Where(history => history.MemberKey == member.MemberKey)
-            .Select(history => new KurinReportSourceOfficeModel(
+            .Select(history => new KurinReportInputOfficeModel(
                 history.Leadership.Type,
                 history.Leadership.KurinKey,
                 history.Leadership.GroupKey,

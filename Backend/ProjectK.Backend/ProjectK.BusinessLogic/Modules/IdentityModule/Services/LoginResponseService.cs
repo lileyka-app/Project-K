@@ -12,18 +12,18 @@ internal interface ILoginResponseService
 
 internal sealed class LoginResponseService : ILoginResponseService
 {
-    private readonly IAccessContextService _access;
+    private readonly IPermissionContextService _access;
     private readonly IJwtService _jwtService;
     private readonly IMemberModule _members;
     private readonly ISessionService _refreshTokens;
-    private readonly IAccessSnapshotService _snapshots;
+    private readonly IPermissionSetService _snapshots;
 
     public LoginResponseService(
-        IAccessContextService access,
+        IPermissionContextService access,
         IJwtService jwtService,
         IMemberModule members,
         ISessionService refreshTokens,
-        IAccessSnapshotService snapshots)
+        IPermissionSetService snapshots)
     {
         _access = access;
         _jwtService = jwtService;

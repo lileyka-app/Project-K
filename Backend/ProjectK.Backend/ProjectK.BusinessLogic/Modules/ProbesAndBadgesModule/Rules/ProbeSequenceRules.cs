@@ -15,8 +15,8 @@ internal static class ProbeSequenceRules
 {
     /// <param name="progress">The person's probes that have a progress row, by id.</param>
     /// <param name="groupEdition">The edition their гурток walks; null for the unnamed one.</param>
-    public static IReadOnlyList<ProbeSummaryDto> Of(
-        IReadOnlyList<ProbeSummaryDto> catalog,
+    public static IReadOnlyList<ProbeDto> Of(
+        IReadOnlyList<ProbeDto> catalog,
         IReadOnlyDictionary<string, ProbeProgressStatus> progress,
         string? groupEdition)
     {
@@ -38,8 +38,8 @@ internal static class ProbeSequenceRules
     /// The closed probe that holds a person to its edition: the furthest one past the first place.
     /// Null when nothing holds them and their гурток decides.
     /// </summary>
-    public static ProbeSummaryDto? BoundBy(
-        IReadOnlyList<ProbeSummaryDto> catalog,
+    public static ProbeDto? BoundBy(
+        IReadOnlyList<ProbeDto> catalog,
         IReadOnlyDictionary<string, ProbeProgressStatus> progress)
     {
         return catalog

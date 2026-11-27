@@ -30,14 +30,14 @@ internal sealed class SetScoreAttendanceRateCommandValidator : AbstractValidator
 
 internal sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<SetScoreAttendanceRateCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccessService _access;
+    private readonly ScorePermissionService _access;
     private readonly IUnitOfWork _score;
     private readonly IAgendaModule _agenda;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly ScoreHistoryService _trail;
 
-    public SetScoreAttendanceRateCommandHandler(ScoreAccessService access, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
+    public SetScoreAttendanceRateCommandHandler(ScorePermissionService access, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;

@@ -152,7 +152,7 @@ public class WebPushDispatcherTests
         using var json = JsonDocument.Parse(DeviceReads(Assert.Single(_pushService.Requests)));
         var url = json.RootElement.GetProperty("notification").GetProperty("data")
             .GetProperty("onActionClick").GetProperty("default").GetProperty("url").GetString();
-        Assert.Equal(PushRouteRules.Inbox, url);
+        Assert.Equal(PushLinkRules.Inbox, url);
         Assert.Equal("MemberSkillSubmittedForReview", json.RootElement.GetProperty("notification").GetProperty("tag").GetString());
     }
 

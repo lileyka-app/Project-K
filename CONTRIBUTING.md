@@ -183,7 +183,7 @@ Entities/   Enums/   Dtos/   Models/   Contracts/   Events/   Rules/   Options/ 
 | `Events/<M>/` | доменні події — що вже сталося | `<Thing><PastVerb>` | логіка |
 | `Rules/<M>/` | static-правила й підписи, потрібні кільком проєктам чи модулям | `…Rules` | стан, залежності |
 | `Options/<M>/` | налаштування з конфігурації | `…Options` із `SectionName` | — |
-| `Exceptions/` | винятки, які ловлять інші шари (`StaleRowException`, `DuplicateRowException`) | `…Exception` | — |
+| `Exceptions/` | винятки, які ловлять інші шари (`ConcurrencyConflictException`, `DuplicateKeyException`) | `…Exception` | — |
 | `Extensions/` | методи-розширення для типів Common (`ClaimsPrincipal`, користувач) | `…Extensions` | бізнес-рішення |
 
 Спільне для всіх модулів лягає в підтеку `Shared/` відповідного виду (`Rules/Shared/PhoneNumberRules.cs`,
@@ -234,7 +234,7 @@ Infrastructure/Persistence/
 
 | Звідки | Вид | Приклад |
 |---|---|---|
-| з DI, має залежності (UoW, інший модуль, час) | `…Service` | `ScoreAccessService`, `KurinScoreService` |
+| з DI, має залежності (UoW, інший модуль, час) | `…Service` | `ScorePermissionService`, `KurinScoreService` |
 | ніхто не створює — static | `…Rules` | `ScoreEntryRules` (підписи теж тут) |
 | `new` з даних; може мати чисті методи, без залежностей | `…Model` | `ScoreTotalsModel.TotalFor(member)` |
 
@@ -347,6 +347,15 @@ Moq). Клас дверей зветься як тека модуля, тож п
 `Reach`, `Route`, `Routing`, `Moves`, `Holds`, `Stake`, `View`, `Source`, `Person`, `People`,
 `Actor`, `Handler` без `Event`. (`Viewer` лишається — це предметне слово.)
 
+**Чим їх замінено:** `Access` — `Permission` у рушії прав (`ResourcePermissionService`,
+`PermissionContextService`) і `Capabilities` для прав, які налаштовує курінь (`KurinCapabilitiesModel`,
+«Права й видимість»); `Summary`, `Row`, `View` — саме поняття (`MemberModel`, `MemberListItemModel`,
+`ScoreGroupDto`), а короткий стан — `Status` (`ProbeStatusDto`); `Names` — `Labels`
+(`AgendaLabelsModel`); `Source` — `Origin` (звідки взялося: `ScoreOrigin`) чи `Input` (з чого
+складено: `KurinReportInputModel`); `Document` — `Json` (як збережено: `KraiProfileJsonDto`);
+`Settings` наприкінці — `Setup` (`KurinDuesSetup`); `Snapshot` — `Set` (`PermissionSetDto`);
+`Store`, `Directory` — назва поняття (`ArchiveDangerZoneService`, `MemberService`).
+
 **Дієслова методів:**
 
 | Дієслово | Значення | Відповідь |
@@ -374,8 +383,8 @@ Moq). Клас дверей зветься як тека модуля, тож п
 Акаунт із токена — `ICurrentUserContext` там само, реалізація в API. Обидва — про запит, а не про
 модуль, тому живуть поруч, а не в дверях `IMemberModule`.
 
-**Рушій прав** в `IdentityModule` (`PermissionService`, `AccessContextService`,
-`AccessSnapshotService`, `CurrentPermissionsService`) — не права модуля, а сам механізм. Він живе в
+**Рушій прав** в `IdentityModule` (`PermissionService`, `PermissionContextService`,
+`PermissionSetService`, `CurrentPermissionsService`) — не права модуля, а сам механізм. Він живе в
 `Services/` модуля, а назовні його питання (доступ, дозволи, гуртки, маска полів) відповідають двері
 `IIdentityModule`.
 
@@ -505,8 +514,8 @@ work. Так `MembersRemoved`, `GroupDissolved` і `KurinTagRemoved` приби�
 | `…Model` | усе внутрішнє: рядки з репозиторію, відповіді `I<M>Module`, збережені JSON-документи, дані модуля | `Common/Models/<M>/`, коли перетинає шар чи модуль; інакше — `Modules/<M>/Models/` |
 
 `Record`, `Row`, `Summary`, `Snapshot`, `Document`, `Settings`, `Result` (крім `ServiceResult`) —
-це `…Model` (у назвах Common ці слова ще стоять перед закінченням: `MemberListRowModel`,
-`KraiProfileDocumentDto`).
+це `…Model` (у назвах Common ці слова ще стоять перед закінченням: `MemberListItemModel`,
+`KraiProfileJsonDto`).
 
 - **Усе, що перетинає межу API, — `…Dto` чи `…Request`, і тільки в `Common/Dtos/`.** Не в
   контролері й не в `Models/` модуля: Infrastructure теж проєктує запити просто в DTO, а
@@ -597,7 +606,7 @@ Enum із `HasConversion<int>()` лежить у базі числами, тож
 Так само з правилами, а не лише з підписами: де проходить межа між юнацтвом і кадрою, сказано в
 `KurinRosterRules`. Колись реєстр рахував це в SQL, а звіт — у пам'яті, і два місця давали дві різні
 відповіді. Тепер обидва вирішують у пам'яті тим самим правилом: репозиторій віддає реєстру лише
-збережені факти (`MemberListRowModel`), а кадру, роль і останній ступінь з них виводить `MemberMapping`
+збережені факти (`MemberListItemModel`), а кадру, роль і останній ступінь з них виводить `MemberMapping`
 через `KurinRosterRules` і `SystemRoleRules`; звіт робить те саме в `KurinReportRosterRules`. Тест
 `GetListRowsByKurinKeyAsync_ShouldAgreeWithTheSharedStaffRule` тримає реєстр і правило разом. Так
 само «закріплений за гуртком виховник — це Виховник КВ» сказано раз, у `MentorOfficeRules`
@@ -696,7 +705,7 @@ Enum із `HasConversion<int>()` лежить у базі числами, тож
 краю, а не в перевірках `if (kraiCode == "cz")`. Читати профіль — лише через `IKraiModule` (усередині модуля — `KraiProfileService`).
 Нове налаштування додається в три кроки:
 
-1. необовʼязкове (nullable) поле в `KraiProfileDocumentDto` (`ProjectK.Common/Dtos/KraiModule`) —
+1. необовʼязкове (nullable) поле в `KraiProfileJsonDto` (`ProjectK.Common/Dtos/KraiModule`) —
    так профіль, збережений раніше, читається й далі;
 2. значення за замовчуванням у `KraiProfileService.Resolve` — те, як Лілейка працювала без
    налаштування, тож порожній профіль нічого не змінює;

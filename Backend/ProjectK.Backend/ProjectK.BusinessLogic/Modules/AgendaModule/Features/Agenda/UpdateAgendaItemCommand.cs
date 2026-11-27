@@ -44,7 +44,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
+    private readonly IAgendaPermissionService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly IJournalModule _audit;
@@ -54,7 +54,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
     public UpdateAgendaItemCommandHandler(
         IUnitOfWork uow,
         IKurinModule memberships,
-        IAgendaAccessService access,
+        IAgendaPermissionService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
         IJournalModule audit, AgendaNameService targetNames, AgendaRosterService roster)
@@ -83,7 +83,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
             return AgendaErrors.OtherKurin<Unit>();
         }
 
-        if (!AgendaAccessService.CanManage(item, viewer))
+        if (!AgendaPermissionService.CanManage(item, viewer))
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may edit this item.");
         }

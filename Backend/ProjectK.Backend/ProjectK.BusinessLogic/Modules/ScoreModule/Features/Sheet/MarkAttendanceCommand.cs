@@ -40,7 +40,7 @@ internal sealed class MarkAttendanceCommandValidator : AbstractValidator<MarkAtt
 
 internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceCommand, ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>>
 {
-    private readonly ScoreAccessService _access;
+    private readonly ScorePermissionService _access;
     private readonly IUnitOfWork _score;
     private readonly IAgendaModule _agenda;
     private readonly IKurinModule _kurin;
@@ -52,7 +52,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
     private readonly ScoreHistoryService _trail;
 
     public MarkAttendanceCommandHandler(
-        ScoreAccessService access,
+        ScorePermissionService access,
         IUnitOfWork score,
         IAgendaModule agenda,
         IKurinModule memberships,
@@ -95,7 +95,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
         {
             return await MarkAsync(request, occurrence, youths, cancellationToken);
         }
-        catch (DuplicateRowException)
+        catch (DuplicateKeyException)
         {
             // Another judge marked one of these people between our check and our save. A second
             // pass sees their mark and answers AlreadyMarked for that person, and marks the rest.

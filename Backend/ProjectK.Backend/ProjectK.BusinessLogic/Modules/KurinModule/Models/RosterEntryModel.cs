@@ -89,7 +89,7 @@ internal sealed class RosterEntryModel
     }
 
     /// <summary>Reads one row of the file through the mapping the провід confirmed.</summary>
-    public static RosterEntryModel From(SheetRowDto row, IReadOnlyList<RosterColumnMappingDto> mapping)
+    public static RosterEntryModel From(SheetItemDto row, IReadOnlyList<RosterColumnMappingDto> mapping)
     {
         string? At(int index) => index >= 0 && index < row.Cells.Count
             ? TextRules.TrimOrNull(row.Cells[index])

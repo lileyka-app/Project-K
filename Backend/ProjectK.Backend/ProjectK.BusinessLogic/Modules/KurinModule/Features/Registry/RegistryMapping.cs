@@ -17,7 +17,7 @@ internal static class RegistryMapping
     /// carries anyone's public code — it is answered for a whole kurin, and the code is something one
     /// person hands over — nor parents' contacts or awards, which are read on one person's card.
     /// </summary>
-    public static MemberDto ToDto(this MemberListRowModel row, IBlobReadLinkService links)
+    public static MemberDto ToDto(this MemberListItemModel row, IBlobReadLinkService links)
     {
         var mentored = row.Assignments
             .Where(assignment => KurinRosterRules.IsStaffAssignment(assignment.RevokedAtUtc, assignment.GroupKurinKey, row.KurinKey))

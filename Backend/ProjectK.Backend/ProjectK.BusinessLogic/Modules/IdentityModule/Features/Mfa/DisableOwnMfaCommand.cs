@@ -17,13 +17,13 @@ internal sealed class DisableOwnMfaCommandHandler : IRequestHandler<DisableOwnMf
     private readonly UserManager<AppUser> _userManager;
     private readonly RefreshTokenInvalidationService _sessions;
     private readonly IActivityLogService _activityLogger;
-    private readonly IAccessContextService _access;
+    private readonly IPermissionContextService _access;
 
     public DisableOwnMfaCommandHandler(
         UserManager<AppUser> userManager,
         IActivityLogService activityLogger,
         RefreshTokenInvalidationService sessions,
-        IAccessContextService access)
+        IPermissionContextService access)
     {
         _userManager = userManager;
         _activityLogger = activityLogger;

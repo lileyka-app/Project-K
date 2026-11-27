@@ -12,7 +12,7 @@ public static class LedGroupRules
     /// every one is an office), then the гурток it is a member of: a group leader also covers his own
     /// гурток. Each once, in that order.
     /// </summary>
-    public static IReadOnlyCollection<Guid> LedGroupKeys(LedGroupSourcesRowModel sources)
+    public static IReadOnlyCollection<Guid> LedGroupKeys(LedGroupGrantsModel sources)
     {
         var led = sources.OfficeGroupKeys.Concat(sources.MentorGroupKeys);
         if (sources.OwnGroupKey is { } own)

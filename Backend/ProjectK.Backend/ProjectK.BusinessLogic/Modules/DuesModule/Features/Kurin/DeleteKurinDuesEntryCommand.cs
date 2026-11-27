@@ -12,12 +12,12 @@ public sealed record DeleteKurinDuesEntryCommand(Guid KurinKey, Guid EntryKey) :
 
 internal sealed class DeleteKurinDuesEntryCommandHandler : IRequestHandler<DeleteKurinDuesEntryCommand, ServiceResult<Unit>>
 {
-    private readonly DuesAccessService _access;
+    private readonly DuesPermissionService _access;
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public DeleteKurinDuesEntryCommandHandler(DuesAccessService access, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
+    public DeleteKurinDuesEntryCommandHandler(DuesPermissionService access, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _dues = dues;

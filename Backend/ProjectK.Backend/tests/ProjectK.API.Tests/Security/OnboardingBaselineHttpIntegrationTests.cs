@@ -236,7 +236,7 @@ public class OnboardingBaselineHttpIntegrationTests
                 .Callback<Member, CancellationToken>((member, _) => opened = member);
             mockMemberRepo.Setup(r => r.GetSummaryByUserKeyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Guid userKey, CancellationToken _) => opened is { } m && m.UserKey == userKey
-                    ? new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, null)
+                    ? new MemberModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, null)
                     : null);
 
             mockInvitationRepo.Setup(r => r.GetByTokenAsync("valid-token-123", It.IsAny<CancellationToken>())).ReturnsAsync(dummyInvitation);
@@ -289,8 +289,7 @@ public class OnboardingBaselineHttpIntegrationTests
             builder.Services.AddScoped<IAccountProvisioningService, AccountProvisioningService>();
             builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
             builder.Services.AddScoped<IDomainEventPublisher, DomainEventPublisherService>();
-            builder.Services.AddScoped<MemberDirectoryService>();
-            builder.Services.AddScoped<MemberImportService>();
+            builder.Services.AddScoped<MemberService>();
             builder.Services.AddScoped<IMemberModule, ProjectK.BusinessLogic.Modules.MemberModule.MemberModule>();
             builder.Services.AddScoped<IMembershipService, MembershipService>();
             builder.Services.AddScoped<IKurinFounderService, KurinFounderService>();

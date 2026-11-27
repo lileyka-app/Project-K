@@ -40,7 +40,7 @@ public class PrivilegedMfaEnforcementMiddlewareTests
     public async Task InvokeAsync_ShouldContinue_WhenTheSecondFactorArrivesUnderTheMappedClaimType()
     {
         var context = CreateContext("/api/user/users", "Admin", secondFactor: null);
-        context.User.AddIdentity(new ClaimsIdentity([new Claim(AccessTokenClaimRules.AuthenticationMethodsMapped, AccessTokenClaimRules.Mfa)]));
+        context.User.AddIdentity(new ClaimsIdentity([new Claim(JwtClaimRules.AuthenticationMethodsMapped, JwtClaimRules.Mfa)]));
 
         var nextCalled = await Invoke(context, required: true);
 
@@ -168,8 +168,8 @@ public class PrivilegedMfaEnforcementMiddlewareTests
         if (secondFactor is { } hasSecondFactor)
         {
             claims.Add(new Claim(
-                AccessTokenClaimRules.AuthenticationMethods,
-                hasSecondFactor ? AccessTokenClaimRules.Mfa : AccessTokenClaimRules.Password));
+                JwtClaimRules.AuthenticationMethods,
+                hasSecondFactor ? JwtClaimRules.Mfa : JwtClaimRules.Password));
         }
 
         context.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "Test"));

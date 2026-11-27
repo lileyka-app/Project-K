@@ -58,7 +58,7 @@ public class ScoreHandlerTests
     private readonly List<KurinMembershipModel> _memberships = [];
     private readonly List<KurinMemberModel> _people = [];
     // People who stand in no kurin any more: the directory reads them only by key.
-    private readonly List<MemberSummaryModel> _gone = [];
+    private readonly List<MemberModel> _gone = [];
     private readonly List<AgendaResponse> _responses = [];
     private readonly AgendaItem _event;
     private readonly Mock<IUnitOfWork> _score = new();
@@ -108,7 +108,7 @@ public class ScoreHandlerTests
         notHeld.Setup(r => r.Delete(It.IsAny<ScoreNotHeldOccurrence>(), It.IsAny<CancellationToken>())).Callback<ScoreNotHeldOccurrence, CancellationToken>((n, _) => _notHeld.Remove(n));
         _score.SetupGet(s => s.ScoreNotHeldOccurrences).Returns(notHeld.Object);
         _audit.Setup(a => a.RecordAsync(It.IsAny<KurinJournalEntryModel>(), It.IsAny<CancellationToken>())).Callback<KurinJournalEntryModel, CancellationToken>((r, _) => _journal.Add(r)).Returns(Task.CompletedTask);
-        _score.SetupGet(s => s.KurinScoreSettings).Returns(Empty<IKurinScoreSettingsRepository, KurinScoreSettings>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync((KurinScoreSettings?)null)));
+        _score.SetupGet(s => s.KurinScoreSettings).Returns(Empty<IKurinScoreSettingsRepository, KurinScoreSetup>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync((KurinScoreSetup?)null)));
         _score.SetupGet(s => s.ScoreRules).Returns(Empty<IScoreRuleRepository, ScoreRule>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
         _score.SetupGet(s => s.ScoreAttendanceRates).Returns(Empty<IScoreAttendanceRateRepository, ScoreAttendanceRate>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
         _score.SetupGet(s => s.ScoreStages).Returns(Empty<IScoreStageRepository, ScoreStage>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
@@ -136,11 +136,11 @@ public class ScoreHandlerTests
 
         // A гуртковий суддя of Соколи: Соколи yes, Леви no, the whole kurin no.
         _resourceAccess.Setup(r => r.CheckAccessAsync(ResourceType.GroupScore, It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((ResourceType _, ResourceAction _, Guid key, CancellationToken _) => key == Sokoly ? ResourceAccessDecisionModel.Allow() : ResourceAccessDecisionModel.Deny("not yours"));
+            .ReturnsAsync((ResourceType _, ResourceAction _, Guid key, CancellationToken _) => key == Sokoly ? PermissionDecisionModel.Allow() : PermissionDecisionModel.Deny("not yours"));
         _resourceAccess.Setup(r => r.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Deny("not yours"));
+            .ReturnsAsync(PermissionDecisionModel.Deny("not yours"));
         _resourceAccess.Setup(r => r.CheckAccessAsync(ResourceType.KurinScore, ResourceAction.Manage, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Deny("not yours"));
+            .ReturnsAsync(PermissionDecisionModel.Deny("not yours"));
     }
 
     private static TRepo Empty<TRepo, TEntity>(Action<Mock<TRepo>> setup) where TRepo : class
@@ -159,12 +159,12 @@ public class ScoreHandlerTests
         return membership;
     }
 
-    private ScoreAccessService Access()
+    private ScorePermissionService Access()
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(Actor);
         user.SetupGet(u => u.KurinKey).Returns(Kurin);
-        return new ScoreAccessService(user.Object, _resourceAccess.Object);
+        return new ScorePermissionService(user.Object, _resourceAccess.Object);
     }
 
     private ICurrentUserContext User()
@@ -282,7 +282,7 @@ public class ScoreHandlerTests
     public async Task TheSheet_IsNotForSomeoneWhoScoresNowhere()
     {
         _resourceAccess.Setup(r => r.CheckAccessAsync(ResourceType.GroupScore, It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Deny("youth"));
+            .ReturnsAsync(PermissionDecisionModel.Deny("youth"));
 
         var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiModule>(), KurinDirectories.TagsOver(_unitOfWork.Object, _tagVisibility.Object))
             .Handle(new GetAttendanceSheetQuery(Kurin, Skhodyny, Start), CancellationToken.None);
@@ -358,7 +358,7 @@ public class ScoreHandlerTests
     public async Task NotHeld_IsNotForSomeoneWhoMarksNowhere()
     {
         _resourceAccess.Setup(r => r.CheckAccessAsync(ResourceType.GroupScore, It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Deny("youth"));
+            .ReturnsAsync(PermissionDecisionModel.Deny("youth"));
 
         var result = await NotHeldSetter().Handle(new SetOccurrenceNotHeldCommand(Kurin, Skhodyny, Start, true), CancellationToken.None);
 
@@ -457,7 +457,7 @@ public class ScoreHandlerTests
     {
         var odnostriy = new ScoreItem { KurinKey = Kurin, Name = "Однострій", Points = 1 };
         _items.Add(odnostriy);
-        _score.Setup(s => s.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new DuplicateRowException(new InvalidOperationException()));
+        _score.Setup(s => s.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new DuplicateKeyException(new InvalidOperationException()));
         var request = new UpsertScoreEntryRequest { MembershipKey = _oksana, ScoreItemKey = odnostriy.ScoreItemKey, AgendaItemKey = Skhodyny, OccurrenceStartUtc = Start, OccurredOn = new DateOnly(2026, 10, 6) };
 
         var result = await Giver().Handle(new CreateScoreEntryCommand(Kurin, request), CancellationToken.None);
@@ -481,7 +481,7 @@ public class ScoreHandlerTests
 
             _marks.Clear();
             _marks.Add(new ScoreAttendance { KurinKey = Kurin, MembershipKey = _oksana, AgendaItemKey = Skhodyny, OccurrenceStartUtc = Start, MarkedByUserKey = Guid.NewGuid() });
-            throw new DuplicateRowException(new InvalidOperationException());
+            throw new DuplicateKeyException(new InvalidOperationException());
         });
 
         var result = await Marker().Handle(MarkCommand(_oksana), CancellationToken.None);
@@ -517,7 +517,7 @@ public class ScoreHandlerTests
         var left = Guid.NewGuid();
         var member = Guid.NewGuid();
         _memberships.Add(new KurinMembershipModel(left, member, Sokoly, MembershipKind.Youth, new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 3, 0, 0, 0, DateTimeKind.Utc)));
-        _gone.Add(new MemberSummaryModel(member, null, "Ярема", "Пластун", "yarema@x", null));
+        _gone.Add(new MemberModel(member, null, "Ярема", "Пластун", "yarema@x", null));
 
         var book = await Books().OpenAsync(Kurin, CancellationToken.None);
 

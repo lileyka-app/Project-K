@@ -64,7 +64,7 @@ internal static class AgendaItemMapping
             CompletedAtUtc = AsUtc(item.CompletedAtUtc),
             ArchivedAtUtc = AsUtc(item.ArchivedAtUtc),
             ArchivedByName = NameOf(item.ArchivedByUserKey, creatorNames),
-            CanEdit = AgendaAccessService.CanManage(item, viewer),
+            CanEdit = AgendaPermissionService.CanManage(item, viewer),
             CanChangeStatus = AgendaCompletionRules.CanChangeStatus(item, viewer),
             AddressedToViewer = addressed,
             IsKurinSchedule = onSchedule,

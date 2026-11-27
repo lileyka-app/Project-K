@@ -5,9 +5,9 @@ using ProjectK.Common.Entities.DuesModule;
 namespace ProjectK.Infrastructure.Persistence.Configurations.DuesModule;
 
 /// <summary>Held by key with no foreign key, as every dues table: see <see cref="KurinDuesRateConfiguration"/>.</summary>
-internal sealed class KurinDuesSettingsConfiguration : IEntityTypeConfiguration<KurinDuesSettings>
+internal sealed class KurinDuesSettingsConfiguration : IEntityTypeConfiguration<KurinDuesSetup>
 {
-    public void Configure(EntityTypeBuilder<KurinDuesSettings> builder)
+    public void Configure(EntityTypeBuilder<KurinDuesSetup> builder)
     {
         builder.HasKey(e => e.KurinDuesSettingsKey);
         builder.Property(e => e.ChargeTiming).HasConversion<int>();

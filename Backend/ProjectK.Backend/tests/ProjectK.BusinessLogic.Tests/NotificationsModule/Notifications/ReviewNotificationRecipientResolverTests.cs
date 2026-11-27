@@ -80,7 +80,7 @@ public class ReviewNotificationRecipientResolverTests
         _resolver = new ReviewNotificationRecipientService(_unitOfWork.Object, _members.Object, IdentityDoor.Over(policies: _policies));
     }
 
-    private static MemberLookupRowModel Holder(Guid userKey, LeadershipType type, OfficeRole role) =>
+    private static MemberLookupModel Holder(Guid userKey, LeadershipType type, OfficeRole role) =>
         new(Guid.NewGuid(), userKey, "Ім'я", null, "Прізвище", null, new OfficeModel(type, role));
 
     /// <summary>
@@ -92,7 +92,7 @@ public class ReviewNotificationRecipientResolverTests
     {
         _mentors
             .Setup(x => x.GetActiveMentorsInKurinAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberLookupRowModel(Guid.NewGuid(), _officeless, "Ім'я", null, "Прізвище", null, null)]);
+            .ReturnsAsync([new MemberLookupModel(Guid.NewGuid(), _officeless, "Ім'я", null, "Прізвище", null, null)]);
 
         var result = await _resolver.ResolveAsync(ReviewSubject.Award, _kurinKey, _groupKey, excludedUserKey: null);
 

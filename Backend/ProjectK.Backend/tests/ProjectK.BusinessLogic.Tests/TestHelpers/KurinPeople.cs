@@ -15,7 +15,7 @@ internal static class KurinPeople
         string lastName,
         string email,
         string? profilePhotoBlobName)
-        => new(new MemberSummaryModel(memberKey, userKey, firstName, lastName, email, profilePhotoBlobName), kurinKey, groupKey);
+        => new(new MemberModel(memberKey, userKey, firstName, lastName, email, profilePhotoBlobName), kurinKey, groupKey);
 
     /// <summary>Someone nameless standing in a kurin, for setups that only ask where.</summary>
     public static KurinMemberModel In(Guid memberKey, Guid kurinKey)

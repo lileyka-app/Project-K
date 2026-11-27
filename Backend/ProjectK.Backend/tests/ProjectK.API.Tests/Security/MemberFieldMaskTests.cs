@@ -37,7 +37,7 @@ public class MemberFieldMaskTests
 
     // The closed defaults the owner chose: contacts within one's own гурток for its провід and
     // юнаки, the year of birth for the КВ only.
-    private static readonly KurinAccessPolicyModel Closed = KurinAccessPolicyModel.FromMatrix(new Dictionary<string, IReadOnlyDictionary<string, string?>>
+    private static readonly KurinCapabilitiesModel Closed = KurinCapabilitiesModel.FromMatrix(new Dictionary<string, IReadOnlyDictionary<string, string?>>
     {
         [nameof(KurinCapability.SeeContacts)] = new Dictionary<string, string?>
         {
@@ -173,7 +173,7 @@ public class MemberFieldMaskTests
             var descriptor = KurinCapabilityRules.Get(info.Capability);
             Assert.True(descriptor.IsLocked(PolicyAudience.Zvyazkovyi));
             Assert.Equal(CapabilityScope.Kurin, descriptor.Defaults[PolicyAudience.Zvyazkovyi]);
-            Assert.NotEmpty(KurinAccessPolicyModel.Validate(new Dictionary<string, IReadOnlyDictionary<string, string?>>
+            Assert.NotEmpty(KurinCapabilitiesModel.Validate(new Dictionary<string, IReadOnlyDictionary<string, string?>>
             {
                 [info.Capability.ToString()] = new Dictionary<string, string?>
                 {
@@ -183,7 +183,7 @@ public class MemberFieldMaskTests
         }
     }
 
-    private static CapabilityScope ReachOf(PolicyAudience audience, MemberDataGroup group, KurinAccessPolicyModel policy)
+    private static CapabilityScope ReachOf(PolicyAudience audience, MemberDataGroup group, KurinCapabilitiesModel policy)
     {
         var audiences = PolicyAudienceRules.For([RoleOf[audience]]);
         var reach = policy.Reach(MemberDataFieldRules.Of(group).Capability, audiences);
@@ -196,7 +196,7 @@ public class MemberFieldMaskTests
         return reach;
     }
 
-    private static MemberFieldMaskModel MaskFor(PolicyAudience audience, KurinAccessPolicyModel policy)
+    private static MemberFieldMaskModel MaskFor(PolicyAudience audience, KurinCapabilitiesModel policy)
     {
         var audiences = PolicyAudienceRules.For([RoleOf[audience]]);
         return new MemberFieldMaskModel(

@@ -7,7 +7,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 
 /// <summary>
 /// The fields of a task or event the kurin's journal records, under the names the clients know
-/// them by. Its targets are recorded beside them as <c>targets</c>, named by <see cref="AgendaTargetNamesModel"/>.
+/// them by. Its targets are recorded beside them as <c>targets</c>, named by <see cref="AgendaTargetLabelsModel"/>.
 /// </summary>
 internal static class AgendaJournalRules
 {
@@ -29,7 +29,7 @@ internal static class AgendaJournalRules
     public static IReadOnlyList<JournalChangeDto> Between((string Field, object? Value)[] before, (string Field, object? Value)[] after) =>
         JournalChangeRules.Of(before.Zip(after, (was, now) => (was.Field, was.Value, now.Value)).ToArray());
 
-    /// <summary>The item's targets, as <see cref="AgendaTargetNamesModel"/> takes them.</summary>
+    /// <summary>The item's targets, as <see cref="AgendaTargetLabelsModel"/> takes them.</summary>
     public static List<(AgendaTargetType Type, Guid Key)> TargetsOf(AgendaItem item) =>
         item.Assignments.Select(assignment => (assignment.TargetType, assignment.TargetKey)).ToList();
 }

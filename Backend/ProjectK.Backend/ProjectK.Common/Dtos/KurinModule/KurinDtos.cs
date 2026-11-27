@@ -12,7 +12,7 @@ namespace ProjectK.Common.Dtos.KurinModule;
 /// <param name="Effective">What the kurin has now.</param>
 /// <param name="Default">What it would have without its own setting.</param>
 /// <param name="Locked">Whether no kurin may change the cell.</param>
-public sealed record AccessPolicyCellDto(
+public sealed record CapabilityCellDto(
     PolicyAudience Audience,
     CapabilityScope Effective,
     CapabilityScope Default,
@@ -23,7 +23,7 @@ public readonly record struct DateRangeDto(DateTime Start, DateTime End);
 /// <summary>A kurin's «Права й видимість» as its settings page shows it.</summary>
 /// <param name="Audiences">The columns, in order.</param>
 /// <param name="Capabilities">The rows, in order.</param>
-public sealed record KurinAccessPolicyDto(
+public sealed record KurinCapabilitiesDto(
     IReadOnlyList<PolicyAudience> Audiences,
     IReadOnlyList<KurinCapabilityDto> Capabilities);
 
@@ -38,7 +38,7 @@ public sealed record KurinCapabilityDto(
     CapabilityGroup Group,
     bool YouthConfigurable,
     IReadOnlyList<CapabilityScope> Reaches,
-    IReadOnlyList<AccessPolicyCellDto> Cells);
+    IReadOnlyList<CapabilityCellDto> Cells);
 
 /// <summary>What the kurin lets its people under 18 share. A kurin that never set it lets them share nothing.</summary>
 public sealed record KurinCardSharingDto(
@@ -117,7 +117,7 @@ public sealed class CreateKurinRequest
 /// audience → reach, all by name. Kept as strings so a name the server does not know is answered
 /// with <c>AccessPolicyInvalid</c> rather than a binding error.
 /// </summary>
-public sealed class SetKurinAccessPolicyRequest
+public sealed class SetKurinCapabilitiesRequest
 {
     public Dictionary<string, Dictionary<string, string?>?>? Grants { get; set; }
 }

@@ -103,7 +103,7 @@ public class AuthorizationBaselineMatrixTests
     {
         yield return Row<Action<AuthController, InviteKurinFounderCommand>>(nameof(AuthController.RegisterKurin), "RequireAdmin");
         yield return Row<Action<AuthController>>(nameof(AuthController.Logout), "RequireUser");
-        yield return Row<Action<AuthController, CheckEntityAccessRequest>>(nameof(AuthController.CheckAccess), "RequireUser");
+        yield return Row<Action<AuthController, CheckEntityPermissionRequest>>(nameof(AuthController.CheckAccess), "RequireUser");
         yield return Row<Action<MfaController>>(nameof(MfaController.GetMfaSetup), "RequireUser");
         yield return Row<Action<MfaController, MfaVerifyRequest>>(nameof(MfaController.EnableMfa), "RequireUser");
         yield return Row<Action<MfaController, MfaRecoveryCodesRequest>>(nameof(MfaController.RotateMfaRecoveryCodes), "RequireUser");

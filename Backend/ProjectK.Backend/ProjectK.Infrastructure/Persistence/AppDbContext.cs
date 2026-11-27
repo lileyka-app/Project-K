@@ -42,7 +42,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<AgendaResponse> AgendaResponses { get; set; }
     public DbSet<KurinTag> KurinTags { get; set; }
     public DbSet<MemberTag> MemberTags { get; set; }
-    public DbSet<KurinTagSettings> KurinTagSettings { get; set; }
+    public DbSet<KurinTagSetup> KurinTagSettings { get; set; }
     public DbSet<BadgeProgress> BadgeProgresses { get; set; }
     public DbSet<ProbeProgress> ProbeProgresses { get; set; }
     public DbSet<ProbePointProgress> ProbePointProgresses { get; set; }
@@ -60,9 +60,9 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<DuesCharge> DuesCharges { get; set; }
     public DbSet<DuesEntry> DuesEntries { get; set; }
     public DbSet<DuesEntryHistory> DuesEntryHistory { get; set; }
-    public DbSet<KurinDuesSettings> KurinDuesSettings { get; set; }
+    public DbSet<KurinDuesSetup> KurinDuesSettings { get; set; }
 
-    public DbSet<KurinScoreSettings> KurinScoreSettings { get; set; }
+    public DbSet<KurinScoreSetup> KurinScoreSettings { get; set; }
     public DbSet<ScoreRule> ScoreRules { get; set; }
     public DbSet<ScoreAttendanceRate> ScoreAttendanceRates { get; set; }
     public DbSet<ScoreItem> ScoreItems { get; set; }

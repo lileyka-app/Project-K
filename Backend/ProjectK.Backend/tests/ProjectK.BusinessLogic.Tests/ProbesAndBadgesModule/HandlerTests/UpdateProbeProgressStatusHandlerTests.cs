@@ -46,7 +46,7 @@ public class UpdateProbeProgressStatusHandlerTests
             .ReturnsAsync(ProbeStart.Allowed);
         _currentUserContextMock = new Mock<ICurrentUserContext>();
         _access.Setup(x => x.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
+            .ReturnsAsync(PermissionDecisionModel.Allow());
         _unitOfWorkMock.SetupGet(x => x.ProbeProgresses).Returns(_probeProgressRepositoryMock.Object);
         _unitOfWorkMock.SetupGet(x => x.ProbePointProgresses).Returns(_probePointProgressRepositoryMock.Object);
         _unitOfWorkMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
@@ -112,7 +112,7 @@ public class UpdateProbeProgressStatusHandlerTests
 
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(actorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummaryModel?)null);
+            .ReturnsAsync((MemberModel?)null);
 
         var progress = new ProbeProgress
         {
@@ -169,7 +169,7 @@ public class UpdateProbeProgressStatusHandlerTests
 
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(actorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummaryModel(
+            .ReturnsAsync(new MemberModel(
                 Guid.NewGuid(), actorUserKey, "Ivan", "Shevchenko", "ivan@example.com", null));
 
         var progress = new ProbeProgress
@@ -226,7 +226,7 @@ public class UpdateProbeProgressStatusHandlerTests
 
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(actorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummaryModel?)null);
+            .ReturnsAsync((MemberModel?)null);
 
         _probesCatalogMock
             .Setup(x => x.GetGroupedProbeById("probe-1"))
@@ -276,7 +276,7 @@ public class UpdateProbeProgressStatusHandlerTests
     {
         var memberKey = Guid.NewGuid();
         _access.Setup(x => x.CheckCapabilityAsync(KurinCapability.UnsignProbe, ResourceType.Member, memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(mayUnsign ? ResourceAccessDecisionModel.Allow() : ResourceAccessDecisionModel.Deny("Refused by the test."));
+            .ReturnsAsync(mayUnsign ? PermissionDecisionModel.Allow() : PermissionDecisionModel.Deny("Refused by the test."));
         _memberships
             .Setup(x => x.FindInYouthKurinAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(KurinPeople.In(memberKey, Guid.NewGuid()));

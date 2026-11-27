@@ -47,7 +47,7 @@ public sealed record RosterImportFieldsDto(
 /// </summary>
 public sealed record RosterImportPreviewDto(
     IReadOnlyList<RosterImportColumnDto> Columns,
-    IReadOnlyList<SheetRowDto> Rows,
+    IReadOnlyList<SheetItemDto> Rows,
     RosterImportFieldsDto Shape);
 
 /// <summary>
@@ -72,7 +72,7 @@ public sealed record RosterImportReportDto(
 }
 
 /// <summary>One row as it was read, with the number the person sees in Excel.</summary>
-public sealed record SheetRowDto(int Number, IReadOnlyList<string> Cells);
+public sealed record SheetItemDto(int Number, IReadOnlyList<string> Cells);
 
 /// <summary>
 /// Which registry columns to write, in the order they are shown. Sent in a body rather than a

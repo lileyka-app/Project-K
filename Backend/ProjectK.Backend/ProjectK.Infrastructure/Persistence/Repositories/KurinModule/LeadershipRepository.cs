@@ -206,7 +206,7 @@ public class LeadershipRepository : ILeadershipRepository
                      .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<MemberLookupRowModel>> GetOfficeHoldersAsync(
+    public async Task<IReadOnlyList<MemberLookupModel>> GetOfficeHoldersAsync(
         Guid kurinKey,
         LeadershipType type,
         CancellationToken cancellationToken = default)
@@ -225,7 +225,7 @@ public class LeadershipRepository : ILeadershipRepository
                                  .ToListAsync(cancellationToken);
 
         return rows
-            .Select(r => new MemberLookupRowModel(
+            .Select(r => new MemberLookupModel(
                 r.MemberKey,
                 r.UserKey,
                 r.FirstName,

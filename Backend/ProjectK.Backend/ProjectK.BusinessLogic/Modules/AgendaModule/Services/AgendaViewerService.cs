@@ -42,7 +42,7 @@ internal sealed class AgendaViewerService
     public async Task<IReadOnlyList<AgendaKurinViewerModel>> GetForAccountAsync(Guid userKey, CancellationToken cancellationToken = default)
         => await BuildAsync(userKey, await _members.FindByAccountAsync(userKey, cancellationToken), cancellationToken);
 
-    private async Task<IReadOnlyList<AgendaKurinViewerModel>> BuildAsync(Guid userKey, MemberSummaryModel? person, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<AgendaKurinViewerModel>> BuildAsync(Guid userKey, MemberModel? person, CancellationToken cancellationToken)
     {
         if (person is null)
         {

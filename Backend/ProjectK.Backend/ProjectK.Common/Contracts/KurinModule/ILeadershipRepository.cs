@@ -83,7 +83,7 @@ public interface ILeadershipRepository
     /// office. A виховник closed over a гурток but never seated is not among them; the КВ as the
     /// screen shows it adds those through <c>MentorOfficeRules.KvWithMentors</c>.
     /// </summary>
-    Task<IReadOnlyList<MemberLookupRowModel>> GetOfficeHoldersAsync(
+    Task<IReadOnlyList<MemberLookupModel>> GetOfficeHoldersAsync(
         Guid kurinKey,
         LeadershipType type,
         CancellationToken cancellationToken = default);

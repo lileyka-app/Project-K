@@ -424,7 +424,7 @@ public class MemberRepositoryIntegrationTests
     }
 
     /// <summary>The shared staff rule over a row, as the member module applies it.</summary>
-    private static bool IsStaff(MemberListRowModel row) =>
+    private static bool IsStaff(MemberListItemModel row) =>
         row.Offices.Any(office => KurinRosterRules.IsStaffOffice(office.Type, office.OfficeKurinKey, office.OfficeEndDate, office.EndDate, row.KurinKey))
         || row.Assignments.Any(assignment => KurinRosterRules.IsStaffAssignment(assignment.RevokedAtUtc, assignment.GroupKurinKey, row.KurinKey));
 

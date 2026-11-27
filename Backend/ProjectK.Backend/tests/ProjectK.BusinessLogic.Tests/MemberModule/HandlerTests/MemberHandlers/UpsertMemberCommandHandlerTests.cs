@@ -43,7 +43,7 @@ public class UpsertMemberHandlerTests
             _mediatorMock.Object,
             _uowMock.Object,
             FakeBlobReadLinks.Instance,
-            IdentityDoor.Over(_accountProvisioningMock.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldAccessService>(FieldAccess.SeesEverything())),
+            IdentityDoor.Over(_accountProvisioningMock.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldMaskService>(FieldMasks.SeesEverything())),
             _currentUserContextMock.Object,
             _eventsMock.Object,
             KurinDirectories.WithoutOffices());

@@ -42,7 +42,7 @@ public class MembershipTransferConcurrencyTests
         await approve.SaveChangesAsync();
         declined.Close(MembershipTransferStatus.Declined, DateTime.UtcNow, null);
 
-        await Assert.ThrowsAsync<StaleRowException>(() => decline.SaveChangesAsync());
+        await Assert.ThrowsAsync<ConcurrencyConflictException>(() => decline.SaveChangesAsync());
         await using var check = new AppDbContext(options);
         Assert.Equal(MembershipTransferStatus.Approved, (await check.MembershipTransfers.SingleAsync()).Status);
     }

@@ -26,7 +26,7 @@ public class ThirdProbeReaderTests
     private readonly Mock<IProbeProjectRepository> _projects = new();
     private readonly Mock<IProbeProgressRepository> _progress = new();
     private readonly Mock<IBadgeProgressRepository> _badges = new();
-    private readonly Mock<IProbesAndBadgesAccessService> _access = new();
+    private readonly Mock<IProbesAndBadgesPermissionService> _access = new();
     private readonly Mock<IMemberProbeSequenceService> _line = new();
     private readonly Mock<IBadgeCatalogService> _catalog = new();
     private readonly Mock<IBlobReadLinkService> _links = new();
@@ -42,9 +42,9 @@ public class ThirdProbeReaderTests
         _projects.Setup(p => p.GetForMemberProbeAsync(_memberKey, "probe-3", It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _line.Setup(l => l.ForMemberAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new ProbeSummaryDto("probe-1", "Перша", 10, 2, null, 1, "", ""),
-            new ProbeSummaryDto("probe-2", "Друга", 10, 2, null, 2, "", ""),
-            new ProbeSummaryDto("probe-3", "Третя", 0, 0, null, 3, "", "")
+            new ProbeDto("probe-1", "Перша", 10, 2, null, 1, "", ""),
+            new ProbeDto("probe-2", "Друга", 10, 2, null, 2, "", ""),
+            new ProbeDto("probe-3", "Третя", 0, 0, null, 3, "", "")
         ]);
         _progress.Setup(p => p.GetByMemberAndProbeIdAsync(_memberKey, "probe-2", It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ProbeProgress { ProbeId = "probe-2", Status = ProbeProgressStatus.Completed, CompletedAtUtc = new DateTime(2026, 3, 1, 12, 0, 0, DateTimeKind.Utc) });
@@ -109,8 +109,8 @@ public class ThirdProbeReaderTests
         var leaderships = new Mock<ILeadershipRepository>();
         leaderships.Setup(l => l.GetOfficeHoldersAsync(kurinKey, LeadershipType.KV, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new MemberLookupRowModel(Guid.NewGuid(), null, "Остап", null, "Коваль", null, new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi)),
-            new MemberLookupRowModel(Guid.NewGuid(), null, "Ірина", null, "Бойко", null, new OfficeModel(LeadershipType.KV, OfficeRole.Vykhovnyk))
+            new MemberLookupModel(Guid.NewGuid(), null, "Остап", null, "Коваль", null, new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi)),
+            new MemberLookupModel(Guid.NewGuid(), null, "Ірина", null, "Бойко", null, new OfficeModel(LeadershipType.KV, OfficeRole.Vykhovnyk))
         ]);
         _unitOfWork.SetupGet(u => u.Leaderships).Returns(leaderships.Object);
         var mentors = new Mock<IMentorAssignmentRepository>();
@@ -121,9 +121,9 @@ public class ThirdProbeReaderTests
         ]);
         _unitOfWork.SetupGet(u => u.MentorAssignments).Returns(mentors.Object);
         _members.Setup(d => d.FindByAccountAsync(ownMentor, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummaryModel(Guid.NewGuid(), ownMentor, "Марта", "Шевчук", "m@x", null));
+            .ReturnsAsync(new MemberModel(Guid.NewGuid(), ownMentor, "Марта", "Шевчук", "m@x", null));
         _members.Setup(d => d.FindByAccountAsync(otherMentor, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummaryModel(Guid.NewGuid(), otherMentor, "Андрій", "Гнатюк", "a@x", null));
+            .ReturnsAsync(new MemberModel(Guid.NewGuid(), otherMentor, "Андрій", "Гнатюк", "a@x", null));
 
         var tab = await _reader.ReadAsync(_memberKey, "probe-3");
 

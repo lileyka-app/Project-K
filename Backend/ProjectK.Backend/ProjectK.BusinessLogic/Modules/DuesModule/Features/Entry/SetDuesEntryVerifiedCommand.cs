@@ -16,12 +16,12 @@ public sealed record SetDuesEntryVerifiedCommand(Guid GroupKey, Guid EntryKey, b
 
 internal sealed class SetDuesEntryVerifiedCommandHandler : IRequestHandler<SetDuesEntryVerifiedCommand, ServiceResult<Unit>>
 {
-    private readonly DuesAccessService _access;
+    private readonly DuesPermissionService _access;
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
-    public SetDuesEntryVerifiedCommandHandler(DuesAccessService access, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
+    public SetDuesEntryVerifiedCommandHandler(DuesPermissionService access, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
     {
         _access = access;
         _dues = dues;

@@ -100,7 +100,7 @@ public class ReviewBadgeProgressHandlerTests
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(reviewerUserKey);
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(reviewerUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummaryModel(
+            .ReturnsAsync(new MemberModel(
                 Guid.NewGuid(), reviewerUserKey,
                 "Іван", "Петренко", "ivan@example.com", null));
 
@@ -130,7 +130,7 @@ public class ReviewBadgeProgressHandlerTests
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(reviewerUserKey);
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(reviewerUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummaryModel?)null);
+            .ReturnsAsync((MemberModel?)null);
 
         var progress = CreateProgress(memberKey, badgeId, BadgeProgressStatus.Submitted);
         _badgeProgressRepositoryMock

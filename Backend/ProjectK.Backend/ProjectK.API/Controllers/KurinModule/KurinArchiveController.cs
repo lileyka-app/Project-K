@@ -55,7 +55,7 @@ public class KurinArchiveController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> CorrectMembership(Guid kurinKey, Guid membershipKey, [FromBody] CorrectArchivedMembershipRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> CorrectMembership(Guid kurinKey, Guid membershipKey, [FromBody] ArchivedMembershipCorrectionRequest request, CancellationToken cancellationToken)
         => (await _mediator.Send(new CorrectArchivedMembershipCommand(kurinKey, membershipKey, request.Kind, request.JoinedOn, request.LeftOn), cancellationToken)).ToActionResult(this);
 
     /// <summary>Turns the danger zone on: ten minutes, ten deletions.</summary>

@@ -197,7 +197,7 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
     private static bool IsOwn(AgendaViewerItemModel item) => item.IsAddressedToViewer || item.IsByViewer;
 
     /// <summary>A dated task the person still has to do, as an all-day event on its due day.</summary>
-    private IcsEventModel? TaskRow(AgendaViewerItemModel item, AgendaCategorySummaryModel? category, string? kurinLine)
+    private IcsEventModel? TaskRow(AgendaViewerItemModel item, AgendaCategoryModel? category, string? kurinLine)
     {
         if (item.ViewerStatus is null or AgendaItemStatus.Done
             || (item.EndUtc ?? item.StartUtc) is not { } due)
@@ -233,7 +233,7 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
         return $"{groups[0]}{more} · {item.Title}";
     }
 
-    private static DateTime EndOf(AgendaViewerItemModel item, AgendaViewerOccurrenceModel occurrence, AgendaCategorySummaryModel? category)
+    private static DateTime EndOf(AgendaViewerItemModel item, AgendaViewerOccurrenceModel occurrence, AgendaCategoryModel? category)
     {
         if (item.IsAllDay)
         {

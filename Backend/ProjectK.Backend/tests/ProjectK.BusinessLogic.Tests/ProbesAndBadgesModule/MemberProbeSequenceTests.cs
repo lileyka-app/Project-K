@@ -42,7 +42,7 @@ public class MemberProbeSequenceTests
         _line = new MemberProbeSequenceService(unitOfWork.Object, catalog.Object, _groupEditions.Object);
     }
 
-    private static ProbeSummaryDto Probe(string id, int order, string? edition = null) =>
+    private static ProbeDto Probe(string id, int order, string? edition = null) =>
         new(id, id, 10, 2, edition, order, "ua", "approved");
 
     private void Given(params (string Id, ProbeProgressStatus Status)[] rows)

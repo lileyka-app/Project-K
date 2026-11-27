@@ -25,7 +25,7 @@ public class UpdateAgendaItemHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IKurinModule> _people = new();
-    private readonly Mock<IAgendaAccessService> _access = new();
+    private readonly Mock<IAgendaPermissionService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<IAgendaItemRepository> _agendaRepo = new();
@@ -47,7 +47,7 @@ public class UpdateAgendaItemHandlerTests
         _access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AgendaViewerContextModel(_kurinKey, Guid.NewGuid(), null, null, Array.Empty<Guid>(), Array.Empty<Guid>(), true, true));
         _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
+            .ReturnsAsync(PermissionDecisionModel.Allow());
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetAllAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(_groups);
         _uow.Setup(u => u.Groups).Returns(groups.Object);
@@ -277,7 +277,7 @@ public class UpdateAgendaItemHandlerTests
         };
         _agendaRepo.Setup(r => r.GetByKeyWithAssignmentsAsync(item.AgendaItemKey, It.IsAny<CancellationToken>())).ReturnsAsync(item);
         _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Deny("The kurin's policy does not give AssignKurin."));
+            .ReturnsAsync(PermissionDecisionModel.Deny("The kurin's policy does not give AssignKurin."));
 
         var retitled = await _handler.Handle(new UpdateAgendaItemCommand
         {

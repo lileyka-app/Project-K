@@ -29,5 +29,5 @@ public interface IMentorAssignmentRepository : IBaseEntityRepository<MentorAssig
     /// The people who run a гурток of the kurin as виховник right now, once each and without an
     /// office: whether the assignment counts as one is <c>MentorOfficeRules</c>' to say.
     /// </summary>
-    Task<IReadOnlyList<MemberLookupRowModel>> GetActiveMentorsInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MemberLookupModel>> GetActiveMentorsInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 }

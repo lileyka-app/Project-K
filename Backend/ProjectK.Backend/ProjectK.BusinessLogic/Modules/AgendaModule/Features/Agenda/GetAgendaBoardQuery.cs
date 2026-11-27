@@ -50,13 +50,13 @@ internal sealed class GetAgendaBoardQueryHandler
 
     private readonly IUnitOfWork _uow;
     private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
+    private readonly IAgendaPermissionService _access;
     private readonly UserManager<AppUser> _userManager;
     private readonly AgendaNameService _names;
     private readonly AgendaRosterService _roster;
 
     public GetAgendaBoardQueryHandler(IUnitOfWork uow,
-        IKurinModule memberships, IAgendaAccessService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaRosterService roster)
+        IKurinModule memberships, IAgendaPermissionService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaRosterService roster)
     {
         _uow = uow;
         _kurin = memberships;

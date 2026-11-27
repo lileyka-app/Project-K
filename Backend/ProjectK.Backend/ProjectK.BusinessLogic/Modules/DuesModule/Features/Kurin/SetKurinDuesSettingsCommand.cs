@@ -45,7 +45,7 @@ internal sealed class SetKurinDuesSettingsCommandHandler : IRequestHandler<SetKu
         var settings = await _dues.KurinDuesSettings.GetForKurinAsync(request.KurinKey, cancellationToken);
         if (settings is null)
         {
-            settings = new KurinDuesSettings { KurinKey = request.KurinKey };
+            settings = new KurinDuesSetup { KurinKey = request.KurinKey };
             _dues.KurinDuesSettings.Create(settings);
         }
 

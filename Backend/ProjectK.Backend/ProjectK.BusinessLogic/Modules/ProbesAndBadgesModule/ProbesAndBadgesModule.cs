@@ -51,7 +51,7 @@ internal sealed class ProbesAndBadgesModule : IProbesAndBadgesModule
     public Task<IReadOnlyDictionary<Guid, MemberProgressDetailModel>> GetDetailsForMembersAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default) =>
         _progress.GetDetailsForMembersAsync(memberKeys, cancellationToken);
 
-    public IReadOnlyList<ProbeSummaryDto> GetProbeSummaries() => _probes.GetProbeSummaries();
+    public IReadOnlyList<ProbeDto> GetProbeSummaries() => _probes.GetProbeSummaries();
 
     public GroupedProbeDto? GetGroupedProbeById(string probeId) => _probes.GetGroupedProbeById(probeId);
 

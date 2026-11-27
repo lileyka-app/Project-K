@@ -61,21 +61,21 @@ public class UpsertMemberProfileCommandHandlerTests
 
         _journal = new JournalRecorder(_currentUserContextMock.Object);
         _access.Setup(a => a.CheckSeniorYouthRecordAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
-        _handler = Handler(FieldAccess.SeesEverything());
+            .ReturnsAsync(PermissionDecisionModel.Allow());
+        _handler = Handler(FieldMasks.SeesEverything());
     }
 
     private UpsertMemberProfileCommandHandler Handler(IIdentityModule fieldAccess) => new(
         _kurinDataMock.Object,
         _currentUserContextMock.Object,
         _eventsMock.Object,
-        IdentityDoor.Over(_access.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldAccessService>(fieldAccess)),
+        IdentityDoor.Over(_access.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldMaskService>(fieldAccess)),
         _profilesMock.Object,
         _journal.Audit);
 
     private void AccountIs(Guid userKey, OnboardingStatus status) =>
         _access.Setup(a => a.FindAsync(userKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccountSnapshotModel(userKey, "old@example.com", status));
+            .ReturnsAsync(new MemberAccountModel(userKey, "old@example.com", status));
 
     private static Group MakeGroup(Guid? kurinKey = null)
     {
@@ -334,7 +334,7 @@ public class UpsertMemberProfileCommandHandlerTests
         ExistingMemberIs(existing, memberKey);
         GroupIs(group);
         _access.Setup(a => a.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, memberKey, true, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Deny("kurin-wide only"));
+            .ReturnsAsync(PermissionDecisionModel.Deny("kurin-wide only"));
 
         var result = await _handler.Handle(new UpsertMemberProfileCommand
         {
@@ -972,7 +972,7 @@ public class UpsertMemberProfileCommandHandlerTests
             ApplyCardFields = true
         };
 
-        var result = await Handler(FieldAccess.Of(writer)).Handle(cmd, CancellationToken.None);
+        var result = await Handler(FieldMasks.Of(writer)).Handle(cmd, CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
         existing.FirstName.Should().Be("New");
@@ -1004,7 +1004,7 @@ public class UpsertMemberProfileCommandHandlerTests
             DateOfBirth = existing.DateOfBirth
         };
 
-        var result = await Handler(FieldAccess.SeesNothing(Guid.NewGuid())).Handle(cmd, CancellationToken.None);
+        var result = await Handler(FieldMasks.SeesNothing(Guid.NewGuid())).Handle(cmd, CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
         existing.Email.Should().Be("old@example.com");

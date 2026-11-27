@@ -135,7 +135,7 @@ public sealed record KurinReportProbeModel(
     string? VerifiedByName);
 
 /// <summary>A відзначення as the report reads it, in whatever state it stands.</summary>
-public sealed record KurinReportSourceAwardModel(
+public sealed record KurinReportInputAwardModel(
     MemberAwardLevel? Level,
     string? CatalogId,
     DateTime DateAcquired,
@@ -148,11 +148,11 @@ public sealed record KurinReportSourceAwardModel(
 /// here: that belongs to the probes and вмілості module and is asked of it through
 /// <c>IMemberProgressDirectory</c>.
 /// </summary>
-public sealed record KurinReportSourceDataModel(
+public sealed record KurinReportInputModel(
     Kurin Kurin,
     IReadOnlyList<Group> Groups,
-    IReadOnlyList<KurinReportSourceMentorModel> MentorAssignments,
-    IReadOnlyList<KurinReportSourceMemberModel> Members,
+    IReadOnlyList<KurinReportInputMentorModel> MentorAssignments,
+    IReadOnlyList<KurinReportInputMemberModel> Members,
     IReadOnlyDictionary<Guid, AppUser> UsersByKey,
     IReadOnlyDictionary<Guid, KurinMembershipModel> MembershipByMemberKey);
 
@@ -160,7 +160,7 @@ public sealed record KurinReportSourceDataModel(
 /// A person as the kurin's report reads them: their record, ступені, перестороги, відзначення and
 /// offices, every kurin's alike. Values only, so the report never holds the member module's entities.
 /// </summary>
-public sealed record KurinReportSourceMemberModel(
+public sealed record KurinReportInputMemberModel(
     Guid MemberKey,
     Guid? UserKey,
     string FirstName,
@@ -174,18 +174,18 @@ public sealed record KurinReportSourceMemberModel(
     string? ProfilePhotoBlobName,
     PlastLevel? LatestPlastLevel,
     IReadOnlyList<KurinReportPlastLevelModel> Levels,
-    IReadOnlyList<KurinReportSourceWarningModel> Warnings,
-    IReadOnlyList<KurinReportSourceAwardModel> Awards,
-    IReadOnlyList<KurinReportSourceOfficeModel> Offices);
+    IReadOnlyList<KurinReportInputWarningModel> Warnings,
+    IReadOnlyList<KurinReportInputAwardModel> Awards,
+    IReadOnlyList<KurinReportInputOfficeModel> Offices);
 
 /// <summary>A впорядник's assignment to one of the kurin's гуртки, by their account.</summary>
-public sealed record KurinReportSourceMentorModel(Guid MentorUserKey, Guid GroupKey, DateTime? RevokedAtUtc);
+public sealed record KurinReportInputMentorModel(Guid MentorUserKey, Guid GroupKey, DateTime? RevokedAtUtc);
 
 /// <summary>
 /// One term a person held in a провід, with the провід it was in: its kind, where it sits, its own
 /// name and when it closed. <see cref="StartDate"/> and <see cref="EndDate"/> are the term's own.
 /// </summary>
-public sealed record KurinReportSourceOfficeModel(
+public sealed record KurinReportInputOfficeModel(
     LeadershipType Type,
     Guid? KurinKey,
     Guid? GroupKey,
@@ -196,7 +196,7 @@ public sealed record KurinReportSourceOfficeModel(
     DateOnly? EndDate);
 
 /// <summary>A пересторога as the report reads it, revoked and expired ones included.</summary>
-public sealed record KurinReportSourceWarningModel(
+public sealed record KurinReportInputWarningModel(
     MemberWarningLevel Level,
     DateTime IssuedAtUtc,
     DateTime ExpiresAtUtc,

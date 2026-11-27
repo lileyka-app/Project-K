@@ -11,9 +11,9 @@ public sealed record GroupScoreDto
     public required ScoreAlgorithm Algorithm { get; init; }
     public required ScorePeriodDto Period { get; init; }
     public required ScorePeriodsDto Periods { get; init; }
-    public required ScoreGroupRowDto Standing { get; init; }
+    public required ScoreGroupDto Standing { get; init; }
     public required int GroupCount { get; init; }
-    public required IReadOnlyList<ScoreMemberRowDto> People { get; init; }
+    public required IReadOnlyList<ScoreMemberDto> People { get; init; }
     public required IReadOnlyList<ScoreEntryDto> Entries { get; init; }
     public required IReadOnlyList<ScoreItemDto> Items { get; init; }
     public required bool CanScore { get; init; }
@@ -25,13 +25,13 @@ public sealed record KurinScoreDto
     public required ScoreAlgorithm Algorithm { get; init; }
     public required ScorePeriodDto Period { get; init; }
     public required ScorePeriodsDto Periods { get; init; }
-    public required IReadOnlyList<ScoreGroupRowDto> Groups { get; init; }
+    public required IReadOnlyList<ScoreGroupDto> Groups { get; init; }
 
     /// <summary>False for a senior kurin: it has no гуртки, so the table is of people, <see cref="People"/>.</summary>
     public required bool HasGroups { get; init; }
 
     /// <summary>Each person's points, best first; filled only where the kurin has no гуртки.</summary>
-    public required IReadOnlyList<ScoreMemberRowDto> People { get; init; }
+    public required IReadOnlyList<ScoreMemberDto> People { get; init; }
 
     public required KurinScoreViewerDto Viewer { get; init; }
 }
@@ -63,7 +63,7 @@ public sealed record MyScoreDto
     public required string GroupName { get; init; }
     public required string PeriodLabel { get; init; }
     public required int Total { get; init; }
-    public required IReadOnlyDictionary<ScoreSource, int> BySource { get; init; }
+    public required IReadOnlyDictionary<ScoreOrigin, int> BySource { get; init; }
     public required int GroupPlace { get; init; }
     public required int GroupCount { get; init; }
     public required decimal GroupScore { get; init; }
@@ -92,7 +92,7 @@ public sealed record ScoreEntryDto
 }
 
 /// <summary>One гурток's row in the kurin's table.</summary>
-public sealed record ScoreGroupRowDto
+public sealed record ScoreGroupDto
 {
     public required Guid GroupKey { get; init; }
     public required string GroupName { get; init; }
@@ -115,7 +115,7 @@ public sealed record ScoreItemDto
     public required bool IsArchived { get; init; }
 }
 
-public sealed record ScoreMemberRowDto
+public sealed record ScoreMemberDto
 {
     public required Guid MembershipKey { get; init; }
     public required Guid MemberKey { get; init; }
@@ -123,7 +123,7 @@ public sealed record ScoreMemberRowDto
     /// <summary><c>Current</c> in the гурток, <c>Moved</c> to another, or <c>Left</c> the kurin.</summary>
     public required string Standing { get; init; }
     public required int Total { get; init; }
-    public required IReadOnlyDictionary<ScoreSource, int> BySource { get; init; }
+    public required IReadOnlyDictionary<ScoreOrigin, int> BySource { get; init; }
 }
 
 public sealed record ScorePeriodDto
@@ -145,7 +145,7 @@ public sealed record ScorePeriodsDto
 
 public sealed record ScoreRuleDto
 {
-    public required ScoreSource Source { get; init; }
+    public required ScoreOrigin Source { get; init; }
     public required int Variant { get; init; }
     public required DateOnly FromDate { get; init; }
     public required int Points { get; init; }
@@ -174,7 +174,7 @@ public sealed class SetScoreAlgorithmRequest
 /// <summary>What an automatic source is worth from a day on; zero turns it off from then.</summary>
 public sealed class SetScoreRuleRequest
 {
-    public ScoreSource Source { get; set; }
+    public ScoreOrigin Source { get; set; }
 
     /// <summary>The level for a пересторога; 0 otherwise.</summary>
     public int Variant { get; set; }

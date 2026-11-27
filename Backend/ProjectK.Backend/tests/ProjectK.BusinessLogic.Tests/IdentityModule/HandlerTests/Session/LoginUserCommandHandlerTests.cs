@@ -25,7 +25,7 @@ public class LoginUserCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
     private readonly Mock<ISessionService> _refreshTokensMock;
-    private readonly Mock<IAccessContextService> _accessMock = FakeAccessContext.Resolver();
+    private readonly Mock<IPermissionContextService> _accessMock = FakePermissionContext.Resolver();
     private readonly Mock<SignInManager<AppUser>> _signInManagerMock;
     private readonly Mock<IJwtService> _jwtServiceMock;
     private readonly Mock<IUnitOfWork> _uowMock;
@@ -60,11 +60,11 @@ public class LoginUserCommandHandlerTests
 
         _memberDirectoryMock = new Mock<IMemberModule>();
         _memberDirectoryMock.Setup(r => r.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummaryModel?)null);
+            .ReturnsAsync((MemberModel?)null);
         _uowMock = new Mock<IUnitOfWork>();
 
         _refreshTokensMock = new Mock<ISessionService>();
-        _loginResponseService = new LoginResponseService(_accessMock.Object, _jwtServiceMock.Object, _memberDirectoryMock.Object, _refreshTokensMock.Object, new AccessSnapshotService(new PermissionService(new FixedKurinAccessPolicyProvider())));
+        _loginResponseService = new LoginResponseService(_accessMock.Object, _jwtServiceMock.Object, _memberDirectoryMock.Object, _refreshTokensMock.Object, new PermissionSetService(new PermissionService(new FixedKurinAccessPolicyProvider())));
         _handler = CreateHandler(_configurationMock.Object, Environments.Development);
     }
 
@@ -184,7 +184,7 @@ public class LoginUserCommandHandlerTests
         _signInManagerMock.Setup(x => x.CheckPasswordSignInAsync(user, password, false))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
         _accessMock.Setup(x => x.ResolveAsync(user, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccessContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
+            .ReturnsAsync(new PermissionContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
         _userManagerMock.Setup(x => x.UpdateAsync(user))
             .ReturnsAsync(IdentityResult.Success);
         _jwtServiceMock.Setup(x => x.GenerateAccessToken(userId.ToString(), email, roles, kurinKey.ToString(), It.IsAny<bool>()))
@@ -193,7 +193,7 @@ public class LoginUserCommandHandlerTests
             .Returns(refreshToken);
 
         _memberDirectoryMock.Setup(x => x.FindByAccountAsync(userId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummaryModel(memberKey, userId, "A", "B", "a@example.com", null));
+            .ReturnsAsync(new MemberModel(memberKey, userId, "A", "B", "a@example.com", null));
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);
@@ -247,7 +247,7 @@ public class LoginUserCommandHandlerTests
         _signInManagerMock.Setup(x => x.CheckPasswordSignInAsync(user, password, false))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
         _accessMock.Setup(x => x.ResolveAsync(user, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccessContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
+            .ReturnsAsync(new PermissionContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
         _userManagerMock.Setup(x => x.UpdateAsync(user))
             .ReturnsAsync(IdentityResult.Success);
         _jwtServiceMock.Setup(x => x.GenerateAccessToken(userId.ToString(), email, roles, null, It.IsAny<bool>()))
@@ -466,7 +466,7 @@ public class LoginUserCommandHandlerTests
         _signInManagerMock.Setup(x => x.CheckPasswordSignInAsync(user, password, false))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
         _accessMock.Setup(x => x.ResolveAsync(user, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccessContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
+            .ReturnsAsync(new PermissionContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
         _userManagerMock.Setup(x => x.UpdateAsync(user))
             .ReturnsAsync(IdentityResult.Success);
         _jwtServiceMock.Setup(x => x.GenerateAccessToken(userId.ToString(), email, roles, kurinKey.ToString(), It.IsAny<bool>()))
@@ -516,7 +516,7 @@ public class LoginUserCommandHandlerTests
         _signInManagerMock.Setup(x => x.CheckPasswordSignInAsync(user, password, false))
             .ReturnsAsync(Microsoft.AspNetCore.Identity.SignInResult.Success);
         _accessMock.Setup(x => x.ResolveAsync(user, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccessContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
+            .ReturnsAsync(new PermissionContextModel(user.Id, user.ResolveScopeKurinKey(), roles));
         _userManagerMock.Setup(x => x.UpdateAsync(user))
             .ReturnsAsync(IdentityResult.Success);
         _jwtServiceMock.Setup(x => x.GenerateAccessToken(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<string>(), It.IsAny<bool>()))

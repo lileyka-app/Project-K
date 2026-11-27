@@ -107,11 +107,11 @@ public class KurinSettingsController : ControllerBase
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("access-policy")]
     [ResourceAuthorize(ResourceType.KurinSettings, ResourceAction.Read, "route:kurinKey")]
-    [ProducesResponseType(typeof(KurinAccessPolicyDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(KurinCapabilitiesDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetAccessPolicy(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetKurinAccessPolicyQuery(kurinKey), cancellationToken);
+        var response = await _mediator.Send(new GetKurinCapabilitiesQuery(kurinKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -122,19 +122,19 @@ public class KurinSettingsController : ControllerBase
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("access-policy")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Update, "route:kurinKey")]
-    [ProducesResponseType(typeof(KurinAccessPolicyDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(KurinCapabilitiesDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetAccessPolicy(
         Guid kurinKey,
-        [FromBody] SetKurinAccessPolicyRequest body,
+        [FromBody] SetKurinCapabilitiesRequest body,
         CancellationToken cancellationToken)
     {
         var grants = (body.Grants ?? []).ToDictionary(
             row => row.Key,
             row => (IReadOnlyDictionary<string, string?>)(row.Value ?? []));
 
-        var response = await _mediator.Send(new SetKurinAccessPolicyCommand(kurinKey, grants), cancellationToken);
+        var response = await _mediator.Send(new SetKurinCapabilitiesCommand(kurinKey, grants), cancellationToken);
         return response.ToActionResult(this);
     }
 }

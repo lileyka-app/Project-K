@@ -41,9 +41,8 @@ public partial class GlossaryRules
             .Select(SourceTree.SourceName)
             .Distinct();
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "GlossaryWords",
             $"Types named with a word the glossary retired; take the word the glossary gives the concept ({Glossary}):");
     }
 

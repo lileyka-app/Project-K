@@ -26,15 +26,15 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
     private readonly UserManager<AppUser> _userManager;
     private readonly IJwtService _jwtService;
     private readonly ISessionService _refreshTokens;
-    private readonly IAccessContextService _access;
-    private readonly IAccessSnapshotService _snapshots;
+    private readonly IPermissionContextService _access;
+    private readonly IPermissionSetService _snapshots;
 
     public RefreshTokenCommandHandler(
         UserManager<AppUser> userManager,
         IJwtService jwtService,
         ISessionService refreshTokens,
-        IAccessContextService access,
-        IAccessSnapshotService snapshots)
+        IPermissionContextService access,
+        IPermissionSetService snapshots)
     {
         _userManager = userManager;
         _jwtService = jwtService;

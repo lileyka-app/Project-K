@@ -86,11 +86,11 @@ public class PublicIdIsOnlyForItsOwnerTests
         var access = new Mock<IIdentityModule>();
         access
             .Setup(a => a.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
+            .ReturnsAsync(PermissionDecisionModel.Allow());
         return new(
             FakeBlobReadLinks.Instance,
             _currentUser.Object,
-            IdentityDoor.Over(access.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldAccessService>(FieldAccess.SeesEverything(_currentUser.Object.UserId))),
+            IdentityDoor.Over(access.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldMaskService>(FieldMasks.SeesEverything(_currentUser.Object.UserId))),
             _kurinData.Object,
             KurinDirectories.MembershipsOf(),
             TimeProvider.System);

@@ -3,8 +3,8 @@ using ProjectK.Common.Entities.ScoreModule;
 
 namespace ProjectK.Common.Contracts.ScoreModule;
 
-public interface IKurinScoreSettingsRepository : IBaseEntityRepository<KurinScoreSettings>
+public interface IKurinScoreSettingsRepository : IBaseEntityRepository<KurinScoreSetup>
 {
     /// <summary>The kurin's settings, tracked — or null while it still scores the default way.</summary>
-    Task<KurinScoreSettings?> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<KurinScoreSetup?> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 }

@@ -44,7 +44,7 @@ public class GetKurinJournalQueryTests
             })
             .ReturnsAsync([]);
         _members.Setup(x => x.FindByAccountAsync(_access.ActorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummaryModel(_ownMemberKey, _access.ActorUserKey, "Марта", "Впорядниця", "m@example.com", null));
+            .ReturnsAsync(new MemberModel(_ownMemberKey, _access.ActorUserKey, "Марта", "Впорядниця", "m@example.com", null));
     }
 
     private Task<ServiceResult<ProjectK.Common.Dtos.JournalModule.KurinJournalPageDto>> ReadAsync(

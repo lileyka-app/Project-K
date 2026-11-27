@@ -52,13 +52,13 @@ public class DuesConcessionGrantHandlerTests
         _user.SetupGet(u => u.KurinKey).Returns(_kurin.KurinKey);
     }
 
-    private DuesAccessService Access()
+    private DuesPermissionService Access()
     {
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetByKeyAsync(_group.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_group);
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.Groups).Returns(groups.Object);
-        return new DuesAccessService(uow.Object, _user.Object, Mock.Of<IDuesKurinService>());
+        return new DuesPermissionService(uow.Object, _user.Object, Mock.Of<IDuesKurinService>());
     }
 
     private IKurinModule Memberships()

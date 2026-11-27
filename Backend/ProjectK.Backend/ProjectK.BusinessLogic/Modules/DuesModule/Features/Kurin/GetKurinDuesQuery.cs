@@ -23,7 +23,7 @@ public sealed record GetKurinDuesQuery(Guid KurinKey) : IRequest<ServiceResult<K
 /// <summary>The kurin's box in one read, charges brought up to date first.</summary>
 internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery, ServiceResult<KurinDuesDto>>
 {
-    private readonly DuesAccessService _access;
+    private readonly DuesPermissionService _access;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDuesChargeService _accrual;
     private readonly IKurinModule _kurin;
@@ -32,11 +32,11 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
     private readonly TimeProvider _time;
     private readonly IKraiModule _krai;
     private readonly IDuesKurinService _shape;
-    private readonly DuesAccountRowService _rows;
+    private readonly DuesRegisterService _rows;
     private readonly DuesReadService _reads;
 
     public GetKurinDuesQueryHandler(
-        DuesAccessService access,
+        DuesPermissionService access,
         IUnitOfWork unitOfWork,
         IDuesChargeService accrual,
         IKurinModule memberships,
@@ -45,7 +45,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         TimeProvider time,
         IKraiModule krai,
         IDuesKurinService shape,
-        DuesAccountRowService rows, DuesReadService reads)
+        DuesRegisterService rows, DuesReadService reads)
     {
         _access = access;
         _unitOfWork = unitOfWork;
@@ -160,7 +160,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
             Groups = groups,
             Quarters = Quarters(accounts.Where(a => a.GroupKey.HasValue).ToList(), groupNames),
             IsSenior = isSenior,
-            Accounts = DuesAccountRowService.Map(accounts, null, ledger, names, grants, current, tags),
+            Accounts = DuesRegisterService.Map(accounts, null, ledger, names, grants, current, tags),
             Tags = tags.All,
             KraiConcessions = krai.Dues.Concessions.Select(r => r.ToDto()).ToList(),
             Transfers = transfers,

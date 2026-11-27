@@ -6,7 +6,7 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 
 internal static class ProfileMapping
 {
-    public static KraiProfileEditorDto ToEditorDto(this Krai krai, int revision, KraiProfileDocumentDto document) => new(
+    public static KraiProfileEditorDto ToEditorDto(this Krai krai, int revision, KraiProfileJsonDto document) => new(
         KraiCode: krai.Code,
         KraiName: krai.Name,
         Revision: revision,

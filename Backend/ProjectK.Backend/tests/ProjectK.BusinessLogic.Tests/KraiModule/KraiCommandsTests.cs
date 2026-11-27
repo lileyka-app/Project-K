@@ -60,7 +60,7 @@ public class KraiCommandsTests
     [Fact]
     public async Task Creating_KeepsTheProfileItIsGiven()
     {
-        var document = new KraiProfileDocumentDto { Locale = new KraiLocaleDocumentDto { Currency = "eur", TimeZone = "Europe/Bratislava" } };
+        var document = new KraiProfileJsonDto { Locale = new KraiLocaleJsonDto { Currency = "eur", TimeZone = "Europe/Bratislava" } };
 
         await Create().Handle(new CreateKraiCommand("sk", "Словаччина", document), default);
 
@@ -93,7 +93,7 @@ public class KraiCommandsTests
     [Fact]
     public async Task Creating_WithAnInvalidProfile_SavesNothing()
     {
-        var document = new KraiProfileDocumentDto { Locale = new KraiLocaleDocumentDto { TimeZone = "Mars/Olympus" } };
+        var document = new KraiProfileJsonDto { Locale = new KraiLocaleJsonDto { TimeZone = "Mars/Olympus" } };
 
         var result = await Create().Handle(new CreateKraiCommand("sk", "Словаччина", document), default);
 

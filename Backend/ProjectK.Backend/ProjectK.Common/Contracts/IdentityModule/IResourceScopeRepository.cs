@@ -28,7 +28,7 @@ public interface IResourceScopeRepository
     /// one row per гілка of each kurin; empty for anything else. Whether they make the person a
     /// senior is <c>SeniorStandingRules</c>' to say.
     /// </summary>
-    Task<IReadOnlyList<MembershipUladRowModel>> GetOpenMembershipUladsAsync(
+    Task<IReadOnlyList<MembershipUladModel>> GetOpenMembershipUladsAsync(
         ResourceType resourceType,
         Guid resourceKey,
         CancellationToken cancellationToken = default);
@@ -48,7 +48,7 @@ public interface IResourceScopeRepository
     /// mentor assignments in force and the group they are a member of. Which of them the "own groups"
     /// tier counts is <c>LedGroupRules</c>' to say.
     /// </summary>
-    Task<LedGroupSourcesRowModel> GetLedGroupSourcesAsync(
+    Task<LedGroupGrantsModel> GetLedGroupSourcesAsync(
         Guid userKey,
         Guid kurinKey,
         CancellationToken cancellationToken = default);

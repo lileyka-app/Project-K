@@ -32,7 +32,7 @@ public static class MentorOfficeRules
     /// The КВ of a kurin as it is shown: everyone seated in it, then every виховник not seated, as
     /// <see cref="Office"/>. A person seated in the КВ keeps the office they are seated in.
     /// </summary>
-    public static IReadOnlyList<MemberLookupRowModel> KvWithMentors(IReadOnlyList<MemberLookupRowModel> seated, IEnumerable<MemberLookupRowModel> mentors)
+    public static IReadOnlyList<MemberLookupModel> KvWithMentors(IReadOnlyList<MemberLookupModel> seated, IEnumerable<MemberLookupModel> mentors)
     {
         var listed = seated.Select(holder => holder.MemberKey).ToHashSet();
         return

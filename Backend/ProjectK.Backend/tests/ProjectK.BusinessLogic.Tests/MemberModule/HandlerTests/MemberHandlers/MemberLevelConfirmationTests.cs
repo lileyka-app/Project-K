@@ -62,7 +62,7 @@ public class MemberLevelConfirmationTests
     {
         _access.Setup(p => p.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, It.IsAny<CancellationToken>())).ReturnsAsync(scope);
         _access.Setup(a => a.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, _member.MemberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(allowedHere ? ResourceAccessDecisionModel.Allow() : ResourceAccessDecisionModel.Deny("elsewhere"));
+            .ReturnsAsync(allowedHere ? PermissionDecisionModel.Allow() : PermissionDecisionModel.Deny("elsewhere"));
     }
 
     private PlastLevelConfirmationService Service() => new(

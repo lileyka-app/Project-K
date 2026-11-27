@@ -50,9 +50,9 @@ public class MemberWarningHandlerTests
 
         // A впорядник by default: every level is his to give, someone else's is not his to cancel.
         _access.Setup(x => x.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
+            .ReturnsAsync(PermissionDecisionModel.Allow());
         _access.Setup(x => x.CheckCapabilityAsync(KurinCapability.CancelWarning, It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Not his to cancel."));
+            .ReturnsAsync(PermissionDecisionModel.Deny("Not his to cancel."));
 
         _assignHandler = new AssignMemberWarningCommandHandler(
             _unitOfWorkMock.Object,

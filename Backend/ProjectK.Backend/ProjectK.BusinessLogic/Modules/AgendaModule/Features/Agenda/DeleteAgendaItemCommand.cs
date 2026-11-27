@@ -21,7 +21,7 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
+    private readonly IAgendaPermissionService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly IJournalModule _audit;
@@ -31,7 +31,7 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
     public DeleteAgendaItemCommandHandler(
         IUnitOfWork uow,
         IKurinModule memberships,
-        IAgendaAccessService access,
+        IAgendaPermissionService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
         IJournalModule audit, AgendaNameService targetNames, AgendaRosterService roster)
@@ -60,7 +60,7 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
             return AgendaErrors.OtherKurin<Unit>();
         }
 
-        if (!AgendaAccessService.CanManage(item, viewer))
+        if (!AgendaPermissionService.CanManage(item, viewer))
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaDeleteForbidden, "Only the creator or leadership may delete this item.");
         }

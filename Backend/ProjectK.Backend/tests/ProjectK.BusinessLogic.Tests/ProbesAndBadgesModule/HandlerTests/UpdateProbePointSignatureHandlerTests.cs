@@ -110,7 +110,7 @@ public class UpdateProbePointSignatureHandlerTests
             .ReturnsAsync(KurinPeople.In(memberKey, _kurinKey));
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummaryModel(Guid.NewGuid(), _currentUserContextMock.Object.UserId, "Марта", "Впорядниця", "m@example.com", null));
+            .ReturnsAsync(new MemberModel(Guid.NewGuid(), _currentUserContextMock.Object.UserId, "Марта", "Впорядниця", "m@example.com", null));
         _probePointProgressRepositoryMock
             .Setup(x => x.GetByMemberAndProbeAsync(memberKey, "probe-1", It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
@@ -148,7 +148,7 @@ public class UpdateProbePointSignatureHandlerTests
 
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummaryModel?)null);
+            .ReturnsAsync((MemberModel?)null);
 
         _probePointProgressRepositoryMock
             .Setup(x => x.GetByMemberProbePointAsync(memberKey, "probe-1", "point-1", It.IsAny<CancellationToken>()))
@@ -202,7 +202,7 @@ public class UpdateProbePointSignatureHandlerTests
 
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(actorUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummaryModel?)null);
+            .ReturnsAsync((MemberModel?)null);
 
         var pointProgress = new ProbePointProgress
         {

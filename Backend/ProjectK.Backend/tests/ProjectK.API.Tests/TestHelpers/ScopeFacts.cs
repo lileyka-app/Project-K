@@ -14,11 +14,11 @@ namespace ProjectK.API.Tests.TestHelpers;
 public static class ScopeFacts
 {
     /// <summary>Facts under which the account leads exactly these гуртки: offices, nothing else.</summary>
-    public static LedGroupSourcesRowModel Leading(IEnumerable<Guid> groupKeys) => new([.. groupKeys], [], null);
+    public static LedGroupGrantsModel Leading(IEnumerable<Guid> groupKeys) => new([.. groupKeys], [], null);
 
     /// <summary>Open memberships that make the person a senior, or none at all.</summary>
-    public static IReadOnlyList<MembershipUladRowModel> Standing(bool senior) =>
-        senior ? [new MembershipUladRowModel(MembershipKind.Staff, Ulad.USP)] : [];
+    public static IReadOnlyList<MembershipUladModel> Standing(bool senior) =>
+        senior ? [new MembershipUladModel(MembershipKind.Staff, Ulad.USP)] : [];
 
     /// <summary>
     /// A faked repository under which nobody stands anywhere and nobody leads anything until the test

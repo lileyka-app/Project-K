@@ -59,7 +59,7 @@ internal sealed class PolicyAccess
 
         var permissions = new CurrentPermissionsService(user, Policies);
         return IdentityDoor.Over(
-            access: new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user, new PassThroughBackendCache(), permissions),
+            access: new ResourcePermissionService(UnitOfWorks.WithScopes(scopes.Object), user, new PassThroughBackendCache(), permissions),
             permissions: permissions);
     }
 
@@ -72,23 +72,23 @@ internal sealed class PolicyAccess
     public static readonly string Hurtkovyy = Office(LeadershipType.Group, OfficeRole.Hurtkoviy);
 
     /// <summary>A policy that sets the given cells and leaves the rest at their defaults.</summary>
-    public static KurinAccessPolicyModel With(params (KurinCapability Capability, PolicyAudience Audience, CapabilityScope Reach)[] cells)
+    public static KurinCapabilitiesModel With(params (KurinCapability Capability, PolicyAudience Audience, CapabilityScope Reach)[] cells)
     {
         var matrix = cells
             .GroupBy(cell => cell.Capability)
             .ToDictionary(
                 row => row.Key.ToString(),
                 row => (IReadOnlyDictionary<string, string?>)row.ToDictionary(cell => cell.Audience.ToString(), cell => (string?)cell.Reach.ToString()));
-        return KurinAccessPolicyModel.FromMatrix(matrix);
+        return KurinCapabilitiesModel.FromMatrix(matrix);
     }
 }
 
 /// <summary>A policy provider holding whatever policy the test last set.</summary>
-internal sealed class FixedKurinAccessPolicyProvider : IKurinAccessPolicyService
+internal sealed class FixedKurinAccessPolicyProvider : IKurinCapabilitiesService
 {
-    public KurinAccessPolicyModel Policy { get; set; } = KurinAccessPolicyModel.Default;
+    public KurinCapabilitiesModel Policy { get; set; } = KurinCapabilitiesModel.Default;
 
-    public Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default) => Task.FromResult(Policy);
+    public Task<KurinCapabilitiesModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default) => Task.FromResult(Policy);
 
     public void Invalidate()
     {

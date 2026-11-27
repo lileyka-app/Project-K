@@ -30,7 +30,7 @@ public class ScoreGroupMoveTests
     }
 
     private Task Moved(Guid? from, Guid? to, Guid membership) =>
-        new RecordScoreGroupMoveEventHandler(_score.Object, _time).Handle(
+        new ScoreGroupMoveEventHandler(_score.Object, _time).Handle(
             new DomainEventNotification<MembershipMovedToGroup>(new MembershipMovedToGroup(membership, Kurin, from, to)),
             CancellationToken.None);
 

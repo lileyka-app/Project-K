@@ -48,7 +48,7 @@ public class KurinArchiveHandlerTests
     private readonly Mock<IJournalModule> _audit = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IKurinArchiveRepository> _archive = new();
-    private readonly ArchiveDangerZoneStoreService _zones = new();
+    private readonly ArchiveDangerZoneService _zones = new();
     private readonly List<KurinJournalEntryModel> _journal = [];
 
     public KurinArchiveHandlerTests()
@@ -56,10 +56,10 @@ public class KurinArchiveHandlerTests
         _user.Setup(u => u.UserId).Returns(_userKey);
         _user.Setup(u => u.KurinKey).Returns(_kurinKey);
         _members.Setup(m => m.FindByAccountAsync(_userKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummaryModel(_selfMemberKey, _userKey, "Ірина", "Звʼязкова", "z@example.com", null));
+            .ReturnsAsync(new MemberModel(_selfMemberKey, _userKey, "Ірина", "Звʼязкова", "z@example.com", null));
         _members.Setup(m => m.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> keys, CancellationToken _) =>
-                keys.Select(key => new MemberSummaryModel(key, null, "Марко", "Бойко", "m@example.com", null)).ToList());
+                keys.Select(key => new MemberModel(key, null, "Марко", "Бойко", "m@example.com", null)).ToList());
         _scopes.Setup(s => s.GetLedGroupSourcesAsync(_userKey, _kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Leading([_ledGroup]));
         _reauth.Setup(r => r.GetSecurityStampAsync(_userKey, It.IsAny<CancellationToken>())).ReturnsAsync(Stamp);
         _jwt.Setup(j => j.GenerateArchiveDangerTicket(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<DateTime>()))
@@ -242,7 +242,7 @@ public class KurinArchiveHandlerTests
     [Fact]
     public async Task AnAdministratorWithNoMemberCard_IsNamedByTheAccount_WhenTheLeadershipIsTold()
     {
-        _members.Setup(m => m.FindByAccountAsync(_userKey, It.IsAny<CancellationToken>())).ReturnsAsync((MemberSummaryModel?)null);
+        _members.Setup(m => m.FindByAccountAsync(_userKey, It.IsAny<CancellationToken>())).ReturnsAsync((MemberModel?)null);
         _reauth.Setup(r => r.VerifyAsync(_userKey, "right", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ReauthenticationModel(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, Stamp, "Олена Адмін"));
         var events = new Mock<IDomainEventPublisher>();

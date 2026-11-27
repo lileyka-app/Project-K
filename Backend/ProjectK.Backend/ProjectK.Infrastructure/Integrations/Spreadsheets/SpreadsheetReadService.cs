@@ -8,7 +8,7 @@ namespace ProjectK.Infrastructure.Integrations.Spreadsheets;
 /// <inheritdoc />
 public sealed class SpreadsheetReadService : ISpreadsheetReadService
 {
-    public IReadOnlyList<SheetRowDto> Read(Stream content, int maxRows)
+    public IReadOnlyList<SheetItemDto> Read(Stream content, int maxRows)
     {
         using var workbook = new XLWorkbook(content);
         var sheet = workbook.Worksheets.FirstOrDefault();
@@ -24,7 +24,7 @@ public sealed class SpreadsheetReadService : ISpreadsheetReadService
         }
 
         var width = used.ColumnCount();
-        var rows = new List<SheetRowDto>();
+        var rows = new List<SheetItemDto>();
 
         foreach (var row in used.Rows())
         {
@@ -45,7 +45,7 @@ public sealed class SpreadsheetReadService : ISpreadsheetReadService
                 continue;
             }
 
-            rows.Add(new SheetRowDto(row.WorksheetRow().RowNumber(), cells));
+            rows.Add(new SheetItemDto(row.WorksheetRow().RowNumber(), cells));
         }
 
         return rows;

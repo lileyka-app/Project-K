@@ -27,7 +27,7 @@ public class ProbesCatalogController : ControllerBase
     /// Lists probe definitions.
     /// </summary>
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<ProbeSummaryDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IEnumerable<ProbeDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll()
     {
         var response = await _mediator.Send(new GetProbesQuery());

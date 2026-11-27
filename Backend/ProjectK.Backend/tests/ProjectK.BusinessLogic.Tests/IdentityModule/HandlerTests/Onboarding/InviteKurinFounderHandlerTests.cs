@@ -89,7 +89,7 @@ public class InviteKurinFounderHandlerTests
         _entry.IsKurinLeaderCandidate.Should().BeTrue();
         _entry.IsPreparatoryKurin.Should().BeFalse();
         _entry.VerificationStatus.Should().Be(WaitlistVerificationStatus.ApprovedForInvitation);
-        _entry.Source.Should().Be(WaitlistEntrySource.DirectAdd);
+        _entry.Source.Should().Be(WaitlistEntryOrigin.DirectAdd);
         _entry.ReviewedByUserKey.Should().Be(_adminKey);
         _entry.Email.Should().Be("founder@example.com");
         _entry.FirstName.Should().Be("Ореста");

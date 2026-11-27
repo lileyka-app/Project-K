@@ -205,7 +205,7 @@ public class AuthControllerTests
     public async Task CheckAccess_ShouldReturnOk_WhenMediatorReturnsTrue()
     {
         // Arrange
-        var request = new CheckEntityAccessRequest
+        var request = new CheckEntityPermissionRequest
         {
             EntityType = "TestEntity",
             EntityKey = "123",
@@ -214,7 +214,7 @@ public class AuthControllerTests
 
         var serviceResult = new ServiceResult<bool>(ResultType.Success, true);
 
-        _mediatorMock.Setup(m => m.Send(It.IsAny<CheckEntityAccessQuery>(), default))
+        _mediatorMock.Setup(m => m.Send(It.IsAny<CheckEntityPermissionQuery>(), default))
             .ReturnsAsync(serviceResult);
 
         // Act
@@ -226,7 +226,7 @@ public class AuthControllerTests
         Assert.True(boolValue);
 
         _mediatorMock.Verify(m => m.Send(
-            It.Is<CheckEntityAccessQuery>(q =>
+            It.Is<CheckEntityPermissionQuery>(q =>
                 q.EntityType == request.EntityType
                 && q.EntityKey == request.EntityKey
                 && q.ActiveKurinKey == null),

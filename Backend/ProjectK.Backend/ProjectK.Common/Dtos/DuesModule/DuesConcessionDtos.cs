@@ -117,7 +117,7 @@ public sealed record KraiConcessionReportDto
     public required string NumberLocale { get; init; }
     public required QuarterDto Quarter { get; init; }
     public required int KurinCount { get; init; }
-    public required IReadOnlyList<KraiConcessionReportRowDto> Concessions { get; init; }
+    public required IReadOnlyList<KraiConcessionReportItemDto> Concessions { get; init; }
 }
 
 /// <summary>
@@ -135,7 +135,7 @@ public sealed record KraiConcessionReportKurinDto
     public required decimal Reduction { get; init; }
 }
 
-public sealed record KraiConcessionReportRowDto
+public sealed record KraiConcessionReportItemDto
 {
     public required string Key { get; init; }
     public required string Name { get; init; }

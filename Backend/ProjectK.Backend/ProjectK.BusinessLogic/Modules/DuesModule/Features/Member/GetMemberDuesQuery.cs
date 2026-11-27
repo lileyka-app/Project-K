@@ -118,7 +118,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
                 .Select(a => new MemberDuesAccountDto
                 {
                     GroupKey = a.GroupKey,
-                    GroupName = a.GroupKey is { } ak ? groupNames.GetValueOrDefault(ak, "—") : DuesNamesModel.KurinBox,
+                    GroupName = a.GroupKey is { } ak ? groupNames.GetValueOrDefault(ak, "—") : DuesLabelsModel.KurinBox,
                     Standing = DuesAccountStandingRules.Of(hasLeft: standing is null, standsInThisGroup: a.GroupKey == currentGroup),
                     Quarters = a.Quarters.Select(q => new DuesAccountQuarterDto
                     {

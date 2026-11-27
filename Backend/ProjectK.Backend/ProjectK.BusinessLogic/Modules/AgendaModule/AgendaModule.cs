@@ -23,13 +23,13 @@ internal sealed class AgendaModule : IAgendaModule
     public Task<IReadOnlyList<AgendaViewerItemModel>> GetInWindowForViewerAsync(AgendaViewerContextModel viewer, AgendaWindowModel window, CancellationToken cancellationToken = default) =>
         _reads.GetInWindowForViewerAsync(viewer, window, cancellationToken);
 
-    public Task<IReadOnlyList<AgendaCategorySummaryModel>> GetCategoriesAsync(Guid kurinKey, bool includeArchived, CancellationToken cancellationToken = default) =>
+    public Task<IReadOnlyList<AgendaCategoryModel>> GetCategoriesAsync(Guid kurinKey, bool includeArchived, CancellationToken cancellationToken = default) =>
         _reads.GetCategoriesAsync(kurinKey, includeArchived, cancellationToken);
 
-    public Task<AgendaCategorySummaryModel?> FindCategoryAsync(Guid agendaCategoryKey, CancellationToken cancellationToken = default) =>
+    public Task<AgendaCategoryModel?> FindCategoryAsync(Guid agendaCategoryKey, CancellationToken cancellationToken = default) =>
         _reads.FindCategoryAsync(agendaCategoryKey, cancellationToken);
 
-    public Task<AgendaEventSummaryModel?> FindEventAsync(Guid agendaItemKey, CancellationToken cancellationToken = default) =>
+    public Task<AgendaEventModel?> FindEventAsync(Guid agendaItemKey, CancellationToken cancellationToken = default) =>
         _reads.FindEventAsync(agendaItemKey, cancellationToken);
 
     public Task<AgendaEventOccurrenceModel?> FindOccurrenceAsync(Guid kurinKey, Guid agendaItemKey, DateTime occurrenceStartUtc, TimeZoneInfo zone, CancellationToken cancellationToken = default) =>

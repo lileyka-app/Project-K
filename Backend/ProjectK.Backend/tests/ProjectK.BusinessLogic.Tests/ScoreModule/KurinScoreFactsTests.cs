@@ -64,11 +64,11 @@ public class KurinScoreFactsTests
 
         facts.Should().BeEquivalentTo(new[]
         {
-            new ScoreFactModel(SecondStay, ScoreSource.Skill, 0, new DateOnly(2026, 10, 1)),
-            new ScoreFactModel(SecondStay, ScoreSource.ProbePoint, 0, new DateOnly(2026, 10, 2)),
-            new ScoreFactModel(SecondStay, ScoreSource.Probe, 0, new DateOnly(2026, 10, 3)),
-            new ScoreFactModel(SecondStay, ScoreSource.Warning, 2, new DateOnly(2026, 10, 4)),
-            new ScoreFactModel(SecondStay, ScoreSource.Dues, 0, new DateOnly(2026, 9, 30))
+            new ScoreFactModel(SecondStay, ScoreOrigin.Skill, 0, new DateOnly(2026, 10, 1)),
+            new ScoreFactModel(SecondStay, ScoreOrigin.ProbePoint, 0, new DateOnly(2026, 10, 2)),
+            new ScoreFactModel(SecondStay, ScoreOrigin.Probe, 0, new DateOnly(2026, 10, 3)),
+            new ScoreFactModel(SecondStay, ScoreOrigin.Warning, 2, new DateOnly(2026, 10, 4)),
+            new ScoreFactModel(SecondStay, ScoreOrigin.Dues, 0, new DateOnly(2026, 9, 30))
         });
     }
 

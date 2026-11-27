@@ -29,7 +29,7 @@ internal sealed class GetAgendaItemsQueryHandler
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
+    private readonly IAgendaPermissionService _access;
     private readonly UserManager<AppUser> _userManager;
     private readonly TimeProvider _timeProvider;
     private readonly IKraiModule _profiles;
@@ -37,7 +37,7 @@ internal sealed class GetAgendaItemsQueryHandler
     private readonly AgendaRosterService _roster;
 
     public GetAgendaItemsQueryHandler(IUnitOfWork uow,
-        IKurinModule memberships, IAgendaAccessService access, UserManager<AppUser> userManager, TimeProvider timeProvider,
+        IKurinModule memberships, IAgendaPermissionService access, UserManager<AppUser> userManager, TimeProvider timeProvider,
         IKraiModule profiles, AgendaNameService names, AgendaRosterService roster)
     {
         _uow = uow;

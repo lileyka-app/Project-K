@@ -24,7 +24,7 @@ internal sealed class KraiProfileRevisionService
         _cache = cache;
     }
 
-    public static KraiProfileDocumentDto TryParse(string? json)
+    public static KraiProfileJsonDto TryParse(string? json)
     {
         try
         {
@@ -32,12 +32,12 @@ internal sealed class KraiProfileRevisionService
         }
         catch (System.Text.Json.JsonException)
         {
-            return new KraiProfileDocumentDto();
+            return new KraiProfileJsonDto();
         }
     }
 
     public async Task<ServiceResult<KraiProfileEditorDto>> SaveAsync(
-        string kraiCode, int baseRevision, KraiProfileDocumentDto document, string? note, CancellationToken cancellationToken)
+        string kraiCode, int baseRevision, KraiProfileJsonDto document, string? note, CancellationToken cancellationToken)
     {
         var code = Krai.NormalizeCode(kraiCode) ?? string.Empty;
         var krai = await _unitOfWork.Krais.GetAsync(code, cancellationToken);
@@ -72,7 +72,7 @@ internal sealed class KraiProfileRevisionService
         {
             KraiCode = code,
             Revision = current + 1,
-            SchemaVersion = KraiProfileDocumentDto.CurrentSchemaVersion,
+            SchemaVersion = KraiProfileJsonDto.CurrentSchemaVersion,
             Json = json,
             CreatedAtUtc = DateTime.UtcNow,
             CreatedByUserKey = _currentUser.UserId,

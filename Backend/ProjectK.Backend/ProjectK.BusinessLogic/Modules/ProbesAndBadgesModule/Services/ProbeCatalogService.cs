@@ -8,7 +8,7 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 /// <summary>The probe catalogue as the module shows it.</summary>
 internal interface IProbeCatalogService
 {
-    IReadOnlyList<ProbeSummaryDto> GetProbeSummaries();
+    IReadOnlyList<ProbeDto> GetProbeSummaries();
 
     GroupedProbeDto? GetGroupedProbeById(string probeId);
 }
@@ -26,7 +26,7 @@ internal sealed class ProbeCatalogService : IProbeCatalogService
         _cache = cache;
     }
 
-    public IReadOnlyList<ProbeSummaryDto> GetProbeSummaries()
+    public IReadOnlyList<ProbeDto> GetProbeSummaries()
     {
         // Keyed by the catalogue's version, so a new edition shows up with the fetch that brought it.
         return _cache.GetOrCreate($"catalog:probes:list:{_probesCatalog.Version}", entry =>

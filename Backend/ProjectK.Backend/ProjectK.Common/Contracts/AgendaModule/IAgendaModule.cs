@@ -28,16 +28,16 @@ public interface IAgendaModule
         CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's groups of events, by name, archived ones too when asked.</summary>
-    Task<IReadOnlyList<AgendaCategorySummaryModel>> GetCategoriesAsync(
+    Task<IReadOnlyList<AgendaCategoryModel>> GetCategoriesAsync(
         Guid kurinKey,
         bool includeArchived,
         CancellationToken cancellationToken = default);
 
     /// <summary>One group of events, of any kurin; null when there is none.</summary>
-    Task<AgendaCategorySummaryModel?> FindCategoryAsync(Guid agendaCategoryKey, CancellationToken cancellationToken = default);
+    Task<AgendaCategoryModel?> FindCategoryAsync(Guid agendaCategoryKey, CancellationToken cancellationToken = default);
 
     /// <summary>One event, of any kurin; null when there is none or it is a task.</summary>
-    Task<AgendaEventSummaryModel?> FindEventAsync(Guid agendaItemKey, CancellationToken cancellationToken = default);
+    Task<AgendaEventModel?> FindEventAsync(Guid agendaItemKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// One occurrence of an event of the kurin. Null when there is no such event here, it has no date,

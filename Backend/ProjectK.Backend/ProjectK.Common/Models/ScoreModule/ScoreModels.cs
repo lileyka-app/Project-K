@@ -7,7 +7,7 @@ namespace ProjectK.Common.Models.ScoreModule;
 /// score module asks for these; it does not read the tables they live in.
 /// </summary>
 /// <param name="Variant">The level for a пересторога; 0 otherwise.</param>
-public sealed record ScoreFactModel(Guid MembershipKey, ScoreSource Source, int Variant, DateOnly On);
+public sealed record ScoreFactModel(Guid MembershipKey, ScoreOrigin Source, int Variant, DateOnly On);
 
 /// <summary>One гурток's standing in a period.</summary>
 /// <param name="YouthPoints">Everything its youths earned while in it.</param>
@@ -32,7 +32,7 @@ public sealed record ScoreGroupTotalModel(
 public sealed record ScoreMemberModel(Guid MembershipKey, Guid? GroupKey, DateOnly JoinedOn, DateOnly? LeftOn);
 
 /// <summary>One person's points in a period — in one гурток, or in all of them.</summary>
-public sealed record ScoreMemberTotalModel(Guid MembershipKey, int Total, IReadOnlyDictionary<ScoreSource, int> BySource);
+public sealed record ScoreMemberTotalModel(Guid MembershipKey, int Total, IReadOnlyDictionary<ScoreOrigin, int> BySource);
 
 /// <summary>Days to total, both ends inclusive: a пластовий рік or a stage.</summary>
 public readonly record struct ScorePeriodModel(DateOnly From, DateOnly To)
@@ -41,4 +41,4 @@ public readonly record struct ScorePeriodModel(DateOnly From, DateOnly To)
 }
 
 /// <summary>Points earned once: who, for which гурток (if any), from where, when.</summary>
-public sealed record ScorePointsModel(Guid MembershipKey, Guid? GroupKey, ScoreSource Source, int Points, DateOnly On);
+public sealed record ScorePointsModel(Guid MembershipKey, Guid? GroupKey, ScoreOrigin Source, int Points, DateOnly On);

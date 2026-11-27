@@ -270,9 +270,9 @@ public class AuthController : ControllerBase
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("check-access")]
     [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]
-    public async Task<IActionResult> CheckAccess([FromBody] CheckEntityAccessRequest request)
+    public async Task<IActionResult> CheckAccess([FromBody] CheckEntityPermissionRequest request)
     {
-        var query = new CheckEntityAccessQuery
+        var query = new CheckEntityPermissionQuery
         {
             EntityType = request.EntityType,
             EntityKey = request.EntityKey,

@@ -15,14 +15,14 @@ internal static class IdentityDoor
 
     public static IIdentityModule Over(
         IIdentityModule? rest = null,
-        IResourceAccessService? access = null,
+        IResourcePermissionService? access = null,
         ICurrentPermissionsService? permissions = null,
         IResourceScopeReadService? scopes = null,
-        IKurinAccessPolicyService? policies = null,
-        IMemberFieldAccessService? fields = null,
+        IKurinCapabilitiesService? policies = null,
+        IMemberFieldMaskService? fields = null,
         IReauthenticationService? reauthentication = null,
         IAccountProvisioningService? accounts = null,
-        IAccessChangeService? changes = null)
+        IPermissionChangeService? changes = null)
     {
         var fallback = rest ?? Mock.Of<IIdentityModule>();
         return new BusinessLogic.Modules.IdentityModule.IdentityModule(

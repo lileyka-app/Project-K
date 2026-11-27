@@ -21,13 +21,13 @@ internal sealed class GetAgendaItemQueryHandler : IRequestHandler<GetAgendaItemQ
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
+    private readonly IAgendaPermissionService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly UserManager<AppUser> _userManager;
     private readonly AgendaNameService _names;
     private readonly AgendaRosterService _roster;
 
-    public GetAgendaItemQueryHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaAccessService access, ICurrentUserContext currentUser, UserManager<AppUser> userManager, AgendaNameService names, AgendaRosterService roster)
+    public GetAgendaItemQueryHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaPermissionService access, ICurrentUserContext currentUser, UserManager<AppUser> userManager, AgendaNameService names, AgendaRosterService roster)
     {
         _uow = uow;
         _kurin = memberships;
@@ -48,7 +48,7 @@ internal sealed class GetAgendaItemQueryHandler : IRequestHandler<GetAgendaItemQ
 
         var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
         // Not found rather than forbidden: an item one may not see is not confirmed to exist.
-        if (!AgendaAccessService.IsVisibleTo(item, viewer))
+        if (!AgendaPermissionService.IsVisibleTo(item, viewer))
         {
             return AgendaErrors.NotFound<AgendaItemDto>();
         }

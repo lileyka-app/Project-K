@@ -26,13 +26,13 @@ internal sealed class LoadTestLoginCommandHandler : IRequestHandler<LoadTestLogi
     private readonly IConfiguration _configuration;
     private readonly UserManager<AppUser> _userManager;
     private readonly IJwtService _jwtService;
-    private readonly IAccessContextService _access;
+    private readonly IPermissionContextService _access;
 
     public LoadTestLoginCommandHandler(
         IConfiguration configuration,
         UserManager<AppUser> userManager,
         IJwtService jwtService,
-        IAccessContextService access)
+        IPermissionContextService access)
     {
         _configuration = configuration;
         _userManager = userManager;

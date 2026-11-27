@@ -127,12 +127,12 @@ public class GroupProbeEditionHandlerTests
         var members = new Mock<IMemberModule>();
         members.Setup(x => x.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new MemberSummaryModel(held, null, "Олесь", "Коваль", "olesj@example.com", null),
-            new MemberSummaryModel(free, null, "Ірина", "Бойко", "iryna@example.com", null),
+            new MemberModel(held, null, "Олесь", "Коваль", "olesj@example.com", null),
+            new MemberModel(free, null, "Ірина", "Бойко", "iryna@example.com", null),
         ]);
         var access = new Mock<IIdentityModule>();
         access.Setup(x => x.CheckAccessAsync(ResourceType.GroupProbeEdition, ResourceAction.Update, _group.GroupKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
+            .ReturnsAsync(PermissionDecisionModel.Allow());
 
         var result = await new GetKurinProbeEditionsQueryHandler(_unitOfWork.Object, Standings(holds.Object, members.Object, access.Object))
             .Handle(new GetKurinProbeEditionsQuery(_kurin.KurinKey), CancellationToken.None);
@@ -161,7 +161,7 @@ public class GroupProbeEditionHandlerTests
             .ReturnsAsync(new Dictionary<Guid, MemberProbeEditionModel>());
         var access = new Mock<IIdentityModule>();
         access.Setup(x => x.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
+            .ReturnsAsync(PermissionDecisionModel.Allow());
 
         var result = await new GetKurinProbeEditionsQueryHandler(_unitOfWork.Object, Standings(holds.Object, Mock.Of<IMemberModule>(), access.Object))
             .Handle(new GetKurinProbeEditionsQuery(_kurin.KurinKey), CancellationToken.None);
@@ -179,7 +179,7 @@ public class GroupProbeEditionHandlerTests
             .ReturnsAsync(new Dictionary<Guid, MemberProbeEditionModel>());
         var access = new Mock<IIdentityModule>();
         access.Setup(x => x.CheckAccessAsync(ResourceType.GroupProbeEdition, ResourceAction.Update, _group.GroupKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
+            .ReturnsAsync(PermissionDecisionModel.Allow());
 
         var result = await new GetGroupProbeEditionsQueryHandler(_unitOfWork.Object, Standings(holds.Object, Mock.Of<IMemberModule>(), access.Object))
             .Handle(new GetGroupProbeEditionsQuery(_group.GroupKey), CancellationToken.None);
