@@ -61,8 +61,8 @@ internal sealed class ProbesAndBadgesModule : IProbesAndBadgesModule
 
     public BadgeDto? GetBadgeById(string id) => _badges.GetBadgeById(id);
 
-    public Task<IReadOnlyDictionary<Guid, ProbeEditionHoldModel>> GetEditionHoldsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default) =>
-        _lines.GetEditionHoldsAsync(memberKeys, cancellationToken);
+    public Task<IReadOnlyDictionary<Guid, MemberProbeEditionModel>> GetMemberProbeEditionsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default) =>
+        _lines.GetMemberProbeEditionsAsync(memberKeys, cancellationToken);
 
     public IReadOnlyList<CatalogProbeModel> GetCatalogProbes() => _catalog.GetCatalogProbes();
 

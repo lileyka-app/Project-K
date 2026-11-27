@@ -241,7 +241,6 @@ PrivateScoreEntryDto
 PrivateScoreEntryRepository
 PrivateScoreEntryRules
 PrivateScoreMemberDto
-ProbeEditionHoldModel
 ProbeLineRules
 ProbeProgressAuditEventDto
 ProbeProgressSummaryDto

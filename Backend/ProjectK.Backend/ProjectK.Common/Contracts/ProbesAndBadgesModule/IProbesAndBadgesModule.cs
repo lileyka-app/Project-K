@@ -63,7 +63,7 @@ public interface IProbesAndBadgesModule
     /// гурток chooses (they closed a probe past the first place in it), and who only has a probe under
     /// way. Only people with a probe closed or under way; someone with nothing started is absent.
     /// </summary>
-    Task<IReadOnlyDictionary<Guid, ProbeEditionHoldModel>> GetEditionHoldsAsync(
+    Task<IReadOnlyDictionary<Guid, MemberProbeEditionModel>> GetMemberProbeEditionsAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default);
 

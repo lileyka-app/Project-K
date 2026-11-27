@@ -56,25 +56,25 @@ internal sealed class MemberProbeLineService : IMemberProbeLineService
             : ProbeStart.WaitsForPrevious;
     }
 
-    public async Task<IReadOnlyDictionary<Guid, ProbeEditionHoldModel>> GetEditionHoldsAsync(
+    public async Task<IReadOnlyDictionary<Guid, MemberProbeEditionModel>> GetMemberProbeEditionsAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default)
     {
         if (memberKeys.Count == 0)
         {
-            return new Dictionary<Guid, ProbeEditionHoldModel>();
+            return new Dictionary<Guid, MemberProbeEditionModel>();
         }
 
         var catalog = _catalog.GetProbeSummaries();
         var rows = await _unitOfWork.ProbeProgresses.GetByMemberKeysAsync(memberKeys, cancellationToken);
 
-        var standings = new Dictionary<Guid, ProbeEditionHoldModel>();
+        var standings = new Dictionary<Guid, MemberProbeEditionModel>();
         foreach (var person in rows.GroupBy(row => row.MemberKey))
         {
             var statuses = Statuses(person);
             if (ProbeLineRules.HeldBy(catalog, statuses) is { } held)
             {
-                standings[person.Key] = new ProbeEditionHoldModel(person.Key, held.Edition, held.Title, IsHeld: true);
+                standings[person.Key] = new MemberProbeEditionModel(person.Key, held.Edition, held.Title, IsBound: true);
                 continue;
             }
 
@@ -84,7 +84,7 @@ internal sealed class MemberProbeLineService : IMemberProbeLineService
                 .FirstOrDefault();
             if (underWay is not null)
             {
-                standings[person.Key] = new ProbeEditionHoldModel(person.Key, underWay.Edition, underWay.Title, IsHeld: false);
+                standings[person.Key] = new MemberProbeEditionModel(person.Key, underWay.Edition, underWay.Title, IsBound: false);
             }
         }
 

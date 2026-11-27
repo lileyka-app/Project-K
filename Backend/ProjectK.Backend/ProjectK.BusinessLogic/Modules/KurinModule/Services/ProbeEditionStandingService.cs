@@ -18,20 +18,20 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 internal sealed class ProbeEditionStandingService
 {
     private readonly IProbesCatalogService _catalog;
-    private readonly IProbesAndBadgesModule _holds;
+    private readonly IProbesAndBadgesModule _progress;
     private readonly IMemberModule _members;
     private readonly IResourceAccessService _access;
     private readonly IMembershipDirectory _memberships;
 
     public ProbeEditionStandingService(
         IProbesCatalogService catalog,
-        IProbesAndBadgesModule holds,
+        IProbesAndBadgesModule progress,
         IMemberModule members,
         IResourceAccessService access,
         IMembershipDirectory memberships)
     {
         _catalog = catalog;
-        _holds = holds;
+        _progress = progress;
         _members = members;
         _access = access;
         _memberships = memberships;
@@ -50,7 +50,7 @@ internal sealed class ProbeEditionStandingService
             .GroupBy(membership => membership.GroupKey!.Value)
             .ToDictionary(group => group.Key, group => group.Select(membership => membership.MemberKey).Distinct().ToList());
         var everyone = youthByGroup.Values.SelectMany(keys => keys).Distinct().ToList();
-        var holds = await _holds.GetEditionHoldsAsync(everyone, cancellationToken);
+        var placed = await _progress.GetMemberProbeEditionsAsync(everyone, cancellationToken);
         var names = everyone.Count == 0
             ? new Dictionary<Guid, string>()
             : (await _members.GetByKeysAsync(everyone, cancellationToken)).ToDictionary(member => member.MemberKey, member => member.FullName);
@@ -61,7 +61,7 @@ internal sealed class ProbeEditionStandingService
             var canChange = (await _access.CheckAccessAsync(
                 ResourceType.GroupProbeEdition, ResourceAction.Update, group.GroupKey, cancellationToken)).IsAllowed;
             var members = youthByGroup.GetValueOrDefault(group.GroupKey, [])
-                .Select(memberKey => Standing(memberKey, names.GetValueOrDefault(memberKey, string.Empty), holds.GetValueOrDefault(memberKey)))
+                .Select(memberKey => Standing(memberKey, names.GetValueOrDefault(memberKey, string.Empty), placed.GetValueOrDefault(memberKey)))
                 .OrderBy(member => member.FullName, StringComparer.CurrentCulture)
                 .ToList();
             rows.Add(new GroupProbeEditionDto(group.GroupKey, group.Name, OfferedProbeEditionRules.Effective(editions, group.ProbeEdition), canChange, members));
@@ -70,8 +70,8 @@ internal sealed class ProbeEditionStandingService
         return new KurinProbeEditionsDto(editions, rows);
     }
 
-    private static GroupMemberStandingDto Standing(Guid memberKey, string fullName, ProbeEditionHoldModel? hold) =>
-        hold is null
+    private static GroupMemberStandingDto Standing(Guid memberKey, string fullName, MemberProbeEditionModel? placed) =>
+        placed is null
             ? new GroupMemberStandingDto(memberKey, fullName, HasStarted: false, Edition: null, ProbeTitle: null, IsHeld: false)
-            : new GroupMemberStandingDto(memberKey, fullName, HasStarted: true, hold.Edition, hold.ProbeTitle, hold.IsHeld);
+            : new GroupMemberStandingDto(memberKey, fullName, HasStarted: true, placed.Edition, placed.ProbeTitle, placed.IsBound);
 }

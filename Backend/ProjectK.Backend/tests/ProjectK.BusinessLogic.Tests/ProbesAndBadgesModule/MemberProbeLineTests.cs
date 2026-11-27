@@ -92,9 +92,9 @@ public class MemberProbeLineTests
     {
         Given(("probe-1", ProbeProgressStatus.Verified), ("probe-2", ProbeProgressStatus.InProgress));
 
-        var holds = await _line.GetEditionHoldsAsync([_memberKey]);
+        var holds = await _line.GetMemberProbeEditionsAsync([_memberKey]);
 
-        holds[_memberKey].Should().Be(new ProbeEditionHoldModel(_memberKey, null, "probe-1", IsHeld: true));
+        holds[_memberKey].Should().Be(new MemberProbeEditionModel(_memberKey, null, "probe-1", IsBound: true));
     }
 
     [Fact]
@@ -102,9 +102,9 @@ public class MemberProbeLineTests
     {
         Given(("probe-1", ProbeProgressStatus.InProgress));
 
-        var holds = await _line.GetEditionHoldsAsync([_memberKey]);
+        var holds = await _line.GetMemberProbeEditionsAsync([_memberKey]);
 
-        holds[_memberKey].Should().Be(new ProbeEditionHoldModel(_memberKey, null, "probe-1", IsHeld: false));
+        holds[_memberKey].Should().Be(new MemberProbeEditionModel(_memberKey, null, "probe-1", IsBound: false));
     }
 
     [Fact]
@@ -112,6 +112,6 @@ public class MemberProbeLineTests
     {
         Given(("probe-1", ProbeProgressStatus.NotStarted));
 
-        (await _line.GetEditionHoldsAsync([_memberKey])).Should().BeEmpty();
+        (await _line.GetMemberProbeEditionsAsync([_memberKey])).Should().BeEmpty();
     }
 }

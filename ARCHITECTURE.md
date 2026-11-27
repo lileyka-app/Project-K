@@ -196,7 +196,7 @@ BusinessLogic/Modules/<M>/
 | `IAgendaModule.GetFor…AccountAsync` | календар | як людина бачить агенду в кожному своєму курені (`AgendaKurinViewerModel`): «мої» задачі й події, обовʼязки |
 | `IIdentityModule` | акаунти й права | двері Identity над гранями рушія (`IResourceAccessService`, `ICurrentPermissions`, `IResourceScopeReader`, `IKurinAccessPolicyReader`, `IMemberFieldAccess`, `IReauthentication`, `IAccountProvisioningService`, `IAccessChangeStore`); імена акаунтів одним читанням (`GetAccountNamesAsync`, для історії профілю краю); чи вимагає інстанс MFA від проводу (`IsPrivilegedMfaRequiredAsync`, для `PrivilegedMfaEnforcementMiddleware`) |
 | `IProbesAndBadgesModule` | проби й вмілості | як далеко людина зайшла, підписані точки проби; що в курені підтверджено й підписано (для точкування) |
-| `IProbesAndBadgesModule.GetEditionHoldsAsync` | проби й вмілості | де в черзі проб стоїть кожен юнак (для налаштувань редакції) |
+| `IProbesAndBadgesModule.GetMemberProbeEditionsAsync` | проби й вмілості | де в черзі проб стоїть кожен юнак (для налаштувань редакції) |
 | `IBadgesCatalogService`, `IProbesCatalogService`, `IHonoursCatalogService` | каталог | фіксовані довідники вмілостей, проб і відзначень |
 | `IDuesModule` | вкладка | які квартали закриті без боргу (для точкування) |
 | `IKraiModule` | край | профіль краю чи куреня з усіма значеннями: вмілості, валюта, пояс, формат чисел, поля картки, вкладка (куди передають, пільги) |
@@ -295,7 +295,7 @@ BusinessLogic/Modules/<M>/
 |---|---|---|---|
 | `PlastLevel` | ступінь | | `Degree` (`CurrentDegreeModel`, `CatalogDegree`) |
 | `Probe` | проба | `ProbeProgress`, `ProbePointDto` | |
-| `ProbeEdition` | редакція проб | місце людини в редакціях — `MemberProbeEditionModel` (`IsBound`) | `IProbesAndBadgesModule.GetEditionHoldsAsync`, `ProbeEditionHoldModel` (`IsHeld`) |
+| `ProbeEdition` | редакція проб | місце людини в редакціях — `MemberProbeEditionModel` (`IsBound`) | |
 | `ThirdProbe` | третя проба | `ThirdProbeFile`, `ProbeProject` | |
 | `ProbeProjectReach` | охоплення проєкту (гурток, станиця, громада) | пластовий термін — лишається | |
 | `Badge` | вмілість | | |
