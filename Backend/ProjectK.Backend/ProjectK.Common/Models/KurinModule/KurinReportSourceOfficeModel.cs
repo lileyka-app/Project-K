@@ -12,6 +12,6 @@ public sealed record KurinReportSourceOfficeModel(
     Guid? GroupKey,
     string? Name,
     DateOnly? OfficeEndDate,
-    LeadershipRole Role,
+    OfficeRole Role,
     DateOnly StartDate,
     DateOnly? EndDate);

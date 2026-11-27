@@ -111,7 +111,7 @@ public partial class DemoDataSeeder
             ? total
             : Math.Clamp((int)Math.Round(total * fraction), 1, Math.Max(1, total));
 
-        var mentorRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        var mentorRole = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
         var firstSignature = window?.From ?? Later(person.JoinedAtUtc.AddDays(30), DaysAgo(540));
         var lastSignature = window?.To ?? DaysAgo(_random.Next(3, 40));
         if (lastSignature <= firstSignature)
@@ -160,7 +160,7 @@ public partial class DemoDataSeeder
         if (status == ProbeProgressStatus.Verified && verifier is not null)
         {
             var verifiedAt = Earlier(progress.CompletedAtUtc!.Value.AddDays(_random.Next(2, 14)), _now.AddHours(-1));
-            var verifierRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+            var verifierRole = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi);
             progress.VerifiedAtUtc = verifiedAt;
             progress.VerifiedByUserKey = verifier.UserKey;
             progress.VerifiedByName = verifier.FullName;
@@ -191,7 +191,7 @@ public partial class DemoDataSeeder
         };
 
         var taken = new HashSet<string>();
-        var mentorRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        var mentorRole = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
 
         for (var i = 0; i < confirmedCount; i++)
         {

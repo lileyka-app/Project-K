@@ -67,7 +67,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
                     .ToList(),
                 // Offices of this kurin only: a role held in another kurin is not this kurin's to
                 // show, and would be named by this kurin's own role names.
-                Offices = Context.LeadershipHistories
+                Offices = Context.Offices
                     .Where(h => h.MemberKey == x.Person.MemberKey
                         && h.EndDate == null
                         && h.Leadership.EndDate == null
@@ -194,7 +194,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
                 m.ProfilePhotoBlobName,
                 // Read as its two halves: the enums are stored as numbers, so the office is put
                 // together after the query.
-                Office = (from history in Context.LeadershipHistories
+                Office = (from history in Context.Offices
                           where history.MemberKey == m.MemberKey && history.EndDate == null
                           join office in Context.Leaderships
                               on history.LeadershipKey equals office.LeadershipKey
@@ -215,7 +215,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
                 row.MiddleName,
                 row.LastName,
                 row.ProfilePhotoBlobName,
-                row.Office is null ? null : new MemberOfficeModel(row.Office.Type, row.Office.Role)))
+                row.Office is null ? null : new OfficeModel(row.Office.Type, row.Office.Role)))
             .ToList();
     }
 

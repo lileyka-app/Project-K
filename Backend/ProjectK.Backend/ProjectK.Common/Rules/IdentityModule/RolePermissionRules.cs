@@ -150,13 +150,13 @@ public static class RolePermissionRules
     /// The offices <paramref name="roles"/> may put people into or take them out of. Only the head of
     /// each провід assigns, and never his own office — so a Писар cannot touch the Скарбник.
     /// </summary>
-    public static IReadOnlySet<(LeadershipType Type, LeadershipRole Role)> AssignableOffices(IEnumerable<string> roles)
+    public static IReadOnlySet<(LeadershipType Type, OfficeRole Role)> AssignableOffices(IEnumerable<string> roles)
     {
-        var assignable = new HashSet<(LeadershipType, LeadershipRole)>();
+        var assignable = new HashSet<(LeadershipType, OfficeRole)>();
         foreach (var role in roles)
         {
             if (role.Equals(SystemRoleRules.Admin, StringComparison.OrdinalIgnoreCase)
-                || role == SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi))
+                || role == SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi))
             {
                 foreach (var office in LeadershipOfficeRules.All())
                 {
@@ -168,7 +168,7 @@ public static class RolePermissionRules
 
             // The впорядник is who appoints a гурток's провід, its Гуртковий included. Which гуртки
             // is the resource check's business: Leadership:Update reaches only those he leads.
-            if (role == SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk))
+            if (role == SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk))
             {
                 foreach (var office in LeadershipOfficeRules.Grouping[LeadershipType.Group])
                 {
@@ -178,13 +178,13 @@ public static class RolePermissionRules
                 continue;
             }
 
-            if (role == SystemRoleRules.ForOffice(LeadershipType.Kurin, LeadershipRole.Kurinnuy))
+            if (role == SystemRoleRules.ForOffice(LeadershipType.Kurin, OfficeRole.Kurinnuy))
             {
-                AddBodyExceptHead(assignable, LeadershipType.Kurin, LeadershipRole.Kurinnuy);
+                AddBodyExceptHead(assignable, LeadershipType.Kurin, OfficeRole.Kurinnuy);
             }
-            else if (role == SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy))
+            else if (role == SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy))
             {
-                AddBodyExceptHead(assignable, LeadershipType.Group, LeadershipRole.Hurtkoviy);
+                AddBodyExceptHead(assignable, LeadershipType.Group, OfficeRole.Hurtkoviy);
             }
         }
 
@@ -233,55 +233,55 @@ public static class RolePermissionRules
             return AdminGrants;
         }
 
-        if (role == SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi))
         {
             return ZvyazkovyiGrants;
         }
 
         // An інструктор is the КВ without a гурток of his own: the same grants, and every OwnGroups
         // scope among them reaches nothing until a гурток is assigned, which makes him a впорядник.
-        if (role == SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk)
-            || role == SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Instruktor))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk)
+            || role == SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Instruktor))
         {
             return VykhovnykGrants;
         }
 
-        if (role == SystemRoleRules.ForOffice(LeadershipType.Kurin, LeadershipRole.Kurinnuy))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.Kurin, OfficeRole.Kurinnuy))
         {
             return KurinnyyGrants;
         }
 
-        if (role == SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy))
         {
             return HurtkovyyGrants;
         }
 
-        if (role == SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Skarbnyk))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Skarbnyk))
         {
             return GroupSkarbnykGrants;
         }
 
-        if (role == SystemRoleRules.ForOffice(LeadershipType.Kurin, LeadershipRole.Skarbnyk))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.Kurin, OfficeRole.Skarbnyk))
         {
             return KurinSkarbnykGrants;
         }
 
-        if (role == SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Suddya))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Suddya))
         {
             return GroupSuddyaGrants;
         }
 
-        if (role == SystemRoleRules.ForOffice(LeadershipType.Kurin, LeadershipRole.Suddya))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.Kurin, OfficeRole.Suddya))
         {
             return KurinSuddyaGrants;
         }
 
-        if (IsProvidOffice(role, LeadershipType.Kurin, LeadershipRole.Kurinnuy))
+        if (IsProvidOffice(role, LeadershipType.Kurin, OfficeRole.Kurinnuy))
         {
             return KurinProvidGrants;
         }
 
-        if (IsProvidOffice(role, LeadershipType.Group, LeadershipRole.Hurtkoviy))
+        if (IsProvidOffice(role, LeadershipType.Group, OfficeRole.Hurtkoviy))
         {
             return GroupProvidGrants;
         }
@@ -290,15 +290,15 @@ public static class RolePermissionRules
         return MemberGrants;
     }
 
-    private static bool IsProvidOffice(string role, LeadershipType type, LeadershipRole head) =>
+    private static bool IsProvidOffice(string role, LeadershipType type, OfficeRole head) =>
         LeadershipOfficeRules.Grouping[type]
             .Where(office => office != head)
             .Any(office => role == SystemRoleRules.ForOffice(type, office));
 
     private static void AddBodyExceptHead(
-        HashSet<(LeadershipType, LeadershipRole)> assignable,
+        HashSet<(LeadershipType, OfficeRole)> assignable,
         LeadershipType type,
-        LeadershipRole head)
+        OfficeRole head)
     {
         foreach (var office in LeadershipOfficeRules.Grouping[type].Where(office => office != head))
         {

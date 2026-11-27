@@ -2,12 +2,12 @@ using ProjectK.Common.Enums.KurinModule;
 
 namespace ProjectK.Common.Dtos.MemberModule;
 
-public class LeadershipHistoryDto
+public class OfficeDto
 {
     public Guid LeadershipHistoryKey { get; set; }
     public Guid MemberKey { get; set; }
     public Guid LeadershipKey { get; set; }
-    public LeadershipRole Role { get; set; }
+    public OfficeRole Role { get; set; }
     public LeadershipType? LeadershipType { get; set; }
     public string? GroupName { get; set; }
 

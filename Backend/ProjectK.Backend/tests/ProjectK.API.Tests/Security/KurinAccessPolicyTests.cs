@@ -12,9 +12,9 @@ namespace ProjectK.API.Tests.Security;
 /// </summary>
 public class KurinAccessPolicyTests
 {
-    private static readonly string Zvyazkovyi = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
-    private static readonly string Hurtkovyy = SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy);
+    private static readonly string Zvyazkovyi = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
+    private static readonly string Hurtkovyy = SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy);
 
     private static IEnumerable<string> EveryRole() =>
         LeadershipOfficeRules.All()

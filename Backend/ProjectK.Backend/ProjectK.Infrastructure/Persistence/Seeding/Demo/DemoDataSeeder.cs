@@ -79,7 +79,7 @@ public partial class DemoDataSeeder : IDemoDataSeeder
 
         // 1. Зв'язковий first: demo0 is the account the docs and the screenshot script sign in with.
         var zvyazkovyi = await CreateStaffAsync(kurinKey, birthYear: 1986, joinedYearsAgo: 2, cancellationToken);
-        SeatOffice(kvLeadership, zvyazkovyi.Key, LeadershipRole.Zvyazkovyi, new DateOnly(2024, 9, 1));
+        SeatOffice(kvLeadership, zvyazkovyi.Key, OfficeRole.Zvyazkovyi, new DateOnly(2024, 9, 1));
 
         // 2. Ordinary гуртки: the first six hold the гуртковий провід since last September.
         var sokolyYouth = await CreateYouthAsync(kurinKey, sokoly.GroupKey, 9, minAge: 14, maxAge: 16, minYearsInPlast: 2, maxYearsInPlast: 5, cancellationToken);
@@ -91,7 +91,7 @@ public partial class DemoDataSeeder : IDemoDataSeeder
         SeatOffices(levyLeadership, levyYouth, GroupOffices, new DateOnly(2025, 9, 1));
 
         // Last year's гуртковий of Соколи handed over: a closed row is what the history table shows.
-        SeatOffice(sokolyLeadership, sokolyYouth[6].Key, LeadershipRole.Hurtkoviy, new DateOnly(2024, 9, 1), new DateOnly(2025, 8, 31));
+        SeatOffice(sokolyLeadership, sokolyYouth[6].Key, OfficeRole.Hurtkoviy, new DateOnly(2024, 9, 1), new DateOnly(2025, 8, 31));
 
         // 3. Провідний гурток "Ведмеді": its members form the курінний провід.
         var vedmediYouth = await CreateYouthAsync(kurinKey, vedmedi.GroupKey, 8, minAge: 15, maxAge: 17, minYearsInPlast: 3, maxYearsInPlast: 5, cancellationToken);
@@ -103,7 +103,7 @@ public partial class DemoDataSeeder : IDemoDataSeeder
         foreach (var (group, sinceYears) in new[] { (sokoly, 3), (levy, 1), (vedmedi, 4) })
         {
             var mentor = await CreateStaffAsync(kurinKey, birthYear: _random.Next(1994, 2002), joinedYearsAgo: sinceYears, cancellationToken);
-            SeatOffice(kvLeadership, mentor.Key, LeadershipRole.Vykhovnyk, YearsAgo(sinceYears));
+            SeatOffice(kvLeadership, mentor.Key, OfficeRole.Vykhovnyk, YearsAgo(sinceYears));
             _dbContext.MentorAssignments.Add(new MentorAssignment
             {
                 MentorUserKey = mentor.UserKey,
@@ -114,10 +114,10 @@ public partial class DemoDataSeeder : IDemoDataSeeder
         }
 
         var instructor = await CreateStaffAsync(kurinKey, birthYear: 1990, joinedYearsAgo: 2, cancellationToken);
-        SeatOffice(kvLeadership, instructor.Key, LeadershipRole.Instruktor, YearsAgo(2));
+        SeatOffice(kvLeadership, instructor.Key, OfficeRole.Instruktor, YearsAgo(2));
 
         // 5. Two people who left: the реєстр has a «Колишні» section for a reason.
-        await CreateFormerAsync(kurinKey, sokoly.GroupKey, sokolyLeadership, LeadershipRole.Pysar, leftMonthsAgo: 4, cancellationToken);
+        await CreateFormerAsync(kurinKey, sokoly.GroupKey, sokolyLeadership, OfficeRole.Pysar, leftMonthsAgo: 4, cancellationToken);
         await CreateFormerAsync(kurinKey, levy.GroupKey, null, null, leftMonthsAgo: 11, cancellationToken);
 
         // 6. The archive: a гурток dissolved last year with its провід, and who held the kurin's roles before.

@@ -277,8 +277,8 @@ BusinessLogic/Modules/<M>/
 | `MembershipTransferKind.Move` / `.AlsoJoin` | «Перевести до нас» / «Прийняти ще й до нас» | у JSON `Move` ще `"Transfer"` | |
 | `UladChange` | запит на улади й числа | | |
 | `Leadership` | провід (куреня, гуртка, КВ) | `LeadershipType`: `Kurin`, `Group`, `Kv` | |
-| `Office` | роль у проводі, яку хтось обіймає | | `LeadershipHistory` (рядок), `MemberOfficeModel` (значення) |
-| `OfficeRole` | назва ролі (курінний, писар, Звʼязковий…) | | `LeadershipRole` |
+| `Office` | роль у проводі, яку хтось обіймає | рядок — `Office` (таблиця `LeadershipHistories`), значення — `OfficeModel`; ключ `LeadershipHistoryKey` і навігація `LeadershipHistories` лишаються, бо йдуть у JSON | |
+| `OfficeRole` | назва ролі (курінний, писар, Звʼязковий…) | | |
 | `MentorAssignment` | впорядник гуртка | | |
 | `Tag` | тег куреня | `KurinTag`, `MemberTag` | |
 | `Capability` | право в курені, налаштоване куренем | `KurinCapability` | |
@@ -404,7 +404,7 @@ HTTP
 ```
 активний курінь у токені            у якому курені людина зараз діє
         ↓ IOfficeDirectory           діловодства цього акаунта саме в цьому курені
-LeadershipRole + LeadershipType      діловодство, яке людина тримає
+OfficeRole + LeadershipType      діловодство, яке людина тримає
         ↓ SystemRoleRules.ForOffice()
 SystemRoleRules                      роль доступу, дзеркало діловодства
         ↓ RolePermissionRules + політика куреня (KurinCapabilityRules, Kurin.AccessPolicy)

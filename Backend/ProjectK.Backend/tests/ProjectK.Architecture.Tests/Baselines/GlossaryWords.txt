@@ -74,7 +74,6 @@ KurinAccessRules
 KurinCatalogViewModel
 KurinDuesSettings
 KurinEmblemReferenceReader
-KurinReportLeadershipHistoryModel
 KurinReportSourceAwardModel
 KurinReportSourceDataModel
 KurinReportSourceMemberModel
@@ -84,18 +83,12 @@ KurinReportSourceWarningModel
 KurinScoreSettings
 KurinTagSettings
 KurinTagSummaryModel
-LeadershipHistory
-LeadershipHistoryConfiguration
-LeadershipHistoryDto
-LeadershipHistoryMemberDto
-LeadershipRole
 LedGroupSourcesRowModel
 LifeStoryRowModel
 MemberDirectoryService
 MemberFieldAccessService
 MemberListRowModel
 MemberLookupRowModel
-MemberOfficeModel
 MemberPhotoReferenceReader
 MemberProbeLineService
 MemberSummaryModel

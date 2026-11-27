@@ -117,10 +117,10 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
     }
 
     /// <summary>Each kurin's own names for its roles, for the kurins the person held one in.</summary>
-    private async Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<LeadershipRole, string>>> RoleNamesAsync(
-        IEnumerable<LeadershipHistoryDto> offices, CancellationToken cancellationToken)
+    private async Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<OfficeRole, string>>> RoleNamesAsync(
+        IEnumerable<OfficeDto> offices, CancellationToken cancellationToken)
     {
-        var names = new Dictionary<Guid, IReadOnlyDictionary<LeadershipRole, string>>();
+        var names = new Dictionary<Guid, IReadOnlyDictionary<OfficeRole, string>>();
         foreach (var kurinKey in offices.Select(o => o.KurinKey).OfType<Guid>().Distinct())
         {
             if (await _kurins.GetRoleNamesAsync(kurinKey, cancellationToken) is { } own)
@@ -168,9 +168,9 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
     }
 
     private static LifeStoryRowModel OfficeRow(
-        LeadershipHistoryDto office,
+        OfficeDto office,
         IReadOnlyCollection<MembershipDto> memberships,
-        IReadOnlyDictionary<Guid, IReadOnlyDictionary<LeadershipRole, string>> roleNames)
+        IReadOnlyDictionary<Guid, IReadOnlyDictionary<OfficeRole, string>> roleNames)
     {
         var role = office.KurinKey is { } key && roleNames.TryGetValue(key, out var names) && names.TryGetValue(office.Role, out var own)
             ? own

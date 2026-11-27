@@ -102,10 +102,10 @@ public class LeadershipController : ControllerBase
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("histories/{leadershipKey:guid}")]
     [ResourceAuthorize(ResourceType.Leadership, ResourceAction.Read, "route:leadershipKey")]
-    [ProducesResponseType(typeof(IEnumerable<LeadershipHistoryMemberDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetLeadershipHistories(Guid leadershipKey)
+    [ProducesResponseType(typeof(IEnumerable<OfficeMemberDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetOffices(Guid leadershipKey)
     {
-        var request = new GetLeadershipHistoriesQuery(leadershipKey);
+        var request = new GetOfficesQuery(leadershipKey);
         var response = await _mediator.Send(request);
         return response.ToActionResult(this);
     }

@@ -70,11 +70,11 @@ public class ImpersonateRoleCommandHandlerTests
         return user;
     }
 
-    private void Holds(LeadershipRole role, Guid memberKey, AppUser? account)
+    private void Holds(OfficeRole role, Guid memberKey, AppUser? account)
     {
         _leaderships
             .Setup(r => r.GetActiveOfficeMemberKeysAsync(
-                It.Is<IReadOnlyCollection<LeadershipRole>>(roles => roles.Contains(role)), _kurinKey, null, It.IsAny<CancellationToken>()))
+                It.Is<IReadOnlyCollection<OfficeRole>>(roles => roles.Contains(role)), _kurinKey, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync([memberKey]);
         _members.Setup(d => d.FindAccountKeyAsync(memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(account?.Id);
     }
@@ -83,7 +83,7 @@ public class ImpersonateRoleCommandHandlerTests
     public async Task Handle_ShouldSignInAsTheOfficeHolder_InTheKurinOnScreen_AndHandBackATicket()
     {
         var zvyazkovyi = Account("zv@example.com");
-        Holds(LeadershipRole.Zvyazkovyi, Guid.NewGuid(), zvyazkovyi);
+        Holds(OfficeRole.Zvyazkovyi, Guid.NewGuid(), zvyazkovyi);
 
         var result = await Handler().Handle(new ImpersonateRoleCommand(DevRole.Zvyazkovyi, null), CancellationToken.None);
 
@@ -110,13 +110,13 @@ public class ImpersonateRoleCommandHandlerTests
             .ReturnsAsync([vykhovnyk.Id, kurinnyi.Id, hurtkovyi.Id]);
         _leaderships
             .Setup(r => r.GetActiveOfficesForAccountInKurinAsync(vykhovnyk.Id, _kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Vykhovnyk)]);
+            .ReturnsAsync([new OfficeModel(LeadershipType.KV, OfficeRole.Vykhovnyk)]);
         _leaderships
             .Setup(r => r.GetActiveOfficesForAccountInKurinAsync(kurinnyi.Id, _kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOfficeModel(LeadershipType.Kurin, LeadershipRole.Kurinnuy)]);
+            .ReturnsAsync([new OfficeModel(LeadershipType.Kurin, OfficeRole.Kurinnuy)]);
         _leaderships
             .Setup(r => r.GetActiveOfficesForAccountInKurinAsync(hurtkovyi.Id, _kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOfficeModel(LeadershipType.Group, LeadershipRole.Hurtkoviy)]);
+            .ReturnsAsync([new OfficeModel(LeadershipType.Group, OfficeRole.Hurtkoviy)]);
 
         var result = await Handler().Handle(new ImpersonateRoleCommand(DevRole.Member, null), CancellationToken.None);
 
@@ -127,7 +127,7 @@ public class ImpersonateRoleCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldSayWhenNobodyHoldsTheRole_WithAnAccount()
     {
-        Holds(LeadershipRole.Skarbnyk, Guid.NewGuid(), account: null);
+        Holds(OfficeRole.Skarbnyk, Guid.NewGuid(), account: null);
 
         var result = await Handler().Handle(new ImpersonateRoleCommand(DevRole.Skarbnyk, null), CancellationToken.None);
 
@@ -143,7 +143,7 @@ public class ImpersonateRoleCommandHandlerTests
         _kurins.Setup(r => r.GetByNumberAsync("ua", 1, It.IsAny<CancellationToken>())).ReturnsAsync(demo);
         var holder = Account("k@example.com");
         _leaderships
-            .Setup(r => r.GetActiveOfficeMemberKeysAsync(It.IsAny<IReadOnlyCollection<LeadershipRole>>(), demo.KurinKey, null, It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetActiveOfficeMemberKeysAsync(It.IsAny<IReadOnlyCollection<OfficeRole>>(), demo.KurinKey, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync([Guid.NewGuid()]);
         _members.Setup(d => d.FindAccountKeyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(holder.Id);
 

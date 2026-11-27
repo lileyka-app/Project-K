@@ -98,7 +98,7 @@ public sealed record MemberDto : IHasParentContacts, IMemberPersonalData, IHasCa
     /// <summary>Whether the person is 18 or older today; false without a date of birth. Filled only by the read of one person.</summary>
     public bool IsAdult { get; set; }
     public required ICollection<PlastLevelHistoryDto> PlastLevelHistories { get; set; }
-    public required ICollection<LeadershipHistoryDto> LeadershipHistories { get; set; }
+    public required ICollection<OfficeDto> LeadershipHistories { get; set; }
     public required ICollection<MemberWarningDto> Warnings { get; set; }
     public ICollection<MemberAwardDto> Awards { get; set; } = [];
     public required string? ProfilePhotoUrl { get; set; }

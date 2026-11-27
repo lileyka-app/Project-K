@@ -28,7 +28,7 @@ public sealed class UpsertLeadershipCommand : IRequest<ServiceResult<LeadershipD
     public Guid? EntityKey { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly? EndDate { get; set; }
-    public IEnumerable<LeadershipHistoryMemberDto> LeadershipHistoryMembers { get; set; }
+    public IEnumerable<OfficeMemberDto> OfficeMembers { get; set; }
 
     /// <summary>
     /// Set only by server-side flows that seat an office with no signed-in assigner — account
@@ -43,7 +43,7 @@ public sealed class UpsertLeadershipCommand : IRequest<ServiceResult<LeadershipD
         EntityKey = request.EntityKey;
         StartDate = request.StartDate;
         EndDate = request.EndDate;
-        LeadershipHistoryMembers = request.LeadershipHistories;
+        OfficeMembers = request.LeadershipHistories;
     }
     public UpsertLeadershipCommand(UpsertLeadershipRequest request, Guid leadershipKey)
     {
@@ -52,7 +52,7 @@ public sealed class UpsertLeadershipCommand : IRequest<ServiceResult<LeadershipD
         EntityKey = request.EntityKey;
         StartDate = request.StartDate;
         EndDate = request.EndDate;
-        LeadershipHistoryMembers = request.LeadershipHistories;
+        OfficeMembers = request.LeadershipHistories;
     }
 }
 
@@ -103,12 +103,12 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
             existing.Type = Enum.Parse<Common.Enums.KurinModule.LeadershipType>(request.Type!, ignoreCase: true);
             PlaceOnEntity(existing, request.EntityKey);
             moved = placedBefore != (existing.Type, existing.KurinKey, existing.GroupKey);
-            if (!request.SeatedBySystem && !MayAssignTouchedOffices(existing, request.LeadershipHistoryMembers, existing.Type))
+            if (!request.SeatedBySystem && !MayAssignTouchedOffices(existing, request.OfficeMembers, existing.Type))
             {
                 return ServiceResult<LeadershipDto>.Failure(ResultType.Forbidden, KurinErrors.OfficeNotAssignable, "You may not assign one of the roles this change touches.");
             }
 
-            officeChanges = ApplyLeadershipHistoryChanges(existing, request.LeadershipHistoryMembers, today);
+            officeChanges = ApplyOfficeChanges(existing, request.OfficeMembers, today);
             _unitOfWork.Leaderships.Update(existing, cancellationToken);
         }
         else
@@ -123,12 +123,12 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
             existing.EndDate = null;
             existing.Type = Enum.Parse<Common.Enums.KurinModule.LeadershipType>(request.Type!, ignoreCase: true);
             PlaceOnEntity(existing, request.EntityKey);
-            if (!request.SeatedBySystem && !MayAssignTouchedOffices(existing, request.LeadershipHistoryMembers, existing.Type))
+            if (!request.SeatedBySystem && !MayAssignTouchedOffices(existing, request.OfficeMembers, existing.Type))
             {
                 return ServiceResult<LeadershipDto>.Failure(ResultType.Forbidden, KurinErrors.OfficeNotAssignable, "You may not assign one of the roles this change touches.");
             }
 
-            officeChanges = ApplyLeadershipHistoryChanges(existing, request.LeadershipHistoryMembers, today);
+            officeChanges = ApplyOfficeChanges(existing, request.OfficeMembers, today);
             _unitOfWork.Leaderships.Add(existing, cancellationToken);
             isCreated = true;
         }
@@ -239,7 +239,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
     /// </summary>
     private bool MayAssignTouchedOffices(
         LeadershipEntity leadership,
-        IEnumerable<LeadershipHistoryMemberDto> requestedHistories,
+        IEnumerable<OfficeMemberDto> requestedHistories,
         LeadershipType type)
     {
         var assignable = RolePermissionRules.AssignableOffices(_currentUserContext.Roles);
@@ -248,7 +248,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
             .Where(history => history.EndDate == null)
             .ToList();
 
-        var touched = new HashSet<LeadershipRole>();
+        var touched = new HashSet<OfficeRole>();
         foreach (var activeHistory in active)
         {
             var isStillAssigned = requested.Any(assignment =>
@@ -272,14 +272,14 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
         return touched.All(role => assignable.Contains((type, role)));
     }
 
-    private static List<(LeadershipRole Role, Guid MemberKey)> ParseRequestedAssignments(
-        IEnumerable<LeadershipHistoryMemberDto> requestedHistories) =>
+    private static List<(OfficeRole Role, Guid MemberKey)> ParseRequestedAssignments(
+        IEnumerable<OfficeMemberDto> requestedHistories) =>
         requestedHistories
             .Where(history => history.EndDate == null)
             .Where(history => history.Member?.MemberKey is Guid memberKey && memberKey != Guid.Empty)
             .Where(history => !string.IsNullOrWhiteSpace(history.Role))
             .Select(history => (
-                Role: Enum.Parse<LeadershipRole>(history.Role, ignoreCase: true),
+                Role: Enum.Parse<OfficeRole>(history.Role, ignoreCase: true),
                 MemberKey: history.Member.MemberKey))
             .Distinct()
             .ToList();
@@ -288,13 +288,13 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
     /// Ends the holders the request no longer names and seats the new ones. Answers each role that
     /// changed hands, with who left it and who took it.
     /// </summary>
-    private static List<OfficeChange> ApplyLeadershipHistoryChanges(
+    private static List<OfficeChange> ApplyOfficeChanges(
         LeadershipEntity leadership,
-        IEnumerable<LeadershipHistoryMemberDto> requestedHistories,
+        IEnumerable<OfficeMemberDto> requestedHistories,
         DateOnly today)
     {
-        var touched = new Dictionary<LeadershipRole, OfficeChange>();
-        OfficeChange ChangeOf(LeadershipRole role)
+        var touched = new Dictionary<OfficeRole, OfficeChange>();
+        OfficeChange ChangeOf(OfficeRole role)
         {
             if (!touched.TryGetValue(role, out var change))
             {
@@ -311,7 +311,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
             .Where(history => !string.IsNullOrWhiteSpace(history.Role))
             .Select(history => new
             {
-                Role = Enum.Parse<LeadershipRole>(history.Role, ignoreCase: true),
+                Role = Enum.Parse<OfficeRole>(history.Role, ignoreCase: true),
                 MemberKey = history.Member.MemberKey
             })
             .Distinct()
@@ -345,7 +345,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
                 continue;
             }
 
-            leadership.LeadershipHistories.Add(new Common.Entities.KurinModule.LeadershipHistory
+            leadership.LeadershipHistories.Add(new Common.Entities.KurinModule.Office
             {
                 Leadership = leadership,
                 LeadershipKey = leadership.LeadershipKey,
@@ -361,5 +361,5 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
     }
 
     /// <summary>A role that changed hands: the people who left it and the people who took it.</summary>
-    private sealed record OfficeChange(LeadershipRole Role, List<Guid> Ended, List<Guid> Seated);
+    private sealed record OfficeChange(OfficeRole Role, List<Guid> Ended, List<Guid> Seated);
 }

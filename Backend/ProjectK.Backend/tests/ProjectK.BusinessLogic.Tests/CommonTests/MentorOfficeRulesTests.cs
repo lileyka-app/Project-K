@@ -1,18 +1,18 @@
 using FluentAssertions;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Rules.KurinModule;
-using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.CommonTests;
 
 public class MentorOfficeRulesTests
 {
-    private static readonly MemberOfficeModel Zvyazkovyi = new(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    private static readonly MemberOfficeModel Pysar = new(LeadershipType.Group, LeadershipRole.Pysar);
+    private static readonly OfficeModel Zvyazkovyi = new(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+    private static readonly OfficeModel Pysar = new(LeadershipType.Group, OfficeRole.Pysar);
 
-    private static MemberLookupRowModel Person(MemberOfficeModel? office, Guid? memberKey = null) =>
+    private static MemberLookupRowModel Person(OfficeModel? office, Guid? memberKey = null) =>
         new(memberKey ?? Guid.NewGuid(), Guid.NewGuid(), "Ім'я", null, "Прізвище", null, office);
 
     [Fact]

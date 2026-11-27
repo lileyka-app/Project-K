@@ -61,7 +61,7 @@ internal static class RegistryMapping
                 })
                 .ToList(),
             LeadershipHistories = row.Offices
-                .Select(office => new LeadershipHistoryDto
+                .Select(office => new OfficeDto
                 {
                     LeadershipHistoryKey = office.LeadershipHistoryKey,
                     MemberKey = office.MemberKey,

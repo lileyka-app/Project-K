@@ -49,15 +49,15 @@ public class ReviewNotificationRecipientResolverTests
             .Setup(x => x.GetOfficeHoldersAsync(_kurinKey, LeadershipType.KV, It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
-                Holder(_zvyazkovyi, LeadershipType.KV, LeadershipRole.Zvyazkovyi),
-                Holder(_vykhovnyk, LeadershipType.KV, LeadershipRole.Vykhovnyk)
+                Holder(_zvyazkovyi, LeadershipType.KV, OfficeRole.Zvyazkovyi),
+                Holder(_vykhovnyk, LeadershipType.KV, OfficeRole.Vykhovnyk)
             ]);
         _leaderships
             .Setup(x => x.GetOfficeHoldersAsync(_kurinKey, LeadershipType.Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([Holder(_kurinnyy, LeadershipType.Kurin, LeadershipRole.Kurinnuy)]);
+            .ReturnsAsync([Holder(_kurinnyy, LeadershipType.Kurin, OfficeRole.Kurinnuy)]);
         _leaderships
             .Setup(x => x.GetActiveOfficeMemberKeysAsync(
-                It.Is<IReadOnlyCollection<LeadershipRole>>(roles => roles.Contains(LeadershipRole.Hurtkoviy)),
+                It.Is<IReadOnlyCollection<OfficeRole>>(roles => roles.Contains(OfficeRole.Hurtkoviy)),
                 null,
                 _groupKey,
                 It.IsAny<CancellationToken>()))
@@ -80,8 +80,8 @@ public class ReviewNotificationRecipientResolverTests
         _resolver = new ReviewNotificationRecipientService(_unitOfWork.Object, _members.Object, _policies);
     }
 
-    private static MemberLookupRowModel Holder(Guid userKey, LeadershipType type, LeadershipRole role) =>
-        new(Guid.NewGuid(), userKey, "Ім'я", null, "Прізвище", null, new MemberOfficeModel(type, role));
+    private static MemberLookupRowModel Holder(Guid userKey, LeadershipType type, OfficeRole role) =>
+        new(Guid.NewGuid(), userKey, "Ім'я", null, "Прізвище", null, new OfficeModel(type, role));
 
     /// <summary>
     /// A виховник closed over the гурток but never seated in the КВ is its впорядник all the same, and

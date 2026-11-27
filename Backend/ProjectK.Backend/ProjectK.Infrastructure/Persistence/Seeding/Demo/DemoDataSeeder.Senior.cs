@@ -44,9 +44,9 @@ public partial class DemoDataSeeder
         }
 
         // The Order calls its писар «Скриптор»: same role, same rights, its own word.
-        orden.RoleNames = KurinRoleRules.Normalize(new Dictionary<string, string?> { [nameof(LeadershipRole.Pysar)] = "Скриптор" }, out _);
+        orden.RoleNames = KurinRoleRules.Normalize(new Dictionary<string, string?> { [nameof(OfficeRole.Pysar)] = "Скриптор" }, out _);
         var ordenLeadership = await EnsureLeadershipAsync(LeadershipType.Kurin, orden.KurinKey, null, new DateOnly(2025, 9, 1), cancellationToken);
-        SeatOffice(ordenLeadership, ordenMembers[1].MemberKey, LeadershipRole.Pysar, new DateOnly(2025, 9, 1));
+        SeatOffice(ordenLeadership, ordenMembers[1].MemberKey, OfficeRole.Pysar, new DateOnly(2025, 9, 1));
         await SeedOrdenCardsAsync(orden.KurinKey, ordenMembers, cancellationToken);
         await SeedOrdenAwardsAsync(orden.KurinKey, ordenLeader, ordenMembers, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -294,7 +294,7 @@ public partial class DemoDataSeeder
             cancellationToken);
 
         var kv = await EnsureLeadershipAsync(LeadershipType.KV, kurinKey, null, new DateOnly(2023, 9, 1), cancellationToken);
-        SeatOffice(kv, member.MemberKey, LeadershipRole.Zvyazkovyi, new DateOnly(2023, 9, 1));
+        SeatOffice(kv, member.MemberKey, OfficeRole.Zvyazkovyi, new DateOnly(2023, 9, 1));
         return member;
     }
 

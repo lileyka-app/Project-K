@@ -21,7 +21,7 @@ internal sealed class MembershipTransferNoticeService
     /// <summary>The accounts of the kurin's Звʼязкові.</summary>
     public async Task<IReadOnlyCollection<Guid>> ZvyazkoviAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var office = new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+        var office = new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi);
         return (await _unitOfWork.Leaderships.GetOfficeHoldersAsync(kurinKey, LeadershipType.KV, cancellationToken))
             .Where(holder => holder.UserKey.HasValue && holder.Office == office)
             .Select(holder => holder.UserKey!.Value)

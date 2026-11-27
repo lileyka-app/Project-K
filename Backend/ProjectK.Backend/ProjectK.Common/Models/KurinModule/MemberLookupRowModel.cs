@@ -14,4 +14,4 @@ public sealed record MemberLookupRowModel(
     string? MiddleName,
     string LastName,
     string? ProfilePhotoBlobName,
-    MemberOfficeModel? Office);
+    OfficeModel? Office);

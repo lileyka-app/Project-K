@@ -24,6 +24,6 @@ public sealed record KurinReportMemberModel(
     IReadOnlyList<KurinReportBadgeModel> ConfirmedBadges,
     IReadOnlyList<KurinReportWarningModel> ActiveWarnings,
     IReadOnlyList<KurinReportAwardModel> Awards,
-    IReadOnlyList<KurinReportLeadershipHistoryModel> LeadershipHistory,
+    IReadOnlyList<KurinReportOfficeModel> LeadershipHistory,
     /// <summary>The kurin's tags on this person, by name. Empty when the kurin has tags off.</summary>
     IReadOnlyList<string> Tags);

@@ -33,8 +33,8 @@ public class ArchiveNotificationHandlersTests
     public async Task OnlyLeadersStandingInTheKurin_AreTold_AndNotTheOneWhoTurnedItOn()
     {
         var leaderships = new Mock<ILeadershipRepository>();
-        var zvyazkovyi = new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-        var kurinnyi = new MemberOfficeModel(LeadershipType.Kurin, LeadershipRole.Kurinnuy);
+        var zvyazkovyi = new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+        var kurinnyi = new OfficeModel(LeadershipType.Kurin, OfficeRole.Kurinnuy);
         leaderships.Setup(l => l.GetOfficeHoldersAsync(_kurinKey, LeadershipType.KV, It.IsAny<CancellationToken>()))
             .ReturnsAsync([
                 Holder(_actor, zvyazkovyi),
@@ -62,6 +62,6 @@ public class ArchiveNotificationHandlersTests
         sent.Select(request => request.RecipientUserKey).Should().BeEquivalentTo([_otherZvyazkovyi, _kurinnyi]);
     }
 
-    private static MemberLookupRowModel Holder(Guid userKey, MemberOfficeModel office) =>
+    private static MemberLookupRowModel Holder(Guid userKey, OfficeModel office) =>
         new(Guid.NewGuid(), userKey, "Ім'я", null, "Прізвище", null, office);
 }

@@ -6,7 +6,7 @@ namespace ProjectK.Common.Entities.KurinModule;
 /// One person holding one role of a провід for a stretch of time. The person is named by key only:
 /// they belong to the member module, and the relationship is configured without a navigation.
 /// </summary>
-public class LeadershipHistory
+public class Office
 {
     public Guid LeadershipHistoryKey { get; set; }
 
@@ -15,7 +15,7 @@ public class LeadershipHistory
     public Guid LeadershipKey { get; set; }
     public Leadership Leadership { get; set; } = null!;
 
-    public LeadershipRole Role { get; set; }
+    public OfficeRole Role { get; set; }
 
     public DateOnly StartDate { get; set; }
     public DateOnly? EndDate { get; set; }

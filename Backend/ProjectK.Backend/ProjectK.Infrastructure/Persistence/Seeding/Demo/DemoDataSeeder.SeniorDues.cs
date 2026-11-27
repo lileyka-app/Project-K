@@ -32,7 +32,7 @@ public partial class DemoDataSeeder
         }
 
         var treasurer = members[0];
-        SeatOffice(leadership, treasurer.MemberKey, LeadershipRole.Skarbnyk, new DateOnly(2025, 9, 1));
+        SeatOffice(leadership, treasurer.MemberKey, OfficeRole.Skarbnyk, new DateOnly(2025, 9, 1));
 
         var usp = new KurinTag { KurinKey = orden.KurinKey, Name = "УСП", ColorHex = "#2F855A" };
         var ups = new KurinTag { KurinKey = orden.KurinKey, Name = "УПС", ColorHex = "#2B6CB0" };

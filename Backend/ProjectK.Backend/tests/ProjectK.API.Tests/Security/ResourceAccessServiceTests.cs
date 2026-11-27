@@ -18,8 +18,8 @@ public class ResourceAccessServiceTests
     // System roles that reproduce the historic tiers: Зв'язковий = whole-kurin manager,
     // Гуртковий = group leader, Member = plain user.
     private static readonly string AdminRole = SystemRoleRules.Admin;
-    private static readonly string ManagerRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    private static readonly string MentorRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly string ManagerRole = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+    private static readonly string MentorRole = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
     private static readonly string MemberRole = SystemRoleRules.Member;
 
     [Fact]

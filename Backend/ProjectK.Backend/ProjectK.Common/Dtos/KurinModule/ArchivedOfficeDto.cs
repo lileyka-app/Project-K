@@ -17,7 +17,7 @@ namespace ProjectK.Common.Dtos.KurinModule;
 public sealed record ArchivedOfficeDto(
     Guid HistoryKey,
     LeadershipType Type,
-    LeadershipRole Role,
+    OfficeRole Role,
     Guid MemberKey,
     string MemberName,
     DateOnly StartDate,

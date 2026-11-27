@@ -55,7 +55,7 @@ internal sealed class KurinModule : IKurinModule
     public Task<KurinTaskArchivePolicyModel?> GetTaskArchivePolicyAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         _kurins.GetTaskArchivePolicyAsync(kurinKey, cancellationToken);
 
-    public Task<IReadOnlyDictionary<LeadershipRole, string>?> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
+    public Task<IReadOnlyDictionary<OfficeRole, string>?> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         _kurins.GetRoleNamesAsync(kurinKey, cancellationToken);
 
     public Task<bool> HasGroupsAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
@@ -151,10 +151,10 @@ internal sealed class KurinModule : IKurinModule
     public Task<IReadOnlyCollection<MemberLookupDto>> GetLookupByKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         _memberships.GetLookupByKurinAsync(kurinKey, cancellationToken);
 
-    public Task<IReadOnlyCollection<MemberOfficeModel>> GetForAccountInKurinAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default) =>
+    public Task<IReadOnlyCollection<OfficeModel>> GetForAccountInKurinAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default) =>
         _offices.GetForAccountInKurinAsync(userKey, kurinKey, cancellationToken);
 
-    public Task<IReadOnlyList<LeadershipHistoryDto>> GetHeldByMemberAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
+    public Task<IReadOnlyList<OfficeDto>> GetHeldByMemberAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
         _offices.GetHeldByMemberAsync(memberKey, cancellationToken);
 
     public Task<IReadOnlyList<Guid>> GetLeadershipKeysForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default) =>

@@ -47,8 +47,8 @@ internal sealed class ArchiveDangerZoneEnteredEventHandler : INotificationHandle
 
     private async Task NotifyAsync(ArchiveDangerZoneEntered raised, CancellationToken cancellationToken)
     {
-        var zvyazkovyi = new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-        var kurinnyi = new MemberOfficeModel(LeadershipType.Kurin, LeadershipRole.Kurinnuy);
+        var zvyazkovyi = new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+        var kurinnyi = new OfficeModel(LeadershipType.Kurin, OfficeRole.Kurinnuy);
         var holders = (await _unitOfWork.Leaderships.GetOfficeHoldersAsync(raised.KurinKey, LeadershipType.KV, cancellationToken))
             .Where(holder => holder.Office == zvyazkovyi)
             .Concat((await _unitOfWork.Leaderships.GetOfficeHoldersAsync(raised.KurinKey, LeadershipType.Kurin, cancellationToken))

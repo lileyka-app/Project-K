@@ -145,12 +145,12 @@ public sealed class ResourceScopeRepositoryFactsTests : IDisposable
     {
         var leadership = new Leadership { LeadershipKey = Guid.NewGuid(), Type = LeadershipType.Group, GroupKey = groupKey, StartDate = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-1)) };
         _context.Leaderships.Add(leadership);
-        _context.LeadershipHistories.Add(new LeadershipHistory
+        _context.Offices.Add(new Office
         {
             LeadershipHistoryKey = Guid.NewGuid(),
             MemberKey = memberKey,
             LeadershipKey = leadership.LeadershipKey,
-            Role = LeadershipRole.Hurtkoviy,
+            Role = OfficeRole.Hurtkoviy,
             StartDate = leadership.StartDate,
             EndDate = endDate
         });

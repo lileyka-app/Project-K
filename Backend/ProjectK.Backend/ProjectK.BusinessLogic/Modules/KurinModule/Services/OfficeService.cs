@@ -17,7 +17,7 @@ internal sealed class OfficeService : IOfficeDirectory
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<IReadOnlyList<LeadershipHistoryDto>> GetHeldByMemberAsync(
+    public async Task<IReadOnlyList<OfficeDto>> GetHeldByMemberAsync(
         Guid memberKey,
         CancellationToken cancellationToken = default)
     {
@@ -31,10 +31,10 @@ internal sealed class OfficeService : IOfficeDirectory
     }
 
     /// <summary>An office the person held, named by its провід: the type, the гурток and the kurin it is in.</summary>
-    private static LeadershipHistoryDto ToCardDto(LeadershipHistory history, IReadOnlyDictionary<Guid, Group> groups)
+    private static OfficeDto ToCardDto(Office history, IReadOnlyDictionary<Guid, Group> groups)
     {
         var group = history.Leadership?.GroupKey is { } groupKey ? groups.GetValueOrDefault(groupKey) : null;
-        return new LeadershipHistoryDto
+        return new OfficeDto
         {
             LeadershipHistoryKey = history.LeadershipHistoryKey,
             MemberKey = history.MemberKey,
@@ -48,7 +48,7 @@ internal sealed class OfficeService : IOfficeDirectory
         };
     }
 
-    public async Task<IReadOnlyCollection<MemberOfficeModel>> GetForAccountInKurinAsync(
+    public async Task<IReadOnlyCollection<OfficeModel>> GetForAccountInKurinAsync(
         Guid userKey,
         Guid kurinKey,
         CancellationToken cancellationToken = default)

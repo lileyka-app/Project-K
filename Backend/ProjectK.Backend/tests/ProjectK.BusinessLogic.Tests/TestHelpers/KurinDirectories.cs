@@ -23,7 +23,7 @@ internal static class KurinDirectories
     }
 
     /// <summary>An office directory for a person who has held no office: their card lists none.</summary>
-    public static IOfficeDirectory WithoutOffices(params LeadershipHistoryDto[] held)
+    public static IOfficeDirectory WithoutOffices(params OfficeDto[] held)
     {
         var directory = new Mock<IOfficeDirectory>();
         directory.Setup(d => d.GetHeldByMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))

@@ -148,7 +148,7 @@ internal sealed class KurinReportDataService
         IReadOnlyDictionary<Guid, string> groupNamesByKey,
         IReadOnlyDictionary<Guid, IReadOnlyList<string>> mentoredGroupsByUserKey,
         IReadOnlyList<string> tagNames,
-        IReadOnlyDictionary<LeadershipRole, string> roleNames,
+        IReadOnlyDictionary<OfficeRole, string> roleNames,
         CancellationToken cancellationToken)
     {
         return new KurinReportMemberModel(
@@ -230,7 +230,7 @@ internal sealed class KurinReportDataService
             member.Offices
                 .Where(item => KurinReportRosterRules.BelongsToKurin(item, kurinKey, groupNamesByKey))
                 .OrderByDescending(item => item.StartDate)
-                .Select(item => new KurinReportLeadershipHistoryModel(
+                .Select(item => new KurinReportOfficeModel(
                     item.Type,
                     KurinReportRules.LeadershipType(item.Type),
                     item.Role,

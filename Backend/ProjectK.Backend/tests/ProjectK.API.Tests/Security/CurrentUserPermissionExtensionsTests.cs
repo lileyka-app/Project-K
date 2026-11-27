@@ -16,7 +16,7 @@ public class CurrentUserPermissionExtensionsTests
     private static ICurrentUserContext Zvyazkovyi()
     {
         var user = new Mock<ICurrentUserContext>();
-        user.SetupGet(x => x.Roles).Returns([SystemRoleRules.Member, SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
+        user.SetupGet(x => x.Roles).Returns([SystemRoleRules.Member, SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi)]);
         return user.Object;
     }
 

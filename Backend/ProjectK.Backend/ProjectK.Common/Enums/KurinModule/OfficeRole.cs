@@ -1,6 +1,6 @@
 namespace ProjectK.Common.Enums.KurinModule;
 
-public enum LeadershipRole
+public enum OfficeRole
 {
     Kurinnuy,
     Hurtkoviy,

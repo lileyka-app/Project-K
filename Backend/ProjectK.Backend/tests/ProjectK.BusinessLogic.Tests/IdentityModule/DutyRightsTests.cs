@@ -13,13 +13,13 @@ public class DutyRightsTests
     private static readonly Guid Led = Guid.NewGuid();
     private static readonly Guid Other = Guid.NewGuid();
 
-    private static DutyRightsModel Of(LeadershipType type, LeadershipRole role, params Guid[] led) =>
+    private static DutyRightsModel Of(LeadershipType type, OfficeRole role, params Guid[] led) =>
         new(RolePermissionRules.Resolve([SystemRoleRules.ForOffice(type, role)]), led.ToHashSet());
 
     [Fact]
     public void TheZvyazkovyi_SeesEverything_InTheKurin()
     {
-        var rights = Of(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+        var rights = Of(LeadershipType.KV, OfficeRole.Zvyazkovyi);
 
         rights.WholeKurin(ResourceType.BadgeProgress, ResourceAction.Update).Should().BeTrue();
         rights.WholeKurin(ResourceType.KurinDues, ResourceAction.Update).Should().BeTrue();
@@ -30,7 +30,7 @@ public class DutyRightsTests
     [Fact]
     public void AGroupSkarbnyk_SeesOnlyTheirOwnBox()
     {
-        var rights = Of(LeadershipType.Group, LeadershipRole.Skarbnyk, Led);
+        var rights = Of(LeadershipType.Group, OfficeRole.Skarbnyk, Led);
 
         rights.ForGroup(ResourceType.GroupDues, ResourceAction.Update, Led).Should().BeTrue();
         rights.ForGroup(ResourceType.GroupDues, ResourceAction.Update, Other).Should().BeFalse();
@@ -42,7 +42,7 @@ public class DutyRightsTests
     [Fact]
     public void AGroupSuddya_ScoresTheirGurtok_AndNothingElse()
     {
-        var rights = Of(LeadershipType.Group, LeadershipRole.Suddya, Led);
+        var rights = Of(LeadershipType.Group, OfficeRole.Suddya, Led);
 
         rights.ForAnyGroup(ResourceType.GroupScore, ResourceAction.Create).Should().BeTrue();
         rights.ForGroup(ResourceType.GroupScore, ResourceAction.Create, Other).Should().BeFalse();
@@ -52,7 +52,7 @@ public class DutyRightsTests
     // The office is held, but no гурток is led: the OwnGroups scope reaches nothing.
     [Fact]
     public void AnOwnGroupsRight_WithNoGurtokLed_ReachesNothing() =>
-        Of(LeadershipType.Group, LeadershipRole.Suddya).ForAnyGroup(ResourceType.GroupScore, ResourceAction.Create).Should().BeFalse();
+        Of(LeadershipType.Group, OfficeRole.Suddya).ForAnyGroup(ResourceType.GroupScore, ResourceAction.Create).Should().BeFalse();
 
     [Fact]
     public void AYouth_HasNoDuties()
@@ -72,6 +72,6 @@ public class DutyRightsTests
         var rights = new DutyRightsModel(RolePermissionRules.Resolve([PolicyAccess.Vykhovnyk], policy), new HashSet<Guid> { Led });
 
         rights.ForAnyGroup(ResourceType.BadgeProgress, ResourceAction.Update).Should().BeFalse();
-        Of(LeadershipType.KV, LeadershipRole.Vykhovnyk, Led).ForGroup(ResourceType.BadgeProgress, ResourceAction.Update, Led).Should().BeTrue();
+        Of(LeadershipType.KV, OfficeRole.Vykhovnyk, Led).ForGroup(ResourceType.BadgeProgress, ResourceAction.Update, Led).Should().BeTrue();
     }
 }

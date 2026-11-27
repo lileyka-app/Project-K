@@ -38,7 +38,7 @@ public class UpsertLeadershipHandlerTests
         {
             ProjectK.Common.Rules.IdentityModule.SystemRoleRules.ForOffice(
                 ProjectK.Common.Enums.KurinModule.LeadershipType.KV,
-                ProjectK.Common.Enums.KurinModule.LeadershipRole.Zvyazkovyi)
+                ProjectK.Common.Enums.KurinModule.OfficeRole.Zvyazkovyi)
         });
         _membersMock
             .Setup(m => m.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
@@ -79,7 +79,7 @@ public class UpsertLeadershipHandlerTests
         EntityKey = Guid.NewGuid(),
         StartDate = new DateOnly(2024, 1, 1),
         EndDate = null,
-        LeadershipHistories = new List<LeadershipHistoryMemberDto>()
+        LeadershipHistories = new List<OfficeMemberDto>()
     };
 
     private static Leadership BuildLeadershipEntity(Guid? key = null) => new()
@@ -228,11 +228,11 @@ public class UpsertLeadershipHandlerTests
 
         var requestDto = BuildRequest("kv");
         requestDto.EntityKey = existing.KurinKey;
-        requestDto.LeadershipHistories = new List<LeadershipHistoryMemberDto>
+        requestDto.LeadershipHistories = new List<OfficeMemberDto>
         {
             new()
             {
-                Role = LeadershipRole.Zvyazkovyi.ToString(),
+                Role = OfficeRole.Zvyazkovyi.ToString(),
                 Member = new MemberLookupDto
                 {
                     MemberKey = Guid.NewGuid(),
@@ -252,7 +252,7 @@ public class UpsertLeadershipHandlerTests
         var result = await _handler.Handle(command, CancellationToken.None);
 
         Assert.Equal(ResultType.Success, result.Type);
-        Assert.Contains(existing.LeadershipHistories, h => h.Role == LeadershipRole.Zvyazkovyi && h.EndDate == null);
+        Assert.Contains(existing.LeadershipHistories, h => h.Role == OfficeRole.Zvyazkovyi && h.EndDate == null);
     }
 
     [Theory]
@@ -270,11 +270,11 @@ public class UpsertLeadershipHandlerTests
 
         var requestDto = BuildRequest("kurin");
         requestDto.EntityKey = existing.KurinKey;
-        requestDto.LeadershipHistories = new List<LeadershipHistoryMemberDto>
+        requestDto.LeadershipHistories = new List<OfficeMemberDto>
         {
             new()
             {
-                Role = LeadershipRole.Skarbnyk.ToString(),
+                Role = OfficeRole.Skarbnyk.ToString(),
                 Member = new MemberLookupDto
                 {
                     MemberKey = Guid.NewGuid(),
@@ -297,13 +297,13 @@ public class UpsertLeadershipHandlerTests
     }
 
     [Theory]
-    [InlineData("KV.Vykhovnyk", LeadershipRole.Hurtkoviy, ResultType.Success)]
-    [InlineData("KV.Vykhovnyk", LeadershipRole.Skarbnyk, ResultType.Success)]
-    [InlineData("Group.Hurtkoviy", LeadershipRole.Hurtkoviy, ResultType.Forbidden)]
-    [InlineData("Group.Pysar", LeadershipRole.Hurtkoviy, ResultType.Forbidden)]
+    [InlineData("KV.Vykhovnyk", OfficeRole.Hurtkoviy, ResultType.Success)]
+    [InlineData("KV.Vykhovnyk", OfficeRole.Skarbnyk, ResultType.Success)]
+    [InlineData("Group.Hurtkoviy", OfficeRole.Hurtkoviy, ResultType.Forbidden)]
+    [InlineData("Group.Pysar", OfficeRole.Hurtkoviy, ResultType.Forbidden)]
     public async Task Handle_SeatingAGroupProvid_ShouldBeOpenToTheVporyadnyk(
         string callerRole,
-        LeadershipRole seated,
+        OfficeRole seated,
         ResultType expected)
     {
         _currentUserContextMock.Setup(x => x.Roles).Returns(new[] { callerRole });
@@ -314,7 +314,7 @@ public class UpsertLeadershipHandlerTests
 
         var requestDto = BuildRequest("group");
         requestDto.EntityKey = existing.GroupKey;
-        requestDto.LeadershipHistories = new List<LeadershipHistoryMemberDto>
+        requestDto.LeadershipHistories = new List<OfficeMemberDto>
         {
             new()
             {
@@ -343,24 +343,24 @@ public class UpsertLeadershipHandlerTests
         var existing = BuildLeadershipEntity();
         existing.Type = LeadershipType.Kurin;
         existing.KurinKey = Guid.NewGuid();
-        existing.LeadershipHistories.Add(new LeadershipHistory
+        existing.LeadershipHistories.Add(new Office
         {
             LeadershipHistoryKey = Guid.NewGuid(),
             LeadershipKey = existing.LeadershipKey,
             Leadership = existing,
             MemberKey = oldMemberKey,
-            Role = LeadershipRole.Kurinnuy,
+            Role = OfficeRole.Kurinnuy,
             StartDate = new DateOnly(2024, 1, 1),
             EndDate = null
         });
 
         var requestDto = BuildRequest("kurin");
         requestDto.EntityKey = existing.KurinKey;
-        requestDto.LeadershipHistories = new List<LeadershipHistoryMemberDto>
+        requestDto.LeadershipHistories = new List<OfficeMemberDto>
         {
             new()
             {
-                Role = LeadershipRole.Kurinnuy.ToString(),
+                Role = OfficeRole.Kurinnuy.ToString(),
                 Member = new MemberLookupDto
                 {
                     MemberKey = newMemberKey,
@@ -384,7 +384,7 @@ public class UpsertLeadershipHandlerTests
         Assert.Equal(today, existing.LeadershipHistories.Single(h => h.MemberKey == oldMemberKey).EndDate);
 
         var newHistory = Assert.Single(existing.LeadershipHistories, h => h.MemberKey == newMemberKey);
-        Assert.Equal(LeadershipRole.Kurinnuy, newHistory.Role);
+        Assert.Equal(OfficeRole.Kurinnuy, newHistory.Role);
         Assert.Equal(today, newHistory.StartDate);
         Assert.Null(newHistory.EndDate);
     }
@@ -396,10 +396,10 @@ public class UpsertLeadershipHandlerTests
         var newMemberKey = Guid.NewGuid();
         var stayingMemberKey = Guid.NewGuid();
         var existing = LeadershipHeldBy(
-            (LeadershipRole.Kurinnuy, oldMemberKey),
-            (LeadershipRole.Pysar, stayingMemberKey));
+            (OfficeRole.Kurinnuy, oldMemberKey),
+            (OfficeRole.Pysar, stayingMemberKey));
         var command = new UpsertLeadershipCommand(
-            RequestSeating(existing, (LeadershipRole.Kurinnuy, newMemberKey), (LeadershipRole.Pysar, stayingMemberKey)),
+            RequestSeating(existing, (OfficeRole.Kurinnuy, newMemberKey), (OfficeRole.Pysar, stayingMemberKey)),
             existing.LeadershipKey);
         _unitOfWorkMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(2);
 
@@ -421,10 +421,10 @@ public class UpsertLeadershipHandlerTests
         _firstNames[oldMemberKey] = "Тарас";
         _firstNames[newMemberKey] = "Ореста";
         var existing = LeadershipHeldBy(
-            (LeadershipRole.Kurinnuy, oldMemberKey),
-            (LeadershipRole.Pysar, stayingMemberKey));
+            (OfficeRole.Kurinnuy, oldMemberKey),
+            (OfficeRole.Pysar, stayingMemberKey));
         var command = new UpsertLeadershipCommand(
-            RequestSeating(existing, (LeadershipRole.Kurinnuy, newMemberKey), (LeadershipRole.Pysar, stayingMemberKey)),
+            RequestSeating(existing, (OfficeRole.Kurinnuy, newMemberKey), (OfficeRole.Pysar, stayingMemberKey)),
             existing.LeadershipKey);
         _unitOfWorkMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(2);
 
@@ -444,7 +444,7 @@ public class UpsertLeadershipHandlerTests
     public async Task Handle_ShouldRecordARoleLeftEmpty_AboutTheOneWhoLeftIt()
     {
         var memberKey = Guid.NewGuid();
-        var existing = LeadershipHeldBy((LeadershipRole.Pysar, memberKey));
+        var existing = LeadershipHeldBy((OfficeRole.Pysar, memberKey));
         var command = new UpsertLeadershipCommand(RequestSeating(existing), existing.LeadershipKey);
         _unitOfWorkMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
@@ -461,7 +461,7 @@ public class UpsertLeadershipHandlerTests
     public async Task Handle_ShouldRecordTheRole_AsTheKurinNamesIt()
     {
         var memberKey = Guid.NewGuid();
-        var existing = LeadershipHeldBy((LeadershipRole.Pysar, memberKey));
+        var existing = LeadershipHeldBy((OfficeRole.Pysar, memberKey));
         _kurinsMock.Setup(k => k.GetByKeyAsync(existing.KurinKey!.Value, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Kurin(5, Ulad.USP) { KurinKey = existing.KurinKey!.Value, RoleNames = """{"Pysar":"Скриптор"}""" });
         var command = new UpsertLeadershipCommand(RequestSeating(existing), existing.LeadershipKey);
@@ -476,9 +476,9 @@ public class UpsertLeadershipHandlerTests
     public async Task Handle_ShouldMarkNobody_WhenTheSameHoldersAreResubmitted()
     {
         var memberKey = Guid.NewGuid();
-        var existing = LeadershipHeldBy((LeadershipRole.Kurinnuy, memberKey));
+        var existing = LeadershipHeldBy((OfficeRole.Kurinnuy, memberKey));
         var command = new UpsertLeadershipCommand(
-            RequestSeating(existing, (LeadershipRole.Kurinnuy, memberKey)),
+            RequestSeating(existing, (OfficeRole.Kurinnuy, memberKey)),
             existing.LeadershipKey);
         _unitOfWorkMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
@@ -493,8 +493,8 @@ public class UpsertLeadershipHandlerTests
     public async Task Handle_ShouldMarkEverySittingHolder_WhenTheProvidMovesToAnotherKurin()
     {
         var memberKey = Guid.NewGuid();
-        var existing = LeadershipHeldBy((LeadershipRole.Kurinnuy, memberKey));
-        var request = RequestSeating(existing, (LeadershipRole.Kurinnuy, memberKey));
+        var existing = LeadershipHeldBy((OfficeRole.Kurinnuy, memberKey));
+        var request = RequestSeating(existing, (OfficeRole.Kurinnuy, memberKey));
         request.EntityKey = Guid.NewGuid();
         var command = new UpsertLeadershipCommand(request, existing.LeadershipKey);
         _unitOfWorkMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
@@ -506,14 +506,14 @@ public class UpsertLeadershipHandlerTests
         Assert.Empty(_journal.Entries);
     }
 
-    private Leadership LeadershipHeldBy(params (LeadershipRole Role, Guid MemberKey)[] holders)
+    private Leadership LeadershipHeldBy(params (OfficeRole Role, Guid MemberKey)[] holders)
     {
         var existing = BuildLeadershipEntity();
         existing.Type = LeadershipType.Kurin;
         existing.KurinKey = Guid.NewGuid();
         foreach (var (role, memberKey) in holders)
         {
-            existing.LeadershipHistories.Add(new LeadershipHistory
+            existing.LeadershipHistories.Add(new Office
             {
                 LeadershipHistoryKey = Guid.NewGuid(),
                 LeadershipKey = existing.LeadershipKey,
@@ -531,12 +531,12 @@ public class UpsertLeadershipHandlerTests
         return existing;
     }
 
-    private static UpsertLeadershipRequest RequestSeating(Leadership existing, params (LeadershipRole Role, Guid MemberKey)[] holders)
+    private static UpsertLeadershipRequest RequestSeating(Leadership existing, params (OfficeRole Role, Guid MemberKey)[] holders)
     {
         var request = BuildRequest("kurin");
         request.EntityKey = existing.KurinKey;
         request.LeadershipHistories = holders
-            .Select(holder => new LeadershipHistoryMemberDto
+            .Select(holder => new OfficeMemberDto
             {
                 Role = holder.Role.ToString(),
                 Member = new MemberLookupDto { MemberKey = holder.MemberKey, FirstName = "A", LastName = "B" }
@@ -618,18 +618,18 @@ public class UpsertLeadershipHandlerTests
         var seatedKey = Guid.NewGuid();
         var requestedHistoryKey = Guid.NewGuid();
         var requestDto = BuildRequest("kurin");
-        requestDto.LeadershipHistories = new List<LeadershipHistoryMemberDto>
+        requestDto.LeadershipHistories = new List<OfficeMemberDto>
         {
             new()
             {
                 LeadershipHistoryKey = requestedHistoryKey,
-                Role = LeadershipRole.Pysar.ToString(),
+                Role = OfficeRole.Pysar.ToString(),
                 StartDate = new DateOnly(2001, 1, 1),
                 Member = new MemberLookupDto { MemberKey = seatedKey, FirstName = "Seated", LastName = "Member" }
             },
             new()
             {
-                Role = LeadershipRole.Skarbnyk.ToString(),
+                Role = OfficeRole.Skarbnyk.ToString(),
                 EndDate = new DateOnly(2002, 1, 1),
                 Member = new MemberLookupDto { MemberKey = Guid.NewGuid(), FirstName = "Gone", LastName = "Member" }
             }
@@ -645,7 +645,7 @@ public class UpsertLeadershipHandlerTests
         Assert.Equal(ResultType.Created, result.Type);
         var holder = Assert.Single(added!.LeadershipHistories);
         Assert.Equal(seatedKey, holder.MemberKey);
-        Assert.Equal(LeadershipRole.Pysar, holder.Role);
+        Assert.Equal(OfficeRole.Pysar, holder.Role);
         Assert.NotEqual(requestedHistoryKey, holder.LeadershipHistoryKey);
         Assert.Equal(DateOnly.FromDateTime(DateTime.UtcNow), holder.StartDate);
         Assert.Null(holder.EndDate);

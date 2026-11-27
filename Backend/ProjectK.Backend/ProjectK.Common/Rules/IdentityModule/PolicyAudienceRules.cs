@@ -29,27 +29,27 @@ public static class PolicyAudienceRules
     private static PolicyAudience? Of(string role)
     {
         if (role.Equals(SystemRoleRules.Admin, StringComparison.OrdinalIgnoreCase)
-            || role == SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi))
+            || role == SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi))
         {
             return PolicyAudience.Zvyazkovyi;
         }
 
-        if (role == SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk))
         {
             return PolicyAudience.Vykhovnyk;
         }
 
-        if (role == SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Instruktor))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Instruktor))
         {
             return PolicyAudience.Instruktor;
         }
 
-        if (role == SystemRoleRules.ForOffice(LeadershipType.Kurin, LeadershipRole.Kurinnuy))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.Kurin, OfficeRole.Kurinnuy))
         {
             return PolicyAudience.Kurinnyy;
         }
 
-        if (role == SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy))
+        if (role == SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy))
         {
             return PolicyAudience.Hurtkovyy;
         }

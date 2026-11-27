@@ -59,7 +59,7 @@ public class AccessContextResolverTests
         return user;
     }
 
-    private void HoldsInKurin(AppUser user, Guid kurinKey, params MemberOfficeModel[] offices) =>
+    private void HoldsInKurin(AppUser user, Guid kurinKey, params OfficeModel[] offices) =>
         _offices
             .Setup(d => d.GetForAccountInKurinAsync(user.Id, kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(offices);
@@ -84,13 +84,13 @@ public class AccessContextResolverTests
         var kurinKey = Guid.NewGuid();
         var user = Account();
         BelongsTo(user, (kurinKey, DateTime.UtcNow.AddYears(-1)));
-        HoldsInKurin(user, kurinKey, new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Vykhovnyk));
+        HoldsInKurin(user, kurinKey, new OfficeModel(LeadershipType.KV, OfficeRole.Vykhovnyk));
 
         var access = await _resolver.ResolveAsync(user);
 
         access.KurinKey.Should().Be(kurinKey);
         access.Roles.Should().BeEquivalentTo(
-            [SystemRoleRules.Member, SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk)]);
+            [SystemRoleRules.Member, SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk)]);
     }
 
     [Fact]
@@ -100,7 +100,7 @@ public class AccessContextResolverTests
         var steppedInto = Guid.NewGuid();
         var user = Account(activeKurinKey: steppedInto, isAdmin: true);
         BelongsTo(user, (ownKurin, DateTime.UtcNow.AddYears(-1)));
-        HoldsInKurin(user, ownKurin, new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi));
+        HoldsInKurin(user, ownKurin, new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi));
         HoldsInKurin(user, steppedInto);
 
         var access = await _resolver.ResolveAsync(user);
@@ -146,12 +146,12 @@ public class AccessContextResolverTests
         var kurinKey = Guid.NewGuid();
         var user = Account();
         BelongsTo(user, (kurinKey, DateTime.UtcNow.AddYears(-1)));
-        HoldsInKurin(user, kurinKey, new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Vykhovnyk));
+        HoldsInKurin(user, kurinKey, new OfficeModel(LeadershipType.KV, OfficeRole.Vykhovnyk));
 
         var access = await _resolver.ResolveAsync(user);
 
         access.KurinKey.Should().Be(kurinKey);
-        access.Roles.Should().Contain(SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk));
+        access.Roles.Should().Contain(SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk));
     }
 
     /// <summary>An explicit choice is never second-guessed by the memberships.</summary>
@@ -179,13 +179,13 @@ public class AccessContextResolverTests
         var joinedLater = Guid.NewGuid();
         var user = Account();
         BelongsTo(user, (withOffice, DateTime.UtcNow.AddYears(-3)), (joinedLater, DateTime.UtcNow.AddMonths(-1)));
-        HoldsInKurin(user, withOffice, new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Vykhovnyk));
+        HoldsInKurin(user, withOffice, new OfficeModel(LeadershipType.KV, OfficeRole.Vykhovnyk));
         HoldsInKurin(user, joinedLater);
 
         var access = await _resolver.ResolveAsync(user);
 
         access.KurinKey.Should().Be(withOffice);
-        access.Roles.Should().Contain(SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk));
+        access.Roles.Should().Contain(SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk));
     }
 
     /// <summary>Holding nothing anywhere: the newest, so they land somewhere real rather than nowhere.</summary>
@@ -216,12 +216,12 @@ public class AccessContextResolverTests
         var user = Account(activeKurinKey: gone);
         _kurins.Setup(r => r.ExistsAsync(gone, It.IsAny<CancellationToken>())).ReturnsAsync(false);
         BelongsTo(user, (real, DateTime.UtcNow.AddYears(-1)));
-        HoldsInKurin(user, real, new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Vykhovnyk));
+        HoldsInKurin(user, real, new OfficeModel(LeadershipType.KV, OfficeRole.Vykhovnyk));
 
         var access = await _resolver.ResolveAsync(user);
 
         access.KurinKey.Should().Be(real);
-        access.Roles.Should().Contain(SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk));
+        access.Roles.Should().Contain(SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk));
         _offices.Verify(
             d => d.GetForAccountInKurinAsync(user.Id, gone, It.IsAny<CancellationToken>()),
             Times.Never);

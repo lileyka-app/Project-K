@@ -22,7 +22,7 @@ public interface IKurinDirectory
     Task<KurinTaskArchivePolicyModel?> GetTaskArchivePolicyAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's own names for its roles, every role named; null when there is no such kurin.</summary>
-    Task<IReadOnlyDictionary<LeadershipRole, string>?> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<OfficeRole, string>?> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>Whether the kurin has гуртки: every kurin but a senior one; true for a kurin there is no record of.</summary>
     Task<bool> HasGroupsAsync(Guid kurinKey, CancellationToken cancellationToken = default);

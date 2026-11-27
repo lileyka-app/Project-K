@@ -127,12 +127,12 @@ public partial class DemoDataSeeder
         var berkutyLeadership = await EnsureLeadershipAsync(LeadershipType.Group, null, berkuty.GroupKey, new DateOnly(2021, 9, 1), cancellationToken);
         berkutyLeadership.EndDate = dissolvedOn;
 
-        await CreateFormerAsync(kurinKey, berkuty.GroupKey, berkutyLeadership, LeadershipRole.Hurtkoviy, leftMonthsAgo: 14, cancellationToken, new DateOnly(2022, 9, 1));
+        await CreateFormerAsync(kurinKey, berkuty.GroupKey, berkutyLeadership, OfficeRole.Hurtkoviy, leftMonthsAgo: 14, cancellationToken, new DateOnly(2022, 9, 1));
         var movedOn = await CreateFormerAsync(kurinKey, berkuty.GroupKey, null, null, leftMonthsAgo: 6, cancellationToken);
-        await CreateFormerAsync(kurinKey, sokoly.GroupKey, kurinLeadership, LeadershipRole.Pysar, leftMonthsAgo: 20, cancellationToken, new DateOnly(2022, 9, 1));
-        SeatOffice(berkutyLeadership, movedOn.MemberKey, LeadershipRole.Pysar, new DateOnly(2023, 9, 1), dissolvedOn);
-        SeatOffice(kurinLeadership, vedmediYouth[^1].Key, LeadershipRole.Skarbnyk, new DateOnly(2023, 9, 1), new DateOnly(2025, 8, 31));
-        SeatOffice(kvLeadership, instructor.Key, LeadershipRole.Zvyazkovyi, new DateOnly(2021, 9, 1), new DateOnly(2024, 8, 31));
+        await CreateFormerAsync(kurinKey, sokoly.GroupKey, kurinLeadership, OfficeRole.Pysar, leftMonthsAgo: 20, cancellationToken, new DateOnly(2022, 9, 1));
+        SeatOffice(berkutyLeadership, movedOn.MemberKey, OfficeRole.Pysar, new DateOnly(2023, 9, 1), dissolvedOn);
+        SeatOffice(kurinLeadership, vedmediYouth[^1].Key, OfficeRole.Skarbnyk, new DateOnly(2023, 9, 1), new DateOnly(2025, 8, 31));
+        SeatOffice(kvLeadership, instructor.Key, OfficeRole.Zvyazkovyi, new DateOnly(2021, 9, 1), new DateOnly(2024, 8, 31));
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         // The one who moved on went from «Беркути» to «Соколи» when the гурток was dissolved.
@@ -179,7 +179,7 @@ public partial class DemoDataSeeder
         Guid kurinKey,
         Guid groupKey,
         Leadership? leadership,
-        LeadershipRole? formerOffice,
+        OfficeRole? formerOffice,
         int leftMonthsAgo,
         CancellationToken cancellationToken,
         DateOnly? officeSince = null)

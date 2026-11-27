@@ -46,10 +46,10 @@ internal sealed class DemoSeatService
 
         var office = role switch
         {
-            DevRole.Zvyazkovyi => LeadershipRole.Zvyazkovyi,
-            DevRole.Vykhovnyk => LeadershipRole.Vykhovnyk,
-            DevRole.Kurinnyi => LeadershipRole.Kurinnuy,
-            DevRole.Skarbnyk => LeadershipRole.Skarbnyk,
+            DevRole.Zvyazkovyi => OfficeRole.Zvyazkovyi,
+            DevRole.Vykhovnyk => OfficeRole.Vykhovnyk,
+            DevRole.Kurinnyi => OfficeRole.Kurinnuy,
+            DevRole.Skarbnyk => OfficeRole.Skarbnyk,
             _ => throw new ArgumentOutOfRangeException(nameof(role))
         };
 

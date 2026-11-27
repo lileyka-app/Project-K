@@ -25,13 +25,13 @@ public class MemberFieldMaskTests
 
     private static readonly Dictionary<PolicyAudience, string> RoleOf = new()
     {
-        [PolicyAudience.Zvyazkovyi] = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi),
-        [PolicyAudience.Vykhovnyk] = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk),
-        [PolicyAudience.Instruktor] = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Instruktor),
-        [PolicyAudience.Kurinnyy] = SystemRoleRules.ForOffice(LeadershipType.Kurin, LeadershipRole.Kurinnuy),
-        [PolicyAudience.KurinProvid] = SystemRoleRules.ForOffice(LeadershipType.Kurin, LeadershipRole.Pysar),
-        [PolicyAudience.Hurtkovyy] = SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy),
-        [PolicyAudience.GroupProvid] = SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Pysar),
+        [PolicyAudience.Zvyazkovyi] = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi),
+        [PolicyAudience.Vykhovnyk] = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk),
+        [PolicyAudience.Instruktor] = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Instruktor),
+        [PolicyAudience.Kurinnyy] = SystemRoleRules.ForOffice(LeadershipType.Kurin, OfficeRole.Kurinnuy),
+        [PolicyAudience.KurinProvid] = SystemRoleRules.ForOffice(LeadershipType.Kurin, OfficeRole.Pysar),
+        [PolicyAudience.Hurtkovyy] = SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy),
+        [PolicyAudience.GroupProvid] = SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Pysar),
         [PolicyAudience.Youth] = SystemRoleRules.Member
     };
 

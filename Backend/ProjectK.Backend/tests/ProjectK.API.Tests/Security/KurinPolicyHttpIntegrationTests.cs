@@ -41,7 +41,7 @@ namespace ProjectK.API.Tests.Security;
 /// </summary>
 public class KurinPolicyHttpIntegrationTests
 {
-    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
 
     [Fact]
     public async Task Unsigning_ShouldBeRefused_WhenTheKurinKeepsUnsignProbe_WhileSigningStillWorks()
@@ -79,7 +79,7 @@ public class KurinPolicyHttpIntegrationTests
     [Fact]
     public async Task APolicyGivingMore_ShouldOpenTheEndpoint_ToAnOfficeTheStaticMapLeavesOut()
     {
-        var hurtkovyy = SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy);
+        var hurtkovyy = SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy);
         await using var host = await PolicyTestHost.StartAsync(hurtkovyy);
         var route = $"/api/member/{host.MemberKey}/probes/probe-1/points/p-1/sign";
 

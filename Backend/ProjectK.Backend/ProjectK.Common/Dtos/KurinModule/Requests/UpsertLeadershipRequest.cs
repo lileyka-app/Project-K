@@ -6,5 +6,5 @@ public class UpsertLeadershipRequest
     public Guid? EntityKey { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly? EndDate { get; set; }
-    public IEnumerable<LeadershipHistoryMemberDto> LeadershipHistories { get; set; } = [];
+    public IEnumerable<OfficeMemberDto> LeadershipHistories { get; set; } = [];
 }

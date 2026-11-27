@@ -12,21 +12,21 @@ namespace ProjectK.BusinessLogic.Tests.KurinModule;
 /// A card carries offices from every kurin the person stands in; each says which kurin it is in,
 /// so the card shows it there only and names it by that kurin's own role names.
 /// </summary>
-public class LeadershipHistoryKurinTests
+public class OfficeKurinTests
 {
     private static readonly Guid Person = Guid.NewGuid();
 
-    private static LeadershipHistory HeldIn(Leadership office) => new()
+    private static Office HeldIn(Leadership office) => new()
     {
         LeadershipHistoryKey = Guid.NewGuid(),
         MemberKey = Person,
         LeadershipKey = office.LeadershipKey,
         Leadership = office,
-        Role = LeadershipRole.Pysar,
+        Role = OfficeRole.Pysar,
         StartDate = new DateOnly(2025, 9, 1)
     };
 
-    private static OfficeService DirectoryHolding(LeadershipHistory history, params Group[] groups)
+    private static OfficeService DirectoryHolding(Office history, params Group[] groups)
     {
         var leaderships = new Mock<ILeadershipRepository>();
         leaderships.Setup(l => l.GetHistoriesForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([history]);

@@ -5,10 +5,12 @@ using ProjectK.Common.Entities.MemberModule;
 
 namespace ProjectK.Infrastructure.Persistence.Configurations.KurinModule;
 
-internal sealed class LeadershipHistoryConfiguration : IEntityTypeConfiguration<LeadershipHistory>
+internal sealed class OfficeConfiguration : IEntityTypeConfiguration<Office>
 {
-    public void Configure(EntityTypeBuilder<LeadershipHistory> builder)
+    public void Configure(EntityTypeBuilder<Office> builder)
     {
+        // The glossary renamed the leadership history row to an office; the table keeps its stored name.
+        builder.ToTable("LeadershipHistories");
         builder.HasKey(e => e.LeadershipHistoryKey);
         builder.HasOne<Member>()
             .WithMany()

@@ -243,10 +243,10 @@ public static class DataSeeder
 
         if (leadershipKeys.Count > 0)
         {
-            var leadershipHistories = await dbContext.LeadershipHistories
+            var leadershipHistories = await dbContext.Offices
                 .Where(h => memberKeys.Contains(h.MemberKey) || leadershipKeys.Contains(h.LeadershipKey))
                 .ToListAsync();
-            dbContext.LeadershipHistories.RemoveRange(leadershipHistories);
+            dbContext.Offices.RemoveRange(leadershipHistories);
         }
 
         var leaderships = await dbContext.Leaderships
@@ -572,13 +572,13 @@ public static class DataSeeder
     }
 
     /// <summary>Seats the member in the office unless they already hold it.</summary>
-    internal static void AddOffice(Leadership leadership, Guid memberKey, LeadershipRole role)
+    internal static void AddOffice(Leadership leadership, Guid memberKey, OfficeRole role)
     {
         var alreadyHolds = leadership.LeadershipHistories
             .Any(h => h.MemberKey == memberKey && h.Role == role && h.EndDate == null);
         if (!alreadyHolds)
         {
-            leadership.LeadershipHistories.Add(new LeadershipHistory
+            leadership.LeadershipHistories.Add(new Office
             {
                 MemberKey = memberKey,
                 Role = role,

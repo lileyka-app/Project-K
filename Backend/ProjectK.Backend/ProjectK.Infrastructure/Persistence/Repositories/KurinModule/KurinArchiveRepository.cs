@@ -25,7 +25,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
     {
         var groups = AllGroupsOf(kurinKey);
         return await (
-                from history in _context.LeadershipHistories
+                from history in _context.Offices
                 join leadership in _context.Leaderships on history.LeadershipKey equals leadership.LeadershipKey
                 join groupRow in groups on leadership.GroupKey equals groupRow.GroupKey into inGroup
                 from groupRow in inGroup.DefaultIfEmpty()
@@ -88,7 +88,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyDictionary<LeadershipRole, string>> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
+    public async Task<IReadOnlyDictionary<OfficeRole, string>> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         KurinRoleRules.Read(await _context.Kurins
             .Where(kurin => kurin.KurinKey == kurinKey)
             .Select(kurin => kurin.RoleNames)
@@ -96,7 +96,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
 
     public async Task<ArchivedOfficeModel?> FindOfficeAsync(Guid kurinKey, Guid historyKey, CancellationToken cancellationToken = default)
     {
-        var history = await _context.LeadershipHistories
+        var history = await _context.Offices
             .Include(found => found.Leadership)
             .FirstOrDefaultAsync(found => found.LeadershipHistoryKey == historyKey, cancellationToken);
         if (history is null)
@@ -159,9 +159,9 @@ public class KurinArchiveRepository : IKurinArchiveRepository
         _context.Groups.IgnoreQueryFilters()
             .FirstOrDefaultAsync(group => group.GroupKey == groupKey && group.DissolvedAtUtc != null, cancellationToken);
 
-    public async Task CorrectOfficeAsync(Guid historyKey, LeadershipRole role, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default)
+    public async Task CorrectOfficeAsync(Guid historyKey, OfficeRole role, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default)
     {
-        if (await _context.LeadershipHistories.FindAsync([historyKey], cancellationToken) is not { } history)
+        if (await _context.Offices.FindAsync([historyKey], cancellationToken) is not { } history)
         {
             return;
         }
@@ -173,9 +173,9 @@ public class KurinArchiveRepository : IKurinArchiveRepository
 
     public async Task RemoveOfficeAsync(Guid historyKey, CancellationToken cancellationToken = default)
     {
-        if (await _context.LeadershipHistories.FindAsync([historyKey], cancellationToken) is { } history)
+        if (await _context.Offices.FindAsync([historyKey], cancellationToken) is { } history)
         {
-            _context.LeadershipHistories.Remove(history);
+            _context.Offices.Remove(history);
         }
     }
 
@@ -187,7 +187,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
         CancellationToken cancellationToken = default)
     {
         var groupKeys = AllGroupsOf(kurinKey).Select(group => (Guid?)group.GroupKey);
-        var held = await _context.LeadershipHistories
+        var held = await _context.Offices
             .Include(history => history.Leadership)
             .Where(history => history.MemberKey == memberKey
                               && (history.Leadership.KurinKey == kurinKey || groupKeys.Contains(history.Leadership.GroupKey))
@@ -196,14 +196,14 @@ public class KurinArchiveRepository : IKurinArchiveRepository
                               && history.EndDate >= from)
             .ToListAsync(cancellationToken);
 
-        _context.LeadershipHistories.RemoveRange(held);
+        _context.Offices.RemoveRange(held);
         return held.Count;
     }
 
     public async Task<bool> HoldsOpenOfficeSinceAsync(Guid memberKey, Guid kurinKey, DateOnly before, CancellationToken cancellationToken = default)
     {
         var groupKeys = AllGroupsOf(kurinKey).Select(group => (Guid?)group.GroupKey);
-        return await _context.LeadershipHistories
+        return await _context.Offices
             .AnyAsync(history => history.MemberKey == memberKey
                                  && history.EndDate == null
                                  && history.StartDate <= before

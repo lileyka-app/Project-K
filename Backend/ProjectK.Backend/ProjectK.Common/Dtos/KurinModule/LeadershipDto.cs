@@ -12,6 +12,6 @@ public sealed record LeadershipDto(
     Guid EntityKey,
     Guid? KurinKey,
     Guid? GroupKey,
-    IEnumerable<LeadershipHistoryMemberDto> LeadershipHistories,
+    IEnumerable<OfficeMemberDto> LeadershipHistories,
     DateOnly StartDate,
     DateOnly? EndDate);

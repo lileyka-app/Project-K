@@ -188,7 +188,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
         Guid kurinKey,
         CancellationToken cancellationToken = default)
     {
-        var officeGroups = await _context.LeadershipHistories
+        var officeGroups = await _context.Offices
             .Where(h => h.EndDate == null)
             .Join(
                 _context.Leaderships.Where(l => l.Type == LeadershipType.Group && l.GroupKey != null),

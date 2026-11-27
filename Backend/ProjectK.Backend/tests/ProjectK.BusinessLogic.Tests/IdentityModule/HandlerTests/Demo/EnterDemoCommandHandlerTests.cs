@@ -63,12 +63,12 @@ public class EnterDemoCommandHandlerTests
         return user;
     }
 
-    private void Holds(LeadershipRole role, AppUser account)
+    private void Holds(OfficeRole role, AppUser account)
     {
         var memberKey = Guid.NewGuid();
         _leaderships
             .Setup(r => r.GetActiveOfficeMemberKeysAsync(
-                It.Is<IReadOnlyCollection<LeadershipRole>>(roles => roles.Contains(role)), _demoKurin.KurinKey, null, It.IsAny<CancellationToken>()))
+                It.Is<IReadOnlyCollection<OfficeRole>>(roles => roles.Contains(role)), _demoKurin.KurinKey, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync([memberKey]);
         _members.Setup(d => d.FindAccountKeyAsync(memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(account.Id);
     }
@@ -77,7 +77,7 @@ public class EnterDemoCommandHandlerTests
     public async Task Handle_ShouldSignInAsTheSeatHolder_InTheDemoKurin()
     {
         var zvyazkovyi = Account("demo0@example.com");
-        Holds(LeadershipRole.Zvyazkovyi, zvyazkovyi);
+        Holds(OfficeRole.Zvyazkovyi, zvyazkovyi);
 
         var result = await Handler().Handle(new EnterDemoCommand(DemoSeat.Zvyazkovyi), CancellationToken.None);
 
@@ -92,7 +92,7 @@ public class EnterDemoCommandHandlerTests
     public async Task Handle_ShouldRefuse_OutsideTheDemoTier()
     {
         _environment.SetupGet(e => e.EnvironmentName).Returns("Production");
-        Holds(LeadershipRole.Zvyazkovyi, Account("demo0@example.com"));
+        Holds(OfficeRole.Zvyazkovyi, Account("demo0@example.com"));
 
         var result = await Handler().Handle(new EnterDemoCommand(DemoSeat.Zvyazkovyi), CancellationToken.None);
 
@@ -105,7 +105,7 @@ public class EnterDemoCommandHandlerTests
     public async Task Handle_ShouldSayWhenTheSeatIsEmpty()
     {
         _leaderships
-            .Setup(r => r.GetActiveOfficeMemberKeysAsync(It.IsAny<IReadOnlyCollection<LeadershipRole>>(), _demoKurin.KurinKey, null, It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetActiveOfficeMemberKeysAsync(It.IsAny<IReadOnlyCollection<OfficeRole>>(), _demoKurin.KurinKey, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
 
         var result = await Handler().Handle(new EnterDemoCommand(DemoSeat.Vykhovnyk), CancellationToken.None);

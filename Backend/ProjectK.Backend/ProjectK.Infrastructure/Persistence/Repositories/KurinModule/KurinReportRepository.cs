@@ -3,8 +3,8 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Infrastructure.Persistence;
 using ProjectK.Common.Models.KurinModule;
+using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
@@ -65,7 +65,7 @@ public sealed class KurinReportRepository : IKurinReportRepository
             .ToListAsync(cancellationToken);
 
         // Read beside the people, not through them: the offices are the kurin's, the people are not.
-        var offices = (await _context.LeadershipHistories
+        var offices = (await _context.Offices
                 .AsNoTracking()
                 .Include(history => history.Leadership)
                 .Where(history => memberKeysHere.Contains(history.MemberKey))
@@ -108,7 +108,7 @@ public sealed class KurinReportRepository : IKurinReportRepository
                     membership.LeftAtUtc)));
     }
 
-    private static KurinReportSourceMemberModel ToSource(Member member, IEnumerable<LeadershipHistory> offices) => new(
+    private static KurinReportSourceMemberModel ToSource(Member member, IEnumerable<Office> offices) => new(
         member.MemberKey,
         member.UserKey,
         member.FirstName,

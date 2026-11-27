@@ -1,7 +1,7 @@
 using ProjectK.Common.Dtos.MemberModule;
 namespace ProjectK.Common.Dtos.KurinModule;
 
-public class LeadershipHistoryMemberDto
+public class OfficeMemberDto
 {
     public Guid? LeadershipHistoryKey { get; set; }
     public Guid? LeadershipKey { get; set; }

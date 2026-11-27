@@ -141,7 +141,7 @@ public class KurinArchivePersistenceTests
                 EndDate = new DateOnly(2026, 10, 1),
                 LeadershipHistories =
                 {
-                    new LeadershipHistory { MemberKey = holder, Role = LeadershipRole.Hurtkoviy, StartDate = new DateOnly(2023, 9, 1), EndDate = new DateOnly(2026, 10, 1) }
+                    new Office { MemberKey = holder, Role = OfficeRole.Hurtkoviy, StartDate = new DateOnly(2023, 9, 1), EndDate = new DateOnly(2026, 10, 1) }
                 }
             });
             await context.SaveChangesAsync();
@@ -174,8 +174,8 @@ public class KurinArchivePersistenceTests
                 StartDate = new DateOnly(2020, 1, 1),
                 LeadershipHistories =
                 {
-                    new LeadershipHistory { MemberKey = _person, Role = LeadershipRole.Pysar, StartDate = new DateOnly(2024, 10, 1), EndDate = new DateOnly(2025, 5, 1) },
-                    new LeadershipHistory { MemberKey = _person, Role = LeadershipRole.Skarbnyk, StartDate = new DateOnly(2019, 1, 1), EndDate = new DateOnly(2020, 1, 1) }
+                    new Office { MemberKey = _person, Role = OfficeRole.Pysar, StartDate = new DateOnly(2024, 10, 1), EndDate = new DateOnly(2025, 5, 1) },
+                    new Office { MemberKey = _person, Role = OfficeRole.Skarbnyk, StartDate = new DateOnly(2019, 1, 1), EndDate = new DateOnly(2020, 1, 1) }
                 }
             });
             await context.SaveChangesAsync();
@@ -193,7 +193,7 @@ public class KurinArchivePersistenceTests
 
         await using var read = new AppDbContext(_options);
         Assert.Empty(await read.Memberships.ToListAsync());
-        Assert.Equal([LeadershipRole.Skarbnyk], await read.LeadershipHistories.Select(history => history.Role).ToListAsync());
+        Assert.Equal([OfficeRole.Skarbnyk], await read.Offices.Select(history => history.Role).ToListAsync());
     }
 
     [Fact]
@@ -209,7 +209,7 @@ public class KurinArchivePersistenceTests
                 StartDate = new DateOnly(2020, 1, 1),
                 LeadershipHistories =
                 {
-                    new LeadershipHistory { MemberKey = _person, Role = LeadershipRole.Hronikar, StartDate = new DateOnly(2024, 10, 1) }
+                    new Office { MemberKey = _person, Role = OfficeRole.Hronikar, StartDate = new DateOnly(2024, 10, 1) }
                 }
             });
             await context.SaveChangesAsync();
@@ -235,7 +235,7 @@ public class KurinArchivePersistenceTests
                 Type = LeadershipType.Group,
                 GroupKey = group.GroupKey,
                 StartDate = new DateOnly(2022, 9, 1),
-                LeadershipHistories = { new LeadershipHistory { MemberKey = _person, Role = LeadershipRole.Hurtkoviy, StartDate = new DateOnly(2022, 9, 1), EndDate = new DateOnly(2025, 9, 1) } }
+                LeadershipHistories = { new Office { MemberKey = _person, Role = OfficeRole.Hurtkoviy, StartDate = new DateOnly(2022, 9, 1), EndDate = new DateOnly(2025, 9, 1) } }
             });
             await context.SaveChangesAsync();
         }

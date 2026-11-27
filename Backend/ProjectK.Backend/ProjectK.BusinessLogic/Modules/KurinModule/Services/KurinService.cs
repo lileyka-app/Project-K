@@ -29,7 +29,7 @@ internal sealed class KurinService : IKurinDirectory
             ? new KurinTaskArchivePolicyModel(kurin.TaskAutoArchiveAfterDays, kurin.TaskArchivePurgeAfterDays)
             : null;
 
-    public async Task<IReadOnlyDictionary<LeadershipRole, string>?> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyDictionary<OfficeRole, string>?> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken) is { } kurin
             ? KurinRoleRules.Read(kurin.RoleNames)
             : null;

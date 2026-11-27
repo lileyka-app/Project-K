@@ -20,7 +20,7 @@ internal static class MemberMapping
     /// elsewhere, so the read that knows them fills those afterwards; the mask fills the birthday.
     /// The offices they held come from the kurin module (<c>IOfficeDirectory.GetHeldByMemberAsync</c>).
     /// </summary>
-    public static MemberDto ToDto(this MemberEntity member, IBlobReadLinks links, IReadOnlyList<LeadershipHistoryDto> offices) => new()
+    public static MemberDto ToDto(this MemberEntity member, IBlobReadLinks links, IReadOnlyList<OfficeDto> offices) => new()
     {
         MemberKey = member.MemberKey,
         PublicId = member.PublicId,

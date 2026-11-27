@@ -17,10 +17,10 @@ namespace ProjectK.API.Tests.Reports;
 /// </summary>
 public class KurinReportNamesTotalityTests
 {
-    public static TheoryData<LeadershipRole> LeadershipRoles()
+    public static TheoryData<OfficeRole> OfficeRoles()
     {
-        var data = new TheoryData<LeadershipRole>();
-        foreach (var role in Enum.GetValues<LeadershipRole>())
+        var data = new TheoryData<OfficeRole>();
+        foreach (var role in Enum.GetValues<OfficeRole>())
         {
             data.Add(role);
         }
@@ -40,8 +40,8 @@ public class KurinReportNamesTotalityTests
     }
 
     [Theory]
-    [MemberData(nameof(LeadershipRoles))]
-    public void EveryLeadershipRole_HasALabel(LeadershipRole role)
+    [MemberData(nameof(OfficeRoles))]
+    public void EveryLeadershipRole_HasALabel(OfficeRole role)
     {
         var label = KurinReportRules.LeadershipRole(role);
 

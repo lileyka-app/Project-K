@@ -13,8 +13,8 @@ namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 /// <summary>The journal entries the handlers would have written for what the other passes seed.</summary>
 public partial class DemoDataSeeder
 {
-    private static readonly string ZvyazkovyiRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    private static readonly string VykhovnykRole = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly string ZvyazkovyiRole = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+    private static readonly string VykhovnykRole = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
 
     /// <summary>
     /// The journal entry the status handlers write for one step of a проба or a вмілість, so the

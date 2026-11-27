@@ -19,13 +19,13 @@ namespace ProjectK.Common.Rules.KurinModule;
 public static class MentorOfficeRules
 {
     /// <summary>The office an assignment in force counts as.</summary>
-    public static readonly MemberOfficeModel Office = new(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    public static readonly OfficeModel Office = new(LeadershipType.KV, OfficeRole.Vykhovnyk);
 
     /// <summary>
     /// The offices an account holds in a kurin: its seats, and <see cref="Office"/> once when it runs
     /// a гурток there and is not seated as that already.
     /// </summary>
-    public static IReadOnlyList<MemberOfficeModel> WithAssignment(IReadOnlyCollection<MemberOfficeModel> seated, bool runsAGroup)
+    public static IReadOnlyList<OfficeModel> WithAssignment(IReadOnlyCollection<OfficeModel> seated, bool runsAGroup)
         => runsAGroup && !seated.Contains(Office) ? [.. seated, Office] : [.. seated];
 
     /// <summary>

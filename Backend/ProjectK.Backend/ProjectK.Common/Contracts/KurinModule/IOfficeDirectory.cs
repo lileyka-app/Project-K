@@ -20,7 +20,7 @@ public interface IOfficeDirectory
     /// held under a membership that has since ended, is not among them. Running a гурток of the
     /// kurin as виховник counts as the КВ's Виховник (<c>MentorOfficeRules</c>).
     /// </summary>
-    Task<IReadOnlyCollection<MemberOfficeModel>> GetForAccountInKurinAsync(
+    Task<IReadOnlyCollection<OfficeModel>> GetForAccountInKurinAsync(
         Guid userKey,
         Guid kurinKey,
         CancellationToken cancellationToken = default);
@@ -29,7 +29,7 @@ public interface IOfficeDirectory
     /// Every office a person has held, in any kurin, current and ended, as their card shows it: the
     /// role, its провід's type, the гурток it was held in and that гурток's kurin.
     /// </summary>
-    Task<IReadOnlyList<LeadershipHistoryDto>> GetHeldByMemberAsync(
+    Task<IReadOnlyList<OfficeDto>> GetHeldByMemberAsync(
         Guid memberKey,
         CancellationToken cancellationToken = default);
 

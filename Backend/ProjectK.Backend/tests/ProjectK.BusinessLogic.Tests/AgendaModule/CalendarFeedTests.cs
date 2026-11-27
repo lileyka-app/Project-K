@@ -77,7 +77,7 @@ public class CalendarFeedTests
 
     private void AsZvyazkovyi() =>
         _offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
+            .ReturnsAsync([new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi)]);
 
     private RenderCalendarFeedQueryHandler Handler()
     {

@@ -124,7 +124,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfService
                 }
 
                 column.Item().Element(container => ComposeWarningsAndAwards(container, member, zone, withAwards: !report.Kurin.IsSenior));
-                column.Item().Element(container => ComposeLeadershipHistory(container, member));
+                column.Item().Element(container => ComposeOffices(container, member));
             });
         });
     }
@@ -641,7 +641,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfService
         });
     }
 
-    private static void ComposeLeadershipHistory(IContainer container, KurinReportMemberModel member)
+    private static void ComposeOffices(IContainer container, KurinReportMemberModel member)
     {
         container.Column(column =>
         {
@@ -716,7 +716,7 @@ public sealed class KurinReportPdfRenderer : IKurinReportPdfService
     /// Один рядок історії: «КВ/Впорядник, 2026-09-10 — дотепер», з гуртком, коли він щось звужує.
     /// Порожній сегмент не друкується — «КВ/Впорядник; -; …» читалося як загублене поле.
     /// </summary>
-    private static string OfficeLine(KurinReportLeadershipHistoryModel history)
+    private static string OfficeLine(KurinReportOfficeModel history)
     {
         var office = string.IsNullOrWhiteSpace(history.ScopeName)
             ? $"{history.TypeLabel}/{history.RoleLabel}"

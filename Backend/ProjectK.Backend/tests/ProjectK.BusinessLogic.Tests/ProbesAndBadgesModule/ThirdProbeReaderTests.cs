@@ -109,8 +109,8 @@ public class ThirdProbeReaderTests
         var leaderships = new Mock<ILeadershipRepository>();
         leaderships.Setup(l => l.GetOfficeHoldersAsync(kurinKey, LeadershipType.KV, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new MemberLookupRowModel(Guid.NewGuid(), null, "Остап", null, "Коваль", null, new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi)),
-            new MemberLookupRowModel(Guid.NewGuid(), null, "Ірина", null, "Бойко", null, new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Vykhovnyk))
+            new MemberLookupRowModel(Guid.NewGuid(), null, "Остап", null, "Коваль", null, new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi)),
+            new MemberLookupRowModel(Guid.NewGuid(), null, "Ірина", null, "Бойко", null, new OfficeModel(LeadershipType.KV, OfficeRole.Vykhovnyk))
         ]);
         _unitOfWork.SetupGet(u => u.Leaderships).Returns(leaderships.Object);
         var mentors = new Mock<IMentorAssignmentRepository>();

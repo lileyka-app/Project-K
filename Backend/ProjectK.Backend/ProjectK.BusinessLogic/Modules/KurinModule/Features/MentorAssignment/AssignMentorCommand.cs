@@ -80,7 +80,7 @@ internal sealed class AssignMentorCommandHandler : IRequestHandler<AssignMentorC
                 JournalArea.Office,
                 JournalActionRules.Office.MentorAssigned,
                 assignment.MentorAssignmentKey,
-                KurinReportRules.LeadershipRole(LeadershipRole.Vykhovnyk),
+                KurinReportRules.LeadershipRole(OfficeRole.Vykhovnyk),
                 mentorMember.MemberKey,
                 JournalChangeRules.Added(("group", group.Name)),
                 KurinKey: group.KurinKey),

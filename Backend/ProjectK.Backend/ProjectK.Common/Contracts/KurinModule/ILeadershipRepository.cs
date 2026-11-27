@@ -42,14 +42,14 @@ public interface ILeadershipRepository
     /// </summary>
     Task<IReadOnlyList<Guid>> DeleteForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
-    Task<IEnumerable<LeadershipHistory>> GetLeadershipHistoriesAsync(Guid leadershipKey, CancellationToken cancellationToken = default);
+    Task<IEnumerable<Office>> GetOfficesAsync(Guid leadershipKey, CancellationToken cancellationToken = default);
     /// <summary>Every office a person has held, anywhere, each with its провід; untracked.</summary>
-    Task<IReadOnlyList<LeadershipHistory>> GetHistoriesForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Office>> GetHistoriesForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
-    void LeadershipHistoriesRemoveRange(IEnumerable<LeadershipHistory> histories);
+    void OfficesRemoveRange(IEnumerable<Office> histories);
 
-    /// <summary>The offices a member currently holds (active <see cref="LeadershipHistory"/>), each with its провід.</summary>
-    Task<IReadOnlyList<MemberOfficeModel>> GetActiveOfficesForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    /// <summary>The offices a member currently holds (active <see cref="Office"/>), each with its провід.</summary>
+    Task<IReadOnlyList<OfficeModel>> GetActiveOfficesForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The offices an account currently holds <b>inside one kurin</b> — the question access
@@ -63,7 +63,7 @@ public interface ILeadershipRepository
     /// Only the seats: a mentor assignment, which also counts as an office, is folded in by the
     /// kurin module (<c>MentorOfficeRules</c>), which answers through <see cref="IOfficeDirectory"/>.
     /// </summary>
-    Task<IReadOnlyList<MemberOfficeModel>> GetActiveOfficesForAccountInKurinAsync(
+    Task<IReadOnlyList<OfficeModel>> GetActiveOfficesForAccountInKurinAsync(
         Guid userKey,
         Guid kurinKey,
         CancellationToken cancellationToken = default);
@@ -73,7 +73,7 @@ public interface ILeadershipRepository
     /// kurin (курінний/КВ offices) or a specific group (гуртковий offices).
     /// </summary>
     Task<IReadOnlyList<Guid>> GetActiveOfficeMemberKeysAsync(
-        IReadOnlyCollection<LeadershipRole> roles,
+        IReadOnlyCollection<OfficeRole> roles,
         Guid? kurinKey = null,
         Guid? groupKey = null,
         CancellationToken cancellationToken = default);
@@ -97,6 +97,6 @@ public interface ILeadershipRepository
     /// <summary>Member keys of those who currently hold an office in the given провід.</summary>
     Task<IReadOnlyList<Guid>> GetActiveMemberKeysForLeadershipAsync(Guid leadershipKey, CancellationToken cancellationToken = default);
 
-    /// <summary>The провід keys a member currently belongs to (active <see cref="LeadershipHistory"/>).</summary>
+    /// <summary>The провід keys a member currently belongs to (active <see cref="Office"/>).</summary>
     Task<IReadOnlyList<Guid>> GetActiveLeadershipKeysForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
 }

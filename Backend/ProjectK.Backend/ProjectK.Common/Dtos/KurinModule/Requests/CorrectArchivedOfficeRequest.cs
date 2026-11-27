@@ -3,4 +3,4 @@ using ProjectK.Common.Enums.KurinModule;
 namespace ProjectK.Common.Dtos.KurinModule.Requests;
 
 /// <summary>A former holding corrected: its role within the same провід, and its dates.</summary>
-public sealed record CorrectArchivedOfficeRequest(LeadershipRole Role, DateOnly StartDate, DateOnly EndDate);
+public sealed record CorrectArchivedOfficeRequest(OfficeRole Role, DateOnly StartDate, DateOnly EndDate);

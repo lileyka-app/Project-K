@@ -10,7 +10,7 @@ public sealed record ArchivedOfficeModel(
     Guid HistoryKey,
     Guid LeadershipKey,
     LeadershipType Type,
-    LeadershipRole Role,
+    OfficeRole Role,
     Guid MemberKey,
     DateOnly StartDate,
     DateOnly? EndDate,

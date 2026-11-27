@@ -29,7 +29,7 @@ public class LeadershipControllerTests
         EntityKey: Guid.NewGuid(),
         KurinKey: Guid.NewGuid(),
         GroupKey: null,
-        LeadershipHistories: new List<LeadershipHistoryMemberDto>(),
+        LeadershipHistories: new List<OfficeMemberDto>(),
         StartDate: new DateOnly(2024, 1, 1),
         EndDate: null);
 
@@ -39,7 +39,7 @@ public class LeadershipControllerTests
         EntityKey = Guid.NewGuid(),
         StartDate = new DateOnly(2024, 1, 1),
         EndDate = null,
-        LeadershipHistories = new List<LeadershipHistoryMemberDto>()
+        LeadershipHistories = new List<OfficeMemberDto>()
     };
 
     // GetLeadershipByTypeQuery
@@ -271,20 +271,20 @@ public class LeadershipControllerTests
     public async Task GetLeadershipHistories_ShouldReturnOk_WhenSuccess()
     {
         var key = Guid.NewGuid();
-        var histories = new List<LeadershipHistoryMemberDto>
+        var histories = new List<OfficeMemberDto>
         {
             new() { LeadershipHistoryKey = Guid.NewGuid(), LeadershipKey = key, Role = "Head", StartDate = new DateOnly(2024,1,1), EndDate = null, Member = new MemberLookupDto { MemberKey = Guid.NewGuid(), FirstName = "Test", LastName = "User" } }
         };
-        var result = new ServiceResult<IEnumerable<LeadershipHistoryMemberDto>>(ResultType.Success, histories);
+        var result = new ServiceResult<IEnumerable<OfficeMemberDto>>(ResultType.Success, histories);
 
         _mediatorMock
-            .Setup(m => m.Send(It.Is<GetLeadershipHistoriesQuery>(q => q.LeadershipKey == key), It.IsAny<CancellationToken>()))
+            .Setup(m => m.Send(It.Is<GetOfficesQuery>(q => q.LeadershipKey == key), It.IsAny<CancellationToken>()))
             .ReturnsAsync(result);
 
-        var actionResult = await _controller.GetLeadershipHistories(key);
+        var actionResult = await _controller.GetOffices(key);
 
         var ok = Assert.IsType<OkObjectResult>(actionResult);
-        var data = Assert.IsAssignableFrom<IEnumerable<LeadershipHistoryMemberDto>>(ok.Value);
+        var data = Assert.IsAssignableFrom<IEnumerable<OfficeMemberDto>>(ok.Value);
         Assert.Single(data);
     }
 
@@ -292,10 +292,10 @@ public class LeadershipControllerTests
     public async Task GetLeadershipHistories_ShouldReturnNotFound_WhenNotFound()
     {
         _mediatorMock
-            .Setup(m => m.Send(It.IsAny<GetLeadershipHistoriesQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<IEnumerable<LeadershipHistoryMemberDto>>(ResultType.NotFound));
+            .Setup(m => m.Send(It.IsAny<GetOfficesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ServiceResult<IEnumerable<OfficeMemberDto>>(ResultType.NotFound));
 
-        var actionResult = await _controller.GetLeadershipHistories(Guid.NewGuid());
+        var actionResult = await _controller.GetOffices(Guid.NewGuid());
 
         Assert.IsType<NotFoundObjectResult>(actionResult);
     }

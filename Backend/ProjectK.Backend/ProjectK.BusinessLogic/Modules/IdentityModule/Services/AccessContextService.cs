@@ -88,7 +88,7 @@ internal sealed class AccessContextService : IAccessContextService
     /// remembered on the account and never reaches this method again.
     /// </para>
     /// </summary>
-    private async Task<(Guid? KurinKey, IReadOnlyCollection<MemberOfficeModel> Offices)> WhereTheyStandAsync(
+    private async Task<(Guid? KurinKey, IReadOnlyCollection<OfficeModel> Offices)> WhereTheyStandAsync(
         Guid userKey,
         CancellationToken cancellationToken)
     {

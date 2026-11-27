@@ -62,7 +62,7 @@ internal sealed class RevokeMentorCommandHandler : IRequestHandler<RevokeMentorC
                 JournalArea.Office,
                 JournalActionRules.Office.MentorRevoked,
                 existingAssignment.MentorAssignmentKey,
-                KurinReportRules.LeadershipRole(LeadershipRole.Vykhovnyk),
+                KurinReportRules.LeadershipRole(OfficeRole.Vykhovnyk),
                 mentor?.MemberKey,
                 JournalChangeRules.Removed(("group", group?.Name)),
                 KurinKey: group?.KurinKey),

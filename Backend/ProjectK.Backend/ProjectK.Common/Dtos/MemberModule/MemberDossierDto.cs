@@ -12,7 +12,7 @@ public sealed record MemberDossierDto(
     MemberDossierProfileDto Profile,
     IReadOnlyCollection<MemberDossierFolderDto> Folders,
     IReadOnlyCollection<MembershipDto>? Memberships,
-    IReadOnlyCollection<LeadershipHistoryDto>? Offices,
+    IReadOnlyCollection<OfficeDto>? Offices,
     IReadOnlyCollection<PlastLevelHistoryDto>? Levels,
     IReadOnlyCollection<MemberAwardDto>? Awards,
     IReadOnlyCollection<MemberWarningDto>? Warnings,

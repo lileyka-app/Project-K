@@ -11,7 +11,7 @@ public sealed record MemberListOfficeModel(
     Guid LeadershipHistoryKey,
     Guid MemberKey,
     Guid LeadershipKey,
-    LeadershipRole Role,
+    OfficeRole Role,
     LeadershipType Type,
     Guid? OfficeKurinKey,
     string? GroupName,

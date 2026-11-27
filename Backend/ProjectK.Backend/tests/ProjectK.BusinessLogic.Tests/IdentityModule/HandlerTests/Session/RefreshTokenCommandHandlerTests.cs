@@ -41,7 +41,7 @@ public class RefreshTokenCommandHandlerTests
     {
         var kurinKey = Guid.NewGuid();
         var user = CreateUser(kurinKey);
-        var vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        var vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
         var roles = new List<string> { SystemRoleRules.Member };
         var access = new Mock<IAccessContextService>();
         access.Setup(r => r.ResolveAsync(user, It.IsAny<CancellationToken>()))
@@ -69,7 +69,7 @@ public class RefreshTokenCommandHandlerTests
     {
         var kurinKey = Guid.NewGuid();
         var user = CreateUser(kurinKey);
-        var access = FakeAccessContext.With(SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy));
+        var access = FakeAccessContext.With(SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy));
         var snapshots = new AccessSnapshotService(new PermissionService(new FixedKurinAccessPolicyProvider()));
         var members = new Mock<IMemberModule>();
         var login = new LoginResponseService(access, _jwtServiceMock.Object, members.Object, _refreshTokensMock.Object, snapshots);

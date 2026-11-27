@@ -46,7 +46,7 @@ public class UpsertMemberRequest : IHasParentContacts
 
     /// <summary>Values of the край's own card fields, by key, sent as <c>cardExtras[key]</c>.</summary>
     public Dictionary<string, string>? CardExtras { get; set; }
-    public ICollection<LeadershipHistory> LeadershipHistories { get; set; } = [];
+    public ICollection<Office> LeadershipHistories { get; set; } = [];
     public bool? RemoveProfilePhoto { get; set; }
     public IFormFile? Blob { get; set; }
 }

@@ -23,7 +23,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 public sealed record CorrectArchivedOfficeCommand(
     Guid KurinKey,
     Guid HistoryKey,
-    LeadershipRole Role,
+    OfficeRole Role,
     DateOnly StartDate,
     DateOnly EndDate) : IRequest<ServiceResult<Unit>>;
 

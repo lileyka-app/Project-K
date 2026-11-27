@@ -17,7 +17,7 @@ public interface IKurinArchiveRepository
     Task<IReadOnlyList<DissolvedGroupModel>> GetDissolvedGroupsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's own names for its roles; a role it did not rename is left out.</summary>
-    Task<IReadOnlyDictionary<LeadershipRole, string>> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<OfficeRole, string>> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The holding with its office's гурток, dissolved or not; null unless it is this kurin's.</summary>
     Task<ArchivedOfficeModel?> FindOfficeAsync(Guid kurinKey, Guid historyKey, CancellationToken cancellationToken = default);
@@ -32,7 +32,7 @@ public interface IKurinArchiveRepository
     Task<DissolvedGroupModel?> FindDissolvedGroupAsync(Guid kurinKey, Guid groupKey, CancellationToken cancellationToken = default);
 
     /// <summary>Gives a holding its corrected role and dates.</summary>
-    Task CorrectOfficeAsync(Guid historyKey, LeadershipRole role, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);
+    Task CorrectOfficeAsync(Guid historyKey, OfficeRole role, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);
 
     Task RemoveOfficeAsync(Guid historyKey, CancellationToken cancellationToken = default);
 

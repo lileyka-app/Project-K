@@ -211,5 +211,5 @@ public class GetMemberDossierHandlerTests
     }
 
     private GetMemberDossierQueryHandler Handler(IMemberFieldAccess fieldAccess) => new(
-        _uow.Object, _memberships.Object, _progress.Object, FakeBlobReadLinks.Instance, fieldAccess, _currentUser.Object, KurinDirectories.WithoutOffices(new LeadershipHistoryDto()));
+        _uow.Object, _memberships.Object, _progress.Object, FakeBlobReadLinks.Instance, fieldAccess, _currentUser.Object, KurinDirectories.WithoutOffices(new OfficeDto()));
 }

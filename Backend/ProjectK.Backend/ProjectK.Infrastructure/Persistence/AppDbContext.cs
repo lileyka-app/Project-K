@@ -31,7 +31,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<KurinCardSharing> KurinCardSharing { get; set; }
     public DbSet<PlastLevelHistory> PlastLevelHistories { get; set; }
     public DbSet<Leadership> Leaderships { get; set; }
-    public DbSet<LeadershipHistory> LeadershipHistories { get; set; }
+    public DbSet<Office> Offices { get; set; }
     public DbSet<PlanningSession> PlanningSessions { get; set; }
     public DbSet<PlanningParticipant> PlanningParticipants { get; set; }
     public DbSet<ParticipantBusyRange> ParticipantBusyRanges { get; set; }

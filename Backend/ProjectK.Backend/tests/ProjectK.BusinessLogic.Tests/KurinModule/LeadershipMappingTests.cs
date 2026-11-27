@@ -49,21 +49,21 @@ public class LeadershipMappingTests
             ProfilePhotoUrl = FakeBlobReadLinks.Instance.For("h.jpg")
         };
         var people = new Dictionary<Guid, MemberLookupDto> { [holder.MemberKey] = holder };
-        var seated = new LeadershipHistory
+        var seated = new Office
         {
             LeadershipHistoryKey = Guid.NewGuid(),
             LeadershipKey = Guid.NewGuid(),
             MemberKey = holder.MemberKey,
-            Role = LeadershipRole.Pysar,
+            Role = OfficeRole.Pysar,
             StartDate = new DateOnly(2025, 9, 1)
         };
-        var unloaded = new LeadershipHistory { MemberKey = Guid.NewGuid(), Role = LeadershipRole.Kurinnuy };
+        var unloaded = new Office { MemberKey = Guid.NewGuid(), Role = OfficeRole.Kurinnuy };
 
         var dto = seated.ToHolderDto(people);
 
         dto.LeadershipHistoryKey.Should().Be(seated.LeadershipHistoryKey);
         dto.LeadershipKey.Should().BeNull("the провід's key is not repeated on each holder");
-        dto.Role.Should().Be(nameof(LeadershipRole.Pysar));
+        dto.Role.Should().Be(nameof(OfficeRole.Pysar));
         dto.Member.MemberKey.Should().Be(holder.MemberKey);
         dto.Member.ProfilePhotoUrl.Should().Be(FakeBlobReadLinks.Instance.For("h.jpg"));
         unloaded.ToHolderDto(people).Member.Should().BeNull();

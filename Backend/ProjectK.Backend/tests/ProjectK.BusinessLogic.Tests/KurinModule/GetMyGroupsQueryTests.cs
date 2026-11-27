@@ -57,7 +57,7 @@ public class GetMyGroupsQueryTests
 
         var offices = new Mock<IOfficeDirectory>();
         offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(holdsOffice ? [new MemberOfficeModel(LeadershipType.Group, LeadershipRole.Hurtkoviy)] : []);
+            .ReturnsAsync(holdsOffice ? [new OfficeModel(LeadershipType.Group, OfficeRole.Hurtkoviy)] : []);
 
         return new GetMyGroupsQueryHandler(
             new CurrentMemberService(user.Object, members.Object, memberships.Object), offices.Object, UnitOfWorks.WithScopes(scopes.Object, unitOfWork), links.Object, user.Object, ScopeFacts.Reader(scopes.Object));

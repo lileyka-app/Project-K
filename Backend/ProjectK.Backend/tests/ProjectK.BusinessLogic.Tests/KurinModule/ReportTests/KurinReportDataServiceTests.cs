@@ -43,7 +43,7 @@ public sealed class KurinReportDataServiceTests
     private readonly List<Member> _members = [];
     private readonly List<Membership> _memberships = [];
     private readonly List<MentorAssignment> _mentorAssignments = [];
-    private readonly List<LeadershipHistory> _offices = [];
+    private readonly List<Office> _offices = [];
 
     public KurinReportDataServiceTests()
     {
@@ -154,7 +154,7 @@ public sealed class KurinReportDataServiceTests
     private void GiveOffice(
         Member member,
         LeadershipType type,
-        LeadershipRole role,
+        OfficeRole role,
         Guid? groupKey = null,
         DateOnly? heldUntil = null,
         Guid? inKurinKey = null)
@@ -171,7 +171,7 @@ public sealed class KurinReportDataServiceTests
             StartDate = new DateOnly(2024, 1, 1)
         };
 
-        _offices.Add(new LeadershipHistory
+        _offices.Add(new Office
         {
             LeadershipHistoryKey = Guid.NewGuid(),
             MemberKey = member.MemberKey,
@@ -298,9 +298,9 @@ public sealed class KurinReportDataServiceTests
         var hurtkovyi = Person("Гурткова", _alphaKey);
         var kurinnyi = Person("Курінна", _alphaKey);
         var mentor = Person("Виховна", withAccount: true);
-        GiveOffice(hurtkovyi, LeadershipType.Group, LeadershipRole.Hurtkoviy, _alphaKey);
-        GiveOffice(kurinnyi, LeadershipType.Kurin, LeadershipRole.Kurinnuy);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(hurtkovyi, LeadershipType.Group, OfficeRole.Hurtkoviy, _alphaKey);
+        GiveOffice(kurinnyi, LeadershipType.Kurin, OfficeRole.Kurinnuy);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
 
         var report = await Build();
 
@@ -334,7 +334,7 @@ public sealed class KurinReportDataServiceTests
     public async Task ShouldNotCallSomeoneStaffOnceTheirTermHasEnded()
     {
         var former = Person("Колишня", withAccount: true);
-        GiveOffice(former, LeadershipType.KV, LeadershipRole.Vykhovnyk, heldUntil: new DateOnly(2025, 6, 1));
+        GiveOffice(former, LeadershipType.KV, OfficeRole.Vykhovnyk, heldUntil: new DateOnly(2025, 6, 1));
 
         var report = await Build();
 
@@ -346,7 +346,7 @@ public sealed class KurinReportDataServiceTests
     public async Task ShouldNameTheGroupsEachStaffMemberIsAssignedTo()
     {
         var mentor = Person("Виховна", withAccount: true);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
         MentorOf(mentor, _betaKey);
         MentorOf(mentor, _alphaKey);
         MentorOf(mentor, _alphaKey, revokedAtUtc: DateTime.UtcNow.AddDays(-1));
@@ -363,7 +363,7 @@ public sealed class KurinReportDataServiceTests
         Person("Два", _alphaKey, PlastLevel.Uchasnyk);
         Person("Три", _alphaKey, PlastLevel.Skob);
         var mentor = Person("Виховна", level: PlastLevel.Uchasnyk, withAccount: true);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
 
         var report = await Build();
         var counts = report!.LevelTally.ToDictionary(row => row.Label, row => row.Count);
@@ -395,7 +395,7 @@ public sealed class KurinReportDataServiceTests
     {
         Person("Член", level: PlastLevel.Starshoplastun);
         var zvyazkovyi = Person("Звʼязкова", level: PlastLevel.Starshoplastun, withAccount: true);
-        GiveOffice(zvyazkovyi, LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+        GiveOffice(zvyazkovyi, LeadershipType.KV, OfficeRole.Zvyazkovyi);
 
         var report = await Build(Ulad.USP);
 
@@ -427,7 +427,7 @@ public sealed class KurinReportDataServiceTests
     public async Task ShouldIgnoreOfficesHeldInAnotherKurin()
     {
         var visitor = Person("Гостя", _alphaKey, withAccount: true);
-        GiveOffice(visitor, LeadershipType.KV, LeadershipRole.Vykhovnyk, inKurinKey: Guid.NewGuid());
+        GiveOffice(visitor, LeadershipType.KV, OfficeRole.Vykhovnyk, inKurinKey: Guid.NewGuid());
 
         var report = await Build();
 
@@ -443,7 +443,7 @@ public sealed class KurinReportDataServiceTests
     public async Task ShouldNameOfficesInWords()
     {
         var mentor = Person("Виховна", withAccount: true);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
 
         var report = await Build();
 
@@ -455,9 +455,9 @@ public sealed class KurinReportDataServiceTests
     public async Task ShouldNameOfficesByTheKurinsOwnRoleNames()
     {
         var scribe = Person("Федорів", withAccount: true);
-        GiveOffice(scribe, LeadershipType.KV, LeadershipRole.Pysar);
+        GiveOffice(scribe, LeadershipType.KV, OfficeRole.Pysar);
         var mentor = Person("Виховна", withAccount: true);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
         _kurin.RoleNames = """{"Pysar":"Скриптор"}""";
 
         var report = await Build(Ulad.USP);
@@ -476,8 +476,8 @@ public sealed class KurinReportDataServiceTests
     {
         var hurtkovyi = Person("Гурткова", _alphaKey);
         var mentor = Person("Виховна", withAccount: true);
-        GiveOffice(hurtkovyi, LeadershipType.Group, LeadershipRole.Hurtkoviy, _alphaKey);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(hurtkovyi, LeadershipType.Group, OfficeRole.Hurtkoviy, _alphaKey);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
 
         var report = await Build();
 

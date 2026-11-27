@@ -62,7 +62,7 @@ public partial class DemoDataSeeder
         }
 
         member.LatestPlastLevel = PlastLevel.Starshoplastun;
-        SeatOffice(youthKurinLeadership, member.MemberKey, LeadershipRole.Pysar, new DateOnly(2020, 9, 1), new DateOnly(2022, 6, 30));
+        SeatOffice(youthKurinLeadership, member.MemberKey, OfficeRole.Pysar, new DateOnly(2020, 9, 1), new DateOnly(2022, 6, 30));
 
         // His youth ended in 2022: each probe closes before the ступінь it leads to, and every вмілість
         // falls inside his years in kurin 1, not «a few days ago» like a current youth's.

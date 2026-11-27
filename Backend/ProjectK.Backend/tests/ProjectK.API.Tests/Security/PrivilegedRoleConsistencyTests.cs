@@ -34,6 +34,6 @@ public class PrivilegedRoleConsistencyTests
             .Where(role => RolePermissionRules.GrantsWholeKurinManagement(new[] { role }))
             .ToList();
 
-        Assert.Equal(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi) }, privileged);
+        Assert.Equal(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi) }, privileged);
     }
 }

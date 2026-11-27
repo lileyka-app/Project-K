@@ -38,8 +38,8 @@ public static class KurinReportRules
     public static string LeadershipType(LeadershipType value)
         => LeadershipTypeLabels.GetValueOrDefault(value, value.ToString());
 
-    public static string LeadershipRole(LeadershipRole value)
-        => LeadershipRoleLabels.GetValueOrDefault(value, value.ToString());
+    public static string LeadershipRole(OfficeRole value)
+        => OfficeRoleLabels.GetValueOrDefault(value, value.ToString());
 
     private static readonly IReadOnlyDictionary<ProbeProgressStatus, string> ProbeStatusLabels =
         new Dictionary<ProbeProgressStatus, string>
@@ -84,21 +84,21 @@ public static class KurinReportRules
             [ProjectK.Common.Enums.KurinModule.LeadershipType.KV] = "КВ"
         };
 
-    private static readonly IReadOnlyDictionary<LeadershipRole, string> LeadershipRoleLabels =
-        new Dictionary<LeadershipRole, string>
+    private static readonly IReadOnlyDictionary<OfficeRole, string> OfficeRoleLabels =
+        new Dictionary<OfficeRole, string>
         {
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.Kurinnuy] = "Курінний",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.Hurtkoviy] = "Гуртковий",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.Suddya] = "Суддя",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.Pysar] = "Писар",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.Skarbnyk] = "Скарбник",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.Horunjiy] = "Хорунжий",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.Gospodar] = "Господар",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.Hronikar] = "Хронікар",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.Instruktor] = "Інструктор",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.Vykhovnyk] = "Впорядник",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.Zvyazkovyi] = "Зв'язковий",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.OtherKurin] = "Інша курінна роль",
-            [ProjectK.Common.Enums.KurinModule.LeadershipRole.OtherGroup] = "Інша гурткова роль"
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Kurinnuy] = "Курінний",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Hurtkoviy] = "Гуртковий",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Suddya] = "Суддя",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Pysar] = "Писар",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Skarbnyk] = "Скарбник",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Horunjiy] = "Хорунжий",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Gospodar] = "Господар",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Hronikar] = "Хронікар",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Instruktor] = "Інструктор",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Vykhovnyk] = "Впорядник",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Zvyazkovyi] = "Зв'язковий",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.OtherKurin] = "Інша курінна роль",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.OtherGroup] = "Інша гурткова роль"
         };
 }

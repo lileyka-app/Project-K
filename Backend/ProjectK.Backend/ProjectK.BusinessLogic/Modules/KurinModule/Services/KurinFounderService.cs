@@ -33,9 +33,9 @@ internal sealed class KurinFounderService : IKurinFounderWriter
             StartDate = DateOnly.FromDateTime(DateTime.UtcNow),
             LeadershipHistories = new[]
             {
-                new LeadershipHistoryMemberDto
+                new OfficeMemberDto
                 {
-                    Role = LeadershipRole.Zvyazkovyi.ToString(),
+                    Role = OfficeRole.Zvyazkovyi.ToString(),
                     StartDate = DateOnly.FromDateTime(DateTime.UtcNow),
                     Member = new MemberLookupDto { MemberKey = memberKey }
                 }

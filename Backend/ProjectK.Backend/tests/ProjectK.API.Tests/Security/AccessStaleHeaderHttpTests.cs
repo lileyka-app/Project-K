@@ -103,7 +103,7 @@ public class AccessStaleHeaderHttpTests
 
 
         var assigner = new Mock<ICurrentUserContext>();
-        assigner.SetupGet(c => c.Roles).Returns([SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
+        assigner.SetupGet(c => c.Roles).Returns([SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi)]);
 
         var members = new Mock<IMemberModule>();
         members.Setup(m => m.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
@@ -117,9 +117,9 @@ public class AccessStaleHeaderHttpTests
             EntityKey = kurinKey,
             LeadershipHistories =
             [
-                new LeadershipHistoryMemberDto
+                new OfficeMemberDto
                 {
-                    Role = LeadershipRole.Kurinnuy.ToString(),
+                    Role = OfficeRole.Kurinnuy.ToString(),
                     Member = new MemberLookupDto { MemberKey = memberKey, FirstName = "A", LastName = "B" }
                 }
             ]

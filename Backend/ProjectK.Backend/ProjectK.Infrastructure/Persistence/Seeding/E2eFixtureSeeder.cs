@@ -54,11 +54,11 @@ public static class E2eFixtureSeeder
 
         var manager = await DataSeeder.EnsureMemberAsync(
             dbContext, userManager, "manager1@projectk.com", "Kurin", "Manager", kurin.KurinKey, null, "+380500000101", SeededDateOfBirth, cancellationToken);
-        DataSeeder.AddOffice(kvLeadership, manager.MemberKey, LeadershipRole.Zvyazkovyi);
+        DataSeeder.AddOffice(kvLeadership, manager.MemberKey, OfficeRole.Zvyazkovyi);
 
         var mentor = await DataSeeder.EnsureMemberAsync(
             dbContext, userManager, "mentor1@projectk.com", "Group", "Mentor", kurin.KurinKey, null, "+380500000102", SeededDateOfBirth, cancellationToken);
-        DataSeeder.AddOffice(kvLeadership, mentor.MemberKey, LeadershipRole.Vykhovnyk);
+        DataSeeder.AddOffice(kvLeadership, mentor.MemberKey, OfficeRole.Vykhovnyk);
 
         await DataSeeder.EnsureMemberAsync(
             dbContext, userManager, "g1member1@projectk.com", "Group1", "MemberOne", kurin.KurinKey, assignedGroup.GroupKey, "+380500000103", SeededDateOfBirth, cancellationToken);

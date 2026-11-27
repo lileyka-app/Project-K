@@ -61,11 +61,11 @@ internal sealed class PolicyAccess
 
     public ICurrentPermissions PermissionsFor(ICurrentUserContext user) => new CurrentPermissionsService(user, Policies);
 
-    public static string Office(LeadershipType type, LeadershipRole role) => SystemRoleRules.ForOffice(type, role);
+    public static string Office(LeadershipType type, OfficeRole role) => SystemRoleRules.ForOffice(type, role);
 
-    public static readonly string Zvyazkovyi = Office(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    public static readonly string Vykhovnyk = Office(LeadershipType.KV, LeadershipRole.Vykhovnyk);
-    public static readonly string Hurtkovyy = Office(LeadershipType.Group, LeadershipRole.Hurtkoviy);
+    public static readonly string Zvyazkovyi = Office(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+    public static readonly string Vykhovnyk = Office(LeadershipType.KV, OfficeRole.Vykhovnyk);
+    public static readonly string Hurtkovyy = Office(LeadershipType.Group, OfficeRole.Hurtkoviy);
 
     /// <summary>A policy that sets the given cells and leaves the rest at their defaults.</summary>
     public static KurinAccessPolicyModel With(params (KurinCapability Capability, PolicyAudience Audience, CapabilityScope Reach)[] cells)

@@ -73,7 +73,7 @@ public class KurinArchiveHandlerTests
             .Callback((KurinJournalEntryModel record, CancellationToken _) => _journal.Add(record))
             .Returns(Task.CompletedTask);
         _unitOfWork.Setup(u => u.Archive).Returns(_archive.Object);
-        _archive.Setup(a => a.GetRoleNamesAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<LeadershipRole, string>());
+        _archive.Setup(a => a.GetRoleNamesAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<OfficeRole, string>());
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
         Grant(Scope.KurinWide, ResourceAction.Read, ResourceAction.Update, ResourceAction.Delete);
     }
@@ -98,7 +98,7 @@ public class KurinArchiveHandlerTests
         Guid.NewGuid(),
         Guid.NewGuid(),
         groupKey is null ? LeadershipType.Kurin : LeadershipType.Group,
-        LeadershipRole.Pysar,
+        OfficeRole.Pysar,
         memberKey ?? Guid.NewGuid(),
         new DateOnly(2021, 9, 1),
         end ?? new DateOnly(2023, 8, 31),
@@ -256,7 +256,7 @@ public class KurinArchiveHandlerTests
         office = office with { EndDate = null };
         _archive.Setup(a => a.FindOfficeAsync(_kurinKey, office.HistoryKey, It.IsAny<CancellationToken>())).ReturnsAsync(office);
 
-        var result = await CorrectOffice().Handle(new CorrectArchivedOfficeCommand(_kurinKey, office.HistoryKey, LeadershipRole.Pysar, office.StartDate, new DateOnly(2024, 1, 1)), default);
+        var result = await CorrectOffice().Handle(new CorrectArchivedOfficeCommand(_kurinKey, office.HistoryKey, OfficeRole.Pysar, office.StartDate, new DateOnly(2024, 1, 1)), default);
 
         result.ErrorCode.Should().Be(KurinErrors.ArchiveRecordCurrent);
     }
@@ -270,11 +270,11 @@ public class KurinArchiveHandlerTests
         _archive.Setup(a => a.FindOfficeAsync(_kurinKey, theirs.HistoryKey, It.IsAny<CancellationToken>())).ReturnsAsync(theirs);
         _archive.Setup(a => a.FindOfficeAsync(_kurinKey, kurins.HistoryKey, It.IsAny<CancellationToken>())).ReturnsAsync(kurins);
 
-        var corrected = await CorrectOffice().Handle(new CorrectArchivedOfficeCommand(_kurinKey, theirs.HistoryKey, LeadershipRole.Skarbnyk, new DateOnly(2021, 10, 1), new DateOnly(2023, 8, 31)), default);
-        var refused = await CorrectOffice().Handle(new CorrectArchivedOfficeCommand(_kurinKey, kurins.HistoryKey, LeadershipRole.Pysar, new DateOnly(2021, 10, 1), new DateOnly(2023, 8, 31)), default);
+        var corrected = await CorrectOffice().Handle(new CorrectArchivedOfficeCommand(_kurinKey, theirs.HistoryKey, OfficeRole.Skarbnyk, new DateOnly(2021, 10, 1), new DateOnly(2023, 8, 31)), default);
+        var refused = await CorrectOffice().Handle(new CorrectArchivedOfficeCommand(_kurinKey, kurins.HistoryKey, OfficeRole.Pysar, new DateOnly(2021, 10, 1), new DateOnly(2023, 8, 31)), default);
 
         corrected.Type.Should().Be(ResultType.Success);
-        _archive.Verify(a => a.CorrectOfficeAsync(theirs.HistoryKey, LeadershipRole.Skarbnyk, new DateOnly(2021, 10, 1), new DateOnly(2023, 8, 31), It.IsAny<CancellationToken>()), Times.Once);
+        _archive.Verify(a => a.CorrectOfficeAsync(theirs.HistoryKey, OfficeRole.Skarbnyk, new DateOnly(2021, 10, 1), new DateOnly(2023, 8, 31), It.IsAny<CancellationToken>()), Times.Once);
         var entry = _journal.Should().ContainSingle().Subject;
         entry.Action.Should().Be(JournalActionRules.Office.Corrected);
         entry.Changes!.Select(change => change.Field).Should().BeEquivalentTo(["role", "startDate"]);
@@ -287,7 +287,7 @@ public class KurinArchiveHandlerTests
         var office = FormerOffice();
         _archive.Setup(a => a.FindOfficeAsync(_kurinKey, office.HistoryKey, It.IsAny<CancellationToken>())).ReturnsAsync(office);
 
-        var result = await CorrectOffice().Handle(new CorrectArchivedOfficeCommand(_kurinKey, office.HistoryKey, LeadershipRole.Hurtkoviy, office.StartDate, office.EndDate!.Value), default);
+        var result = await CorrectOffice().Handle(new CorrectArchivedOfficeCommand(_kurinKey, office.HistoryKey, OfficeRole.Hurtkoviy, office.StartDate, office.EndDate!.Value), default);
 
         result.ErrorCode.Should().Be(KurinErrors.ArchiveInvalidRole);
     }

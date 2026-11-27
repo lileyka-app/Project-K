@@ -131,7 +131,7 @@ public class GetMembersHandlerTests
         var kurinKey = Guid.NewGuid();
         var userKey = Guid.NewGuid();
         var office = new MemberListOfficeModel(
-            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), LeadershipRole.Hurtkoviy, LeadershipType.Group,
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), OfficeRole.Hurtkoviy, LeadershipType.Group,
             null, "Alpha", new DateOnly(2024, 1, 1), null, null);
         var member = MakeItem(Guid.NewGuid(), kurinKey, "Lead", "Mentor", userKey: userKey, offices: [office]);
 

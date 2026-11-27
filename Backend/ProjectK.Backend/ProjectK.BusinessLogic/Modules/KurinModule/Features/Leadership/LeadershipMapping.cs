@@ -34,7 +34,7 @@ internal static class LeadershipMapping
     /// One holder of a role. The провід's key is not repeated on each holder; the person is filled
     /// only when the caller looked them up.
     /// </summary>
-    public static LeadershipHistoryMemberDto ToHolderDto(this LeadershipHistory history, IReadOnlyDictionary<Guid, MemberLookupDto> people) => new()
+    public static OfficeMemberDto ToHolderDto(this Office history, IReadOnlyDictionary<Guid, MemberLookupDto> people) => new()
     {
         LeadershipHistoryKey = history.LeadershipHistoryKey,
         Role = history.Role.ToString(),

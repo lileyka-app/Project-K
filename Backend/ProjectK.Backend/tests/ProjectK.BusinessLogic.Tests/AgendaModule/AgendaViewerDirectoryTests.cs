@@ -79,7 +79,7 @@ public class AgendaViewerDirectoryTests
         StandIn(KurinA, 1, GroupA);
         StandIn(KurinB, 7, null, MembershipKind.Staff);
         _offices.Setup(o => o.GetForAccountInKurinAsync(User, KurinB, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
+            .ReturnsAsync([new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi)]);
 
         var contexts = await Scopes().GetForCurrentAccountAsync(CancellationToken.None);
 
@@ -92,7 +92,7 @@ public class AgendaViewerDirectoryTests
     {
         StandIn(KurinB, 7, null, MembershipKind.Staff);
         _offices.Setup(o => o.GetForAccountInKurinAsync(User, KurinB, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Vykhovnyk)]);
+            .ReturnsAsync([new OfficeModel(LeadershipType.KV, OfficeRole.Vykhovnyk)]);
         _scopeReader.Setup(r => r.GetLedGroupSourcesAsync(User, KurinB, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Leading([LedInB]));
 
         var contexts = await Scopes().GetForCurrentAccountAsync(CancellationToken.None);

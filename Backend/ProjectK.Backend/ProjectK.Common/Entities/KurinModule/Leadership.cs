@@ -11,5 +11,5 @@ public class Leadership
     public string? Name { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly? EndDate { get; set; }
-    public ICollection<LeadershipHistory> LeadershipHistories { get; set; } = new List<LeadershipHistory>();
+    public ICollection<Office> LeadershipHistories { get; set; } = new List<Office>();
 }

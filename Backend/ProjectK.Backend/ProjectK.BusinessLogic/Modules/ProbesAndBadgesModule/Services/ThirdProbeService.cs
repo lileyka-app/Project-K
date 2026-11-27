@@ -74,7 +74,7 @@ internal sealed class ThirdProbeService : IThirdProbeService
 
     private async Task<ThirdProbeMentorOptionsDto> MentorOptionsAsync(Guid memberKey, CancellationToken cancellationToken)
     {
-        var zvyazkovyi = new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+        var zvyazkovyi = new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi);
         var zvyazkovi = new List<string>();
         var ownGroup = new List<string>();
         var kurinWide = new List<string>();

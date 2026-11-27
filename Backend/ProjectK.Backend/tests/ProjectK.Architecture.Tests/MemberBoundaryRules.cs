@@ -141,7 +141,7 @@ public class MemberBoundaryRules
         "ProjectK.BusinessLogic.Modules.MemberModule.Services.MemberCardService",
         "ProjectK.BusinessLogic.Modules.MemberModule.Services.MemberProfileVerificationService",
         "ProjectK.BusinessLogic.Modules.MemberModule.Rules.MemberProfileWriteRules",
-        "ProjectK.Common.Dtos.MemberModule.LeadershipHistoryDto",
+        "ProjectK.Common.Dtos.MemberModule.OfficeDto",
         "ProjectK.Common.Dtos.MemberModule.MemberDossierDto",
         "ProjectK.Common.Dtos.MemberModule.MemberDto",
         "ProjectK.Common.Dtos.MemberModule.PublicCardKurinDto",

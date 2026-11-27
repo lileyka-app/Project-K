@@ -91,9 +91,9 @@ public class AgendaAccessAuthorizeTargetTests
         (Target(AgendaTargetType.Leadership, _kv), null, null)
     ];
 
-    private static readonly string Zvyazkovyi = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
-    private static readonly string Hurtkovyy = SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy);
+    private static readonly string Zvyazkovyi = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
+    private static readonly string Hurtkovyy = SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy);
 
     // Kurin · led гурток · other гурток · person in led · person in other · led провід · other провід · КВ.
     [Theory]
@@ -169,7 +169,7 @@ public class AgendaAccessAuthorizeTargetTests
     [Fact]
     public async Task TheKurinny_MayAssignToEveryProvid_AndTheKv()
     {
-        var access = AccessFor(SystemRoleRules.ForOffice(LeadershipType.Kurin, LeadershipRole.Kurinnuy));
+        var access = AccessFor(SystemRoleRules.ForOffice(LeadershipType.Kurin, OfficeRole.Kurinnuy));
 
         (await access.AuthorizeTargetAsync(Target(AgendaTargetType.Leadership, _kv))).IsAllowed.Should().BeTrue();
         (await access.AuthorizeTargetAsync(Target(AgendaTargetType.Leadership, _otherGroupProvid))).IsAllowed.Should().BeTrue();

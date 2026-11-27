@@ -20,11 +20,11 @@ public static class KurinRoleRules
     /// The roles a kurin may rename: its own offices. Гурткові roles stay out, since a kurin that
     /// renames roles has no гуртки.
     /// </summary>
-    public static readonly IReadOnlySet<LeadershipRole> Renamable = new HashSet<LeadershipRole>
+    public static readonly IReadOnlySet<OfficeRole> Renamable = new HashSet<OfficeRole>
     {
-        LeadershipRole.Kurinnuy, LeadershipRole.Suddya, LeadershipRole.Pysar, LeadershipRole.Skarbnyk,
-        LeadershipRole.Horunjiy, LeadershipRole.Gospodar, LeadershipRole.Hronikar, LeadershipRole.Instruktor,
-        LeadershipRole.Vykhovnyk, LeadershipRole.Zvyazkovyi, LeadershipRole.OtherKurin
+        OfficeRole.Kurinnuy, OfficeRole.Suddya, OfficeRole.Pysar, OfficeRole.Skarbnyk,
+        OfficeRole.Horunjiy, OfficeRole.Gospodar, OfficeRole.Hronikar, OfficeRole.Instruktor,
+        OfficeRole.Vykhovnyk, OfficeRole.Zvyazkovyi, OfficeRole.OtherKurin
     };
 
     /// <summary>
@@ -34,27 +34,27 @@ public static class KurinRoleRules
     public static bool IsAvailableFor(Ulad branch) => KurinUladSetRules.IsSenior(branch);
 
     /// <summary>A role as the kurin names it: its own name where it gave one.</summary>
-    public static string Label(LeadershipRole role, IReadOnlyDictionary<LeadershipRole, string> kurinNames) =>
+    public static string Label(OfficeRole role, IReadOnlyDictionary<OfficeRole, string> kurinNames) =>
         kurinNames.GetValueOrDefault(role) ?? KurinReportRules.LeadershipRole(role);
 
     /// <summary>The kurin's names by role; whatever it cannot read it skips, so a bad row costs a name, not the page.</summary>
-    public static IReadOnlyDictionary<LeadershipRole, string> Read(string? json)
+    public static IReadOnlyDictionary<OfficeRole, string> Read(string? json)
     {
         if (string.IsNullOrWhiteSpace(json))
         {
-            return new Dictionary<LeadershipRole, string>();
+            return new Dictionary<OfficeRole, string>();
         }
 
         try
         {
             var raw = JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? [];
             return raw
-                .Where(pair => Enum.TryParse<LeadershipRole>(pair.Key, out var role) && Renamable.Contains(role) && !string.IsNullOrWhiteSpace(pair.Value))
-                .ToDictionary(pair => Enum.Parse<LeadershipRole>(pair.Key), pair => pair.Value.Trim());
+                .Where(pair => Enum.TryParse<OfficeRole>(pair.Key, out var role) && Renamable.Contains(role) && !string.IsNullOrWhiteSpace(pair.Value))
+                .ToDictionary(pair => Enum.Parse<OfficeRole>(pair.Key), pair => pair.Value.Trim());
         }
         catch (JsonException)
         {
-            return new Dictionary<LeadershipRole, string>();
+            return new Dictionary<OfficeRole, string>();
         }
     }
 
@@ -68,7 +68,7 @@ public static class KurinRoleRules
         var kept = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (var (key, value) in names)
         {
-            if (!Enum.TryParse<LeadershipRole>(key, out var role) || !Renamable.Contains(role))
+            if (!Enum.TryParse<OfficeRole>(key, out var role) || !Renamable.Contains(role))
             {
                 valid = false;
                 return null;

@@ -45,7 +45,7 @@ public sealed class KurinReportPartsTests
     {
         var groupKey = Guid.NewGuid();
         var names = new Dictionary<Guid, string> { [groupKey] = "Соколи" };
-        var groupRole = new KurinReportSourceOfficeModel(LeadershipType.Group, null, groupKey, null, null, LeadershipRole.Hurtkoviy, new DateOnly(2025, 9, 1), null);
+        var groupRole = new KurinReportSourceOfficeModel(LeadershipType.Group, null, groupKey, null, null, OfficeRole.Hurtkoviy, new DateOnly(2025, 9, 1), null);
         var kurinRole = groupRole with { Type = LeadershipType.Kurin, GroupKey = null };
 
         KurinReportRosterRules.LeadershipScopeName(groupRole, names).Should().Be("Соколи");

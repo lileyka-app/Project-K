@@ -253,7 +253,7 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
 
         _currentUserContextMock
             .SetupGet(x => x.Roles)
-            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
+            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk) });
 
         var result = await _upsertHandler.Handle(new UpsertMemberAwardCommand
         {
@@ -380,7 +380,7 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
             .ReturnsAsync(award);
         _currentUserContextMock
             .SetupGet(x => x.Roles)
-            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
+            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk) });
 
         var result = await _deleteHandler.Handle(
             new DeleteMemberAwardCommand { MemberKey = Guid.NewGuid(), MemberAwardKey = awardKey },
@@ -521,7 +521,7 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
             .ReturnsAsync(confirmed);
         _currentUserContextMock
             .SetupGet(x => x.Roles)
-            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
+            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk) });
 
         var result = await _deleteHandler.Handle(new DeleteMemberAwardCommand { MemberAwardKey = awardKey }, CancellationToken.None);
 

@@ -15,7 +15,7 @@ public partial class DemoDataSeeder
         IReadOnlyList<DemoMember> youth,
         IReadOnlyDictionary<Guid, DemoMember> mentors,
         DemoMember zvyazkovyi,
-        IReadOnlyDictionary<LeadershipRole, DemoMember> kurinOffices)
+        IReadOnlyDictionary<OfficeRole, DemoMember> kurinOffices)
     {
         // The seven closed colours the category manager offers (BRANDBOOK §2).
         var skhodyny = Category(kurinKey, "Сходини", "#2F855A", "pi pi-users", rsvp: false, duration: 120, reminder: 60);
@@ -28,10 +28,10 @@ public partial class DemoDataSeeder
         var sviata = Category(kurinKey, "Свята", "#6B46C1", "pi pi-star", rsvp: false, duration: 150, reminder: 60);
         var pratsia = Category(kurinKey, "Праця", "#4A5568", "pi pi-briefcase", rsvp: false, duration: 180, reminder: null);
 
-        var kurinnyi = kurinOffices.GetValueOrDefault(LeadershipRole.Kurinnuy) ?? youth[0];
-        var pysar = kurinOffices.GetValueOrDefault(LeadershipRole.Pysar) ?? youth[1];
-        var hronikar = kurinOffices.GetValueOrDefault(LeadershipRole.Hronikar) ?? youth[2];
-        var skarbnyk = kurinOffices.GetValueOrDefault(LeadershipRole.Skarbnyk) ?? youth[3];
+        var kurinnyi = kurinOffices.GetValueOrDefault(OfficeRole.Kurinnuy) ?? youth[0];
+        var pysar = kurinOffices.GetValueOrDefault(OfficeRole.Pysar) ?? youth[1];
+        var hronikar = kurinOffices.GetValueOrDefault(OfficeRole.Hronikar) ?? youth[2];
+        var skarbnyk = kurinOffices.GetValueOrDefault(OfficeRole.Skarbnyk) ?? youth[3];
 
         var sokoly = groups[Sokoly];
         var levy = groups["Леви"];

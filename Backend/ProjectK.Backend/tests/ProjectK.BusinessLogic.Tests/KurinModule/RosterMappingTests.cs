@@ -4,10 +4,10 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule;
 
@@ -47,18 +47,18 @@ public class RosterMappingTests
     public void ToDto_FromARosterRow_ShouldDecideStaffAndRole_ByTheSharedRules()
     {
         var kurinKey = Guid.NewGuid();
-        MemberListOfficeModel Office(LeadershipType type, LeadershipRole role, Guid? officeKurin, DateOnly? until = null) =>
+        MemberListOfficeModel Office(LeadershipType type, OfficeRole role, Guid? officeKurin, DateOnly? until = null) =>
             new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), role, type, officeKurin, null, new DateOnly(2024, 1, 1), until, null);
 
-        var hurtkovyi = Row(kurinKey) with { Offices = [Office(LeadershipType.Group, LeadershipRole.Hurtkoviy, null)] };
-        var kurinnyi = Row(kurinKey) with { Offices = [Office(LeadershipType.Kurin, LeadershipRole.Kurinnuy, kurinKey)] };
+        var hurtkovyi = Row(kurinKey) with { Offices = [Office(LeadershipType.Group, OfficeRole.Hurtkoviy, null)] };
+        var kurinnyi = Row(kurinKey) with { Offices = [Office(LeadershipType.Kurin, OfficeRole.Kurinnuy, kurinKey)] };
         var handedOver = Row(kurinKey) with { Assignments = [new MemberListAssignmentModel("Соколи", kurinKey, DateTime.UtcNow)] };
         var vykhovnyk = Row(kurinKey) with
         {
             Offices =
             [
-                Office(LeadershipType.KV, LeadershipRole.Vykhovnyk, kurinKey),
-                Office(LeadershipType.Group, LeadershipRole.Pysar, null)
+                Office(LeadershipType.KV, OfficeRole.Vykhovnyk, kurinKey),
+                Office(LeadershipType.Group, OfficeRole.Pysar, null)
             ]
         };
 
@@ -71,9 +71,9 @@ public class RosterMappingTests
         var vykhovnykDto = vykhovnyk.ToDto(FakeBlobReadLinks.Instance);
         vykhovnykDto.IsStaff.Should().BeTrue();
         // Named by the first провід, then role: Kurin, Group, KV in that order.
-        vykhovnykDto.UserRole.Should().Be(SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Pysar));
+        vykhovnykDto.UserRole.Should().Be(SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Pysar));
         vykhovnykDto.LeadershipHistories.Should().HaveCount(2).And.OnlyContain(history => history.KurinKey == kurinKey);
-        hurtkovyi.ToDto(FakeBlobReadLinks.Instance).UserRole.Should().Be(SystemRoleRules.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy));
+        hurtkovyi.ToDto(FakeBlobReadLinks.Instance).UserRole.Should().Be(SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy));
         Row(kurinKey).ToDto(FakeBlobReadLinks.Instance).UserRole.Should().BeNull();
     }
 
@@ -102,11 +102,11 @@ public class RosterMappingTests
     public void ToLookupDto_FromARow_ShouldNameThePersonByTheirOffice()
     {
         var row = new MemberLookupRowModel(Guid.NewGuid(), Guid.NewGuid(), "Ірина", "Петрівна", "Нова", "l.jpg",
-            new MemberOfficeModel(LeadershipType.KV, LeadershipRole.Zvyazkovyi));
+            new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi));
 
         var dto = row.ToLookupDto();
 
-        dto.UserRole.Should().Be(SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi));
+        dto.UserRole.Should().Be(SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi));
         dto.MiddleName.Should().Be("Петрівна");
         dto.ProfilePhotoBlobName.Should().Be("l.jpg");
         (row with { Office = null }).ToLookupDto().UserRole.Should().BeNull();

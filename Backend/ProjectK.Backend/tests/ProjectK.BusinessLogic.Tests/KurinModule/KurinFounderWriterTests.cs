@@ -64,7 +64,7 @@ public class KurinFounderWriterTests
         seated.SeatedBySystem.Should().BeTrue(
             "the activating user is anonymous, so nothing else can authorize the assignment");
         seated.EntityKey.Should().Be(kurinKey);
-        seated.LeadershipHistoryMembers.Should().ContainSingle(history =>
-            history.Role == LeadershipRole.Zvyazkovyi.ToString() && history.Member.MemberKey == memberKey);
+        seated.OfficeMembers.Should().ContainSingle(history =>
+            history.Role == OfficeRole.Zvyazkovyi.ToString() && history.Member.MemberKey == memberKey);
     }
 }

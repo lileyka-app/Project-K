@@ -19,8 +19,8 @@ namespace ProjectK.API.Tests.Security;
 /// </summary>
 public class SeniorYouthRecordAccessTests
 {
-    private static readonly string Zvyazkovyi = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly string Zvyazkovyi = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
 
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly Guid _groupKey = Guid.NewGuid();
