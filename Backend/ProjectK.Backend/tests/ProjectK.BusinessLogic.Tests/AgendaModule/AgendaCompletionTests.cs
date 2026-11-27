@@ -1,8 +1,8 @@
 using FluentAssertions;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -89,7 +89,7 @@ public class AgendaCompletionTests
         AgendaCompletionRules.CanMovePart(item, target, Youth(Oksana, Sokoly), Marta).Should().BeFalse();
         AgendaCompletionRules.CanMovePart(item, target, Hurtkovyi(Petro, Sokoly), Marta).Should().BeTrue();
         AgendaCompletionRules.CanMoveTarget(item, target, Hurtkovyi(Petro, Sokoly)).Should().BeFalse("the target's state is what the parts add up to");
-        AgendaCompletionRules.StakeOf(item, Youth(Oksana, Sokoly))!.MemberKey.Should().Be(Oksana);
+        AgendaCompletionRules.FindPartOf(item, Youth(Oksana, Sokoly))!.MemberKey.Should().Be(Oksana);
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public class AgendaCompletionTests
         var named = To(AgendaTargetType.Member, Oksana);
         var item = Task(group, named);
 
-        AgendaCompletionRules.StakeOf(item, Youth(Oksana, Sokoly))!.Assignment.Should().BeSameAs(named);
+        AgendaCompletionRules.FindPartOf(item, Youth(Oksana, Sokoly))!.Assignment.Should().BeSameAs(named);
     }
 
     [Fact]

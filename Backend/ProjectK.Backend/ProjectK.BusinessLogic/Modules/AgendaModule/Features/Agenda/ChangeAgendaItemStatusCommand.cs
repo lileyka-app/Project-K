@@ -98,9 +98,9 @@ internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Cha
 
             var movedFrom = AgendaCompletionRules.StatusOf(moves[0]);
             var roster = await _roster.LoadAsync(item.KurinKey, [item], cancellationToken);
-            foreach (var stake in moves)
+            foreach (var part in moves)
             {
-                _statuses.Apply(item, stake, request.Status, actor, roster, now);
+                _statuses.Apply(item, part, request.Status, actor, roster, now);
             }
 
             var whosePart = moves.Count == 1 ? moves[0].MemberKey : null;

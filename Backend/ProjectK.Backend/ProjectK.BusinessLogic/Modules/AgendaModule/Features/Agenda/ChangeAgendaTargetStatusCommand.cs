@@ -107,9 +107,9 @@ internal sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<C
 
         var before = item.Status;
         var actor = viewer.ViewerUserKey ?? Guid.Empty;
-        var stake = new AgendaStakeModel(assignment, request.MemberKey);
-        var movedFrom = AgendaCompletionRules.StatusOf(stake);
-        _statuses.Apply(item, stake, request.Status, actor, roster, _time.GetUtcNow().UtcDateTime);
+        var part = new AgendaAssignmentPartModel(assignment, request.MemberKey);
+        var movedFrom = AgendaCompletionRules.StatusOf(part);
+        _statuses.Apply(item, part, request.Status, actor, roster, _time.GetUtcNow().UtcDateTime);
 
         // A person's part names the person; a shared target is named in the label instead.
         var label = item.Title;

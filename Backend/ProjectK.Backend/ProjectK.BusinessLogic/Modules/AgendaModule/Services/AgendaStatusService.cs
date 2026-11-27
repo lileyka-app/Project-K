@@ -30,34 +30,34 @@ internal sealed class AgendaStatusService
 
     public void Apply(
         AgendaItem item,
-        AgendaStakeModel stake,
+        AgendaAssignmentPartModel part,
         AgendaItemStatus status,
         Guid actorUserKey,
         AgendaRosterModel roster,
         DateTime nowUtc)
     {
-        var assignment = stake.Assignment;
-        if (stake.MemberKey is { } memberKey)
+        var assignment = part.Assignment;
+        if (part.MemberKey is { } memberKey)
         {
-            var part = assignment.Progress.FirstOrDefault(p => p.MemberKey == memberKey);
-            if (part is null)
+            var progress = assignment.Progress.FirstOrDefault(p => p.MemberKey == memberKey);
+            if (progress is null)
             {
-                part = new AgendaAssignmentProgress
+                progress = new AgendaAssignmentProgress
                 {
                     AgendaAssignmentKey = assignment.AgendaAssignmentKey,
                     MemberKey = memberKey
                 };
-                _uow.AgendaItems.AddProgress(part);
+                _uow.AgendaItems.AddProgress(progress);
                 // A tracked assignment picks the new row up by fix-up on Add; adding it again would count it twice.
-                if (!assignment.Progress.Contains(part))
+                if (!assignment.Progress.Contains(progress))
                 {
-                    assignment.Progress.Add(part);
+                    assignment.Progress.Add(progress);
                 }
             }
 
-            part.Status = status;
-            part.ChangedByUserKey = actorUserKey;
-            part.ChangedAtUtc = nowUtc;
+            progress.Status = status;
+            progress.ChangedByUserKey = actorUserKey;
+            progress.ChangedAtUtc = nowUtc;
             assignment.Status = AgendaCompletionRules.TargetStatus(assignment, roster);
         }
         else

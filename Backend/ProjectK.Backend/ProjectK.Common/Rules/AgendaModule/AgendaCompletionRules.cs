@@ -66,52 +66,52 @@ public static class AgendaCompletionRules
     /// target anyone in it may close; then one they run by office. Null when the task is only theirs
     /// to follow.
     /// </summary>
-    public static AgendaStakeModel? StakeOf(AgendaItem item, AgendaViewerContextModel viewer)
+    public static AgendaAssignmentPartModel? FindPartOf(AgendaItem item, AgendaViewerContextModel viewer)
     {
         var assignments = item.Assignments;
 
         var named = assignments.FirstOrDefault(a => a.TargetType == AgendaTargetType.Member && IsIn(a, viewer));
         if (named is not null)
         {
-            return new AgendaStakeModel(named, null);
+            return new AgendaAssignmentPartModel(named, null);
         }
 
         var runsEach = assignments.FirstOrDefault(a => ModeOf(a) == AgendaCompletionMode.PerMember && RunsByOffice(a, viewer));
         if (runsEach is not null)
         {
-            return new AgendaStakeModel(runsEach, null);
+            return new AgendaAssignmentPartModel(runsEach, null);
         }
 
         var ownPart = assignments.FirstOrDefault(a => ModeOf(a) == AgendaCompletionMode.PerMember && IsIn(a, viewer));
         if (ownPart is not null)
         {
-            return new AgendaStakeModel(ownPart, viewer.ViewerMemberKey);
+            return new AgendaAssignmentPartModel(ownPart, viewer.ViewerMemberKey);
         }
 
         var anyone = assignments.FirstOrDefault(a => ModeOf(a) == AgendaCompletionMode.SharedByAnyone && IsIn(a, viewer));
         if (anyone is not null)
         {
-            return new AgendaStakeModel(anyone, null);
+            return new AgendaAssignmentPartModel(anyone, null);
         }
 
         var run = assignments.FirstOrDefault(a => ModeOf(a) != AgendaCompletionMode.PerMember && RunsByOffice(a, viewer));
-        return run is null ? null : new AgendaStakeModel(run, null);
+        return run is null ? null : new AgendaAssignmentPartModel(run, null);
     }
 
-    public static AgendaItemStatus StatusOf(AgendaStakeModel stake) => stake.MemberKey is { } memberKey
-        ? stake.Assignment.Progress.FirstOrDefault(p => p.MemberKey == memberKey)?.Status ?? AgendaItemStatus.Todo
-        : stake.Assignment.Status;
+    public static AgendaItemStatus StatusOf(AgendaAssignmentPartModel part) => part.MemberKey is { } memberKey
+        ? part.Assignment.Progress.FirstOrDefault(p => p.MemberKey == memberKey)?.Status ?? AgendaItemStatus.Todo
+        : part.Assignment.Status;
 
     /// <summary>The state a board column shows to this viewer: their own part's, or the task's as a whole.</summary>
     public static AgendaItemStatus ViewerStatus(AgendaItem item, AgendaViewerContextModel viewer, AgendaRosterModel roster)
     {
-        var stake = StakeOf(item, viewer);
-        return stake is null ? ItemStatus(item, roster) : StatusOf(stake);
+        var part = FindPartOf(item, viewer);
+        return part is null ? ItemStatus(item, roster) : StatusOf(part);
     }
 
-    public static bool CanMoveStake(AgendaItem item, AgendaStakeModel stake, AgendaViewerContextModel viewer) => stake.MemberKey is { } memberKey
-        ? CanMovePart(item, stake.Assignment, viewer, memberKey)
-        : CanMoveTarget(item, stake.Assignment, viewer);
+    public static bool CanMovePart(AgendaItem item, AgendaAssignmentPartModel part, AgendaViewerContextModel viewer) => part.MemberKey is { } memberKey
+        ? CanMovePart(item, part.Assignment, viewer, memberKey)
+        : CanMoveTarget(item, part.Assignment, viewer);
 
     /// <summary>
     /// What a drag on the board moves. The viewer's own part when they have one; otherwise every
@@ -119,17 +119,17 @@ public static class AgendaCompletionRules
     /// окремо» are never moved wholesale: marking eight people done at once is not something a drag
     /// should do, so those are moved one person at a time from the dialog.
     /// </summary>
-    public static IReadOnlyList<AgendaStakeModel> BoardMove(AgendaItem item, AgendaViewerContextModel viewer)
+    public static IReadOnlyList<AgendaAssignmentPartModel> BoardMove(AgendaItem item, AgendaViewerContextModel viewer)
     {
-        var stake = StakeOf(item, viewer);
-        if (stake is not null)
+        var part = FindPartOf(item, viewer);
+        if (part is not null)
         {
-            return CanMoveStake(item, stake, viewer) ? [stake] : [];
+            return CanMovePart(item, part, viewer) ? [part] : [];
         }
 
         return item.Assignments
             .Where(a => ModeOf(a) != AgendaCompletionMode.PerMember && CanMoveTarget(item, a, viewer))
-            .Select(a => new AgendaStakeModel(a, null))
+            .Select(a => new AgendaAssignmentPartModel(a, null))
             .ToList();
     }
 

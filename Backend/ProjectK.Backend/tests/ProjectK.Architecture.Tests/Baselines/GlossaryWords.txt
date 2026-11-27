@@ -18,7 +18,6 @@ AgendaRsvpOutcome
 AgendaRsvpRules
 AgendaRsvpService
 AgendaRsvpStatus
-AgendaStakeModel
 AgendaTargetNamesModel
 AgendaTrailRules
 AnswerInvitationRequest

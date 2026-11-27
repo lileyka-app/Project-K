@@ -109,7 +109,7 @@ internal sealed class GetAgendaBoardQueryHandler
         var narrowed = all
             .Where(row => AgendaSearchRules.Matches(row.Response, filter.Search))
             .Where(row => filter.TargetKey is not { } key || row.Item.Assignments.Any(a => a.TargetKey == key && (filter.TargetType is null || a.TargetType == filter.TargetType)))
-            .Where(row => !filter.OnlyMine || AgendaCompletionRules.StakeOf(row.Item, viewer) is not null)
+            .Where(row => !filter.OnlyMine || AgendaCompletionRules.FindPartOf(row.Item, viewer) is not null)
             .Select(row => row.Response)
             .ToList();
 

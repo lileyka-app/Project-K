@@ -310,7 +310,7 @@ BusinessLogic/Modules/<M>/
 | Код | Інтерфейс | Що це | Зараз ще |
 |---|---|---|---|
 | `AgendaItem` (`.Event` / `.Task`) | подія / задача | | |
-| `AgendaAssignment` | «для кого» | `AgendaTargetType`; частина задачі, яку виконує людина, — `AgendaAssignmentPartModel` | `AgendaStakeModel` |
+| `AgendaAssignment` | «для кого» | `AgendaTargetType`; частина задачі, яку виконує людина, — `AgendaAssignmentPartModel` | |
 | `AgendaResponse` | «Іду / Можливо / Не йду» | | `Rsvp` |
 | `CalendarFeed` | посилання на календар | | |
 | `Score` | точкування | `ScoreEntry` — бал вручну, `ScoreItem` — позиція тарифу, `ScoreAttendance` — присутність | |

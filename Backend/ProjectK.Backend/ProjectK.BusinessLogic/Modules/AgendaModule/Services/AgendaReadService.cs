@@ -159,7 +159,7 @@ internal sealed class AgendaReadService
             IsAddressedToViewer: AgendaVisibilityRules.IsAddressedTo(item, scope),
             IsByViewer: item.CreatedByUserKey == viewer.ViewerUserKey,
             GroupTargetKeys: item.Assignments.Where(a => a.TargetType == AgendaTargetType.Group).Select(a => a.TargetKey).ToList(),
-            ViewerStatus: isTask && AgendaCompletionRules.StakeOf(item, viewer) is not null
+            ViewerStatus: isTask && AgendaCompletionRules.FindPartOf(item, viewer) is not null
                 ? AgendaCompletionRules.ViewerStatus(item, viewer, roster)
                 : null,
             CanChangeStatus: isTask && AgendaCompletionRules.CanChangeStatus(item, viewer),
