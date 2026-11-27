@@ -5,7 +5,6 @@ using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.ScoreModule;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ScoreModule;
 using ProjectK.Common.Enums.Shared;

@@ -10,7 +10,6 @@ using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.Common.Dtos.AgendaModule;
-using ProjectK.Common.Dtos.AgendaModule.Requests;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Rules.AgendaModule;

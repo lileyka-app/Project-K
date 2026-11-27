@@ -6,7 +6,6 @@ using ProjectK.API.Extensions;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Dtos.MemberModule.Requests;
 
 namespace ProjectK.API.Controllers.MemberModule;
 

@@ -2,7 +2,6 @@ using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
-using ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.KurinModule;

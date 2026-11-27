@@ -10,7 +10,6 @@ using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Session;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Dtos.IdentityModule.Requests;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 

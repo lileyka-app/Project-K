@@ -1,5 +1,4 @@
 using ProjectK.Common.Dtos.ScoreModule;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ScoreModule;

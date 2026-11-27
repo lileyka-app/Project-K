@@ -6,7 +6,6 @@ using Moq;
 using ProjectK.API.Controllers.NotificationsModule;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Feedback;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Dtos.NotificationsModule.Requests;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 

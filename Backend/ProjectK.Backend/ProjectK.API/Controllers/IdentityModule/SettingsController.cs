@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using ProjectK.API.Extensions;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Settings;
-using ProjectK.Common.Dtos.IdentityModule.Requests;
+using ProjectK.Common.Dtos.IdentityModule;
 
 namespace ProjectK.API.Controllers.IdentityModule;
 

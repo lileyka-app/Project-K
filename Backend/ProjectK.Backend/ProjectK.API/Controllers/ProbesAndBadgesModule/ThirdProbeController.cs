@@ -8,7 +8,6 @@ using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Dtos.ProbesAndBadgesModule.Requests;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;

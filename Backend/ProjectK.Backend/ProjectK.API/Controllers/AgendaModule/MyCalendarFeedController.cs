@@ -6,7 +6,6 @@ using ProjectK.API.Extensions;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 using ProjectK.Common.Dtos.AgendaModule;
-using ProjectK.Common.Dtos.AgendaModule.Requests;
 using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.AgendaModule;

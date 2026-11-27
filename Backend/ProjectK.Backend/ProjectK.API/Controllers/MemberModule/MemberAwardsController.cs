@@ -7,7 +7,7 @@ using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Dtos.ProbesAndBadgesModule.Requests;
+using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 

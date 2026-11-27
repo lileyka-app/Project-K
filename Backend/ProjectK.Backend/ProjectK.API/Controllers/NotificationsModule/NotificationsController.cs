@@ -5,7 +5,6 @@ using ProjectK.API.Extensions;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Dtos.NotificationsModule.Requests;
 
 namespace ProjectK.API.Controllers.NotificationsModule;
 

@@ -1,5 +1,5 @@
 using FluentValidation;
-using ProjectK.Common.Dtos.DuesModule.Requests;
+using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Rules;

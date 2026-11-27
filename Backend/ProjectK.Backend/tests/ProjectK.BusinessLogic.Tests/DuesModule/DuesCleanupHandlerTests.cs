@@ -1,10 +1,8 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
-using ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
-using ProjectK.BusinessLogic.Modules.KurinModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.KurinModule.EventHandlers;
 using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.BusinessLogic.Tests.TestHelpers;

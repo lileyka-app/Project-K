@@ -5,7 +5,6 @@ using ProjectK.API.Extensions;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Duties;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Dtos.IdentityModule.Requests;
 using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.IdentityModule;

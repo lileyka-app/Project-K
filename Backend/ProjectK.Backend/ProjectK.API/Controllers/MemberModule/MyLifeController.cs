@@ -5,7 +5,6 @@ using ProjectK.API.Extensions;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Life;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Dtos.MemberModule.Requests;
 using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.MemberModule;

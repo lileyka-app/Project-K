@@ -6,7 +6,7 @@ using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
+using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Exceptions;
 using ProjectK.Common.Models.Shared;

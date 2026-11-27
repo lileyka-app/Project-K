@@ -1,6 +1,5 @@
 using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.EventHandlers;
-using ProjectK.BusinessLogic.Modules.AgendaModule.EventHandlers;
 using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KurinModule;

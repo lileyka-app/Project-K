@@ -5,7 +5,6 @@ using ProjectK.API.Extensions;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Dtos.KurinModule.Requests;
 
 namespace ProjectK.API.Controllers.KurinModule;
 

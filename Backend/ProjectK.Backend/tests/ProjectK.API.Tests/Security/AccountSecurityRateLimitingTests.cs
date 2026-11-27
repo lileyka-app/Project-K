@@ -2,7 +2,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.RateLimiting;
 using ProjectK.API.Controllers.IdentityModule;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
-using ProjectK.Common.Dtos.IdentityModule.Requests;
+using ProjectK.Common.Dtos.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 

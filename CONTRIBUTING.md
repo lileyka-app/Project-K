@@ -101,7 +101,7 @@ flowchart TB
 | Конвеєр MediatR | `BusinessLogic/Behaviors/` | `…Behavior` |
 | Таблиця | `Common/Entities/<M>/`, конфіг — `Infrastructure/Persistence/Configurations/<M>/` | `<Entity>`, `<Entity>Configuration` |
 | Перелічення | `Common/Enums/<M>/` | сам іменник |
-| Те, що бачить клієнт | `Common/Dtos/<M>/`, тіло запиту — у підтеці `Requests/` | `…Dto`, `…Request`; record з конструктором |
+| Те, що бачить клієнт | `Common/Dtos/<M>/<Поняття>Dtos.cs`, разом із тілами запитів про це поняття | `…Dto`, `…Request`; record з конструктором |
 | Значення, що перетинає шар чи модуль: рядок із репозиторію, відповідь `I<M>Module`, збережений JSON-документ | `Common/Models/<M>/` | `…Model` |
 | Що вже сталося — для інших модулів | `Common/Events/<M>/` | `<Thing><PastVerb>`: `MembershipLeft` |
 | Static-правило, потрібне кільком проєктам чи модулям | `Common/Rules/<M>/` | `…Rules` |
@@ -177,7 +177,7 @@ Entities/   Enums/   Dtos/   Models/   Contracts/   Events/   Rules/   Options/ 
 |---|---|---|---|
 | `Entities/<M>/` | таблиці бази | сам іменник: `Member`, `Membership` | навігація в чужий модуль (лише ключ), логіка |
 | `Enums/<M>/` | перелічення | сам іменник | міняти числа збережених значень |
-| `Dtos/<M>/` | відповідь клієнту; тіло запиту — у `Requests/` | `…Dto`, `…Request` | сутності всередині |
+| `Dtos/<M>/` | відповідь клієнту й тіло запиту, файл на поняття (`MembershipDtos.cs`) | `…Dto`, `…Request` | сутності всередині |
 | `Models/<M>/` | внутрішні значення, що перетинають шар чи модуль: рядки з репозиторію, відповіді `I<M>Module`, збережені JSON-документи; інтерфейс форми даних, який ділять DTO й сутність (`IMemberPersonalDataModel`) | `…Model`, `I…Model` | серіалізуватись клієнту |
 | `Contracts/<M>/` | інтерфейси: контракт модуля, репозиторії, зовнішні системи | `I<M>Module`, `I…Repository`, `I…Service` | класи, винятки |
 | `Events/<M>/` | доменні події — що вже сталося | `<Thing><PastVerb>` | логіка |

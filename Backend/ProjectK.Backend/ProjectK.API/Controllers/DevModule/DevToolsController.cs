@@ -7,7 +7,6 @@ using ProjectK.API.Hosting;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Dtos.IdentityModule.Requests;
 using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.DevModule;

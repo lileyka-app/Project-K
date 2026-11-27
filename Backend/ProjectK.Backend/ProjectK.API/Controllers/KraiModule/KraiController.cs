@@ -8,7 +8,6 @@ using ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Dtos.KraiModule;
-using ProjectK.Common.Dtos.KraiModule.Requests;
 
 namespace ProjectK.API.Controllers.KraiModule;
 

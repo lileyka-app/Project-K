@@ -7,7 +7,6 @@ using ProjectK.API.Filters;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Dtos.KurinModule.Requests;
 using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.API.Controllers.KurinModule;

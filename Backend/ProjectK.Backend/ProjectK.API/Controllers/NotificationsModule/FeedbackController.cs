@@ -7,7 +7,6 @@ using ProjectK.API.Requests;
 using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Feedback;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Dtos.NotificationsModule.Requests;
 using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.NotificationsModule;

@@ -2,7 +2,6 @@ using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Dtos.NotificationsModule.Requests;
 using ProjectK.Common.Entities.NotificationsModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
