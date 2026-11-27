@@ -28,7 +28,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// The member's own data — who they are and where they are placed. Carries no photo and no
 /// account: those are separate use cases, so this one owns exactly the member row.
 /// </summary>
-public sealed class UpsertMemberProfileCommand : IRequest<ServiceResult<MemberProfileWriteModel>>, IHasParentContacts
+public sealed class UpsertMemberProfileCommand : IRequest<ServiceResult<MemberProfileWriteModel>>, IParentContactsModel
 {
     public Guid MemberKey { get; set; }
     public Guid? KurinKey { get; set; }

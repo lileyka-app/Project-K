@@ -43,7 +43,7 @@ public static class MemberDataFieldRules
         dateOfBirth?.ToString("MM-dd", CultureInfo.InvariantCulture);
 
     /// <summary>Blanks the fields of <paramref name="group"/> that <paramref name="target"/> carries.</summary>
-    public static void Hide(IMemberPersonalData target, MemberDataGroup group)
+    public static void Hide(IMemberPersonalDataModel target, MemberDataGroup group)
     {
         switch (group)
         {
@@ -61,10 +61,10 @@ public static class MemberDataFieldRules
                 target.Address = null;
                 target.School = null;
                 break;
-            case MemberDataGroup.Parents when target is IHasParentContacts parents:
+            case MemberDataGroup.Parents when target is IParentContactsModel parents:
                 parents.SetAllParents(null);
                 break;
-            case MemberDataGroup.Extras when target is IHasCardExtras extras:
+            case MemberDataGroup.Extras when target is ICardExtrasModel extras:
                 extras.CardExtras = new Dictionary<string, string>();
                 break;
         }

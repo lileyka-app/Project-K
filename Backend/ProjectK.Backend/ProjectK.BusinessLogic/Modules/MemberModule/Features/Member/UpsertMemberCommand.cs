@@ -9,6 +9,7 @@ using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
@@ -16,7 +17,7 @@ using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
-public sealed class UpsertMemberCommand : IRequest<ServiceResult<MemberDto>>, IHasParentContacts
+public sealed class UpsertMemberCommand : IRequest<ServiceResult<MemberDto>>, IParentContactsModel
 {
     public Guid MemberKey { get; set; }
     public Guid? UserKey { get; set; }

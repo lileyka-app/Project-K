@@ -4,6 +4,7 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Common.Dtos.MemberModule;
 
@@ -11,7 +12,7 @@ namespace ProjectK.Common.Dtos.MemberModule;
 /// A person as a card or a roster shows them. The members every read fills are <c>required</c>;
 /// the rest are filled afterwards by whoever knows them — the placement, the mask, the tags.
 /// </summary>
-public sealed record MemberDto : IHasParentContacts, IMemberPersonalData, IHasCardExtras
+public sealed record MemberDto : IParentContactsModel, IMemberPersonalDataModel, ICardExtrasModel
 {
     public required Guid MemberKey { get; set; }
 

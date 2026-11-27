@@ -1,11 +1,12 @@
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Common.Rules.MemberModule;
 
 /// <summary>The parents' contacts as one set of values, for whatever is done to all of them alike.</summary>
 public static class ParentContactRules
 {
-    public sealed record Field(Func<IHasParentContacts, string?> Get, Action<IHasParentContacts, string?> Set);
+    public sealed record Field(Func<IParentContactsModel, string?> Get, Action<IParentContactsModel, string?> Set);
 
     public static readonly IReadOnlyList<Field> Fields =
     [
@@ -17,7 +18,7 @@ public static class ParentContactRules
         new(c => c.FatherPhone, (c, v) => c.FatherPhone = v)
     ];
 
-    public static T WithParentsOf<T>(this T target, IHasParentContacts source) where T : IHasParentContacts
+    public static T WithParentsOf<T>(this T target, IParentContactsModel source) where T : IParentContactsModel
     {
         foreach (var field in Fields)
         {
@@ -28,7 +29,7 @@ public static class ParentContactRules
     }
 
     /// <summary>Every value set to <paramref name="value"/>: blank for a viewer who may not see them.</summary>
-    public static void SetAllParents(this IHasParentContacts target, string? value)
+    public static void SetAllParents(this IParentContactsModel target, string? value)
     {
         foreach (var field in Fields)
         {
@@ -36,6 +37,6 @@ public static class ParentContactRules
         }
     }
 
-    public static bool ParentsDiffer(this IHasParentContacts left, IHasParentContacts right) =>
+    public static bool ParentsDiffer(this IParentContactsModel left, IParentContactsModel right) =>
         Fields.Any(field => !string.Equals(field.Get(left) ?? string.Empty, field.Get(right) ?? string.Empty, StringComparison.Ordinal));
 }

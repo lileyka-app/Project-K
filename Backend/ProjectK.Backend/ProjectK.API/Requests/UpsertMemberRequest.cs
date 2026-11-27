@@ -2,10 +2,11 @@ using System.ComponentModel.DataAnnotations;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.API.Requests;
 
-public class UpsertMemberRequest : IHasParentContacts
+public class UpsertMemberRequest : IParentContactsModel
 {
     public Guid? MemberKey { get; set; }
     public Guid? GroupKey { get; set; }

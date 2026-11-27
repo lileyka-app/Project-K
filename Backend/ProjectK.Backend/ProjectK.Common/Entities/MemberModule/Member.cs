@@ -3,6 +3,7 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.Shared;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Common.Entities.MemberModule;
 
@@ -12,7 +13,7 @@ namespace ProjectK.Common.Entities.MemberModule;
 /// all. Everything here is theirs and outlives any of those: leaving a kurin, or the kurin
 /// itself being deleted, leaves this record and its history untouched.
 /// </summary>
-public class Member : Entity, IHasParentContacts
+public class Member : Entity, IParentContactsModel
 {
     public Guid MemberKey { get; set; } = Guid.NewGuid();
 

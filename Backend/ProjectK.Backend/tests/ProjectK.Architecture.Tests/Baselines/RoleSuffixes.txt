@@ -1,15 +1,12 @@
 IAccessChangeStore
 ICurrentPermissions
 IGroupProbeEditions
-IHasCardExtras
-IHasParentContacts
 IKurinAccessPolicyReader
 IKurinDirectory
 IKurinFounderWriter
 IKurinTagDirectory
 IKurinTagVisibility
 IMemberFieldAccess
-IMemberPersonalData
 IMembershipDirectory
 IOfficeDirectory
 IReauthentication

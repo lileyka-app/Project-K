@@ -70,9 +70,9 @@ public sealed class MemberFieldMaskModel
 
     /// <summary>
     /// Fills the birthday, blanks every group the viewer does not see and names those groups in
-    /// <see cref="IMemberPersonalData.HiddenData"/>.
+    /// <see cref="IMemberPersonalDataModel.HiddenData"/>.
     /// </summary>
-    public void Apply(IMemberPersonalData target, Guid? memberUserKey, Guid? memberGroupKey)
+    public void Apply(IMemberPersonalDataModel target, Guid? memberUserKey, Guid? memberGroupKey)
     {
         target.Birthday = MemberDataFieldRules.BirthdayOf(target.DateOfBirth);
 

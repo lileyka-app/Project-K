@@ -1,15 +1,15 @@
-using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.MemberModule;
 
-namespace ProjectK.Common.Contracts.MemberModule;
+namespace ProjectK.Common.Models.MemberModule;
 
 /// <summary>
 /// A shape that carries a person's personal data out of the API, so <see cref="MemberFieldMaskModel"/>
 /// can blank what the viewer may not see. A shape that also carries the parents' contacts says so
-/// with <see cref="IHasParentContacts"/>, and one that carries the край's own fields with
-/// <see cref="IHasCardExtras"/>.
+/// with <see cref="IParentContactsModel"/>, and one that carries the край's own fields with
+/// <see cref="ICardExtrasModel"/>.
 /// </summary>
-public interface IMemberPersonalData
+public interface IMemberPersonalDataModel
 {
     string Email { get; set; }
 

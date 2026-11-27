@@ -216,7 +216,7 @@ public class MemberFieldMaskTests
         CardExtras = new Dictionary<string, string> { ["visaType"] = "D" }
     };
 
-    private sealed class Person : IMemberPersonalData, IHasParentContacts, IHasCardExtras
+    private sealed class Person : IMemberPersonalDataModel, IParentContactsModel, ICardExtrasModel
     {
         public string Email { get; set; } = string.Empty;
         public string PhoneNumber { get; set; } = string.Empty;

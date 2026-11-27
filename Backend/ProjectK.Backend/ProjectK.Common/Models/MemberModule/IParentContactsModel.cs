@@ -1,7 +1,7 @@
-namespace ProjectK.Common.Contracts.MemberModule;
+namespace ProjectK.Common.Models.MemberModule;
 
 /// <summary>A member's parents' contacts: the mother's and the father's name and phone.</summary>
-public interface IHasParentContacts
+public interface IParentContactsModel
 {
     string? MotherFirstName { get; set; }
     string? MotherLastName { get; set; }
