@@ -12,18 +12,18 @@ using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Private;
 
-public sealed record CreatePrivateScoreEntryCommand(Guid KurinKey, UpsertPrivateScoreEntryRequest Request) : IRequest<ServiceResult<Guid>>;
+public sealed record CreateKvBookEntryCommand(Guid KurinKey, UpsertKvBookEntryRequest Request) : IRequest<ServiceResult<Guid>>;
 
-internal sealed class CreatePrivateScoreEntryCommandValidator : AbstractValidator<CreatePrivateScoreEntryCommand>
+internal sealed class CreateKvBookEntryCommandValidator : AbstractValidator<CreateKvBookEntryCommand>
 {
-    public CreatePrivateScoreEntryCommandValidator(TimeProvider time)
+    public CreateKvBookEntryCommandValidator(TimeProvider time)
     {
         RuleFor(c => c.KurinKey).NotEmpty();
-        RuleFor(c => c.Request).NotNull().ChildRules(request => PrivateScoreEntryRules.AddShapeRules(request, time));
+        RuleFor(c => c.Request).NotNull().ChildRules(request => KvBookEntryRules.AddShapeRules(request, time));
     }
 }
 
-internal sealed class CreatePrivateScoreEntryCommandHandler : IRequestHandler<CreatePrivateScoreEntryCommand, ServiceResult<Guid>>
+internal sealed class CreateKvBookEntryCommandHandler : IRequestHandler<CreateKvBookEntryCommand, ServiceResult<Guid>>
 {
     private readonly ScoreAccessService _access;
     private readonly ScoreBookService _books;
@@ -32,7 +32,7 @@ internal sealed class CreatePrivateScoreEntryCommandHandler : IRequestHandler<Cr
     private readonly TimeProvider _time;
     private readonly ScoreHistoryService _trail;
 
-    public CreatePrivateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
+    public CreateKvBookEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _books = books;
@@ -42,7 +42,7 @@ internal sealed class CreatePrivateScoreEntryCommandHandler : IRequestHandler<Cr
         _trail = trail;
     }
 
-    public async Task<ServiceResult<Guid>> Handle(CreatePrivateScoreEntryCommand request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<Guid>> Handle(CreateKvBookEntryCommand request, CancellationToken cancellationToken)
     {
         if (await _access.RefusePrivateAsync<Guid>(request.KurinKey, ResourceAction.Create, cancellationToken) is { } refused)
         {
@@ -50,16 +50,16 @@ internal sealed class CreatePrivateScoreEntryCommandHandler : IRequestHandler<Cr
         }
 
         var book = await _books.OpenAsync(request.KurinKey, cancellationToken);
-        if (await PrivateScoreEntryRules.CheckAsync<Guid>(_score, book, request.Request, cancellationToken) is { } problem)
+        if (await KvBookEntryRules.CheckAsync<Guid>(_score, book, request.Request, cancellationToken) is { } problem)
         {
             return problem;
         }
 
         var now = _time.GetUtcNow().UtcDateTime;
-        var entry = new PrivateScoreEntry { KurinKey = request.KurinKey, MembershipKey = request.Request.MembershipKey, CreatedByUserKey = _currentUser.UserId, CreatedDate = now, UpdatedDate = now };
-        PrivateScoreEntryRules.Apply(entry, request.Request);
-        _score.PrivateScoreEntries.Create(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreHistoryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreHistoryRules.Created, PrivateScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        var entry = new KvBookEntry { KurinKey = request.KurinKey, MembershipKey = request.Request.MembershipKey, CreatedByUserKey = _currentUser.UserId, CreatedDate = now, UpdatedDate = now };
+        KvBookEntryRules.Apply(entry, request.Request);
+        _score.KvBookEntries.Create(entry, cancellationToken);
+        _trail.Record(request.KurinKey, ScoreHistoryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreHistoryRules.Created, KvBookEntryRules.Snapshot(entry), _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Guid>(ResultType.Created, entry.PrivateScoreEntryKey);

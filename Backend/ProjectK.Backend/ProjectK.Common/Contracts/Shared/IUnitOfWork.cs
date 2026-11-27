@@ -70,8 +70,8 @@ public interface IUnitOfWork
     IScoreEntryRepository ScoreEntries { get; }
     IScoreGroupMoveRepository ScoreGroupMoves { get; }
     IScoreHistoryRepository ScoreHistory { get; }
-    IPrivateScoreCriterionRepository PrivateScoreCriteria { get; }
-    IPrivateScoreEntryRepository PrivateScoreEntries { get; }
+    IKvBookCriterionRepository KvBookCriteria { get; }
+    IKvBookEntryRepository KvBookEntries { get; }
 
     /// <summary>Journal writes; only <c>IJournalModule</c> uses it, so the actor and private data are always handled.</summary>
     IKurinJournalEntryRepository KurinJournalEntries { get; }

@@ -27,36 +27,36 @@ namespace ProjectK.BusinessLogic.Tests.ScoreModule;
 /// The КВ's book: shared among those who hold <c>KurinScorePrivate</c>, closed to everyone else, and
 /// never a part of what the table or the youth sees.
 /// </summary>
-public class PrivateScoreTests
+public class KvBookTests
 {
     private static readonly Guid Actor = Guid.NewGuid();
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Sokoly = Guid.NewGuid();
 
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 10, 7, 12, 0, 0, TimeSpan.Zero));
-    private readonly List<PrivateScoreCriterion> _criteria = [];
-    private readonly List<PrivateScoreEntry> _entries = [];
+    private readonly List<KvBookCriterion> _criteria = [];
+    private readonly List<KvBookEntry> _entries = [];
     private readonly List<ScoreEntry> _publicEntries = [];
     private readonly List<KurinMembershipModel> _memberships = [];
     private readonly List<KurinMemberModel> _people = [];
     private readonly Mock<IUnitOfWork> _score = new();
     private readonly Mock<IResourceAccessService> _resourceAccess = new();
     private readonly Guid _oksana;
-    private readonly PrivateScoreCriterion _leadership = new() { KurinKey = Kurin, Name = "Лідерство" };
+    private readonly KvBookCriterion _leadership = new() { KurinKey = Kurin, Name = "Лідерство" };
 
-    public PrivateScoreTests()
+    public KvBookTests()
     {
         _oksana = Youth("Оксана");
         _criteria.Add(_leadership);
 
-        var criteria = new Mock<IPrivateScoreCriterionRepository>();
+        var criteria = new Mock<IKvBookCriterionRepository>();
         criteria.Setup(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _criteria);
-        var entries = new Mock<IPrivateScoreEntryRepository>();
+        var entries = new Mock<IKvBookEntryRepository>();
         entries.Setup(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _entries.Where(e => !e.IsDeleted).ToList());
-        entries.Setup(r => r.Create(It.IsAny<PrivateScoreEntry>(), It.IsAny<CancellationToken>())).Callback<PrivateScoreEntry, CancellationToken>((e, _) => _entries.Add(e));
+        entries.Setup(r => r.Create(It.IsAny<KvBookEntry>(), It.IsAny<CancellationToken>())).Callback<KvBookEntry, CancellationToken>((e, _) => _entries.Add(e));
         var trail = new Mock<IScoreHistoryRepository>();
-        _score.SetupGet(s => s.PrivateScoreCriteria).Returns(criteria.Object);
-        _score.SetupGet(s => s.PrivateScoreEntries).Returns(entries.Object);
+        _score.SetupGet(s => s.KvBookCriteria).Returns(criteria.Object);
+        _score.SetupGet(s => s.KvBookEntries).Returns(entries.Object);
         _score.SetupGet(s => s.ScoreHistory).Returns(trail.Object);
 
         IReadOnlyList<ScoreEntry> publicEntries = _publicEntries;
@@ -123,8 +123,8 @@ public class PrivateScoreTests
     }
 
     private Task<ServiceResult<Guid>> Write(int points, Guid? criterion, string? note = null) =>
-        new CreatePrivateScoreEntryCommandHandler(Access(), Books(), _score.Object, User(), _time, new ScoreHistoryService(_score.Object)).Handle(
-            new CreatePrivateScoreEntryCommand(Kurin, new UpsertPrivateScoreEntryRequest
+        new CreateKvBookEntryCommandHandler(Access(), Books(), _score.Object, User(), _time, new ScoreHistoryService(_score.Object)).Handle(
+            new CreateKvBookEntryCommand(Kurin, new UpsertKvBookEntryRequest
             {
                 MembershipKey = _oksana,
                 PrivateScoreCriterionKey = criterion,
@@ -134,8 +134,8 @@ public class PrivateScoreTests
             }),
             CancellationToken.None);
 
-    private Task<ServiceResult<PrivateScoreDto>> Read() =>
-        new GetPrivateScoreQueryHandler(Access(), Books(), _score.Object).Handle(new GetPrivateScoreQuery(Kurin, new ScorePeriodRequest()), CancellationToken.None);
+    private Task<ServiceResult<KvBookDto>> Read() =>
+        new GetKvBookQueryHandler(Access(), Books(), _score.Object).Handle(new GetKvBookQuery(Kurin, new ScorePeriodRequest()), CancellationToken.None);
 
     [Fact]
     public async Task TheBook_TotalsByCriterion_WithThePublicPointsAsTheGround()
@@ -155,8 +155,8 @@ public class PrivateScoreTests
     [Fact]
     public async Task NothingWithoutAWord_AndNoCriterionOffTheList()
     {
-        new CreatePrivateScoreEntryCommandValidator(_time)
-            .Validate(new CreatePrivateScoreEntryCommand(Guid.NewGuid(), new UpsertPrivateScoreEntryRequest { MembershipKey = _oksana, Points = 2, OccurredOn = new DateOnly(2026, 10, 6) }))
+        new CreateKvBookEntryCommandValidator(_time)
+            .Validate(new CreateKvBookEntryCommand(Guid.NewGuid(), new UpsertKvBookEntryRequest { MembershipKey = _oksana, Points = 2, OccurredOn = new DateOnly(2026, 10, 6) }))
             .IsValid.Should().BeFalse("neither a criterion nor a note");
 
         (await Write(2, Guid.NewGuid())).Type.Should().Be(ResultType.NotFound);

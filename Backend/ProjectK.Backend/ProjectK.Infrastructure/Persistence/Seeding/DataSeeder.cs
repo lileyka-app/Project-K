@@ -283,8 +283,8 @@ public static class DataSeeder
         dbContext.ScoreGroupMoves.RemoveRange(await dbContext.ScoreGroupMoves.Where(m => m.KurinKey == kurinKey).ToListAsync());
         dbContext.ScoreHistory.RemoveRange(await dbContext.ScoreHistory.Where(e => e.KurinKey == kurinKey).ToListAsync());
         dbContext.KurinJournalEntries.RemoveRange(await dbContext.KurinJournalEntries.Where(e => e.KurinKey == kurinKey).ToListAsync());
-        dbContext.PrivateScoreEntries.RemoveRange(await dbContext.PrivateScoreEntries.Where(e => e.KurinKey == kurinKey).ToListAsync());
-        dbContext.PrivateScoreCriteria.RemoveRange(await dbContext.PrivateScoreCriteria.Where(c => c.KurinKey == kurinKey).ToListAsync());
+        dbContext.KvBookEntries.RemoveRange(await dbContext.KvBookEntries.Where(e => e.KurinKey == kurinKey).ToListAsync());
+        dbContext.KvBookCriteria.RemoveRange(await dbContext.KvBookCriteria.Where(c => c.KurinKey == kurinKey).ToListAsync());
 
         // The seeder wipes its own demo kurin outright, people included — the reset exists to
         // give every run the same starting point, and these are not real people.

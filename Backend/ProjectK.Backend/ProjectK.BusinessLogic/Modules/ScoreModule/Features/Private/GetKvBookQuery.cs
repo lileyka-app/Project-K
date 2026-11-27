@@ -11,24 +11,24 @@ using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Private;
 
-public sealed record GetPrivateScoreQuery(Guid KurinKey, ScorePeriodRequest Period) : IRequest<ServiceResult<PrivateScoreDto>>;
+public sealed record GetKvBookQuery(Guid KurinKey, ScorePeriodRequest Period) : IRequest<ServiceResult<KvBookDto>>;
 
-internal sealed class GetPrivateScoreQueryHandler : IRequestHandler<GetPrivateScoreQuery, ServiceResult<PrivateScoreDto>>
+internal sealed class GetKvBookQueryHandler : IRequestHandler<GetKvBookQuery, ServiceResult<KvBookDto>>
 {
     private readonly ScoreAccessService _access;
     private readonly ScoreBookService _books;
     private readonly IUnitOfWork _score;
 
-    public GetPrivateScoreQueryHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score)
+    public GetKvBookQueryHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score)
     {
         _access = access;
         _books = books;
         _score = score;
     }
 
-    public async Task<ServiceResult<PrivateScoreDto>> Handle(GetPrivateScoreQuery request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<KvBookDto>> Handle(GetKvBookQuery request, CancellationToken cancellationToken)
     {
-        if (await _access.RefusePrivateAsync<PrivateScoreDto>(request.KurinKey, ResourceAction.Read, cancellationToken) is { } refused)
+        if (await _access.RefusePrivateAsync<KvBookDto>(request.KurinKey, ResourceAction.Read, cancellationToken) is { } refused)
         {
             return refused;
         }
@@ -36,19 +36,19 @@ internal sealed class GetPrivateScoreQueryHandler : IRequestHandler<GetPrivateSc
         var book = await _books.OpenAsync(request.KurinKey, cancellationToken);
         if (book.ResolvePeriod(request.Period) is not { } resolved)
         {
-            return ScoreErrors.NotFound<PrivateScoreDto>("There is no such stage.");
+            return ScoreErrors.NotFound<KvBookDto>("There is no such stage.");
         }
 
-        var criteria = await _score.PrivateScoreCriteria.GetForKurinAsync(request.KurinKey, cancellationToken);
+        var criteria = await _score.KvBookCriteria.GetForKurinAsync(request.KurinKey, cancellationToken);
         var names = criteria.ToDictionary(c => c.PrivateScoreCriterionKey, c => c.Name);
-        var entries = (await _score.PrivateScoreEntries.GetForKurinAsync(request.KurinKey, cancellationToken))
+        var entries = (await _score.KvBookEntries.GetForKurinAsync(request.KurinKey, cancellationToken))
             .Where(e => resolved.Period.Contains(e.OccurredOn))
             .ToList();
         var publicTotals = book.Ledger.Members(resolved.Period).ToDictionary(p => p.MembershipKey, p => p.Total);
         var byPerson = entries.ToLookup(e => e.MembershipKey);
 
         var people = book.CurrentYouths()
-            .Select(y => new PrivateScoreMemberDto
+            .Select(y => new KvBookMemberDto
             {
                 MembershipKey = y.Membership.MembershipKey,
                 MemberKey = y.Membership.MemberKey,
@@ -67,17 +67,17 @@ internal sealed class GetPrivateScoreQueryHandler : IRequestHandler<GetPrivateSc
             .ThenBy(p => p.FullName)
             .ToList();
 
-        return new ServiceResult<PrivateScoreDto>(ResultType.Success, new PrivateScoreDto
+        return new ServiceResult<KvBookDto>(ResultType.Success, new KvBookDto
         {
             KurinKey = request.KurinKey,
             Period = resolved.Dto,
             Periods = book.Periods(),
-            Criteria = criteria.Select(c => new PrivateScoreCriterionDto { PrivateScoreCriterionKey = c.PrivateScoreCriterionKey, Name = c.Name, IsArchived = c.IsArchived }).ToList(),
+            Criteria = criteria.Select(c => new KvBookCriterionDto { PrivateScoreCriterionKey = c.PrivateScoreCriterionKey, Name = c.Name, IsArchived = c.IsArchived }).ToList(),
             People = people,
             Entries = entries
                 .OrderByDescending(e => e.OccurredOn)
                 .ThenByDescending(e => e.CreatedDate)
-                .Select(e => new PrivateScoreEntryDto
+                .Select(e => new KvBookEntryDto
                 {
                     PrivateScoreEntryKey = e.PrivateScoreEntryKey,
                     MembershipKey = e.MembershipKey,

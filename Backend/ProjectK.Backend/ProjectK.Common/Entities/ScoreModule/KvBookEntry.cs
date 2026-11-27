@@ -7,7 +7,7 @@ namespace ProjectK.Common.Entities.ScoreModule;
 /// nobody else opens. Never part of the table, never shown to the youth, never turned into a public
 /// point — the КВ gives those the ordinary way. Soft-deleted, with its trail in <c>ScoreTrailEvent</c>.
 /// </summary>
-public class PrivateScoreEntry : Entity
+public class KvBookEntry : Entity
 {
     public Guid PrivateScoreEntryKey { get; set; } = Guid.NewGuid();
     public Guid KurinKey { get; set; }

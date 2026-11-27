@@ -1,6 +1,6 @@
 namespace ProjectK.Common.Dtos.ScoreModule;
 
-public sealed record PrivateScoreCriterionDto
+public sealed record KvBookCriterionDto
 {
     public required Guid PrivateScoreCriterionKey { get; init; }
     public required string Name { get; init; }

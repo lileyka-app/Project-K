@@ -184,12 +184,12 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<KurinScoreController, Guid, UpsertScoreStageRequest>>(nameof(KurinScoreController.CreateStage), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid, UpsertScoreStageRequest>>(nameof(KurinScoreController.UpdateStage), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid>>(nameof(KurinScoreController.DeleteStage), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, ScorePeriodRequest>>(nameof(PrivateScoreController.Get), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, UpsertPrivateScoreEntryRequest>>(nameof(PrivateScoreController.CreateEntry), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, Guid, UpsertPrivateScoreEntryRequest>>(nameof(PrivateScoreController.UpdateEntry), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, Guid>>(nameof(PrivateScoreController.DeleteEntry), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, UpsertPrivateScoreCriterionRequest>>(nameof(PrivateScoreController.CreateCriterion), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, Guid, UpsertPrivateScoreCriterionRequest>>(nameof(PrivateScoreController.UpdateCriterion), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, ScorePeriodRequest>>(nameof(KvBookController.Get), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, UpsertKvBookEntryRequest>>(nameof(KvBookController.CreateEntry), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, Guid, UpsertKvBookEntryRequest>>(nameof(KvBookController.UpdateEntry), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, Guid>>(nameof(KvBookController.DeleteEntry), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, UpsertKvBookCriterionRequest>>(nameof(KvBookController.CreateCriterion), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, Guid, UpsertKvBookCriterionRequest>>(nameof(KvBookController.UpdateCriterion), "RequireUser");
 
         // Me: about the caller alone, so signed-in is the whole gate; each kurin's visibility is settled inside.
         yield return Row<Action<MyAgendaController, int>>(nameof(MyAgendaController.GetEvents), "RequireUser");

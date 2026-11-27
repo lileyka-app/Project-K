@@ -12,11 +12,11 @@ using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Private;
 
-public sealed record UpsertPrivateScoreCriterionCommand(Guid KurinKey, Guid? CriterionKey, UpsertPrivateScoreCriterionRequest Request) : IRequest<ServiceResult<Guid>>;
+public sealed record UpsertKvBookCriterionCommand(Guid KurinKey, Guid? CriterionKey, UpsertKvBookCriterionRequest Request) : IRequest<ServiceResult<Guid>>;
 
-internal sealed class UpsertPrivateScoreCriterionCommandValidator : AbstractValidator<UpsertPrivateScoreCriterionCommand>
+internal sealed class UpsertKvBookCriterionCommandValidator : AbstractValidator<UpsertKvBookCriterionCommand>
 {
-    public UpsertPrivateScoreCriterionCommandValidator()
+    public UpsertKvBookCriterionCommandValidator()
     {
         RuleFor(c => c.KurinKey).NotEmpty();
         RuleFor(c => c.Request).NotNull().ChildRules(request =>
@@ -26,7 +26,7 @@ internal sealed class UpsertPrivateScoreCriterionCommandValidator : AbstractVali
     }
 }
 
-internal sealed class UpsertPrivateScoreCriterionCommandHandler : IRequestHandler<UpsertPrivateScoreCriterionCommand, ServiceResult<Guid>>
+internal sealed class UpsertKvBookCriterionCommandHandler : IRequestHandler<UpsertKvBookCriterionCommand, ServiceResult<Guid>>
 {
     private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
@@ -34,7 +34,7 @@ internal sealed class UpsertPrivateScoreCriterionCommandHandler : IRequestHandle
     private readonly TimeProvider _time;
     private readonly ScoreHistoryService _trail;
 
-    public UpsertPrivateScoreCriterionCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
+    public UpsertKvBookCriterionCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
@@ -43,7 +43,7 @@ internal sealed class UpsertPrivateScoreCriterionCommandHandler : IRequestHandle
         _trail = trail;
     }
 
-    public async Task<ServiceResult<Guid>> Handle(UpsertPrivateScoreCriterionCommand request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<Guid>> Handle(UpsertKvBookCriterionCommand request, CancellationToken cancellationToken)
     {
         if (await _access.RefusePrivateAsync<Guid>(request.KurinKey, ResourceAction.Update, cancellationToken) is { } refused)
         {
@@ -51,10 +51,10 @@ internal sealed class UpsertPrivateScoreCriterionCommandHandler : IRequestHandle
         }
 
         var now = _time.GetUtcNow().UtcDateTime;
-        PrivateScoreCriterion criterion;
+        KvBookCriterion criterion;
         if (request.CriterionKey is { } key)
         {
-            var found = await _score.PrivateScoreCriteria.GetByKeyAsync(key, cancellationToken);
+            var found = await _score.KvBookCriteria.GetByKeyAsync(key, cancellationToken);
             if (found is null || found.KurinKey != request.KurinKey)
             {
                 return ScoreErrors.NotFound<Guid>("There is no such criterion.");
@@ -64,8 +64,8 @@ internal sealed class UpsertPrivateScoreCriterionCommandHandler : IRequestHandle
         }
         else
         {
-            criterion = new PrivateScoreCriterion { KurinKey = request.KurinKey, CreatedDate = now };
-            _score.PrivateScoreCriteria.Create(criterion, cancellationToken);
+            criterion = new KvBookCriterion { KurinKey = request.KurinKey, CreatedDate = now };
+            _score.KvBookCriteria.Create(criterion, cancellationToken);
         }
 
         criterion.Name = request.Request.Name.Trim();

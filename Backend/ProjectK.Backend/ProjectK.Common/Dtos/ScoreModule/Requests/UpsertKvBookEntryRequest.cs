@@ -1,7 +1,7 @@
 namespace ProjectK.Common.Dtos.ScoreModule.Requests;
 
 /// <summary>Points the КВ gives a youth among themselves: for a criterion of theirs or just with a note.</summary>
-public sealed class UpsertPrivateScoreEntryRequest
+public sealed class UpsertKvBookEntryRequest
 {
     public Guid MembershipKey { get; set; }
     public Guid? PrivateScoreCriterionKey { get; set; }

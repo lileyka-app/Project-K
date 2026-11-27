@@ -179,14 +179,14 @@ public partial class DemoDataSeeder
         _dbContext.ScoreStages.Add(new ScoreStage { KurinKey = kurinKey, Name = "Осінь", FromDate = new DateOnly(year, 9, 1), ToDate = new DateOnly(year, 11, 30) });
 
         var criteria = PrivateCriteria
-            .Select(name => new PrivateScoreCriterion { KurinKey = kurinKey, Name = name })
+            .Select(name => new KvBookCriterion { KurinKey = kurinKey, Name = name })
             .ToList();
-        _dbContext.PrivateScoreCriteria.AddRange(criteria);
+        _dbContext.KvBookCriteria.AddRange(criteria);
 
         foreach (var person in youth.Where(p => p.GroupKey == groups["Ведмеді"].GroupKey || p.GroupKey == groups[Sokoly].GroupKey).Take(8))
         {
             var on = today.AddDays(-_random.Next(5, 60));
-            _dbContext.PrivateScoreEntries.Add(new PrivateScoreEntry
+            _dbContext.KvBookEntries.Add(new KvBookEntry
             {
                 KurinKey = kurinKey,
                 MembershipKey = memberships[person.Key],

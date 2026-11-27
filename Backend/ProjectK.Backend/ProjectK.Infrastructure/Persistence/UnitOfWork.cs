@@ -81,8 +81,8 @@ public class UnitOfWork : IUnitOfWork
     private IScoreEntryRepository _scoreEntries;
     private IScoreGroupMoveRepository _scoreGroupMoves;
     private IScoreHistoryRepository _scoreHistory;
-    private IPrivateScoreCriterionRepository _privateScoreCriteria;
-    private IPrivateScoreEntryRepository _privateScoreEntries;
+    private IKvBookCriterionRepository _kvBookCriteria;
+    private IKvBookEntryRepository _kvBookEntries;
 
     private IResourceScopeRepository? _resourceScopes;
     private IKurinReportRepository? _kurinReports;
@@ -139,8 +139,8 @@ public class UnitOfWork : IUnitOfWork
     public IScoreEntryRepository ScoreEntries => _scoreEntries ??= new ScoreEntryRepository(_context);
     public IScoreGroupMoveRepository ScoreGroupMoves => _scoreGroupMoves ??= new ScoreGroupMoveRepository(_context);
     public IScoreHistoryRepository ScoreHistory => _scoreHistory ??= new ScoreHistoryRepository(_context);
-    public IPrivateScoreCriterionRepository PrivateScoreCriteria => _privateScoreCriteria ??= new PrivateScoreCriterionRepository(_context);
-    public IPrivateScoreEntryRepository PrivateScoreEntries => _privateScoreEntries ??= new PrivateScoreEntryRepository(_context);
+    public IKvBookCriterionRepository KvBookCriteria => _kvBookCriteria ??= new KvBookCriterionRepository(_context);
+    public IKvBookEntryRepository KvBookEntries => _kvBookEntries ??= new KvBookEntryRepository(_context);
     public IResourceScopeRepository ResourceScopes => _resourceScopes ??= new ResourceScopeRepository(_context);
     public IKurinReportRepository KurinReports => _kurinReports ??= new KurinReportRepository(_context);
     public IKurinJournalEntryRepository KurinJournalEntries => _kurinJournalEntries ??= new KurinJournalEntryRepository(_context);

@@ -28,7 +28,7 @@ public partial class GlossaryRules
     ];
 
     /// <summary>Framework endings that happen to contain a retired word, and the glossary's own exceptions.</summary>
-    private static readonly string[] Kept = ["ControllerFeatureProvider", "DbContextFactory", "ProbeProjectReach"];
+    private static readonly string[] Kept = ["ControllerFeatureProvider", "DbContextFactory", "ProbeProjectReach", "KvBook"];
 
     [GeneratedRegex("[A-Z][a-z0-9]*|[A-Z]+(?![a-z])")]
     private static partial Regex Word();

@@ -314,7 +314,7 @@ BusinessLogic/Modules/<M>/
 | `AgendaResponse` | «Іду / Можливо / Не йду» | поле `RsvpRequired` у категорії й DTO лишається, бо це колонка й JSON | |
 | `CalendarFeed` | посилання на календар | | |
 | `Score` | точкування | `ScoreEntry` — бал вручну, `ScoreItem` — позиція тарифу, `ScoreAttendance` — присутність | |
-| `KvBook` | Книга КВ | | `PrivateScore…` |
+| `KvBook` | Книга КВ | таблиці й ключі `PrivateScore…` у базі та JSON лишаються | |
 | `Dues` | вкладка | | |
 | `DuesCharge` | нарахування | | `Accrual` |
 | `DuesEntry` | операція: внесок, передача, виправлення | | |

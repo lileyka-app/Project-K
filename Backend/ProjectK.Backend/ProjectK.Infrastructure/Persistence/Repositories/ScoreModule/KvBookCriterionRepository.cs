@@ -5,13 +5,13 @@ using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.ScoreModule;
 
-public class PrivateScoreCriterionRepository : BaseEntityRepository<PrivateScoreCriterion>, IPrivateScoreCriterionRepository
+public class KvBookCriterionRepository : BaseEntityRepository<KvBookCriterion>, IKvBookCriterionRepository
 {
-    public PrivateScoreCriterionRepository(AppDbContext context) : base(context)
+    public KvBookCriterionRepository(AppDbContext context) : base(context)
     {
     }
 
-    public async Task<IReadOnlyList<PrivateScoreCriterion>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<KvBookCriterion>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
             .Where(e => e.KurinKey == kurinKey)

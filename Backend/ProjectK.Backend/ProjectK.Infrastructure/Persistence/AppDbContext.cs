@@ -72,8 +72,8 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<ScoreEntry> ScoreEntries { get; set; }
     public DbSet<ScoreGroupMove> ScoreGroupMoves { get; set; }
     public DbSet<ScoreHistory> ScoreHistory { get; set; }
-    public DbSet<PrivateScoreCriterion> PrivateScoreCriteria { get; set; }
-    public DbSet<PrivateScoreEntry> PrivateScoreEntries { get; set; }
+    public DbSet<KvBookCriterion> KvBookCriteria { get; set; }
+    public DbSet<KvBookEntry> KvBookEntries { get; set; }
 
     public DbSet<KurinJournalEntry> KurinJournalEntries { get; set; }
 

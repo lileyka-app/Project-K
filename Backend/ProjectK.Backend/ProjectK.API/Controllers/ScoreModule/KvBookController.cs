@@ -18,21 +18,21 @@ namespace ProjectK.API.Controllers.ScoreModule;
 [ApiController]
 [Route("api/kurin/{kurinKey:guid}/score/private")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class PrivateScoreController : ControllerBase
+public class KvBookController : ControllerBase
 {
     private readonly IMediator _mediator;
 
-    public PrivateScoreController(IMediator mediator)
+    public KvBookController(IMediator mediator)
     {
         _mediator = mediator;
     }
 
     [HttpGet]
     [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Read, "route:kurinKey")]
-    [ProducesResponseType(typeof(PrivateScoreDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(KvBookDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(Guid kurinKey, [FromQuery] ScorePeriodRequest period)
     {
-        var result = await _mediator.Send(new GetPrivateScoreQuery(kurinKey, period));
+        var result = await _mediator.Send(new GetKvBookQuery(kurinKey, period));
         return result.ToActionResult(this);
     }
 
@@ -40,9 +40,9 @@ public class PrivateScoreController : ControllerBase
     [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Create, "route:kurinKey")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreateEntry(Guid kurinKey, [FromBody] UpsertPrivateScoreEntryRequest request)
+    public async Task<IActionResult> CreateEntry(Guid kurinKey, [FromBody] UpsertKvBookEntryRequest request)
     {
-        var result = await _mediator.Send(new CreatePrivateScoreEntryCommand(kurinKey, request));
+        var result = await _mediator.Send(new CreateKvBookEntryCommand(kurinKey, request));
         return result.ToActionResult(this);
     }
 
@@ -50,9 +50,9 @@ public class PrivateScoreController : ControllerBase
     [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Update, "route:kurinKey")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateEntry(Guid kurinKey, Guid entryKey, [FromBody] UpsertPrivateScoreEntryRequest request)
+    public async Task<IActionResult> UpdateEntry(Guid kurinKey, Guid entryKey, [FromBody] UpsertKvBookEntryRequest request)
     {
-        var result = await _mediator.Send(new UpdatePrivateScoreEntryCommand(kurinKey, entryKey, request));
+        var result = await _mediator.Send(new UpdateKvBookEntryCommand(kurinKey, entryKey, request));
         return result.ToActionResult(this);
     }
 
@@ -62,7 +62,7 @@ public class PrivateScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteEntry(Guid kurinKey, Guid entryKey)
     {
-        var result = await _mediator.Send(new DeletePrivateScoreEntryCommand(kurinKey, entryKey));
+        var result = await _mediator.Send(new DeleteKvBookEntryCommand(kurinKey, entryKey));
         return result.ToActionResult(this);
     }
 
@@ -70,9 +70,9 @@ public class PrivateScoreController : ControllerBase
     [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Update, "route:kurinKey")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreateCriterion(Guid kurinKey, [FromBody] UpsertPrivateScoreCriterionRequest request)
+    public async Task<IActionResult> CreateCriterion(Guid kurinKey, [FromBody] UpsertKvBookCriterionRequest request)
     {
-        var result = await _mediator.Send(new UpsertPrivateScoreCriterionCommand(kurinKey, null, request));
+        var result = await _mediator.Send(new UpsertKvBookCriterionCommand(kurinKey, null, request));
         return result.ToActionResult(this);
     }
 
@@ -80,9 +80,9 @@ public class PrivateScoreController : ControllerBase
     [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Update, "route:kurinKey")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateCriterion(Guid kurinKey, Guid criterionKey, [FromBody] UpsertPrivateScoreCriterionRequest request)
+    public async Task<IActionResult> UpdateCriterion(Guid kurinKey, Guid criterionKey, [FromBody] UpsertKvBookCriterionRequest request)
     {
-        var result = await _mediator.Send(new UpsertPrivateScoreCriterionCommand(kurinKey, criterionKey, request));
+        var result = await _mediator.Send(new UpsertKvBookCriterionCommand(kurinKey, criterionKey, request));
         return result.ToActionResult(this);
     }
 }
