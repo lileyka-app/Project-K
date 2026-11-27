@@ -6,6 +6,16 @@ using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
+/// <summary>The вмілості catalogue as the module shows it.</summary>
+internal interface IBadgeCatalogService
+{
+    BadgesMetadataDto GetBadgesMetadata();
+
+    IReadOnlyList<BadgeDto> GetBadges(int take);
+
+    BadgeDto? GetBadgeById(string id);
+}
+
 internal sealed class BadgeCatalogService : IBadgeCatalogService
 {
     // Every key carries the catalogue's version: the catalogue changes under this cache (a new

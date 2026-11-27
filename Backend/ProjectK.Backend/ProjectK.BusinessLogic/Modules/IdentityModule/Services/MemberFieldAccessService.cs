@@ -11,6 +11,16 @@ using ProjectK.Common.Rules.MemberModule;
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <summary>
+/// The current request's <see cref="MemberFieldMaskModel"/>: what the caller may see of other people's
+/// data under the policy of the kurin their token is scoped to. Worked out once per request.
+/// </summary>
+internal interface IMemberFieldAccessService
+{
+    /// <summary>The caller's mask.</summary>
+    Task<MemberFieldMaskModel> ForViewerAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>
 /// Builds the request's mask from <see cref="ICurrentPermissionsService.GetCapabilityScopeAsync"/> of each data group's
 /// capability. The гуртки an own-group reach covers are the caller's led гуртки — their own
 /// membership's гурток included, so for a юнак it is his own гурток — read through the same cache

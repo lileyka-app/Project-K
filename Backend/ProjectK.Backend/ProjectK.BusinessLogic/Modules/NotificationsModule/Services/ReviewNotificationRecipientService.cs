@@ -12,6 +12,22 @@ using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 
+/// <summary>Who is told that something in a kurin waits on a reviewer.</summary>
+internal interface IReviewNotificationRecipientService
+{
+    /// <summary>
+    /// The accounts that may act on <paramref name="subject"/> for a member of
+    /// <paramref name="groupKey"/> in <paramref name="kurinKey"/>, without
+    /// <paramref name="excludedUserKey"/> (the one who caused it).
+    /// </summary>
+    Task<IReadOnlyCollection<Guid>> ResolveAsync(
+        ReviewSubject subject,
+        Guid kurinKey,
+        Guid? groupKey,
+        Guid? excludedUserKey,
+        CancellationToken cancellationToken = default);
+}
+
 /// <summary>
 /// Tells exactly the people who could act: every office holder in the kurin whose reach covers the
 /// member's гурток. For awards and badges that reach is the kurin's policy — a kurin that took

@@ -8,6 +8,19 @@ using ProjectK.Common.Rules.Shared;
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <summary>
+/// Asks a signed-in account to prove itself again before something it cannot take back. The same
+/// checks sign-in makes, on the same counters: a wrong password counts towards the account's
+/// sign-in pause, and a code is the authenticator's or a recovery code.
+/// </summary>
+internal interface IReauthenticationService
+{
+    Task<ReauthenticationModel> VerifyAsync(Guid userKey, string? password, string? code, CancellationToken cancellationToken = default);
+
+    /// <summary>The account's current security stamp; null when the account is gone.</summary>
+    Task<string?> GetSecurityStampAsync(Guid userKey, CancellationToken cancellationToken = default);
+}
+
+/// <summary>
 /// The checks of sign-in, asked again of an account that is already in. Wrong answers count in
 /// <see cref="ILoginThrottleService"/> like a sign-in's, so a session left open is no way around the
 /// pause; a code is the authenticator's or a recovery code, as on <c>mfa/login-verify</c>.

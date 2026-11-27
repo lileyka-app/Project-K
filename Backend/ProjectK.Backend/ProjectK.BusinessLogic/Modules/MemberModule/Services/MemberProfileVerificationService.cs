@@ -16,10 +16,18 @@ using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.Shared;
+
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
+
+internal interface IMemberProfileVerificationService
+{
+    Task<ServiceResult<MemberDto>> VerifyAsync(Guid memberKey, string? note, CancellationToken cancellationToken);
+
+    Task<ServiceResult<MemberDto>> ResetAsync(Guid memberKey, CancellationToken cancellationToken);
+}
 
 internal sealed class MemberProfileVerificationService : IMemberProfileVerificationService
 {
