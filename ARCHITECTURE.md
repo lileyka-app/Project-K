@@ -325,8 +325,10 @@ BusinessLogic/Modules/<M>/
 | `Krai` / `KraiProfileDto` | край / профіль краю | | |
 | `Notification` | сповіщення | `AppNotification` | |
 
-Предметні іменники, що жили класами-поняттями (`DuesLedger`, `ScoreBook`, `ScoreAttendanceBook`,
-`…Line`, `…Shape`, `…Lens`, `…Box`), стають `…Model` зі словом із цих таблиць.
+Предметні іменники, що жили класами-поняттями, стали словами з цих таблиць: `DuesLedger` —
+`KurinDuesModel`, `ScoreBook` — `KurinScoreModel`, `ScoreLedger` — `ScoreTotalsModel`, `ScoreLine` —
+`ScorePointsModel`, `ProbeLine` — `ProbeSequenceRules`, `DuesTagLens` — `DuesTagsModel`, `RosterImportShape` —
+`RosterImportFields`.
 
 ---
 
