@@ -20,8 +20,8 @@ internal sealed class KurinTagService : IKurinTagDirectory
     public async Task<bool> IsEnabledAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => (await _visibility.SettingsAsync(kurinKey, cancellationToken))?.Enabled == true;
 
-    public Task<CapabilityReach> GetCarrierReachAsync(Guid kurinKey, CancellationToken cancellationToken = default)
-        => _visibility.CarrierReachAsync(kurinKey, cancellationToken);
+    public Task<CapabilityScope> GetCarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+        => _visibility.CarrierScopeAsync(kurinKey, cancellationToken);
 
     public async Task<IReadOnlyList<KurinTagSummaryModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => (await _unitOfWork.KurinTags.GetForKurinAsync(kurinKey, cancellationToken))

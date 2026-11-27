@@ -40,30 +40,30 @@ public sealed class ResourceAccessPartsTests
     public async Task Check_ReachesALedGurtok_ButNotAnotherOne()
     {
         ResourceIn(_kurinKey, _groupKey, Guid.NewGuid());
-        (await Scopes().CheckAsync(AccessScope.OwnGroups, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeTrue();
+        (await Scopes().CheckAsync(Scope.OwnGroups, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeTrue();
 
         ResourceIn(_kurinKey, Guid.NewGuid(), Guid.NewGuid());
-        (await Scopes().CheckAsync(AccessScope.OwnGroups, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeFalse();
+        (await Scopes().CheckAsync(Scope.OwnGroups, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeFalse();
     }
 
     [Fact]
     public async Task Check_HoldsAKurinWideGrantToTheKurinTheUserActsIn()
     {
         ResourceIn(_kurinKey, null, null);
-        (await Scopes().CheckAsync(AccessScope.KurinWide, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeTrue();
+        (await Scopes().CheckAsync(Scope.KurinWide, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeTrue();
 
         ResourceIn(Guid.NewGuid(), null, null);
-        (await Scopes().CheckAsync(AccessScope.KurinWide, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeFalse();
+        (await Scopes().CheckAsync(Scope.KurinWide, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeFalse();
     }
 
     [Fact]
     public async Task Check_AnOwnGrantReachesOnlyTheUsersOwnRecord()
     {
         ResourceIn(_kurinKey, null, _userKey);
-        (await Scopes().CheckAsync(AccessScope.Own, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeTrue();
+        (await Scopes().CheckAsync(Scope.Own, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeTrue();
 
         ResourceIn(_kurinKey, null, Guid.NewGuid());
-        (await Scopes().CheckAsync(AccessScope.Own, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeFalse();
+        (await Scopes().CheckAsync(Scope.Own, ResourceType.Member, _resourceKey, default)).IsAllowed.Should().BeFalse();
     }
 
     [Fact]
@@ -79,15 +79,15 @@ public sealed class ResourceAccessPartsTests
         var guard = new SeniorYouthRecordService(ScopeFacts.Reader(_reader.Object), Scopes());
         _reader.Setup(r => r.GetOpenMembershipUladsAsync(ResourceType.Member, _resourceKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(false));
 
-        (await guard.RefusalAsync(ResourceType.ProbeProgress, AccessScope.KurinWide, ResourceType.Member, _resourceKey, ownerMayChange: false, default))
+        (await guard.RefusalAsync(ResourceType.ProbeProgress, Scope.KurinWide, ResourceType.Member, _resourceKey, ownerMayChange: false, default))
             .Should().BeNull();
 
         _reader.Setup(r => r.GetOpenMembershipUladsAsync(ResourceType.Member, _resourceKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
-        (await guard.RefusalAsync(ResourceType.ProbeProgress, AccessScope.KurinWide, ResourceType.Member, _resourceKey, ownerMayChange: false, default))!
+        (await guard.RefusalAsync(ResourceType.ProbeProgress, Scope.KurinWide, ResourceType.Member, _resourceKey, ownerMayChange: false, default))!
             .IsAllowed.Should().BeFalse();
-        (await guard.RefusalAsync(ResourceType.BadgeProgress, AccessScope.KurinWide, ResourceType.Member, _resourceKey, ownerMayChange: false, default))
+        (await guard.RefusalAsync(ResourceType.BadgeProgress, Scope.KurinWide, ResourceType.Member, _resourceKey, ownerMayChange: false, default))
             .Should().BeNull();
-        (await guard.RefusalAsync(ResourceType.BadgeProgress, AccessScope.OwnGroups, ResourceType.Member, _resourceKey, ownerMayChange: false, default))!
+        (await guard.RefusalAsync(ResourceType.BadgeProgress, Scope.OwnGroups, ResourceType.Member, _resourceKey, ownerMayChange: false, default))!
             .IsAllowed.Should().BeFalse();
     }
 
@@ -98,9 +98,9 @@ public sealed class ResourceAccessPartsTests
         _reader.Setup(r => r.GetOpenMembershipUladsAsync(ResourceType.Member, _resourceKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
         _reader.Setup(r => r.GetMemberAccountKeyAsync(ResourceType.Member, _resourceKey, It.IsAny<CancellationToken>())).ReturnsAsync(_userKey);
 
-        (await guard.RefusalAsync(ResourceType.Member, AccessScope.Own, ResourceType.Member, _resourceKey, ownerMayChange: true, default))
+        (await guard.RefusalAsync(ResourceType.Member, Scope.Own, ResourceType.Member, _resourceKey, ownerMayChange: true, default))
             .Should().BeNull();
-        (await guard.RefusalAsync(ResourceType.BadgeProgress, AccessScope.KurinWide, ResourceType.Member, _resourceKey, ownerMayChange: false, default))!
+        (await guard.RefusalAsync(ResourceType.BadgeProgress, Scope.KurinWide, ResourceType.Member, _resourceKey, ownerMayChange: false, default))!
             .IsAllowed.Should().BeFalse();
         SeniorYouthRecordService.ChangesYouthRecord(ResourceType.BadgeProgress, ResourceAction.Read).Should().BeFalse();
         SeniorYouthRecordService.ChangesYouthRecord(ResourceType.ProbeProgress, ResourceAction.Update).Should().BeTrue();

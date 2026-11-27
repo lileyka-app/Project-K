@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// <summary>
 /// The single authorization decision point. It answers two orthogonal questions: <b>what</b> the
 /// user may do (their <see cref="PermissionModel"/> set, resolved from roles and the kurin's policy by
-/// <see cref="ICurrentPermissions"/>) and <b>where</b> it applies (the <see cref="AccessScope"/> of
+/// <see cref="ICurrentPermissions"/>) and <b>where</b> it applies (the <see cref="Scope"/> of
 /// the widest matching permission, checked against the resource's kurin/group/owner by
 /// <see cref="ResourceScopeService"/>). On top come two refusals: nobody signs off their own work
 /// (<see cref="SignOffRules"/>), and a senior's youth record is guarded by
@@ -107,7 +107,7 @@ internal sealed class ResourceAccessService : IResourceAccessService
             return early;
         }
 
-        var grantedScope = (await _permissions.ReachAsync(capability, cancellationToken)).ToScope();
+        var grantedScope = (await _permissions.GetCapabilityScopeAsync(capability, cancellationToken)).ToScope();
         if (grantedScope is null)
         {
             return ResourceAccessDecisionModel.Deny($"The kurin's policy does not give {capability}.");
@@ -144,9 +144,9 @@ internal sealed class ResourceAccessService : IResourceAccessService
 
         // A guard on top of the endpoint's own check, not instead of it: it only ever refuses.
         var grantedScope = capability is { } named
-            ? (await _permissions.ReachAsync(named, cancellationToken)).ToScope()
+            ? (await _permissions.GetCapabilityScopeAsync(named, cancellationToken)).ToScope()
             : await _permissions.WidestScopeAsync(resourceType, action, cancellationToken);
-        return await _seniorYouthRecord.RefusalAsync(resourceType, grantedScope ?? AccessScope.Own, ResourceType.Member, memberKey, ownerMayChange, cancellationToken)
+        return await _seniorYouthRecord.RefusalAsync(resourceType, grantedScope ?? Scope.Own, ResourceType.Member, memberKey, ownerMayChange, cancellationToken)
                ?? ResourceAccessDecisionModel.Allow("Not a senior's youth record, or a change it allows.");
     }
 
@@ -186,9 +186,9 @@ internal sealed class ResourceAccessService : IResourceAccessService
                 continue;
             }
 
-            var grantedScope = (await _permissions.ReachAsync(descriptor.Key, cancellationToken)).ToScope();
+            var grantedScope = (await _permissions.GetCapabilityScopeAsync(descriptor.Key, cancellationToken)).ToScope();
             var seniorRefuses = senior && SeniorYouthRecordService.ChangesYouthRecord(descriptor.Resource, descriptor.Action)
-                && (descriptor.Resource == ResourceType.ProbeProgress || isOwn || grantedScope != AccessScope.KurinWide);
+                && (descriptor.Resource == ResourceType.ProbeProgress || isOwn || grantedScope != Scope.KurinWide);
             if (grantedScope is not null && !seniorRefuses
                 && (await _scopes.EvaluateAsync(grantedScope.Value, scope, currentKurinKey, cancellationToken)).IsAllowed)
             {

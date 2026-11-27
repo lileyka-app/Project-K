@@ -79,11 +79,11 @@ public class KurinAccessPolicyHandlerTests
         dto.Capabilities.Should().OnlyContain(row => row.Cells.Count == dto.Audiences.Count);
 
         Cell(dto, KurinCapability.SeeContacts, PolicyAudience.Youth)
-            .Should().Be(new AccessPolicyCellDto(PolicyAudience.Youth, CapabilityReach.None, CapabilityReach.OwnGroup, false));
+            .Should().Be(new AccessPolicyCellDto(PolicyAudience.Youth, CapabilityScope.None, CapabilityScope.OwnGroup, false));
         Cell(dto, KurinCapability.SeeContacts, PolicyAudience.Zvyazkovyi).Locked.Should().BeTrue();
         Cell(dto, KurinCapability.GiveWarning1, PolicyAudience.Youth).Locked.Should().BeTrue();
         Cell(dto, KurinCapability.GiveWarning1, PolicyAudience.Vykhovnyk)
-            .Should().Be(new AccessPolicyCellDto(PolicyAudience.Vykhovnyk, CapabilityReach.OwnGroup, CapabilityReach.OwnGroup, false));
+            .Should().Be(new AccessPolicyCellDto(PolicyAudience.Vykhovnyk, CapabilityScope.OwnGroup, CapabilityScope.OwnGroup, false));
         dto.Capabilities.Single(row => row.Key == KurinCapability.SeeAddress).YouthConfigurable.Should().BeTrue();
         dto.Capabilities.Single(row => row.Key == KurinCapability.SignProbe).YouthConfigurable.Should().BeFalse();
     }
@@ -110,7 +110,7 @@ public class KurinAccessPolicyHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         _kurin.AccessPolicy.Should().Be("""{"v":1,"grants":{"SeeBirthDate":{"Hurtkovyy":"OwnGroup","Youth":"OwnGroup"}}}""");
-        Cell(result.Data!, KurinCapability.SeeBirthDate, PolicyAudience.Youth).Effective.Should().Be(CapabilityReach.OwnGroup);
+        Cell(result.Data!, KurinCapability.SeeBirthDate, PolicyAudience.Youth).Effective.Should().Be(CapabilityScope.OwnGroup);
         _kurins.Verify(r => r.Update(_kurin, It.IsAny<CancellationToken>()), Times.Once);
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         _cache.Verify(c => c.Invalidate(BackendCacheRules.KurinAccessPolicyReads), Times.Once);
@@ -185,7 +185,7 @@ public class KurinAccessPolicyHandlerTests
 
         var policy = await _provider.GetAsync(_kurin.KurinKey);
 
-        policy.Reach(KurinCapability.ReadJournal, PolicyAudience.Kurinnyy).Should().Be(CapabilityReach.Kurin);
+        policy.Reach(KurinCapability.ReadJournal, PolicyAudience.Kurinnyy).Should().Be(CapabilityScope.Kurin);
         _cache.Verify(c => c.GetOrCreateAsync(
             BackendCacheRules.KurinAccessPolicyReads,
             _kurin.KurinKey.ToString(),

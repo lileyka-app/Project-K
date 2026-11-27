@@ -47,7 +47,7 @@ public class KurinPolicyHttpIntegrationTests
     public async Task Unsigning_ShouldBeRefused_WhenTheKurinKeepsUnsignProbe_WhileSigningStillWorks()
     {
         await using var host = await PolicyTestHost.StartAsync(Vykhovnyk);
-        await host.SaveAsync(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityReach.None);
+        await host.SaveAsync(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityScope.None);
 
         var unsign = await host.PutAsync($"/api/member/{host.MemberKey}/probes/probe-1/points/p-1/unsign");
         var sign = await host.PutAsync($"/api/member/{host.MemberKey}/probes/probe-1/points/p-1/sign");
@@ -66,9 +66,9 @@ public class KurinPolicyHttpIntegrationTests
 
         // Written behind the provider's back the change waits for the cache; saved the way the
         // settings page saves it, it drops the cache and is met at once.
-        host.Kurin.AccessPolicy = PolicyOf(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityReach.None).Write();
+        host.Kurin.AccessPolicy = PolicyOf(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityScope.None).Write();
         var cached = await host.PutAsync(route);
-        await host.SaveAsync(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityReach.None);
+        await host.SaveAsync(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityScope.None);
         var after = await host.PutAsync(route);
 
         Assert.Equal(HttpStatusCode.OK, before.StatusCode);
@@ -84,18 +84,18 @@ public class KurinPolicyHttpIntegrationTests
         var route = $"/api/member/{host.MemberKey}/probes/probe-1/points/p-1/sign";
 
         var before = await host.PutAsync(route);
-        await host.SaveAsync(KurinCapability.SignProbe, PolicyAudience.Hurtkovyy, CapabilityReach.OwnGroup);
+        await host.SaveAsync(KurinCapability.SignProbe, PolicyAudience.Hurtkovyy, CapabilityScope.OwnGroup);
         var after = await host.PutAsync(route);
 
         Assert.Equal(HttpStatusCode.Forbidden, before.StatusCode);
         Assert.Equal(HttpStatusCode.OK, after.StatusCode);
     }
 
-    private static KurinAccessPolicyModel PolicyOf(KurinCapability capability, PolicyAudience audience, CapabilityReach reach) =>
+    private static KurinAccessPolicyModel PolicyOf(KurinCapability capability, PolicyAudience audience, CapabilityScope reach) =>
         KurinAccessPolicyModel.FromMatrix(Matrix(capability, audience, reach));
 
     private static Dictionary<string, IReadOnlyDictionary<string, string?>> Matrix(
-        KurinCapability capability, PolicyAudience audience, CapabilityReach reach) =>
+        KurinCapability capability, PolicyAudience audience, CapabilityScope reach) =>
         new() { [capability.ToString()] = new Dictionary<string, string?> { [audience.ToString()] = reach.ToString() } };
 
     private sealed class PolicyTestHost : IAsyncDisposable
@@ -120,7 +120,7 @@ public class KurinPolicyHttpIntegrationTests
             Client.PutAsync(route, new StringContent("{}", Encoding.UTF8, "application/json"));
 
         /// <summary>Saves one cell the way «Права й видимість» does, through the real command.</summary>
-        public async Task SaveAsync(KurinCapability capability, PolicyAudience audience, CapabilityReach reach)
+        public async Task SaveAsync(KurinCapability capability, PolicyAudience audience, CapabilityScope reach)
         {
             using var scope = _app.Services.CreateScope();
             var handler = new SetKurinAccessPolicyCommandHandler(

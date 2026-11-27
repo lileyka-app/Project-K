@@ -70,8 +70,8 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
                 "The journal can only be read in the kurin the session acts in.");
         }
 
-        var reach = await _permissions.ReachAsync(KurinCapability.ReadJournal, cancellationToken);
-        if (reach == CapabilityReach.None)
+        var reach = await _permissions.GetCapabilityScopeAsync(KurinCapability.ReadJournal, cancellationToken);
+        if (reach == CapabilityScope.None)
         {
             return ServiceResult<KurinJournalPageDto>.Failure(
                 ResultType.Forbidden,
@@ -80,7 +80,7 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
         }
 
         JournalVisibilityModel? visibility = null;
-        if (reach == CapabilityReach.OwnGroup)
+        if (reach == CapabilityScope.OwnGroup)
         {
             if (_currentUser.UserId is not { } userKey)
             {

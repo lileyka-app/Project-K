@@ -44,7 +44,7 @@ internal sealed class GetAssignTargetsQueryHandler
     {
         // The same reach the create handler checks target by target, worked out once for the tree,
         // so the tree never offers what a save would refuse.
-        var reach = await _access.GetAssignReachAsync(request.KurinKey, cancellationToken);
+        var reach = await _access.GetAssignScopeAsync(request.KurinKey, cancellationToken);
         if (!reach.CanAuthor)
         {
             return ServiceResult<AgendaAssignTargetsDto>.Failure(

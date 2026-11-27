@@ -24,12 +24,12 @@ public sealed record CapabilityDescriptorModel(
     CapabilityGroup Group,
     ResourceType Resource,
     ResourceAction Action,
-    IReadOnlyDictionary<PolicyAudience, CapabilityReach> Defaults,
+    IReadOnlyDictionary<PolicyAudience, CapabilityScope> Defaults,
     bool YouthConfigurable,
-    IReadOnlyList<CapabilityReach> Reaches)
+    IReadOnlyList<CapabilityScope> Reaches)
 {
     /// <summary>Whether a cell of this row may hold <paramref name="reach"/>.</summary>
-    public bool Offers(CapabilityReach reach) => Reaches.Contains(reach);
+    public bool Offers(CapabilityScope reach) => Reaches.Contains(reach);
 
     /// <summary>Whether the audience's cell is fixed and no kurin may change it.</summary>
     public bool IsLocked(PolicyAudience audience) =>

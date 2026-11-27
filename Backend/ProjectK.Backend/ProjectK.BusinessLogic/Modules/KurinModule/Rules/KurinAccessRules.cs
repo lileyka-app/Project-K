@@ -36,6 +36,6 @@ internal static class KurinAccessRules
         return RolePermissionRules.WidestScope(
             RolePermissionRules.Resolve(currentUser.Roles),
             ResourceType.PlanningSession,
-            ResourceAction.Delete) == AccessScope.KurinWide;
+            ResourceAction.Delete) == Scope.KurinWide;
     }
 }

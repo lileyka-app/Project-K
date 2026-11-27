@@ -8,7 +8,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <summary>
 /// The <b>where</b> half of <see cref="ResourceAccessService"/>: whether a granted
-/// <see cref="AccessScope"/> reaches a resource in the kurin the current user acts in — the whole
+/// <see cref="Scope"/> reaches a resource in the kurin the current user acts in — the whole
 /// kurin, the гуртки they lead, or only their own record.
 /// </summary>
 internal sealed class ResourceScopeService
@@ -46,7 +46,7 @@ internal sealed class ResourceScopeService
     /// the current user acts in.
     /// </summary>
     public async Task<ResourceAccessDecisionModel> CheckAsync(
-        AccessScope grantedScope,
+        Scope grantedScope,
         ResourceType scopeResourceType,
         Guid scopeResourceKey,
         CancellationToken cancellationToken)
@@ -82,20 +82,20 @@ internal sealed class ResourceScopeService
     /// <paramref name="scope"/>; the kurin it stands in is the caller's to compare.
     /// </summary>
     public async Task<ResourceAccessDecisionModel> EvaluateAsync(
-        AccessScope grantedScope,
+        Scope grantedScope,
         ResourceScopeModel scope,
         Guid currentKurinKey,
         CancellationToken cancellationToken)
     {
         switch (grantedScope)
         {
-            case AccessScope.KurinWide:
+            case Scope.KurinWide:
                 return ResourceAccessDecisionModel.Allow("Kurin-wide permission; validating kurin scope.");
 
-            case AccessScope.Own:
+            case Scope.Own:
                 return ValidateOwnership(scope);
 
-            case AccessScope.OwnGroups:
+            case Scope.OwnGroups:
                 return await ValidateOwnGroupsAsync(scope, currentKurinKey, cancellationToken);
 
             default:

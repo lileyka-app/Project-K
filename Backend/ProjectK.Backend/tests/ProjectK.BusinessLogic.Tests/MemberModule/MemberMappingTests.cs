@@ -8,9 +8,9 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.MemberModule;
-using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule;
 
@@ -203,7 +203,7 @@ public class MemberMappingTests
     public void MaskFor_ShouldClearThePublicCode_ForAnyoneButItsOwner()
     {
         var member = Stored();
-        var everything = MemberDataFieldRules.All.ToDictionary(info => info.Group, _ => CapabilityReach.Kurin);
+        var everything = MemberDataFieldRules.All.ToDictionary(info => info.Group, _ => CapabilityScope.Kurin);
 
         var own = member.ToDto(FakeBlobReadLinks.Instance, []).MaskFor(new MemberFieldMaskModel(member.UserKey, everything, []), null);
         var other = member.ToDto(FakeBlobReadLinks.Instance, []).MaskFor(new MemberFieldMaskModel(Guid.NewGuid(), everything, []), null);

@@ -9,7 +9,7 @@ using ProjectK.Common.Rules.MemberModule;
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <summary>
-/// Builds the request's mask from <see cref="ICurrentPermissions.ReachAsync"/> of each data group's
+/// Builds the request's mask from <see cref="ICurrentPermissions.GetCapabilityScopeAsync"/> of each data group's
 /// capability. The гуртки an own-group reach covers are the caller's led гуртки — their own
 /// membership's гурток included, so for a юнак it is his own гурток — read through the same cache
 /// the scope checks use.
@@ -42,14 +42,14 @@ internal sealed class MemberFieldAccessService : IMemberFieldAccess
             return _mask;
         }
 
-        var reach = new Dictionary<MemberDataGroup, CapabilityReach>();
+        var reach = new Dictionary<MemberDataGroup, CapabilityScope>();
         foreach (var info in MemberDataFieldRules.All)
         {
-            reach[info.Group] = await _permissions.ReachAsync(info.Capability, cancellationToken);
+            reach[info.Group] = await _permissions.GetCapabilityScopeAsync(info.Capability, cancellationToken);
         }
 
         IReadOnlyCollection<Guid> ownGroups = [];
-        if (reach.ContainsValue(CapabilityReach.OwnGroup)
+        if (reach.ContainsValue(CapabilityScope.OwnGroup)
             && _currentUser.UserId is { } userKey
             && _currentUser.KurinKey is { } kurinKey)
         {

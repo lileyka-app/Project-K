@@ -190,7 +190,7 @@ public static class DependencyInjection
         services.AddScoped<IKurinFounderWriter, KurinFounderService>();
         services.AddScoped<MembershipMoveService>();
         services.AddScoped<MembershipTransferOptionsService>();
-        services.AddScoped<ArchiveReachService>();
+        services.AddScoped<ArchiveScopeService>();
         services.AddSingleton<ArchiveDangerZoneStoreService>();
         services.AddScoped<ArchiveDangerZoneService>();
         services.AddScoped<ArchiveDeletionService>();

@@ -197,7 +197,7 @@ public class GetMemberDossierHandlerTests
             ]);
         MemberFieldMaskModel MaskOver(params Guid[] groups) => new(
             Guid.NewGuid(),
-            new Dictionary<MemberDataGroup, CapabilityReach> { [MemberDataGroup.BirthDate] = CapabilityReach.OwnGroup },
+            new Dictionary<MemberDataGroup, CapabilityScope> { [MemberDataGroup.BirthDate] = CapabilityScope.OwnGroup },
             groups);
 
         var inTheirGroup = await Handler(FieldAccess.Of(MaskOver(GroupKey)))

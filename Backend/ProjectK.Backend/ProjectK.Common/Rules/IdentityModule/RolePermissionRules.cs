@@ -59,47 +59,47 @@ public static class RolePermissionRules
 
     // Курінний провід: plan for the kurin, and own the agenda items they raised.
     private static readonly IReadOnlyList<PermissionModel> KurinProvidGrants =
-        BuildProvidGrants(AccessScope.KurinWide);
+        BuildProvidGrants(Scope.KurinWide);
 
     // Гуртковий провід: the same, with planning bounded to their гурток.
     private static readonly IReadOnlyList<PermissionModel> GroupProvidGrants =
-        BuildProvidGrants(AccessScope.OwnGroups);
+        BuildProvidGrants(Scope.OwnGroups);
 
     // Курінний: провід baseline plus office assignment, bounded by AssignableOffices.
     private static readonly IReadOnlyList<PermissionModel> KurinnyyGrants =
         WithActions(
-            Append(KurinProvidGrants, new PermissionModel(ResourceType.Leadership, ResourceAction.Update, AccessScope.KurinWide)),
-            ResourceType.GroupScore, AccessScope.KurinWide, ScoreKeeping);
+            Append(KurinProvidGrants, new PermissionModel(ResourceType.Leadership, ResourceAction.Update, Scope.KurinWide)),
+            ResourceType.GroupScore, Scope.KurinWide, ScoreKeeping);
 
     // Гуртковий: as Курінний, bounded to his гурток, and he keeps the гурток's box and corrects its archive.
     private static readonly IReadOnlyList<PermissionModel> HurtkovyyGrants =
         WithActions(
             WithActions(
                 WithActions(
-                    Append(GroupProvidGrants, new PermissionModel(ResourceType.Leadership, ResourceAction.Update, AccessScope.OwnGroups)),
-                    ResourceType.GroupDues, AccessScope.OwnGroups, DuesKeeping),
-                ResourceType.GroupScore, AccessScope.OwnGroups, ScoreKeeping),
-            ResourceType.KurinArchive, AccessScope.OwnGroups, ArchiveCorrecting);
+                    Append(GroupProvidGrants, new PermissionModel(ResourceType.Leadership, ResourceAction.Update, Scope.OwnGroups)),
+                    ResourceType.GroupDues, Scope.OwnGroups, DuesKeeping),
+                ResourceType.GroupScore, Scope.OwnGroups, ScoreKeeping),
+            ResourceType.KurinArchive, Scope.OwnGroups, ArchiveCorrecting);
 
     // Гуртковий скарбник: the гурток's провід, and the гурток's box.
     private static readonly IReadOnlyList<PermissionModel> GroupSkarbnykGrants =
-        WithActions(GroupProvidGrants, ResourceType.GroupDues, AccessScope.OwnGroups, DuesKeeping);
+        WithActions(GroupProvidGrants, ResourceType.GroupDues, Scope.OwnGroups, DuesKeeping);
 
     // Курінний скарбник: the kurin's провід and box; every гурток's box to read what it owes up.
     private static readonly IReadOnlyList<PermissionModel> KurinSkarbnykGrants =
         WithActions(
-            WithActions(KurinProvidGrants, ResourceType.KurinDues, AccessScope.KurinWide, DuesKeeping),
-            ResourceType.GroupDues, AccessScope.KurinWide, [ResourceAction.Read]);
+            WithActions(KurinProvidGrants, ResourceType.KurinDues, Scope.KurinWide, DuesKeeping),
+            ResourceType.GroupDues, Scope.KurinWide, [ResourceAction.Read]);
 
     // Гуртковий суддя: the гурток's провід, and its точкування.
     private static readonly IReadOnlyList<PermissionModel> GroupSuddyaGrants =
-        WithActions(GroupProvidGrants, ResourceType.GroupScore, AccessScope.OwnGroups, ScoreKeeping);
+        WithActions(GroupProvidGrants, ResourceType.GroupScore, Scope.OwnGroups, ScoreKeeping);
 
     // Курінний суддя: the kurin's провід; every гурток's точкування, and the rules it is scored by.
     private static readonly IReadOnlyList<PermissionModel> KurinSuddyaGrants =
         WithActions(
-            WithActions(KurinProvidGrants, ResourceType.GroupScore, AccessScope.KurinWide, ScoreKeeping),
-            ResourceType.KurinScore, AccessScope.KurinWide, [ResourceAction.Manage]);
+            WithActions(KurinProvidGrants, ResourceType.GroupScore, Scope.KurinWide, ScoreKeeping),
+            ResourceType.KurinScore, Scope.KurinWide, [ResourceAction.Manage]);
 
     // Виховник: runs his гурток — members, progress and the group record itself.
     private static readonly IReadOnlyList<PermissionModel> VykhovnykGrants = BuildVykhovnykGrants();
@@ -193,7 +193,7 @@ public static class RolePermissionRules
 
     /// <summary>Whether the roles grant whole-kurin management (Зв'язковий/admin).</summary>
     public static bool GrantsWholeKurinManagement(IEnumerable<string> roles) =>
-        WidestScope(Resolve(roles), ResourceType.Group, ResourceAction.Manage) == AccessScope.KurinWide;
+        WidestScope(Resolve(roles), ResourceType.Group, ResourceAction.Manage) == Scope.KurinWide;
 
     /// <summary>Whether the roles grant group leadership at any scope (Виховник or higher).</summary>
     public static bool GrantsGroupLeadership(IEnumerable<string> roles) =>
@@ -204,12 +204,12 @@ public static class RolePermissionRules
         WidestScope(Resolve(roles), ResourceType.PlanningSession, ResourceAction.Create) is not null;
 
     /// <summary>The widest scope at which <paramref name="permissions"/> grants (resource, action), if any.</summary>
-    public static AccessScope? WidestScope(
+    public static Scope? WidestScope(
         IEnumerable<PermissionModel> permissions,
         ResourceType resource,
         ResourceAction action)
     {
-        AccessScope? widest = null;
+        Scope? widest = null;
         foreach (var permission in permissions)
         {
             if (permission.Resource != resource || permission.Action != action)
@@ -315,7 +315,7 @@ public static class RolePermissionRules
     private static IReadOnlyList<PermissionModel> WithActions(
         IReadOnlyList<PermissionModel> grants,
         ResourceType resource,
-        AccessScope scope,
+        Scope scope,
         IEnumerable<ResourceAction> actions)
     {
         var combined = new List<PermissionModel>(grants);
@@ -329,15 +329,15 @@ public static class RolePermissionRules
         var policyRead = AllResources.Where(resource => KurinCapabilityRules.IsConfigurable(resource, ResourceAction.Read));
         foreach (var resource in AllResources.Except(DuesResources).Except(ScoreResources).Except(SettingsResources).Except(ArchiveResources).Except(policyRead))
         {
-            grants.Add(new PermissionModel(resource, ResourceAction.Read, AccessScope.KurinWide));
+            grants.Add(new PermissionModel(resource, ResourceAction.Read, Scope.KurinWide));
         }
 
-        grants.Add(new PermissionModel(ResourceType.GroupDues, ResourceAction.Read, AccessScope.Own));
-        grants.Add(new PermissionModel(ResourceType.GroupScore, ResourceAction.Read, AccessScope.Own));
-        grants.Add(new PermissionModel(ResourceType.Member, ResourceAction.Update, AccessScope.Own));
-        grants.Add(new PermissionModel(ResourceType.BadgeProgress, ResourceAction.Create, AccessScope.Own));
-        grants.Add(new PermissionModel(ResourceType.MemberAward, ResourceAction.Create, AccessScope.Own));
-        grants.Add(new PermissionModel(ResourceType.MemberAward, ResourceAction.Delete, AccessScope.Own));
+        grants.Add(new PermissionModel(ResourceType.GroupDues, ResourceAction.Read, Scope.Own));
+        grants.Add(new PermissionModel(ResourceType.GroupScore, ResourceAction.Read, Scope.Own));
+        grants.Add(new PermissionModel(ResourceType.Member, ResourceAction.Update, Scope.Own));
+        grants.Add(new PermissionModel(ResourceType.BadgeProgress, ResourceAction.Create, Scope.Own));
+        grants.Add(new PermissionModel(ResourceType.MemberAward, ResourceAction.Create, Scope.Own));
+        grants.Add(new PermissionModel(ResourceType.MemberAward, ResourceAction.Delete, Scope.Own));
         return grants;
     }
 
@@ -346,15 +346,15 @@ public static class RolePermissionRules
     /// they may assign items to is the kurin's policy (<see cref="KurinCapability.AssignGroups"/> and
     /// its row-mates), not a grant here.
     /// </summary>
-    private static List<PermissionModel> BuildProvidGrants(AccessScope planningScope)
+    private static List<PermissionModel> BuildProvidGrants(Scope planningScope)
     {
         var grants = new List<PermissionModel>(MemberGrants)
         {
             new(ResourceType.PlanningSession, ResourceAction.Create, planningScope),
-            new(ResourceType.PlanningSession, ResourceAction.Update, AccessScope.Own),
-            new(ResourceType.PlanningSession, ResourceAction.Delete, AccessScope.Own),
-            new(ResourceType.AgendaItem, ResourceAction.Update, AccessScope.Own),
-            new(ResourceType.AgendaItem, ResourceAction.Delete, AccessScope.Own)
+            new(ResourceType.PlanningSession, ResourceAction.Update, Scope.Own),
+            new(ResourceType.PlanningSession, ResourceAction.Delete, Scope.Own),
+            new(ResourceType.AgendaItem, ResourceAction.Update, Scope.Own),
+            new(ResourceType.AgendaItem, ResourceAction.Delete, Scope.Own)
         };
 
         return grants;
@@ -371,30 +371,30 @@ public static class RolePermissionRules
 
         foreach (var resource in scopedResources)
         {
-            grants.Add(new PermissionModel(resource, ResourceAction.Create, AccessScope.OwnGroups));
-            grants.Add(new PermissionModel(resource, ResourceAction.Update, AccessScope.OwnGroups));
+            grants.Add(new PermissionModel(resource, ResourceAction.Create, Scope.OwnGroups));
+            grants.Add(new PermissionModel(resource, ResourceAction.Update, Scope.OwnGroups));
         }
 
         // He seats his гурток's провід.
-        grants.Add(new PermissionModel(ResourceType.Leadership, ResourceAction.Update, AccessScope.OwnGroups));
+        grants.Add(new PermissionModel(ResourceType.Leadership, ResourceAction.Update, Scope.OwnGroups));
 
         // He moderates everything aimed at his гурток, agenda included — not just what he authored.
-        grants.Add(new PermissionModel(ResourceType.AgendaItem, ResourceAction.Update, AccessScope.OwnGroups));
-        grants.Add(new PermissionModel(ResourceType.AgendaItem, ResourceAction.Delete, AccessScope.OwnGroups));
+        grants.Add(new PermissionModel(ResourceType.AgendaItem, ResourceAction.Update, Scope.OwnGroups));
+        grants.Add(new PermissionModel(ResourceType.AgendaItem, ResourceAction.Delete, Scope.OwnGroups));
 
         // He keeps the гурток's box with the скарбник, and he alone marks an operation verified.
-        grants.AddRange(DuesKeeping.Select(action => new PermissionModel(ResourceType.GroupDues, action, AccessScope.OwnGroups)));
-        grants.Add(new PermissionModel(ResourceType.GroupDues, ResourceAction.Manage, AccessScope.OwnGroups));
+        grants.AddRange(DuesKeeping.Select(action => new PermissionModel(ResourceType.GroupDues, action, Scope.OwnGroups)));
+        grants.Add(new PermissionModel(ResourceType.GroupDues, ResourceAction.Manage, Scope.OwnGroups));
 
         // He scores his гурток, and with the other впорядники keeps the КВ's own score.
-        grants.AddRange(ScoreKeeping.Select(action => new PermissionModel(ResourceType.GroupScore, action, AccessScope.OwnGroups)));
-        grants.AddRange(ScoreKeeping.Select(action => new PermissionModel(ResourceType.KurinScorePrivate, action, AccessScope.KurinWide)));
+        grants.AddRange(ScoreKeeping.Select(action => new PermissionModel(ResourceType.GroupScore, action, Scope.OwnGroups)));
+        grants.AddRange(ScoreKeeping.Select(action => new PermissionModel(ResourceType.KurinScorePrivate, action, Scope.KurinWide)));
 
         // He reads the kurin's settings with the rest of the КВ; only the Звʼязковий changes them.
-        grants.Add(new PermissionModel(ResourceType.KurinSettings, ResourceAction.Read, AccessScope.KurinWide));
+        grants.Add(new PermissionModel(ResourceType.KurinSettings, ResourceAction.Read, Scope.KurinWide));
 
         // He corrects his гурток's archive; deleting from it stays the Звʼязковий's.
-        grants.AddRange(ArchiveCorrecting.Select(action => new PermissionModel(ResourceType.KurinArchive, action, AccessScope.OwnGroups)));
+        grants.AddRange(ArchiveCorrecting.Select(action => new PermissionModel(ResourceType.KurinArchive, action, Scope.OwnGroups)));
         return WithoutPolicyPairs(grants);
     }
 
@@ -417,26 +417,26 @@ public static class RolePermissionRules
         {
             foreach (var action in manageActions)
             {
-                grants.Add(new PermissionModel(resource, action, AccessScope.KurinWide));
+                grants.Add(new PermissionModel(resource, action, Scope.KurinWide));
             }
         }
 
         // The baseline leaves money out of what everyone reads; he reads all of it.
-        grants.AddRange(DuesResources.Concat(ScoreResources).Concat(SettingsResources).Select(resource => new PermissionModel(resource, ResourceAction.Read, AccessScope.KurinWide)));
+        grants.AddRange(DuesResources.Concat(ScoreResources).Concat(SettingsResources).Select(resource => new PermissionModel(resource, ResourceAction.Read, Scope.KurinWide)));
 
         // Kurin settings, but not the irreversible Delete/Manage (Admin-only).
-        grants.Add(new PermissionModel(ResourceType.Kurin, ResourceAction.Create, AccessScope.KurinWide));
-        grants.Add(new PermissionModel(ResourceType.Kurin, ResourceAction.Update, AccessScope.KurinWide));
+        grants.Add(new PermissionModel(ResourceType.Kurin, ResourceAction.Create, Scope.KurinWide));
+        grants.Add(new PermissionModel(ResourceType.Kurin, ResourceAction.Update, Scope.KurinWide));
 
         // The whole archive; Delete is the danger zone, which also asks for its ticket.
-        grants.AddRange(ArchiveCorrecting.Append(ResourceAction.Delete).Select(action => new PermissionModel(ResourceType.KurinArchive, action, AccessScope.KurinWide)));
+        grants.AddRange(ArchiveCorrecting.Append(ResourceAction.Delete).Select(action => new PermissionModel(ResourceType.KurinArchive, action, Scope.KurinWide)));
         return WithoutPolicyPairs(grants);
     }
 
     // The kurin's policy decides these; granting them here too would make its "no" mean nothing.
     private static List<PermissionModel> WithoutPolicyPairs(IEnumerable<PermissionModel> grants) =>
         grants
-            .Where(grant => grant.Scope == AccessScope.Own || !KurinCapabilityRules.IsConfigurable(grant.Resource, grant.Action))
+            .Where(grant => grant.Scope == Scope.Own || !KurinCapabilityRules.IsConfigurable(grant.Resource, grant.Action))
             .ToList();
 
     private static List<PermissionModel> BuildAdminGrants()
@@ -446,7 +446,7 @@ public static class RolePermissionRules
         {
             foreach (var action in Enum.GetValues<ResourceAction>())
             {
-                grants.Add(new PermissionModel(resource, action, AccessScope.KurinWide));
+                grants.Add(new PermissionModel(resource, action, Scope.KurinWide));
             }
         }
 

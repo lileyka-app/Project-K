@@ -140,9 +140,9 @@ public class SeniorYouthRecordAccessTests
         user.SetupGet(x => x.UserId).Returns(Guid.NewGuid());
         user.SetupGet(x => x.Roles).Returns([Vykhovnyk]);
         var permissions = new Mock<ICurrentPermissions>();
-        permissions.Setup(p => p.WidestScopeAsync(ResourceType.MemberAward, ResourceAction.Update, It.IsAny<CancellationToken>())).ReturnsAsync(AccessScope.KurinWide);
-        permissions.Setup(p => p.ReachAsync(KurinCapability.ConfirmAward1, It.IsAny<CancellationToken>())).ReturnsAsync(CapabilityReach.Kurin);
-        permissions.Setup(p => p.ReachAsync(KurinCapability.ConfirmAward4, It.IsAny<CancellationToken>())).ReturnsAsync(CapabilityReach.OwnGroup);
+        permissions.Setup(p => p.WidestScopeAsync(ResourceType.MemberAward, ResourceAction.Update, It.IsAny<CancellationToken>())).ReturnsAsync(Scope.KurinWide);
+        permissions.Setup(p => p.GetCapabilityScopeAsync(KurinCapability.ConfirmAward1, It.IsAny<CancellationToken>())).ReturnsAsync(CapabilityScope.Kurin);
+        permissions.Setup(p => p.GetCapabilityScopeAsync(KurinCapability.ConfirmAward4, It.IsAny<CancellationToken>())).ReturnsAsync(CapabilityScope.OwnGroup);
         var reader = ScopeFacts.Repository();
         reader.Setup(x => x.GetOpenMembershipUladsAsync(It.IsAny<ResourceType>(), _memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
         var service = new ResourceAccessService(Mock.Of<IUnitOfWork>(u => u.ResourceScopes == reader.Object), user.Object, new PassThroughCache(), permissions.Object);

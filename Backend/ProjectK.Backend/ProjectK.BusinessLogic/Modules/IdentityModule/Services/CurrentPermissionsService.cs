@@ -29,7 +29,7 @@ internal sealed class CurrentPermissionsService : ICurrentPermissions
         return _permissions ??= RolePermissionRules.Resolve(Roles(), await PolicyAsync(cancellationToken));
     }
 
-    public async Task<AccessScope?> WidestScopeAsync(
+    public async Task<Scope?> WidestScopeAsync(
         ResourceType resource,
         ResourceAction action,
         CancellationToken cancellationToken = default)
@@ -37,7 +37,7 @@ internal sealed class CurrentPermissionsService : ICurrentPermissions
         return RolePermissionRules.WidestScope(await GetAsync(cancellationToken), resource, action);
     }
 
-    public async Task<CapabilityReach> ReachAsync(KurinCapability capability, CancellationToken cancellationToken = default)
+    public async Task<CapabilityScope> GetCapabilityScopeAsync(KurinCapability capability, CancellationToken cancellationToken = default)
     {
         var policy = await PolicyAsync(cancellationToken);
         return policy.Reach(capability, PolicyAudienceRules.For(Roles()));

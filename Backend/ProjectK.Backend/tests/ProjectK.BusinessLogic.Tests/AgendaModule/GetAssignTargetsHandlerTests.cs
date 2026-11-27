@@ -22,9 +22,9 @@ namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
 public class GetAssignTargetsHandlerTests
 {
-    private const CapabilityReach K = CapabilityReach.Kurin;
-    private const CapabilityReach G = CapabilityReach.OwnGroup;
-    private const CapabilityReach N = CapabilityReach.None;
+    private const CapabilityScope K = CapabilityScope.Kurin;
+    private const CapabilityScope G = CapabilityScope.OwnGroup;
+    private const CapabilityScope N = CapabilityScope.None;
 
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IMembershipDirectory> _people = new();
@@ -88,13 +88,13 @@ public class GetAssignTargetsHandlerTests
         _handler = new GetAssignTargetsQueryHandler(_people.Object, _access.Object, _tags.Object, KurinDirectories.Over(_uow.Object), new OfficeService(_uow.Object));
     }
 
-    private void Reach(CapabilityReach kurin, CapabilityReach groups, CapabilityReach members, CapabilityReach provid, params Guid[] led) =>
-        _access.Setup(a => a.GetAssignReachAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaAssignReachModel(kurin, groups, members, provid, led.ToHashSet(), _viewerUserKey));
+    private void Reach(CapabilityScope kurin, CapabilityScope groups, CapabilityScope members, CapabilityScope provid, params Guid[] led) =>
+        _access.Setup(a => a.GetAssignScopeAsync(_kurinKey, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AgendaAssignScopeModel(kurin, groups, members, provid, led.ToHashSet(), _viewerUserKey));
 
-    private void TagReach(CapabilityReach tags) =>
-        _access.Setup(a => a.GetAssignReachAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaAssignReachModel(N, N, N, N, new HashSet<Guid>(), _viewerUserKey, tags));
+    private void TagReach(CapabilityScope tags) =>
+        _access.Setup(a => a.GetAssignScopeAsync(_kurinKey, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AgendaAssignScopeModel(N, N, N, N, new HashSet<Guid>(), _viewerUserKey, tags));
 
     private void TagsOn(bool enabled) =>
         _tags.Setup(v => v.IsEnabledAsync(_kurinKey, It.IsAny<CancellationToken>()))

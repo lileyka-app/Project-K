@@ -12,5 +12,5 @@ public sealed record KurinCapabilityDto(
     KurinCapability Key,
     CapabilityGroup Group,
     bool YouthConfigurable,
-    IReadOnlyList<CapabilityReach> Reaches,
+    IReadOnlyList<CapabilityScope> Reaches,
     IReadOnlyList<AccessPolicyCellDto> Cells);

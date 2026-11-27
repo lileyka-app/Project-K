@@ -7,17 +7,17 @@ using ProjectK.Common.Enums.IdentityModule;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <summary>
-/// Resolves <see cref="ArchiveReachModel"/>. The archive is read in the kurin the session acts in
+/// Resolves <see cref="ArchiveScopeModel"/>. The archive is read in the kurin the session acts in
 /// and nowhere else, like the journal; a group-scoped grant with no гурток led reaches nothing.
 /// </summary>
-internal sealed class ArchiveReachService
+internal sealed class ArchiveScopeService
 {
     private readonly ICurrentUserContext _currentUser;
     private readonly ICurrentPermissions _permissions;
     private readonly IResourceScopeReader _scopeReader;
     private readonly ICurrentMember _currentMember;
 
-    public ArchiveReachService(
+    public ArchiveScopeService(
         ICurrentUserContext currentUser,
         ICurrentPermissions permissions,
         IUnitOfWork unitOfWork,
@@ -30,7 +30,7 @@ internal sealed class ArchiveReachService
         _currentMember = currentMember;
     }
 
-    public async Task<ArchiveReachModel?> ResolveAsync(Guid kurinKey, ResourceAction action, CancellationToken cancellationToken)
+    public async Task<ArchiveScopeModel?> ResolveAsync(Guid kurinKey, ResourceAction action, CancellationToken cancellationToken)
     {
         if (_currentUser.KurinKey != kurinKey || _currentUser.UserId is not { } userKey)
         {
@@ -38,18 +38,18 @@ internal sealed class ArchiveReachService
         }
 
         var scope = await _permissions.WidestScopeAsync(ResourceType.KurinArchive, action, cancellationToken);
-        if (scope is not (AccessScope.KurinWide or AccessScope.OwnGroups))
+        if (scope is not (Scope.KurinWide or Scope.OwnGroups))
         {
             return null;
         }
 
         var self = (await _currentMember.FindAsync(cancellationToken))?.MemberKey;
-        if (scope == AccessScope.KurinWide)
+        if (scope == Scope.KurinWide)
         {
-            return new ArchiveReachModel(true, new HashSet<Guid>(), self);
+            return new ArchiveScopeModel(true, new HashSet<Guid>(), self);
         }
 
         var led = await _scopeReader.GetLedGroupKeysAsync(userKey, kurinKey, cancellationToken);
-        return led.Count == 0 ? null : new ArchiveReachModel(false, led.ToHashSet(), self);
+        return led.Count == 0 ? null : new ArchiveScopeModel(false, led.ToHashSet(), self);
     }
 }

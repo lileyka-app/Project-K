@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace ProjectK.Common.Enums.IdentityModule;
 
 /// <summary>How far a capability reaches for one audience. Wider values compare greater.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<CapabilityReach>))]
-public enum CapabilityReach
+[JsonConverter(typeof(JsonStringEnumConverter<CapabilityScope>))]
+public enum CapabilityScope
 {
     /// <summary>Nobody.</summary>
     None,

@@ -5,7 +5,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Models;
 /// records of the гуртки they lead. The person behind the account comes with it, because nobody
 /// corrects or deletes their own record — the rule probes and badges already follow.
 /// </summary>
-internal sealed record ArchiveReachModel(bool KurinWide, IReadOnlySet<Guid> LedGroups, Guid? OwnMemberKey)
+internal sealed record ArchiveScopeModel(bool KurinWide, IReadOnlySet<Guid> LedGroups, Guid? OwnMemberKey)
 {
     /// <summary>Whether a record that touches these гуртки (none for a kurin-level one) is within reach.</summary>
     public bool Reaches(IEnumerable<Guid?> groupKeys) =>

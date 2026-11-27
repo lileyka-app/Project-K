@@ -56,10 +56,10 @@ public class MemberLevelConfirmationTests
         _user.SetupGet(u => u.UserId).Returns(_caller);
         _user.SetupGet(u => u.KurinKey).Returns(KurinKey);
         _journal = new JournalRecorder(_user.Object).Knows(_member.MemberKey, KurinKey, null, "Олена", "Старша", _member.UserKey);
-        CallerHolds(AccessScope.KurinWide, allowedHere: true);
+        CallerHolds(Scope.KurinWide, allowedHere: true);
     }
 
-    private void CallerHolds(AccessScope? scope, bool allowedHere)
+    private void CallerHolds(Scope? scope, bool allowedHere)
     {
         _permissions.Setup(p => p.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, It.IsAny<CancellationToken>())).ReturnsAsync(scope);
         _access.Setup(a => a.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, _member.MemberKey, It.IsAny<CancellationToken>()))
@@ -101,10 +101,10 @@ public class MemberLevelConfirmationTests
     }
 
     [Theory]
-    [InlineData(AccessScope.OwnGroups, true)]
-    [InlineData(AccessScope.Own, true)]
-    [InlineData(AccessScope.KurinWide, false)]
-    public async Task Confirm_WithoutTheKurinWideRightWhereThePersonStands_IsRefused(AccessScope scope, bool allowedHere)
+    [InlineData(Scope.OwnGroups, true)]
+    [InlineData(Scope.Own, true)]
+    [InlineData(Scope.KurinWide, false)]
+    public async Task Confirm_WithoutTheKurinWideRightWhereThePersonStands_IsRefused(Scope scope, bool allowedHere)
     {
         CallerHolds(scope, allowedHere);
 

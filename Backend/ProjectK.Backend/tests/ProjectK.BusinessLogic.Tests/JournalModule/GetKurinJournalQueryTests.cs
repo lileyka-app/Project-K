@@ -75,7 +75,7 @@ public class GetKurinJournalQueryTests
     [Fact]
     public async Task AVykhovnyk_TheKurinNarrowsToHisGroup_ReadsHisGroupsAndHimself()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ReadJournal, PolicyAudience.Vykhovnyk, CapabilityReach.OwnGroup));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ReadJournal, PolicyAudience.Vykhovnyk, CapabilityScope.OwnGroup));
 
         var result = await ReadAsync(_access.Actor(PolicyAccess.Vykhovnyk));
 

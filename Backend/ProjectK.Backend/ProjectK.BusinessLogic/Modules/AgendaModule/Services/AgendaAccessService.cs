@@ -114,7 +114,7 @@ internal sealed class AgendaAccessService : IAgendaAccessService
             IsLeadership: isLeadership,
             LedGroupKeysOrNull: ledGroups,
             ViewerTagKeysOrNull: tagKeys,
-            TagCarriersReach: await _tags.GetCarrierReachAsync(kurinKey, cancellationToken));
+            TagCarriersReach: await _tags.GetCarrierScopeAsync(kurinKey, cancellationToken));
     }
 
     public async Task<ResourceAccessDecisionModel> AuthorizeTargetAsync(
@@ -149,7 +149,7 @@ internal sealed class AgendaAccessService : IAgendaAccessService
     {
         foreach (var capability in AssignCapabilities)
         {
-            if (await _permissions.ReachAsync(capability, cancellationToken) > CapabilityReach.None)
+            if (await _permissions.GetCapabilityScopeAsync(capability, cancellationToken) > CapabilityScope.None)
             {
                 return true;
             }
@@ -158,22 +158,22 @@ internal sealed class AgendaAccessService : IAgendaAccessService
         return false;
     }
 
-    public async Task<AgendaAssignReachModel> GetAssignReachAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<AgendaAssignScopeModel> GetAssignScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var kurin = await _permissions.ReachAsync(KurinCapability.AssignKurin, cancellationToken);
-        var groups = await _permissions.ReachAsync(KurinCapability.AssignGroups, cancellationToken);
-        var members = await _permissions.ReachAsync(KurinCapability.AssignMembers, cancellationToken);
-        var provid = await _permissions.ReachAsync(KurinCapability.AssignProvid, cancellationToken);
-        var tags = await _permissions.ReachAsync(KurinCapability.AssignTags, cancellationToken);
+        var kurin = await _permissions.GetCapabilityScopeAsync(KurinCapability.AssignKurin, cancellationToken);
+        var groups = await _permissions.GetCapabilityScopeAsync(KurinCapability.AssignGroups, cancellationToken);
+        var members = await _permissions.GetCapabilityScopeAsync(KurinCapability.AssignMembers, cancellationToken);
+        var provid = await _permissions.GetCapabilityScopeAsync(KurinCapability.AssignProvid, cancellationToken);
+        var tags = await _permissions.GetCapabilityScopeAsync(KurinCapability.AssignTags, cancellationToken);
 
         var userKey = _currentUser.UserId;
         IReadOnlySet<Guid> ledGroups = new HashSet<Guid>();
-        if (userKey.HasValue && new[] { kurin, groups, members, provid }.Contains(CapabilityReach.OwnGroup))
+        if (userKey.HasValue && new[] { kurin, groups, members, provid }.Contains(CapabilityScope.OwnGroup))
         {
             ledGroups = (await _scopeReader.GetLedGroupKeysAsync(userKey.Value, kurinKey, cancellationToken)).ToHashSet();
         }
 
-        return new AgendaAssignReachModel(kurin, groups, members, provid, ledGroups, userKey, tags);
+        return new AgendaAssignScopeModel(kurin, groups, members, provid, ledGroups, userKey, tags);
     }
 
     /// <summary>

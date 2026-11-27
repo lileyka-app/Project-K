@@ -105,7 +105,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task AKurinThatKeepsTheThirdWarning_LetsTheVporyadnykGiveOnlyTheFirstTwo()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning3, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning3, PolicyAudience.Vykhovnyk, CapabilityScope.None));
         var actor = _access.Actor(PolicyAccess.Vykhovnyk);
 
         var first = await AssignAsync(actor, MemberWarningLevel.Level1);
@@ -133,7 +133,7 @@ public class KurinPolicyEnforcementTests
         var actor = _access.Actor(PolicyAccess.Hurtkovyy);
         var before = await AssignAsync(actor, MemberWarningLevel.Level1);
 
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning1, PolicyAudience.Hurtkovyy, CapabilityReach.OwnGroup));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning1, PolicyAudience.Hurtkovyy, CapabilityScope.OwnGroup));
         var after = await AssignAsync(actor, MemberWarningLevel.Level1);
 
         before.Type.Should().Be(ResultType.Forbidden);
@@ -151,7 +151,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task TheIssuer_NoLongerCancels_ALevelTheKurinTookFromHim()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning2, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning2, PolicyAudience.Vykhovnyk, CapabilityScope.None));
 
         var result = await CancelAsync(_access.Actor(PolicyAccess.Vykhovnyk), _access.ActorUserKey, MemberWarningLevel.Level2);
 
@@ -179,7 +179,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task AKurinCanLetVporyadnykyCancelAnyonesWarning_InTheirGurtok()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.CancelWarning, PolicyAudience.Vykhovnyk, CapabilityReach.OwnGroup));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.CancelWarning, PolicyAudience.Vykhovnyk, CapabilityScope.OwnGroup));
 
         var result = await CancelAsync(_access.Actor(PolicyAccess.Vykhovnyk), Guid.NewGuid(), MemberWarningLevel.Level1);
 
@@ -189,7 +189,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task AKurinThatKeepsTheFourthAward_LetsTheVporyadnykConfirmOnlyTheOthers()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityScope.None));
         var actor = _access.Actor(PolicyAccess.Vykhovnyk);
 
         var third = await ReviewAsync(actor, MemberAwardLevel.Third);
@@ -204,8 +204,8 @@ public class KurinPolicyEnforcementTests
     public async Task TheZvyazkovyi_ConfirmsEveryLevel_WhateverTheKurinSetForOthers()
     {
         _access.Policies.Policy = PolicyAccess.With(
-            (KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityReach.None),
-            (KurinCapability.ConfirmAward4, PolicyAudience.Instruktor, CapabilityReach.None));
+            (KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityScope.None),
+            (KurinCapability.ConfirmAward4, PolicyAudience.Instruktor, CapabilityScope.None));
         _access.LedGroups.Clear();
 
         var result = await ReviewAsync(_access.Actor(PolicyAccess.Zvyazkovyi), MemberAwardLevel.Fourth);
@@ -255,10 +255,10 @@ public class KurinPolicyEnforcementTests
     public async Task Abilities_OfTheVporyadnyk_FollowTheKurinsLevels()
     {
         _access.Policies.Policy = PolicyAccess.With(
-            (KurinCapability.GiveWarning3, PolicyAudience.Vykhovnyk, CapabilityReach.None),
-            (KurinCapability.ConfirmAward3, PolicyAudience.Vykhovnyk, CapabilityReach.None),
-            (KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityReach.None),
-            (KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+            (KurinCapability.GiveWarning3, PolicyAudience.Vykhovnyk, CapabilityScope.None),
+            (KurinCapability.ConfirmAward3, PolicyAudience.Vykhovnyk, CapabilityScope.None),
+            (KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityScope.None),
+            (KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityScope.None));
 
         var abilities = await AbilitiesAsync(_access.Actor(PolicyAccess.Vykhovnyk));
 
@@ -345,7 +345,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task ReviewQueue_OfSomeoneTheKurinDoesNotLetReview_IsRefused()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ReviewBadge, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ReviewBadge, PolicyAudience.Vykhovnyk, CapabilityScope.None));
 
         var result = await QueueAsync(_access.Actor(PolicyAccess.Vykhovnyk));
 
@@ -356,7 +356,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task ReviewQueue_OfAHurtkovyy_TheKurinLetsReviewKurinWide_HoldsTheWholeKurin()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ReviewBadge, PolicyAudience.Hurtkovyy, CapabilityReach.Kurin));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ReviewBadge, PolicyAudience.Hurtkovyy, CapabilityScope.Kurin));
 
         var result = await QueueAsync(_access.Actor(PolicyAccess.Hurtkovyy));
 

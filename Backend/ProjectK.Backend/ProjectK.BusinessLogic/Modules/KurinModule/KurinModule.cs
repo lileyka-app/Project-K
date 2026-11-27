@@ -70,8 +70,8 @@ internal sealed class KurinModule : IKurinModule
     public Task<bool> IsEnabledAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         _tags.IsEnabledAsync(kurinKey, cancellationToken);
 
-    public Task<CapabilityReach> GetCarrierReachAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _tags.GetCarrierReachAsync(kurinKey, cancellationToken);
+    public Task<CapabilityScope> GetCarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
+        _tags.GetCarrierScopeAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyList<KurinTagSummaryModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         _tags.GetTagsAsync(kurinKey, cancellationToken);
@@ -91,8 +91,8 @@ internal sealed class KurinModule : IKurinModule
     public Task<Func<Guid?, Guid?, bool>> ShowsTagsOfAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         _tagVisibility.ShowsTagsOfAsync(kurinKey, cancellationToken);
 
-    public Task<CapabilityReach> CarrierReachAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _tagVisibility.CarrierReachAsync(kurinKey, cancellationToken);
+    public Task<CapabilityScope> CarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
+        _tagVisibility.CarrierScopeAsync(kurinKey, cancellationToken);
 
     public Task FillAsync(Guid kurinKey, IReadOnlyCollection<MemberDto> rows, CancellationToken cancellationToken = default) =>
         _tagVisibility.FillAsync(kurinKey, rows, cancellationToken);

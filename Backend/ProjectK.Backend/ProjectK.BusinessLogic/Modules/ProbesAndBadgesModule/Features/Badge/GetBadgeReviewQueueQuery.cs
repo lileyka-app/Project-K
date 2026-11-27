@@ -45,8 +45,8 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
     public async Task<ServiceResult<IEnumerable<BadgeProgressDto>>> Handle(GetBadgeReviewQueueQuery request, CancellationToken cancellationToken)
     {
         // Whose вмілості are in the queue is how far the kurin lets this person review them.
-        var reach = await _permissions.ReachAsync(KurinCapability.ReviewBadge, cancellationToken);
-        if (reach == CapabilityReach.None)
+        var reach = await _permissions.GetCapabilityScopeAsync(KurinCapability.ReviewBadge, cancellationToken);
+        if (reach == CapabilityScope.None)
         {
             return ServiceResult<IEnumerable<BadgeProgressDto>>.Failure(
                 ResultType.Forbidden,
@@ -55,7 +55,7 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
         }
 
         IEnumerable<Guid>? allowedGroupKeys = null;
-        if (reach == CapabilityReach.OwnGroup)
+        if (reach == CapabilityScope.OwnGroup)
         {
             if (_currentUserContext.UserId == null)
             {

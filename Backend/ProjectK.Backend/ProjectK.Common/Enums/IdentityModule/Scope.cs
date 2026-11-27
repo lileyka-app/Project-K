@@ -9,7 +9,7 @@ namespace ProjectK.Common.Enums.IdentityModule;
 /// Wider tiers subsume narrower ones (<see cref="KurinWide"/> beats <see cref="OwnGroups"/>
 /// beats <see cref="Own"/>).
 /// </summary>
-public enum AccessScope
+public enum Scope
 {
     /// <summary>Only resources the current user personally owns (own member profile/progress).</summary>
     Own,

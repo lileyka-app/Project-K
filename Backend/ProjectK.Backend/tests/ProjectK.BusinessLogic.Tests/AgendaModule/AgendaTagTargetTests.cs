@@ -65,10 +65,10 @@ public class AgendaTagTargetTests
     /// whoever oversees the task but is shown no tags learns neither the names nor how many there are.
     /// </summary>
     [Theory]
-    [InlineData(CapabilityReach.None, new string[0])]
-    [InlineData(CapabilityReach.OwnGroup, new[] { "Сокіл" })]
-    [InlineData(CapabilityReach.Kurin, new[] { "Ведмідь", "Сокіл" })]
-    public void PerPersonParts_OfATagTarget_ShowOnlyCarriersTheViewerMaySee(CapabilityReach reach, string[] expected)
+    [InlineData(CapabilityScope.None, new string[0])]
+    [InlineData(CapabilityScope.OwnGroup, new[] { "Сокіл" })]
+    [InlineData(CapabilityScope.Kurin, new[] { "Ведмідь", "Сокіл" })]
+    public void PerPersonParts_OfATagTarget_ShowOnlyCarriersTheViewerMaySee(CapabilityScope reach, string[] expected)
     {
         var sokoly = Guid.NewGuid();
         var vedmedi = Guid.NewGuid();

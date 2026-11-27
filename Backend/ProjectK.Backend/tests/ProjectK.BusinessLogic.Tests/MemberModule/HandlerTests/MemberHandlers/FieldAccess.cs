@@ -2,8 +2,8 @@ using Moq;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -14,12 +14,12 @@ internal static class FieldAccess
     public static IMemberFieldAccess SeesEverything(Guid? viewerUserKey = null) =>
         Of(new MemberFieldMaskModel(
             viewerUserKey,
-            MemberDataFieldRules.All.ToDictionary(info => info.Group, _ => CapabilityReach.Kurin),
+            MemberDataFieldRules.All.ToDictionary(info => info.Group, _ => CapabilityScope.Kurin),
             []));
 
     /// <summary>A viewer who sees nothing of anyone but themselves.</summary>
     public static IMemberFieldAccess SeesNothing(Guid? viewerUserKey = null) =>
-        Of(new MemberFieldMaskModel(viewerUserKey, new Dictionary<MemberDataGroup, CapabilityReach>(), []));
+        Of(new MemberFieldMaskModel(viewerUserKey, new Dictionary<MemberDataGroup, CapabilityScope>(), []));
 
     public static IMemberFieldAccess Of(MemberFieldMaskModel mask)
     {

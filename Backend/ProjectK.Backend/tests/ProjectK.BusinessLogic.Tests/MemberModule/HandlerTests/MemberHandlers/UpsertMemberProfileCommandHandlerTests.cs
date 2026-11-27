@@ -952,7 +952,7 @@ public class UpsertMemberProfileCommandHandlerTests
                 KraiDuesSettingsDto.Default));
         var writer = new MemberFieldMaskModel(
             Guid.NewGuid(),
-            new Dictionary<MemberDataGroup, CapabilityReach> { [MemberDataGroup.Contacts] = CapabilityReach.Kurin },
+            new Dictionary<MemberDataGroup, CapabilityScope> { [MemberDataGroup.Contacts] = CapabilityScope.Kurin },
             []);
         var cmd = new UpsertMemberProfileCommand
         {

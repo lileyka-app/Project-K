@@ -6,10 +6,10 @@ using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -41,17 +41,17 @@ public class MemberFieldMaskTests
     {
         [nameof(KurinCapability.SeeContacts)] = new Dictionary<string, string?>
         {
-            [nameof(PolicyAudience.Hurtkovyy)] = nameof(CapabilityReach.OwnGroup),
-            [nameof(PolicyAudience.GroupProvid)] = nameof(CapabilityReach.OwnGroup),
-            [nameof(PolicyAudience.Youth)] = nameof(CapabilityReach.OwnGroup)
+            [nameof(PolicyAudience.Hurtkovyy)] = nameof(CapabilityScope.OwnGroup),
+            [nameof(PolicyAudience.GroupProvid)] = nameof(CapabilityScope.OwnGroup),
+            [nameof(PolicyAudience.Youth)] = nameof(CapabilityScope.OwnGroup)
         },
         [nameof(KurinCapability.SeeBirthDate)] = new Dictionary<string, string?>
         {
-            [nameof(PolicyAudience.Kurinnyy)] = nameof(CapabilityReach.None),
-            [nameof(PolicyAudience.KurinProvid)] = nameof(CapabilityReach.None),
-            [nameof(PolicyAudience.Hurtkovyy)] = nameof(CapabilityReach.None),
-            [nameof(PolicyAudience.GroupProvid)] = nameof(CapabilityReach.None),
-            [nameof(PolicyAudience.Youth)] = nameof(CapabilityReach.None)
+            [nameof(PolicyAudience.Kurinnyy)] = nameof(CapabilityScope.None),
+            [nameof(PolicyAudience.KurinProvid)] = nameof(CapabilityScope.None),
+            [nameof(PolicyAudience.Hurtkovyy)] = nameof(CapabilityScope.None),
+            [nameof(PolicyAudience.GroupProvid)] = nameof(CapabilityScope.None),
+            [nameof(PolicyAudience.Youth)] = nameof(CapabilityScope.None)
         }
     });
 
@@ -77,8 +77,8 @@ public class MemberFieldMaskTests
         var reach = ReachOf(audience, group, Closed);
 
         Assert.True(mask.Shows(group, Viewer, OtherGroup));
-        Assert.Equal(reach != CapabilityReach.None, mask.Shows(group, Guid.NewGuid(), OwnGroup));
-        Assert.Equal(reach == CapabilityReach.Kurin, mask.Shows(group, Guid.NewGuid(), OtherGroup));
+        Assert.Equal(reach != CapabilityScope.None, mask.Shows(group, Guid.NewGuid(), OwnGroup));
+        Assert.Equal(reach == CapabilityScope.Kurin, mask.Shows(group, Guid.NewGuid(), OtherGroup));
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public class MemberFieldMaskTests
     [Fact]
     public void Oneself_ShouldBeSeenWhole_WhateverThePolicy()
     {
-        var mask = new MemberFieldMaskModel(Viewer, new Dictionary<MemberDataGroup, CapabilityReach>(), []);
+        var mask = new MemberFieldMaskModel(Viewer, new Dictionary<MemberDataGroup, CapabilityScope>(), []);
         var self = APerson();
 
         mask.Apply(self, Viewer, OtherGroup);
@@ -121,7 +121,7 @@ public class MemberFieldMaskTests
     {
         var mask = new MemberFieldMaskModel(
             Viewer,
-            new Dictionary<MemberDataGroup, CapabilityReach> { [MemberDataGroup.BirthDate] = CapabilityReach.Kurin },
+            new Dictionary<MemberDataGroup, CapabilityScope> { [MemberDataGroup.BirthDate] = CapabilityScope.Kurin },
             []);
 
         Assert.True(mask.Shows(MemberDataGroup.Birthday, Guid.NewGuid(), OtherGroup));
@@ -130,7 +130,7 @@ public class MemberFieldMaskTests
     [Fact]
     public void TheBirthday_ShouldBeHidden_WhenNeitherIsShown()
     {
-        var mask = new MemberFieldMaskModel(Viewer, new Dictionary<MemberDataGroup, CapabilityReach>(), []);
+        var mask = new MemberFieldMaskModel(Viewer, new Dictionary<MemberDataGroup, CapabilityScope>(), []);
         var person = APerson();
 
         mask.Apply(person, Guid.NewGuid(), OtherGroup);
@@ -172,18 +172,18 @@ public class MemberFieldMaskTests
         {
             var descriptor = KurinCapabilityRules.Get(info.Capability);
             Assert.True(descriptor.IsLocked(PolicyAudience.Zvyazkovyi));
-            Assert.Equal(CapabilityReach.Kurin, descriptor.Defaults[PolicyAudience.Zvyazkovyi]);
+            Assert.Equal(CapabilityScope.Kurin, descriptor.Defaults[PolicyAudience.Zvyazkovyi]);
             Assert.NotEmpty(KurinAccessPolicyModel.Validate(new Dictionary<string, IReadOnlyDictionary<string, string?>>
             {
                 [info.Capability.ToString()] = new Dictionary<string, string?>
                 {
-                    [nameof(PolicyAudience.Zvyazkovyi)] = nameof(CapabilityReach.OwnGroup)
+                    [nameof(PolicyAudience.Zvyazkovyi)] = nameof(CapabilityScope.OwnGroup)
                 }
             }));
         }
     }
 
-    private static CapabilityReach ReachOf(PolicyAudience audience, MemberDataGroup group, KurinAccessPolicyModel policy)
+    private static CapabilityScope ReachOf(PolicyAudience audience, MemberDataGroup group, KurinAccessPolicyModel policy)
     {
         var audiences = PolicyAudienceRules.For([RoleOf[audience]]);
         var reach = policy.Reach(MemberDataFieldRules.Of(group).Capability, audiences);

@@ -68,7 +68,7 @@ internal sealed class PolicyAccess
     public static readonly string Hurtkovyy = Office(LeadershipType.Group, LeadershipRole.Hurtkoviy);
 
     /// <summary>A policy that sets the given cells and leaves the rest at their defaults.</summary>
-    public static KurinAccessPolicyModel With(params (KurinCapability Capability, PolicyAudience Audience, CapabilityReach Reach)[] cells)
+    public static KurinAccessPolicyModel With(params (KurinCapability Capability, PolicyAudience Audience, CapabilityScope Reach)[] cells)
     {
         var matrix = cells
             .GroupBy(cell => cell.Capability)

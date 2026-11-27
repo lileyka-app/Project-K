@@ -25,5 +25,5 @@ internal interface IAgendaAccessService
     Task<bool> CanAuthorAsync(CancellationToken cancellationToken = default);
 
     /// <summary>The current user's assigning reach inside <paramref name="kurinKey"/>, for deciding many targets at once.</summary>
-    Task<AgendaAssignReachModel> GetAssignReachAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<AgendaAssignScopeModel> GetAssignScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 }

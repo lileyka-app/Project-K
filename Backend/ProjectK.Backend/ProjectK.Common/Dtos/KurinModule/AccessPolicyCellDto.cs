@@ -9,6 +9,6 @@ namespace ProjectK.Common.Dtos.KurinModule;
 /// <param name="Locked">Whether no kurin may change the cell.</param>
 public sealed record AccessPolicyCellDto(
     PolicyAudience Audience,
-    CapabilityReach Effective,
-    CapabilityReach Default,
+    CapabilityScope Effective,
+    CapabilityScope Default,
     bool Locked);

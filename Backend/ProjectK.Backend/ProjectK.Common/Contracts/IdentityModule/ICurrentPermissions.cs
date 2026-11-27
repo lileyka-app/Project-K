@@ -14,11 +14,11 @@ public interface ICurrentPermissions
     Task<IReadOnlyCollection<PermissionModel>> GetAsync(CancellationToken cancellationToken = default);
 
     /// <summary>The widest scope at which the caller holds (resource, action), if any.</summary>
-    Task<AccessScope?> WidestScopeAsync(ResourceType resource, ResourceAction action, CancellationToken cancellationToken = default);
+    Task<Scope?> WidestScopeAsync(ResourceType resource, ResourceAction action, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// How far the kurin's policy lets the caller exercise <paramref name="capability"/>: the widest
     /// reach over the audiences their roles fold into. Leveled capabilities are asked one level at a time.
     /// </summary>
-    Task<CapabilityReach> ReachAsync(KurinCapability capability, CancellationToken cancellationToken = default);
+    Task<CapabilityScope> GetCapabilityScopeAsync(KurinCapability capability, CancellationToken cancellationToken = default);
 }

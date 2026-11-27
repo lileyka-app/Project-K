@@ -154,7 +154,7 @@ public partial class DemoDataSeeder
             .GroupBy(cell => cell.Capability)
             .ToDictionary(
                 row => row.Key.ToString(),
-                row => row.ToDictionary(cell => cell.Audience.ToString(), _ => CapabilityReach.None.ToString()));
+                row => row.ToDictionary(cell => cell.Audience.ToString(), _ => CapabilityScope.None.ToString()));
         kurin.AccessPolicy = JsonSerializer.Serialize(new { v = 1, grants });
 
         _dbContext.KurinJournalEntries.Add(new KurinJournalEntry
@@ -169,7 +169,7 @@ public partial class DemoDataSeeder
             SubjectKey = kurin.KurinKey,
             SubjectLabel = "Права й видимість",
             Changes = narrowed
-                .Select(cell => new JournalChangeDto($"{cell.Capability}/{cell.Audience}", CapabilityReach.OwnGroup.ToString(), CapabilityReach.None.ToString()))
+                .Select(cell => new JournalChangeDto($"{cell.Capability}/{cell.Audience}", CapabilityScope.OwnGroup.ToString(), CapabilityScope.None.ToString()))
                 .ToList(),
             Note = "Старші рівні — за рішенням ради куреня"
         });

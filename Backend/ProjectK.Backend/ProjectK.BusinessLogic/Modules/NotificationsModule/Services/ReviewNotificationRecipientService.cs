@@ -84,9 +84,9 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
             .Select(holder => (UserKey: holder.UserKey!.Value, Reach: ReachOf(subject, policy, SystemRoleRules.ForOffice(holder.Office!.Type, holder.Office.Role))))
             .ToList();
 
-        reviewers.UnionWith(holders.Where(holder => holder.Reach == CapabilityReach.Kurin).Select(holder => holder.UserKey));
+        reviewers.UnionWith(holders.Where(holder => holder.Reach == CapabilityScope.Kurin).Select(holder => holder.UserKey));
 
-        var groupReach = holders.Where(holder => holder.Reach == CapabilityReach.OwnGroup).Select(holder => holder.UserKey).ToHashSet();
+        var groupReach = holders.Where(holder => holder.Reach == CapabilityScope.OwnGroup).Select(holder => holder.UserKey).ToHashSet();
         if (groupKey is null || groupReach.Count == 0)
         {
             return;
@@ -113,8 +113,8 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
         var offices = LeadershipOfficeRules.Grouping[LeadershipType.Group]
             .Select(office => (Office: office, Reach: ReachOf(subject, policy, SystemRoleRules.ForOffice(LeadershipType.Group, office))))
             .ToList();
-        var wholeKurin = offices.Where(o => o.Reach == CapabilityReach.Kurin).Select(o => o.Office).ToList();
-        var ownGroup = offices.Where(o => o.Reach == CapabilityReach.OwnGroup).Select(o => o.Office).ToList();
+        var wholeKurin = offices.Where(o => o.Reach == CapabilityScope.Kurin).Select(o => o.Office).ToList();
+        var ownGroup = offices.Where(o => o.Reach == CapabilityScope.OwnGroup).Select(o => o.Office).ToList();
 
         var memberKeys = new List<Guid>();
         if (wholeKurin.Count > 0)
@@ -145,15 +145,15 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
         reviewers.UnionWith(memberKeys.Where(memberToUser.ContainsKey).Select(memberKey => memberToUser[memberKey]));
     }
 
-    private static CapabilityReach ReachOf(ReviewSubject subject, KurinAccessPolicyModel policy, string role)
+    private static CapabilityScope ReachOf(ReviewSubject subject, KurinAccessPolicyModel policy, string role)
     {
         if (subject == ReviewSubject.Profile)
         {
             return RolePermissionRules.WidestScope(RolePermissionRules.StaticGrants([role]), ResourceType.Member, ResourceAction.Update) switch
             {
-                AccessScope.KurinWide => CapabilityReach.Kurin,
-                AccessScope.OwnGroups => CapabilityReach.OwnGroup,
-                _ => CapabilityReach.None
+                Scope.KurinWide => CapabilityScope.Kurin,
+                Scope.OwnGroups => CapabilityScope.OwnGroup,
+                _ => CapabilityScope.None
             };
         }
 

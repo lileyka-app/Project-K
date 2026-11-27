@@ -229,10 +229,10 @@ public class GetMembersHandlerTests
             .ReturnsAsync([mate, stranger, self]);
         var mask = new MemberFieldMaskModel(
             viewer,
-            new Dictionary<MemberDataGroup, CapabilityReach>
+            new Dictionary<MemberDataGroup, CapabilityScope>
             {
-                [MemberDataGroup.Contacts] = CapabilityReach.OwnGroup,
-                [MemberDataGroup.Birthday] = CapabilityReach.Kurin
+                [MemberDataGroup.Contacts] = CapabilityScope.OwnGroup,
+                [MemberDataGroup.Birthday] = CapabilityScope.Kurin
             },
             [ownGroup]);
         var handler = new GetMembersQueryHandler(_uowMock.Object, FakeBlobReadLinks.Instance, FieldAccess.Of(mask), Mock.Of<IKurinTagVisibility>());

@@ -63,7 +63,7 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibility
         }
 
         return _currentUser.KurinKey == kurinKey
-            && await _permissions.ReachAsync(KurinCapability.ManageTags, cancellationToken) == CapabilityReach.Kurin;
+            && await _permissions.GetCapabilityScopeAsync(KurinCapability.ManageTags, cancellationToken) == CapabilityScope.Kurin;
     }
 
     /// <summary>
@@ -120,21 +120,21 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibility
             : (_, _) => false;
     }
 
-    public async Task<CapabilityReach> CarrierReachAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<CapabilityScope> CarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         if ((await SettingsAsync(kurinKey, cancellationToken))?.Enabled != true)
         {
-            return CapabilityReach.None;
+            return CapabilityScope.None;
         }
 
         if (await CanManageAsync(kurinKey, cancellationToken))
         {
-            return CapabilityReach.Kurin;
+            return CapabilityScope.Kurin;
         }
 
         return _currentUser.KurinKey == kurinKey
-            ? await _permissions.ReachAsync(KurinCapability.SeeTags, cancellationToken)
-            : CapabilityReach.None;
+            ? await _permissions.GetCapabilityScopeAsync(KurinCapability.SeeTags, cancellationToken)
+            : CapabilityScope.None;
     }
 
     // Who the viewer sees tags on, as a test of (account, гурток) of the person.
@@ -153,12 +153,12 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibility
             return (userKey, _) => IsSelf(userKey);
         }
 
-        switch (await _permissions.ReachAsync(KurinCapability.SeeTags, cancellationToken))
+        switch (await _permissions.GetCapabilityScopeAsync(KurinCapability.SeeTags, cancellationToken))
         {
-            case CapabilityReach.Kurin:
+            case CapabilityScope.Kurin:
                 return (_, _) => true;
 
-            case CapabilityReach.OwnGroup:
+            case CapabilityScope.OwnGroup:
                 var ledGroups = await _cache.GetOrCreateAsync(
                     BackendCacheRules.MentorScopeReads,
                     $"ledgroups:kurin:{kurinKey}",

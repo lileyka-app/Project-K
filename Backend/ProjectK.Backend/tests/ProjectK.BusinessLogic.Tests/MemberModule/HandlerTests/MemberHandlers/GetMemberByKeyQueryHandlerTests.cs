@@ -162,10 +162,10 @@ public class GetMemberByKeyHandlerTests
         var (memberKey, groupKey, member) = ArrangeCardOfSomeoneElse();
         var mask = new MemberFieldMaskModel(
             Guid.NewGuid(),
-            new Dictionary<MemberDataGroup, CapabilityReach>
+            new Dictionary<MemberDataGroup, CapabilityScope>
             {
-                [MemberDataGroup.Contacts] = CapabilityReach.OwnGroup,
-                [MemberDataGroup.Birthday] = CapabilityReach.Kurin
+                [MemberDataGroup.Contacts] = CapabilityScope.OwnGroup,
+                [MemberDataGroup.Birthday] = CapabilityScope.Kurin
             },
             [groupKey]);
 

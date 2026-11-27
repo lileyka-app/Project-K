@@ -18,7 +18,7 @@ public interface IKurinTagDirectory
     /// them, otherwise the kurin's <c>SeeTags</c> row; nobody while tags are off. One's own tags are not
     /// counted here.
     /// </summary>
-    Task<CapabilityReach> GetCarrierReachAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<CapabilityScope> GetCarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's tags, by name, whether tags are on or not.</summary>
     Task<IReadOnlyList<KurinTagSummaryModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default);

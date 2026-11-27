@@ -2,8 +2,8 @@ using FluentAssertions;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 
@@ -68,7 +68,7 @@ public class DutyRightsTests
     [Fact]
     public void ABadgeDuty_FollowsTheKurinsPolicy()
     {
-        var policy = PolicyAccess.With((KurinCapability.ReviewBadge, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+        var policy = PolicyAccess.With((KurinCapability.ReviewBadge, PolicyAudience.Vykhovnyk, CapabilityScope.None));
         var rights = new DutyRightsModel(RolePermissionRules.Resolve([PolicyAccess.Vykhovnyk], policy), new HashSet<Guid> { Led });
 
         rights.ForAnyGroup(ResourceType.BadgeProgress, ResourceAction.Update).Should().BeFalse();

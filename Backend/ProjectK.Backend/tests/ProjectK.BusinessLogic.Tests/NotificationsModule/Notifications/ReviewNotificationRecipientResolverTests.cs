@@ -131,8 +131,8 @@ public class ReviewNotificationRecipientResolverTests
     public async Task AKurinThatTakesBadgesFromVporyadnyky_StopsTellingThem()
     {
         _policies.Policy = PolicyAccess.With(
-            (KurinCapability.ReviewBadge, PolicyAudience.Vykhovnyk, CapabilityReach.None),
-            (KurinCapability.ReviewBadge, PolicyAudience.Instruktor, CapabilityReach.None));
+            (KurinCapability.ReviewBadge, PolicyAudience.Vykhovnyk, CapabilityScope.None),
+            (KurinCapability.ReviewBadge, PolicyAudience.Instruktor, CapabilityScope.None));
 
         var badge = await _resolver.ResolveAsync(ReviewSubject.Badge, _kurinKey, _groupKey, excludedUserKey: null);
         var award = await _resolver.ResolveAsync(ReviewSubject.Award, _kurinKey, _groupKey, excludedUserKey: null);
@@ -144,7 +144,7 @@ public class ReviewNotificationRecipientResolverTests
     [Fact]
     public async Task AKurinThatGivesAwardsToTheHurtkovyy_TellsTheGurtoksOne()
     {
-        _policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward1, PolicyAudience.Hurtkovyy, CapabilityReach.OwnGroup));
+        _policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward1, PolicyAudience.Hurtkovyy, CapabilityScope.OwnGroup));
 
         var result = await _resolver.ResolveAsync(ReviewSubject.Award, _kurinKey, _groupKey, excludedUserKey: null);
 
@@ -154,7 +154,7 @@ public class ReviewNotificationRecipientResolverTests
     [Fact]
     public async Task AKurinThatGivesAwardsToTheKurinnyy_TellsHimForEveryGurtok()
     {
-        _policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward1, PolicyAudience.Kurinnyy, CapabilityReach.Kurin));
+        _policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward1, PolicyAudience.Kurinnyy, CapabilityScope.Kurin));
 
         var result = await _resolver.ResolveAsync(ReviewSubject.Award, _kurinKey, groupKey: null, excludedUserKey: null);
 

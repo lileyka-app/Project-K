@@ -22,9 +22,9 @@ internal sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArch
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly ArchiveReachService _reach;
+    private readonly ArchiveScopeService _reach;
 
-    public GetKurinArchiveQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveReachService reach)
+    public GetKurinArchiveQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveScopeService reach)
     {
         _unitOfWork = unitOfWork;
         _members = members;
@@ -65,7 +65,7 @@ internal sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArch
                 deleting?.KurinWide == true));
     }
 
-    private static ArchivedOfficeDto ToDto(ArchivedOfficeModel office, IReadOnlyDictionary<Guid, string> names, ArchiveReachModel reach, ArchiveReachModel? correcting)
+    private static ArchivedOfficeDto ToDto(ArchivedOfficeModel office, IReadOnlyDictionary<Guid, string> names, ArchiveScopeModel reach, ArchiveScopeModel? correcting)
     {
         var own = reach.IsOwn(office.MemberKey);
         return new ArchivedOfficeDto(
@@ -83,7 +83,7 @@ internal sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArch
             own);
     }
 
-    private static ArchivedMembershipDto ToDto(ArchivedMembershipModel membership, IReadOnlyDictionary<Guid, string> names, ArchiveReachModel reach, ArchiveReachModel? correcting)
+    private static ArchivedMembershipDto ToDto(ArchivedMembershipModel membership, IReadOnlyDictionary<Guid, string> names, ArchiveScopeModel reach, ArchiveScopeModel? correcting)
     {
         var own = reach.IsOwn(membership.MemberKey);
         return new ArchivedMembershipDto(

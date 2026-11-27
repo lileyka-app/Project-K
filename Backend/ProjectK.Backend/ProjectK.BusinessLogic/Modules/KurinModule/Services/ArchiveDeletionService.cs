@@ -16,12 +16,12 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// </summary>
 internal sealed class ArchiveDeletionService
 {
-    private readonly ArchiveReachService _reach;
+    private readonly ArchiveScopeService _reach;
     private readonly ArchiveDangerZoneService _zone;
     private readonly ICurrentUserContext _currentUser;
     private readonly IJournalModule _audit;
 
-    public ArchiveDeletionService(ArchiveReachService reach, ArchiveDangerZoneService zone, ICurrentUserContext currentUser, IJournalModule audit)
+    public ArchiveDeletionService(ArchiveScopeService reach, ArchiveDangerZoneService zone, ICurrentUserContext currentUser, IJournalModule audit)
     {
         _reach = reach;
         _zone = zone;
@@ -29,7 +29,7 @@ internal sealed class ArchiveDeletionService
         _audit = audit;
     }
 
-    public sealed record Pass(ArchiveReachModel Reach, ArchiveDangerZoneEntryModel Zone);
+    public sealed record Pass(ArchiveScopeModel Reach, ArchiveDangerZoneEntryModel Zone);
 
     /// <summary>The pass, or why there is none.</summary>
     public async Task<(Pass? Pass, ServiceResult<ArchiveDeletionDto>? Refusal)> OpenAsync(Guid kurinKey, string? ticket, CancellationToken cancellationToken)

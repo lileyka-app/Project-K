@@ -127,7 +127,7 @@ internal sealed class PlastLevelConfirmationService
             return false;
         }
 
-        return await _permissions.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, cancellationToken) == AccessScope.KurinWide
+        return await _permissions.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, cancellationToken) == Scope.KurinWide
                && (await _access.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, member.MemberKey, cancellationToken)).IsAllowed;
     }
 

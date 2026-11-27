@@ -116,7 +116,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
   `AssignKurin`, `AssignGroups`, `AssignMembers`, `AssignProvid` (провід гуртка — за його гуртком,
   провід куреня й КВ — лише за «Увесь курінь»). `IAgendaAccessService.AuthorizeTargetAsync` перевіряє
   кожну ціль через `CheckCapabilityAsync` у створенні й при додаванні цілі в редагуванні; дерево
-  `GET api/agenda/{kurinKey}/assign-targets` будує ті самі рішення з `GetAssignReachAsync` і
+  `GET api/agenda/{kurinKey}/assign-targets` будує ті самі рішення з `GetAssignScopeAsync` і
   позначає кожну ціль (`canTarget` і в людей). Грубої політики за ролями тут нема (`RequireUser`):
   хто не має жодного з чотирьох — 403 `AgendaAuthorForbidden`, а клієнтський
   `AgendaItem:Create:*` приходить із політики, тож кнопки «Нова подія/задача» зникають самі.

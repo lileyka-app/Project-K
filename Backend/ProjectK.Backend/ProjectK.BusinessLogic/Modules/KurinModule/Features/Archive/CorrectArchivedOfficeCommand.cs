@@ -41,10 +41,10 @@ internal sealed class CorrectArchivedOfficeCommandValidator : AbstractValidator<
 internal sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<CorrectArchivedOfficeCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveReachService _reach;
+    private readonly ArchiveScopeService _reach;
     private readonly IJournalModule _audit;
 
-    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveReachService reach, IJournalModule audit)
+    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveScopeService reach, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _reach = reach;

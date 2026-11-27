@@ -75,10 +75,10 @@ public class KurinArchiveHandlerTests
         _unitOfWork.Setup(u => u.Archive).Returns(_archive.Object);
         _archive.Setup(a => a.GetRoleNamesAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<LeadershipRole, string>());
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
-        Grant(AccessScope.KurinWide, ResourceAction.Read, ResourceAction.Update, ResourceAction.Delete);
+        Grant(Scope.KurinWide, ResourceAction.Read, ResourceAction.Update, ResourceAction.Delete);
     }
 
-    private void Grant(AccessScope scope, params ResourceAction[] actions)
+    private void Grant(Scope scope, params ResourceAction[] actions)
     {
         _permissions.Reset();
         foreach (var action in Enum.GetValues<ResourceAction>())
@@ -88,7 +88,7 @@ public class KurinArchiveHandlerTests
         }
     }
 
-    private ArchiveReachService Reach() => new(_user.Object, _permissions.Object, UnitOfWorks.WithScopes(_scopes.Object), new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), ScopeFacts.Reader(_scopes.Object));
+    private ArchiveScopeService Reach() => new(_user.Object, _permissions.Object, UnitOfWorks.WithScopes(_scopes.Object), new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IMembershipDirectory>()), ScopeFacts.Reader(_scopes.Object));
     private ArchiveDangerZoneService Zone() => new(_zones, _jwt.Object, _reauth.Object, _user.Object, _time);
     private ArchiveDeletionService Gate() => new(Reach(), Zone(), _user.Object, _audit.Object);
 
@@ -153,7 +153,7 @@ public class KurinArchiveHandlerTests
     [Fact]
     public async Task AGroupScopedLeader_DeletesNothing()
     {
-        Grant(AccessScope.OwnGroups, ResourceAction.Read, ResourceAction.Update, ResourceAction.Delete);
+        Grant(Scope.OwnGroups, ResourceAction.Read, ResourceAction.Update, ResourceAction.Delete);
         var office = FormerOffice(groupKey: _ledGroup);
 
         var result = await DeleteOffice().Handle(new DeleteArchivedOfficeCommand(_kurinKey, office.HistoryKey, OpenZone()), default);
@@ -264,7 +264,7 @@ public class KurinArchiveHandlerTests
     [Fact]
     public async Task AGurtokLeader_CorrectsTheirGurtok_ButNotTheKurinsProvid()
     {
-        Grant(AccessScope.OwnGroups, ResourceAction.Read, ResourceAction.Update);
+        Grant(Scope.OwnGroups, ResourceAction.Read, ResourceAction.Update);
         var theirs = FormerOffice(groupKey: _ledGroup);
         var kurins = FormerOffice();
         _archive.Setup(a => a.FindOfficeAsync(_kurinKey, theirs.HistoryKey, It.IsAny<CancellationToken>())).ReturnsAsync(theirs);

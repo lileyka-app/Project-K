@@ -17,16 +17,16 @@ namespace ProjectK.Common.Models.MemberModule;
 /// </summary>
 public sealed class MemberFieldMaskModel
 {
-    private readonly IReadOnlyDictionary<MemberDataGroup, CapabilityReach> _reach;
+    private readonly IReadOnlyDictionary<MemberDataGroup, CapabilityScope> _reach;
     private readonly HashSet<Guid> _ownGroupKeys;
 
     /// <summary>A mask for one viewer.</summary>
     /// <param name="viewerUserKey">The viewer's account; their own record is never masked.</param>
     /// <param name="reach">How far each group reaches; a group left out reaches nobody.</param>
-    /// <param name="ownGroupKeys">The гуртки an <see cref="CapabilityReach.OwnGroup"/> reach covers.</param>
+    /// <param name="ownGroupKeys">The гуртки an <see cref="CapabilityScope.OwnGroup"/> reach covers.</param>
     public MemberFieldMaskModel(
         Guid? viewerUserKey,
-        IReadOnlyDictionary<MemberDataGroup, CapabilityReach> reach,
+        IReadOnlyDictionary<MemberDataGroup, CapabilityScope> reach,
         IEnumerable<Guid> ownGroupKeys)
     {
         ViewerUserKey = viewerUserKey;
@@ -37,7 +37,7 @@ public sealed class MemberFieldMaskModel
     /// <summary>A mask that hides nothing: for readers the policy does not apply to.</summary>
     public static MemberFieldMaskModel ShowsEverything { get; } = new(
         null,
-        MemberDataFieldRules.All.ToDictionary(info => info.Group, _ => CapabilityReach.Kurin),
+        MemberDataFieldRules.All.ToDictionary(info => info.Group, _ => CapabilityScope.Kurin),
         []);
 
     /// <summary>The viewer's account.</summary>
@@ -91,8 +91,8 @@ public sealed class MemberFieldMaskModel
     private bool Reaches(MemberDataGroup group, Guid? memberGroupKey) =>
         _reach.GetValueOrDefault(group) switch
         {
-            CapabilityReach.Kurin => true,
-            CapabilityReach.OwnGroup => memberGroupKey.HasValue && _ownGroupKeys.Contains(memberGroupKey.Value),
+            CapabilityScope.Kurin => true,
+            CapabilityScope.OwnGroup => memberGroupKey.HasValue && _ownGroupKeys.Contains(memberGroupKey.Value),
             _ => false
         };
 }

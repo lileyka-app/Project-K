@@ -146,10 +146,10 @@ public class AgendaAccessAuthorizeTargetTests
     public async Task TheReach_AgreesWithTheCheck_OnEveryTarget(string role)
     {
         _policies.Policy = PolicyAccess.With(
-            (KurinCapability.AssignMembers, PolicyAudience.Kurinnyy, CapabilityReach.OwnGroup),
-            (KurinCapability.AssignProvid, PolicyAudience.Hurtkovyy, CapabilityReach.None));
+            (KurinCapability.AssignMembers, PolicyAudience.Kurinnyy, CapabilityScope.OwnGroup),
+            (KurinCapability.AssignProvid, PolicyAudience.Hurtkovyy, CapabilityScope.None));
         var access = AccessFor(role);
-        var reach = await access.GetAssignReachAsync(_kurinKey);
+        var reach = await access.GetAssignScopeAsync(_kurinKey);
 
         foreach (var (target, groupKey, userKey) in Probes())
         {
@@ -178,7 +178,7 @@ public class AgendaAccessAuthorizeTargetTests
     [Fact]
     public async Task AKurin_TakingPeopleAwayFromTheVykhovnyk_IsObeyed()
     {
-        _policies.Policy = PolicyAccess.With((KurinCapability.AssignMembers, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+        _policies.Policy = PolicyAccess.With((KurinCapability.AssignMembers, PolicyAudience.Vykhovnyk, CapabilityScope.None));
         var access = AccessFor(Vykhovnyk);
 
         (await access.AuthorizeTargetAsync(Target(AgendaTargetType.Member, _inLedGroup))).IsAllowed.Should().BeFalse();
@@ -188,7 +188,7 @@ public class AgendaAccessAuthorizeTargetTests
     [Fact]
     public async Task AKurin_OpeningTheWholeKurinToTheHurtkovyy_IsObeyed()
     {
-        _policies.Policy = PolicyAccess.With((KurinCapability.AssignKurin, PolicyAudience.Hurtkovyy, CapabilityReach.Kurin));
+        _policies.Policy = PolicyAccess.With((KurinCapability.AssignKurin, PolicyAudience.Hurtkovyy, CapabilityScope.Kurin));
         var access = AccessFor(Hurtkovyy);
 
         (await access.AuthorizeTargetAsync(Target(AgendaTargetType.Kurin, _kurinKey))).IsAllowed.Should().BeTrue();
@@ -228,12 +228,12 @@ public class AgendaAccessAuthorizeTargetTests
     public async Task CanAuthor_IsGone_OnceTheKurinTakesEveryRowAway()
     {
         _policies.Policy = PolicyAccess.With(
-            (KurinCapability.AssignGroups, PolicyAudience.Hurtkovyy, CapabilityReach.None),
-            (KurinCapability.AssignMembers, PolicyAudience.Hurtkovyy, CapabilityReach.None),
-            (KurinCapability.AssignProvid, PolicyAudience.Hurtkovyy, CapabilityReach.None));
+            (KurinCapability.AssignGroups, PolicyAudience.Hurtkovyy, CapabilityScope.None),
+            (KurinCapability.AssignMembers, PolicyAudience.Hurtkovyy, CapabilityScope.None),
+            (KurinCapability.AssignProvid, PolicyAudience.Hurtkovyy, CapabilityScope.None));
         var access = AccessFor(Hurtkovyy);
 
         (await access.CanAuthorAsync()).Should().BeFalse();
-        (await access.GetAssignReachAsync(_kurinKey)).CanAuthor.Should().BeFalse();
+        (await access.GetAssignScopeAsync(_kurinKey)).CanAuthor.Should().BeFalse();
     }
 }

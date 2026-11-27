@@ -35,7 +35,7 @@ internal sealed class SeniorYouthRecordService
     /// </summary>
     public async Task<ResourceAccessDecisionModel?> RefusalAsync(
         ResourceType resourceType,
-        AccessScope grantedScope,
+        Scope grantedScope,
         ResourceType scopeResourceType,
         Guid scopeResourceKey,
         bool ownerMayChange,
@@ -56,6 +56,6 @@ internal sealed class SeniorYouthRecordService
             return ownerMayChange ? null : ResourceAccessDecisionModel.Deny(SeniorOwnYouthRecord);
         }
 
-        return grantedScope == AccessScope.KurinWide ? null : ResourceAccessDecisionModel.Deny(SeniorYouthRecordKurinWide);
+        return grantedScope == Scope.KurinWide ? null : ResourceAccessDecisionModel.Deny(SeniorYouthRecordKurinWide);
     }
 }

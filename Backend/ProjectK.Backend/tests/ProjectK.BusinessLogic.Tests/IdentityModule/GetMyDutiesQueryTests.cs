@@ -54,7 +54,7 @@ public class GetMyDutiesQueryTests
     private static readonly MembershipDto Standing = new(Guid.NewGuid(), Kurin, 1, Ulad.UPYu, null, null, null, MembershipKind.Staff, Start.AddYears(-1), null);
 
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 10, 9, 12, 0, 0, TimeSpan.Zero));
-    private readonly List<PermissionModel> _permissions = [new(ResourceType.GroupScore, ResourceAction.Create, AccessScope.KurinWide)];
+    private readonly List<PermissionModel> _permissions = [new(ResourceType.GroupScore, ResourceAction.Create, Scope.KurinWide)];
     private readonly List<ScoreAttendance> _marks = [];
     private readonly List<ScoreNotHeldOccurrence> _notHeld = [];
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
@@ -152,7 +152,7 @@ public class GetMyDutiesQueryTests
     /// <summary>Someone who may also confirm вмілості, with <paramref name="count"/> of them waiting.</summary>
     private void ConfirmsBadges(int count)
     {
-        _permissions.Add(new(ResourceType.BadgeProgress, ResourceAction.Update, AccessScope.KurinWide));
+        _permissions.Add(new(ResourceType.BadgeProgress, ResourceAction.Update, Scope.KurinWide));
         _submittedBadges = count;
         _people.Add(KurinPeople.Of(Guid.NewGuid(), null, Kurin, Bobry, "Юнак", "Бобер", "youth@x", null));
     }
@@ -160,14 +160,14 @@ public class GetMyDutiesQueryTests
     /// <summary>A скарбник too, of the kurin's box and of every гурток's.</summary>
     private void KeepsTheBoxes()
     {
-        _permissions.Add(new(ResourceType.KurinDues, ResourceAction.Update, AccessScope.KurinWide));
-        _permissions.Add(new(ResourceType.GroupDues, ResourceAction.Update, AccessScope.KurinWide));
+        _permissions.Add(new(ResourceType.KurinDues, ResourceAction.Update, Scope.KurinWide));
+        _permissions.Add(new(ResourceType.GroupDues, ResourceAction.Update, Scope.KurinWide));
     }
 
     /// <summary>The Звʼязковий's right over the kurin's people, and these of them standing in it, each with waiting ступені.</summary>
     private void ConfirmsLevels(params (Guid MemberKey, Guid? UserKey, string FirstName, int Waiting)[] people)
     {
-        _permissions.Add(new(ResourceType.Member, ResourceAction.Update, AccessScope.KurinWide));
+        _permissions.Add(new(ResourceType.Member, ResourceAction.Update, Scope.KurinWide));
         foreach (var (memberKey, userKey, firstName, waiting) in people)
         {
             _people.Add(KurinPeople.Of(memberKey, userKey, Kurin, Bobry, firstName, "Старший", $"{memberKey:N}@x", null));
@@ -239,7 +239,7 @@ public class GetMyDutiesQueryTests
     {
         ConfirmsLevels((Guid.NewGuid(), null, "Богдан", 1));
         _permissions.RemoveAll(p => p.Resource == ResourceType.Member);
-        _permissions.Add(new(ResourceType.Member, ResourceAction.Update, AccessScope.OwnGroups));
+        _permissions.Add(new(ResourceType.Member, ResourceAction.Update, Scope.OwnGroups));
 
         (await DutiesAsync()).Should().NotContain(d => d.Kind == MyDutyKind.LevelsToConfirm);
     }

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.Common.Models.IdentityModule;
 
@@ -26,25 +26,25 @@ public sealed class KurinAccessPolicyModel
     private const string VersionProperty = "v";
     private const string GrantsProperty = "grants";
 
-    private readonly IReadOnlyDictionary<KurinCapability, IReadOnlyDictionary<PolicyAudience, CapabilityReach>> _overrides;
+    private readonly IReadOnlyDictionary<KurinCapability, IReadOnlyDictionary<PolicyAudience, CapabilityScope>> _overrides;
 
-    private KurinAccessPolicyModel(IReadOnlyDictionary<KurinCapability, IReadOnlyDictionary<PolicyAudience, CapabilityReach>> overrides)
+    private KurinAccessPolicyModel(IReadOnlyDictionary<KurinCapability, IReadOnlyDictionary<PolicyAudience, CapabilityScope>> overrides)
     {
         _overrides = overrides;
     }
 
     /// <summary>The policy of a kurin that has set nothing.</summary>
     public static KurinAccessPolicyModel Default { get; } =
-        new(new Dictionary<KurinCapability, IReadOnlyDictionary<PolicyAudience, CapabilityReach>>());
+        new(new Dictionary<KurinCapability, IReadOnlyDictionary<PolicyAudience, CapabilityScope>>());
 
     /// <summary>Whether the kurin has set nothing that differs from the defaults.</summary>
     public bool IsDefault => _overrides.Count == 0;
 
     /// <summary>The cells the kurin set that differ from the defaults, in table order.</summary>
-    public IReadOnlyDictionary<KurinCapability, IReadOnlyDictionary<PolicyAudience, CapabilityReach>> Overrides => _overrides;
+    public IReadOnlyDictionary<KurinCapability, IReadOnlyDictionary<PolicyAudience, CapabilityScope>> Overrides => _overrides;
 
     /// <summary>How far <paramref name="capability"/> reaches for one audience.</summary>
-    public CapabilityReach Reach(KurinCapability capability, PolicyAudience audience)
+    public CapabilityScope Reach(KurinCapability capability, PolicyAudience audience)
     {
         return _overrides.TryGetValue(capability, out var cells) && cells.TryGetValue(audience, out var reach)
             ? reach
@@ -52,9 +52,9 @@ public sealed class KurinAccessPolicyModel
     }
 
     /// <summary>The widest reach of <paramref name="capability"/> over every audience someone belongs to.</summary>
-    public CapabilityReach Reach(KurinCapability capability, IEnumerable<PolicyAudience> audiences)
+    public CapabilityScope Reach(KurinCapability capability, IEnumerable<PolicyAudience> audiences)
     {
-        var widest = CapabilityReach.None;
+        var widest = CapabilityScope.None;
         foreach (var audience in audiences)
         {
             var reach = Reach(capability, audience);
@@ -75,7 +75,7 @@ public sealed class KurinAccessPolicyModel
     public IEnumerable<PermissionModel> Grants(IEnumerable<PolicyAudience> audiences)
     {
         var held = audiences as IReadOnlyCollection<PolicyAudience> ?? audiences.ToList();
-        var widest = new Dictionary<(ResourceType, ResourceAction), CapabilityReach>();
+        var widest = new Dictionary<(ResourceType, ResourceAction), CapabilityScope>();
         foreach (var descriptor in KurinCapabilityRules.All)
         {
             var pair = (descriptor.Resource, descriptor.Action);
@@ -127,7 +127,7 @@ public sealed class KurinAccessPolicyModel
                 return Default;
             }
 
-            var overrides = new Dictionary<KurinCapability, Dictionary<PolicyAudience, CapabilityReach>>();
+            var overrides = new Dictionary<KurinCapability, Dictionary<PolicyAudience, CapabilityScope>>();
             foreach (var row in grants.EnumerateObject())
             {
                 if (!TryName<KurinCapability>(row.Name, out var capability) || row.Value.ValueKind != JsonValueKind.Object)
@@ -140,7 +140,7 @@ public sealed class KurinAccessPolicyModel
                 {
                     if (TryName<PolicyAudience>(cell.Name, out var audience)
                         && cell.Value.ValueKind == JsonValueKind.String
-                        && TryName<CapabilityReach>(cell.Value.GetString(), out var reach)
+                        && TryName<CapabilityScope>(cell.Value.GetString(), out var reach)
                         && descriptor.Offers(reach)
                         && !descriptor.IsLocked(audience)
                         && reach != descriptor.Defaults[audience])
@@ -202,7 +202,7 @@ public sealed class KurinAccessPolicyModel
                 {
                     errors.Add($"Unknown audience '{audienceName}' for {capability}.");
                 }
-                else if (!TryName<CapabilityReach>(reachName, out var reach))
+                else if (!TryName<CapabilityScope>(reachName, out var reach))
                 {
                     errors.Add($"Unknown reach '{reachName}' for {capability}/{audience}.");
                 }
@@ -234,7 +234,7 @@ public sealed class KurinAccessPolicyModel
             throw new ArgumentException(string.Join(" ", errors), nameof(matrix));
         }
 
-        var overrides = new Dictionary<KurinCapability, Dictionary<PolicyAudience, CapabilityReach>>();
+        var overrides = new Dictionary<KurinCapability, Dictionary<PolicyAudience, CapabilityScope>>();
         foreach (var (capabilityName, cells) in matrix)
         {
             var capability = Enum.Parse<KurinCapability>(capabilityName);
@@ -242,7 +242,7 @@ public sealed class KurinAccessPolicyModel
             foreach (var (audienceName, reachName) in cells)
             {
                 var audience = Enum.Parse<PolicyAudience>(audienceName);
-                var reach = Enum.Parse<CapabilityReach>(reachName!);
+                var reach = Enum.Parse<CapabilityScope>(reachName!);
                 if (reach != descriptor.Defaults[audience])
                 {
                     Cells(overrides, capability)[audience] = reach;
@@ -253,20 +253,20 @@ public sealed class KurinAccessPolicyModel
         return From(overrides);
     }
 
-    private static Dictionary<PolicyAudience, CapabilityReach> Cells(
-        Dictionary<KurinCapability, Dictionary<PolicyAudience, CapabilityReach>> overrides,
+    private static Dictionary<PolicyAudience, CapabilityScope> Cells(
+        Dictionary<KurinCapability, Dictionary<PolicyAudience, CapabilityScope>> overrides,
         KurinCapability capability)
     {
         if (!overrides.TryGetValue(capability, out var cells))
         {
-            cells = new Dictionary<PolicyAudience, CapabilityReach>();
+            cells = new Dictionary<PolicyAudience, CapabilityScope>();
             overrides[capability] = cells;
         }
 
         return cells;
     }
 
-    private static KurinAccessPolicyModel From(Dictionary<KurinCapability, Dictionary<PolicyAudience, CapabilityReach>> overrides)
+    private static KurinAccessPolicyModel From(Dictionary<KurinCapability, Dictionary<PolicyAudience, CapabilityScope>> overrides)
     {
         if (overrides.Count == 0)
         {
@@ -277,7 +277,7 @@ public sealed class KurinAccessPolicyModel
             .Where(descriptor => overrides.ContainsKey(descriptor.Key))
             .ToDictionary(
                 descriptor => descriptor.Key,
-                descriptor => (IReadOnlyDictionary<PolicyAudience, CapabilityReach>)KurinCapabilityRules.Audiences
+                descriptor => (IReadOnlyDictionary<PolicyAudience, CapabilityScope>)KurinCapabilityRules.Audiences
                     .Where(overrides[descriptor.Key].ContainsKey)
                     .ToDictionary(audience => audience, audience => overrides[descriptor.Key][audience]));
 

@@ -23,7 +23,7 @@ public sealed record EnterArchiveDangerZoneCommand(Guid KurinKey, string? Passwo
 internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<EnterArchiveDangerZoneCommand, ServiceResult<ArchiveDangerZoneDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveReachService _reach;
+    private readonly ArchiveScopeService _reach;
     private readonly ArchiveDangerZoneService _zone;
     private readonly IReauthentication _reauthentication;
     private readonly ICurrentUserContext _currentUser;
@@ -33,7 +33,7 @@ internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Ent
 
     public EnterArchiveDangerZoneCommandHandler(
         IUnitOfWork unitOfWork,
-        ArchiveReachService reach,
+        ArchiveScopeService reach,
         ArchiveDangerZoneService zone,
         IReauthentication reauthentication,
         ICurrentUserContext currentUser,

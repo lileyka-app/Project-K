@@ -11,13 +11,13 @@ namespace ProjectK.Common.Rules.IdentityModule;
 /// </summary>
 public static class KurinCapabilityRules
 {
-    private const CapabilityReach K = CapabilityReach.Kurin;
-    private const CapabilityReach G = CapabilityReach.OwnGroup;
-    private const CapabilityReach N = CapabilityReach.None;
+    private const CapabilityScope K = CapabilityScope.Kurin;
+    private const CapabilityScope G = CapabilityScope.OwnGroup;
+    private const CapabilityScope N = CapabilityScope.None;
 
     // Declared before All: static fields initialise in textual order.
-    private static readonly IReadOnlyList<CapabilityReach> AnyReach = [N, G, K];
-    private static readonly IReadOnlyList<CapabilityReach> NobodyOrKurin = [N, K];
+    private static readonly IReadOnlyList<CapabilityScope> AnyReach = [N, G, K];
+    private static readonly IReadOnlyList<CapabilityScope> NobodyOrKurin = [N, K];
 
     /// <summary>Every audience, in the order the settings page shows them.</summary>
     public static readonly IReadOnlyList<PolicyAudience> Audiences = Enum.GetValues<PolicyAudience>();
@@ -106,7 +106,7 @@ public static class KurinCapabilityRules
     private static CapabilityDescriptorModel Data(
         KurinCapability key,
         ResourceType resource,
-        params CapabilityReach[] reaches) =>
+        params CapabilityScope[] reaches) =>
         new(key, CapabilityGroup.MemberData, resource, ResourceAction.Read, Defaults(reaches), YouthConfigurable: true, AnyReach);
 
     // Actions never reach the youth baseline, so their Youth cell is not written out.
@@ -115,10 +115,10 @@ public static class KurinCapabilityRules
         CapabilityGroup group,
         ResourceType resource,
         ResourceAction action,
-        params CapabilityReach[] reaches) =>
+        params CapabilityScope[] reaches) =>
         new(key, group, resource, action, Defaults([.. reaches, N]), YouthConfigurable: false, AnyReach);
 
-    private static Dictionary<PolicyAudience, CapabilityReach> Defaults(CapabilityReach[] reaches)
+    private static Dictionary<PolicyAudience, CapabilityScope> Defaults(CapabilityScope[] reaches)
     {
         if (reaches.Length != Audiences.Count)
         {

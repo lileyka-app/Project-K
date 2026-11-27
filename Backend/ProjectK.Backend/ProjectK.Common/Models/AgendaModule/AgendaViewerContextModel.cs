@@ -18,7 +18,7 @@ public sealed record AgendaViewerContextModel(
     bool IsLeadership,
     IReadOnlyCollection<Guid>? LedGroupKeysOrNull = null,
     IReadOnlyCollection<Guid>? ViewerTagKeysOrNull = null,
-    CapabilityReach TagCarriersReach = CapabilityReach.None)
+    CapabilityScope TagCarriersReach = CapabilityScope.None)
 {
     /// <summary>
     /// Whether the viewer may see that a person in <paramref name="groupKey"/> carries a tag: by the
@@ -26,8 +26,8 @@ public sealed record AgendaViewerContextModel(
     /// </summary>
     public bool SeesTagCarrier(Guid memberKey, Guid? groupKey) =>
         memberKey == ViewerMemberKey
-        || TagCarriersReach == CapabilityReach.Kurin
-        || (TagCarriersReach == CapabilityReach.OwnGroup && groupKey is { } g && VisibilityGroupKeys.Contains(g));
+        || TagCarriersReach == CapabilityScope.Kurin
+        || (TagCarriersReach == CapabilityScope.OwnGroup && groupKey is { } g && VisibilityGroupKeys.Contains(g));
 
     /// <summary>The kurin's tags the viewer carries now; whoever gets a tag later sees what was assigned to it.</summary>
     public IReadOnlyCollection<Guid> ViewerTagKeys => ViewerTagKeysOrNull ?? Array.Empty<Guid>();

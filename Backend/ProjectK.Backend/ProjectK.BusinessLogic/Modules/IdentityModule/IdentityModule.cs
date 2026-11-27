@@ -82,11 +82,11 @@ internal sealed class IdentityModule : IIdentityModule
     public Task<IReadOnlyCollection<PermissionModel>> GetAsync(CancellationToken cancellationToken = default) =>
         _permissions.GetAsync(cancellationToken);
 
-    public Task<AccessScope?> WidestScopeAsync(ResourceType resource, ResourceAction action, CancellationToken cancellationToken = default) =>
+    public Task<Scope?> WidestScopeAsync(ResourceType resource, ResourceAction action, CancellationToken cancellationToken = default) =>
         _permissions.WidestScopeAsync(resource, action, cancellationToken);
 
-    public Task<CapabilityReach> ReachAsync(KurinCapability capability, CancellationToken cancellationToken = default) =>
-        _permissions.ReachAsync(capability, cancellationToken);
+    public Task<CapabilityScope> GetCapabilityScopeAsync(KurinCapability capability, CancellationToken cancellationToken = default) =>
+        _permissions.GetCapabilityScopeAsync(capability, cancellationToken);
 
     public Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         _policies.GetAsync(kurinKey, cancellationToken);

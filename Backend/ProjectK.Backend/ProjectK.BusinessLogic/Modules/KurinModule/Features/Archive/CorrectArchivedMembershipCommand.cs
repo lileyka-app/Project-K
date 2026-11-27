@@ -41,11 +41,11 @@ internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly ArchiveReachService _reach;
+    private readonly ArchiveScopeService _reach;
     private readonly IJournalModule _audit;
     private readonly IDuesModule _dues;
 
-    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveReachService reach, IJournalModule audit, IDuesModule dues)
+    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveScopeService reach, IJournalModule audit, IDuesModule dues)
     {
         _dues = dues;
         _unitOfWork = unitOfWork;
