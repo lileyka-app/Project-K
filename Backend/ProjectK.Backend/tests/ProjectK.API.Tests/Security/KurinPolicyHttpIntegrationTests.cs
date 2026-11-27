@@ -18,7 +18,7 @@ using ProjectK.API.Tests.TestHelpers;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -182,7 +182,7 @@ public class KurinPolicyHttpIntegrationTests
             builder.Services.AddScoped<ICurrentPermissions, CurrentPermissionsService>();
             builder.Services.AddScoped<IKurinAccessPolicyReader, KurinAccessPolicyService>();
             builder.Services.AddMemoryCache();
-            builder.Services.AddSingleton<IBackendCache, MemoryBackendCache>();
+            builder.Services.AddSingleton<IBackendCacheService, MemoryBackendCacheService>();
             builder.Services.AddControllers().AddApplicationPart(typeof(MemberProgressController).Assembly);
 
             var app = builder.Build();

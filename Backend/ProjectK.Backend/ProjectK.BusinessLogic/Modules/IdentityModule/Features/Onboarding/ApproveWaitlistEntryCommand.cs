@@ -1,7 +1,8 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
@@ -31,7 +32,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
     private readonly ICurrentUserContext _currentUserContext;
     private readonly KurinNumberOptions _numbers;
     private readonly KraiOptions _krai;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly ILogger<ApproveWaitlistEntryCommandHandler> _logger;
 
     public ApproveWaitlistEntryCommandHandler(
@@ -41,7 +42,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
         ICurrentUserContext currentUserContext,
         IOptions<KurinNumberOptions> numbers,
         IOptions<KraiOptions> krai,
-        IBackendCache cache,
+        IBackendCacheService cache,
         ILogger<ApproveWaitlistEntryCommandHandler> logger)
     {
         _logger = logger;

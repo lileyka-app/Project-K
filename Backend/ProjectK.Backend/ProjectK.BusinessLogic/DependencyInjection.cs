@@ -13,8 +13,7 @@ using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.BusinessLogic.Services.Events;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.IdentityModule;
@@ -92,10 +91,10 @@ public static class DependencyInjection
         services.AddScoped<AccountNameService>();
         services.AddScoped<IIdentityModule, Modules.IdentityModule.IdentityModule>();
 
-        services.AddSingleton<IBackendCache, MemoryBackendCache>();
+        services.AddSingleton<IBackendCacheService, MemoryBackendCacheService>();
 
         // Domain events. The in-process delivery is the only thing a broker would replace.
-        services.AddScoped<IDomainEventPublisher, InProcessDomainEventPublisher>();
+        services.AddScoped<IDomainEventPublisher, DomainEventPublisherService>();
 
         services.AddScoped<KurinJournalService>();
         services.AddScoped<IJournalModule, Modules.JournalModule.JournalModule>();

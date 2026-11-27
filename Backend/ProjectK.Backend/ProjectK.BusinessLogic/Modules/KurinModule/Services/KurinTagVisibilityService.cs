@@ -1,4 +1,6 @@
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -21,13 +23,13 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibility
     private readonly ICurrentUserContext _currentUser;
     private readonly ICurrentPermissions _permissions;
     private readonly IResourceScopeReader _scopeReader;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
 
     public KurinTagVisibilityService(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUser,
         ICurrentPermissions permissions,
-        IBackendCache cache,
+        IBackendCacheService cache,
         IResourceScopeReader scopeReader)
     {
         _unitOfWork = unitOfWork;
@@ -164,7 +166,7 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibility
                     $"ledgroups:kurin:{kurinKey}",
                     token => _scopeReader.GetLedGroupKeysAsync(viewer.Value, kurinKey, token),
                     cancellationToken,
-                    CacheScopeContext.From(_currentUser));
+                    CacheScopeContextModel.From(_currentUser));
                 return (userKey, groupKey) => IsSelf(userKey) || (groupKey.HasValue && ledGroups.Contains(groupKey.Value));
 
             default:

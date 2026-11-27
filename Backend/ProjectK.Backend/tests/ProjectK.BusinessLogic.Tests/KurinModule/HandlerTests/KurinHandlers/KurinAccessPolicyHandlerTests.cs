@@ -3,7 +3,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -22,7 +24,7 @@ public class KurinAccessPolicyHandlerTests
 {
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IBackendCache> _cache = new();
+    private readonly Mock<IBackendCacheService> _cache = new();
     private readonly Mock<IAccessChangeStore> _accessChanges = new();
     private readonly KurinAccessPolicyService _provider;
     private readonly Kurin _kurin = new(5);
@@ -31,12 +33,12 @@ public class KurinAccessPolicyHandlerTests
     public KurinAccessPolicyHandlerTests()
     {
         _cache.Setup(c => c.GetOrCreateAsync(
-                It.IsAny<CachePolicy>(),
+                It.IsAny<CachePolicyModel>(),
                 It.IsAny<string>(),
                 It.IsAny<Func<CancellationToken, Task<KurinAccessPolicyModel>>>(),
                 It.IsAny<CancellationToken>(),
-                It.IsAny<CacheScopeContext?>()))
-            .Returns((CachePolicy _, string _, Func<CancellationToken, Task<KurinAccessPolicyModel>> factory, CancellationToken token, CacheScopeContext? _) => factory(token));
+                It.IsAny<CacheScopeContextModel?>()))
+            .Returns((CachePolicyModel _, string _, Func<CancellationToken, Task<KurinAccessPolicyModel>> factory, CancellationToken token, CacheScopeContextModel? _) => factory(token));
 
         _unitOfWork.Setup(u => u.Kurins).Returns(_kurins.Object);
         _kurins.Setup(r => r.GetByKeyAsync(_kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(_kurin);
@@ -164,7 +166,7 @@ public class KurinAccessPolicyHandlerTests
         result.ErrorCode.Should().Be(KurinAccessPolicyModel.InvalidErrorCode);
         _kurin.AccessPolicy.Should().BeNull();
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
-        _cache.Verify(c => c.Invalidate(It.IsAny<CachePolicy>()), Times.Never);
+        _cache.Verify(c => c.Invalidate(It.IsAny<CachePolicyModel>()), Times.Never);
         _accessChanges.Verify(s => s.MarkKurin(It.IsAny<Guid>()), Times.Never);
     }
 
@@ -191,7 +193,7 @@ public class KurinAccessPolicyHandlerTests
             _kurin.KurinKey.ToString(),
             It.IsAny<Func<CancellationToken, Task<KurinAccessPolicyModel>>>(),
             It.IsAny<CancellationToken>(),
-            It.IsAny<CacheScopeContext?>()), Times.Once);
+            It.IsAny<CacheScopeContextModel?>()), Times.Once);
     }
 
     [Theory]

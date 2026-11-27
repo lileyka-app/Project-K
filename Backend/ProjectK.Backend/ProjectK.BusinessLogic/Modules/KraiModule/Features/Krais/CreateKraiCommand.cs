@@ -1,7 +1,8 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
@@ -21,10 +22,10 @@ internal sealed class CreateKraiCommandHandler : IRequestHandler<CreateKraiComma
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly ICatalogKraiNameService _catalogNames;
 
-    public CreateKraiCommandHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IBackendCache cache, ICatalogKraiNameService catalogNames)
+    public CreateKraiCommandHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IBackendCacheService cache, ICatalogKraiNameService catalogNames)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;

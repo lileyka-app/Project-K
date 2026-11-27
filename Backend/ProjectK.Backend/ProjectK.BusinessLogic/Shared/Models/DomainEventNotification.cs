@@ -1,7 +1,7 @@
 using MediatR;
 using ProjectK.Common.Contracts.Shared;
 
-namespace ProjectK.BusinessLogic.Services.Events;
+namespace ProjectK.BusinessLogic.Shared.Models;
 
 /// <summary>
 /// Carries a domain event to whoever handles it, wrapped so that MediatR never appears in the

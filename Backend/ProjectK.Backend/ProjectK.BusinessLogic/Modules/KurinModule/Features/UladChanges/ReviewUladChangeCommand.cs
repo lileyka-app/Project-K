@@ -1,5 +1,6 @@
 using MediatR;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule;
@@ -29,14 +30,14 @@ internal sealed class ReviewUladChangeCommandHandler : IRequestHandler<ReviewUla
     private readonly ICurrentUserContext _currentUser;
     private readonly IJournalModule _audit;
     private readonly IDomainEventPublisher _events;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
 
     public ReviewUladChangeCommandHandler(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUser,
         IJournalModule audit,
         IDomainEventPublisher events,
-        IBackendCache cache)
+        IBackendCacheService cache)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;

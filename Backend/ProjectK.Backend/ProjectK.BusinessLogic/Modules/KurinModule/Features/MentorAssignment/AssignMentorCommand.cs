@@ -1,5 +1,6 @@
 using MediatR;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -20,11 +21,11 @@ internal sealed class AssignMentorCommandHandler : IRequestHandler<AssignMentorC
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly IAccessChangeStore _accessChanges;
     private readonly IJournalModule _audit;
 
-    public AssignMentorCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IBackendCache cache, IAccessChangeStore accessChanges, IJournalModule audit)
+    public AssignMentorCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IBackendCacheService cache, IAccessChangeStore accessChanges, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _members = members;

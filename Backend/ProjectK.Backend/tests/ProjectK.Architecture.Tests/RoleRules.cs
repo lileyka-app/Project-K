@@ -27,13 +27,14 @@ public class RoleRules
 
     private static readonly string[] OwnNames = ["Program", "DependencyInjection"];
 
-    /// <summary>Named in CONTRIBUTING itself: the one result type, the caller from the token, the event bus.</summary>
+    /// <summary>Named in CONTRIBUTING itself: the one result type, the caller from the token, the event bus and its envelope.</summary>
     private static readonly string[] NamedInTheRules =
     [
         "ProjectK.Common.Models.Shared.ServiceResult",
         "ProjectK.Common.Models.Shared.ServiceResult",
         "ProjectK.Common.Contracts.Shared.ICurrentUserContext",
         "ProjectK.Common.Contracts.Shared.IDomainEventPublisher",
+        "ProjectK.BusinessLogic.Shared.Models.DomainEventNotification",
     ];
 
     private static readonly string[] NounNamespaces = ["ProjectK.Common.Entities", "ProjectK.Common.Enums", "ProjectK.Common.Events"];

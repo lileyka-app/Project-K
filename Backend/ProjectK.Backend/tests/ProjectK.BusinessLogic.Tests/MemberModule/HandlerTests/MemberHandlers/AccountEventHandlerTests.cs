@@ -2,7 +2,7 @@ using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.MemberModule.EventHandlers;
-using ProjectK.BusinessLogic.Services.Events;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.MemberModule;

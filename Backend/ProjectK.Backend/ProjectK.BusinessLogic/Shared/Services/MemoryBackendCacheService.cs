@@ -1,31 +1,33 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.Common.Enums.Shared;
 
-namespace ProjectK.BusinessLogic.Services.Caching;
+namespace ProjectK.BusinessLogic.Shared.Services;
 
-public sealed class MemoryBackendCache : IBackendCache
+public sealed class MemoryBackendCacheService : IBackendCacheService
 {
     private const string KeyVersion = "v1";
 
     private readonly IMemoryCache _cache;
-    private readonly ILogger<MemoryBackendCache> _logger;
+    private readonly ILogger<MemoryBackendCacheService> _logger;
     private readonly ConcurrentDictionary<string, byte> _knownKeys = new();
     private readonly ConcurrentDictionary<string, long> _prefixGenerations = new();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _keyLocks = new();
 
-    public MemoryBackendCache(IMemoryCache cache, ILogger<MemoryBackendCache> logger)
+    public MemoryBackendCacheService(IMemoryCache cache, ILogger<MemoryBackendCacheService> logger)
     {
         _cache = cache;
         _logger = logger;
     }
 
     public async Task<T> GetOrCreateAsync<T>(
-        CachePolicy policy,
+        CachePolicyModel policy,
         string key,
         Func<CancellationToken, Task<T>> factory,
         CancellationToken cancellationToken,
-        CacheScopeContext? scopeContext = null)
+        CacheScopeContextModel? scopeContext = null)
     {
         var cacheKey = BuildCacheKey(policy, key, scopeContext);
 
@@ -63,7 +65,7 @@ public sealed class MemoryBackendCache : IBackendCache
                     Size = 1
                 }.RegisterPostEvictionCallback(static (evictedKey, _, _, state) =>
                 {
-                    if (evictedKey is string cacheKeyValue && state is MemoryBackendCache cache)
+                    if (evictedKey is string cacheKeyValue && state is MemoryBackendCacheService cache)
                     {
                         cache.ForgetKey(cacheKeyValue);
                     }
@@ -79,7 +81,7 @@ public sealed class MemoryBackendCache : IBackendCache
         }
     }
 
-    public void Invalidate(CachePolicy policy)
+    public void Invalidate(CachePolicyModel policy)
     {
         InvalidateByPrefix(policy.Prefix);
     }
@@ -103,7 +105,7 @@ public sealed class MemoryBackendCache : IBackendCache
             prefix, normalizedPrefix, _prefixGenerations[normalizedPrefix], invalidatedCount);
     }
 
-    private string BuildCacheKey(CachePolicy policy, string key, CacheScopeContext? scopeContext)
+    private string BuildCacheKey(CachePolicyModel policy, string key, CacheScopeContextModel? scopeContext)
     {
         var normalizedPrefix = NormalizePart(policy.Prefix);
         var generation = _prefixGenerations.GetOrAdd(normalizedPrefix, 0);
@@ -123,7 +125,7 @@ public sealed class MemoryBackendCache : IBackendCache
         _keyLocks.TryRemove(cacheKey, out _);
     }
 
-    private static string ResolveScopeKey(CachePolicy policy, CacheScopeContext? scopeContext)
+    private static string ResolveScopeKey(CachePolicyModel policy, CacheScopeContextModel? scopeContext)
     {
         return policy.Scope switch
         {
@@ -135,13 +137,13 @@ public sealed class MemoryBackendCache : IBackendCache
         };
     }
 
-    private static Guid RequireUserId(CacheScopeContext? scopeContext)
+    private static Guid RequireUserId(CacheScopeContextModel? scopeContext)
     {
         return scopeContext?.UserId
             ?? throw new InvalidOperationException("User-scoped cache requires a user id.");
     }
 
-    private static string ResolvePermissionContext(CacheScopeContext? scopeContext)
+    private static string ResolvePermissionContext(CacheScopeContextModel? scopeContext)
     {
         if (scopeContext is null)
         {

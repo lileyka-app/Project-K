@@ -18,7 +18,7 @@ using ProjectK.API.Tests.TestHelpers;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
@@ -265,7 +265,7 @@ public class MemberProgressAuthorizationHttpIntegrationTests
             builder.Services.AddScoped<ICurrentPermissions, CurrentPermissionsService>();
             builder.Services.AddSingleton<IKurinAccessPolicyReader>(new FixedKurinAccessPolicyProvider());
             builder.Services.AddMemoryCache();
-            builder.Services.AddSingleton<IBackendCache, MemoryBackendCache>();
+            builder.Services.AddSingleton<IBackendCacheService, MemoryBackendCacheService>();
 
             builder.Services.AddControllers()
                 .AddApplicationPart(typeof(MemberProgressController).Assembly);

@@ -1,4 +1,6 @@
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
@@ -16,13 +18,13 @@ internal sealed class ResourceScopeService
     private readonly IResourceScopeRepository _scopeRepository;
     private readonly IResourceScopeReader _scopeReader;
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
 
     public ResourceScopeService(
         IResourceScopeRepository scopeRepository,
         IResourceScopeReader scopeReader,
         ICurrentUserContext currentUserContext,
-        IBackendCache cache)
+        IBackendCacheService cache)
     {
         _scopeRepository = scopeRepository;
         _scopeReader = scopeReader;
@@ -141,7 +143,7 @@ internal sealed class ResourceScopeService
             $"ledgroups:kurin:{currentKurinKey}",
             token => _scopeReader.GetLedGroupKeysAsync(currentUserId.Value, currentKurinKey, token),
             cancellationToken,
-            CacheScopeContext.From(_currentUserContext));
+            CacheScopeContextModel.From(_currentUserContext));
 
         if (ledGroupKeys.Count == 0)
         {

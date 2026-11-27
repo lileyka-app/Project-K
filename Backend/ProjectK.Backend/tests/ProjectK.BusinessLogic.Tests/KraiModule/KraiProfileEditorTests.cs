@@ -3,7 +3,8 @@ using Moq;
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
@@ -16,7 +17,7 @@ public class KraiProfileEditorTests
 {
     private readonly Mock<IKraiRepository> _krais = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IBackendCache> _cache = new();
+    private readonly Mock<IBackendCacheService> _cache = new();
     private readonly Guid _admin = Guid.NewGuid();
     private readonly List<KraiProfileRevision> _added = [];
     private readonly KraiProfileRevisionService _editor;

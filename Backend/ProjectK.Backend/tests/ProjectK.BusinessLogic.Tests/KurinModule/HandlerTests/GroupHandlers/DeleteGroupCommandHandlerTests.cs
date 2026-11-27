@@ -1,7 +1,7 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.DuesModule;
@@ -46,7 +46,7 @@ public class DeleteGroupHandlerTests
 
         _handler = new DeleteGroupCommandHandler(
             _unitOfWorkMock.Object,
-            Mock.Of<IBackendCache>(),
+            Mock.Of<IBackendCacheService>(),
             _auditMock.Object,
             new FixedTimeProvider(Now),
             _dues.Object,

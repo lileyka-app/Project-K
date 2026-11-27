@@ -1,6 +1,8 @@
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Leadership;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -25,7 +27,7 @@ public class UpsertLeadershipHandlerTests
     private readonly Mock<ILeadershipRepository> _leadershipRepoMock = new();
     private readonly Mock<IKurinRepository> _kurinsMock = new();
     private readonly Mock<IMemberModule> _membersMock = new();
-    private readonly Mock<IBackendCache> _cacheMock = new();
+    private readonly Mock<IBackendCacheService> _cacheMock = new();
     private readonly Mock<IAccessChangeStore> _accessChangesMock = new();
     private readonly Mock<ProjectK.Common.Contracts.Shared.ICurrentUserContext> _currentUserContextMock = new();
     private readonly UpsertLeadershipCommandHandler _handler;
@@ -485,7 +487,7 @@ public class UpsertLeadershipHandlerTests
         await _handler.Handle(command, CancellationToken.None);
 
         _accessChangesMock.Verify(s => s.MarkUser(It.IsAny<Guid>()), Times.Never);
-        _cacheMock.Verify(c => c.Invalidate(It.IsAny<CachePolicy>()), Times.Never);
+        _cacheMock.Verify(c => c.Invalidate(It.IsAny<CachePolicyModel>()), Times.Never);
         Assert.Empty(_journal.Entries);
     }
 

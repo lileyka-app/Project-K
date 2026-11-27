@@ -1,6 +1,7 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.Shared;
@@ -23,13 +24,13 @@ internal sealed class DeleteGroupSilhouetteCommandHandler : IRequestHandler<Dele
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPhotoService _photoService;
     private readonly IBlobReadLinks _links;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
 
     public DeleteGroupSilhouetteCommandHandler(
         IUnitOfWork unitOfWork,
         IPhotoService photoService,
         IBlobReadLinks links,
-        IBackendCache cache)
+        IBackendCacheService cache)
     {
         _unitOfWork = unitOfWork;
         _photoService = photoService;

@@ -1,15 +1,15 @@
 using ProjectK.Common.Contracts.Shared;
 
-namespace ProjectK.BusinessLogic.Services.Caching;
+namespace ProjectK.BusinessLogic.Shared.Models;
 
-public sealed record CacheScopeContext(
+public sealed record CacheScopeContextModel(
     Guid? UserId,
     Guid? KurinKey,
     IReadOnlyCollection<string> Roles)
 {
-    public static CacheScopeContext From(ICurrentUserContext currentUserContext)
+    public static CacheScopeContextModel From(ICurrentUserContext currentUserContext)
     {
-        return new CacheScopeContext(
+        return new CacheScopeContextModel(
             currentUserContext.UserId,
             currentUserContext.KurinKey,
             currentUserContext.Roles);

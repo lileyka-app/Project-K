@@ -1,5 +1,6 @@
 using MediatR;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -61,7 +62,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IMemberModule _members;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly IAccessChangeStore _accessChanges;
     private readonly IJournalModule _audit;
 
@@ -69,7 +70,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         IMemberModule members,
-        IBackendCache cache,
+        IBackendCacheService cache,
         IAccessChangeStore accessChanges,
         IJournalModule audit)
     {

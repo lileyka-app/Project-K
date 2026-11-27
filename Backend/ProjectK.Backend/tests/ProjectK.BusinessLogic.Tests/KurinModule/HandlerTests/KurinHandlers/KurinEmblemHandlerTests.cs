@@ -2,7 +2,7 @@ using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -30,7 +30,7 @@ public class KurinEmblemHandlerTests
         _links = FakeBlobReadLinks.Instance;
     }
 
-    private UploadKurinEmblemCommandHandler Uploader() => new(_unitOfWork.Object, _photos.Object, _links, Mock.Of<IBackendCache>(), Mock.Of<IMembershipDirectory>());
+    private UploadKurinEmblemCommandHandler Uploader() => new(_unitOfWork.Object, _photos.Object, _links, Mock.Of<IBackendCacheService>(), Mock.Of<IMembershipDirectory>());
 
     private Kurin Given(Kurin kurin)
     {

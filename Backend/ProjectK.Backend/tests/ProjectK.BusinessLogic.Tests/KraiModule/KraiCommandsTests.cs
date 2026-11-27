@@ -1,7 +1,8 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -17,7 +18,7 @@ public class KraiCommandsTests
     private readonly Mock<IKraiRepository> _krais = new();
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IBackendCache> _cache = new();
+    private readonly Mock<IBackendCacheService> _cache = new();
     private readonly Mock<ICatalogKraiNameService> _catalogNames = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly Guid _admin = Guid.NewGuid();

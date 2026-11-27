@@ -1,4 +1,6 @@
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
@@ -19,7 +21,7 @@ internal sealed class MemberFieldAccessService : IMemberFieldAccess
     private readonly ICurrentUserContext _currentUser;
     private readonly ICurrentPermissions _permissions;
     private readonly ResourceScopeReadService _scopeReader;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
 
     private MemberFieldMaskModel? _mask;
 
@@ -27,7 +29,7 @@ internal sealed class MemberFieldAccessService : IMemberFieldAccess
         ICurrentUserContext currentUser,
         ICurrentPermissions permissions,
         IUnitOfWork unitOfWork,
-        IBackendCache cache)
+        IBackendCacheService cache)
     {
         _currentUser = currentUser;
         _permissions = permissions;
@@ -58,7 +60,7 @@ internal sealed class MemberFieldAccessService : IMemberFieldAccess
                 $"ledgroups:kurin:{kurinKey}",
                 token => _scopeReader.GetLedGroupKeysAsync(userKey, kurinKey, token),
                 cancellationToken,
-                CacheScopeContext.From(_currentUser));
+                CacheScopeContextModel.From(_currentUser));
         }
 
         _mask = new MemberFieldMaskModel(_currentUser.UserId, reach, ownGroups);

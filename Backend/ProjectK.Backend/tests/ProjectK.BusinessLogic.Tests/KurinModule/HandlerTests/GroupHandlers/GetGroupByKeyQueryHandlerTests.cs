@@ -3,7 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -31,8 +31,8 @@ public class GetGroupByKeyHandlerTests
         _handler = new GetGroupByKeyQueryHandler(_unitOfWorkMock.Object, _links, CreateCache());
     }
 
-    private static IBackendCache CreateCache() =>
-        new MemoryBackendCache(new MemoryCache(new MemoryCacheOptions()), Microsoft.Extensions.Logging.Abstractions.NullLogger<MemoryBackendCache>.Instance);
+    private static IBackendCacheService CreateCache() =>
+        new MemoryBackendCacheService(new MemoryCache(new MemoryCacheOptions()), Microsoft.Extensions.Logging.Abstractions.NullLogger<MemoryBackendCacheService>.Instance);
 
     [Fact]
     public async Task Handle_WhenGroupExists_ShouldReturnSuccessWithMappedResponse()

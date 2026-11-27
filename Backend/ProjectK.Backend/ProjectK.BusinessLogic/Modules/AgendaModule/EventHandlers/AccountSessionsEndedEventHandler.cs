@@ -1,5 +1,5 @@
 using MediatR;
-using ProjectK.BusinessLogic.Services.Events;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Dtos.NotificationsModule;

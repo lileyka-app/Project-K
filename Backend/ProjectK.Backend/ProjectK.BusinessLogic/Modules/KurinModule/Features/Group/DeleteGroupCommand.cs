@@ -1,6 +1,7 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -23,7 +24,7 @@ public sealed record DeleteGroupCommand(Guid GroupKey) : IRequest<ServiceResult<
 internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly IJournalModule _audit;
     private readonly TimeProvider _time;
     private readonly IDuesModule _dues;
@@ -31,7 +32,7 @@ internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCom
 
     public DeleteGroupCommandHandler(
         IUnitOfWork unitOfWork,
-        IBackendCache cache,
+        IBackendCacheService cache,
         IJournalModule audit,
         TimeProvider time,
         IDuesModule dues,

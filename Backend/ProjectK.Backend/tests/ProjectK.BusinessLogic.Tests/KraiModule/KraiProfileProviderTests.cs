@@ -3,7 +3,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -29,14 +30,14 @@ public class KraiProfileProviderTests
 
     public KraiProfileProviderTests()
     {
-        var cache = new Mock<IBackendCache>();
+        var cache = new Mock<IBackendCacheService>();
         cache.Setup(c => c.GetOrCreateAsync(
-                It.IsAny<CachePolicy>(),
+                It.IsAny<CachePolicyModel>(),
                 It.IsAny<string>(),
                 It.IsAny<Func<CancellationToken, Task<Common.Dtos.KraiModule.KraiProfileDto?>>>(),
                 It.IsAny<CancellationToken>(),
-                It.IsAny<CacheScopeContext?>()))
-            .Returns((CachePolicy _, string _, Func<CancellationToken, Task<Common.Dtos.KraiModule.KraiProfileDto?>> factory, CancellationToken token, CacheScopeContext? _) => factory(token));
+                It.IsAny<CacheScopeContextModel?>()))
+            .Returns((CachePolicyModel _, string _, Func<CancellationToken, Task<Common.Dtos.KraiModule.KraiProfileDto?>> factory, CancellationToken token, CacheScopeContextModel? _) => factory(token));
 
         _unitOfWork.Setup(u => u.Krais).Returns(_krais.Object);
         _unitOfWork.Setup(u => u.Kurins).Returns(_kurins.Object);
@@ -187,7 +188,7 @@ public class KraiProfileProviderTests
         var kurin = new Kurin(5) { KraiCode = "cz" };
         _kurins.Setup(r => r.GetByKeyAsync(kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(kurin);
         var journal = new JournalRecorder(Mock.Of<ICurrentUserContext>());
-        var handler = new SetKurinCardFieldsCommandHandler(_unitOfWork.Object, _provider, new Mock<IBackendCache>().Object, journal.Audit);
+        var handler = new SetKurinCardFieldsCommandHandler(_unitOfWork.Object, _provider, new Mock<IBackendCacheService>().Object, journal.Audit);
 
         var result = await handler.Handle(new SetKurinCardFieldsCommand(kurin.KurinKey, ["note", "visaType", "email"]), default);
 
@@ -219,7 +220,7 @@ public class KraiProfileProviderTests
         var kurin = new Kurin(5) { KraiCode = "cz", HiddenCardFields = """["school"]""" };
         _kurins.Setup(r => r.GetByKeyAsync(kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(kurin);
         var journal = new JournalRecorder(Mock.Of<ICurrentUserContext>());
-        var handler = new SetKurinCardFieldsCommandHandler(_unitOfWork.Object, _provider, new Mock<IBackendCache>().Object, journal.Audit);
+        var handler = new SetKurinCardFieldsCommandHandler(_unitOfWork.Object, _provider, new Mock<IBackendCacheService>().Object, journal.Audit);
 
         await handler.Handle(new SetKurinCardFieldsCommand(kurin.KurinKey, ["address", "school"]), default);
 

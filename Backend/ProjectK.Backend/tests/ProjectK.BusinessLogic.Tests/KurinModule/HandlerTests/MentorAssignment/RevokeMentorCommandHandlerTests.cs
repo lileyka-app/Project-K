@@ -1,7 +1,7 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.MentorAssignment;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -51,7 +51,7 @@ public class RevokeMentorCommandHandlerTests
         _members.Setup(d => d.FindByAccountAsync(_mentorUserKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(_mentorMemberKey, _mentorUserKey, "Марта", "Впорядниця", "m@x", null));
 
-        _handler = new RevokeMentorCommandHandler(_uow.Object, Mock.Of<IBackendCache>(), Mock.Of<IAccessChangeStore>(), _members.Object, _journal.Audit);
+        _handler = new RevokeMentorCommandHandler(_uow.Object, Mock.Of<IBackendCacheService>(), Mock.Of<IAccessChangeStore>(), _members.Object, _journal.Audit);
     }
 
     [Fact]

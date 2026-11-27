@@ -1,7 +1,8 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.MentorAssignment;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -26,7 +27,7 @@ public class AssignMentorCommandHandlerTests
     private readonly Mock<IMemberRepository> _memberRepoMock = new();
     private readonly Mock<IMentorAssignmentRepository> _mentorAssignmentRepoMock = new();
     private readonly Mock<IMembershipRepository> _membershipRepoMock = new();
-    private readonly Mock<IBackendCache> _cacheMock = new();
+    private readonly Mock<IBackendCacheService> _cacheMock = new();
     private readonly Mock<IAccessChangeStore> _accessChanges = new();
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
 
@@ -127,7 +128,7 @@ public class AssignMentorCommandHandlerTests
         result.Type.Should().Be(ResultType.Success);
         _mentorAssignmentRepoMock.Verify(x => x.Create(It.IsAny<MentorAssignmentEntity>(), It.IsAny<CancellationToken>()), Times.Once);
         // Access comes from the assignment itself, read when the next token is minted.
-        _cacheMock.Verify(x => x.Invalidate(It.IsAny<CachePolicy>()), Times.Once);
+        _cacheMock.Verify(x => x.Invalidate(It.IsAny<CachePolicyModel>()), Times.Once);
     }
 
     [Fact]
@@ -151,7 +152,7 @@ public class AssignMentorCommandHandlerTests
 
         result.Type.Should().Be(ResultType.Conflict);
         _mentorAssignmentRepoMock.Verify(x => x.Create(It.IsAny<MentorAssignmentEntity>(), It.IsAny<CancellationToken>()), Times.Never);
-        _cacheMock.Verify(x => x.Invalidate(It.IsAny<CachePolicy>()), Times.Never);
+        _cacheMock.Verify(x => x.Invalidate(It.IsAny<CachePolicyModel>()), Times.Never);
     }
 
     [Fact]

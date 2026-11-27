@@ -3,7 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -38,8 +38,8 @@ public class GetKurinByKeyHandlerTests
         _handler = new GetKurinByKeyQueryHandler(_unitOfWorkMock.Object, _links, CreateCache(), new MembershipService(_unitOfWorkMock.Object));
     }
 
-    private static IBackendCache CreateCache() =>
-        new MemoryBackendCache(new MemoryCache(new MemoryCacheOptions()), Microsoft.Extensions.Logging.Abstractions.NullLogger<MemoryBackendCache>.Instance);
+    private static IBackendCacheService CreateCache() =>
+        new MemoryBackendCacheService(new MemoryCache(new MemoryCacheOptions()), Microsoft.Extensions.Logging.Abstractions.NullLogger<MemoryBackendCacheService>.Instance);
 
     [Fact]
     public async Task Handle_WhenKurinExists_ShouldReturnSuccessWithMappedResponse()

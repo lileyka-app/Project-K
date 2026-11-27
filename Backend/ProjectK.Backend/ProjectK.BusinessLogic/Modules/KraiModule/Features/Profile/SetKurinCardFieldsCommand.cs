@@ -1,6 +1,7 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
@@ -21,13 +22,13 @@ internal sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKuri
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly KraiProfileService _profiles;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly IJournalModule _audit;
 
     /// <summary>What the kurin's journal calls this setting.</summary>
     public const string Label = "Поля картки";
 
-    public SetKurinCardFieldsCommandHandler(IUnitOfWork unitOfWork, KraiProfileService profiles, IBackendCache cache, IJournalModule audit)
+    public SetKurinCardFieldsCommandHandler(IUnitOfWork unitOfWork, KraiProfileService profiles, IBackendCacheService cache, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _profiles = profiles;

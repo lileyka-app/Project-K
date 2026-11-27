@@ -1,7 +1,8 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule;
@@ -21,10 +22,10 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Services;
 internal sealed class KraiProfileService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly ILogger<KraiProfileService> _logger;
 
-    public KraiProfileService(IUnitOfWork unitOfWork, IBackendCache cache, ILogger<KraiProfileService> logger)
+    public KraiProfileService(IUnitOfWork unitOfWork, IBackendCacheService cache, ILogger<KraiProfileService> logger)
     {
         _unitOfWork = unitOfWork;
         _cache = cache;

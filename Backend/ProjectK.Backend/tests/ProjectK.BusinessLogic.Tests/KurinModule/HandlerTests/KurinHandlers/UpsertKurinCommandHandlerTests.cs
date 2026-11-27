@@ -3,7 +3,8 @@ using Microsoft.Extensions.Options;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -27,7 +28,7 @@ public class UpsertKurinHandlerTests
     private readonly Mock<IKurinRepository> _kurinRepositoryMock;
     private readonly Mock<IKraiRepository> _kraiRepositoryMock;
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
-    private readonly Mock<IBackendCache> _cacheMock;
+    private readonly Mock<IBackendCacheService> _cacheMock;
     private readonly UpsertKurinCommandHandler _handler;
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
 
@@ -37,7 +38,7 @@ public class UpsertKurinHandlerTests
 
         _kurinRepositoryMock = new Mock<IKurinRepository>();
         _unitOfWorkMock = new Mock<IUnitOfWork>();
-        _cacheMock = new Mock<IBackendCache>();
+        _cacheMock = new Mock<IBackendCacheService>();
 
         _kraiRepositoryMock = new Mock<IKraiRepository>();
         _kraiRepositoryMock.Setup(r => r.ExistsAsync(It.IsIn("ua", "cz"), It.IsAny<CancellationToken>())).ReturnsAsync(true);

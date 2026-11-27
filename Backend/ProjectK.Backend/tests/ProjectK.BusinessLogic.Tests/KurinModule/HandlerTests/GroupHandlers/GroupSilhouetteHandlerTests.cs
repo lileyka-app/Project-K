@@ -1,7 +1,8 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -17,7 +18,7 @@ public sealed class GroupSilhouetteHandlerTests
     private readonly Mock<IGroupRepository> _groupRepositoryMock;
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IPhotoService> _photoServiceMock;
-    private readonly Mock<IBackendCache> _cacheMock;
+    private readonly Mock<IBackendCacheService> _cacheMock;
 
     public GroupSilhouetteHandlerTests()
     {
@@ -26,7 +27,7 @@ public sealed class GroupSilhouetteHandlerTests
         _groupRepositoryMock = new Mock<IGroupRepository>();
         _unitOfWorkMock = new Mock<IUnitOfWork>();
         _photoServiceMock = new Mock<IPhotoService>();
-        _cacheMock = new Mock<IBackendCache>();
+        _cacheMock = new Mock<IBackendCacheService>();
 
         _unitOfWorkMock.Setup(u => u.Groups).Returns(_groupRepositoryMock.Object);
     }

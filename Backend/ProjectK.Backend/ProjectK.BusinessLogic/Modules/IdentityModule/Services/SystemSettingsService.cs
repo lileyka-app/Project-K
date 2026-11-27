@@ -1,4 +1,5 @@
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 
@@ -7,9 +8,9 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 internal sealed class SystemSettingsService : ISystemSettingsService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
 
-    public SystemSettingsService(IUnitOfWork unitOfWork, IBackendCache cache)
+    public SystemSettingsService(IUnitOfWork unitOfWork, IBackendCacheService cache)
     {
         _unitOfWork = unitOfWork;
         _cache = cache;

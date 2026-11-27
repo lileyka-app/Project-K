@@ -1,7 +1,7 @@
 using Moq;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.EventHandlers;
-using ProjectK.BusinessLogic.Services.Events;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Events.MemberModule;

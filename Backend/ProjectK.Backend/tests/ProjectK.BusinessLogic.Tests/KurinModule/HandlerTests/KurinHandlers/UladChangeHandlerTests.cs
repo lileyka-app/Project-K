@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.UladChanges;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -59,7 +59,7 @@ public class UladChangeHandlerTests
         _currentUser.Object,
         Mock.Of<IJournalModule>(),
         _events.Object,
-        Mock.Of<IBackendCache>());
+        Mock.Of<IBackendCacheService>());
 
     [Fact]
     public void SetBranches_ShouldKeepTheMainBranchMirrored_AndOrderUspFirst()

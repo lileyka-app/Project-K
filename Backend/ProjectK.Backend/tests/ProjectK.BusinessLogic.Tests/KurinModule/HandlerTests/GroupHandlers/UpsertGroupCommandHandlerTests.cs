@@ -2,7 +2,8 @@ using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -18,7 +19,7 @@ public class UpsertGroupHandlerTests
     private readonly Mock<IGroupRepository> _groupRepositoryMock;
     private readonly Mock<IKurinRepository> _kurinRepositoryMock;
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
-    private readonly Mock<IBackendCache> _cacheMock;
+    private readonly Mock<IBackendCacheService> _cacheMock;
     private readonly UpsertGroupCommandHandler _handler;
 
     public UpsertGroupHandlerTests()
@@ -28,7 +29,7 @@ public class UpsertGroupHandlerTests
         _groupRepositoryMock = new Mock<IGroupRepository>();
         _kurinRepositoryMock = new Mock<IKurinRepository>();
         _unitOfWorkMock = new Mock<IUnitOfWork>();
-        _cacheMock = new Mock<IBackendCache>();
+        _cacheMock = new Mock<IBackendCacheService>();
 
         _unitOfWorkMock.Setup(u => u.Groups).Returns(_groupRepositoryMock.Object);
         _unitOfWorkMock.Setup(u => u.Kurins).Returns(_kurinRepositoryMock.Object);

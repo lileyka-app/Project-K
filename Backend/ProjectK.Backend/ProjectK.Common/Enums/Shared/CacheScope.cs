@@ -1,4 +1,4 @@
-namespace ProjectK.BusinessLogic.Services.Caching;
+namespace ProjectK.Common.Enums.Shared;
 
 public enum CacheScope
 {

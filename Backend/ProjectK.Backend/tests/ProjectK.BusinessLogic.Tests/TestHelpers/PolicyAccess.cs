@@ -1,6 +1,7 @@
 using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
@@ -92,16 +93,16 @@ internal sealed class FixedKurinAccessPolicyProvider : IKurinAccessPolicyReader
 }
 
 /// <summary>Runs the factory every time, so a test never sees a stale read.</summary>
-internal sealed class PassThroughBackendCache : IBackendCache
+internal sealed class PassThroughBackendCache : IBackendCacheService
 {
     public Task<T> GetOrCreateAsync<T>(
-        CachePolicy policy,
+        CachePolicyModel policy,
         string key,
         Func<CancellationToken, Task<T>> factory,
         CancellationToken cancellationToken,
-        CacheScopeContext? scopeContext = null) => factory(cancellationToken);
+        CacheScopeContextModel? scopeContext = null) => factory(cancellationToken);
 
-    public void Invalidate(CachePolicy policy)
+    public void Invalidate(CachePolicyModel policy)
     {
     }
 

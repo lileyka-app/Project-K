@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Services;
 
 namespace ProjectK.BusinessLogic.Tests.Services.Caching;
 
@@ -10,7 +11,7 @@ public class MemoryBackendCacheTests
     public async Task GetOrCreateAsync_WhenConcurrentMissesUseSameKey_ShouldRunFactoryOnce()
     {
         var cache = CreateCache();
-        var policy = new CachePolicy("test", TimeSpan.FromMinutes(1));
+        var policy = new CachePolicyModel("test", TimeSpan.FromMinutes(1));
         var factoryCalls = 0;
 
         var tasks = Enumerable.Range(0, 10)
@@ -36,7 +37,7 @@ public class MemoryBackendCacheTests
     public async Task InvalidateByPrefix_WhenMissCompletesAfterInvalidation_ShouldNotExposeStaleValue()
     {
         var cache = CreateCache();
-        var policy = new CachePolicy("test", TimeSpan.FromMinutes(1));
+        var policy = new CachePolicyModel("test", TimeSpan.FromMinutes(1));
         var factoryStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var allowFactoryToComplete = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -66,10 +67,10 @@ public class MemoryBackendCacheTests
         Assert.Equal("fresh-value", freshValue);
     }
 
-    private static MemoryBackendCache CreateCache()
+    private static MemoryBackendCacheService CreateCache()
     {
-        return new MemoryBackendCache(
+        return new MemoryBackendCacheService(
             new MemoryCache(new MemoryCacheOptions()),
-            NullLogger<MemoryBackendCache>.Instance);
+            NullLogger<MemoryBackendCacheService>.Instance);
     }
 }

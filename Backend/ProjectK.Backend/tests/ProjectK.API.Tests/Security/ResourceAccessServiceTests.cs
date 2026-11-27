@@ -3,7 +3,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ProjectK.API.Tests.TestHelpers;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
@@ -468,7 +470,7 @@ public class ResourceAccessServiceTests
             Times.Exactly(2));
     }
 
-    private static (ResourceAccessService Service, Mock<IResourceScopeRepository> ScopeReader, IBackendCache Cache) CreateCachingFixture(
+    private static (ResourceAccessService Service, Mock<IResourceScopeRepository> ScopeReader, IBackendCacheService Cache) CreateCachingFixture(
         Guid kurinKey,
         Guid groupKey,
         Guid mentorUserId)
@@ -489,7 +491,7 @@ public class ResourceAccessServiceTests
             .Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ScopeFacts.Leading(new[] { groupKey }));
 
-        var cache = new MemoryBackendCache(new MemoryCache(new MemoryCacheOptions()), NullLogger<MemoryBackendCache>.Instance);
+        var cache = new MemoryBackendCacheService(new MemoryCache(new MemoryCacheOptions()), NullLogger<MemoryBackendCacheService>.Instance);
         var service = new ResourceAccessService(Mock.Of<IUnitOfWork>(u => u.ResourceScopes == scopeReader.Object), currentUserContext.Object, cache, new CurrentPermissionsService(currentUserContext.Object, new FixedKurinAccessPolicyProvider()));
         return (service, scopeReader, cache);
     }
@@ -537,12 +539,12 @@ public class ResourceAccessServiceTests
 
     // Runs the factory every time — keeps these authorization tests independent of the
     // real cache. Cache hit/invalidation behaviour is covered by MentorScope_* tests.
-    private sealed class PassThroughBackendCache : IBackendCache
+    private sealed class PassThroughBackendCache : IBackendCacheService
     {
-        public Task<T> GetOrCreateAsync<T>(CachePolicy policy, string key, Func<CancellationToken, Task<T>> factory, CancellationToken cancellationToken, CacheScopeContext? scopeContext = null)
+        public Task<T> GetOrCreateAsync<T>(CachePolicyModel policy, string key, Func<CancellationToken, Task<T>> factory, CancellationToken cancellationToken, CacheScopeContextModel? scopeContext = null)
             => factory(cancellationToken);
 
-        public void Invalidate(CachePolicy policy) { }
+        public void Invalidate(CachePolicyModel policy) { }
 
         public void InvalidateByPrefix(string prefix) { }
     }

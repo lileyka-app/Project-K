@@ -1,6 +1,7 @@
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.KraiModule;
@@ -14,9 +15,9 @@ internal sealed class KraiProfileRevisionService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
 
-    public KraiProfileRevisionService(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IBackendCache cache)
+    public KraiProfileRevisionService(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IBackendCacheService cache)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;

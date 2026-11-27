@@ -1,7 +1,8 @@
 using MediatR;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.Shared;
 
-namespace ProjectK.BusinessLogic.Services.Events;
+namespace ProjectK.BusinessLogic.Shared.Services;
 
 /// <summary>
 /// Delivers events in the same process, synchronously, while the publisher's request is still
@@ -9,11 +10,11 @@ namespace ProjectK.BusinessLogic.Services.Events;
 /// replaced. When delivery has to survive the process, only this class changes — it writes to an
 /// outbox instead, and the handlers become broker subscribers.
 /// </summary>
-public sealed class InProcessDomainEventPublisher : IDomainEventPublisher
+public sealed class DomainEventPublisherService : IDomainEventPublisher
 {
     private readonly IPublisher _publisher;
 
-    public InProcessDomainEventPublisher(IPublisher publisher)
+    public DomainEventPublisherService(IPublisher publisher)
     {
         _publisher = publisher;
     }

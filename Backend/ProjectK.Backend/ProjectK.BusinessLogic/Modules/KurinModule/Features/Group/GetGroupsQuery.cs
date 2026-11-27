@@ -1,5 +1,6 @@
 using MediatR;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.Shared;
@@ -20,9 +21,9 @@ internal sealed class GetGroupsQueryHandler : IRequestHandler<GetGroupsQuery, Se
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
 
-    public GetGroupsQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCache cache)
+    public GetGroupsQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCacheService cache)
     {
         _unitOfWork = unitOfWork;
         _links = links;

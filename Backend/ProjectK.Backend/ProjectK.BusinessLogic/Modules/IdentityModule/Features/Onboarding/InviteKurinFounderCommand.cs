@@ -2,7 +2,8 @@ using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
@@ -70,7 +71,7 @@ internal sealed class InviteKurinFounderCommandHandler
     private readonly ICurrentUserContext _currentUserContext;
     private readonly TimeProvider _timeProvider;
     private readonly KraiOptions _krai;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly ILogger<InviteKurinFounderCommandHandler> _logger;
 
     public InviteKurinFounderCommandHandler(
@@ -80,7 +81,7 @@ internal sealed class InviteKurinFounderCommandHandler
         ICurrentUserContext currentUserContext,
         TimeProvider timeProvider,
         IOptions<KraiOptions> krai,
-        IBackendCache cache,
+        IBackendCacheService cache,
         ILogger<InviteKurinFounderCommandHandler> logger)
     {
         _unitOfWork = unitOfWork;

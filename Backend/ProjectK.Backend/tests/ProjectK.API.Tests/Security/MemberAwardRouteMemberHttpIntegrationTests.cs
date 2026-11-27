@@ -17,7 +17,7 @@ using ProjectK.API.Security;
 using ProjectK.API.Tests.TestHelpers;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -182,7 +182,7 @@ public class MemberAwardRouteMemberHttpIntegrationTests
             builder.Services.AddScoped<ICurrentPermissions, CurrentPermissionsService>();
             builder.Services.AddSingleton<IKurinAccessPolicyReader>(new FixedKurinAccessPolicyProvider());
             builder.Services.AddMemoryCache();
-            builder.Services.AddSingleton<IBackendCache, MemoryBackendCache>();
+            builder.Services.AddSingleton<IBackendCacheService, MemoryBackendCacheService>();
             builder.Services.AddControllers().AddApplicationPart(typeof(MemberAwardsController).Assembly);
 
             var app = builder.Build();

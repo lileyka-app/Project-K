@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.Extensions.Options;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
@@ -63,7 +64,7 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinks _links;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly KurinNumberOptions _numbers;
     private readonly KraiOptions _krai;
     private readonly IJournalModule _audit;
@@ -72,7 +73,7 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
     /// <summary>What the kurin's journal calls these settings.</summary>
     public const string Label = "Дані куреня";
 
-    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCache cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IJournalModule audit, IMembershipDirectory memberships)
+    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCacheService cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IJournalModule audit, IMembershipDirectory memberships)
     {
         _unitOfWork = unitOfWork;
         _links = links;

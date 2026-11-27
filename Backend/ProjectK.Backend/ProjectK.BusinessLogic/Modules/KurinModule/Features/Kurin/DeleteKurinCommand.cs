@@ -1,5 +1,6 @@
 using MediatR;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
@@ -19,9 +20,9 @@ public sealed class DeleteKurinCommand : IRequest<ServiceResult<Unit>>
 internal sealed class DeleteKurinCommandHandler : IRequestHandler<DeleteKurinCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly IDomainEventPublisher _events;
-    public DeleteKurinCommandHandler(IUnitOfWork unitOfWork, IBackendCache cache, IDomainEventPublisher events)
+    public DeleteKurinCommandHandler(IUnitOfWork unitOfWork, IBackendCacheService cache, IDomainEventPublisher events)
     {
         _unitOfWork = unitOfWork;
         _cache = cache;

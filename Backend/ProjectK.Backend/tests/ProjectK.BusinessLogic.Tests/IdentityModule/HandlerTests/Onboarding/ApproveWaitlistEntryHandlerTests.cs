@@ -3,7 +3,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -28,7 +29,7 @@ public class ApproveWaitlistEntryHandlerTests
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IKraiRepository> _krais = new();
     private readonly Mock<IAccountProvisioningService> _provisioning = new();
-    private readonly Mock<IBackendCache> _cache = new();
+    private readonly Mock<IBackendCacheService> _cache = new();
     private readonly Mock<IEmailService> _email = new();
     private readonly ApproveWaitlistEntryCommandHandler _handler;
     private Kurin? _openedKurin;

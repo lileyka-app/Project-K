@@ -1,7 +1,8 @@
 using Moq;
 using ProjectK.API.Tests.TestHelpers;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
@@ -154,12 +155,12 @@ public class SeniorYouthRecordAccessTests
         Assert.False(fourth.IsAllowed);
     }
 
-    private sealed class PassThroughCache : IBackendCache
+    private sealed class PassThroughCache : IBackendCacheService
     {
-        public Task<T> GetOrCreateAsync<T>(CachePolicy policy, string key, Func<CancellationToken, Task<T>> factory, CancellationToken cancellationToken, CacheScopeContext? scopeContext = null)
+        public Task<T> GetOrCreateAsync<T>(CachePolicyModel policy, string key, Func<CancellationToken, Task<T>> factory, CancellationToken cancellationToken, CacheScopeContextModel? scopeContext = null)
             => factory(cancellationToken);
 
-        public void Invalidate(CachePolicy policy) { }
+        public void Invalidate(CachePolicyModel policy) { }
 
         public void InvalidateByPrefix(string prefix) { }
     }

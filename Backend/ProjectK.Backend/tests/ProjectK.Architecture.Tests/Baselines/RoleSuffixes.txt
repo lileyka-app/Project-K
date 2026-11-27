@@ -1,6 +1,3 @@
-CachePolicy
-CacheScope
-CacheScopeContext
 CalendarFeedStore
 CardTokenSigner
 CatalogAward
@@ -22,13 +19,11 @@ ClosedXmlSpreadsheetReader
 ClosedXmlSpreadsheetWriter
 CompositePhotoReferenceReader
 DisabledPushQueue
-DomainEventNotification
 EfCoreUnitOfWorkTransaction
 GitHubProblemReporter
 GroupSilhouetteReferenceReader
 HttpCurrentUserContext
 IAccessChangeStore
-IBackendCache
 IBlobReadLinks
 ICalendarFeedStore
 ICurrentMember
@@ -50,14 +45,12 @@ IPhotoReferenceReader
 IReauthentication
 IResourceScopeReader
 IUnitOfWorkTransaction
-InProcessDomainEventPublisher
 KurinEmblemReferenceReader
 KurinNumberRange
 KurinReportPdfRenderer
 LifeStoryPdfRenderer
 LogProblemReporter
 MemberPhotoReferenceReader
-MemoryBackendCache
 PreparedBlobUpload
 ProbeProjectImageReferenceReader
 RequestTimingSnapshot

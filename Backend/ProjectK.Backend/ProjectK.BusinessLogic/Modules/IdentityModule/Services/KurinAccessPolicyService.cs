@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Models.IdentityModule;
@@ -14,10 +15,10 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 internal sealed class KurinAccessPolicyService : IKurinAccessPolicyReader
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly ILogger<KurinAccessPolicyService> _logger;
 
-    public KurinAccessPolicyService(IUnitOfWork unitOfWork, IBackendCache cache, ILogger<KurinAccessPolicyService> logger)
+    public KurinAccessPolicyService(IUnitOfWork unitOfWork, IBackendCacheService cache, ILogger<KurinAccessPolicyService> logger)
     {
         _unitOfWork = unitOfWork;
         _cache = cache;

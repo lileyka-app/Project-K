@@ -1,7 +1,8 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
@@ -17,10 +18,10 @@ public sealed record RenameKraiCommand(string Code, string Name) : IRequest<Serv
 internal sealed class RenameKraiCommandHandler : IRequestHandler<RenameKraiCommand, ServiceResult<KraiDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly ICatalogKraiNameService _catalogNames;
 
-    public RenameKraiCommandHandler(IUnitOfWork unitOfWork, IBackendCache cache, ICatalogKraiNameService catalogNames)
+    public RenameKraiCommandHandler(IUnitOfWork unitOfWork, IBackendCacheService cache, ICatalogKraiNameService catalogNames)
     {
         _unitOfWork = unitOfWork;
         _cache = cache;

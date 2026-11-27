@@ -2,7 +2,7 @@ using FluentAssertions;
 using MediatR;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -26,7 +26,7 @@ public class DeleteKurinHandlerTests
     private readonly Mock<ILeadershipRepository> _leadershipRepositoryMock;
     private readonly Mock<IMembershipRepository> _membershipRepositoryMock = new();
     private readonly Mock<IAppUserRepository> _usersMock = new();
-    private readonly Mock<IBackendCache> _cacheMock;
+    private readonly Mock<IBackendCacheService> _cacheMock;
 
     public DeleteKurinHandlerTests()
     {
@@ -34,7 +34,7 @@ public class DeleteKurinHandlerTests
         _unitOfWorkMock = new Mock<IUnitOfWork>();
         _memberRepositoryMock = new Mock<IMemberRepository>();
         _leadershipRepositoryMock = new Mock<ILeadershipRepository>();
-        _cacheMock = new Mock<IBackendCache>();
+        _cacheMock = new Mock<IBackendCacheService>();
 
         _unitOfWorkMock.Setup(uow => uow.Kurins).Returns(_kurinRepositoryMock.Object);
         _unitOfWorkMock.Setup(uow => uow.Memberships).Returns(_membershipRepositoryMock.Object);

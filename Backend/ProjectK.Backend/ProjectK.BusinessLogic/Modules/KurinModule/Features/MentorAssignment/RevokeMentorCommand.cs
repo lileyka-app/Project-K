@@ -1,5 +1,6 @@
 using MediatR;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -19,14 +20,14 @@ public sealed record RevokeMentorCommand(Guid MentorUserKey, Guid GroupKey) : IR
 internal sealed class RevokeMentorCommandHandler : IRequestHandler<RevokeMentorCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly IAccessChangeStore _accessChanges;
     private readonly IMemberModule _members;
     private readonly IJournalModule _audit;
 
     public RevokeMentorCommandHandler(
         IUnitOfWork unitOfWork,
-        IBackendCache cache,
+        IBackendCacheService cache,
         IAccessChangeStore accessChanges,
         IMemberModule members,
         IJournalModule audit)
