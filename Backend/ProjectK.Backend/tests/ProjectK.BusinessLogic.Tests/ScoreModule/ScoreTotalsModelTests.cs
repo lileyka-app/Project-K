@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Tests.ScoreModule;
 /// The rules of точкування, one by one. The period is October 2026:
 /// 31 days, and "today" is its last day unless a test says otherwise.
 /// </summary>
-public class ScoreLedgerTests
+public class ScoreTotalsModelTests
 {
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Sokoly = Guid.NewGuid();
@@ -37,7 +37,7 @@ public class ScoreLedgerTests
     private ScoreAlgorithm _algorithm = ScoreAlgorithm.Average;
     private DateOnly _today = new(2026, 10, 31);
 
-    private ScoreLedgerModel Ledger() =>
+    private ScoreTotalsModel Ledger() =>
         new(_algorithm, _today, _members, _moves, _rules, _rates, _events, _marks, _entries, _facts);
 
     private Guid Youth(Guid? group, DateOnly? joined = null, DateOnly? left = null)

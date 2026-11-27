@@ -39,7 +39,7 @@ internal static class ScoreEntryRules
         ScoreAccessService access,
         IAgendaModule agenda,
         IKraiModule profiles,
-        ScoreBookModel book,
+        KurinScoreModel book,
         UpsertScoreEntryRequest request,
         Guid? editingKey,
         CancellationToken cancellationToken)
@@ -76,7 +76,7 @@ internal static class ScoreEntryRules
         return null;
     }
 
-    private static ServiceResult<T>? ResolveGroup<T>(ScoreBookModel book, UpsertScoreEntryRequest request, out Guid? groupKey)
+    private static ServiceResult<T>? ResolveGroup<T>(KurinScoreModel book, UpsertScoreEntryRequest request, out Guid? groupKey)
     {
         groupKey = null;
         if (request.MembershipKey is { } membershipKey)
@@ -100,7 +100,7 @@ internal static class ScoreEntryRules
         return null;
     }
 
-    private static ServiceResult<T>? AlreadyGiven<T>(ScoreBookModel book, UpsertScoreEntryRequest request, Guid? editingKey, Guid positionKey, Guid eventKey, DateTime occurrenceStartUtc)
+    private static ServiceResult<T>? AlreadyGiven<T>(KurinScoreModel book, UpsertScoreEntryRequest request, Guid? editingKey, Guid positionKey, Guid eventKey, DateTime occurrenceStartUtc)
     {
         var already = book.Entries.FirstOrDefault(e =>
             e.ScoreEntryKey != editingKey
@@ -125,7 +125,7 @@ internal static class ScoreEntryRules
     public static ServiceResult<T> GivenMeanwhile<T>() =>
         ServiceResult<T>.Failure(ResultType.Conflict, ScoreErrors.ItemAlreadyGiven, "Someone else has just given it.");
 
-    public static void Apply(ScoreEntry entry, UpsertScoreEntryRequest request, ScoreBookModel book)
+    public static void Apply(ScoreEntry entry, UpsertScoreEntryRequest request, KurinScoreModel book)
     {
         entry.ScoreItemKey = request.ScoreItemKey;
         entry.Points = request.ScoreItemKey is { } itemKey

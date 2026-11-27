@@ -129,7 +129,7 @@ public class GetMyDutiesQueryTests
 
         var kurins = KurinDirectories.Over(_unitOfWork.Object);
         var agenda = Agendas.Over(_unitOfWork.Object, memberships.Object);
-        var books = new ScoreBookService(_score.Object, agenda, kurins, memberships.Object, members.Object, Mock.Of<IScoreFactService>(), _time);
+        var books = new KurinScoreService(_score.Object, agenda, kurins, memberships.Object, members.Object, Mock.Of<IScoreFactService>(), _time);
 
         var score = new BusinessLogic.Modules.ScoreModule.ScoreModule(new ScoreDutyService(books, agenda, Mock.Of<IKraiModule>(), kurins, _time), books);
         var dues = new BusinessLogic.Modules.DuesModule.DuesModule(

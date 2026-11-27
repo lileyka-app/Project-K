@@ -232,9 +232,9 @@ Infrastructure/Persistence/
 
 | Звідки | Вид | Приклад |
 |---|---|---|
-| з DI, має залежності (UoW, інший модуль, час) | `…Service` | `ScoreAccessService`, `ScoreBookService` |
+| з DI, має залежності (UoW, інший модуль, час) | `…Service` | `ScoreAccessService`, `KurinScoreService` |
 | ніхто не створює — static | `…Rules` | `ScoreEntryRules` (підписи теж тут) |
-| `new` з даних; може мати чисті методи, без залежностей | `…Model` | `ScoreLedgerModel.TotalFor(member)` |
+| `new` з даних; може мати чисті методи, без залежностей | `…Model` | `ScoreTotalsModel.TotalFor(member)` |
 
 Тож доменні іменники не пропадають — вони стають `…Model` з поведінкою. Клас, що має побічну дію
 (пише в UoW), — `…Service`, навіть коли без стану.

@@ -5,7 +5,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 /// <summary>
 /// The attendance part of a kurin's точкування alone: what a mark at an event is worth, which
 /// occurrences were marked, and which did not take place. For reads that never touch the ledger —
-/// three queries instead of the whole <see cref="ScoreBookModel"/>.
+/// three queries instead of the whole <see cref="KurinScoreModel"/>.
 /// </summary>
 internal sealed class ScoreAttendanceModel
 {

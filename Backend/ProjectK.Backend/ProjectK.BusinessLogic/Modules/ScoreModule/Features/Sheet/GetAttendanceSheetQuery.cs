@@ -26,7 +26,7 @@ public sealed record GetAttendanceSheetQuery(Guid KurinKey, Guid AgendaItemKey, 
 internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttendanceSheetQuery, ServiceResult<AttendanceSheetDto>>
 {
     private readonly ScoreAccessService _access;
-    private readonly ScoreBookService _books;
+    private readonly KurinScoreService _books;
     private readonly IAgendaModule _agenda;
     private readonly IKraiModule _profiles;
     private readonly IKurinTagVisibility _tags;
@@ -34,7 +34,7 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
 
     public GetAttendanceSheetQueryHandler(
         ScoreAccessService access,
-        ScoreBookService books,
+        KurinScoreService books,
         IAgendaModule agenda,
         IKraiModule profiles,
         IKurinTagVisibility tags,

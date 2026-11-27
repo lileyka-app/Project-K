@@ -12,8 +12,8 @@ using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
-/// <summary>Opens a kurin's <see cref="ScoreBookModel"/>: the one place that knows what a read needs.</summary>
-internal sealed class ScoreBookService
+/// <summary>Opens a kurin's <see cref="KurinScoreModel"/>: the one place that knows what a read needs.</summary>
+internal sealed class KurinScoreService
 {
     private readonly IUnitOfWork _score;
     private readonly IAgendaModule _agenda;
@@ -23,7 +23,7 @@ internal sealed class ScoreBookService
     private readonly IScoreFactService _facts;
     private readonly TimeProvider _time;
 
-    public ScoreBookService(
+    public KurinScoreService(
         IUnitOfWork score,
         IAgendaModule agenda,
         IKurinDirectory kurins,
@@ -41,7 +41,7 @@ internal sealed class ScoreBookService
         _time = time;
     }
 
-    public async Task<ScoreBookModel> OpenAsync(Guid kurinKey, CancellationToken cancellationToken)
+    public async Task<KurinScoreModel> OpenAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime);
         var settings = await _score.KurinScoreSettings.GetForKurinAsync(kurinKey, cancellationToken);
@@ -83,7 +83,7 @@ internal sealed class ScoreBookService
             .ToList();
 
         var algorithm = settings?.Algorithm ?? ScoreAlgorithm.Average;
-        var ledger = new ScoreLedgerModel(algorithm, today, youths, moves, rules, rates, eventCategories, attendances, entries, kurinFacts);
+        var ledger = new ScoreTotalsModel(algorithm, today, youths, moves, rules, rates, eventCategories, attendances, entries, kurinFacts);
 
         var firstDay = attendances.Select(a => DateOnly.FromDateTime(a.OccurrenceStartUtc))
             .Concat(entries.Select(e => e.OccurredOn))
@@ -91,7 +91,7 @@ internal sealed class ScoreBookService
             .DefaultIfEmpty(today)
             .Min();
 
-        return new ScoreBookModel(
+        return new KurinScoreModel(
             kurinKey, today, algorithm, ledger, inKurin,
             people.ToDictionary(p => p.MemberKey),
             MemberSummaryRules.ByAccount(people),

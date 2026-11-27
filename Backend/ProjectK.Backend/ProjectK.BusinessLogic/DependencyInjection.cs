@@ -170,7 +170,7 @@ public static class DependencyInjection
     private static void AddScoreModule(this IServiceCollection services)
     {
         services.AddScoped<ScoreAccessService>();
-        services.AddScoped<ScoreBookService>();
+        services.AddScoped<KurinScoreService>();
         services.AddScoped<IScoreFactService, ScoreFactService>();
         services.AddScoped<ScoreHistoryService>();
         services.AddScoped<ScoreDutyService>();

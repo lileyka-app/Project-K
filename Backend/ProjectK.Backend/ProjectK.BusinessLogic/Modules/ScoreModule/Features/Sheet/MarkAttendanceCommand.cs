@@ -45,7 +45,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
     private readonly IUnitOfWork _score;
     private readonly IAgendaModule _agenda;
     private readonly IMembershipDirectory _memberships;
-    private readonly ScoreBookService _books;
+    private readonly KurinScoreService _books;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
@@ -57,7 +57,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
         IUnitOfWork score,
         IAgendaModule agenda,
         IMembershipDirectory memberships,
-        ScoreBookService books,
+        KurinScoreService books,
         ICurrentUserContext currentUser,
         TimeProvider time,
         IKraiModule profiles,
@@ -113,7 +113,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
         var occurrenceStartUtc = occurrence.StartUtc;
         var results = new List<MarkAttendanceResultDto>();
         var now = _time.GetUtcNow().UtcDateTime;
-        ScoreBookModel? book = null;
+        KurinScoreModel? book = null;
 
         foreach (var membershipKey in request.Request.MembershipKeys.Distinct())
         {

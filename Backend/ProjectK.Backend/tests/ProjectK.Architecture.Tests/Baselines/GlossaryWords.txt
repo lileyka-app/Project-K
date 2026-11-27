@@ -105,11 +105,7 @@ RosterRow
 RowOutcome
 RowResult
 ScoreAccessService
-ScoreBookModel
-ScoreBookService
 ScoreGroupRowDto
-ScoreLedgerModel
-ScoreLineModel
 ScoreMemberRowDto
 ScoreSource
 SeniorYouthRecordService

@@ -15,16 +15,16 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 /// built from them. Every read — the table, a гурток's page, a person's tile — opens the book and
 /// takes what it needs, so they never disagree about a number.
 /// </summary>
-internal sealed class ScoreBookModel
+internal sealed class KurinScoreModel
 {
     private readonly IReadOnlyDictionary<Guid, MemberSummaryModel> _byMember;
     private readonly IReadOnlyDictionary<Guid, string> _byAccount;
 
-    internal ScoreBookModel(
+    internal KurinScoreModel(
         Guid kurinKey,
         DateOnly today,
         ScoreAlgorithm algorithm,
-        ScoreLedgerModel ledger,
+        ScoreTotalsModel ledger,
         IReadOnlyDictionary<Guid, KurinMembershipModel> memberships,
         IReadOnlyDictionary<Guid, MemberSummaryModel> byMember,
         IReadOnlyDictionary<Guid, string> byAccount,
@@ -57,7 +57,7 @@ internal sealed class ScoreBookModel
     public Guid KurinKey { get; }
     public DateOnly Today { get; }
     public ScoreAlgorithm Algorithm { get; }
-    public ScoreLedgerModel Ledger { get; }
+    public ScoreTotalsModel Ledger { get; }
 
     /// <summary>Every membership the kurin has had, youths and not, by key.</summary>
     public IReadOnlyDictionary<Guid, KurinMembershipModel> Memberships { get; }

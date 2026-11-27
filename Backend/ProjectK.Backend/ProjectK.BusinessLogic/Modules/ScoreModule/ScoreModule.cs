@@ -11,9 +11,9 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule;
 internal sealed class ScoreModule : IScoreModule
 {
     private readonly ScoreDutyService _duties;
-    private readonly ScoreBookService _books;
+    private readonly KurinScoreService _books;
 
-    public ScoreModule(ScoreDutyService duties, ScoreBookService books)
+    public ScoreModule(ScoreDutyService duties, KurinScoreService books)
     {
         _duties = duties;
         _books = books;

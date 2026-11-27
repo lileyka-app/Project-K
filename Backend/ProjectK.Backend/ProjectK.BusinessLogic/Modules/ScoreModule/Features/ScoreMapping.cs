@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features;
 internal static class ScoreMapping
 {
     /// <summary>An entry with its names read from <paramref name="book"/>; a person's points count for the гурток they stood in that day.</summary>
-    public static ScoreEntryDto ToDto(this ScoreEntry entry, ScoreBookModel book)
+    public static ScoreEntryDto ToDto(this ScoreEntry entry, KurinScoreModel book)
     {
         var groupKey = entry.GroupKey ?? (entry.MembershipKey is { } mk ? book.Ledger.GroupOn(mk, entry.OccurredOn) : null);
         return new ScoreEntryDto

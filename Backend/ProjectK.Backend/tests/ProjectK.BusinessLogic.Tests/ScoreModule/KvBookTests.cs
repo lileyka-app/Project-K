@@ -107,7 +107,7 @@ public class KvBookTests
         return user.Object;
     }
 
-    private ScoreBookService Books()
+    private KurinScoreService Books()
     {
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(d => d.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
@@ -119,7 +119,7 @@ public class KvBookTests
         unitOfWork.SetupGet(u => u.AgendaItems).Returns(new Mock<IAgendaItemRepository>().Object);
         IReadOnlyList<ScoreFactModel> none = [];
         var facts = Mock.Of<IScoreFactService>(f => f.ForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(none));
-        return new ScoreBookService(_score.Object, Agendas.Over(unitOfWork.Object), KurinDirectories.Over(unitOfWork.Object), memberships.Object, members.Object, facts, _time);
+        return new KurinScoreService(_score.Object, Agendas.Over(unitOfWork.Object), KurinDirectories.Over(unitOfWork.Object), memberships.Object, members.Object, facts, _time);
     }
 
     private Task<ServiceResult<Guid>> Write(int points, Guid? criterion, string? note = null) =>

@@ -17,20 +17,20 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 /// either way, points given to the гурток as a whole are added after and never divided.</item>
 /// </list>
 /// </summary>
-internal sealed class ScoreLedgerModel
+internal sealed class ScoreTotalsModel
 {
     private readonly ScoreAlgorithm _algorithm;
     private readonly DateOnly _today;
     private readonly IReadOnlyDictionary<Guid, ScoreMemberModel> _members;
     private readonly ILookup<Guid, ScoreGroupMove> _moves;
-    private readonly IReadOnlyList<ScoreLineModel> _lines;
+    private readonly IReadOnlyList<ScorePointsModel> _lines;
     private readonly IReadOnlyList<ScoreEntry> _groupEntries;
 
     /// <summary>
     /// Takes the kurin's rows as they are. <paramref name="eventCategories"/> is the group of each event
     /// a mark is for, null for an event with none.
     /// </summary>
-    public ScoreLedgerModel(
+    public ScoreTotalsModel(
         ScoreAlgorithm algorithm,
         DateOnly today,
         IEnumerable<ScoreMemberModel> members,
@@ -55,7 +55,7 @@ internal sealed class ScoreLedgerModel
         var standing = entries.Where(e => !e.IsDeleted).ToList();
         _groupEntries = standing.Where(e => e.GroupKey.HasValue && e.MembershipKey is null).ToList();
 
-        var lines = new List<ScoreLineModel>();
+        var lines = new List<ScorePointsModel>();
         foreach (var mark in attendances.Where(a => !a.IsRemoved && _members.ContainsKey(a.MembershipKey)))
         {
             var points = AttendancePoints(mark.AgendaItemKey, eventCategories, byItem, byCategory);
@@ -78,7 +78,7 @@ internal sealed class ScoreLedgerModel
     }
 
     /// <summary>Every point earned in the period, as it was earned.</summary>
-    public IEnumerable<ScoreLineModel> Lines(ScorePeriodModel period) => _lines.Where(l => period.Contains(l.On));
+    public IEnumerable<ScorePointsModel> Lines(ScorePeriodModel period) => _lines.Where(l => period.Contains(l.On));
 
     /// <summary>The гурток a youth stood in on a day; null for none.</summary>
     public Guid? GroupOn(Guid membershipKey, DateOnly day)
@@ -141,11 +141,11 @@ internal sealed class ScoreLedgerModel
             .ToList();
     }
 
-    private void Add(List<ScoreLineModel> lines, Guid membershipKey, ScoreSource source, int points, DateOnly on)
+    private void Add(List<ScorePointsModel> lines, Guid membershipKey, ScoreSource source, int points, DateOnly on)
     {
         if (points != 0)
         {
-            lines.Add(new ScoreLineModel(membershipKey, GroupOn(membershipKey, on), source, points, on));
+            lines.Add(new ScorePointsModel(membershipKey, GroupOn(membershipKey, on), source, points, on));
         }
     }
 

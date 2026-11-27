@@ -22,11 +22,11 @@ public sealed record GetMyScoreQuery : IRequest<ServiceResult<IReadOnlyList<MySc
 internal sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, ServiceResult<IReadOnlyList<MyScoreDto>>>
 {
     private readonly ICurrentMember _me;
-    private readonly ScoreBookService _books;
+    private readonly KurinScoreService _books;
     private readonly ICurrentUserContext _currentUser;
     private readonly IKurinDirectory _kurins;
 
-    public GetMyScoreQueryHandler(ICurrentMember me, ScoreBookService books, ICurrentUserContext currentUser, IKurinDirectory kurins)
+    public GetMyScoreQueryHandler(ICurrentMember me, KurinScoreService books, ICurrentUserContext currentUser, IKurinDirectory kurins)
     {
         _kurins = kurins;
         _me = me;

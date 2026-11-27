@@ -6,7 +6,7 @@ using ProjectK.Common.Entities.ScoreModule;
 namespace ProjectK.BusinessLogic.Tests.ScoreModule;
 
 /// <summary>What a mark is worth: the one rule shared by the whole book and the attendance-only read.</summary>
-public class ScoreAttendanceBookTests
+public class ScoreAttendanceWorthTests
 {
     private static readonly Guid Shodyny = Guid.NewGuid();
     private static readonly Guid Tabir = Guid.NewGuid();

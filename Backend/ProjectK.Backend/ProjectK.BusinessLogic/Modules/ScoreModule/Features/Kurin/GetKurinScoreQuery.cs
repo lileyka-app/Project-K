@@ -22,11 +22,11 @@ public sealed record GetKurinScoreQuery(Guid KurinKey, ScorePeriodRequest Period
 internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQuery, ServiceResult<KurinScoreDto>>
 {
     private readonly ScoreAccessService _access;
-    private readonly ScoreBookService _books;
+    private readonly KurinScoreService _books;
     private readonly IResourceAccessService _resourceAccess;
     private readonly IKurinDirectory _kurins;
 
-    public GetKurinScoreQueryHandler(ScoreAccessService access, ScoreBookService books, IResourceAccessService resourceAccess, IKurinDirectory kurins)
+    public GetKurinScoreQueryHandler(ScoreAccessService access, KurinScoreService books, IResourceAccessService resourceAccess, IKurinDirectory kurins)
     {
         _access = access;
         _books = books;
@@ -78,7 +78,7 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
     }
 
     /// <summary>Everyone in the kurin now, and anyone who has left but earned something in the period.</summary>
-    private static List<ScoreMemberRowDto> Members(ScoreBookModel book, ScorePeriodModel period)
+    private static List<ScoreMemberRowDto> Members(KurinScoreModel book, ScorePeriodModel period)
     {
         var scored = book.Ledger.Members(period).ToDictionary(p => p.MembershipKey);
         return book.CurrentYouths()

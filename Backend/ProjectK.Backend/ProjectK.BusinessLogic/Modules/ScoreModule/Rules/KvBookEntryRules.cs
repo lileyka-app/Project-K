@@ -24,7 +24,7 @@ internal static class KvBookEntryRules
         rules.RuleFor(r => r.OccurredOn).LessThanOrEqualTo(_ => DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime).AddDays(1));
     }
 
-    public static async Task<ServiceResult<T>?> CheckAsync<T>(IUnitOfWork score, ScoreBookModel book, UpsertKvBookEntryRequest request, CancellationToken cancellationToken)
+    public static async Task<ServiceResult<T>?> CheckAsync<T>(IUnitOfWork score, KurinScoreModel book, UpsertKvBookEntryRequest request, CancellationToken cancellationToken)
     {
         if (!book.Memberships.TryGetValue(request.MembershipKey, out var membership) || membership.Kind != MembershipKind.Youth)
         {

@@ -20,10 +20,10 @@ public sealed record GetGroupScoreQuery(Guid GroupKey, ScorePeriodRequest Period
 internal sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQuery, ServiceResult<GroupScoreDto>>
 {
     private readonly ScoreAccessService _access;
-    private readonly ScoreBookService _books;
+    private readonly KurinScoreService _books;
     private readonly IUnitOfWork _unitOfWork;
 
-    public GetGroupScoreQueryHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork unitOfWork)
+    public GetGroupScoreQueryHandler(ScoreAccessService access, KurinScoreService books, IUnitOfWork unitOfWork)
     {
         _access = access;
         _books = books;
