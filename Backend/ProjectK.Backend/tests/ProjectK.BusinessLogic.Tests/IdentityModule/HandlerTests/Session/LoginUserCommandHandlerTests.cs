@@ -24,7 +24,7 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Session;
 public class LoginUserCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
-    private readonly Mock<IRefreshTokenStoreService> _refreshTokensMock;
+    private readonly Mock<ISessionService> _refreshTokensMock;
     private readonly Mock<IAccessContextService> _accessMock = FakeAccessContext.Resolver();
     private readonly Mock<SignInManager<AppUser>> _signInManagerMock;
     private readonly Mock<IJwtService> _jwtServiceMock;
@@ -63,7 +63,7 @@ public class LoginUserCommandHandlerTests
             .ReturnsAsync((MemberSummaryModel?)null);
         _uowMock = new Mock<IUnitOfWork>();
 
-        _refreshTokensMock = new Mock<IRefreshTokenStoreService>();
+        _refreshTokensMock = new Mock<ISessionService>();
         _loginResponseService = new LoginResponseService(_accessMock.Object, _jwtServiceMock.Object, _memberDirectoryMock.Object, _refreshTokensMock.Object, new AccessSnapshotService(new PermissionService(new FixedKurinAccessPolicyProvider())));
         _handler = CreateHandler(_configurationMock.Object, Environments.Development);
     }

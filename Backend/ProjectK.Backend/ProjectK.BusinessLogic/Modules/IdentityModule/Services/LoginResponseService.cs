@@ -10,14 +10,14 @@ internal sealed class LoginResponseService : ILoginResponseService
     private readonly IAccessContextService _access;
     private readonly IJwtService _jwtService;
     private readonly IMemberModule _members;
-    private readonly IRefreshTokenStoreService _refreshTokens;
+    private readonly ISessionService _refreshTokens;
     private readonly IAccessSnapshotService _snapshots;
 
     public LoginResponseService(
         IAccessContextService access,
         IJwtService jwtService,
         IMemberModule members,
-        IRefreshTokenStoreService refreshTokens,
+        ISessionService refreshTokens,
         IAccessSnapshotService snapshots)
     {
         _access = access;

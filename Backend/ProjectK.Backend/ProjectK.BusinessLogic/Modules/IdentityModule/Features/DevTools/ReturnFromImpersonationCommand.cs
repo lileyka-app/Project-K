@@ -20,14 +20,14 @@ internal sealed class ReturnFromImpersonationCommandHandler : IRequestHandler<Re
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IJwtService _jwtService;
-    private readonly IRefreshTokenStoreService _refreshTokens;
+    private readonly ISessionService _refreshTokens;
     private readonly ILoginResponseService _loginResponseService;
     private readonly IActivityLogService _activityLogger;
 
     public ReturnFromImpersonationCommandHandler(
         UserManager<AppUser> userManager,
         IJwtService jwtService,
-        IRefreshTokenStoreService refreshTokens,
+        ISessionService refreshTokens,
         ILoginResponseService loginResponseService,
         IActivityLogService activityLogger)
     {

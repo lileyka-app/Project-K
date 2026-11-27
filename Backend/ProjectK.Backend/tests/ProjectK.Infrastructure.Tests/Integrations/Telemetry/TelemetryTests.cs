@@ -111,7 +111,7 @@ public class TelemetryTests
         db.Members.AddRange(Member("Ірина"), Member("Олег"));
         var recent = Guid.NewGuid();
         var monthly = Guid.NewGuid();
-        db.UserRefreshTokens.AddRange(
+        db.Sessions.AddRange(
             Session(recent, now.AddDays(-1)),
             Session(recent, now.AddDays(-2)),
             Session(monthly, now.AddDays(-20)),
@@ -185,7 +185,7 @@ public class TelemetryTests
 
     private static Member Member(string firstName) => new() { FirstName = firstName, LastName = "Тест", Email = $"{Guid.NewGuid():N}@example.com", PhoneNumber = "+420000000000" };
 
-    private static UserRefreshToken Session(Guid userId, DateTime created) =>
+    private static Session Session(Guid userId, DateTime created) =>
         new() { UserId = userId, Token = Guid.NewGuid().ToString(), ExpiresAtUtc = created.AddDays(30), CreatedDate = created };
 
     private sealed class RecordingHandler(string? answer) : HttpMessageHandler

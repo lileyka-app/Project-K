@@ -40,9 +40,9 @@ public sealed class LogoutUserCommand : IRequest<ServiceResult<Unit>>
 internal sealed class LogoutUserCommandHandler : IRequestHandler<LogoutUserCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
-    private readonly IRefreshTokenStoreService _refreshTokens;
+    private readonly ISessionService _refreshTokens;
 
-    public LogoutUserCommandHandler(UserManager<AppUser> userManager, IRefreshTokenStoreService refreshTokens)
+    public LogoutUserCommandHandler(UserManager<AppUser> userManager, ISessionService refreshTokens)
     {
         _userManager = userManager;
         _refreshTokens = refreshTokens;

@@ -4,11 +4,14 @@ using ProjectK.Common.Entities.IdentityModule;
 
 namespace ProjectK.Infrastructure.Persistence.Configurations.IdentityModule;
 
-internal sealed class UserRefreshTokenConfiguration : IEntityTypeConfiguration<UserRefreshToken>
+internal sealed class SessionConfiguration : IEntityTypeConfiguration<Session>
 {
-    public void Configure(EntityTypeBuilder<UserRefreshToken> builder)
+    public void Configure(EntityTypeBuilder<Session> builder)
     {
-        builder.HasKey(e => e.UserRefreshTokenKey);
+        // The glossary renamed the refresh token to a session; the table and its key keep their stored names.
+        builder.ToTable("UserRefreshTokens");
+        builder.HasKey(e => e.SessionKey);
+        builder.Property(e => e.SessionKey).HasColumnName("UserRefreshTokenKey");
         builder.Property(e => e.Token)
             .HasMaxLength(512)
             .IsRequired();

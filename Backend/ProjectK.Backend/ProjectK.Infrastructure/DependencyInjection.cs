@@ -72,7 +72,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
 
         services.AddScoped<IJwtService, JwtService>();
-        services.AddScoped<IRefreshTokenStoreService, RefreshTokenStoreService>();
+        services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<ICalendarFeedStore, CalendarFeedStore>();
         services.AddSingleton<IQrCodeService, QrCodeService>();
         services.AddSingleton<ICardTokenService, CardTokenSigner>();

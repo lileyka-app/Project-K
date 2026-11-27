@@ -21,14 +21,14 @@ public class SensitiveChangeRefreshTokenInvalidationTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
     private readonly Mock<IActivityLogService> _activityLoggerMock;
-    private readonly Mock<IRefreshTokenStoreService> _refreshTokensMock;
+    private readonly Mock<ISessionService> _refreshTokensMock;
     private readonly Mock<ILoginResponseService> _loginResponsesMock;
 
     public SensitiveChangeRefreshTokenInvalidationTests()
     {
         _userManagerMock = CreateUserManagerMock();
         _activityLoggerMock = new Mock<IActivityLogService>();
-        _refreshTokensMock = new Mock<IRefreshTokenStoreService>();
+        _refreshTokensMock = new Mock<ISessionService>();
         _loginResponsesMock = new Mock<ILoginResponseService>();
         _loginResponsesMock
             .Setup(f => f.CreateAsync(It.IsAny<AppUser>(), It.IsAny<CancellationToken>()))

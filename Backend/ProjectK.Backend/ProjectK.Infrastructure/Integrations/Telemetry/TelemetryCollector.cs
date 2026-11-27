@@ -57,7 +57,7 @@ internal sealed partial class TelemetryCollector
         // rows stay for 30 days (AuditCleanupBackgroundService), so the rows cover a month.
         var monthAgo = nowUtc.AddDays(-30);
         var weekAgo = nowUtc.AddDays(-7);
-        var sessions = _db.UserRefreshTokens.Where(t => t.CreatedDate >= monthAgo);
+        var sessions = _db.Sessions.Where(t => t.CreatedDate >= monthAgo);
         var active30 = await sessions.Select(t => t.UserId).Distinct().CountAsync(cancellationToken);
         var active7 = await sessions.Where(t => t.CreatedDate >= weekAgo).Select(t => t.UserId).Distinct().CountAsync(cancellationToken);
 

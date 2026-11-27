@@ -24,7 +24,7 @@ public sealed record GetSavedAccountsQuery(IReadOnlyList<string> SavedTokens, IR
 internal sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAccountsQuery, ServiceResult<SavedAccountsModel>>
 {
     private readonly ISavedSessionService _saved;
-    private readonly IRefreshTokenStoreService _refreshTokens;
+    private readonly ISessionService _refreshTokens;
     private readonly UserManager<AppUser> _userManager;
     private readonly IAccessContextService _access;
     private readonly IMemberModule _members;
@@ -32,7 +32,7 @@ internal sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAcc
 
     public GetSavedAccountsQueryHandler(
         ISavedSessionService saved,
-        IRefreshTokenStoreService refreshTokens,
+        ISessionService refreshTokens,
         UserManager<AppUser> userManager,
         IAccessContextService access,
         IMemberModule members,

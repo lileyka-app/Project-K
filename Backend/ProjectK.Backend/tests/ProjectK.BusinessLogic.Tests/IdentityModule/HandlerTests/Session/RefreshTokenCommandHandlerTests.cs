@@ -19,7 +19,7 @@ public class RefreshTokenCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
     private readonly Mock<IJwtService> _jwtServiceMock;
-    private readonly Mock<IRefreshTokenStoreService> _refreshTokensMock;
+    private readonly Mock<ISessionService> _refreshTokensMock;
     private readonly RefreshTokenCommandHandler _handler;
 
     public RefreshTokenCommandHandlerTests()
@@ -28,7 +28,7 @@ public class RefreshTokenCommandHandlerTests
         _userManagerMock = new Mock<UserManager<AppUser>>(
             userStoreMock.Object, null, null, null, null, null, null, null, null);
         _jwtServiceMock = new Mock<IJwtService>();
-        _refreshTokensMock = new Mock<IRefreshTokenStoreService>();
+        _refreshTokensMock = new Mock<ISessionService>();
         _handler = HandlerFor(FakeAccessContext.With());
     }
 
@@ -162,8 +162,8 @@ public class RefreshTokenCommandHandlerTests
     {
         // Revoked, expired and never-issued all look the same from here: the store answers null.
         _refreshTokensMock
-            .Setup(store => store.FindActiveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((UserRefreshToken?)null);
+            .Setup<Task<Common.Entities.IdentityModule.Session>>(store => store.FindActiveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync<ISessionService, Common.Entities.IdentityModule.Session>((Common.Entities.IdentityModule.Session?)null);
 
         var result = await _handler.Handle(new RefreshTokenCommand("spent-token"), CancellationToken.None);
 
@@ -198,7 +198,7 @@ public class RefreshTokenCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldReturnUnauthorized_WhenTheAccountIsGone()
     {
-        var session = new UserRefreshToken { UserId = Guid.NewGuid(), Token = "orphan" };
+        var session = new Common.Entities.IdentityModule.Session { UserId = Guid.NewGuid(), Token = "orphan" };
         _refreshTokensMock
             .Setup(store => store.FindActiveAsync(session.Token, It.IsAny<CancellationToken>()))
             .ReturnsAsync(session);
@@ -222,9 +222,9 @@ public class RefreshTokenCommandHandlerTests
         ActiveKurinKey = kurinKey
     };
 
-    private UserRefreshToken GivenActiveSession(string token, AppUser user)
+    private Common.Entities.IdentityModule.Session GivenActiveSession(string token, AppUser user)
     {
-        var session = new UserRefreshToken { UserId = user.Id, Token = token };
+        var session = new Common.Entities.IdentityModule.Session { UserId = user.Id, Token = token };
         _refreshTokensMock
             .Setup(store => store.FindActiveAsync(token, It.IsAny<CancellationToken>()))
             .ReturnsAsync(session);

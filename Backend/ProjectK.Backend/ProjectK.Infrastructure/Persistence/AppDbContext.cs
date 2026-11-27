@@ -78,7 +78,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<KurinJournalEntry> KurinJournalEntries { get; set; }
 
     public DbSet<WaitlistEntry> WaitlistEntries { get; set; }
-    public DbSet<UserRefreshToken> UserRefreshTokens { get; set; }
+    public DbSet<Session> Sessions { get; set; }
     public DbSet<CalendarFeed> CalendarFeeds { get; set; }
     public DbSet<AccountInvitation> AccountInvitations { get; set; }
     public DbSet<AppNotification> AppNotifications { get; set; }

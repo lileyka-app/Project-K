@@ -23,13 +23,13 @@ public sealed record SwitchSavedAccountCommand(
 internal sealed class SwitchSavedAccountCommandHandler : IRequestHandler<SwitchSavedAccountCommand, ServiceResult<SwitchedAccountModel>>
 {
     private readonly ISavedSessionService _saved;
-    private readonly IRefreshTokenStoreService _refreshTokens;
+    private readonly ISessionService _refreshTokens;
     private readonly UserManager<AppUser> _userManager;
     private readonly ILoginResponseService _loginResponses;
 
     public SwitchSavedAccountCommandHandler(
         ISavedSessionService saved,
-        IRefreshTokenStoreService refreshTokens,
+        ISessionService refreshTokens,
         UserManager<AppUser> userManager,
         ILoginResponseService loginResponses)
     {

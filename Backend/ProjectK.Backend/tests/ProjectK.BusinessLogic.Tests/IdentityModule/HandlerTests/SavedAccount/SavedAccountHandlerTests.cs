@@ -17,8 +17,8 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.SavedAccount;
 /// </summary>
 public class SavedAccountHandlerTests
 {
-    private readonly Mock<IRefreshTokenStoreService> _store = new();
-    private readonly Dictionary<string, UserRefreshToken> _sessions = new(StringComparer.Ordinal);
+    private readonly Mock<ISessionService> _store = new();
+    private readonly Dictionary<string, Common.Entities.IdentityModule.Session> _sessions = new(StringComparer.Ordinal);
     private readonly SavedSessionService _saved;
 
     public SavedAccountHandlerTests()
@@ -144,7 +144,7 @@ public class SavedAccountHandlerTests
 
     private string GivenSession(string token, Guid userId)
     {
-        _sessions[token] = new UserRefreshToken { Token = token, UserId = userId, ExpiresAtUtc = DateTime.UtcNow.AddDays(7) };
+        _sessions[token] = new Common.Entities.IdentityModule.Session { Token = token, UserId = userId, ExpiresAtUtc = DateTime.UtcNow.AddDays(7) };
         return token;
     }
 }

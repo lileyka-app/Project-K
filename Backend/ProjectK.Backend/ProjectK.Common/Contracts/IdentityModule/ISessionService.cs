@@ -6,13 +6,13 @@ namespace ProjectK.Common.Contracts.IdentityModule;
 /// The signed-in sessions of an account. Declared here so BusinessLogic can hand out and end sessions
 /// without knowing they are rows in a table.
 /// </summary>
-public interface IRefreshTokenStoreService
+public interface ISessionService
 {
     /// <summary>Records a new session. Existing ones are left alone — that is the point.</summary>
     Task IssueAsync(Guid userId, string token, DateTime expiresAtUtc, CancellationToken cancellationToken = default);
 
     /// <summary>The session this token belongs to, if it is neither revoked nor expired.</summary>
-    Task<UserRefreshToken?> FindActiveAsync(string token, CancellationToken cancellationToken = default);
+    Task<Session?> FindActiveAsync(string token, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Ends one session, leaving the account's other sessions signed in. Answers whether this call is

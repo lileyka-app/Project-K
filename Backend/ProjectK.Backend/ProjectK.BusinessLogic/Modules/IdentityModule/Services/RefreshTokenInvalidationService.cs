@@ -23,10 +23,10 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// </summary>
 internal sealed class RefreshTokenInvalidationService
 {
-    private readonly IRefreshTokenStoreService _refreshTokens;
+    private readonly ISessionService _refreshTokens;
     private readonly IDomainEventPublisher _events;
 
-    public RefreshTokenInvalidationService(IRefreshTokenStoreService refreshTokens, IDomainEventPublisher events)
+    public RefreshTokenInvalidationService(ISessionService refreshTokens, IDomainEventPublisher events)
     {
         _refreshTokens = refreshTokens;
         _events = events;

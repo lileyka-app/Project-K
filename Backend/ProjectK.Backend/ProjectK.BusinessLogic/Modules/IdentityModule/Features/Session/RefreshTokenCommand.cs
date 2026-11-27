@@ -25,14 +25,14 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IJwtService _jwtService;
-    private readonly IRefreshTokenStoreService _refreshTokens;
+    private readonly ISessionService _refreshTokens;
     private readonly IAccessContextService _access;
     private readonly IAccessSnapshotService _snapshots;
 
     public RefreshTokenCommandHandler(
         UserManager<AppUser> userManager,
         IJwtService jwtService,
-        IRefreshTokenStoreService refreshTokens,
+        ISessionService refreshTokens,
         IAccessContextService access,
         IAccessSnapshotService snapshots)
     {

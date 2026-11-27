@@ -11,9 +11,9 @@ namespace ProjectK.Common.Entities.IdentityModule;
 /// several places, and lets one of them be ended without touching the others.
 /// </para>
 /// </summary>
-public class UserRefreshToken : Entity
+public class Session : Entity
 {
-    public Guid UserRefreshTokenKey { get; set; } = Guid.NewGuid();
+    public Guid SessionKey { get; set; } = Guid.NewGuid();
 
     public Guid UserId { get; set; }
 

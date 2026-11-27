@@ -8,9 +8,9 @@ internal sealed class SavedSessionService : ISavedSessionService
     /// <summary>Enough for a work account and an admin one with room to spare; keeps the cookie small.</summary>
     public const int MaxAccounts = 5;
 
-    private readonly IRefreshTokenStoreService _refreshTokens;
+    private readonly ISessionService _refreshTokens;
 
-    public SavedSessionService(IRefreshTokenStoreService refreshTokens)
+    public SavedSessionService(ISessionService refreshTokens)
     {
         _refreshTokens = refreshTokens;
     }

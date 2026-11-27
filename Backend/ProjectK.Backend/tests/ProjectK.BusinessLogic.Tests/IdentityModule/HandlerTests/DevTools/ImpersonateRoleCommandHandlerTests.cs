@@ -33,7 +33,7 @@ public class ImpersonateRoleCommandHandlerTests
     private readonly Mock<IJwtService> _jwt = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IActivityLogService> _activityLogger = new();
-    private readonly Mock<IRefreshTokenStoreService> _refreshTokens = new();
+    private readonly Mock<ISessionService> _refreshTokens = new();
     private readonly Guid _adminKey = Guid.NewGuid();
     private readonly Guid _kurinKey = Guid.NewGuid();
 

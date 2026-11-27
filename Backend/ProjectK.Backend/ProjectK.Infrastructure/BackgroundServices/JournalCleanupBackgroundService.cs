@@ -116,7 +116,7 @@ public class JournalCleanupBackgroundService : BackgroundService
         // 5. Cleanup ended sessions: revoked a while ago, or expired on their own. A live session
         // is never touched — only rows that can no longer authenticate anyone.
         var sessionRetentionDate = now.AddDays(-EndedSessionRetentionDays);
-        var deletedSessions = await dbContext.UserRefreshTokens
+        var deletedSessions = await dbContext.Sessions
             .Where(session =>
                 (session.RevokedAtUtc.HasValue && session.RevokedAtUtc < sessionRetentionDate) ||
                 session.ExpiresAtUtc < sessionRetentionDate)

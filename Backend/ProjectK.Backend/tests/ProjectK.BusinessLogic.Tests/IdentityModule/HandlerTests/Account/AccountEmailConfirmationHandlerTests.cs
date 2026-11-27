@@ -21,7 +21,7 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Account;
 public class AccountEmailConfirmationHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
-    private readonly Mock<IRefreshTokenStoreService> _refreshTokensMock = new();
+    private readonly Mock<ISessionService> _refreshTokensMock = new();
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
     private readonly Mock<IDomainEventPublisher> _eventsMock = new();
     private readonly Mock<IMediator> _mediatorMock = new();

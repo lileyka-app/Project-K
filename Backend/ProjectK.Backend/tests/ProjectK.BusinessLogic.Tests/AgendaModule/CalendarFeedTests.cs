@@ -263,7 +263,7 @@ public class CalendarFeedTests
     [Fact]
     public async Task EndingSessions_RevokesThemAndAnnouncesIt()
     {
-        var refreshTokens = new Mock<IRefreshTokenStoreService>();
+        var refreshTokens = new Mock<ISessionService>();
         var events = new Mock<IDomainEventPublisher>();
 
         await Revocations.Of(refreshTokens.Object, events.Object).RevokeRefreshTokenAsync(new AppUser { Id = User });

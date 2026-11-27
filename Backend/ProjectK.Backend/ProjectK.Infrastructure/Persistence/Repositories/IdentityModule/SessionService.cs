@@ -6,13 +6,13 @@ using ProjectK.Infrastructure.Persistence;
 namespace ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
 
 /// <inheritdoc />
-public sealed class RefreshTokenStoreService : IRefreshTokenStoreService
+public sealed class SessionService : ISessionService
 {
     private readonly AppDbContext _context;
     private readonly DbContextOptions<AppDbContext> _options;
     private readonly TimeProvider _timeProvider;
 
-    public RefreshTokenStoreService(
+    public SessionService(
         AppDbContext context,
         DbContextOptions<AppDbContext> options,
         TimeProvider timeProvider)
@@ -39,7 +39,7 @@ public sealed class RefreshTokenStoreService : IRefreshTokenStoreService
     {
         await using var context = new AppDbContext(_options);
 
-        context.UserRefreshTokens.Add(new UserRefreshToken
+        context.Sessions.Add(new Session
         {
             UserId = userId,
             Token = token,
@@ -49,11 +49,11 @@ public sealed class RefreshTokenStoreService : IRefreshTokenStoreService
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public Task<UserRefreshToken?> FindActiveAsync(string token, CancellationToken cancellationToken = default)
+    public Task<Session?> FindActiveAsync(string token, CancellationToken cancellationToken = default)
     {
         var now = _timeProvider.GetUtcNow().UtcDateTime;
 
-        return _context.UserRefreshTokens
+        return _context.Sessions
             .FirstOrDefaultAsync(
                 session => session.Token == token
                     && session.RevokedAtUtc == null
@@ -67,7 +67,7 @@ public sealed class RefreshTokenStoreService : IRefreshTokenStoreService
 
         // One statement, so the "still active?" test and the write cannot be separated: whoever the
         // database counts as having updated the row is the one that spent the token.
-        var revoked = await _context.UserRefreshTokens
+        var revoked = await _context.Sessions
             .Where(session => session.Token == token && session.RevokedAtUtc == null)
             .ExecuteUpdateAsync(
                 session => session.SetProperty(row => row.RevokedAtUtc, now),
@@ -80,7 +80,7 @@ public sealed class RefreshTokenStoreService : IRefreshTokenStoreService
     {
         var now = _timeProvider.GetUtcNow().UtcDateTime;
 
-        await _context.UserRefreshTokens
+        await _context.Sessions
             .Where(session => session.UserId == userId && session.RevokedAtUtc == null)
             .ExecuteUpdateAsync(
                 session => session.SetProperty(row => row.RevokedAtUtc, now),

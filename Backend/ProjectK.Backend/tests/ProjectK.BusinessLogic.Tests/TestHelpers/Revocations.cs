@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 internal static class Revocations
 {
     public static RefreshTokenInvalidationService Of(
-        IRefreshTokenStoreService refreshTokens,
+        ISessionService refreshTokens,
         IDomainEventPublisher? events = null) =>
         new(refreshTokens, events ?? new Mock<IDomainEventPublisher>().Object);
 }

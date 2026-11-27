@@ -57,7 +57,6 @@ IMembershipDirectory
 IOfficeDirectory
 IPhotoReferenceReader
 IProbesAndBadgesAccessService
-IRefreshTokenStoreService
 IResourceAccessService
 IResourceScopeReader
 KraiCardFieldsDocumentDto
@@ -102,7 +101,6 @@ ProbeSummaryDto
 ProbesAndBadgesAccessService
 PushRouteRules
 RecordScoreGroupMoveEventHandler
-RefreshTokenStoreService
 RequestTimingSnapshot
 ResourceAccessDecisionModel
 ResourceAccessInstrumentationService
@@ -125,6 +123,4 @@ SetKurinAccessPolicyCommandHandler
 SetKurinAccessPolicyRequest
 SheetRowDto
 StaleRowException
-UserRefreshToken
-UserRefreshTokenConfiguration
 WaitlistEntrySource
