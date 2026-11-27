@@ -1,14 +1,14 @@
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 
-namespace ProjectK.Common.Contracts.IdentityModule;
+namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <summary>
 /// The current request's permissions in the kurin its token is scoped to, the kurin's policy
 /// included. Worked out once per request and kept: every check of one request sees the same answer,
 /// and a policy saved a moment ago is seen by the very next request with the same token.
 /// </summary>
-public interface ICurrentPermissions
+internal interface ICurrentPermissionsService
 {
     /// <summary>Every permission the caller holds here.</summary>
     Task<IReadOnlyCollection<PermissionModel>> GetAsync(CancellationToken cancellationToken = default);

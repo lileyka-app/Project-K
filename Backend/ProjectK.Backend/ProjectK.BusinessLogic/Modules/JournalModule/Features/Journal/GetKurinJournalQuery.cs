@@ -37,23 +37,20 @@ public sealed record GetKurinJournalQuery(
 internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJournalQuery, ServiceResult<KurinJournalPageDto>>
 {
     private readonly ICurrentUserContext _currentUser;
-    private readonly ICurrentPermissions _permissions;
-    private readonly IResourceScopeReader _scopeReader;
+    private readonly IIdentityModule _permissions;
     private readonly ICurrentMember _currentMember;
     private readonly IKurinJournalRepository _journal;
     private readonly IProbesAndBadgesModule _probesAndBadges;
 
     public GetKurinJournalQueryHandler(
         ICurrentUserContext currentUser,
-        ICurrentPermissions permissions,
+        IIdentityModule permissions,
         IUnitOfWork unitOfWork,
         ICurrentMember currentMember,
-        IProbesAndBadgesModule probesAndBadges,
-        IResourceScopeReader scopeReader)
+        IProbesAndBadgesModule probesAndBadges)
     {
         _currentUser = currentUser;
         _permissions = permissions;
-        _scopeReader = scopeReader;
         _currentMember = currentMember;
         _journal = unitOfWork.KurinJournal;
         _probesAndBadges = probesAndBadges;
@@ -87,7 +84,7 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
                 return ServiceResult<KurinJournalPageDto>.Failure(ResultType.Unauthorized, JournalErrors.Unauthorized, "The session has no user.");
             }
 
-            var ledGroups = await _scopeReader.GetLedGroupKeysAsync(userKey, request.KurinKey, cancellationToken);
+            var ledGroups = await _permissions.GetLedGroupKeysAsync(userKey, request.KurinKey, cancellationToken);
             var self = await _currentMember.FindAsync(cancellationToken);
             visibility = new JournalVisibilityModel(ledGroups, self?.MemberKey);
         }

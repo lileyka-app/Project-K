@@ -22,7 +22,7 @@ public sealed record GetMyGroupsQuery : IRequest<ServiceResult<IReadOnlyList<MyG
 internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery, ServiceResult<IReadOnlyList<MyGroupDto>>>
 {
     private readonly ICurrentMember _me;
-    private readonly IResourceScopeReader _scopeReader;
+    private readonly IIdentityModule _scopeReader;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinkService _links;
     private readonly ICurrentUserContext _currentUser;
@@ -34,7 +34,7 @@ internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery
         IUnitOfWork unitOfWork,
         IBlobReadLinkService links,
         ICurrentUserContext currentUser,
-        IResourceScopeReader scopeReader)
+        IIdentityModule scopeReader)
     {
         _me = me;
         _offices = offices;

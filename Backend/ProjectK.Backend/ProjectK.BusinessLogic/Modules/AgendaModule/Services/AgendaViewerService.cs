@@ -20,13 +20,13 @@ internal sealed class AgendaViewerService
     private readonly ICurrentMember _currentMember;
     private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
-    private readonly IResourceScopeReader _scopeReader;
+    private readonly IIdentityModule _scopeReader;
 
     public AgendaViewerService(
         ICurrentMember currentMember,
         IKurinModule memberships,
         IMemberModule members,
-        IResourceScopeReader scopeReader)
+        IIdentityModule scopeReader)
     {
         _currentMember = currentMember;
         _kurin = memberships;

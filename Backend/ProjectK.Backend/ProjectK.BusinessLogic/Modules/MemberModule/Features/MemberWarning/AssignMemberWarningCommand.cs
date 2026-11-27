@@ -42,14 +42,14 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IResourceAccessService _access;
+    private readonly IIdentityModule _access;
     private readonly IJournalModule _audit;
 
     public AssignMemberWarningCommandHandler(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
-        IResourceAccessService access,
+        IIdentityModule access,
         IJournalModule audit)
     {
         _unitOfWork = unitOfWork;

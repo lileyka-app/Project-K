@@ -5,7 +5,7 @@ using ProjectK.Common.Contracts.IdentityModule;
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <inheritdoc />
-internal sealed class AccessChangeStoreService : IAccessChangeStore
+internal sealed class AccessChangeService : IAccessChangeService
 {
     private const int DefaultTokenMinutes = 10;
 
@@ -18,7 +18,7 @@ internal sealed class AccessChangeStoreService : IAccessChangeStore
     private readonly TimeProvider _time;
     private readonly TimeSpan _retention;
 
-    public AccessChangeStoreService(TimeProvider time, IConfiguration configuration)
+    public AccessChangeService(TimeProvider time, IConfiguration configuration)
     {
         _time = time;
         var minutes = int.TryParse(configuration["Jwt:ExpiresInMinutes"], out var configured) && configured > 0

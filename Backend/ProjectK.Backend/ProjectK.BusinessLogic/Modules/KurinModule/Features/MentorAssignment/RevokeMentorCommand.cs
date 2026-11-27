@@ -21,14 +21,14 @@ internal sealed class RevokeMentorCommandHandler : IRequestHandler<RevokeMentorC
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBackendCacheService _cache;
-    private readonly IAccessChangeStore _accessChanges;
+    private readonly IIdentityModule _accessChanges;
     private readonly IMemberModule _members;
     private readonly IJournalModule _audit;
 
     public RevokeMentorCommandHandler(
         IUnitOfWork unitOfWork,
         IBackendCacheService cache,
-        IAccessChangeStore accessChanges,
+        IIdentityModule accessChanges,
         IMemberModule members,
         IJournalModule audit)
     {

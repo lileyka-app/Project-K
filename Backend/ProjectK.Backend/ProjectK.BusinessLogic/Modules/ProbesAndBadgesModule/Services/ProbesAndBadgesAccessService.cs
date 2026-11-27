@@ -11,13 +11,13 @@ internal sealed class ProbesAndBadgesAccessService : IProbesAndBadgesAccessServi
     private readonly IMemberProbeSequenceService _line;
     private readonly IMemberModule _members;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IResourceAccessService _access;
+    private readonly IIdentityModule _access;
 
     public ProbesAndBadgesAccessService(
         IMemberProbeSequenceService line,
         IMemberModule members,
         ICurrentUserContext currentUser,
-        IResourceAccessService access)
+        IIdentityModule access)
     {
         _line = line;
         _members = members;

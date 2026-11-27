@@ -30,7 +30,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
     private readonly IDuesChargeService _accrual;
     private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
-    private readonly IResourceAccessService _resourceAccess;
+    private readonly IIdentityModule _resourceAccess;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
     private readonly DuesAccountRowService _rows;
@@ -43,7 +43,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
         IDuesChargeService accrual,
         IKurinModule memberships,
         IMemberModule members,
-        IResourceAccessService resourceAccess,
+        IIdentityModule resourceAccess,
         TimeProvider time,
         IKraiModule profiles,
         DuesAccountRowService rows, DuesNameService names, DuesKraiService krai)

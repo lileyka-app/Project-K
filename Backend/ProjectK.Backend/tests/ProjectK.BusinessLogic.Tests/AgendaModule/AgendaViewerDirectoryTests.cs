@@ -51,7 +51,7 @@ public class AgendaViewerDirectoryTests
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.SetupGet(u => u.Leaderships).Returns(leaderships.Object);
         unitOfWork.SetupGet(u => u.KurinTags).Returns(TestHelpers.NoKurinTags.Repository());
-        return new AgendaViewerService(new CurrentMemberService(user.Object, members.Object, _offices.Object), _offices.Object, members.Object, ScopeFacts.Reader(_scopeReader.Object));
+        return new AgendaViewerService(new CurrentMemberService(user.Object, members.Object, _offices.Object), _offices.Object, members.Object, ScopeFacts.Door(_scopeReader.Object));
     }
 
     private void StandIn(Guid kurin, int number, Guid? group, MembershipKind kind = MembershipKind.Youth) =>

@@ -20,9 +20,8 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKurinModule _kurin;
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly IResourceScopeReader _scopeReader;
     private readonly IBlobReadLinkService _links;
-    private readonly ICurrentPermissions _permissions;
+    private readonly IIdentityModule _permissions;
     private readonly IKurinJournalRepository _journal;
 
     public GetBadgeReviewQueueQueryHandler(
@@ -30,13 +29,11 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
         IKurinModule memberships,
         ICurrentUserContext currentUserContext,
         IBlobReadLinkService links,
-        ICurrentPermissions permissions,
-        IResourceScopeReader scopeReader)
+        IIdentityModule permissions)
     {
         _unitOfWork = unitOfWork;
         _kurin = memberships;
         _currentUserContext = currentUserContext;
-        _scopeReader = scopeReader;
         _links = links;
         _permissions = permissions;
         _journal = unitOfWork.KurinJournal;
@@ -61,7 +58,7 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
             {
                 return ServiceResult<IEnumerable<BadgeProgressDto>>.Failure(ResultType.Unauthorized, ProbesAndBadgesErrors.Unauthorized, "No one is signed in.");
             }
-            allowedGroupKeys = await _scopeReader.GetLedGroupKeysAsync(_currentUserContext.UserId.Value, request.KurinKey, cancellationToken);
+            allowedGroupKeys = await _permissions.GetLedGroupKeysAsync(_currentUserContext.UserId.Value, request.KurinKey, cancellationToken);
         }
 
         var membersInKurin = await _kurin.GetMembersInKurinAsync(request.KurinKey, cancellationToken);

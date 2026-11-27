@@ -73,7 +73,7 @@ public class AgendaAccessAuthorizeTargetTests
 
         var permissions = new CurrentPermissionsService(user.Object, _policies);
         var resourceAccess = new ResourceAccessService(UnitOfWorks.WithScopes(_scopes.Object), user.Object, new PassThroughBackendCache(), permissions);
-        return new AgendaAccessService(user.Object, UnitOfWorks.WithScopes(_scopes.Object), _tags.Object, resourceAccess, permissions, ScopeFacts.Reader(_scopes.Object));
+        return new AgendaAccessService(user.Object, UnitOfWorks.WithScopes(_scopes.Object), _tags.Object, IdentityDoor.Over(access: resourceAccess, permissions: permissions, scopes: ScopeFacts.Reader(_scopes.Object)));
     }
 
     private static AgendaTargetRequest Target(AgendaTargetType type, Guid key) => new() { TargetType = type, TargetKey = key };

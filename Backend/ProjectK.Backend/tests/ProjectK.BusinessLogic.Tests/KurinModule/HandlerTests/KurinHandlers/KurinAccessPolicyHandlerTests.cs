@@ -25,7 +25,7 @@ public class KurinAccessPolicyHandlerTests
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IBackendCacheService> _cache = new();
-    private readonly Mock<IAccessChangeStore> _accessChanges = new();
+    private readonly Mock<IIdentityModule> _accessChanges = new();
     private readonly KurinAccessPolicyService _provider;
     private readonly Kurin _kurin = new(5);
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
@@ -64,14 +64,14 @@ public class KurinAccessPolicyHandlerTests
     private static AccessPolicyCellDto Cell(KurinAccessPolicyDto dto, KurinCapability capability, PolicyAudience audience) =>
         dto.Capabilities.Single(row => row.Key == capability).Cells.Single(cell => cell.Audience == audience);
 
-    private SetKurinAccessPolicyCommandHandler SetHandler() => new(_unitOfWork.Object, _provider, _accessChanges.Object, _journal.Audit);
+    private SetKurinAccessPolicyCommandHandler SetHandler() => new(_unitOfWork.Object, IdentityDoor.Over(_accessChanges.Object, policies: _provider), _journal.Audit);
 
     [Fact]
     public async Task Get_GivesEveryCell_WithItsDefaultAndLock()
     {
         _kurin.AccessPolicy = """{"v":1,"grants":{"SeeContacts":{"Youth":"None"}}}""";
 
-        var result = await new GetKurinAccessPolicyQueryHandler(_unitOfWork.Object, _provider)
+        var result = await new GetKurinAccessPolicyQueryHandler(_unitOfWork.Object, IdentityDoor.Over(policies: _provider))
             .Handle(new GetKurinAccessPolicyQuery(_kurin.KurinKey), default);
 
         result.Type.Should().Be(ResultType.Success);
@@ -93,7 +93,7 @@ public class KurinAccessPolicyHandlerTests
     [Fact]
     public async Task Get_AMissingKurin_IsNotFound()
     {
-        var result = await new GetKurinAccessPolicyQueryHandler(_unitOfWork.Object, _provider)
+        var result = await new GetKurinAccessPolicyQueryHandler(_unitOfWork.Object, IdentityDoor.Over(policies: _provider))
             .Handle(new GetKurinAccessPolicyQuery(Guid.NewGuid()), default);
 
         result.Type.Should().Be(ResultType.NotFound);
@@ -103,7 +103,7 @@ public class KurinAccessPolicyHandlerTests
     [Fact]
     public async Task Set_StoresOnlyWhatDiffersFromTheDefaults_DropsTheCache_AndMarksTheKurin()
     {
-        var current = await new GetKurinAccessPolicyQueryHandler(_unitOfWork.Object, _provider)
+        var current = await new GetKurinAccessPolicyQueryHandler(_unitOfWork.Object, IdentityDoor.Over(policies: _provider))
             .Handle(new GetKurinAccessPolicyQuery(_kurin.KurinKey), default);
         var matrix = Echo(current.Data!);
         matrix["SeeBirthDate"] = new Dictionary<string, string?>(matrix["SeeBirthDate"]) { ["Youth"] = "OwnGroup", ["Hurtkovyy"] = "OwnGroup" };
@@ -132,7 +132,7 @@ public class KurinAccessPolicyHandlerTests
     [Fact]
     public async Task Set_TheSameMatrixAgain_RecordsNothing()
     {
-        var current = await new GetKurinAccessPolicyQueryHandler(_unitOfWork.Object, _provider)
+        var current = await new GetKurinAccessPolicyQueryHandler(_unitOfWork.Object, IdentityDoor.Over(policies: _provider))
             .Handle(new GetKurinAccessPolicyQuery(_kurin.KurinKey), default);
 
         await SetHandler().Handle(new SetKurinAccessPolicyCommand(_kurin.KurinKey, Echo(current.Data!)), default);

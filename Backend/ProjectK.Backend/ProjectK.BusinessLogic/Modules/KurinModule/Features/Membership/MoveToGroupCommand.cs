@@ -22,7 +22,7 @@ public sealed record MoveToGroupCommand(Guid MemberKey, Guid KurinKey, Guid? Gro
 internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IAccessChangeStore _accessChanges;
+    private readonly IIdentityModule _accessChanges;
     private readonly IDomainEventPublisher _events;
     private readonly IMemberModule _members;
     private readonly IJournalModule _audit;
@@ -31,7 +31,7 @@ internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCom
     public MoveToGroupCommandHandler(
         IUnitOfWork unitOfWork,
         IDomainEventPublisher events,
-        IAccessChangeStore accessChanges,
+        IIdentityModule accessChanges,
         IMemberModule members,
         IJournalModule audit,
         ICurrentUserContext currentUser)

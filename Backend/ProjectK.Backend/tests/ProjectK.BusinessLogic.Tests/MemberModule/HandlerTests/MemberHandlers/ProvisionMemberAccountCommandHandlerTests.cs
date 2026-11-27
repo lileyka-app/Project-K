@@ -21,7 +21,7 @@ public class ProvisionMemberAccountCommandHandlerTests
     private readonly Mock<IUnitOfWork> _kurinDataMock = new();
     private readonly Mock<IMembershipRepository> _membershipsMock = new();
     private readonly Mock<IKurinRepository> _kurinsMock = new();
-    private readonly Mock<IAccountProvisioningService> _accountProvisioningMock = new();
+    private readonly Mock<IIdentityModule> _accountProvisioningMock = new();
     private readonly Mock<IEmailService> _emailServiceMock = new();
     private readonly ProvisionMemberAccountCommandHandler _handler;
 

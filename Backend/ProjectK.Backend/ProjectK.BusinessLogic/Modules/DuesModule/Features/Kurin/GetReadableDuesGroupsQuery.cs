@@ -17,10 +17,10 @@ public sealed record GetReadableDuesGroupsQuery(Guid KurinKey) : IRequest<Servic
 internal sealed class GetReadableDuesGroupsQueryHandler : IRequestHandler<GetReadableDuesGroupsQuery, ServiceResult<IReadOnlyList<DuesGroupLinkDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IResourceAccessService _resourceAccess;
+    private readonly IIdentityModule _resourceAccess;
     private readonly ICurrentUserContext _currentUser;
 
-    public GetReadableDuesGroupsQueryHandler(IUnitOfWork unitOfWork, IResourceAccessService resourceAccess, ICurrentUserContext currentUser)
+    public GetReadableDuesGroupsQueryHandler(IUnitOfWork unitOfWork, IIdentityModule resourceAccess, ICurrentUserContext currentUser)
     {
         _unitOfWork = unitOfWork;
         _resourceAccess = resourceAccess;

@@ -21,21 +21,18 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
-    private readonly ICurrentPermissions _permissions;
-    private readonly IResourceScopeReader _scopeReader;
+    private readonly IIdentityModule _permissions;
     private readonly IBackendCacheService _cache;
 
     public KurinTagVisibilityService(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUser,
-        ICurrentPermissions permissions,
-        IBackendCacheService cache,
-        IResourceScopeReader scopeReader)
+        IIdentityModule permissions,
+        IBackendCacheService cache)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
         _permissions = permissions;
-        _scopeReader = scopeReader;
         _cache = cache;
     }
 
@@ -164,7 +161,7 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
                 var ledGroups = await _cache.GetOrCreateAsync(
                     BackendCacheRules.MentorScopeReads,
                     $"ledgroups:kurin:{kurinKey}",
-                    token => _scopeReader.GetLedGroupKeysAsync(viewer.Value, kurinKey, token),
+                    token => _permissions.GetLedGroupKeysAsync(viewer.Value, kurinKey, token),
                     cancellationToken,
                     CacheScopeContextModel.From(_currentUser));
                 return (userKey, groupKey) => IsSelf(userKey) || (groupKey.HasValue && ledGroups.Contains(groupKey.Value));

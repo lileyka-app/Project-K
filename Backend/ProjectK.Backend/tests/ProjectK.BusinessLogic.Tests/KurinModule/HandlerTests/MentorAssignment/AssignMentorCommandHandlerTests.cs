@@ -28,7 +28,7 @@ public class AssignMentorCommandHandlerTests
     private readonly Mock<IMentorAssignmentRepository> _mentorAssignmentRepoMock = new();
     private readonly Mock<IMembershipRepository> _membershipRepoMock = new();
     private readonly Mock<IBackendCacheService> _cacheMock = new();
-    private readonly Mock<IAccessChangeStore> _accessChanges = new();
+    private readonly Mock<IIdentityModule> _accessChanges = new();
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
 
     public AssignMentorCommandHandlerTests()

@@ -26,10 +26,9 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IBlobReadLinkService _links;
-    private readonly IResourceScopeReader _scopeReader;
     private readonly IUnitOfWork _kurinData;
     private readonly IMembershipRepository _memberships;
-    private readonly IMemberFieldAccess _fieldAccess;
+    private readonly IIdentityModule _fieldAccess;
     private readonly IJournalModule _audit;
     private readonly IKurinModule _kurin;
 
@@ -38,9 +37,8 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
         IDomainEventPublisher events,
         IBlobReadLinkService links,
         IUnitOfWork kurinData,
-        IMemberFieldAccess fieldAccess,
+        IIdentityModule fieldAccess,
         IJournalModule audit,
-        IResourceScopeReader scopeReader,
         IKurinModule offices)
     {
         _kurin = offices;
@@ -49,7 +47,6 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
         _currentUserContext = currentUserContext;
         _events = events;
         _links = links;
-        _scopeReader = scopeReader;
         _kurinData = kurinData;
         _memberships = kurinData.Memberships;
     }
@@ -182,7 +179,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
             return false;
         }
 
-        var ledGroups = await _scopeReader.GetLedGroupKeysAsync(
+        var ledGroups = await _fieldAccess.GetLedGroupKeysAsync(
             _currentUserContext.UserId.Value,
             _currentUserContext.KurinKey.Value,
             cancellationToken);

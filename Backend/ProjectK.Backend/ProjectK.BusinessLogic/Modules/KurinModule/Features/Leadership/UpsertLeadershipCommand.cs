@@ -63,7 +63,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IMemberModule _members;
     private readonly IBackendCacheService _cache;
-    private readonly IAccessChangeStore _accessChanges;
+    private readonly IIdentityModule _accessChanges;
     private readonly IJournalModule _audit;
 
     public UpsertLeadershipCommandHandler(
@@ -71,7 +71,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
         ICurrentUserContext currentUserContext,
         IMemberModule members,
         IBackendCacheService cache,
-        IAccessChangeStore accessChanges,
+        IIdentityModule accessChanges,
         IJournalModule audit)
     {
         _unitOfWork = unitOfWork;

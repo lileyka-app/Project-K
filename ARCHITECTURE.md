@@ -147,8 +147,7 @@ BusinessLogic/Modules/<M>/
 помилок одне одного. Ціль — два механізми: **один контракт `I<M>Module`** на всі питання й синхронні
 записи до модуля і **доменні події** для реакцій «після», над одним `IUnitOfWork`
 ([CONTRIBUTING.md](CONTRIBUTING.md#межі-модулів)). Нижче — як є сьогодні: у кожного модуля, якого питають, є
-`I<M>Module`; двері Identity ще стоять над вузькими гранями, і їхні споживачі тримають грань,
-а не двері. Чотири правила, кожне з яких перевіряє `ProjectK.Architecture.Tests`:
+`I<M>Module`, і споживачі тримають лише його: вузьких граней більше немає. Чотири правила, кожне з яких перевіряє `ProjectK.Architecture.Tests`:
 
 - **Питання — через контракт.** Усе, що один модуль питає в іншого, проходить через інтерфейс у
   `Common/Contracts/<Module>/` — рівно ті питання, які колись можна буде поставити по мережі.
@@ -193,7 +192,7 @@ BusinessLogic/Modules/<M>/
 | `IKurinModule` — видимість тегів | курінь | чиї теги бачить глядач, перемикачі тегів куреня (`KurinTagSettingsStateModel`), чи може він ставити теги; заповнює видимі теги в рядках людей |
 | `IAgendaModule` | календар | лише значеннями: задачі й події, які бачить глядач, зі станом для нього (`AgendaViewerItemModel`, `AgendaViewerOccurrenceModel`) — для посилання на календар; категорії, подія та її повторення, відповіді на повторення (`AgendaCategorySummaryModel`, `AgendaEventSummaryModel`, `AgendaEventOccurrenceModel`) — для точкування |
 | `IAgendaModule.GetFor…AccountAsync` | календар | як людина бачить агенду в кожному своєму курені (`AgendaKurinViewerModel`): «мої» задачі й події, обовʼязки |
-| `IIdentityModule` | акаунти й права | двері Identity над гранями рушія (`IResourceAccessService`, `ICurrentPermissions`, `IResourceScopeReader`, `IKurinAccessPolicyReader`, `IMemberFieldAccess`, `IReauthentication`, `IAccountProvisioningService`, `IAccessChangeStore`); імена акаунтів одним читанням (`GetAccountNamesAsync`, для історії профілю краю); чи вимагає інстанс MFA від проводу (`IsPrivilegedMfaRequiredAsync`, для `PrivilegedMfaEnforcementMiddleware`) |
+| `IIdentityModule` | акаунти й права | двері Identity, один контракт: рішення доступу (`CheckAccessAsync`, `CheckCapabilityAsync`), дозволи в курені (`WidestScopeAsync`, `GetCapabilityScopeAsync`), гуртки, які людина веде, політика куреня, маска полів, повторний вхід, заведення акаунта, позначки зміни прав; двері беруть свої сервіси як `Lazy<T>`; імена акаунтів одним читанням (`GetAccountNamesAsync`, для історії профілю краю); чи вимагає інстанс MFA від проводу (`IsPrivilegedMfaRequiredAsync`, для `PrivilegedMfaEnforcementMiddleware`) |
 | `IProbesAndBadgesModule` | проби й вмілості | як далеко людина зайшла, підписані точки проби; що в курені підтверджено й підписано (для точкування) |
 | `IProbesAndBadgesModule.GetMemberProbeEditionsAsync` | проби й вмілості | де в черзі проб стоїть кожен юнак (для налаштувань редакції) |
 | `IBadgesCatalogService`, `IProbesCatalogService`, `IAwardsCatalogService` | каталог | фіксовані довідники вмілостей, проб і відзначень |
@@ -368,7 +367,7 @@ HTTP
   ↓  гео-блок (SecurityHardeningMiddleware → IGeoIPService), rate limiting, журнал зміни IP (SecurityActivityMiddleware)
   ↓  гейт MFA для проводу читає клейм amr з токена, не акаунт (PrivilegedMfaEnforcementMiddleware)
   ↓  політика авторизації   AuthorizationPolicies.*   — «якого рівня має бути викликач»
-  ↓  ResourceAuthorize      ResourceAuthorizeFilter → IResourceAccessService — «чи саме цей об'єкт йому доступний»
+  ↓  ResourceAuthorize      ResourceAuthorizeFilter → IIdentityModule — «чи саме цей об'єкт йому доступний»
   ↓  контролер API/Controllers/<Module>/<Resource>Controller: жодних рішень, лише _mediator.Send(...)
   ↓  поведінки MediatR (BusinessLogic/Behaviors), ззовні всередину:
   ↓     RequestTimingBehavior → ValidationBehavior (FluentValidation; невдача — 400 ValidationFailed,
@@ -425,7 +424,7 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 маску (`MemberFieldMaskModel`) — і на читання, і на запис.
 
 Зміна діловодства чи політики доходить до людини без перезаходу: сервер позначає її токен
-застарілим (`IAccessChangeStore` → заголовок `X-Access-Stale`), клієнт робить рефреш, а рефреш
+застарілим (`IIdentityModule.IsStale` → заголовок `X-Access-Stale`), клієнт робить рефреш, а рефреш
 віддає нові права разом із токенами.
 
 Ключове тут — слово «активний». Ролі рахуються для одного куреня за раз (`IAccessContextService`),
@@ -463,7 +462,7 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 жоден шлях — прийом, перехід, вихід, переведення, імпорт — не забуде запис; історія починається з 1.4.
 Хто що бачить і править, вирішують хендлери за `KurinArchive:Read/Update` (Звʼязковий — увесь курінь,
 гуртковий і впорядник — свої гуртки), як у журналі; своє ніхто не править. Видаляє лише Звʼязковий і
-лише в **небезпечному режимі**: повторний вхід паролем чи кодом (`IReauthentication`, ті самі перевірки
+лише в **небезпечному режимі**: повторний вхід паролем чи кодом (`IIdentityModule.VerifyAsync`, ті самі перевірки
 й лічильник `LoginThrottleService`, що й на вході) дає квиток окремої audience `archive-danger` на 10 хвилин,
 привʼязаний до акаунта, куреня й security stamp. Квиток живе лише в памʼяті сторінки, а сервер тримає
 живі зони в `ArchiveDangerZoneStore`: вихід зі сторінки гасить зону одразу, і там же рахується

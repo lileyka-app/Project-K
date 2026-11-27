@@ -65,7 +65,7 @@ public class ScoreHandlerTests
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IKurinModule> _tagVisibility = new();
     private readonly Mock<IKurinTagRepository> _tags = new();
-    private readonly Mock<IResourceAccessService> _resourceAccess = new();
+    private readonly Mock<IIdentityModule> _resourceAccess = new();
 
     private readonly Guid _oksana;
     private readonly Guid _taras;

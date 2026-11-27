@@ -18,7 +18,7 @@ public class ResendMemberAccountInvitationCommandHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uowMock = new();
     private readonly Mock<IMemberRepository> _memberRepoMock = new();
-    private readonly Mock<IAccountProvisioningService> _accountsMock = new();
+    private readonly Mock<IIdentityModule> _accountsMock = new();
     private readonly Mock<IEmailService> _emailServiceMock = new();
     private readonly ResendMemberAccountInvitationCommandHandler _handler;
 

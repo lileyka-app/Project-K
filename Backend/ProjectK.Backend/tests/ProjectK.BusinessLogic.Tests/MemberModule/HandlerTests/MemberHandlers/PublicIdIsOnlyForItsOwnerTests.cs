@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Moq;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
@@ -82,17 +83,15 @@ public class PublicIdIsOnlyForItsOwnerTests
 
     private GetMemberByKeyQueryHandler Handler()
     {
-        var access = new Mock<IResourceAccessService>();
+        var access = new Mock<IIdentityModule>();
         access
             .Setup(a => a.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         return new(
             FakeBlobReadLinks.Instance,
             _currentUser.Object,
-            FieldAccess.SeesEverything(_currentUser.Object.UserId),
-            access.Object,
+            IdentityDoor.Over(access.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldAccessService>(FieldAccess.SeesEverything(_currentUser.Object.UserId))),
             _kurinData.Object,
-            new Mock<ProjectK.Common.Contracts.IdentityModule.IAccountProvisioningService>().Object,
             KurinDirectories.MembershipsOf(),
             TimeProvider.System);
     }

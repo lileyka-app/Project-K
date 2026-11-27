@@ -40,7 +40,7 @@ public class KvBookTests
     private readonly List<KurinMembershipModel> _memberships = [];
     private readonly List<KurinMemberModel> _people = [];
     private readonly Mock<IUnitOfWork> _score = new();
-    private readonly Mock<IResourceAccessService> _resourceAccess = new();
+    private readonly Mock<IIdentityModule> _resourceAccess = new();
     private readonly Guid _oksana;
     private readonly KvBookCriterion _leadership = new() { KurinKey = Kurin, Name = "Лідерство" };
 

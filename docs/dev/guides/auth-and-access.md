@@ -102,7 +102,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 замовчуванням у `Kurin.AccessPolicy`.
 
 - Дозволи людини = статична частина `RolePermissionRules` + гранти політики її куреня
-  (`IPermissionService`, у межах запиту — `ICurrentPermissions`). Політика кешується на хвилину й
+  (`IPermissionService`, у межах запиту — `ICurrentPermissionsService`). Політика кешується на хвилину й
   скидається при збереженні, тож сервер застосовує її з наступного ж запиту.
 - Рівні перевіряє обробник (`KurinCapabilityRules.GiveWarning(level)`, `ConfirmAward(level)`), решту —
   `IResourceAccessService.CheckCapabilityAsync`.
@@ -125,7 +125,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 
 Токен доступу несе ролі на момент видачі (`iat`). Коли людині призначають чи знімають офіс або
 впорядництво, змінюють членство, роль адміністратора чи політику куреня, сервер позначає це в
-`IAccessChangeStore`, і `AccessStaleHeaderMiddleware` додає до відповіді на старий токен
+`IAccessChangeService`, і `AccessStaleHeaderMiddleware` додає до відповіді на старий токен
 `X-Access-Stale: 1`. Веб і телефон на цей заголовок тихо роблять рефреш і застосовують `access` —
 сайдбар і кнопки оновлюються без виходу. Позначки живуть у пам'яті процесу; на кількох інстансах
 запасні шляхи — рефреш після 403 `ResourceAccessDenied` (не частіше ніж раз на 30 с) і закінчення
@@ -155,7 +155,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 батьків і поля краю (`CardExtras`) — шість груп з `MemberDataFieldRules`. Хто бачить кожну, вирішує
 політика куреня (`See*`): нікому, свій гурток (гуртки, які людина веде, і її власний) чи увесь курінь.
 
-- Маска одна — `MemberFieldMaskModel` з `IMemberFieldAccess.ForViewerAsync`. Її накладають картка
+- Маска одна — `MemberFieldMaskModel` з `IIdentityModule.ForViewerAsync`. Її накладають картка
   (`GetMemberByKeyQuery`), списки (`GetMembersQuery`, звідти й вивантаження реєстру), досьє,
   верифікація профілю й відповідь на збереження. Маскування в SQL немає.
 - Приховане приходить порожнім, а відповідь несе `hiddenData` (назви груп) і `birthday` (`MM-dd`) —

@@ -20,12 +20,12 @@ internal sealed class MoveMemberAccountEmailCommandHandler
 {
     private readonly IMediator _mediator;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IAccountProvisioningService _accounts;
+    private readonly IIdentityModule _accounts;
 
     public MoveMemberAccountEmailCommandHandler(
         IMediator mediator,
         IUnitOfWork unitOfWork,
-        IAccountProvisioningService accounts)
+        IIdentityModule accounts)
     {
         _mediator = mediator;
         _unitOfWork = unitOfWork;

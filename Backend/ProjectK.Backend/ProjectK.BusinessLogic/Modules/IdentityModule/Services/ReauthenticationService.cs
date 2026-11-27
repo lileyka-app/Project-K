@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// <see cref="ILoginThrottleService"/> like a sign-in's, so a session left open is no way around the
 /// pause; a code is the authenticator's or a recovery code, as on <c>mfa/login-verify</c>.
 /// </summary>
-internal sealed class ReauthenticationService : IReauthentication
+internal sealed class ReauthenticationService : IReauthenticationService
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly ILoginThrottleService _throttle;

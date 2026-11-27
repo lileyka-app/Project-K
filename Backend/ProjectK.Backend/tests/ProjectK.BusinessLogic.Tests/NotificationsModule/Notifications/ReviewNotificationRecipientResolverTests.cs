@@ -77,7 +77,7 @@ public class ReviewNotificationRecipientResolverTests
                 new MentorAssignment { GroupKey = _groupKey, MentorUserKey = _revoked, RevokedAtUtc = DateTime.UtcNow }
             ]);
 
-        _resolver = new ReviewNotificationRecipientService(_unitOfWork.Object, _members.Object, _policies);
+        _resolver = new ReviewNotificationRecipientService(_unitOfWork.Object, _members.Object, IdentityDoor.Over(policies: _policies));
     }
 
     private static MemberLookupRowModel Holder(Guid userKey, LeadershipType type, OfficeRole role) =>

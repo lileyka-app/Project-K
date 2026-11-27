@@ -88,7 +88,7 @@ public class AccessStaleHeaderHttpTests
     }
 
     /// <summary>Seats the member behind <paramref name="memberUserKey"/> as курінний, through the real handler.</summary>
-    private static async Task SeatAsync(IAccessChangeStore signal, Guid memberUserKey)
+    private static async Task SeatAsync(IIdentityModule signal, Guid memberUserKey)
     {
         var memberKey = Guid.NewGuid();
         var kurinKey = Guid.NewGuid();
@@ -164,7 +164,7 @@ public class AccessStaleHeaderHttpTests
             _client = app.GetTestClient();
         }
 
-        public IAccessChangeStore Signal => _app.Services.GetRequiredService<IAccessChangeStore>();
+        public IIdentityModule Signal => _app.Services.GetRequiredService<IIdentityModule>();
 
         public static async Task<StaleHost> StartAsync()
         {
@@ -172,7 +172,9 @@ public class AccessStaleHeaderHttpTests
             builder.WebHost.UseTestServer();
             builder.Configuration.AddConfiguration(Configuration());
             builder.Services.AddSingleton(TimeProvider.System);
-            builder.Services.AddSingleton<IAccessChangeStore, AccessChangeStoreService>();
+            builder.Services.AddSingleton<IAccessChangeService, AccessChangeService>();
+            builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
+            builder.Services.AddScoped(typeof(Lazy<>), typeof(ProjectK.BusinessLogic.Shared.Services.LazyService<>));
 
             builder.Services
                 .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

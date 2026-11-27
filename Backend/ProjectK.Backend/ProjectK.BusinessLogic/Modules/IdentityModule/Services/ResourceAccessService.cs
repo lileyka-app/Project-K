@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// <summary>
 /// The single authorization decision point. It answers two orthogonal questions: <b>what</b> the
 /// user may do (their <see cref="PermissionModel"/> set, resolved from roles and the kurin's policy by
-/// <see cref="ICurrentPermissions"/>) and <b>where</b> it applies (the <see cref="Scope"/> of
+/// <see cref="ICurrentPermissionsService"/>) and <b>where</b> it applies (the <see cref="Scope"/> of
 /// the widest matching permission, checked against the resource's kurin/group/owner by
 /// <see cref="ResourceScopeService"/>). On top come two refusals: nobody signs off their own work
 /// (<see cref="SignOffRules"/>), and a senior's youth record is guarded by
@@ -28,7 +28,7 @@ internal sealed class ResourceAccessService : IResourceAccessService
     private readonly IResourceScopeRepository _scopeRepository;
     private readonly ResourceScopeReadService _scopeReader;
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly ICurrentPermissions _permissions;
+    private readonly ICurrentPermissionsService _permissions;
     private readonly ResourceScopeService _scopes;
     private readonly SeniorYouthRecordService _seniorYouthRecord;
 
@@ -36,7 +36,7 @@ internal sealed class ResourceAccessService : IResourceAccessService
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         IBackendCacheService cache,
-        ICurrentPermissions permissions)
+        ICurrentPermissionsService permissions)
     {
         _scopeRepository = unitOfWork.ResourceScopes;
         _scopeReader = new ResourceScopeReadService(unitOfWork);

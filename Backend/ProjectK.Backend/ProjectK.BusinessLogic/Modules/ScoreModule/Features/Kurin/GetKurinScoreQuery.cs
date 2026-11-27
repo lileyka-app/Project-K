@@ -23,10 +23,10 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
 {
     private readonly ScoreAccessService _access;
     private readonly KurinScoreService _books;
-    private readonly IResourceAccessService _resourceAccess;
+    private readonly IIdentityModule _resourceAccess;
     private readonly IKurinModule _kurin;
 
-    public GetKurinScoreQueryHandler(ScoreAccessService access, KurinScoreService books, IResourceAccessService resourceAccess, IKurinModule kurins)
+    public GetKurinScoreQueryHandler(ScoreAccessService access, KurinScoreService books, IIdentityModule resourceAccess, IKurinModule kurins)
     {
         _access = access;
         _books = books;

@@ -25,8 +25,7 @@ public class MemberLevelConfirmationTests
 
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMemberRepository> _members = new();
-    private readonly Mock<IResourceAccessService> _access = new();
-    private readonly Mock<ICurrentPermissions> _permissions = new();
+    private readonly Mock<IIdentityModule> _access = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly JournalRecorder _journal;
     private readonly Guid _caller = Guid.NewGuid();
@@ -61,13 +60,13 @@ public class MemberLevelConfirmationTests
 
     private void CallerHolds(Scope? scope, bool allowedHere)
     {
-        _permissions.Setup(p => p.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, It.IsAny<CancellationToken>())).ReturnsAsync(scope);
+        _access.Setup(p => p.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, It.IsAny<CancellationToken>())).ReturnsAsync(scope);
         _access.Setup(a => a.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, _member.MemberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(allowedHere ? ResourceAccessDecisionModel.Allow() : ResourceAccessDecisionModel.Deny("elsewhere"));
     }
 
     private PlastLevelConfirmationService Service() => new(
-        _unitOfWork.Object, _access.Object, _permissions.Object, _user.Object, _journal.Audit, new FixedClock(Now));
+        _unitOfWork.Object, _access.Object, _user.Object, _journal.Audit, new FixedClock(Now));
 
     [Fact]
     public async Task Confirm_ByTheZvyazkovyi_MakesTheLevelCount_AndJournalsIt()

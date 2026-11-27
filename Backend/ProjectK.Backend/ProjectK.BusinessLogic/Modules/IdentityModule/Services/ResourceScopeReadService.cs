@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// <see cref="LedGroupRules"/> and <see cref="SeniorStandingRules"/>. Every module that needs the
 /// "own groups" tier or the senior line comes here, so the rule lives once and the SQL decides nothing.
 /// </summary>
-internal sealed class ResourceScopeReadService : IResourceScopeReader
+internal sealed class ResourceScopeReadService : IResourceScopeReadService
 {
     private readonly IResourceScopeRepository _repository;
 

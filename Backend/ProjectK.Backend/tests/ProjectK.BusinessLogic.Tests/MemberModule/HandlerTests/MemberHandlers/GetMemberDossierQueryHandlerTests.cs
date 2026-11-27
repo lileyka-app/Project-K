@@ -210,7 +210,7 @@ public class GetMemberDossierHandlerTests
         elsewhere.Data.Profile.PublicId.Should().BeNull();
     }
 
-    private GetMemberDossierQueryHandler Handler(IMemberFieldAccess fieldAccess)
+    private GetMemberDossierQueryHandler Handler(IIdentityModule fieldAccess)
     {
         _memberships.Setup(d => d.GetHeldByMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([new OfficeDto()]);
         return new(_uow.Object, _memberships.Object, _progress.Object, FakeBlobReadLinks.Instance, fieldAccess, _currentUser.Object);

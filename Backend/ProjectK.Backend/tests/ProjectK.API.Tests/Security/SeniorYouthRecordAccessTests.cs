@@ -140,7 +140,7 @@ public class SeniorYouthRecordAccessTests
         user.SetupGet(x => x.KurinKey).Returns(_kurinKey);
         user.SetupGet(x => x.UserId).Returns(Guid.NewGuid());
         user.SetupGet(x => x.Roles).Returns([Vykhovnyk]);
-        var permissions = new Mock<ICurrentPermissions>();
+        var permissions = new Mock<ICurrentPermissionsService>();
         permissions.Setup(p => p.WidestScopeAsync(ResourceType.MemberAward, ResourceAction.Update, It.IsAny<CancellationToken>())).ReturnsAsync(Scope.KurinWide);
         permissions.Setup(p => p.GetCapabilityScopeAsync(KurinCapability.ConfirmAward1, It.IsAny<CancellationToken>())).ReturnsAsync(CapabilityScope.Kurin);
         permissions.Setup(p => p.GetCapabilityScopeAsync(KurinCapability.ConfirmAward4, It.IsAny<CancellationToken>())).ReturnsAsync(CapabilityScope.OwnGroup);

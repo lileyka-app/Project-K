@@ -24,9 +24,9 @@ internal sealed class GetMemberAbilitiesQueryHandler : IRequestHandler<GetMember
         (KurinCapability.ConfirmAward3, 3), (KurinCapability.ConfirmAward4, 4)
     ];
 
-    private readonly IResourceAccessService _access;
+    private readonly IIdentityModule _access;
 
-    public GetMemberAbilitiesQueryHandler(IResourceAccessService access)
+    public GetMemberAbilitiesQueryHandler(IIdentityModule access)
     {
         _access = access;
     }

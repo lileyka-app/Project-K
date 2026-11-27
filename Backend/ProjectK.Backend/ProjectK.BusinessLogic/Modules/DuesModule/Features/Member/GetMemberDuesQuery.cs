@@ -30,7 +30,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
-    private readonly IResourceAccessService _resourceAccess;
+    private readonly IIdentityModule _resourceAccess;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
@@ -42,7 +42,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
         IUnitOfWork unitOfWork,
         IKurinModule memberships,
         IMemberModule members,
-        IResourceAccessService resourceAccess,
+        IIdentityModule resourceAccess,
         ICurrentUserContext currentUser,
         TimeProvider time,
         IKraiModule profiles, DuesNameService names, DuesKraiService krai)

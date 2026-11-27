@@ -14,7 +14,7 @@ public sealed class ResourceAuthorizeFilter : IAsyncActionFilter
     private readonly string _resourceKeySelector;
     private readonly bool _useScopeOverride;
     private readonly ResourceType _scopeResourceType;
-    private readonly IResourceAccessService _resourceAccessService;
+    private readonly IIdentityModule _resourceAccessService;
 
     public ResourceAuthorizeFilter(
         bool useStaticResourceType,
@@ -24,7 +24,7 @@ public sealed class ResourceAuthorizeFilter : IAsyncActionFilter
         string resourceKeySelector,
         bool useScopeOverride,
         ResourceType scopeResourceType,
-        IResourceAccessService resourceAccessService)
+        IIdentityModule resourceAccessService)
     {
         _useStaticResourceType = useStaticResourceType;
         _staticResourceType = staticResourceType;

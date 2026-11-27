@@ -29,7 +29,7 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
 public class UpsertMemberProfileCommandHandlerTests
 {
-    private readonly Mock<IResourceAccessService> _access = new();
+    private readonly Mock<IIdentityModule> _access = new();
     private readonly Mock<IUnitOfWork> _kurinDataMock;
     private readonly Mock<IMemberRepository> _memberRepoMock;
     private readonly Mock<IGroupRepository> _groupRepoMock;
@@ -37,7 +37,6 @@ public class UpsertMemberProfileCommandHandlerTests
     private readonly Mock<IKurinRepository> _kurinsMock = new();
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
     private readonly Mock<IDomainEventPublisher> _eventsMock;
-    private readonly Mock<IAccountProvisioningService> _accountsMock = new();
     private readonly Mock<IKraiModule> _profilesMock = new();
     private readonly UpsertMemberProfileCommandHandler _handler;
     private readonly JournalRecorder _journal;
@@ -66,18 +65,16 @@ public class UpsertMemberProfileCommandHandlerTests
         _handler = Handler(FieldAccess.SeesEverything());
     }
 
-    private UpsertMemberProfileCommandHandler Handler(IMemberFieldAccess fieldAccess) => new(
+    private UpsertMemberProfileCommandHandler Handler(IIdentityModule fieldAccess) => new(
         _kurinDataMock.Object,
         _currentUserContextMock.Object,
         _eventsMock.Object,
-        _accountsMock.Object,
+        IdentityDoor.Over(_access.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldAccessService>(fieldAccess)),
         _profilesMock.Object,
-        fieldAccess,
-        _journal.Audit,
-        _access.Object);
+        _journal.Audit);
 
     private void AccountIs(Guid userKey, OnboardingStatus status) =>
-        _accountsMock.Setup(a => a.FindAsync(userKey, It.IsAny<CancellationToken>()))
+        _access.Setup(a => a.FindAsync(userKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AccountSnapshotModel(userKey, "old@example.com", status));
 
     private static Group MakeGroup(Guid? kurinKey = null)
@@ -545,7 +542,7 @@ public class UpsertMemberProfileCommandHandlerTests
 
         _currentUserContextMock.Setup(x => x.Roles).Returns(new[] { "KV.Vykhovnyk" });
         AccountIs(existing.UserKey.Value, OnboardingStatus.PendingActivation);
-        _accountsMock.Setup(a => a.CheckAvailabilityAsync("someone.else@example.com", It.IsAny<CancellationToken>()))
+        _access.Setup(a => a.CheckAvailabilityAsync("someone.else@example.com", It.IsAny<CancellationToken>()))
             .ReturnsAsync(AccountAvailability.EmailTaken);
         ExistingMemberIs(existing, existing.MemberKey);
         GroupIs(group);

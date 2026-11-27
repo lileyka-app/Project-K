@@ -34,7 +34,7 @@ internal sealed class GetMemberDossierQueryHandler
     private readonly IKurinModule _kurin;
     private readonly IProbesAndBadgesModule _progress;
     private readonly IBlobReadLinkService _links;
-    private readonly IMemberFieldAccess _fieldAccess;
+    private readonly IIdentityModule _fieldAccess;
     private readonly ICurrentUserContext _currentUser;
 
     public GetMemberDossierQueryHandler(
@@ -42,7 +42,7 @@ internal sealed class GetMemberDossierQueryHandler
         IKurinModule memberships,
         IProbesAndBadgesModule progress,
         IBlobReadLinkService links,
-        IMemberFieldAccess fieldAccess,
+        IIdentityModule fieldAccess,
         ICurrentUserContext currentUser)
     {
         _unitOfWork = unitOfWork;

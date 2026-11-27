@@ -28,32 +28,26 @@ internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKe
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinkService _links;
     private readonly ICurrentUserContext _currentUserContext;
-    private readonly IMemberFieldAccess _fieldAccess;
-    private readonly IResourceAccessService _resourceAccess;
+    private readonly IIdentityModule _fieldAccess;
     private readonly IMembershipRepository _memberships;
     private readonly IMentorAssignmentRepository _mentorAssignments;
-    private readonly IAccountProvisioningService _accounts;
     private readonly IKurinModule _kurin;
     private readonly TimeProvider _time;
 
     public GetMemberByKeyQueryHandler(
         IBlobReadLinkService links,
         ICurrentUserContext currentUserContext,
-        IMemberFieldAccess fieldAccess,
-        IResourceAccessService resourceAccess,
+        IIdentityModule fieldAccess,
         IUnitOfWork kurinData,
-        IAccountProvisioningService accounts,
         IKurinModule tagVisibility,
         TimeProvider time)
     {
         _time = time;
-        _accounts = accounts;
         _kurin = tagVisibility;
         _unitOfWork = kurinData;
         _links = links;
         _currentUserContext = currentUserContext;
         _fieldAccess = fieldAccess;
-        _resourceAccess = resourceAccess;
         _memberships = kurinData.Memberships;
         _mentorAssignments = kurinData.MentorAssignments;
     }
@@ -99,9 +93,9 @@ internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKe
 
         // Whether the invitation is still waiting is for whoever may act on it: the people who may edit them.
         if (member.UserKey.HasValue
-            && (await _resourceAccess.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, member.MemberKey, cancellationToken)).IsAllowed)
+            && (await _fieldAccess.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, member.MemberKey, cancellationToken)).IsAllowed)
         {
-            memberResponse.AccountStatus = (await _accounts.FindAsync(member.UserKey.Value, cancellationToken))?.Status;
+            memberResponse.AccountStatus = (await _fieldAccess.FindAsync(member.UserKey.Value, cancellationToken))?.Status;
         }
 
         return new ServiceResult<MemberDto>(ResultType.Success, memberResponse);

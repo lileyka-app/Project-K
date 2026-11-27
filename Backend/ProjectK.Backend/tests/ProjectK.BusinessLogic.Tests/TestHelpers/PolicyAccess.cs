@@ -49,7 +49,7 @@ internal sealed class PolicyAccess
         return user.Object;
     }
 
-    public IResourceAccessService ServiceFor(ICurrentUserContext user)
+    public IIdentityModule ServiceFor(ICurrentUserContext user)
     {
         var scopes = ScopeFacts.Repository();
         scopes.Setup(x => x.GetScopeAsync(It.IsAny<ResourceType>(), MemberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -57,10 +57,13 @@ internal sealed class PolicyAccess
         scopes.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => ScopeFacts.Leading(LedGroups.ToArray()));
 
-        return new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user, new PassThroughBackendCache(), new CurrentPermissionsService(user, Policies));
+        var permissions = new CurrentPermissionsService(user, Policies);
+        return IdentityDoor.Over(
+            access: new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user, new PassThroughBackendCache(), permissions),
+            permissions: permissions);
     }
 
-    public ICurrentPermissions PermissionsFor(ICurrentUserContext user) => new CurrentPermissionsService(user, Policies);
+    public IIdentityModule PermissionsFor(ICurrentUserContext user) => IdentityDoor.Over(permissions: new CurrentPermissionsService(user, Policies));
 
     public static string Office(LeadershipType type, OfficeRole role) => SystemRoleRules.ForOffice(type, role);
 
@@ -81,7 +84,7 @@ internal sealed class PolicyAccess
 }
 
 /// <summary>A policy provider holding whatever policy the test last set.</summary>
-internal sealed class FixedKurinAccessPolicyProvider : IKurinAccessPolicyReader
+internal sealed class FixedKurinAccessPolicyProvider : IKurinAccessPolicyService
 {
     public KurinAccessPolicyModel Policy { get; set; } = KurinAccessPolicyModel.Default;
 

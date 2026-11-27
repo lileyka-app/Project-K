@@ -83,7 +83,7 @@ public class MemberCardServiceTests
         _honours.Object,
         Options.Create(new EmailOptions { BaseUrl = "https://lileyka.test" }),
         new FixedTimeProvider(Now),
-        ScopeFacts.Reader(_scope.Object));
+        ScopeFacts.Door(_scope.Object));
 
     private ReadCheckedCardQueryHandler Checked() => new(Cards(), _signer.Object, new FixedTimeProvider(Now));
 

@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
@@ -18,7 +19,7 @@ public class ChangeUserRoleCommandHandlerTests
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
     private readonly Mock<IActivityLogService> _activityLoggerMock;
-    private readonly Mock<IAccessChangeStore> _accessChanges = new();
+    private readonly Mock<IAccessChangeService> _accessChanges = new();
     private readonly ChangeUserRoleCommandHandler _handler;
 
     public ChangeUserRoleCommandHandlerTests()

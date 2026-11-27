@@ -14,9 +14,9 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 internal sealed class ScoreAccessService
 {
     private readonly ICurrentUserContext _currentUser;
-    private readonly IResourceAccessService _resourceAccess;
+    private readonly IIdentityModule _resourceAccess;
 
-    public ScoreAccessService(ICurrentUserContext currentUser, IResourceAccessService resourceAccess)
+    public ScoreAccessService(ICurrentUserContext currentUser, IIdentityModule resourceAccess)
     {
         _currentUser = currentUser;
         _resourceAccess = resourceAccess;

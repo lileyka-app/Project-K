@@ -57,9 +57,8 @@ public class MemberProfileVerificationHandlerTests
             _eventsMock.Object,
             FakeBlobReadLinks.Instance,
             UnitOfWorks.WithScopes(_scopeReaderMock.Object, _kurinDataMock),
-            FieldAccess.SeesEverything(),
+            IdentityDoor.Over(FieldAccess.SeesEverything(), scopes: ScopeFacts.Reader(_scopeReaderMock.Object)),
             _journal.Audit,
-            ScopeFacts.Reader(_scopeReaderMock.Object),
             KurinDirectories.WithoutOffices());
     }
 

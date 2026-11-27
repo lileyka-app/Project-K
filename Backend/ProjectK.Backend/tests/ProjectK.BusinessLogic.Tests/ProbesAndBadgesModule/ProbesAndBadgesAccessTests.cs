@@ -19,7 +19,7 @@ public class ProbesAndBadgesAccessTests
     private readonly Mock<IMemberProbeSequenceService> _line = new();
     private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<ICurrentUserContext> _user = new();
-    private readonly Mock<IResourceAccessService> _rights = new();
+    private readonly Mock<IIdentityModule> _rights = new();
     private readonly Guid _memberKey = Guid.NewGuid();
     private readonly Guid _userKey = Guid.NewGuid();
     private readonly ProbesAndBadgesAccessService _access;

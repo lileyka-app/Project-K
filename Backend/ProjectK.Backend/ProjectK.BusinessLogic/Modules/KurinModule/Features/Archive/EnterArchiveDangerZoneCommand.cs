@@ -25,7 +25,7 @@ internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Ent
     private readonly IUnitOfWork _unitOfWork;
     private readonly ArchiveScopeService _reach;
     private readonly ArchiveDangerZoneService _zone;
-    private readonly IReauthentication _reauthentication;
+    private readonly IIdentityModule _reauthentication;
     private readonly ICurrentUserContext _currentUser;
     private readonly ICurrentMember _currentMember;
     private readonly IJournalModule _audit;
@@ -35,7 +35,7 @@ internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Ent
         IUnitOfWork unitOfWork,
         ArchiveScopeService reach,
         ArchiveDangerZoneService zone,
-        IReauthentication reauthentication,
+        IIdentityModule reauthentication,
         ICurrentUserContext currentUser,
         ICurrentMember currentMember,
         IJournalModule audit,

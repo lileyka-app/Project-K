@@ -69,24 +69,18 @@ internal sealed class UpsertMemberProfileCommandHandler
     private readonly IMembershipRepository _memberships;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IAccountProvisioningService _accounts;
+    private readonly IIdentityModule _accounts;
     private readonly IKraiModule _profiles;
-    private readonly IMemberFieldAccess _fieldAccess;
     private readonly IJournalModule _audit;
-    private readonly IResourceAccessService _access;
 
     public UpsertMemberProfileCommandHandler(
         IUnitOfWork kurinData,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
-        IAccountProvisioningService accounts,
+        IIdentityModule accounts,
         IKraiModule profiles,
-        IMemberFieldAccess fieldAccess,
-        IJournalModule audit,
-        IResourceAccessService access)
+        IJournalModule audit)
     {
-        _access = access;
-        _fieldAccess = fieldAccess;
         _audit = audit;
         _accounts = accounts;
         _profiles = profiles;
@@ -124,7 +118,7 @@ internal sealed class UpsertMemberProfileCommandHandler
 
         var hiddenFromWriter = existing is null
             ? new HashSet<MemberDataGroup>()
-            : (await _fieldAccess.ForViewerAsync(cancellationToken)).HiddenFrom(existing.UserKey, current?.GroupKey);
+            : (await _accounts.ForViewerAsync(cancellationToken)).HiddenFrom(existing.UserKey, current?.GroupKey);
         if (existing is not null)
         {
             HiddenDataOnWriteRules.KeepStored(hiddenFromWriter, request, existing);
@@ -215,7 +209,7 @@ internal sealed class UpsertMemberProfileCommandHandler
             // marked the profile stale over ступені it never wrote.
             if (CanEditPlastLevels(existing)
                 && PlastLevelHistoryRules.Differs(request.PlastLevelHistories, existing.PlastLevelHistory)
-                && await _access.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, existing.MemberKey, ownerMayChange: true, cancellationToken) is { IsAllowed: false } senior)
+                && await _accounts.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, existing.MemberKey, ownerMayChange: true, cancellationToken) is { IsAllowed: false } senior)
             {
                 return ServiceResult<MemberProfileWriteModel>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
             }

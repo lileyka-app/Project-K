@@ -22,10 +22,10 @@ internal sealed class AssignMentorCommandHandler : IRequestHandler<AssignMentorC
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
     private readonly IBackendCacheService _cache;
-    private readonly IAccessChangeStore _accessChanges;
+    private readonly IIdentityModule _accessChanges;
     private readonly IJournalModule _audit;
 
-    public AssignMentorCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IBackendCacheService cache, IAccessChangeStore accessChanges, IJournalModule audit)
+    public AssignMentorCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IBackendCacheService cache, IIdentityModule accessChanges, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _members = members;

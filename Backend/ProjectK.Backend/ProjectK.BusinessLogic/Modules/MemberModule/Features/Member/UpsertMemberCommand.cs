@@ -61,24 +61,21 @@ internal sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberC
     private readonly IMediator _mediator;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinkService _links;
-    private readonly IAccountProvisioningService _accountProvisioning;
+    private readonly IIdentityModule _accountProvisioning;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IMemberFieldAccess _fieldAccess;
     private readonly IKurinModule _kurin;
 
     public UpsertMemberCommandHandler(
         IMediator mediator,
         IUnitOfWork unitOfWork,
         IBlobReadLinkService links,
-        IAccountProvisioningService accountProvisioning,
+        IIdentityModule accountProvisioning,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
-        IMemberFieldAccess fieldAccess,
         IKurinModule offices)
     {
         _kurin = offices;
-        _fieldAccess = fieldAccess;
         _mediator = mediator;
         _unitOfWork = unitOfWork;
         _links = links;
@@ -184,7 +181,7 @@ internal sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberC
         // The writer is answered like any reader: what they may not see stays kept, and unsaid.
         var offices = await _kurin.GetHeldByMemberAsync(member.MemberKey, cancellationToken);
         var response = member.ToDto(_links, offices)
-            .MaskFor(await _fieldAccess.ForViewerAsync(cancellationToken), profile.Data.GroupKey);
+            .MaskFor(await _accountProvisioning.ForViewerAsync(cancellationToken), profile.Data.GroupKey);
         response.InvitationSent = invitationSent;
 
         return profile.Data.IsCreated

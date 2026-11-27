@@ -10,7 +10,7 @@ namespace ProjectK.Common.Extensions;
 /// Permission-derived questions handlers ask about the current user, so no handler inspects role
 /// names directly. These read the static grants of <see cref="RolePermissionRules"/> only and know
 /// nothing of the kurin's policy: a pair listed in <see cref="KurinCapabilityRules"/> is asked through
-/// <c>ICurrentPermissions</c> or <c>IResourceAccessService</c> instead.
+/// <c>ICurrentPermissions</c> or <c>IIdentityModule</c> instead.
 /// </summary>
 public static class CurrentUserPermissionExtensions
 {

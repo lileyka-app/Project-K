@@ -24,7 +24,7 @@ public class MemberWarningHandlerTests
     private readonly Mock<IMemberWarningRepository> _memberWarningRepositoryMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
     private readonly Mock<IDomainEventPublisher> _eventsMock;
-    private readonly Mock<IResourceAccessService> _access = new();
+    private readonly Mock<IIdentityModule> _access = new();
 
     private readonly AssignMemberWarningCommandHandler _assignHandler;
     private readonly FixedTimeProvider _clock;

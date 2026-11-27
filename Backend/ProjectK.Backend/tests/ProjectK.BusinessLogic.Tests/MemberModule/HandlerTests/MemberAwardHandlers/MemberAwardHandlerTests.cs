@@ -32,7 +32,7 @@ public class MemberAwardHandlerTests
     private readonly Mock<IDomainEventPublisher> _eventsMock;
     private readonly Mock<IUnitOfWork> _kurinDataMock = new();
     private readonly Mock<IMembershipRepository> _membershipsMock = new();
-    private readonly Mock<IResourceAccessService> _access = new();
+    private readonly Mock<IIdentityModule> _access = new();
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IAwardsCatalogService> _honours = new();
 
@@ -77,7 +77,6 @@ public class MemberAwardHandlerTests
             _access.Object,
             _journal.Audit,
             _honours.Object,
-            Mock.Of<IResourceScopeReader>(),
             TimeProvider.System);
         _reviewHandler = new ReviewMemberAwardCommandHandler(
             _kurinDataMock.Object, _memberDirectory.Object,

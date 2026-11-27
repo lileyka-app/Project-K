@@ -27,8 +27,7 @@ public class GetMemberByKeyHandlerTests
     private readonly Mock<IKurinRepository> _kurinsMock = new();
     private readonly Mock<IMentorAssignmentRepository> _mentorRepoMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
-    private readonly Mock<IResourceAccessService> _accessMock = new();
-    private readonly Mock<IAccountProvisioningService> _accountsMock = new();
+    private readonly Mock<IIdentityModule> _accessMock = new();
     private readonly GetMemberByKeyQueryHandler _handler;
 
     public GetMemberByKeyHandlerTests()
@@ -187,7 +186,7 @@ public class GetMemberByKeyHandlerTests
     {
         var (memberKey, _, member) = ArrangeCardOfSomeoneElse();
         var account = member.UserKey!.Value;
-        _accountsMock
+        _accessMock
             .Setup(a => a.FindAsync(account, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AccountSnapshotModel(account, member.Email, OnboardingStatus.PendingActivation));
 
@@ -264,13 +263,11 @@ public class GetMemberByKeyHandlerTests
         result.Data!.IsAdult.Should().BeTrue();
     }
 
-    private GetMemberByKeyQueryHandler Handler(IMemberFieldAccess fieldAccess, MembershipDto? record = null, DateOnly? today = null) => new(
+    private GetMemberByKeyQueryHandler Handler(IIdentityModule fieldAccess, MembershipDto? record = null, DateOnly? today = null) => new(
         FakeBlobReadLinks.Instance,
         _currentUserContextMock.Object,
-        fieldAccess,
-        _accessMock.Object,
+        IdentityDoor.Over(_accessMock.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldAccessService>(fieldAccess)),
         _kurinDataMock.Object,
-        _accountsMock.Object,
         record is null ? KurinDirectories.MembershipsOf() : KurinDirectories.MembershipsOf(record),
         today is { } day ? new FixedClock(day) : TimeProvider.System);
 

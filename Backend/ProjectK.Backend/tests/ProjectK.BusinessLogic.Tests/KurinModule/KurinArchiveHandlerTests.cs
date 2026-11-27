@@ -39,11 +39,11 @@ public class KurinArchiveHandlerTests
 
     private readonly FixedTimeProvider _time = new(Now);
     private readonly Mock<ICurrentUserContext> _user = new();
-    private readonly Mock<ICurrentPermissions> _permissions = new();
+    private readonly Mock<IIdentityModule> _permissions = new();
+    private readonly Mock<IIdentityModule> _reauth = new();
     private readonly Mock<IResourceScopeRepository> _scopes = ScopeFacts.Repository();
     private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IJwtService> _jwt = new();
-    private readonly Mock<IReauthentication> _reauth = new();
     private readonly Mock<IJournalModule> _audit = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IKurinArchiveRepository> _archive = new();
@@ -88,7 +88,7 @@ public class KurinArchiveHandlerTests
         }
     }
 
-    private ArchiveScopeService Reach() => new(_user.Object, _permissions.Object, UnitOfWorks.WithScopes(_scopes.Object), new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()), ScopeFacts.Reader(_scopes.Object));
+    private ArchiveScopeService Reach() => new(_user.Object, IdentityDoor.Over(_permissions.Object, scopes: ScopeFacts.Reader(_scopes.Object)), UnitOfWorks.WithScopes(_scopes.Object), new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()));
     private ArchiveDangerZoneService Zone() => new(_zones, _jwt.Object, _reauth.Object, _user.Object, _time);
     private ArchiveDeletionService Gate() => new(Reach(), Zone(), _user.Object, _audit.Object);
 

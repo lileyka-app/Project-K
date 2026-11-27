@@ -322,7 +322,7 @@ public class KurinPolicyEnforcementTests
             .ReturnsAsync(() => ScopeFacts.Leading(_access.LedGroups.ToArray()));
 
         var handler = new GetBadgeReviewQueueQueryHandler(
-            UnitOfWorks.WithScopes(scopes.Object, unitOfWork), members.Object, actor, FakeBlobReadLinks.Instance, _access.PermissionsFor(actor), ScopeFacts.Reader(scopes.Object));
+            UnitOfWorks.WithScopes(scopes.Object, unitOfWork), members.Object, actor, FakeBlobReadLinks.Instance, IdentityDoor.Over(_access.PermissionsFor(actor), scopes: ScopeFacts.Reader(scopes.Object)));
         return await handler.Handle(new GetBadgeReviewQueueQuery(_access.KurinKey), CancellationToken.None);
     }
 

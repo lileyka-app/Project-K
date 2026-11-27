@@ -28,7 +28,7 @@ public class UpsertLeadershipHandlerTests
     private readonly Mock<IKurinRepository> _kurinsMock = new();
     private readonly Mock<IMemberModule> _membersMock = new();
     private readonly Mock<IBackendCacheService> _cacheMock = new();
-    private readonly Mock<IAccessChangeStore> _accessChangesMock = new();
+    private readonly Mock<IIdentityModule> _accessChangesMock = new();
     private readonly Mock<ProjectK.Common.Contracts.Shared.ICurrentUserContext> _currentUserContextMock = new();
     private readonly UpsertLeadershipCommandHandler _handler;
 

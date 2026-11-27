@@ -41,7 +41,7 @@ public class SeniorAwardHandlerTests
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IAwardsCatalogService> _honours = new();
     private readonly Mock<IMemberModule> _directory = new();
-    private readonly Mock<IResourceAccessService> _access = new();
+    private readonly Mock<IIdentityModule> _access = new();
     private readonly Mock<IResourceScopeRepository> _scope = ScopeFacts.Repository();
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly Guid _ownerUserKey = Guid.NewGuid();
@@ -85,8 +85,8 @@ public class SeniorAwardHandlerTests
             .ReturnsAsync(ResourceAccessDecisionModel.Deny("Refused by the test."));
 
     private UpsertMemberAwardCommandHandler Upsert() => new(
-_currentUser.Object, _events.Object, UnitOfWorks.WithScopes(_scope.Object, _kurinData), _access.Object,
-        (_journal = new JournalRecorder(_currentUser.Object)).Audit, _honours.Object, ScopeFacts.Reader(_scope.Object), TimeProvider.System);
+_currentUser.Object, _events.Object, UnitOfWorks.WithScopes(_scope.Object, _kurinData), IdentityDoor.Over(_access.Object, scopes: ScopeFacts.Reader(_scope.Object)),
+        (_journal = new JournalRecorder(_currentUser.Object)).Audit, _honours.Object, TimeProvider.System);
 
     private DeleteMemberAwardCommandHandler Delete() => new(
 _currentUser.Object, _directory.Object, _access.Object,

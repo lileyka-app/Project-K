@@ -1,4 +1,4 @@
-namespace ProjectK.Common.Contracts.IdentityModule;
+namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <summary>
 /// Remembers when what someone may do last changed, so an access token minted before that moment
@@ -9,7 +9,7 @@ namespace ProjectK.Common.Contracts.IdentityModule;
 /// and a token never outlives its ten minutes.
 /// </para>
 /// </summary>
-public interface IAccessChangeStore
+internal interface IAccessChangeService
 {
     /// <summary>One account's roles changed: an office, a mentor assignment, a membership, admin.</summary>
     void MarkUser(Guid userKey);

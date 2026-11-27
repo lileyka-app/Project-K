@@ -38,7 +38,7 @@ public class MemberDuesWithoutAccountTests
             unitOfWork.Object,
             _memberships.Object,
             Mock.Of<IMemberModule>(),
-            Mock.Of<IResourceAccessService>(),
+            Mock.Of<IIdentityModule>(),
             user.Object,
             new FixedTimeProvider(new DateTimeOffset(2026, 10, 6, 12, 0, 0, TimeSpan.Zero)),
             KraiProfiles.Paying(Kurin, KraiDuesRules.Stanytsia), new DuesNameService(_memberships.Object, Mock.Of<IMemberModule>()), new DuesKraiService(KraiProfiles.Paying(Kurin, KraiDuesRules.Stanytsia)));

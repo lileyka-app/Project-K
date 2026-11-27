@@ -1,6 +1,0 @@
-IAccessChangeStore
-ICurrentPermissions
-IKurinAccessPolicyReader
-IMemberFieldAccess
-IReauthentication
-IResourceScopeReader

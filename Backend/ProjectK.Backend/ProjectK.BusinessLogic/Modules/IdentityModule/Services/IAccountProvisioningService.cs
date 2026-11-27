@@ -2,7 +2,7 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.Shared;
 
-namespace ProjectK.Common.Contracts.IdentityModule;
+namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <summary>
 /// Issues the pending account an invited person signs in with: the <c>AppUser</c> and the invitation
@@ -13,7 +13,7 @@ namespace ProjectK.Common.Contracts.IdentityModule;
 /// only added to the unit of work, so the caller commits it together with the rest of its use case.
 /// </para>
 /// </summary>
-public interface IAccountProvisioningService
+internal interface IAccountProvisioningService
 {
     /// <summary>Whether an account can still be issued for this address, and what holds it if not.</summary>
     Task<AccountAvailability> CheckAvailabilityAsync(

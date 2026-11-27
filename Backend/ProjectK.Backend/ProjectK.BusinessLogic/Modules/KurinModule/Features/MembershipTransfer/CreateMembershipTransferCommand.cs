@@ -51,7 +51,7 @@ internal sealed class CreateMembershipTransferCommandHandler
     private readonly MembershipTransferOptionsService _routing;
     private readonly IDomainEventPublisher _events;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IAccessChangeStore _accessChanges;
+    private readonly IIdentityModule _accessChanges;
     private readonly TimeProvider _time;
 
     public CreateMembershipTransferCommandHandler(
@@ -61,7 +61,7 @@ internal sealed class CreateMembershipTransferCommandHandler
         MembershipTransferOptionsService routing,
         IDomainEventPublisher events,
         ICurrentUserContext currentUser,
-        IAccessChangeStore accessChanges,
+        IIdentityModule accessChanges,
         TimeProvider time)
     {
         _unitOfWork = unitOfWork;

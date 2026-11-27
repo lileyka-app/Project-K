@@ -55,7 +55,7 @@ public class GetKurinJournalQueryTests
         scopes.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => ScopeFacts.Leading(_access.LedGroups.ToArray()));
 
-        var handler = new GetKurinJournalQueryHandler(user, _access.PermissionsFor(user), UnitOfWorks.WithScopes(scopes.Object, UnitOfWorks.WithJournal(_reader.Object)), new CurrentMemberService(user, _members.Object, Mock.Of<IKurinModule>()), _probes.Object, ScopeFacts.Reader(scopes.Object));
+        var handler = new GetKurinJournalQueryHandler(user, IdentityDoor.Over(_access.PermissionsFor(user), scopes: ScopeFacts.Reader(scopes.Object)), UnitOfWorks.WithScopes(scopes.Object, UnitOfWorks.WithJournal(_reader.Object)), new CurrentMemberService(user, _members.Object, Mock.Of<IKurinModule>()), _probes.Object);
         return handler.Handle(query ?? Query(), CancellationToken.None);
     }
 

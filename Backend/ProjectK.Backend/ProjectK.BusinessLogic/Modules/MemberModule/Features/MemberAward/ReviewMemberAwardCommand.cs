@@ -35,7 +35,7 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
     private readonly IMemberModule _members;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IResourceAccessService _access;
+    private readonly IIdentityModule _access;
     private readonly IJournalModule _audit;
 
     public ReviewMemberAwardCommandHandler(
@@ -43,7 +43,7 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
         IMemberModule members,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
-        IResourceAccessService access,
+        IIdentityModule access,
         IJournalModule audit)
     {
         _unitOfWork = unitOfWork;

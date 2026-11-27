@@ -15,10 +15,10 @@ internal sealed class SeniorYouthRecordService
     private const string SeniorOwnYouthRecord = "A senior does not enter their own youth record.";
     private const string SeniorYouthRecordKurinWide = "A senior's youth record is changed only by who holds the kurin-wide right where they stand now.";
 
-    private readonly IResourceScopeReader _scopeReader;
+    private readonly IResourceScopeReadService _scopeReader;
     private readonly ResourceScopeService _scopes;
 
-    public SeniorYouthRecordService(IResourceScopeReader scopeReader, ResourceScopeService scopes)
+    public SeniorYouthRecordService(IResourceScopeReadService scopeReader, ResourceScopeService scopes)
     {
         _scopeReader = scopeReader;
         _scopes = scopes;

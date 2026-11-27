@@ -51,7 +51,7 @@ public class RevokeMentorCommandHandlerTests
         _members.Setup(d => d.FindByAccountAsync(_mentorUserKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(_mentorMemberKey, _mentorUserKey, "Марта", "Впорядниця", "m@x", null));
 
-        _handler = new RevokeMentorCommandHandler(_uow.Object, Mock.Of<IBackendCacheService>(), Mock.Of<IAccessChangeStore>(), _members.Object, _journal.Audit);
+        _handler = new RevokeMentorCommandHandler(_uow.Object, Mock.Of<IBackendCacheService>(), Mock.Of<IIdentityModule>(), _members.Object, _journal.Audit);
     }
 
     [Fact]

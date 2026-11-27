@@ -36,7 +36,7 @@ internal sealed class MemberCardService
     private readonly IMemberModule _members;
     private readonly IProbesAndBadgesModule _probesAndBadges;
     private readonly IBlobReadLinkService _links;
-    private readonly IResourceScopeReader _scope;
+    private readonly IIdentityModule _scope;
     private readonly IAwardsCatalogService _honours;
     private readonly EmailOptions _site;
     private readonly TimeProvider _time;
@@ -50,7 +50,7 @@ internal sealed class MemberCardService
         IAwardsCatalogService honours,
         IOptions<EmailOptions> site,
         TimeProvider time,
-        IResourceScopeReader scopeReader)
+        IIdentityModule scopeReader)
     {
         _scope = scopeReader;
         _honours = honours;

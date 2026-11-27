@@ -1,4 +1,4 @@
-AccessChangeStoreService
+AccessChangeService
 AccessContextModel
 AccessContextService
 AccessPolicyCellDto
@@ -28,15 +28,14 @@ GetKurinAccessPolicyQuery
 GetKurinAccessPolicyQueryHandler
 GroupSummaryModel
 GrowthSummaryRules
-IAccessChangeStore
+IAccessChangeService
 IAccessContextService
 IAccessSnapshotService
 IAgendaAccessService
-IKurinAccessPolicyReader
-IMemberFieldAccess
+IKurinAccessPolicyService
+IMemberFieldAccessService
 IProbesAndBadgesAccessService
 IResourceAccessService
-IResourceScopeReader
 KraiCardFieldsDocumentDto
 KraiCatalogDocumentDto
 KraiConcessionDocumentDto

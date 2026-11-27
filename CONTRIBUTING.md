@@ -349,8 +349,8 @@ Moq). Клас дверей зветься як тека модуля, тож п
 
 **Рушій прав** в `IdentityModule` (`PermissionService`, `AccessContextService`,
 `AccessSnapshotService`, `CurrentPermissionsService`) — не права модуля, а сам механізм. Він живе в
-`Services/` модуля, а назовні його грані (`IResourceAccessService`, `ICurrentPermissions`,
-`IResourceScopeReader` та інші) зібрані в двері `IIdentityModule`.
+`Services/` модуля, а назовні його питання (доступ, дозволи, гуртки, маска полів) відповідають двері
+`IIdentityModule`.
 
 ### Межі модулів
 
@@ -370,8 +370,7 @@ Moq). Клас дверей зветься як тека модуля, тож п
 сталий рядок, потрібний двом модулям, переїжджає в `Common/Rules/<M>/`, а не береться з чужих
 `Rules/`. Двері, які питають одні одних, беруть свої сервіси як `Lazy<T>` (`LazyService<T>` у
 `BusinessLogic/Shared/`): так `IKurinModule` питає Identity про права, а Identity — курінь про
-діловодства, і контейнер не бачить циклу. (Двері Identity ще стоять над вузькими гранями рушія прав,
-і ті лишаються в baseline `ModuleContracts`.)
+діловодства, і контейнер не бачить циклу.
 
 **Подія замість виклику.** Коли після дії має статися щось у чужому модулі — оголошуй подію
 (`Common/Events/<M>/`) і публікуй через `IDomainEventPublisher`. Подія зветься тим, що вже сталося
@@ -425,7 +424,7 @@ work. Так `MembersRemoved`, `GroupDissolved` і `KurinTagRemoved` приби�
 Звідси правила:
 
 - Налаштовувану пару не питають синхронно. `HasPermission` на ній кидає виняток, бо статична мапа
-  не знає політики куреня; питай `ICurrentPermissions` або `IResourceAccessService.CheckCapabilityAsync`.
+  не знає політики куреня; питай `IIdentityModule.GetCapabilityScopeAsync` або `IIdentityModule.CheckCapabilityAsync`.
 - Рівні (третя пересторога, четверте відзначення) ділять одну пару; дозвіл бере найширше
   охоплення, а рівень перевіряє обробник через `KurinCapabilityRules.GiveWarning(level)` /
   `ConfirmAward(level)`.
@@ -438,7 +437,7 @@ work. Так `MembersRemoved`, `GroupDissolved` і `KurinTagRemoved` приби�
 ### Дані людини назовні — лише через маску
 
 Пошта, телефон, дата народження, адреса й школа, контакти батьків і поля краю виходять з API
-**тільки** через `MemberFieldMaskModel` (`IMemberFieldAccess.ForViewerAsync`). Яке поле до якої групи
+**тільки** через `MemberFieldMaskModel` (`IIdentityModule.ForViewerAsync`). Яке поле до якої групи
 належить, каже одна таблиця — `MemberDataFieldRules`; її ж читає журнал, щоб не записати значень.
 
 - Маска накладається в пам'яті після читання, в одному місці. Не маскуй у SQL і не заводь

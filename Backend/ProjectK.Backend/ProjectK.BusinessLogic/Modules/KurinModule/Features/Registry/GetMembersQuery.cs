@@ -25,13 +25,13 @@ internal sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, 
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinkService _links;
-    private readonly IMemberFieldAccess _fieldAccess;
+    private readonly IIdentityModule _fieldAccess;
     private readonly IKurinTagVisibilityService _tagVisibility;
 
     public GetMembersQueryHandler(
         IUnitOfWork unitOfWork,
         IBlobReadLinkService links,
-        IMemberFieldAccess fieldAccess,
+        IIdentityModule fieldAccess,
         IKurinTagVisibilityService tagVisibility)
     {
         _unitOfWork = unitOfWork;

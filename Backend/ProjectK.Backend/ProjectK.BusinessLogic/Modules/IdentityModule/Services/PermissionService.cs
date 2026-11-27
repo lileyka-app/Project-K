@@ -7,9 +7,9 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// <inheritdoc />
 internal sealed class PermissionService : IPermissionService
 {
-    private readonly IKurinAccessPolicyReader _policies;
+    private readonly IKurinAccessPolicyService _policies;
 
-    public PermissionService(IKurinAccessPolicyReader policies)
+    public PermissionService(IKurinAccessPolicyService policies)
     {
         _policies = policies;
     }

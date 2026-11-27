@@ -18,7 +18,7 @@ public class ResourceAuthorizeFilterTests
     public async Task AllowedDecision_ShouldExecuteAction()
     {
         var memberKey = Guid.NewGuid();
-        var resourceAccessService = new Mock<IResourceAccessService>();
+        var resourceAccessService = new Mock<IIdentityModule>();
         resourceAccessService
             .Setup(service => service.CheckAccessAsync(ResourceType.Member, ResourceAction.Read, ResourceType.Member, memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
@@ -51,7 +51,7 @@ public class ResourceAuthorizeFilterTests
     public async Task DeniedDecision_ShouldReturnForbidden()
     {
         var memberKey = Guid.NewGuid();
-        var resourceAccessService = new Mock<IResourceAccessService>();
+        var resourceAccessService = new Mock<IIdentityModule>();
         resourceAccessService
             .Setup(service => service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, ResourceType.Member, memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Deny("Access denied."));
@@ -82,7 +82,7 @@ public class ResourceAuthorizeFilterTests
     public async Task DynamicResourceTypeSelector_ShouldMapLeadershipTypeToGroup()
     {
         var groupKey = Guid.NewGuid();
-        var resourceAccessService = new Mock<IResourceAccessService>();
+        var resourceAccessService = new Mock<IIdentityModule>();
         resourceAccessService
             .Setup(service => service.CheckAccessAsync(ResourceType.Group, ResourceAction.Read, ResourceType.Group, groupKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
@@ -117,7 +117,7 @@ public class ResourceAuthorizeFilterTests
     [Fact]
     public async Task InvalidSelector_ShouldReturnBadRequest()
     {
-        var resourceAccessService = new Mock<IResourceAccessService>();
+        var resourceAccessService = new Mock<IIdentityModule>();
         var filter = new ResourceAuthorizeFilter(
             true,
             ResourceType.Member,

@@ -26,14 +26,14 @@ internal sealed class ArchiveDangerZoneService
 
     private readonly ArchiveDangerZoneStoreService _store;
     private readonly IJwtService _jwt;
-    private readonly IReauthentication _reauthentication;
+    private readonly IIdentityModule _reauthentication;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
     public ArchiveDangerZoneService(
         ArchiveDangerZoneStoreService store,
         IJwtService jwt,
-        IReauthentication reauthentication,
+        IIdentityModule reauthentication,
         ICurrentUserContext currentUser,
         TimeProvider time)
     {

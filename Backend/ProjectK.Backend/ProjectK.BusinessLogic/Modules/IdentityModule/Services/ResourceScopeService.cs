@@ -16,13 +16,13 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 internal sealed class ResourceScopeService
 {
     private readonly IResourceScopeRepository _scopeRepository;
-    private readonly IResourceScopeReader _scopeReader;
+    private readonly IResourceScopeReadService _scopeReader;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IBackendCacheService _cache;
 
     public ResourceScopeService(
         IResourceScopeRepository scopeRepository,
-        IResourceScopeReader scopeReader,
+        IResourceScopeReadService scopeReader,
         ICurrentUserContext currentUserContext,
         IBackendCacheService cache)
     {

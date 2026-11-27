@@ -31,5 +31,5 @@ internal static class Agendas
                 Mock.Of<ICurrentMember>(),
                 memberships ?? Mock.Of<IKurinModule>(),
                 Mock.Of<IMemberModule>(),
-                Mock.Of<IResourceScopeReader>()));
+                Mock.Of<IIdentityModule>()));
 }

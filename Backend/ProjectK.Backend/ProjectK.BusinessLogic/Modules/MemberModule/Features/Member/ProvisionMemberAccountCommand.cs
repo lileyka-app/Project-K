@@ -24,14 +24,14 @@ internal sealed class ProvisionMemberAccountCommandHandler
     : IRequestHandler<ProvisionMemberAccountCommand, ServiceResult<MemberAccountInvitationModel>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IAccountProvisioningService _accountProvisioning;
+    private readonly IIdentityModule _accountProvisioning;
     private readonly IDomainEventPublisher _events;
     private readonly IEmailService _emailService;
     private readonly ILogger<ProvisionMemberAccountCommandHandler> _logger;
 
     public ProvisionMemberAccountCommandHandler(
         IUnitOfWork unitOfWork,
-        IAccountProvisioningService accountProvisioning,
+        IIdentityModule accountProvisioning,
         IDomainEventPublisher events,
         IEmailService emailService,
         ILogger<ProvisionMemberAccountCommandHandler> logger)

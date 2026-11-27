@@ -29,12 +29,12 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKurinModule _kurin;
-    private readonly IKurinAccessPolicyReader _policies;
+    private readonly IIdentityModule _policies;
 
     public ReviewNotificationRecipientService(
         IUnitOfWork unitOfWork,
         IKurinModule memberships,
-        IKurinAccessPolicyReader policies)
+        IIdentityModule policies)
     {
         _unitOfWork = unitOfWork;
         _kurin = memberships;

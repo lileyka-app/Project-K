@@ -1,9 +1,9 @@
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 
-namespace ProjectK.Common.Contracts.IdentityModule;
+namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
-public interface IResourceAccessService
+internal interface IResourceAccessService
 {
     Task<ResourceAccessDecisionModel> CheckAccessAsync(
         ResourceType resourceType,

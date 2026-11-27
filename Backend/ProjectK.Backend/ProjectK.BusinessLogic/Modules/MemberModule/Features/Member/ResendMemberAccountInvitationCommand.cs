@@ -21,13 +21,13 @@ internal sealed class ResendMemberAccountInvitationCommandHandler
     : IRequestHandler<ResendMemberAccountInvitationCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IAccountProvisioningService _accounts;
+    private readonly IIdentityModule _accounts;
     private readonly IEmailService _emailService;
     private readonly ILogger<ResendMemberAccountInvitationCommandHandler> _logger;
 
     public ResendMemberAccountInvitationCommandHandler(
         IUnitOfWork unitOfWork,
-        IAccountProvisioningService accounts,
+        IIdentityModule accounts,
         IEmailService emailService,
         ILogger<ResendMemberAccountInvitationCommandHandler> logger)
     {

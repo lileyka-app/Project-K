@@ -48,22 +48,19 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
     private readonly IMembershipRepository _memberships;
     private readonly IKurinRepository _kurins;
     private readonly IAwardsCatalogService _honours;
-    private readonly IResourceAccessService _access;
+    private readonly IIdentityModule _access;
     private readonly IJournalModule _audit;
-    private readonly IResourceScopeReader _scope;
     private readonly TimeProvider _time;
 
     public UpsertMemberAwardCommandHandler(
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IUnitOfWork kurinData,
-        IResourceAccessService access,
+        IIdentityModule access,
         IJournalModule audit,
         IAwardsCatalogService honours,
-        IResourceScopeReader scopeReader,
         TimeProvider time)
     {
-        _scope = scopeReader;
         _time = time;
         _kurins = kurinData.Kurins;
         _honours = honours;
@@ -304,7 +301,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
     {
         var levels = PlastLevelHistoryRules.CountingLevels(member.PlastLevelHistory, member.LatestPlastLevel);
         return PlastLadderRules.Highest(levels) is { } current && PlastLadderRules.BranchOf(current) != Ulad.UPYu
-               || await _scope.StandsInSeniorKurinAsync(ResourceType.Member, member.MemberKey, cancellationToken);
+               || await _access.StandsInSeniorKurinAsync(ResourceType.Member, member.MemberKey, cancellationToken);
     }
 
     private Task RecordAsync(

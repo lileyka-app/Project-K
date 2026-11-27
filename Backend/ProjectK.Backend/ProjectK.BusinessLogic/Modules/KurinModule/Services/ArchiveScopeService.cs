@@ -13,20 +13,17 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 internal sealed class ArchiveScopeService
 {
     private readonly ICurrentUserContext _currentUser;
-    private readonly ICurrentPermissions _permissions;
-    private readonly IResourceScopeReader _scopeReader;
+    private readonly IIdentityModule _permissions;
     private readonly ICurrentMember _currentMember;
 
     public ArchiveScopeService(
         ICurrentUserContext currentUser,
-        ICurrentPermissions permissions,
+        IIdentityModule permissions,
         IUnitOfWork unitOfWork,
-        ICurrentMember currentMember,
-        IResourceScopeReader scopeReader)
+        ICurrentMember currentMember)
     {
         _currentUser = currentUser;
         _permissions = permissions;
-        _scopeReader = scopeReader;
         _currentMember = currentMember;
     }
 
@@ -49,7 +46,7 @@ internal sealed class ArchiveScopeService
             return new ArchiveScopeModel(true, new HashSet<Guid>(), self);
         }
 
-        var led = await _scopeReader.GetLedGroupKeysAsync(userKey, kurinKey, cancellationToken);
+        var led = await _permissions.GetLedGroupKeysAsync(userKey, kurinKey, cancellationToken);
         return led.Count == 0 ? null : new ArchiveScopeModel(false, led.ToHashSet(), self);
     }
 }

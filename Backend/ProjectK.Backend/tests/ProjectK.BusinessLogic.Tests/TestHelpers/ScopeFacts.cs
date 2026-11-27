@@ -22,8 +22,11 @@ internal static class ScopeFacts
         senior ? [new MembershipUladRowModel(MembershipKind.Staff, Ulad.USP)] : [];
 
     /// <summary>The real reader, asking <paramref name="repository"/>.</summary>
-    public static IResourceScopeReader Reader(IResourceScopeRepository repository) =>
+    public static IResourceScopeReadService Reader(IResourceScopeRepository repository) =>
         new ResourceScopeReadService(UnitOfWorks.WithScopes(repository));
+
+    /// <summary>The identity door whose scope answers come from <see cref="Reader"/>, for another module's class.</summary>
+    public static IIdentityModule Door(IResourceScopeRepository repository) => IdentityDoor.Over(scopes: Reader(repository));
 
     /// <summary>
     /// A faked repository under which nobody stands anywhere and nobody leads anything until the test

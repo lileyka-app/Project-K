@@ -52,7 +52,7 @@ public sealed class ScoreRuleHandlerTests
         user.SetupGet(u => u.KurinKey).Returns(Kurin);
 
         // The caller manages the kurin's scoring; who may is not what these tests are about.
-        var resourceAccess = new Mock<IResourceAccessService>();
+        var resourceAccess = new Mock<IIdentityModule>();
         resourceAccess
             .Setup(r => r.CheckAccessAsync(ResourceType.KurinScore, ResourceAction.Manage, Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());

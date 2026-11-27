@@ -8,17 +8,17 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <summary>
 /// Scoped to the request: the roles and kurin come from the token, the policy from
-/// <see cref="IKurinAccessPolicyReader"/>, and both are worked out on first use only.
+/// <see cref="IKurinAccessPolicyService"/>, and both are worked out on first use only.
 /// </summary>
-internal sealed class CurrentPermissionsService : ICurrentPermissions
+internal sealed class CurrentPermissionsService : ICurrentPermissionsService
 {
     private readonly ICurrentUserContext _currentUser;
-    private readonly IKurinAccessPolicyReader _policies;
+    private readonly IKurinAccessPolicyService _policies;
 
     private KurinAccessPolicyModel? _policy;
     private IReadOnlyCollection<PermissionModel>? _permissions;
 
-    public CurrentPermissionsService(ICurrentUserContext currentUser, IKurinAccessPolicyReader policies)
+    public CurrentPermissionsService(ICurrentUserContext currentUser, IKurinAccessPolicyService policies)
     {
         _currentUser = currentUser;
         _policies = policies;

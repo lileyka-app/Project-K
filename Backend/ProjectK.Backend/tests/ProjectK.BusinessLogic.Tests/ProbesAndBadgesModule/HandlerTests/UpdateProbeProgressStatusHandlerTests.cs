@@ -29,7 +29,7 @@ public class UpdateProbeProgressStatusHandlerTests
     private readonly Mock<IProbePointProgressRepository> _probePointProgressRepositoryMock;
     private readonly Mock<IProbeCatalogService> _probesCatalogMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
-    private readonly Mock<IResourceAccessService> _access = new();
+    private readonly Mock<IIdentityModule> _access = new();
     private readonly Mock<IMemberProbeSequenceService> _line = new();
     private readonly UpdateProbeProgressStatusCommandHandler _handler;
     private readonly Guid _kurinKey = Guid.NewGuid();

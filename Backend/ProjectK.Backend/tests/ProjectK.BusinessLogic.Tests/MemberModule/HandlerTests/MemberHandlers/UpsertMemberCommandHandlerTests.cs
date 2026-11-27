@@ -26,7 +26,7 @@ public class UpsertMemberHandlerTests
     private readonly Mock<IMediator> _mediatorMock = new();
     private readonly Mock<IUnitOfWork> _uowMock = new();
     private readonly Mock<IMemberRepository> _memberRepoMock = new();
-    private readonly Mock<IAccountProvisioningService> _accountProvisioningMock = new();
+    private readonly Mock<IIdentityModule> _accountProvisioningMock = new();
     private readonly Mock<ICurrentUserContext> _currentUserContextMock = new();
     private readonly Mock<IDomainEventPublisher> _eventsMock = new();
     private readonly UpsertMemberCommandHandler _handler;
@@ -43,10 +43,9 @@ public class UpsertMemberHandlerTests
             _mediatorMock.Object,
             _uowMock.Object,
             FakeBlobReadLinks.Instance,
-            _accountProvisioningMock.Object,
+            IdentityDoor.Over(_accountProvisioningMock.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldAccessService>(FieldAccess.SeesEverything())),
             _currentUserContextMock.Object,
             _eventsMock.Object,
-            FieldAccess.SeesEverything(),
             KurinDirectories.WithoutOffices());
     }
 

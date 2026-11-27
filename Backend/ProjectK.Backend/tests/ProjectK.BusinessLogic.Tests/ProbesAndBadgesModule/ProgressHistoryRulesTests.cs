@@ -178,13 +178,13 @@ public class ProgressHistoryRulesTests
         var unitOfWork = new Mock<IUnitOfWork>();
         journal.Serves(unitOfWork);
         unitOfWork.SetupGet(x => x.BadgeProgresses).Returns(progresses.Object);
-        var permissions = new Mock<ICurrentPermissions>();
+        var permissions = new Mock<IIdentityModule>();
         permissions.Setup(x => x.GetCapabilityScopeAsync(It.IsAny<KurinCapability>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(CapabilityScope.Kurin);
 
         var result = await new GetBadgeReviewQueueQueryHandler(
                 UnitOfWorks.WithScopes(Mock.Of<IResourceScopeRepository>(), unitOfWork), members.Object, user.Object, FakeBlobReadLinks.Instance,
-                permissions.Object, Mock.Of<IResourceScopeReader>())
+                permissions.Object)
             .Handle(new GetBadgeReviewQueueQuery(_kurinKey), CancellationToken.None);
 
         var read = Assert.Single(journal.SubjectReads);

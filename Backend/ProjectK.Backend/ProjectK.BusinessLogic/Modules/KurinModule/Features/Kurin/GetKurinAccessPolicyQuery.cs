@@ -13,9 +13,9 @@ public sealed record GetKurinAccessPolicyQuery(Guid KurinKey) : IRequest<Service
 internal sealed class GetKurinAccessPolicyQueryHandler : IRequestHandler<GetKurinAccessPolicyQuery, ServiceResult<KurinAccessPolicyDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinAccessPolicyReader _policies;
+    private readonly IIdentityModule _policies;
 
-    public GetKurinAccessPolicyQueryHandler(IUnitOfWork unitOfWork, IKurinAccessPolicyReader policies)
+    public GetKurinAccessPolicyQueryHandler(IUnitOfWork unitOfWork, IIdentityModule policies)
     {
         _unitOfWork = unitOfWork;
         _policies = policies;

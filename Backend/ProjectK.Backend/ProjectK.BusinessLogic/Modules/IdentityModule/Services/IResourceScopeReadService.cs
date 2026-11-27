@@ -1,6 +1,6 @@
 using ProjectK.Common.Enums.IdentityModule;
 
-namespace ProjectK.Common.Contracts.IdentityModule;
+namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <summary>
 /// The two scope answers that are decisions rather than stored facts: which гуртки an account leads
@@ -8,7 +8,7 @@ namespace ProjectK.Common.Contracts.IdentityModule;
 /// and applies <c>LedGroupRules</c> and <c>SeniorStandingRules</c>, so every module asks here and
 /// none repeats the rule.
 /// </summary>
-public interface IResourceScopeReader
+internal interface IResourceScopeReadService
 {
     /// <summary>
     /// Groups the user leads in this kurin: active гуртковий offices, explicit mentor assignments

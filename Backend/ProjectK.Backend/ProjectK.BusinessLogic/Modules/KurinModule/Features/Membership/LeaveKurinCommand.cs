@@ -18,12 +18,12 @@ public sealed record LeaveKurinCommand(Guid MemberKey, Guid KurinKey) : IRequest
 internal sealed class LeaveKurinCommandHandler : IRequestHandler<LeaveKurinCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IAccessChangeStore _accessChanges;
+    private readonly IIdentityModule _accessChanges;
     private readonly IMemberModule _members;
     private readonly MembershipMoveService _moves;
     private readonly ICurrentUserContext _currentUser;
 
-    public LeaveKurinCommandHandler(IUnitOfWork unitOfWork, IAccessChangeStore accessChanges, IMemberModule members, MembershipMoveService moves, ICurrentUserContext currentUser)
+    public LeaveKurinCommandHandler(IUnitOfWork unitOfWork, IIdentityModule accessChanges, IMemberModule members, MembershipMoveService moves, ICurrentUserContext currentUser)
     {
         _currentUser = currentUser;
         _unitOfWork = unitOfWork;

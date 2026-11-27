@@ -262,8 +262,10 @@ public class MemberProgressAuthorizationHttpIntegrationTests
             builder.Services.AddSingleton(mediator.Object);
             builder.Services.AddScoped<ICurrentUserContext, CurrentUserContextService>();
             builder.Services.AddScoped<IResourceAccessService, ResourceAccessService>();
-            builder.Services.AddScoped<ICurrentPermissions, CurrentPermissionsService>();
-            builder.Services.AddSingleton<IKurinAccessPolicyReader>(new FixedKurinAccessPolicyProvider());
+            builder.Services.AddScoped<ICurrentPermissionsService, CurrentPermissionsService>();
+            builder.Services.AddSingleton<IKurinAccessPolicyService>(new FixedKurinAccessPolicyProvider());
+            builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
+            builder.Services.AddScoped(typeof(Lazy<>), typeof(ProjectK.BusinessLogic.Shared.Services.LazyService<>));
             builder.Services.AddMemoryCache();
             builder.Services.AddSingleton<IBackendCacheService, MemoryBackendCacheService>();
 

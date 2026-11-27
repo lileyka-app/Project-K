@@ -287,6 +287,7 @@ public class OnboardingBaselineHttpIntegrationTests
             builder.Services.AddSingleton(new Mock<IBlobReadLinkService>().Object);
             builder.Services.AddScoped<RefreshTokenInvalidationService>();
             builder.Services.AddScoped<IAccountProvisioningService, AccountProvisioningService>();
+            builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
             builder.Services.AddScoped<IDomainEventPublisher, DomainEventPublisherService>();
             builder.Services.AddScoped<MemberDirectoryService>();
             builder.Services.AddScoped<MemberImportService>();

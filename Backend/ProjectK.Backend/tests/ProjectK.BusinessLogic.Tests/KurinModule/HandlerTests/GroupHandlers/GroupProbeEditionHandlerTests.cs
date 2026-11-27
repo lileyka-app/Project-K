@@ -130,7 +130,7 @@ public class GroupProbeEditionHandlerTests
             new MemberSummaryModel(held, null, "Олесь", "Коваль", "olesj@example.com", null),
             new MemberSummaryModel(free, null, "Ірина", "Бойко", "iryna@example.com", null),
         ]);
-        var access = new Mock<IResourceAccessService>();
+        var access = new Mock<IIdentityModule>();
         access.Setup(x => x.CheckAccessAsync(ResourceType.GroupProbeEdition, ResourceAction.Update, _group.GroupKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
@@ -159,7 +159,7 @@ public class GroupProbeEditionHandlerTests
         var holds = new Mock<IProbesAndBadgesModule>();
         holds.Setup(x => x.GetMemberProbeEditionsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, MemberProbeEditionModel>());
-        var access = new Mock<IResourceAccessService>();
+        var access = new Mock<IIdentityModule>();
         access.Setup(x => x.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
@@ -177,7 +177,7 @@ public class GroupProbeEditionHandlerTests
         var holds = new Mock<IProbesAndBadgesModule>();
         holds.Setup(x => x.GetMemberProbeEditionsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, MemberProbeEditionModel>());
-        var access = new Mock<IResourceAccessService>();
+        var access = new Mock<IIdentityModule>();
         access.Setup(x => x.CheckAccessAsync(ResourceType.GroupProbeEdition, ResourceAction.Update, _group.GroupKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
@@ -194,12 +194,12 @@ public class GroupProbeEditionHandlerTests
     [Fact]
     public async Task GetForGroup_AnUnknownGroup_IsNotFound()
     {
-        var result = await new GetGroupProbeEditionsQueryHandler(_unitOfWork.Object, Standings(Mock.Of<IProbesAndBadgesModule>(), Mock.Of<IMemberModule>(), Mock.Of<IResourceAccessService>()))
+        var result = await new GetGroupProbeEditionsQueryHandler(_unitOfWork.Object, Standings(Mock.Of<IProbesAndBadgesModule>(), Mock.Of<IMemberModule>(), Mock.Of<IIdentityModule>()))
             .Handle(new GetGroupProbeEditionsQuery(Guid.NewGuid()), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.NotFound);
     }
 
-    private ProbeEditionStandingService Standings(IProbesAndBadgesModule holds, IMemberModule members, IResourceAccessService access) =>
+    private ProbeEditionStandingService Standings(IProbesAndBadgesModule holds, IMemberModule members, IIdentityModule access) =>
         new(_catalog.Object, holds, members, access, new MembershipService(_unitOfWork.Object));
 }

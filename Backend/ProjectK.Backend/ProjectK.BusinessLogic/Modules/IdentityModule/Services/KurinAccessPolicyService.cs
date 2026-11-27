@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// <see cref="BackendCacheRules.KurinAccessPolicyReads"/>. A document it cannot read gives the
 /// defaults and a warning in the log, never a failed request.
 /// </summary>
-internal sealed class KurinAccessPolicyService : IKurinAccessPolicyReader
+internal sealed class KurinAccessPolicyService : IKurinAccessPolicyService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBackendCacheService _cache;

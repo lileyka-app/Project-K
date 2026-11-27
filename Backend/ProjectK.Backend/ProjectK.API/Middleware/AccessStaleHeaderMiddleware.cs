@@ -1,7 +1,7 @@
 using System.Globalization;
 using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Extensions;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Middleware;
 
@@ -22,7 +22,7 @@ public sealed class AccessStaleHeaderMiddleware
         _next = next;
     }
 
-    public async Task InvokeAsync(HttpContext context, IAccessChangeStore signal)
+    public async Task InvokeAsync(HttpContext context, IIdentityModule signal)
     {
         if (context.User.GetUserKey() is { } userKey && IssuedAt(context) is { } issuedAt)
         {

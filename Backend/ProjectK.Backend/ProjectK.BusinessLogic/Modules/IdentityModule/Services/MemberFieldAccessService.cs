@@ -11,15 +11,15 @@ using ProjectK.Common.Rules.MemberModule;
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 /// <summary>
-/// Builds the request's mask from <see cref="ICurrentPermissions.GetCapabilityScopeAsync"/> of each data group's
+/// Builds the request's mask from <see cref="ICurrentPermissionsService.GetCapabilityScopeAsync"/> of each data group's
 /// capability. The гуртки an own-group reach covers are the caller's led гуртки — their own
 /// membership's гурток included, so for a юнак it is his own гурток — read through the same cache
 /// the scope checks use.
 /// </summary>
-internal sealed class MemberFieldAccessService : IMemberFieldAccess
+internal sealed class MemberFieldAccessService : IMemberFieldAccessService
 {
     private readonly ICurrentUserContext _currentUser;
-    private readonly ICurrentPermissions _permissions;
+    private readonly ICurrentPermissionsService _permissions;
     private readonly ResourceScopeReadService _scopeReader;
     private readonly IBackendCacheService _cache;
 
@@ -27,7 +27,7 @@ internal sealed class MemberFieldAccessService : IMemberFieldAccess
 
     public MemberFieldAccessService(
         ICurrentUserContext currentUser,
-        ICurrentPermissions permissions,
+        ICurrentPermissionsService permissions,
         IUnitOfWork unitOfWork,
         IBackendCacheService cache)
     {

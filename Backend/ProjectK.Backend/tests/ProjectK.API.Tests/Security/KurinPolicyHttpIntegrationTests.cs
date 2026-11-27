@@ -125,8 +125,7 @@ public class KurinPolicyHttpIntegrationTests
             using var scope = _app.Services.CreateScope();
             var handler = new SetKurinAccessPolicyCommandHandler(
                 scope.ServiceProvider.GetRequiredService<IUnitOfWork>(),
-                scope.ServiceProvider.GetRequiredService<IKurinAccessPolicyReader>(),
-                new Mock<IAccessChangeStore>().Object,
+                scope.ServiceProvider.GetRequiredService<IIdentityModule>(),
                 new Mock<IJournalModule>().Object);
             var result = await handler.Handle(
                 new SetKurinAccessPolicyCommand(Kurin.KurinKey, Matrix(capability, audience, reach)), CancellationToken.None);
@@ -179,8 +178,11 @@ public class KurinPolicyHttpIntegrationTests
             builder.Services.AddSingleton(mediator.Object);
             builder.Services.AddScoped<ICurrentUserContext, CurrentUserContextService>();
             builder.Services.AddScoped<IResourceAccessService, ResourceAccessService>();
-            builder.Services.AddScoped<ICurrentPermissions, CurrentPermissionsService>();
-            builder.Services.AddScoped<IKurinAccessPolicyReader, KurinAccessPolicyService>();
+            builder.Services.AddScoped<ICurrentPermissionsService, CurrentPermissionsService>();
+            builder.Services.AddScoped<IKurinAccessPolicyService, KurinAccessPolicyService>();
+            builder.Services.AddSingleton<IAccessChangeService, AccessChangeService>();
+            builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
+            builder.Services.AddScoped(typeof(Lazy<>), typeof(ProjectK.BusinessLogic.Shared.Services.LazyService<>));
             builder.Services.AddMemoryCache();
             builder.Services.AddSingleton<IBackendCacheService, MemoryBackendCacheService>();
             builder.Services.AddControllers().AddApplicationPart(typeof(MemberProgressController).Assembly);

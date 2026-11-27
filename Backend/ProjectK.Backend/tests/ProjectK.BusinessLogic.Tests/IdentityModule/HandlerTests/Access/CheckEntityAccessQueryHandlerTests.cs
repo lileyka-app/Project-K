@@ -1,5 +1,6 @@
 using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Access;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;

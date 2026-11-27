@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
@@ -18,13 +19,13 @@ internal sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserR
     private readonly UserManager<AppUser> _userManager;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IActivityLogService _activityLogger;
-    private readonly IAccessChangeStore _accessChanges;
+    private readonly IAccessChangeService _accessChanges;
 
     public ChangeUserRoleCommandHandler(
         UserManager<AppUser> userManager,
         ICurrentUserContext currentUserContext,
         IActivityLogService activityLogger,
-        IAccessChangeStore accessChanges)
+        IAccessChangeService accessChanges)
     {
         _userManager = userManager;
         _currentUserContext = currentUserContext;
