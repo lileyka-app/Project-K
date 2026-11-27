@@ -50,7 +50,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
     private readonly IJournalModule _audit;
-    private readonly ScoreTrailService _trail;
+    private readonly ScoreHistoryService _trail;
 
     public MarkAttendanceCommandHandler(
         ScoreAccessService access,
@@ -61,7 +61,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
         ICurrentUserContext currentUser,
         TimeProvider time,
         IKraiModule profiles,
-        IJournalModule audit, ScoreTrailService trail)
+        IJournalModule audit, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
@@ -147,7 +147,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
                 UpdatedDate = now
             };
             _score.ScoreAttendances.Create(mark, cancellationToken);
-            _trail.Record(request.KurinKey, ScoreTrailRules.Attendance, mark.ScoreAttendanceKey, ScoreTrailRules.Created, Snapshot(mark), _currentUser.UserId, now);
+            _trail.Record(request.KurinKey, ScoreHistoryRules.Attendance, mark.ScoreAttendanceKey, ScoreHistoryRules.Created, Snapshot(mark), _currentUser.UserId, now);
             results.Add(new MarkAttendanceResultDto { MembershipKey = membershipKey, Outcome = "Marked", MarkedByName = null });
         }
 

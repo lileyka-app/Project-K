@@ -17,9 +17,9 @@ internal sealed class DeleteScoreStageCommandHandler : IRequestHandler<DeleteSco
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly ScoreTrailService _trail;
+    private readonly ScoreHistoryService _trail;
 
-    public DeleteScoreStageCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
+    public DeleteScoreStageCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
@@ -43,7 +43,7 @@ internal sealed class DeleteScoreStageCommandHandler : IRequestHandler<DeleteSco
 
         var now = _time.GetUtcNow().UtcDateTime;
         _score.ScoreStages.Delete(stage, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreTrailRules.Stage, stage.ScoreStageKey, ScoreTrailRules.Deleted,
+        _trail.Record(request.KurinKey, ScoreHistoryRules.Stage, stage.ScoreStageKey, ScoreHistoryRules.Deleted,
             new { stage.Name, stage.FromDate, stage.ToDate }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

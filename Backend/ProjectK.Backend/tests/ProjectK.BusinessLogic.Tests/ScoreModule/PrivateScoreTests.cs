@@ -54,10 +54,10 @@ public class PrivateScoreTests
         var entries = new Mock<IPrivateScoreEntryRepository>();
         entries.Setup(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _entries.Where(e => !e.IsDeleted).ToList());
         entries.Setup(r => r.Create(It.IsAny<PrivateScoreEntry>(), It.IsAny<CancellationToken>())).Callback<PrivateScoreEntry, CancellationToken>((e, _) => _entries.Add(e));
-        var trail = new Mock<IScoreTrailEventRepository>();
+        var trail = new Mock<IScoreHistoryRepository>();
         _score.SetupGet(s => s.PrivateScoreCriteria).Returns(criteria.Object);
         _score.SetupGet(s => s.PrivateScoreEntries).Returns(entries.Object);
-        _score.SetupGet(s => s.ScoreTrailEvents).Returns(trail.Object);
+        _score.SetupGet(s => s.ScoreHistory).Returns(trail.Object);
 
         IReadOnlyList<ScoreEntry> publicEntries = _publicEntries;
         _score.SetupGet(s => s.ScoreEntries).Returns(Mock.Of<IScoreEntryRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(publicEntries)));
@@ -123,7 +123,7 @@ public class PrivateScoreTests
     }
 
     private Task<ServiceResult<Guid>> Write(int points, Guid? criterion, string? note = null) =>
-        new CreatePrivateScoreEntryCommandHandler(Access(), Books(), _score.Object, User(), _time, new ScoreTrailService(_score.Object)).Handle(
+        new CreatePrivateScoreEntryCommandHandler(Access(), Books(), _score.Object, User(), _time, new ScoreHistoryService(_score.Object)).Handle(
             new CreatePrivateScoreEntryCommand(Kurin, new UpsertPrivateScoreEntryRequest
             {
                 MembershipKey = _oksana,

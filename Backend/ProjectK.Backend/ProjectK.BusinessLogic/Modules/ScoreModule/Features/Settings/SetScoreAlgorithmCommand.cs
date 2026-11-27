@@ -28,9 +28,9 @@ internal sealed class SetScoreAlgorithmCommandHandler : IRequestHandler<SetScore
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly ScoreTrailService _trail;
+    private readonly ScoreHistoryService _trail;
 
-    public SetScoreAlgorithmCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
+    public SetScoreAlgorithmCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
@@ -57,7 +57,7 @@ internal sealed class SetScoreAlgorithmCommandHandler : IRequestHandler<SetScore
         settings.Algorithm = request.Request.Algorithm;
         settings.SetByUserKey = _currentUser.UserId;
         settings.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreTrailRules.Settings, settings.KurinScoreSettingsKey, ScoreTrailRules.Updated, new { settings.Algorithm }, _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreHistoryRules.Settings, settings.KurinScoreSettingsKey, ScoreHistoryRules.Updated, new { settings.Algorithm }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

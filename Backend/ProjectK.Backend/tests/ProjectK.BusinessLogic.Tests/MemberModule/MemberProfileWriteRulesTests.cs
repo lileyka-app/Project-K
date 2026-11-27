@@ -148,18 +148,18 @@ public class MemberProfileWriteRulesTests
         var member = Stored();
         var acting = Guid.NewGuid();
 
-        var added = MemberTrailRules.RecordOf(member, before: null, KurinKey, acting);
+        var added = MemberJournalRules.RecordOf(member, before: null, KurinKey, acting);
         added!.Action.Should().Be(JournalActionRules.Member.Added);
         added.Area.Should().Be(JournalArea.Member);
         added.KurinKey.Should().Be(KurinKey);
 
-        var before = MemberTrailRules.Of(member);
-        MemberTrailRules.RecordOf(member, before, KurinKey, acting).Should().BeNull();
+        var before = MemberJournalRules.Of(member);
+        MemberJournalRules.RecordOf(member, before, KurinKey, acting).Should().BeNull();
 
         member.School = "New school";
-        var changed = MemberTrailRules.RecordOf(member, before, KurinKey, acting);
+        var changed = MemberJournalRules.RecordOf(member, before, KurinKey, acting);
         changed!.Action.Should().Be(JournalActionRules.Member.Changed);
         changed.KurinKey.Should().Be(acting);
-        MemberTrailRules.RecordOf(member, before, KurinKey, actingKurinKey: null)!.KurinKey.Should().Be(KurinKey);
+        MemberJournalRules.RecordOf(member, before, KurinKey, actingKurinKey: null)!.KurinKey.Should().Be(KurinKey);
     }
 }

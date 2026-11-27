@@ -13,7 +13,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 /// <see cref="ProjectK.Common.Rules.MemberModule.MemberDataFieldRules"/> recognises the private ones and the
 /// journal records them as changed without their values.
 /// </summary>
-internal static class MemberTrailRules
+internal static class MemberJournalRules
 {
     public const string PlastLevels = "plastLevels";
     public const string ProfileVerification = "profileVerification";

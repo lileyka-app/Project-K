@@ -44,7 +44,7 @@ public sealed class ScoreRuleHandlerTests
 
         var score = new Mock<IUnitOfWork>();
         score.SetupGet(s => s.ScoreRules).Returns(rules.Object);
-        score.SetupGet(s => s.ScoreTrailEvents).Returns(Mock.Of<IScoreTrailEventRepository>());
+        score.SetupGet(s => s.ScoreHistory).Returns(Mock.Of<IScoreHistoryRepository>());
         score.Setup(s => s.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var user = new Mock<ICurrentUserContext>();
@@ -61,7 +61,7 @@ public sealed class ScoreRuleHandlerTests
             new ScoreAccessService(user.Object, resourceAccess.Object),
             score.Object,
             user.Object,
-            new FixedTimeProvider(new DateTimeOffset(2026, 10, 9, 12, 0, 0, TimeSpan.Zero)), new ScoreTrailService(score.Object));
+            new FixedTimeProvider(new DateTimeOffset(2026, 10, 9, 12, 0, 0, TimeSpan.Zero)), new ScoreHistoryService(score.Object));
     }
 
     private ScoreRule Given(int points, DateOnly from)

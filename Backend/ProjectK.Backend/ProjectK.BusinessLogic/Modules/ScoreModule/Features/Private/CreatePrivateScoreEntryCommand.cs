@@ -30,9 +30,9 @@ internal sealed class CreatePrivateScoreEntryCommandHandler : IRequestHandler<Cr
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly ScoreTrailService _trail;
+    private readonly ScoreHistoryService _trail;
 
-    public CreatePrivateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
+    public CreatePrivateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _books = books;
@@ -59,7 +59,7 @@ internal sealed class CreatePrivateScoreEntryCommandHandler : IRequestHandler<Cr
         var entry = new PrivateScoreEntry { KurinKey = request.KurinKey, MembershipKey = request.Request.MembershipKey, CreatedByUserKey = _currentUser.UserId, CreatedDate = now, UpdatedDate = now };
         PrivateScoreEntryRules.Apply(entry, request.Request);
         _score.PrivateScoreEntries.Create(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreTrailRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreTrailRules.Created, PrivateScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreHistoryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreHistoryRules.Created, PrivateScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Guid>(ResultType.Created, entry.PrivateScoreEntryKey);

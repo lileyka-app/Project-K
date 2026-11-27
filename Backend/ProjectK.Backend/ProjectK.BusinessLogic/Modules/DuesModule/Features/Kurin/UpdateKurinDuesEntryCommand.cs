@@ -63,7 +63,7 @@ internal sealed class UpdateKurinDuesEntryCommandHandler : IRequestHandler<Updat
         }
 
         DuesEntryService.Apply(entry, request.Request);
-        DuesEntryTrailRules.Record(entry, DuesEntryTrailRules.Updated, _currentUser.UserId, _time.GetUtcNow().UtcDateTime);
+        DuesEntryHistoryRules.Record(entry, DuesEntryHistoryRules.Updated, _currentUser.UserId, _time.GetUtcNow().UtcDateTime);
         await _dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

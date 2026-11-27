@@ -215,9 +215,9 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
                 JournalArea.Member,
                 action,
                 member.MemberKey,
-                MemberTrailRules.LabelOf(member),
+                MemberJournalRules.LabelOf(member),
                 member.MemberKey,
-                JournalChangeRules.Of((MemberTrailRules.ProfileVerification, statusBefore, member.ProfileVerificationStatus)),
+                JournalChangeRules.Of((MemberJournalRules.ProfileVerification, statusBefore, member.ProfileVerificationStatus)),
                 note),
             cancellationToken);
 

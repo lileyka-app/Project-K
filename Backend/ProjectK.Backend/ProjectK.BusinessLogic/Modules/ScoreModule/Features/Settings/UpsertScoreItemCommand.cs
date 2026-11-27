@@ -33,9 +33,9 @@ internal sealed class UpsertScoreItemCommandHandler : IRequestHandler<UpsertScor
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly ScoreTrailService _trail;
+    private readonly ScoreHistoryService _trail;
 
-    public UpsertScoreItemCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
+    public UpsertScoreItemCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
@@ -73,7 +73,7 @@ internal sealed class UpsertScoreItemCommandHandler : IRequestHandler<UpsertScor
         item.Points = request.Request.Points;
         item.IsArchived = request.Request.IsArchived;
         item.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreTrailRules.Item, item.ScoreItemKey, request.ScoreItemKey is null ? ScoreTrailRules.Created : ScoreTrailRules.Updated,
+        _trail.Record(request.KurinKey, ScoreHistoryRules.Item, item.ScoreItemKey, request.ScoreItemKey is null ? ScoreHistoryRules.Created : ScoreHistoryRules.Updated,
             new { item.Name, item.Points, item.IsArchived }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

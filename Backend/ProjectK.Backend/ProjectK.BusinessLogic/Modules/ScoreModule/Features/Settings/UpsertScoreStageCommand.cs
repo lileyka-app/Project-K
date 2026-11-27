@@ -32,9 +32,9 @@ internal sealed class UpsertScoreStageCommandHandler : IRequestHandler<UpsertSco
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly ScoreTrailService _trail;
+    private readonly ScoreHistoryService _trail;
 
-    public UpsertScoreStageCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
+    public UpsertScoreStageCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
@@ -72,7 +72,7 @@ internal sealed class UpsertScoreStageCommandHandler : IRequestHandler<UpsertSco
         stage.FromDate = request.Request.FromDate;
         stage.ToDate = request.Request.ToDate;
         stage.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreTrailRules.Stage, stage.ScoreStageKey, request.ScoreStageKey is null ? ScoreTrailRules.Created : ScoreTrailRules.Updated,
+        _trail.Record(request.KurinKey, ScoreHistoryRules.Stage, stage.ScoreStageKey, request.ScoreStageKey is null ? ScoreHistoryRules.Created : ScoreHistoryRules.Updated,
             new { stage.Name, stage.FromDate, stage.ToDate }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

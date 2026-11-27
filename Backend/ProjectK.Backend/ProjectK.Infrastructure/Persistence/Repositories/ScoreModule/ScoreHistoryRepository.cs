@@ -4,14 +4,14 @@ using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.ScoreModule;
 
-public class ScoreTrailEventRepository : BaseEntityRepository<ScoreTrailEvent>, IScoreTrailEventRepository
+public class ScoreHistoryRepository : BaseEntityRepository<ScoreHistory>, IScoreHistoryRepository
 {
-    public ScoreTrailEventRepository(AppDbContext context) : base(context)
+    public ScoreHistoryRepository(AppDbContext context) : base(context)
     {
     }
 
 
     /// <summary>The trail is append-only.</summary>
-    public override void Delete(ScoreTrailEvent entity, CancellationToken cancellationToken = default)
+    public override void Delete(ScoreHistory entity, CancellationToken cancellationToken = default)
         => throw new InvalidOperationException("The score trail is never deleted from.");
 }

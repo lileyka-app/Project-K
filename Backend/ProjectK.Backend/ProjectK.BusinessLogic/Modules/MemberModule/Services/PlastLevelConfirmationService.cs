@@ -58,7 +58,7 @@ internal sealed class PlastLevelConfirmationService
             return refusal;
         }
 
-        var before = MemberTrailRules.Of(member!);
+        var before = MemberJournalRules.Of(member!);
         level!.AwaitsConfirmation = false;
         level.ConfirmedByUserKey = _currentUser.UserId;
         level.ConfirmedAtUtc = _time.GetUtcNow().UtcDateTime;
@@ -78,7 +78,7 @@ internal sealed class PlastLevelConfirmationService
             return refusal;
         }
 
-        var before = MemberTrailRules.Of(member!);
+        var before = MemberJournalRules.Of(member!);
         member!.PlastLevelHistory.Remove(level!);
         member.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(member.PlastLevelHistory);
         member.UpdatedDate = _time.GetUtcNow().UtcDateTime;
@@ -138,9 +138,9 @@ internal sealed class PlastLevelConfirmationService
                 JournalArea.Member,
                 action,
                 member.MemberKey,
-                MemberTrailRules.LabelOf(member),
+                MemberJournalRules.LabelOf(member),
                 member.MemberKey,
-                MemberTrailRules.Between(before, MemberTrailRules.Of(member))),
+                MemberJournalRules.Between(before, MemberJournalRules.Of(member))),
             cancellationToken);
 
         _unitOfWork.Members.Update(member, cancellationToken);

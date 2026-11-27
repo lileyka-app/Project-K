@@ -101,7 +101,7 @@ internal sealed class UpsertMemberProfileCommandHandler
         CancellationToken cancellationToken)
     {
         var existing = await _kurinData.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
-        var before = existing is null ? null : MemberTrailRules.Of(existing);
+        var before = existing is null ? null : MemberJournalRules.Of(existing);
 
         // Where they already stand. The record does not say any more, so it is read from the
         // membership — and it is what the request is measured against. Someone in two kurins is
@@ -297,7 +297,7 @@ internal sealed class UpsertMemberProfileCommandHandler
             _kurinData.Members.Update(existing, cancellationToken);
         }
 
-        if (MemberTrailRules.RecordOf(existing, before, kurinKey, _currentUserContext.KurinKey) is { } record)
+        if (MemberJournalRules.RecordOf(existing, before, kurinKey, _currentUserContext.KurinKey) is { } record)
         {
             await _audit.RecordAsync(record, cancellationToken);
         }

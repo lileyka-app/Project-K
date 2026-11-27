@@ -55,7 +55,7 @@ internal static class ProbeMapping
             VerifiedByUserKey = entity.VerifiedByUserKey,
             VerifiedByName = entity.VerifiedByName,
             VerifiedByRole = entity.VerifiedByRole,
-            AuditTrail = ProgressTrailRules.ForProbe(entity.ProbeProgressKey, journal),
+            AuditTrail = ProgressHistoryRules.ForProbe(entity.ProbeProgressKey, journal),
             PointSignatures = pointSignatures ?? []
         };
 }

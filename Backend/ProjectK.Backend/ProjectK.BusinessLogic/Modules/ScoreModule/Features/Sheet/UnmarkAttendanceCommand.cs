@@ -21,9 +21,9 @@ internal sealed class UnmarkAttendanceCommandHandler : IRequestHandler<UnmarkAtt
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly ScoreTrailService _trail;
+    private readonly ScoreHistoryService _trail;
 
-    public UnmarkAttendanceCommandHandler(ScoreAccessService access, IUnitOfWork score, IMembershipDirectory memberships, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
+    public UnmarkAttendanceCommandHandler(ScoreAccessService access, IUnitOfWork score, IMembershipDirectory memberships, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
@@ -59,7 +59,7 @@ internal sealed class UnmarkAttendanceCommandHandler : IRequestHandler<UnmarkAtt
         mark.RemovedByUserKey = _currentUser.UserId;
         mark.UpdatedDate = now;
         _score.ScoreAttendances.Update(mark, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreTrailRules.Attendance, mark.ScoreAttendanceKey, ScoreTrailRules.Deleted,
+        _trail.Record(request.KurinKey, ScoreHistoryRules.Attendance, mark.ScoreAttendanceKey, ScoreHistoryRules.Deleted,
             MarkAttendanceCommandHandler.Snapshot(mark), _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

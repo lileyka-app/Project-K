@@ -126,7 +126,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
 
         _uow.AgendaItems.Create(item, cancellationToken);
 
-        var targets = AgendaTrailRules.TargetsOf(item);
+        var targets = AgendaJournalRules.TargetsOf(item);
         var names = await _targetNames.LoadAsync(item.KurinKey, targets, cancellationToken);
         await _audit.RecordAsync(
             new KurinJournalEntryModel(
@@ -134,7 +134,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
                 JournalActionRules.Agenda.Created,
                 item.AgendaItemKey,
                 item.Title,
-                Changes: JournalChangeRules.Added([.. AgendaTrailRules.Of(item), (AgendaTrailRules.Targets, names.Describe(targets))]),
+                Changes: JournalChangeRules.Added([.. AgendaJournalRules.Of(item), (AgendaJournalRules.Targets, names.Describe(targets))]),
                 KurinKey: item.KurinKey),
             cancellationToken);
 

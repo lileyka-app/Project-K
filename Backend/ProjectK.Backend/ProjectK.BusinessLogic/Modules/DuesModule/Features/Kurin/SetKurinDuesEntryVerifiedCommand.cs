@@ -47,7 +47,7 @@ internal sealed class SetKurinDuesEntryVerifiedCommandHandler : IRequestHandler<
         var now = _time.GetUtcNow().UtcDateTime;
         entry.VerifiedAtUtc = request.IsVerified ? now : null;
         entry.VerifiedByUserKey = request.IsVerified ? _currentUser.UserId : null;
-        DuesEntryTrailRules.Record(entry, request.IsVerified ? DuesEntryTrailRules.Verified : DuesEntryTrailRules.Unverified, _currentUser.UserId, now);
+        DuesEntryHistoryRules.Record(entry, request.IsVerified ? DuesEntryHistoryRules.Verified : DuesEntryHistoryRules.Unverified, _currentUser.UserId, now);
         await _dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

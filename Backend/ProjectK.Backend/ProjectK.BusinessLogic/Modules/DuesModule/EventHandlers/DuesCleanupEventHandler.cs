@@ -41,7 +41,7 @@ internal sealed class DuesCleanupEventHandler : INotificationHandler<DomainEvent
         foreach (var entry in await _dues.DuesEntries.GetForMembershipsAsync(keys, cancellationToken))
         {
             entry.DeletedAtUtc = now;
-            DuesEntryTrailRules.Record(entry, DuesEntryTrailRules.Deleted, actorUserKey: null, now);
+            DuesEntryHistoryRules.Record(entry, DuesEntryHistoryRules.Deleted, actorUserKey: null, now);
         }
     }
 }

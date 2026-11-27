@@ -30,9 +30,9 @@ internal sealed class UpdatePrivateScoreEntryCommandHandler : IRequestHandler<Up
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly ScoreTrailService _trail;
+    private readonly ScoreHistoryService _trail;
 
-    public UpdatePrivateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
+    public UpdatePrivateScoreEntryCommandHandler(ScoreAccessService access, ScoreBookService books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _books = books;
@@ -70,7 +70,7 @@ internal sealed class UpdatePrivateScoreEntryCommandHandler : IRequestHandler<Up
         PrivateScoreEntryRules.Apply(entry, request.Request);
         entry.UpdatedDate = now;
         _score.PrivateScoreEntries.Update(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreTrailRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreTrailRules.Updated, PrivateScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreHistoryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreHistoryRules.Updated, PrivateScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

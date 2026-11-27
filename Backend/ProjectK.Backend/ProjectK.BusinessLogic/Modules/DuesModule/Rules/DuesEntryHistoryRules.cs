@@ -7,7 +7,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 /// Writes the trail an operation leaves: one event per change, with the operation as it stands
 /// afterwards. Static on purpose — it has no dependencies, and every dues handler calls it.
 /// </summary>
-internal static class DuesEntryTrailRules
+internal static class DuesEntryHistoryRules
 {
     public const string Created = "Created";
     public const string Updated = "Updated";
@@ -20,7 +20,7 @@ internal static class DuesEntryTrailRules
     public static void Record(DuesEntry entry, string action, Guid? actorUserKey, DateTime nowUtc)
     {
         entry.UpdatedDate = nowUtc;
-        entry.Events.Add(new DuesEntryEvent
+        entry.History.Add(new DuesEntryHistory
         {
             DuesEntryKey = entry.DuesEntryKey,
             Action = action,

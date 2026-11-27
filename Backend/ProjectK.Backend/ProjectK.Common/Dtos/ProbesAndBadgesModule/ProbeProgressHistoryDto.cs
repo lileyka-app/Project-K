@@ -2,7 +2,7 @@ using ProjectK.Common.Enums.ProbesAndBadgesModule;
 
 namespace ProjectK.Common.Dtos.ProbesAndBadgesModule;
 
-public sealed record ProbeProgressAuditEventDto(
+public sealed record ProbeProgressHistoryDto(
     Guid ProbeProgressAuditEventKey,
     ProbeProgressStatus? FromStatus,
     ProbeProgressStatus ToStatus,

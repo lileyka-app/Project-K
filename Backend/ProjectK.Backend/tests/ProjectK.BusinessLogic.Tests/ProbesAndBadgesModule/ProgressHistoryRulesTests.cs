@@ -24,7 +24,7 @@ namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 /// still read it as it was: the same action names, the same statuses, oldest first — and a list
 /// asks the journal once, however long it is.
 /// </summary>
-public class ProgressTrailTests
+public class ProgressHistoryRulesTests
 {
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly Guid _memberKey = Guid.NewGuid();
@@ -58,7 +58,7 @@ public class ProgressTrailTests
         var progressKey = Guid.NewGuid();
         var entry = Entry(progressKey, action, from, to, 0, "так");
 
-        var item = Assert.Single(ProgressTrailRules.ForProbe(progressKey, [entry]));
+        var item = Assert.Single(ProgressHistoryRules.ForProbe(progressKey, [entry]));
 
         Assert.Equal(entry.KurinJournalEntryKey, item.ProbeProgressAuditEventKey);
         Assert.Equal(fromStatus, item.FromStatus);
@@ -83,7 +83,7 @@ public class ProgressTrailTests
         var progressKey = Guid.NewGuid();
         var entry = Entry(progressKey, action, from, to, 0);
 
-        var item = Assert.Single(ProgressTrailRules.ForBadge(progressKey, [entry]));
+        var item = Assert.Single(ProgressHistoryRules.ForBadge(progressKey, [entry]));
 
         Assert.Equal(entry.KurinJournalEntryKey, item.BadgeProgressAuditEventKey);
         Assert.Equal(fromStatus, item.FromStatus);
@@ -103,7 +103,7 @@ public class ProgressTrailTests
             Entry(progressKey, JournalActionRules.Probe.Completed, "InProgress", "Completed", 10)
         };
 
-        var trail = ProgressTrailRules.ForProbe(progressKey, journal);
+        var trail = ProgressHistoryRules.ForProbe(progressKey, journal);
 
         Assert.Equal(["Completed", "Verified"], trail.Select(item => item.Action));
     }
@@ -113,7 +113,7 @@ public class ProgressTrailTests
     {
         var progressKey = Guid.NewGuid();
 
-        var item = Assert.Single(ProgressTrailRules.ForBadge(progressKey, [Entry(progressKey, JournalActionRules.Badge.Confirmed, null, null, 0)]));
+        var item = Assert.Single(ProgressHistoryRules.ForBadge(progressKey, [Entry(progressKey, JournalActionRules.Badge.Confirmed, null, null, 0)]));
 
         Assert.Null(item.FromStatus);
         Assert.Equal(BadgeProgressStatus.Confirmed, item.ToStatus);

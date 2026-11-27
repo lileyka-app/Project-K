@@ -4,7 +4,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 /// The words a score trail event is stored with: what changed (<c>Subject</c>) and how
 /// (<c>Action</c>). Saved in the database as they are, so a value never changes.
 /// </summary>
-internal static class ScoreTrailRules
+internal static class ScoreHistoryRules
 {
     public const string Created = "Created";
     public const string Updated = "Updated";

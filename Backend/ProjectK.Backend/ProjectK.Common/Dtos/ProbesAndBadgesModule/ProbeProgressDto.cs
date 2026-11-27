@@ -19,6 +19,6 @@ public sealed record ProbeProgressDto
     public required Guid? VerifiedByUserKey { get; init; }
     public required string? VerifiedByName { get; init; }
     public required string? VerifiedByRole { get; init; }
-    public required IReadOnlyCollection<ProbeProgressAuditEventDto> AuditTrail { get; init; }
+    public required IReadOnlyCollection<ProbeProgressHistoryDto> AuditTrail { get; init; }
     public required IReadOnlyCollection<ProbePointProgressDto> PointSignatures { get; init; }
 }

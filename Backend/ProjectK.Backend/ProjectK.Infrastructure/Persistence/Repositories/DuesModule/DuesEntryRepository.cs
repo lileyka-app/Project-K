@@ -14,7 +14,7 @@ public class DuesEntryRepository : BaseEntityRepository<DuesEntry>, IDuesEntryRe
     /// <summary>Tracked, with its trail, so a change and its event are written together.</summary>
     public override Task<DuesEntry?> GetByKeyAsync(Guid entityKey, CancellationToken cancellationToken = default)
         => Set
-            .Include(e => e.Events)
+            .Include(e => e.History)
             .FirstOrDefaultAsync(e => e.DuesEntryKey == entityKey, cancellationToken);
 
     public async Task<IReadOnlyList<DuesEntry>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
@@ -29,7 +29,7 @@ public class DuesEntryRepository : BaseEntityRepository<DuesEntry>, IDuesEntryRe
         => membershipKeys.Count == 0
             ? []
             : await Set
-                .Include(e => e.Events)
+                .Include(e => e.History)
                 .Where(e => e.MembershipKey != null && membershipKeys.Contains(e.MembershipKey.Value) && e.DeletedAtUtc == null)
                 .ToListAsync(cancellationToken);
 

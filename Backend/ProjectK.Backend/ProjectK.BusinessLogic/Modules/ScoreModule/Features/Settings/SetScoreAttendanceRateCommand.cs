@@ -35,9 +35,9 @@ internal sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<Set
     private readonly IAgendaModule _agenda;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly ScoreTrailService _trail;
+    private readonly ScoreHistoryService _trail;
 
-    public SetScoreAttendanceRateCommandHandler(ScoreAccessService access, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
+    public SetScoreAttendanceRateCommandHandler(ScoreAccessService access, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
@@ -70,7 +70,7 @@ internal sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<Set
             if (rate is not null)
             {
                 _score.ScoreAttendanceRates.Delete(rate, cancellationToken);
-                _trail.Record(request.KurinKey, ScoreTrailRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreTrailRules.Deleted,
+                _trail.Record(request.KurinKey, ScoreHistoryRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreHistoryRules.Deleted,
                     new { rate.AgendaCategoryKey, rate.AgendaItemKey, rate.Points }, _currentUser.UserId, now);
                 await _score.SaveChangesAsync(cancellationToken);
             }
@@ -87,7 +87,7 @@ internal sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<Set
         rate.Points = r.Points.Value;
         rate.SetByUserKey = _currentUser.UserId;
         rate.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreTrailRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreTrailRules.Updated,
+        _trail.Record(request.KurinKey, ScoreHistoryRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreHistoryRules.Updated,
             new { rate.AgendaCategoryKey, rate.AgendaItemKey, rate.Points }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

@@ -129,8 +129,8 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
                 "The way this target is done cannot change once someone has moved it; create a new task instead.");
         }
 
-        var before = AgendaTrailRules.Of(item);
-        var targetsBefore = AgendaTrailRules.TargetsOf(item);
+        var before = AgendaJournalRules.Of(item);
+        var targetsBefore = AgendaJournalRules.TargetsOf(item);
         var statusBefore = item.Status;
 
         item.Kind = request.Kind;
@@ -175,12 +175,12 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
         AgendaItemStatus statusBefore,
         CancellationToken cancellationToken)
     {
-        var targetsAfter = AgendaTrailRules.TargetsOf(item);
-        var changes = AgendaTrailRules.Between(before, AgendaTrailRules.Of(item)).ToList();
+        var targetsAfter = AgendaJournalRules.TargetsOf(item);
+        var changes = AgendaJournalRules.Between(before, AgendaJournalRules.Of(item)).ToList();
         if (!targetsBefore.ToHashSet().SetEquals(targetsAfter))
         {
             var names = await _targetNames.LoadAsync(item.KurinKey, targetsBefore.Concat(targetsAfter), cancellationToken);
-            changes.AddRange(JournalChangeRules.Of((AgendaTrailRules.Targets, names.Describe(targetsBefore), names.Describe(targetsAfter))));
+            changes.AddRange(JournalChangeRules.Of((AgendaJournalRules.Targets, names.Describe(targetsBefore), names.Describe(targetsAfter))));
         }
 
         changes.AddRange(JournalChangeRules.Of(("status", statusBefore, item.Status)));

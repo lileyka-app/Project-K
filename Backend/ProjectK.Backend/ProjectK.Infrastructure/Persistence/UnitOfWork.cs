@@ -80,7 +80,7 @@ public class UnitOfWork : IUnitOfWork
     private IScoreNotHeldOccurrenceRepository _scoreNotHeldOccurrences;
     private IScoreEntryRepository _scoreEntries;
     private IScoreGroupMoveRepository _scoreGroupMoves;
-    private IScoreTrailEventRepository _scoreTrailEvents;
+    private IScoreHistoryRepository _scoreHistory;
     private IPrivateScoreCriterionRepository _privateScoreCriteria;
     private IPrivateScoreEntryRepository _privateScoreEntries;
 
@@ -138,7 +138,7 @@ public class UnitOfWork : IUnitOfWork
     public IScoreNotHeldOccurrenceRepository ScoreNotHeldOccurrences => _scoreNotHeldOccurrences ??= new ScoreNotHeldOccurrenceRepository(_context);
     public IScoreEntryRepository ScoreEntries => _scoreEntries ??= new ScoreEntryRepository(_context);
     public IScoreGroupMoveRepository ScoreGroupMoves => _scoreGroupMoves ??= new ScoreGroupMoveRepository(_context);
-    public IScoreTrailEventRepository ScoreTrailEvents => _scoreTrailEvents ??= new ScoreTrailEventRepository(_context);
+    public IScoreHistoryRepository ScoreHistory => _scoreHistory ??= new ScoreHistoryRepository(_context);
     public IPrivateScoreCriterionRepository PrivateScoreCriteria => _privateScoreCriteria ??= new PrivateScoreCriterionRepository(_context);
     public IPrivateScoreEntryRepository PrivateScoreEntries => _privateScoreEntries ??= new PrivateScoreEntryRepository(_context);
     public IResourceScopeRepository ResourceScopes => _resourceScopes ??= new ResourceScopeRepository(_context);

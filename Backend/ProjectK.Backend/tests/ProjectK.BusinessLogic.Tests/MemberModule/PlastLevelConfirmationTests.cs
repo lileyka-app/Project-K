@@ -124,11 +124,11 @@ public class PlastLevelConfirmationTests
     public void Trail_MarksAWaitingLevel_SoAConfirmationIsAChange()
     {
         var entry = new PlastLevelHistory { PlastLevel = PlastLevel.Senior, DateAchieved = new DateOnly(2025, 1, 1), AwaitsConfirmation = true };
-        var waiting = MemberTrailRules.PlastLevelsOf([entry]);
+        var waiting = MemberJournalRules.PlastLevelsOf([entry]);
 
         entry.AwaitsConfirmation = false;
 
-        MemberTrailRules.PlastLevelsOf([entry]).Should().NotBe(waiting);
+        MemberJournalRules.PlastLevelsOf([entry]).Should().NotBe(waiting);
         waiting.Should().Contain("чекає підтвердження");
     }
 }

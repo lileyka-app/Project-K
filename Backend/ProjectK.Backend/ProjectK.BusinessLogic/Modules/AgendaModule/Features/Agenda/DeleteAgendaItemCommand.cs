@@ -81,7 +81,7 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
         var kind = item.Kind;
         var kurinKey = item.KurinKey;
 
-        var targets = AgendaTrailRules.TargetsOf(item);
+        var targets = AgendaJournalRules.TargetsOf(item);
         var names = await _targetNames.LoadAsync(kurinKey, targets, cancellationToken);
         await _audit.RecordAsync(
             new KurinJournalEntryModel(
@@ -89,7 +89,7 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
                 JournalActionRules.Agenda.Deleted,
                 item.AgendaItemKey,
                 title,
-                Changes: JournalChangeRules.Removed([.. AgendaTrailRules.Of(item), (AgendaTrailRules.Targets, names.Describe(targets))]),
+                Changes: JournalChangeRules.Removed([.. AgendaJournalRules.Of(item), (AgendaJournalRules.Targets, names.Describe(targets))]),
                 KurinKey: kurinKey),
             cancellationToken);
 

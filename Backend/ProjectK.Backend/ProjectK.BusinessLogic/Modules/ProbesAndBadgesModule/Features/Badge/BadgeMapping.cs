@@ -31,7 +31,7 @@ internal static class BadgeMapping
             ReviewedByName = entity.ReviewedByName,
             ReviewedByRole = entity.ReviewedByRole,
             ReviewNote = entity.ReviewNote,
-            AuditTrail = ProgressTrailRules.ForBadge(entity.BadgeProgressKey, journal),
+            AuditTrail = ProgressHistoryRules.ForBadge(entity.BadgeProgressKey, journal),
             MemberFirstName = member?.FirstName,
             MemberLastName = member?.LastName,
             MemberPhotoUrl = memberPhotoUrl

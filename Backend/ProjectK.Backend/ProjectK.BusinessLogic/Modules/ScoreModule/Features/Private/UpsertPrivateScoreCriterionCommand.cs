@@ -32,9 +32,9 @@ internal sealed class UpsertPrivateScoreCriterionCommandHandler : IRequestHandle
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly ScoreTrailService _trail;
+    private readonly ScoreHistoryService _trail;
 
-    public UpsertPrivateScoreCriterionCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
+    public UpsertPrivateScoreCriterionCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
@@ -71,8 +71,8 @@ internal sealed class UpsertPrivateScoreCriterionCommandHandler : IRequestHandle
         criterion.Name = request.Request.Name.Trim();
         criterion.IsArchived = request.Request.IsArchived;
         criterion.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreTrailRules.PrivateCriterion, criterion.PrivateScoreCriterionKey,
-            request.CriterionKey is null ? ScoreTrailRules.Created : ScoreTrailRules.Updated, new { criterion.Name, criterion.IsArchived }, _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreHistoryRules.PrivateCriterion, criterion.PrivateScoreCriterionKey,
+            request.CriterionKey is null ? ScoreHistoryRules.Created : ScoreHistoryRules.Updated, new { criterion.Name, criterion.IsArchived }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Guid>(request.CriterionKey is null ? ResultType.Created : ResultType.Success, criterion.PrivateScoreCriterionKey);

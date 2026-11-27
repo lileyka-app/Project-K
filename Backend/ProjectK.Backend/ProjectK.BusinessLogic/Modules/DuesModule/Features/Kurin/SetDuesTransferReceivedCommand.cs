@@ -50,7 +50,7 @@ internal sealed class SetDuesTransferReceivedCommandHandler : IRequestHandler<Se
         var now = _time.GetUtcNow().UtcDateTime;
         transfer.ReceivedAtUtc = request.IsReceived ? now : null;
         transfer.ReceivedByUserKey = request.IsReceived ? _currentUser.UserId : null;
-        DuesEntryTrailRules.Record(transfer, request.IsReceived ? DuesEntryTrailRules.Received : DuesEntryTrailRules.Unreceived, _currentUser.UserId, now);
+        DuesEntryHistoryRules.Record(transfer, request.IsReceived ? DuesEntryHistoryRules.Received : DuesEntryHistoryRules.Unreceived, _currentUser.UserId, now);
         await _dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 /// The fields of a task or event the kurin's journal records, under the names the clients know
 /// them by. Its targets are recorded beside them as <c>targets</c>, named by <see cref="AgendaTargetNamesModel"/>.
 /// </summary>
-internal static class AgendaTrailRules
+internal static class AgendaJournalRules
 {
     public const string Targets = "targets";
 

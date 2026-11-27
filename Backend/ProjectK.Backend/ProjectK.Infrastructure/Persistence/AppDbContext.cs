@@ -59,7 +59,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<DuesConcessionGrant> DuesConcessionGrants { get; set; }
     public DbSet<DuesCharge> DuesCharges { get; set; }
     public DbSet<DuesEntry> DuesEntries { get; set; }
-    public DbSet<DuesEntryEvent> DuesEntryEvents { get; set; }
+    public DbSet<DuesEntryHistory> DuesEntryHistory { get; set; }
     public DbSet<KurinDuesSettings> KurinDuesSettings { get; set; }
 
     public DbSet<KurinScoreSettings> KurinScoreSettings { get; set; }
@@ -71,7 +71,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<ScoreNotHeldOccurrence> ScoreNotHeldOccurrences { get; set; }
     public DbSet<ScoreEntry> ScoreEntries { get; set; }
     public DbSet<ScoreGroupMove> ScoreGroupMoves { get; set; }
-    public DbSet<ScoreTrailEvent> ScoreTrailEvents { get; set; }
+    public DbSet<ScoreHistory> ScoreHistory { get; set; }
     public DbSet<PrivateScoreCriterion> PrivateScoreCriteria { get; set; }
     public DbSet<PrivateScoreEntry> PrivateScoreEntries { get; set; }
 

@@ -16,7 +16,7 @@ public sealed record BadgeProgressDto
     public required string? ReviewedByName { get; init; }
     public required string? ReviewedByRole { get; init; }
     public required string? ReviewNote { get; init; }
-    public required IReadOnlyCollection<BadgeProgressAuditEventDto> AuditTrail { get; init; }
+    public required IReadOnlyCollection<BadgeProgressHistoryDto> AuditTrail { get; init; }
 
     public required string? MemberFirstName { get; init; }
     public required string? MemberLastName { get; init; }

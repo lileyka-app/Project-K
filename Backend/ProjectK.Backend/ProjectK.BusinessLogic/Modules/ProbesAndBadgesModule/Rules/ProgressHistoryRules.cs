@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 /// or unsigned is the journal's business, not the trail's. Each journal action is turned back into
 /// the action name and statuses the clients were given before, so the response reads as it did.
 /// </summary>
-internal static class ProgressTrailRules
+internal static class ProgressHistoryRules
 {
     private static readonly Dictionary<string, (string Action, ProbeProgressStatus To)> ProbeActions = new(StringComparer.Ordinal)
     {
@@ -33,7 +33,7 @@ internal static class ProgressTrailRules
     };
 
     /// <summary>The status changes of one проба, oldest first, out of <paramref name="journal"/>.</summary>
-    public static IReadOnlyCollection<ProbeProgressAuditEventDto> ForProbe(Guid probeProgressKey, IEnumerable<KurinJournalEntry> journal) =>
+    public static IReadOnlyCollection<ProbeProgressHistoryDto> ForProbe(Guid probeProgressKey, IEnumerable<KurinJournalEntry> journal) =>
         journal
             .Where(entry => entry.SubjectKey == probeProgressKey && ProbeActions.ContainsKey(entry.Action))
             .OrderBy(entry => entry.OccurredAtUtc)
@@ -41,7 +41,7 @@ internal static class ProgressTrailRules
             {
                 var (action, to) = ProbeActions[entry.Action];
                 var status = StatusChange(entry);
-                return new ProbeProgressAuditEventDto(
+                return new ProbeProgressHistoryDto(
                     entry.KurinJournalEntryKey,
                     Parse<ProbeProgressStatus>(status?.From),
                     Parse<ProbeProgressStatus>(status?.To) ?? to,
@@ -55,7 +55,7 @@ internal static class ProgressTrailRules
             .ToList();
 
     /// <summary>The status changes of one вмілість, oldest first, out of <paramref name="journal"/>.</summary>
-    public static IReadOnlyCollection<BadgeProgressAuditEventDto> ForBadge(Guid badgeProgressKey, IEnumerable<KurinJournalEntry> journal) =>
+    public static IReadOnlyCollection<BadgeProgressHistoryDto> ForBadge(Guid badgeProgressKey, IEnumerable<KurinJournalEntry> journal) =>
         journal
             .Where(entry => entry.SubjectKey == badgeProgressKey && BadgeActions.ContainsKey(entry.Action))
             .OrderBy(entry => entry.OccurredAtUtc)
@@ -63,7 +63,7 @@ internal static class ProgressTrailRules
             {
                 var (action, to) = BadgeActions[entry.Action];
                 var status = StatusChange(entry);
-                return new BadgeProgressAuditEventDto(
+                return new BadgeProgressHistoryDto(
                     entry.KurinJournalEntryKey,
                     Parse<BadgeProgressStatus>(status?.From),
                     Parse<BadgeProgressStatus>(status?.To) ?? to,

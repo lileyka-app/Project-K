@@ -6,13 +6,13 @@ namespace ProjectK.Common.Entities.DuesModule;
 /// One thing that happened to a dues entry, and what the entry looked like afterwards. Kept for as
 /// long as the entry: unlike progress audit, money history is not cleaned up.
 /// </summary>
-public class DuesEntryEvent : Entity
+public class DuesEntryHistory : Entity
 {
     /// <summary>
     /// Left for EF to generate: an event is added through its entry's collection, and a child that
     /// arrives with a key already set is taken for an existing row and updated, not inserted.
     /// </summary>
-    public Guid DuesEntryEventKey { get; set; }
+    public Guid DuesEntryHistoryKey { get; set; }
     public Guid DuesEntryKey { get; set; }
 
     /// <summary><c>Created</c>, <c>Updated</c>, <c>Deleted</c>, <c>Verified</c>, <c>Unverified</c>, <c>Received</c>, <c>Unreceived</c>.</summary>

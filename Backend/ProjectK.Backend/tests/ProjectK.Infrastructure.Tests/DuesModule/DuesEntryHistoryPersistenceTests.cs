@@ -12,7 +12,7 @@ namespace ProjectK.Infrastructure.Tests.DuesModule;
 /// child that shows up with its key already set as an existing row and tries to UPDATE it, which fails
 /// with a concurrency exception — so the key must be left to EF.
 /// </summary>
-public class DuesEntryTrailPersistenceTests
+public class DuesEntryHistoryPersistenceTests
 {
     [Fact]
     public async Task AnEventAddedToALoadedEntry_IsInserted()
@@ -33,7 +33,7 @@ public class DuesEntryTrailPersistenceTests
                 Amount = 300,
                 OccurredOn = new DateOnly(2026, 10, 1)
             };
-            entry.Events.Add(Event("Created"));
+            entry.History.Add(Event("Created"));
             context.DuesEntries.Add(entry);
             await context.SaveChangesAsync();
         }
@@ -42,13 +42,13 @@ public class DuesEntryTrailPersistenceTests
         {
             var entry = await new DuesEntryRepository(context).GetByKeyAsync(entryKey);
             entry!.VerifiedAtUtc = DateTime.UtcNow;
-            entry.Events.Add(Event("Verified"));
+            entry.History.Add(Event("Verified"));
             await context.SaveChangesAsync();
         }
 
         await using (var context = new AppDbContext(options))
         {
-            var actions = await context.DuesEntryEvents
+            var actions = await context.DuesEntryHistory
                 .Where(e => e.DuesEntryKey == entryKey)
                 .OrderBy(e => e.OccurredAtUtc)
                 .Select(e => e.Action)
@@ -58,6 +58,6 @@ public class DuesEntryTrailPersistenceTests
         }
     }
 
-    private static DuesEntryEvent Event(string action) =>
+    private static DuesEntryHistory Event(string action) =>
         new() { Action = action, ActorUserKey = Guid.NewGuid(), OccurredAtUtc = DateTime.UtcNow, Snapshot = "{}" };
 }

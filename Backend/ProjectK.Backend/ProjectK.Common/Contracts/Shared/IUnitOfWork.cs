@@ -69,7 +69,7 @@ public interface IUnitOfWork
     IScoreNotHeldOccurrenceRepository ScoreNotHeldOccurrences { get; }
     IScoreEntryRepository ScoreEntries { get; }
     IScoreGroupMoveRepository ScoreGroupMoves { get; }
-    IScoreTrailEventRepository ScoreTrailEvents { get; }
+    IScoreHistoryRepository ScoreHistory { get; }
     IPrivateScoreCriterionRepository PrivateScoreCriteria { get; }
     IPrivateScoreEntryRepository PrivateScoreEntries { get; }
 

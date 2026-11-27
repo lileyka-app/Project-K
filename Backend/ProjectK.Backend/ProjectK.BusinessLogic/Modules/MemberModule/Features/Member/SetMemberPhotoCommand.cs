@@ -98,9 +98,9 @@ internal sealed class SetMemberPhotoCommandHandler
                 JournalArea.Member,
                 member.ProfilePhotoBlobName is null ? JournalActionRules.Member.PhotoRemoved : JournalActionRules.Member.PhotoChanged,
                 member.MemberKey,
-                MemberTrailRules.LabelOf(member),
+                MemberJournalRules.LabelOf(member),
                 member.MemberKey,
-                JournalChangeRules.Of((MemberTrailRules.ProfileVerification, verificationBefore, member.ProfileVerificationStatus))),
+                JournalChangeRules.Of((MemberJournalRules.ProfileVerification, verificationBefore, member.ProfileVerificationStatus))),
             cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

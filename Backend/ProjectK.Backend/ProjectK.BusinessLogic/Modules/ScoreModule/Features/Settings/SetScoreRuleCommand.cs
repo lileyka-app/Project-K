@@ -40,9 +40,9 @@ internal sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleC
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly ScoreTrailService _trail;
+    private readonly ScoreHistoryService _trail;
 
-    public SetScoreRuleCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreTrailService trail)
+    public SetScoreRuleCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
@@ -102,7 +102,7 @@ internal sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleC
         rule.Points = r.Points;
         rule.SetByUserKey = _currentUser.UserId;
         rule.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreTrailRules.Rule, rule.ScoreRuleKey, ScoreTrailRules.Updated,
+        _trail.Record(request.KurinKey, ScoreHistoryRules.Rule, rule.ScoreRuleKey, ScoreHistoryRules.Updated,
             new { rule.Source, rule.Variant, rule.FromDate, rule.Points }, _currentUser.UserId, now);
 
         await DropRulesThatChangeNothingAsync(request.KurinKey, history, rule, now, cancellationToken);
@@ -135,7 +135,7 @@ internal sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleC
             {
                 var redundant = key == changed.ScoreRuleKey ? changed : (await _score.ScoreRules.GetByKeyAsync(key, cancellationToken))!;
                 _score.ScoreRules.Delete(redundant, cancellationToken);
-                _trail.Record(kurinKey, ScoreTrailRules.Rule, key, ScoreTrailRules.Deleted,
+                _trail.Record(kurinKey, ScoreHistoryRules.Rule, key, ScoreHistoryRules.Deleted,
                     new { redundant.Source, redundant.Variant, FromDate = fromDate, Points = points, Reason = "SameRateAsBefore" }, _currentUser.UserId, now);
                 continue;
             }

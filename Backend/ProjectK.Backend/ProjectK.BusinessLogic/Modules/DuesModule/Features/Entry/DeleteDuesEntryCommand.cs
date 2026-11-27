@@ -48,7 +48,7 @@ internal sealed class DeleteDuesEntryCommandHandler : IRequestHandler<DeleteDues
         var now = _time.GetUtcNow().UtcDateTime;
         entry.DeletedAtUtc = now;
         entry.DeletedByUserKey = _currentUser.UserId;
-        DuesEntryTrailRules.Record(entry, DuesEntryTrailRules.Deleted, _currentUser.UserId, now);
+        DuesEntryHistoryRules.Record(entry, DuesEntryHistoryRules.Deleted, _currentUser.UserId, now);
         await _dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
