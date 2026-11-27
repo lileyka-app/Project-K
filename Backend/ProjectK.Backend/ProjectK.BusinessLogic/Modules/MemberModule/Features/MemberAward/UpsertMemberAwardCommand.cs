@@ -97,7 +97,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
 
         // Each улад its own відзначення: levels 1–4 in an УПЮ kurin, the catalogue's in a senior one.
         var kurin = await _kurins.GetByKeyAsync(actingKurinKey, cancellationToken);
-        var inSeniorKurin = kurin is not null && KurinBranchSetRules.IsSenior(kurin.Branch);
+        var inSeniorKurin = kurin is not null && KurinUladSetRules.IsSenior(kurin.Branch);
         if (request.CatalogId is not null)
         {
             // A senior kurin's провід records its people's; anywhere else a senior person keeps their own.
@@ -303,7 +303,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
     private async Task<bool> IsSeniorAsync(MemberEntity member, CancellationToken cancellationToken)
     {
         var levels = PlastLevelHistoryRules.CountingLevels(member.PlastLevelHistory, member.LatestPlastLevel);
-        return PlastLadderRules.Highest(levels) is { } current && PlastLadderRules.BranchOf(current) != KurinBranch.UPYu
+        return PlastLadderRules.Highest(levels) is { } current && PlastLadderRules.BranchOf(current) != Ulad.UPYu
                || await _scope.StandsInSeniorKurinAsync(ResourceType.Member, member.MemberKey, cancellationToken);
     }
 

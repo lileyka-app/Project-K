@@ -115,7 +115,7 @@ public class MembershipRepository : BaseEntityRepository<Membership>, IMembershi
         => (from m in Context.Members.Where(m => m.MemberKey == memberKey)
             from ms in OpenMemberships
                 .Where(candidate => candidate.MemberKey == m.MemberKey)
-                .OrderByDescending(candidate => Context.Kurins.Any(k => k.KurinKey == candidate.KurinKey && k.Branch == KurinBranch.UPYu))
+                .OrderByDescending(candidate => Context.Kurins.Any(k => k.KurinKey == candidate.KurinKey && k.Branch == Ulad.UPYu))
                 .ThenByDescending(candidate => candidate.JoinedAtUtc)
                 .Take(1)
             select new KurinMemberModel(

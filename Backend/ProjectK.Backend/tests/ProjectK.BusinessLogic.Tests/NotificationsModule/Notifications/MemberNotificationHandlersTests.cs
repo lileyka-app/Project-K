@@ -291,10 +291,10 @@ public class MemberNotificationHandlersTests
         var notifications = new Mock<INotificationService>();
         notifications.Setup(n => n.NotifyAsync(It.IsAny<NotificationRequest>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("inbox down"));
-        var handler = new KurinBranchRequestReviewedEventHandler(notifications.Object, NullLogger<KurinBranchRequestReviewedEventHandler>.Instance);
+        var handler = new UladChangeReviewedEventHandler(notifications.Object, NullLogger<UladChangeReviewedEventHandler>.Instance);
 
         var act = () => handler.Handle(
-            new DomainEventNotification<KurinBranchRequestReviewed>(new KurinBranchRequestReviewed(Guid.NewGuid(), Guid.NewGuid(), true, "5-й курінь УСП", Guid.NewGuid(), Guid.NewGuid())),
+            new DomainEventNotification<UladChangeReviewed>(new UladChangeReviewed(Guid.NewGuid(), Guid.NewGuid(), true, "5-й курінь УСП", Guid.NewGuid(), Guid.NewGuid())),
             CancellationToken.None);
 
         await act.Should().NotThrowAsync();

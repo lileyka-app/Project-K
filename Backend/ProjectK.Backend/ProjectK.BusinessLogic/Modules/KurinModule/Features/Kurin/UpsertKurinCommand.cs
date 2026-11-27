@@ -208,7 +208,7 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
         }
 
         // A senior kurin's numbers are the administrators' to hand out: it asks through a request.
-        if (existing is not null && KurinBranchSetRules.IsSenior(existing.Branch))
+        if (existing is not null && KurinUladSetRules.IsSenior(existing.Branch))
         {
             return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.SeniorNumberByRequest, "A senior kurin changes its numbers by request to an administrator.");
         }
@@ -226,7 +226,7 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
                 _numbers.OutOfRangeMessage);
         }
 
-        var existingByNumber = await _unitOfWork.Kurins.GetByNumberAsync(kraiCode, number, cancellationToken, existing?.Branch ?? KurinBranch.UPYu);
+        var existingByNumber = await _unitOfWork.Kurins.GetByNumberAsync(kraiCode, number, cancellationToken, existing?.Branch ?? Ulad.UPYu);
         if (existingByNumber is not null)
         {
             return existing is null

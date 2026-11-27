@@ -9,13 +9,13 @@ namespace ProjectK.BusinessLogic.Tests.CommonTests;
 public class PlastLadderRulesTests
 {
     [Theory]
-    [InlineData(PlastLevel.Entry, KurinBranch.UPYu)]
-    [InlineData(PlastLevel.Prykhylnyk, KurinBranch.UPYu)]
-    [InlineData(PlastLevel.HetmanskiySkob, KurinBranch.UPYu)]
-    [InlineData(PlastLevel.Starshoplastun, KurinBranch.USP)]
-    [InlineData(PlastLevel.Senior, KurinBranch.UPS)]
-    [InlineData(PlastLevel.SeniorKerivnytstva, KurinBranch.UPS)]
-    public void EveryStupin_BelongsToOneBranch(PlastLevel level, KurinBranch branch) =>
+    [InlineData(PlastLevel.Entry, Ulad.UPYu)]
+    [InlineData(PlastLevel.Prykhylnyk, Ulad.UPYu)]
+    [InlineData(PlastLevel.HetmanskiySkob, Ulad.UPYu)]
+    [InlineData(PlastLevel.Starshoplastun, Ulad.USP)]
+    [InlineData(PlastLevel.Senior, Ulad.UPS)]
+    [InlineData(PlastLevel.SeniorKerivnytstva, Ulad.UPS)]
+    public void EveryStupin_BelongsToOneBranch(PlastLevel level, Ulad branch) =>
         PlastLadderRules.BranchOf(level).Should().Be(branch);
 
     // Prykhylnyk is 10 by number and second on the ladder: the ladder wins.
@@ -29,13 +29,13 @@ public class PlastLadderRulesTests
 
     [Fact]
     public void AVporiadnykWithASeniorStupin_IsNotAYouth_EvenInAYouthKurin() =>
-        PlastLadderRules.PersonalBranch([PlastLevel.Skob, PlastLevel.Starshoplastun], KurinBranch.UPYu).Should().Be(KurinBranch.USP);
+        PlastLadderRules.PersonalUlad([PlastLevel.Skob, PlastLevel.Starshoplastun], Ulad.UPYu).Should().Be(Ulad.USP);
 
     [Fact]
     public void WithoutASeniorStupin_TheKurinDecides()
     {
-        PlastLadderRules.PersonalBranch([PlastLevel.Skob], KurinBranch.UPYu).Should().Be(KurinBranch.UPYu);
-        PlastLadderRules.PersonalBranch([], KurinBranch.USP).Should().Be(KurinBranch.USP);
-        PlastLadderRules.PersonalBranch([], null).Should().Be(KurinBranch.UPYu);
+        PlastLadderRules.PersonalUlad([PlastLevel.Skob], Ulad.UPYu).Should().Be(Ulad.UPYu);
+        PlastLadderRules.PersonalUlad([], Ulad.USP).Should().Be(Ulad.USP);
+        PlastLadderRules.PersonalUlad([], null).Should().Be(Ulad.UPYu);
     }
 }

@@ -11,6 +11,6 @@ public static class SeniorMembershipRules
 {
     /// <summary>Whether joining a kurin of <paramref name="toBranch"/> would put the person in a second senior kurin.</summary>
     /// <param name="otherOpenBranches">The main гілки of the kurins they stand in now, the joined one left out.</param>
-    public static bool WouldStandInTwo(KurinBranch toBranch, IEnumerable<KurinBranch> otherOpenBranches)
-        => KurinBranchSetRules.IsSenior(toBranch) && otherOpenBranches.Any(KurinBranchSetRules.IsSenior);
+    public static bool WouldStandInTwo(Ulad toBranch, IEnumerable<Ulad> otherOpenBranches)
+        => KurinUladSetRules.IsSenior(toBranch) && otherOpenBranches.Any(KurinUladSetRules.IsSenior);
 }

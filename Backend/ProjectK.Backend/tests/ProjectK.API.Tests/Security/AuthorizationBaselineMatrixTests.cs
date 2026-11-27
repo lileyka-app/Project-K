@@ -239,11 +239,11 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<KurinController, CreateKurinRequest>>(nameof(KurinController.Create), "RequireAdmin");
         yield return Row<Action<KurinController, Guid>>(nameof(KurinController.GetProfile), "RequireUser");
         yield return Row<Action<KurinController, Guid, SetKurinKraiRequest>>(nameof(KurinController.SetKrai), "RequireAdmin");
-        yield return Row<Action<KurinBranchRequestsController, Guid, CancellationToken>>(nameof(KurinBranchRequestsController.GetBranchRequest), "RequireUser");
-        yield return Row<Action<KurinBranchRequestsController, Guid, SubmitKurinBranchRequest, CancellationToken>>(nameof(KurinBranchRequestsController.SubmitBranchRequest), "RequireUser");
-        yield return Row<Action<KurinBranchRequestsController, CancellationToken>>(nameof(KurinBranchRequestsController.GetBranchRequests), "RequireAdmin");
-        yield return Row<Action<KurinBranchRequestsController, Guid, CancellationToken>>(nameof(KurinBranchRequestsController.ApproveBranchRequest), "RequireAdmin");
-        yield return Row<Action<KurinBranchRequestsController, Guid, CancellationToken>>(nameof(KurinBranchRequestsController.RejectBranchRequest), "RequireAdmin");
+        yield return Row<Action<UladChangesController, Guid, CancellationToken>>(nameof(UladChangesController.GetBranchRequest), "RequireUser");
+        yield return Row<Action<UladChangesController, Guid, SubmitUladChangeRequest, CancellationToken>>(nameof(UladChangesController.SubmitBranchRequest), "RequireUser");
+        yield return Row<Action<UladChangesController, CancellationToken>>(nameof(UladChangesController.GetBranchRequests), "RequireAdmin");
+        yield return Row<Action<UladChangesController, Guid, CancellationToken>>(nameof(UladChangesController.ApproveBranchRequest), "RequireAdmin");
+        yield return Row<Action<UladChangesController, Guid, CancellationToken>>(nameof(UladChangesController.RejectBranchRequest), "RequireAdmin");
         yield return Row<Action<KurinEmblemController, Guid, UploadImageRequest, CancellationToken>>(nameof(KurinEmblemController.UploadEmblem), "RequireUser");
         yield return Row<Action<KurinEmblemController, Guid, CancellationToken>>(nameof(KurinEmblemController.DeleteEmblem), "RequireUser");
         yield return Row<Action<KurinSettingsController, Guid>>(nameof(KurinSettingsController.GetCardFields), "RequireUser");

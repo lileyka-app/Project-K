@@ -93,7 +93,7 @@ public sealed record MemberDto : IHasParentContacts, IMemberPersonalData, IHasCa
     /// The person's улад in the kurin this read was about: their confirmed ступені, else that kurin's
     /// гілка (<c>UladRules</c>). What the card renders youth or senior by. Filled only by the read of one person.
     /// </summary>
-    public KurinBranch Ulad { get; set; }
+    public Ulad Ulad { get; set; }
 
     /// <summary>Whether the person is 18 or older today; false without a date of birth. Filled only by the read of one person.</summary>
     public bool IsAdult { get; set; }

@@ -52,7 +52,7 @@ public class LeaveKurinDuesTests
     }
 
     private static MembershipDto Stretch(Guid key, Guid kurinKey, DateTime? leftAtUtc) =>
-        new(key, kurinKey, 1, KurinBranch.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-3), leftAtUtc);
+        new(key, kurinKey, 1, Ulad.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-3), leftAtUtc);
 
     private LeaveKurinCommandHandler Handler() =>
         new(_unitOfWork.Object, Mock.Of<IAccessChangeStore>(), Mock.Of<IMemberModule>(), new MembershipMoveService(_unitOfWork.Object, _journal.Audit, _events.Object, _dues.Object, TimeProvider.System), Mock.Of<ICurrentUserContext>());

@@ -20,7 +20,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<Krai> Krais { get; set; }
     public DbSet<KraiProfileRevision> KraiProfileRevisions { get; set; }
     public DbSet<Kurin> Kurins { get; set; }
-    public DbSet<KurinBranchRequest> KurinBranchRequests { get; set; }
+    public DbSet<UladChange> UladChanges { get; set; }
     public DbSet<Group> Groups { get; set; }
     public DbSet<Member> Members { get; set; }
     public DbSet<Membership> Memberships { get; set; }

@@ -212,7 +212,7 @@ internal sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler
             var admins = await _userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
             var applicant = $"{entry.FirstName} {entry.LastName}";
             var kurin = entry.IsSeniorKurin
-                ? KurinBranchRules.DescribeSenior(entry.ClaimedSeniorBranches)
+                ? KurinUladRules.DescribeSenior(entry.ClaimedSeniorBranches)
                 : entry.IsPreparatoryKurin ? "підготовчий курінь"
                 : string.IsNullOrWhiteSpace(entry.ClaimedKurinNameOrNumber) ? null : $"курінь {entry.ClaimedKurinNameOrNumber}";
 

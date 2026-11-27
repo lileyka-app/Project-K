@@ -4,10 +4,10 @@ using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 
@@ -21,28 +21,28 @@ public class ResourceScopeReaderTests
     private static readonly Guid B = Guid.NewGuid();
     private static readonly Guid C = Guid.NewGuid();
 
-    private static MembershipBranchRowModel Row(MembershipKind kind, KurinBranch branch) => new(kind, branch);
+    private static MembershipUladRowModel Row(MembershipKind kind, Ulad branch) => new(kind, branch);
 
     [Fact]
     public void ASeniorServingAsStaffInAYouthKurin_IsASenior() =>
         SeniorStandingRules.StandsInSeniorKurin(
-                [Row(MembershipKind.Staff, KurinBranch.UPYu), Row(MembershipKind.Youth, KurinBranch.USP)])
+                [Row(MembershipKind.Staff, Ulad.UPYu), Row(MembershipKind.Youth, Ulad.USP)])
             .Should().BeTrue();
 
     [Fact]
     public void StaffInAYouthKurinAlone_IsNoSenior() =>
-        SeniorStandingRules.StandsInSeniorKurin([Row(MembershipKind.Staff, KurinBranch.UPYu)]).Should().BeFalse();
+        SeniorStandingRules.StandsInSeniorKurin([Row(MembershipKind.Staff, Ulad.UPYu)]).Should().BeFalse();
 
     [Fact]
     public void AYouthInASeniorKurin_IsASenior() =>
         SeniorStandingRules.StandsInSeniorKurin(
-                [Row(MembershipKind.Youth, KurinBranch.USP), Row(MembershipKind.Youth, KurinBranch.UPS)])
+                [Row(MembershipKind.Youth, Ulad.USP), Row(MembershipKind.Youth, Ulad.UPS)])
             .Should().BeTrue();
 
     [Fact]
     public void AYouthStillInAnUpyuKurin_IsNoSenior_BesideASeniorKurin() =>
         SeniorStandingRules.StandsInSeniorKurin(
-                [Row(MembershipKind.Youth, KurinBranch.UPYu), Row(MembershipKind.Staff, KurinBranch.UPS)])
+                [Row(MembershipKind.Youth, Ulad.UPYu), Row(MembershipKind.Staff, Ulad.UPS)])
             .Should().BeFalse();
 
     [Fact]
@@ -74,8 +74,8 @@ public class ResourceScopeReaderTests
         var repository = new Mock<IResourceScopeRepository>();
         repository.Setup(r => r.GetLedGroupSourcesAsync(user, kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new LedGroupSourcesRowModel([A], [B], A));
-        repository.Setup(r => r.GetOpenMembershipBranchesAsync(ResourceType.BadgeProgress, person, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([Row(MembershipKind.Staff, KurinBranch.UPYu), Row(MembershipKind.Youth, KurinBranch.UPS)]);
+        repository.Setup(r => r.GetOpenMembershipUladsAsync(ResourceType.BadgeProgress, person, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([Row(MembershipKind.Staff, Ulad.UPYu), Row(MembershipKind.Youth, Ulad.UPS)]);
         var reader = ScopeFacts.Reader(repository.Object);
 
         (await reader.GetLedGroupKeysAsync(user, kurin)).Should().Equal(A, B);

@@ -11,29 +11,29 @@ using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 
 /// <summary>The administrators' inbox beside the applications: every request still waiting and the latest settled ones, newest first.</summary>
-public sealed record GetKurinBranchRequestsQuery : IRequest<ServiceResult<IReadOnlyList<KurinBranchRequestDto>>>;
+public sealed record GetUladChangesQuery : IRequest<ServiceResult<IReadOnlyList<UladChangeDto>>>;
 
-internal sealed class GetKurinBranchRequestsQueryHandler
-    : IRequestHandler<GetKurinBranchRequestsQuery, ServiceResult<IReadOnlyList<KurinBranchRequestDto>>>
+internal sealed class GetUladChangesQueryHandler
+    : IRequestHandler<GetUladChangesQuery, ServiceResult<IReadOnlyList<UladChangeDto>>>
 {
     /// <summary>How many settled requests the inbox keeps showing under the waiting ones.</summary>
     public const int SettledShown = 50;
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly UserManager<AppUser> _userManager;
-    private readonly KurinBranchRequesterService _requesters;
+    private readonly UladChangeRequesterService _requesters;
 
-    public GetKurinBranchRequestsQueryHandler(IUnitOfWork unitOfWork, UserManager<AppUser> userManager, KurinBranchRequesterService requesters)
+    public GetUladChangesQueryHandler(IUnitOfWork unitOfWork, UserManager<AppUser> userManager, UladChangeRequesterService requesters)
     {
         _unitOfWork = unitOfWork;
         _userManager = userManager;
         _requesters = requesters;
     }
 
-    public async Task<ServiceResult<IReadOnlyList<KurinBranchRequestDto>>> Handle(GetKurinBranchRequestsQuery request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<IReadOnlyList<UladChangeDto>>> Handle(GetUladChangesQuery request, CancellationToken cancellationToken)
     {
-        var requests = await _unitOfWork.KurinBranchRequests.GetInboxAsync(SettledShown, cancellationToken);
-        var responses = new List<KurinBranchRequestDto>(requests.Count);
+        var requests = await _unitOfWork.UladChanges.GetInboxAsync(SettledShown, cancellationToken);
+        var responses = new List<UladChangeDto>(requests.Count);
 
         // A kurin asks again and again, by the same person: each is read once, not once a row.
         var kurins = new Dictionary<Guid, KurinEntity?>();
@@ -58,6 +58,6 @@ internal sealed class GetKurinBranchRequestsQueryHandler
             responses.Add(asked.ToDto(kurin, name));
         }
 
-        return new ServiceResult<IReadOnlyList<KurinBranchRequestDto>>(ResultType.Success, responses);
+        return new ServiceResult<IReadOnlyList<UladChangeDto>>(ResultType.Success, responses);
     }
 }

@@ -13,19 +13,19 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 /// The one who sent the request hears how it was settled. Runs after the decision is saved, so a
 /// failed notification must not turn an applied decision into an error for the administrator.
 /// </summary>
-internal sealed class KurinBranchRequestReviewedEventHandler
-    : INotificationHandler<DomainEventNotification<KurinBranchRequestReviewed>>
+internal sealed class UladChangeReviewedEventHandler
+    : INotificationHandler<DomainEventNotification<UladChangeReviewed>>
 {
     private readonly INotificationService _notifications;
-    private readonly ILogger<KurinBranchRequestReviewedEventHandler> _logger;
+    private readonly ILogger<UladChangeReviewedEventHandler> _logger;
 
-    public KurinBranchRequestReviewedEventHandler(INotificationService notifications, ILogger<KurinBranchRequestReviewedEventHandler> logger)
+    public UladChangeReviewedEventHandler(INotificationService notifications, ILogger<UladChangeReviewedEventHandler> logger)
     {
         _notifications = notifications;
         _logger = logger;
     }
 
-    public async Task Handle(DomainEventNotification<KurinBranchRequestReviewed> notification, CancellationToken cancellationToken)
+    public async Task Handle(DomainEventNotification<UladChangeReviewed> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
         try
@@ -38,7 +38,7 @@ internal sealed class KurinBranchRequestReviewedEventHandler
         }
     }
 
-    private Task Notify(KurinBranchRequestReviewed raised, CancellationToken cancellationToken)
+    private Task Notify(UladChangeReviewed raised, CancellationToken cancellationToken)
         => _notifications.NotifyAsync(
             new NotificationRequest
             {

@@ -7,10 +7,10 @@ namespace ProjectK.Common.Entities.KurinModule;
 /// two — Сторожі Горган is the 5th kurin of УСП and the 20th of УПС, one kurin with one roster.
 /// Numbering is separate in each гілка of a край: a УПЮ kurin 5 and a УСП kurin 5 live side by side.
 /// </summary>
-public class KurinBranchNumber
+public class UladNumber
 {
     public Guid KurinKey { get; set; }
-    public KurinBranch Branch { get; set; }
+    public Ulad Branch { get; set; }
 
     /// <summary>Null for a підготовчий курінь, which has not been given a number yet.</summary>
     public int? Number { get; set; }

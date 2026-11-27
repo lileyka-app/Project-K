@@ -232,10 +232,10 @@ public class GetMemberByKeyHandlerTests
     }
 
     [Theory]
-    [InlineData(KurinBranch.UPYu, false, KurinBranch.UPYu)]
-    [InlineData(KurinBranch.UPS, false, KurinBranch.UPS)]
-    [InlineData(KurinBranch.UPYu, true, KurinBranch.UPYu)]
-    public async Task Handle_SaysTheUladInTheKurinItIsReadIn_AndAWaitingLevelDoesNotMoveIt(KurinBranch kurinBranch, bool waitingSenior, KurinBranch ulad)
+    [InlineData(Ulad.UPYu, false, Ulad.UPYu)]
+    [InlineData(Ulad.UPS, false, Ulad.UPS)]
+    [InlineData(Ulad.UPYu, true, Ulad.UPYu)]
+    public async Task Handle_SaysTheUladInTheKurinItIsReadIn_AndAWaitingLevelDoesNotMoveIt(Ulad kurinBranch, bool waitingSenior, Ulad ulad)
     {
         var (memberKey, _, member) = ArrangeCardOfSomeoneElse();
         member.PlastLevelHistory = [new PlastLevelHistory { PlastLevel = PlastLevel.Skob, DateAchieved = new DateOnly(2022, 1, 1) }];

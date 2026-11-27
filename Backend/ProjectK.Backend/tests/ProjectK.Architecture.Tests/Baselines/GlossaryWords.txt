@@ -21,7 +21,6 @@ ArchiveDangerZoneStoreService
 ArchiveReachModel
 ArchiveReachService
 BadgeProgressSummaryDto
-BranchRequestMapping
 CalendarFeedStore
 CancelMembershipRequestCommand
 CancelMembershipRequestCommandHandler
@@ -56,10 +55,6 @@ GetKraiNamesQuery
 GetKraiNamesQueryHandler
 GetKurinAccessPolicyQuery
 GetKurinAccessPolicyQueryHandler
-GetKurinBranchRequestQuery
-GetKurinBranchRequestQueryHandler
-GetKurinBranchRequestsQuery
-GetKurinBranchRequestsQueryHandler
 GetMemberProbeLineQuery
 GetMemberProbeLineQueryHandler
 GetMembershipRequestsQuery
@@ -76,7 +71,6 @@ IAgendaAccessService
 ICalendarFeedStore
 IDuesKurinShapeService
 IKurinAccessPolicyReader
-IKurinBranchRequestRepository
 IKurinDirectory
 IKurinFounderWriter
 IKurinTagDirectory
@@ -101,22 +95,6 @@ KurinAccessPolicyDto
 KurinAccessPolicyModel
 KurinAccessPolicyService
 KurinAccessRules
-KurinBranch
-KurinBranchNumber
-KurinBranchNumberConfiguration
-KurinBranchRequest
-KurinBranchRequestConfiguration
-KurinBranchRequestDto
-KurinBranchRequestRepository
-KurinBranchRequestReviewed
-KurinBranchRequestReviewedEventHandler
-KurinBranchRequestStatus
-KurinBranchRequestSubmitted
-KurinBranchRequestSubmittedEventHandler
-KurinBranchRequesterService
-KurinBranchRequestsController
-KurinBranchRules
-KurinBranchSetRules
 KurinCatalogViewModel
 KurinDuesSettings
 KurinEmblemReferenceReader
@@ -150,7 +128,6 @@ MemberSummaryRules
 MembershipAskOfferDto
 MembershipAskRouteModel
 MembershipAskRoutingService
-MembershipBranchRowModel
 MembershipDirectoryExtensions
 MembershipInvitationDto
 MembershipRequest
@@ -169,6 +146,7 @@ MembershipRequestStatus
 MembershipRequested
 MembershipRequestedEventHandler
 MembershipRequestsDto
+MembershipUladRowModel
 MyInvitationsController
 ProbeLineRules
 ProbeProgressSummaryDto
@@ -182,8 +160,6 @@ RequestTimingSnapshot
 ResourceAccessDecisionModel
 ResourceAccessInstrumentationService
 ResourceAccessService
-ReviewKurinBranchRequestCommand
-ReviewKurinBranchRequestCommandHandler
 RosterImportShape
 RosterRow
 RowOutcome
@@ -202,9 +178,6 @@ SetKurinAccessPolicyCommandHandler
 SetKurinAccessPolicyRequest
 SheetRowDto
 StaleRowException
-SubmitKurinBranchRequest
-SubmitKurinBranchRequestCommand
-SubmitKurinBranchRequestCommandHandler
 UserRefreshToken
 UserRefreshTokenConfiguration
 WaitlistEntrySource

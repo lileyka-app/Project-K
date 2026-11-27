@@ -16,22 +16,22 @@ public class TransferKurinNamesTests
     [Fact]
     public void ASeniorKurin_IsNamedByItsGilky_AndAYouthKurinByItsNumber()
     {
-        KurinBranchRules.InText(new Kurin(5, KurinBranch.USP)).Should().Be("5-й курінь УСП");
-        KurinBranchRules.InText(Kurin.InBranches([new(KurinBranch.USP, 5), new(KurinBranch.UPS, 20)]))
+        KurinUladRules.InText(new Kurin(5, Ulad.USP)).Should().Be("5-й курінь УСП");
+        KurinUladRules.InText(Kurin.InUlads([new(Ulad.USP, 5), new(Ulad.UPS, 20)]))
             .Should().Be("5-й курінь УСП · 20-й курінь УПС");
-        KurinBranchRules.InText(new Kurin(5)).Should().Be("к. ч. 5");
-        KurinBranchRules.InText(new Kurin(null)).Should().Be("підг. курінь");
+        KurinUladRules.InText(new Kurin(5)).Should().Be("к. ч. 5");
+        KurinUladRules.InText(new Kurin(null)).Should().Be("підг. курінь");
     }
 
     [Fact]
     public void ARequestsKurin_CarriesItsGilky()
     {
-        var senior = new Kurin(5, KurinBranch.USP);
+        var senior = new Kurin(5, Ulad.USP);
 
         var named = senior.ToRequestKurinDto(senior.KurinKey);
 
         named.Number.Should().Be(5);
-        named.Branches.Should().Equal(new KurinNumberingDto(KurinBranch.USP, 5));
+        named.Branches.Should().Equal(new KurinNumberingDto(Ulad.USP, 5));
         MembershipRequestMapping.ToRequestKurinDto(null, Guid.NewGuid()).Branches.Should().BeEmpty();
     }
 }

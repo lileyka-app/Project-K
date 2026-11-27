@@ -89,7 +89,7 @@ public class ImportRosterHandlerTests
     public async Task ASeniorKurin_TakesPeopleIntoTheKurin_WithoutGroups()
     {
         _kurins.Setup(r => r.GetByKeyAsync(KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Kurin(5, KurinBranch.USP) { KurinKey = KurinKey });
+            .ReturnsAsync(new Kurin(5, Ulad.USP) { KurinKey = KurinKey });
         ImportedMemberModel? written = null;
         _people
             .Setup(p => p.CreateImportedAsync(It.IsAny<ImportedMemberModel>(), It.IsAny<CancellationToken>()))
@@ -123,13 +123,13 @@ public class ImportRosterHandlerTests
     /// kurin stays where they are, and someone with an account answers an invitation themself.
     /// </summary>
     [Theory]
-    [InlineData(KurinBranch.UPYu, PlastLevel.Skob, "Людина ще в УПЮ.")]
+    [InlineData(Ulad.UPYu, PlastLevel.Skob, "Людина ще в УПЮ.")]
     [InlineData(null, PlastLevel.Starshoplastun, "Людина вже є в Лілейці: запроси її в «Переходах».")]
-    public async Task ASeniorKurin_DoesNotTakeAKnownPersonStraightFromAFile(KurinBranch? standsIn, PlastLevel level, string reason)
+    public async Task ASeniorKurin_DoesNotTakeAKnownPersonStraightFromAFile(Ulad? standsIn, PlastLevel level, string reason)
     {
         var memberKey = Guid.NewGuid();
         _kurins.Setup(r => r.GetByKeyAsync(KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Kurin(5, KurinBranch.USP) { KurinKey = KurinKey });
+            .ReturnsAsync(new Kurin(5, Ulad.USP) { KurinKey = KurinKey });
         _knownPeople = [new MemberIdentityModel(memberKey, "Іван", "Петренко", "ivan@example.com", "0501112233", new DateOnly(2008, 1, 1))];
         _members.Setup(m => m.FindAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(memberKey, Guid.NewGuid(), "Іван", "Петренко", "ivan@example.com", null));

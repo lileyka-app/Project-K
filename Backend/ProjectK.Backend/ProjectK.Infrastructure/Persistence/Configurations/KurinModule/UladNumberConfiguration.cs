@@ -4,9 +4,9 @@ using ProjectK.Common.Entities.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Configurations.KurinModule;
 
-internal sealed class KurinBranchNumberConfiguration : IEntityTypeConfiguration<KurinBranchNumber>
+internal sealed class UladNumberConfiguration : IEntityTypeConfiguration<UladNumber>
 {
-    public void Configure(EntityTypeBuilder<KurinBranchNumber> builder)
+    public void Configure(EntityTypeBuilder<UladNumber> builder)
     {
         builder.ToTable("KurinBranches");
         builder.HasKey(e => new { e.KurinKey, e.Branch });

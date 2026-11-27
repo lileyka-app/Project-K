@@ -56,7 +56,7 @@ public class UnitOfWork : IUnitOfWork
     private IMemberAwardRepository _memberAwards;
     private IMemberLifeEntryRepository _memberLifeEntries;
     private IWaitlistRepository _waitlistEntries;
-    private IKurinBranchRequestRepository _kurinBranchRequests;
+    private IUladChangeRepository _uladChanges;
     private IAccountInvitationRepository _accountInvitations;
     private IAppNotificationRepository _appNotifications;
     private IWebPushSubscriptionRepository _webPushSubscriptions;
@@ -92,7 +92,7 @@ public class UnitOfWork : IUnitOfWork
 
     public IKraiRepository Krais => _krais ??= new KraiRepository(_context);
     public IKurinRepository Kurins => _kurins ??= new KurinRepository(_context);
-    public IKurinBranchRequestRepository KurinBranchRequests => _kurinBranchRequests ??= new KurinBranchRequestRepository(_context);
+    public IUladChangeRepository UladChanges => _uladChanges ??= new UladChangeRepository(_context);
     public IGroupRepository Groups => _groups ??= new GroupRepository(_context);
     public IMembershipRepository Memberships => _memberships ??= new MembershipRepository(_context);
     public IMembershipRequestRepository MembershipRequests => _membershipRequests ??= new MembershipRequestRepository(_context);

@@ -241,7 +241,7 @@ public class ScoreHandlerTests
         result.Data!.People.Single(p => p.MembershipKey == _taras).IsAssigned.Should().Be(tarasAimedAt);
     }
 
-    private GetKurinScoreQueryHandler TableReader(KurinBranch branch)
+    private GetKurinScoreQueryHandler TableReader(Ulad branch)
     {
         var kurins = new Mock<IKurinRepository>();
         kurins.Setup(k => k.GetByKeyAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(new Kurin(1, branch) { KurinKey = Kurin });
@@ -261,7 +261,7 @@ public class ScoreHandlerTests
         var petro = Youth("Петро", null);
         _entries.Add(new ScoreEntry { KurinKey = Kurin, MembershipKey = petro, Points = 5, OccurredOn = new DateOnly(2026, 10, 1) });
 
-        var result = await TableReader(KurinBranch.USP).Handle(new GetKurinScoreQuery(Kurin, new ScorePeriodRequest()), CancellationToken.None);
+        var result = await TableReader(Ulad.USP).Handle(new GetKurinScoreQuery(Kurin, new ScorePeriodRequest()), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
         result.Data!.HasGroups.Should().BeFalse();
@@ -272,7 +272,7 @@ public class ScoreHandlerTests
     [Fact]
     public async Task TheTable_OfAYouthKurin_IsItsGroups_WithoutPeople()
     {
-        var result = await TableReader(KurinBranch.UPYu).Handle(new GetKurinScoreQuery(Kurin, new ScorePeriodRequest()), CancellationToken.None);
+        var result = await TableReader(Ulad.UPYu).Handle(new GetKurinScoreQuery(Kurin, new ScorePeriodRequest()), CancellationToken.None);
 
         result.Data!.HasGroups.Should().BeTrue();
         result.Data.Groups.Should().HaveCount(2);

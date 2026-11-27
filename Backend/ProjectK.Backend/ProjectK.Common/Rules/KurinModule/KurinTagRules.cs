@@ -22,7 +22,7 @@ public static class KurinTagRules
     /// tags, so they are on; in a УПЮ kurin гуртки do that and tags are off until the kurin turns them on.
     /// The one place this default is decided.
     /// </summary>
-    public static bool EnabledByDefault(KurinBranch branch) => branch != KurinBranch.UPYu;
+    public static bool EnabledByDefault(Ulad branch) => branch != Ulad.UPYu;
 
     /// <summary>Whether <paramref name="colorHex"/> is one of the palette's colours.</summary>
     public static bool IsPaletteColor(string? colorHex) =>

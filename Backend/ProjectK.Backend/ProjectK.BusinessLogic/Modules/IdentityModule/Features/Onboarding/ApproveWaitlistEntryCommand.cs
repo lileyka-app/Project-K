@@ -127,7 +127,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
         if (entry.IsKurinLeaderCandidate)
         {
             var kurin = entry.IsSeniorKurin
-                ? Kurin.InBranches(entry.ClaimedSeniorBranches)
+                ? Kurin.InUlads(entry.ClaimedSeniorBranches)
                 : new Kurin(kurinNumber);
             kurin.KraiCode = kraiCode;
             _unitOfWork.Kurins.Create(kurin, cancellationToken);

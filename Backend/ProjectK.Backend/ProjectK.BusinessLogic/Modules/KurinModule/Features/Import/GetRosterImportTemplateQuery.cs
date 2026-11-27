@@ -44,6 +44,6 @@ internal sealed class GetRosterImportTemplateQueryHandler
 
         return new ServiceResult<RegistryFileModel>(
             ResultType.Success,
-            new RegistryFileModel(content, $"import-kurin-{KurinBranchRules.InFileName(kurin.Number)}.xlsx"));
+            new RegistryFileModel(content, $"import-kurin-{KurinUladRules.InFileName(kurin.Number)}.xlsx"));
     }
 }

@@ -160,7 +160,7 @@ public class UpsertKurinHandlerTests
             ScoreEnabled = (bool?)true,
             KurinKey = kurinKey,
             KraiCode = "cz",
-            Branch = KurinBranch.UPYu,
+            Branch = Ulad.UPYu,
             EmblemBlobName = "kurin-emblems/old.png",
             RoleNames = "{\"Pysar\":\"Скриптор\"}",
             AccessPolicy = "{\"policy\":1}",
@@ -326,7 +326,7 @@ public class UpsertKurinHandlerTests
     [Fact]
     public async Task Handle_ShouldRenameASeniorKurinsRoles_ButKeepTheUsualNamesInUpyu()
     {
-        var senior = new Kurin(5, KurinBranch.USP);
+        var senior = new Kurin(5, Ulad.USP);
         var youth = new Kurin(47);
         _kurinRepositoryMock.Setup(r => r.GetByKeyAsync(senior.KurinKey, default)).ReturnsAsync(senior);
         _kurinRepositoryMock.Setup(r => r.GetByKeyAsync(youth.KurinKey, default)).ReturnsAsync(youth);

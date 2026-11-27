@@ -189,10 +189,10 @@ public class ResourceScopeRepositorySeniorTests
         .UseInMemoryDatabase(Guid.NewGuid().ToString())
         .Options);
 
-    private Guid KurinIn(KurinBranch branch)
+    private Guid KurinIn(Ulad branch)
     {
         var kurinKey = Guid.NewGuid();
-        _context.Set<KurinBranchNumber>().Add(new KurinBranchNumber { KurinKey = kurinKey, Branch = branch, Number = 5 });
+        _context.Set<UladNumber>().Add(new UladNumber { KurinKey = kurinKey, Branch = branch, Number = 5 });
         return kurinKey;
     }
 
@@ -211,19 +211,19 @@ public class ResourceScopeRepositorySeniorTests
         var senior = Guid.NewGuid();
         var formerSenior = Guid.NewGuid();
         var staffInUpyu = Guid.NewGuid();
-        var upyu = KurinIn(KurinBranch.UPYu);
+        var upyu = KurinIn(Ulad.UPYu);
         Join(senior, upyu, left: true);
-        Join(senior, KurinIn(KurinBranch.UPS));
-        Join(formerSenior, KurinIn(KurinBranch.USP), left: true);
+        Join(senior, KurinIn(Ulad.UPS));
+        Join(formerSenior, KurinIn(Ulad.USP), left: true);
         Join(formerSenior, upyu);
         Join(staffInUpyu, upyu);
         await _context.SaveChangesAsync();
 
         var reader = new ResourceScopeRepository(_context);
 
-        Assert.True(SeniorStandingRules.StandsInSeniorKurin(await reader.GetOpenMembershipBranchesAsync(ResourceType.Member, senior)));
-        Assert.False(SeniorStandingRules.StandsInSeniorKurin(await reader.GetOpenMembershipBranchesAsync(ResourceType.Member, formerSenior)));
-        Assert.False(SeniorStandingRules.StandsInSeniorKurin(await reader.GetOpenMembershipBranchesAsync(ResourceType.Member, staffInUpyu)));
+        Assert.True(SeniorStandingRules.StandsInSeniorKurin(await reader.GetOpenMembershipUladsAsync(ResourceType.Member, senior)));
+        Assert.False(SeniorStandingRules.StandsInSeniorKurin(await reader.GetOpenMembershipUladsAsync(ResourceType.Member, formerSenior)));
+        Assert.False(SeniorStandingRules.StandsInSeniorKurin(await reader.GetOpenMembershipUladsAsync(ResourceType.Member, staffInUpyu)));
     }
 }
 
@@ -236,9 +236,9 @@ public class ResourceScopeRepositoryTwoMembershipsTests
         await using var context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().AddAppDbContextInterceptors().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         var upyu = Guid.NewGuid();
         var senior = Guid.NewGuid();
-        context.Set<KurinBranchNumber>().AddRange(
-            new KurinBranchNumber { KurinKey = upyu, Branch = KurinBranch.UPYu, Number = 1 },
-            new KurinBranchNumber { KurinKey = senior, Branch = KurinBranch.USP, Number = 5 });
+        context.Set<UladNumber>().AddRange(
+            new UladNumber { KurinKey = upyu, Branch = Ulad.UPYu, Number = 1 },
+            new UladNumber { KurinKey = senior, Branch = Ulad.USP, Number = 5 });
         var youth = Guid.NewGuid();
         var staff = Guid.NewGuid();
         foreach (var (member, kurin, kind) in new[]
@@ -253,7 +253,7 @@ public class ResourceScopeRepositoryTwoMembershipsTests
         await context.SaveChangesAsync();
         var reader = new ResourceScopeRepository(context);
 
-        Assert.False(SeniorStandingRules.StandsInSeniorKurin(await reader.GetOpenMembershipBranchesAsync(ResourceType.Member, youth)));
-        Assert.True(SeniorStandingRules.StandsInSeniorKurin(await reader.GetOpenMembershipBranchesAsync(ResourceType.Member, staff)));
+        Assert.False(SeniorStandingRules.StandsInSeniorKurin(await reader.GetOpenMembershipUladsAsync(ResourceType.Member, youth)));
+        Assert.True(SeniorStandingRules.StandsInSeniorKurin(await reader.GetOpenMembershipUladsAsync(ResourceType.Member, staff)));
     }
 }

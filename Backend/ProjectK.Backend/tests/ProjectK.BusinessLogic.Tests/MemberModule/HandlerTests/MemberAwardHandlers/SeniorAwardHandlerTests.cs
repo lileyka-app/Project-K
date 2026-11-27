@@ -71,12 +71,12 @@ public class SeniorAwardHandlerTests
             .Returns(new CatalogAwardDto("usp-starshyi-plastun", CatalogAwardKind.PlastLevel, "Старший пластун", "usp", "usp", 1, ""));
         _access.Setup(a => a.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
-        InKurin(KurinBranch.USP);
+        InKurin(Ulad.USP);
     }
 
-    private void InKurin(KurinBranch branch) =>
+    private void InKurin(Ulad branch) =>
         _kurins.Setup(k => k.GetByKeyAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Kurin.InBranches([new KurinNumberingDto(branch, 5)]));
+            .ReturnsAsync(Kurin.InUlads([new KurinNumberingDto(branch, 5)]));
 
     private void ActAs(Guid userKey) => _currentUser.SetupGet(c => c.UserId).Returns(userKey);
 
@@ -117,10 +117,10 @@ _currentUser.Object, _directory.Object, _access.Object,
     [Fact]
     public async Task EachUlad_ItsOwnAwards()
     {
-        InKurin(KurinBranch.UPYu);
+        InKurin(Ulad.UPYu);
         (await Record("orden-sv-yuriia-bronza")).Type.Should().Be(ResultType.BadRequest);
 
-        InKurin(KurinBranch.UPS);
+        InKurin(Ulad.UPS);
         (await Record(null, MemberAwardLevel.First)).Type.Should().Be(ResultType.BadRequest);
         _stored.Should().BeEmpty();
     }
@@ -155,7 +155,7 @@ _currentUser.Object, _directory.Object, _access.Object,
     {
         await Record("orden-sv-yuriia-bronza");
         var award = _stored.Single();
-        InKurin(KurinBranch.UPYu);
+        InKurin(Ulad.UPYu);
         ActAs(Guid.NewGuid());
 
         var refused = await Delete().Handle(new DeleteMemberAwardCommand { MemberKey = _member.MemberKey, MemberAwardKey = award.MemberAwardKey }, CancellationToken.None);
@@ -168,7 +168,7 @@ _currentUser.Object, _directory.Object, _access.Object,
     [Fact]
     public async Task ASeniorWhoLeadsAnUpyuKurin_KeepsTheirOwnSeniorAwards_ThereToo()
     {
-        InKurin(KurinBranch.UPYu);
+        InKurin(Ulad.UPYu);
         // The скоб of 2002 is on record, but the current ступінь is the сеніор's.
         _member.PlastLevelHistory.Add(new PlastLevelHistory { MemberKey = _member.MemberKey, PlastLevel = PlastLevel.Skob, DateAchieved = new DateOnly(2002, 6, 1) });
         _member.PlastLevelHistory.Add(new PlastLevelHistory { MemberKey = _member.MemberKey, PlastLevel = PlastLevel.Senior, DateAchieved = new DateOnly(2015, 4, 26) });
@@ -184,7 +184,7 @@ _currentUser.Object, _directory.Object, _access.Object,
     [Fact]
     public async Task AMinorSenior_OnTheirOwnCardInAnUpyuKurin_RecordsNoSeniorAward()
     {
-        InKurin(KurinBranch.UPYu);
+        InKurin(Ulad.UPYu);
         _member.DateOfBirth = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-17);
         _member.PlastLevelHistory.Add(new PlastLevelHistory { MemberKey = _member.MemberKey, PlastLevel = PlastLevel.Starshoplastun });
 
@@ -208,7 +208,7 @@ _currentUser.Object, _directory.Object, _access.Object,
     [Fact]
     public async Task AWaitingSeniorLevel_DoesNotMakeSomeoneSenior()
     {
-        InKurin(KurinBranch.UPYu);
+        InKurin(Ulad.UPYu);
         _member.PlastLevelHistory.Add(new PlastLevelHistory { MemberKey = _member.MemberKey, PlastLevel = PlastLevel.Skob });
         _member.PlastLevelHistory.Add(new PlastLevelHistory { MemberKey = _member.MemberKey, PlastLevel = PlastLevel.Senior, AwaitsConfirmation = true });
 
@@ -220,7 +220,7 @@ _currentUser.Object, _directory.Object, _access.Object,
     [Fact]
     public async Task AnUpyuKurinsProvid_RecordsNobodyElsesSeniorAward_EvenASeniors()
     {
-        InKurin(KurinBranch.UPYu);
+        InKurin(Ulad.UPYu);
         _member.PlastLevelHistory.Add(new PlastLevelHistory { MemberKey = _member.MemberKey, PlastLevel = PlastLevel.Senior });
         ActAs(Guid.NewGuid());
 
@@ -231,12 +231,12 @@ _currentUser.Object, _directory.Object, _access.Object,
     [Fact]
     public async Task AYouthOnTheirOwnCard_RecordsNoSeniorAward_UnlessTheyStandInASeniorKurin()
     {
-        InKurin(KurinBranch.UPYu);
+        InKurin(Ulad.UPYu);
         _member.PlastLevelHistory.Add(new PlastLevelHistory { MemberKey = _member.MemberKey, PlastLevel = PlastLevel.Skob });
 
         (await Record("orden-sv-yuriia-bronza")).Type.Should().Be(ResultType.BadRequest);
 
-        _scope.Setup(s => s.GetOpenMembershipBranchesAsync(ResourceType.Member, _member.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
+        _scope.Setup(s => s.GetOpenMembershipUladsAsync(ResourceType.Member, _member.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
         (await Record("orden-sv-yuriia-bronza")).Type.Should().Be(ResultType.Success);
     }
 

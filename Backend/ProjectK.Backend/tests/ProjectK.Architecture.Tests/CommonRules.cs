@@ -81,12 +81,11 @@ public class CommonRules
     }
 
     /// <summary>
-    /// Tables whose subject is a request someone made — to join a kurin, to open a branch. The word
+    /// Tables whose subject is a request someone made — to join a kurin. The word
     /// is the domain's, not the API's, so they stay; a new one is added here deliberately.
     /// </summary>
     private static readonly string[] RequestsThatAreDomainNouns =
     [
-        "ProjectK.Common.Entities.KurinModule.KurinBranchRequest",
         "ProjectK.Common.Entities.KurinModule.MembershipRequest",
     ];
 }

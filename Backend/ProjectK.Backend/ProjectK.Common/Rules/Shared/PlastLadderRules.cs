@@ -51,11 +51,11 @@ public static class PlastLadderRules
     ];
 
     /// <summary>The branch a ступінь belongs to: старший пластун is УСП, a сеніор's ступені are УПС, the rest УПЮ.</summary>
-    public static KurinBranch BranchOf(PlastLevel level) => level switch
+    public static Ulad BranchOf(PlastLevel level) => level switch
     {
-        PlastLevel.Starshoplastun => KurinBranch.USP,
-        _ when SeniorLevels.Contains(level) => KurinBranch.UPS,
-        _ => KurinBranch.UPYu
+        PlastLevel.Starshoplastun => Ulad.USP,
+        _ when SeniorLevels.Contains(level) => Ulad.UPS,
+        _ => Ulad.UPYu
     };
 
     /// <summary>The highest ступінь by its place on the ladder, not by its number; null when there is none.</summary>
@@ -83,10 +83,10 @@ public static class PlastLadderRules
     /// kurin: a впорядник in a УПЮ kurin is a старший пластун or a сеніор, and the youth programme is
     /// not theirs. Without one, the kurin's branch decides. The same rule the card draws on screen.
     /// </summary>
-    public static KurinBranch PersonalBranch(IEnumerable<PlastLevel> levels, KurinBranch? membershipBranch)
+    public static Ulad PersonalUlad(IEnumerable<PlastLevel> levels, Ulad? membershipBranch)
     {
-        var levelBranch = Highest(levels) is { } top ? BranchOf(top) : KurinBranch.UPYu;
-        return levelBranch != KurinBranch.UPYu ? levelBranch : membershipBranch ?? KurinBranch.UPYu;
+        var levelBranch = Highest(levels) is { } top ? BranchOf(top) : Ulad.UPYu;
+        return levelBranch != Ulad.UPYu ? levelBranch : membershipBranch ?? Ulad.UPYu;
     }
 
     /// <summary>
@@ -94,11 +94,11 @@ public static class PlastLadderRules
     /// wants to see when its people were заприсяжені. This is a **default**, not a restriction —
     /// the провід turns individual columns on and off from there.
     /// </summary>
-    public static IReadOnlyList<PlastLevel> DefaultFor(KurinBranch branch)
+    public static IReadOnlyList<PlastLevel> DefaultFor(Ulad branch)
         => branch switch
         {
-            KurinBranch.USP => ThroughSenior,
-            KurinBranch.UPS => InOrder,
+            Ulad.USP => ThroughSenior,
+            Ulad.UPS => InOrder,
             _ => ThroughYouth
         };
 
@@ -107,11 +107,11 @@ public static class PlastLadderRules
     /// <see cref="DefaultFor"/> this is not cumulative: a person stands at one ступінь now, and a
     /// senior kurin has no one at a youth one — anyone who is lands in the «інший» row.
     /// </summary>
-    public static IReadOnlyList<PlastLevel> TallyFor(KurinBranch branch)
+    public static IReadOnlyList<PlastLevel> TallyFor(Ulad branch)
         => branch switch
         {
-            KurinBranch.USP => [PlastLevel.Starshoplastun, .. SeniorLevels],
-            KurinBranch.UPS => SeniorLevels,
+            Ulad.USP => [PlastLevel.Starshoplastun, .. SeniorLevels],
+            Ulad.UPS => SeniorLevels,
             _ => ThroughYouth
         };
 }

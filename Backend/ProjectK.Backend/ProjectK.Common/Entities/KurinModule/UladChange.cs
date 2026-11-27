@@ -10,9 +10,9 @@ namespace ProjectK.Common.Entities.KurinModule;
 /// something the admin hands out, as when the kurin first opened. Carries the whole wanted set, not a
 /// difference, so approving it is one write whatever happened in between.
 /// </summary>
-public class KurinBranchRequest : Entity
+public class UladChange : Entity
 {
-    public Guid KurinBranchRequestKey { get; set; } = Guid.NewGuid();
+    public Guid UladChangeKey { get; set; } = Guid.NewGuid();
     public Guid KurinKey { get; set; }
 
     /// <summary>The account that sent it; told of the decision.</summary>
@@ -29,15 +29,15 @@ public class KurinBranchRequest : Entity
     /// <summary>What the kurin wrote to the admin, if anything; up to <see cref="NoteMaxLength"/> characters.</summary>
     public string? Note { get; set; }
 
-    public KurinBranchRequestStatus Status { get; set; } = KurinBranchRequestStatus.Pending;
+    public UladChangeStatus Status { get; set; } = UladChangeStatus.Pending;
     public DateTime RequestedAtUtc { get; set; }
     public DateTime? ReviewedAtUtc { get; set; }
     public Guid? ReviewedByUserKey { get; set; }
 
     /// <summary>The гілки the kurin asks to have, УСП first.</summary>
-    public IReadOnlyList<KurinNumberingDto> WantedBranches =>
+    public IReadOnlyList<KurinNumberingDto> WantedUlads =>
     [
-        .. UspNumber is int usp ? [new KurinNumberingDto(KurinBranch.USP, usp)] : Array.Empty<KurinNumberingDto>(),
-        .. UpsNumber is int ups ? [new KurinNumberingDto(KurinBranch.UPS, ups)] : Array.Empty<KurinNumberingDto>()
+        .. UspNumber is int usp ? [new KurinNumberingDto(Ulad.USP, usp)] : Array.Empty<KurinNumberingDto>(),
+        .. UpsNumber is int ups ? [new KurinNumberingDto(Ulad.UPS, ups)] : Array.Empty<KurinNumberingDto>()
     ];
 }

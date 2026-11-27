@@ -63,7 +63,7 @@ public class GetAllUsersQueryHandlerTests
                 [userKey] =
                 [
                     new MembershipDto(
-                        Guid.NewGuid(), kurinKey, kurinNumber, KurinBranch.UPYu, null,
+                        Guid.NewGuid(), kurinKey, kurinNumber, Ulad.UPYu, null,
                         null, null, MembershipKind.Youth, DateTime.UtcNow, null)
                 ]
             });
@@ -118,18 +118,18 @@ public class GetAllUsersQueryHandlerTests
                 [userId] =
                 [
                     new MembershipDto(
-                        Guid.NewGuid(), kurinKey, 5, KurinBranch.USP, "Сторожі Горган",
+                        Guid.NewGuid(), kurinKey, 5, Ulad.USP, "Сторожі Горган",
                         null, null, MembershipKind.Staff, DateTime.UtcNow, null,
-                        [new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20)])
+                        [new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20)])
                 ]
             });
 
         var userDto = (await _handler.Handle(new GetAllUsersQuery(), CancellationToken.None)).Data!.Single();
 
         Assert.Equal(kurinKey, userDto.KurinKey);
-        Assert.Equal(KurinBranch.USP, userDto.KurinBranch);
+        Assert.Equal(Ulad.USP, userDto.KurinBranch);
         Assert.Equal("Сторожі Горган", userDto.KurinNamedAfter);
-        Assert.Equal([new KurinNumberingDto(KurinBranch.USP, 5), new KurinNumberingDto(KurinBranch.UPS, 20)], userDto.KurinBranches);
+        Assert.Equal([new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20)], userDto.KurinBranches);
     }
 
     [Fact]
@@ -141,8 +141,8 @@ public class GetAllUsersQueryHandlerTests
 
         var userDto = (await _handler.Handle(new GetAllUsersQuery(), CancellationToken.None)).Data!.Single();
 
-        Assert.Equal(KurinBranch.UPYu, userDto.KurinBranch);
-        Assert.Equal([new KurinNumberingDto(KurinBranch.UPYu, 5)], userDto.KurinBranches);
+        Assert.Equal(Ulad.UPYu, userDto.KurinBranch);
+        Assert.Equal([new KurinNumberingDto(Ulad.UPYu, 5)], userDto.KurinBranches);
     }
 
     [Fact]

@@ -14,7 +14,7 @@ public sealed record MembershipDto(
     Guid MembershipKey,
     Guid KurinKey,
     int? KurinNumber,
-    KurinBranch Branch,
+    Ulad Branch,
     string? KurinNamedAfter,
     Guid? GroupKey,
     string? GroupName,
@@ -35,8 +35,8 @@ public sealed record MembershipDto(
     /// </summary>
     public MembershipDto InLineOf(IEnumerable<PlastLevel> levels)
     {
-        var line = PlastLadderRules.Highest(levels) is { } top ? PlastLadderRules.BranchOf(top) : KurinBranch.UPYu;
-        if (line == Branch || !KurinBranchSetRules.IsSenior(line) || !KurinBranchSetRules.IsSenior(Branch))
+        var line = PlastLadderRules.Highest(levels) is { } top ? PlastLadderRules.BranchOf(top) : Ulad.UPYu;
+        if (line == Branch || !KurinUladSetRules.IsSenior(line) || !KurinUladSetRules.IsSenior(Branch))
         {
             return this;
         }

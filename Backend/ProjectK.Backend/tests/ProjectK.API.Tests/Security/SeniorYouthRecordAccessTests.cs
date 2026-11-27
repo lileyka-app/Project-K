@@ -42,7 +42,7 @@ public class SeniorYouthRecordAccessTests
             .ReturnsAsync(inKurin ? new ResourceScopeModel(_kurinKey, _groupKey, _ownerUserKey) : null);
         reader.Setup(x => x.GetMemberAccountKeyAsync(ResourceType.Member, _memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(_ownerUserKey);
         reader.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Leading([_groupKey]));
-        reader.Setup(x => x.GetOpenMembershipBranchesAsync(It.IsAny<ResourceType>(), _memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(senior));
+        reader.Setup(x => x.GetOpenMembershipUladsAsync(It.IsAny<ResourceType>(), _memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(senior));
 
         var service = new ResourceAccessService(Mock.Of<IUnitOfWork>(u => u.ResourceScopes == reader.Object), user.Object, new PassThroughCache(), new CurrentPermissionsService(user.Object, new FixedKurinAccessPolicyProvider()));
         return (service, reader);
@@ -144,7 +144,7 @@ public class SeniorYouthRecordAccessTests
         permissions.Setup(p => p.ReachAsync(KurinCapability.ConfirmAward1, It.IsAny<CancellationToken>())).ReturnsAsync(CapabilityReach.Kurin);
         permissions.Setup(p => p.ReachAsync(KurinCapability.ConfirmAward4, It.IsAny<CancellationToken>())).ReturnsAsync(CapabilityReach.OwnGroup);
         var reader = ScopeFacts.Repository();
-        reader.Setup(x => x.GetOpenMembershipBranchesAsync(It.IsAny<ResourceType>(), _memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
+        reader.Setup(x => x.GetOpenMembershipUladsAsync(It.IsAny<ResourceType>(), _memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
         var service = new ResourceAccessService(Mock.Of<IUnitOfWork>(u => u.ResourceScopes == reader.Object), user.Object, new PassThroughCache(), permissions.Object);
 
         var first = await service.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Update, _memberKey, capability: KurinCapability.ConfirmAward1);

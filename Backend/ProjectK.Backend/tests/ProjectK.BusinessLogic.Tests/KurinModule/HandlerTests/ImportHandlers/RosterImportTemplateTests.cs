@@ -34,7 +34,7 @@ public class RosterImportTemplateTests
             .Returns([1]);
     }
 
-    private void KurinOf(KurinBranch branch)
+    private void KurinOf(Ulad branch)
         => _kurins
             .Setup(k => k.GetByKeyAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Kurin(7, branch) { KurinKey = KurinKey });
@@ -60,10 +60,10 @@ public class RosterImportTemplateTests
     }
 
     [Theory]
-    [InlineData(KurinBranch.UPYu)]
-    [InlineData(KurinBranch.USP)]
-    [InlineData(KurinBranch.UPS)]
-    public async Task AFilledTemplate_MapsItself_AndCoversEverythingRequired(KurinBranch branch)
+    [InlineData(Ulad.UPYu)]
+    [InlineData(Ulad.USP)]
+    [InlineData(Ulad.UPS)]
+    public async Task AFilledTemplate_MapsItself_AndCoversEverythingRequired(Ulad branch)
     {
         KurinOf(branch);
 
@@ -78,7 +78,7 @@ public class RosterImportTemplateTests
     [Fact]
     public async Task ASeniorKurin_IsAskedForNoGurtok()
     {
-        KurinOf(KurinBranch.USP);
+        KurinOf(Ulad.USP);
 
         (await TemplateHeadings()).Should().NotContain("Гурток");
         var preview = await Preview(["Прізвище", "Гурток"]);
@@ -92,7 +92,7 @@ public class RosterImportTemplateTests
     [Fact]
     public async Task AYouthKurin_IsAskedForAGurtok()
     {
-        KurinOf(KurinBranch.UPYu);
+        KurinOf(Ulad.UPYu);
 
         (await TemplateHeadings()).Should().Contain("Гурток");
         var preview = await Preview(["Гурток"]);

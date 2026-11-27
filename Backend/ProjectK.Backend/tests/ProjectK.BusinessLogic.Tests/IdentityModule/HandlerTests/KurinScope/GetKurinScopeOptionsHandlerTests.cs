@@ -27,12 +27,12 @@ public class GetKurinScopeOptionsHandlerTests
     [Fact]
     public async Task EveryCurrentMembership_ShouldBeOffered_ByKurinNumber()
     {
-        Current(Membership(42, KurinBranch.USP, MembershipKind.Staff), Membership(7, KurinBranch.UPYu));
+        Current(Membership(42, Ulad.USP, MembershipKind.Staff), Membership(7, Ulad.UPYu));
 
         var result = await _handler.Handle(new GetKurinScopeOptionsQuery(_userKey), CancellationToken.None);
 
         result.Data!.Select(o => o.KurinNumber).Should().Equal(7, 42);
-        result.Data.Last().Branch.Should().Be(KurinBranch.USP);
+        result.Data.Last().Branch.Should().Be(Ulad.USP);
         result.Data.Last().Kind.Should().Be(MembershipKind.Staff);
     }
 
@@ -54,7 +54,7 @@ public class GetKurinScopeOptionsHandlerTests
 
     private static MembershipDto Membership(
         int number,
-        KurinBranch branch,
+        Ulad branch,
         MembershipKind kind = MembershipKind.Youth)
         => new(
             Guid.NewGuid(), Guid.NewGuid(), number, branch, null, null, null, kind,

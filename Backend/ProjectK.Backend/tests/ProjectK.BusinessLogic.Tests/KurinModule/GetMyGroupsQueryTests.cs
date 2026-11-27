@@ -37,7 +37,7 @@ public class GetMyGroupsQueryTests
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new MembershipDto(Guid.NewGuid(), Kurin, 51, KurinBranch.UPYu, null, ownGroup, null, MembershipKind.Youth, DateTime.UtcNow, null)
+            new MembershipDto(Guid.NewGuid(), Kurin, 51, Ulad.UPYu, null, ownGroup, null, MembershipKind.Youth, DateTime.UtcNow, null)
         ]);
         var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))

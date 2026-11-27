@@ -34,17 +34,17 @@ public class PersonUladAndAgeRulesTests
     [Fact]
     public void Ulad_ASeniorLevelOutweighsTheKurin_ElseTheKurinDecides()
     {
-        UladRules.Of([PlastLevel.Skob, PlastLevel.Starshoplastun], KurinBranch.UPYu).Should().Be(KurinBranch.USP);
-        UladRules.Of([PlastLevel.Skob], KurinBranch.UPS).Should().Be(KurinBranch.UPS);
-        UladRules.Of([], (KurinBranch?)null).Should().Be(KurinBranch.UPYu);
+        UladRules.Of([PlastLevel.Skob, PlastLevel.Starshoplastun], Ulad.UPYu).Should().Be(Ulad.USP);
+        UladRules.Of([PlastLevel.Skob], Ulad.UPS).Should().Be(Ulad.UPS);
+        UladRules.Of([], (Ulad?)null).Should().Be(Ulad.UPYu);
     }
 
     [Fact]
     public void Ulad_AcrossKurins_KeepsTheYouthProgrammeWhileAnUpyuKurinHoldsThem()
     {
-        UladRules.Of([PlastLevel.Uchasnyk], [KurinBranch.USP, KurinBranch.UPYu]).Should().Be(KurinBranch.UPYu);
-        UladRules.Of([], [KurinBranch.UPS]).Should().Be(KurinBranch.UPS);
-        UladRules.Of([PlastLevel.Senior], [KurinBranch.UPYu]).Should().Be(KurinBranch.UPS);
+        UladRules.Of([PlastLevel.Uchasnyk], [Ulad.USP, Ulad.UPYu]).Should().Be(Ulad.UPYu);
+        UladRules.Of([], [Ulad.UPS]).Should().Be(Ulad.UPS);
+        UladRules.Of([PlastLevel.Senior], [Ulad.UPYu]).Should().Be(Ulad.UPS);
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public class PersonUladAndAgeRulesTests
         var counting = PlastLevelHistoryRules.CountingLevels(history, null);
 
         counting.Should().Equal(PlastLevel.Skob);
-        UladRules.Of(counting, KurinBranch.UPYu).Should().Be(KurinBranch.UPYu);
+        UladRules.Of(counting, Ulad.UPYu).Should().Be(Ulad.UPYu);
     }
 
     [Fact]

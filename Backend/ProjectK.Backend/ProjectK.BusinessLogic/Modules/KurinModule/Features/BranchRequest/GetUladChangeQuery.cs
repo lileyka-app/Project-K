@@ -10,32 +10,32 @@ using ProjectK.Common.Models.Shared;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 
 /// <summary>The request one kurin is waiting on, if any; read by its settings.</summary>
-public sealed record GetKurinBranchRequestQuery(Guid KurinKey) : IRequest<ServiceResult<KurinBranchRequestDto?>>;
+public sealed record GetUladChangeQuery(Guid KurinKey) : IRequest<ServiceResult<UladChangeDto?>>;
 
-internal sealed class GetKurinBranchRequestQueryHandler
-    : IRequestHandler<GetKurinBranchRequestQuery, ServiceResult<KurinBranchRequestDto?>>
+internal sealed class GetUladChangeQueryHandler
+    : IRequestHandler<GetUladChangeQuery, ServiceResult<UladChangeDto?>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly UserManager<AppUser> _userManager;
-    private readonly KurinBranchRequesterService _requesters;
+    private readonly UladChangeRequesterService _requesters;
 
-    public GetKurinBranchRequestQueryHandler(IUnitOfWork unitOfWork, UserManager<AppUser> userManager, KurinBranchRequesterService requesters)
+    public GetUladChangeQueryHandler(IUnitOfWork unitOfWork, UserManager<AppUser> userManager, UladChangeRequesterService requesters)
     {
         _unitOfWork = unitOfWork;
         _userManager = userManager;
         _requesters = requesters;
     }
 
-    public async Task<ServiceResult<KurinBranchRequestDto?>> Handle(GetKurinBranchRequestQuery request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<UladChangeDto?>> Handle(GetUladChangeQuery request, CancellationToken cancellationToken)
     {
         var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
-            return ServiceResult<KurinBranchRequestDto?>.Failure(ResultType.NotFound, KurinErrors.KurinNotFound, "Kurin not found.");
+            return ServiceResult<UladChangeDto?>.Failure(ResultType.NotFound, KurinErrors.KurinNotFound, "Kurin not found.");
         }
 
-        var open = await _unitOfWork.KurinBranchRequests.GetPendingForKurinAsync(request.KurinKey, cancellationToken);
-        return new ServiceResult<KurinBranchRequestDto?>(
+        var open = await _unitOfWork.UladChanges.GetPendingForKurinAsync(request.KurinKey, cancellationToken);
+        return new ServiceResult<UladChangeDto?>(
             ResultType.Success,
             open is null ? null : open.ToDto(kurin, await _requesters.NameOfAsync(open)));
     }

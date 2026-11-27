@@ -7,7 +7,7 @@ namespace ProjectK.Common.Events.KurinModule;
 /// «Сторожі Горган» · 5-й курінь УСП and «5-й курінь УСП · 20-й курінь УПС», so whoever tells
 /// the administrators does not have to read the kurin back.
 /// </summary>
-public sealed record KurinBranchRequestSubmitted(
+public sealed record UladChangeSubmitted(
     Guid KurinBranchRequestKey,
     Guid KurinKey,
     string Kurin,

@@ -108,7 +108,7 @@ internal sealed class KurinReportDataService
         }
 
         // A senior kurin has no кадра виховників: its Звʼязковий and курінний are its члени like everyone else.
-        var staffKeys = KurinBranchSetRules.IsSenior(kurin.Branch)
+        var staffKeys = KurinUladSetRules.IsSenior(kurin.Branch)
             ? []
             : KurinReportRosterRules.StaffKeys(members, mentorAssignments, groups, kurinKey);
 
@@ -131,7 +131,7 @@ internal sealed class KurinReportDataService
                 kurin.RegionOrCountry,
                 kurin.NamedAfter,
                 kurin.Description,
-                KurinBranchSetRules.IsSenior(kurin.Branch) ? KurinBranchRules.DescribeSenior(kurin.Numbering) : null),
+                KurinUladSetRules.IsSenior(kurin.Branch) ? KurinUladRules.DescribeSenior(kurin.Numbering) : null),
             reportGroups,
             staff,
             youth,

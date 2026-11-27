@@ -10,7 +10,7 @@ public interface IKurinRepository : IListableRepository<Kurin>
     /// A kurin number is unique within its край and гілка only, so a lookup by number names both;
     /// without a гілка it is УПЮ, where every number lived before the older гілки came.
     /// </summary>
-    Task<Kurin?> GetByNumberAsync(string kraiCode, int number, CancellationToken token = default, KurinBranch branch = KurinBranch.UPYu);
+    Task<Kurin?> GetByNumberAsync(string kraiCode, int number, CancellationToken token = default, Ulad branch = Ulad.UPYu);
 
     /// <summary>Whether a УПЮ kurin of this край has the number.</summary>
     Task<bool> ExistsAsync(string kraiCode, int number, CancellationToken token = default);
@@ -19,7 +19,7 @@ public interface IKurinRepository : IListableRepository<Kurin>
     /// Whether another kurin of the край already holds the number in this гілка, in any of its гілки
     /// rather than only its main one. <paramref name="exceptKurinKey"/> leaves out the kurin asking.
     /// </summary>
-    Task<bool> IsNumberTakenAsync(string kraiCode, KurinBranch branch, int number, Guid? exceptKurinKey = null, CancellationToken token = default);
+    Task<bool> IsNumberTakenAsync(string kraiCode, Ulad branch, int number, Guid? exceptKurinKey = null, CancellationToken token = default);
 
     /// <summary>The kurins of one край, by number; підготовчі last.</summary>
     Task<IReadOnlyList<Kurin>> GetInKraiAsync(string kraiCode, CancellationToken token = default);

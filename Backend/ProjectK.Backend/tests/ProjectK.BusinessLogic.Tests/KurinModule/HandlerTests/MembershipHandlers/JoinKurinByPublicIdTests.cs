@@ -134,10 +134,10 @@ public class JoinKurinByPublicIdTests
     {
         _kurins
             .Setup(r => r.GetByKeyAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Kurin(42, KurinBranch.USP) { KurinKey = _kurinKey });
+            .ReturnsAsync(new Kurin(42, Ulad.USP) { KurinKey = _kurinKey });
         _memberships
             .Setup(r => r.GetRecordsForMemberAsync(_memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MembershipDto(Guid.NewGuid(), Guid.NewGuid(), 7, KurinBranch.UPS, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-1), null)]);
+            .ReturnsAsync([new MembershipDto(Guid.NewGuid(), Guid.NewGuid(), 7, Ulad.UPS, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-1), null)]);
 
         var result = await _join.Handle(
             new JoinKurinCommand(_memberKey, _kurinKey, null), CancellationToken.None);

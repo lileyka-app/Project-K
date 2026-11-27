@@ -7,7 +7,7 @@ namespace ProjectK.Common.Dtos.KurinModule;
 /// <c>CurrentBranches</c> is what the kurin has now, main гілка first; <c>WantedBranches</c> is what it
 /// asks to have instead.
 /// </summary>
-public sealed record KurinBranchRequestDto(
+public sealed record UladChangeDto(
     Guid KurinBranchRequestKey,
     Guid KurinKey,
     string KraiCode,
@@ -15,7 +15,7 @@ public sealed record KurinBranchRequestDto(
     IReadOnlyList<KurinNumberingDto> CurrentBranches,
     IReadOnlyList<KurinNumberingDto> WantedBranches,
     string? Note,
-    KurinBranchRequestStatus Status,
+    UladChangeStatus Status,
     string? RequestedByName,
     DateTime RequestedAtUtc,
     DateTime? ReviewedAtUtc);

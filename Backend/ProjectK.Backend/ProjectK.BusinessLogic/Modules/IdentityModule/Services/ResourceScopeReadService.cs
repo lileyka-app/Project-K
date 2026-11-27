@@ -31,5 +31,5 @@ internal sealed class ResourceScopeReadService : IResourceScopeReader
         Guid resourceKey,
         CancellationToken cancellationToken = default)
         => SeniorStandingRules.StandsInSeniorKurin(
-            await _repository.GetOpenMembershipBranchesAsync(resourceType, resourceKey, cancellationToken));
+            await _repository.GetOpenMembershipUladsAsync(resourceType, resourceKey, cancellationToken));
 }

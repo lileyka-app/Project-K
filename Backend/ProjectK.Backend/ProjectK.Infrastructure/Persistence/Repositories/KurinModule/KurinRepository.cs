@@ -27,7 +27,7 @@ public class KurinRepository : BaseEntityRepository<Kurin>, IKurinRepository
         return await Context.Kurins.FirstOrDefaultAsync(k => k.KurinKey == entityKey, cancellationToken);
     }
 
-    public async Task<Kurin?> GetByNumberAsync(string kraiCode, int number, CancellationToken token = default, KurinBranch branch = KurinBranch.UPYu)
+    public async Task<Kurin?> GetByNumberAsync(string kraiCode, int number, CancellationToken token = default, Ulad branch = Ulad.UPYu)
     {
         return await Context.Kurins.FirstOrDefaultAsync(
             k => k.KraiCode == kraiCode && k.Branches.Any(b => b.Branch == branch && b.Number == number),
@@ -40,9 +40,9 @@ public class KurinRepository : BaseEntityRepository<Kurin>, IKurinRepository
     }
 
     public Task<bool> ExistsAsync(string kraiCode, int number, CancellationToken token = default)
-        => IsNumberTakenAsync(kraiCode, KurinBranch.UPYu, number, null, token);
+        => IsNumberTakenAsync(kraiCode, Ulad.UPYu, number, null, token);
 
-    public async Task<bool> IsNumberTakenAsync(string kraiCode, KurinBranch branch, int number, Guid? exceptKurinKey = null, CancellationToken token = default)
+    public async Task<bool> IsNumberTakenAsync(string kraiCode, Ulad branch, int number, Guid? exceptKurinKey = null, CancellationToken token = default)
     {
         return await Context.Kurins.AnyAsync(
             k => k.KraiCode == kraiCode

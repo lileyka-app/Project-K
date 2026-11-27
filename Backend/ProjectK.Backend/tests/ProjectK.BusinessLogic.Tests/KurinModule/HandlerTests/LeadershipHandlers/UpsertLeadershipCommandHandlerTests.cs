@@ -463,7 +463,7 @@ public class UpsertLeadershipHandlerTests
         var memberKey = Guid.NewGuid();
         var existing = LeadershipHeldBy((LeadershipRole.Pysar, memberKey));
         _kurinsMock.Setup(k => k.GetByKeyAsync(existing.KurinKey!.Value, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Kurin(5, KurinBranch.USP) { KurinKey = existing.KurinKey!.Value, RoleNames = """{"Pysar":"Скриптор"}""" });
+            .ReturnsAsync(new Kurin(5, Ulad.USP) { KurinKey = existing.KurinKey!.Value, RoleNames = """{"Pysar":"Скриптор"}""" });
         var command = new UpsertLeadershipCommand(RequestSeating(existing), existing.LeadershipKey);
         _unitOfWorkMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 

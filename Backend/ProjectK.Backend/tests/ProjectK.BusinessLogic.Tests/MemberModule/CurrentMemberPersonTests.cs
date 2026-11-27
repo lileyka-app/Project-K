@@ -30,13 +30,13 @@ public class CurrentMemberPersonTests
         return new CurrentMemberService(user.Object, members.Object, directory.Object);
     }
 
-    private static MembershipDto In(KurinBranch branch, MembershipKind kind = MembershipKind.Youth) =>
+    private static MembershipDto In(Ulad branch, MembershipKind kind = MembershipKind.Youth) =>
         new(Guid.NewGuid(), Guid.NewGuid(), 1, branch, null, Guid.NewGuid(), "Соколи", kind, DateTime.UtcNow, null);
 
     [Fact]
     public async Task AYouthInAYouthKurin_HasTheProgramme()
     {
-        var me = await Reader([PlastLevel.Uchasnyk], In(KurinBranch.UPYu)).ReadMemberAsync(CancellationToken.None);
+        var me = await Reader([PlastLevel.Uchasnyk], In(Ulad.UPYu)).ReadMemberAsync(CancellationToken.None);
 
         me!.HasYouthProgram.Should().BeTrue();
     }
@@ -44,7 +44,7 @@ public class CurrentMemberPersonTests
     [Fact]
     public async Task AVporiadnykWithASeniorStupin_DoesNot_EvenAsAYouthKurinsMember()
     {
-        var me = await Reader([PlastLevel.Senior], In(KurinBranch.UPYu)).ReadMemberAsync(CancellationToken.None);
+        var me = await Reader([PlastLevel.Senior], In(Ulad.UPYu)).ReadMemberAsync(CancellationToken.None);
 
         me!.HasYouthProgram.Should().BeFalse();
     }
@@ -52,7 +52,7 @@ public class CurrentMemberPersonTests
     [Fact]
     public async Task OneYouthKurinAmongSeniorOnes_IsEnough()
     {
-        var me = await Reader([], In(KurinBranch.USP), In(KurinBranch.UPYu)).ReadMemberAsync(CancellationToken.None);
+        var me = await Reader([], In(Ulad.USP), In(Ulad.UPYu)).ReadMemberAsync(CancellationToken.None);
 
         me!.HasYouthProgram.Should().BeTrue();
         me.HasYouthProgramIn(me.Memberships[0]).Should().BeFalse();
@@ -72,10 +72,10 @@ public class CurrentMemberPersonTests
     [Fact]
     public async Task TheUladAndAge_ComeWithThePerson()
     {
-        var reader = Reader([PlastLevel.Starshoplastun], In(KurinBranch.UPYu));
+        var reader = Reader([PlastLevel.Starshoplastun], In(Ulad.UPYu));
         var me = (await reader.ReadMemberAsync(CancellationToken.None))!;
 
-        me.Ulad.Should().Be(KurinBranch.USP);
+        me.Ulad.Should().Be(Ulad.USP);
         me.IsAdultOn(new DateOnly(2026, 11, 17)).Should().BeFalse("no date of birth means a minor");
         (me with { BornOn = new DateOnly(2008, 11, 17) }).IsAdultOn(new DateOnly(2026, 11, 17)).Should().BeTrue();
     }
@@ -83,16 +83,16 @@ public class CurrentMemberPersonTests
     [Fact]
     public async Task AYouthLevelInAYouthKurin_LeavesTheUladUpyu()
     {
-        var me = (await Reader([PlastLevel.Skob], In(KurinBranch.USP), In(KurinBranch.UPYu)).ReadMemberAsync(CancellationToken.None))!;
+        var me = (await Reader([PlastLevel.Skob], In(Ulad.USP), In(Ulad.UPYu)).ReadMemberAsync(CancellationToken.None))!;
 
-        me.Ulad.Should().Be(KurinBranch.UPYu);
+        me.Ulad.Should().Be(Ulad.UPYu);
     }
 
     [Fact]
     public async Task TheLevelsAreTheDirectorysCountingOnes()
     {
         // The directory leaves a waiting ступінь out; the person is read with what it answers.
-        var me = (await Reader([PlastLevel.Skob], In(KurinBranch.UPYu)).ReadMemberAsync(CancellationToken.None))!;
+        var me = (await Reader([PlastLevel.Skob], In(Ulad.UPYu)).ReadMemberAsync(CancellationToken.None))!;
 
         me.Levels.Should().Equal(PlastLevel.Skob);
         me.HasYouthProgram.Should().BeTrue();

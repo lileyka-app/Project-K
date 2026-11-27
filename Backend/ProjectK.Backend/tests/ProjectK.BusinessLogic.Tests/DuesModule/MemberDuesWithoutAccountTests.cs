@@ -62,7 +62,7 @@ public class MemberDuesWithoutAccountTests
     {
         _memberships.Setup(m => m.GetForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new MembershipDto(Guid.NewGuid(), Kurin, 7, KurinBranch.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddMonths(-1), null)
+            new MembershipDto(Guid.NewGuid(), Kurin, 7, Ulad.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddMonths(-1), null)
         ]);
 
         var result = await Handler().Handle(new GetMemberDuesQuery(Person), CancellationToken.None);

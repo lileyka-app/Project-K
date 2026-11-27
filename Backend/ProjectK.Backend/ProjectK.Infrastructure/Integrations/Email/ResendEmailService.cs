@@ -124,7 +124,7 @@ public class ResendEmailService : IEmailService
         await SendAsync(to, "Лілейка · нова заявка на розгляд", Frame(letter), PlainText(letter), cancellationToken);
     }
 
-    public async Task SendKurinBranchRequestEmailAsync(string to, string kurin, string wanted, CancellationToken cancellationToken = default)
+    public async Task SendUladChangeEmailAsync(string to, string kurin, string wanted, CancellationToken cancellationToken = default)
     {
         var letter = new Letter(
             Title: "Запит на улади й числа",

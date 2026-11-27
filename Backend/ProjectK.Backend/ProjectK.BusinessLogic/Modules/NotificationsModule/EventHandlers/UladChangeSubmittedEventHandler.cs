@@ -17,19 +17,19 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 /// the bell in the app and a letter. Neither may fail the request — it is saved, and the kurin is not
 /// the one to tell about a mail outage.
 /// </summary>
-internal sealed class KurinBranchRequestSubmittedEventHandler
-    : INotificationHandler<DomainEventNotification<KurinBranchRequestSubmitted>>
+internal sealed class UladChangeSubmittedEventHandler
+    : INotificationHandler<DomainEventNotification<UladChangeSubmitted>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly INotificationService _notifications;
     private readonly IEmailService _emailService;
-    private readonly ILogger<KurinBranchRequestSubmittedEventHandler> _logger;
+    private readonly ILogger<UladChangeSubmittedEventHandler> _logger;
 
-    public KurinBranchRequestSubmittedEventHandler(
+    public UladChangeSubmittedEventHandler(
         UserManager<AppUser> userManager,
         INotificationService notifications,
         IEmailService emailService,
-        ILogger<KurinBranchRequestSubmittedEventHandler> logger)
+        ILogger<UladChangeSubmittedEventHandler> logger)
     {
         _userManager = userManager;
         _notifications = notifications;
@@ -37,7 +37,7 @@ internal sealed class KurinBranchRequestSubmittedEventHandler
         _logger = logger;
     }
 
-    public async Task Handle(DomainEventNotification<KurinBranchRequestSubmitted> notification, CancellationToken cancellationToken)
+    public async Task Handle(DomainEventNotification<UladChangeSubmitted> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
         try
@@ -61,7 +61,7 @@ internal sealed class KurinBranchRequestSubmittedEventHandler
 
             foreach (var admin in admins.Where(admin => !string.IsNullOrWhiteSpace(admin.Email)))
             {
-                await _emailService.SendKurinBranchRequestEmailAsync(admin.Email!, raised.Kurin, raised.Wanted, cancellationToken);
+                await _emailService.SendUladChangeEmailAsync(admin.Email!, raised.Kurin, raised.Wanted, cancellationToken);
             }
         }
         catch (Exception exception)

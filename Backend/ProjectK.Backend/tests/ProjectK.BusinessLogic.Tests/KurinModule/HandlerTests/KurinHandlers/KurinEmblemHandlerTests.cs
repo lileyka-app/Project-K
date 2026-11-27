@@ -53,7 +53,7 @@ public class KurinEmblemHandlerTests
     [Fact]
     public async Task Upload_ShouldReplaceASeniorKurinsEmblem_AndDropTheOldPicture()
     {
-        var senior = Given(new Kurin(5, KurinBranch.USP) { EmblemBlobName = "kurin-emblems/old.png" });
+        var senior = Given(new Kurin(5, Ulad.USP) { EmblemBlobName = "kurin-emblems/old.png" });
 
         var result = await Uploader().Handle(new UploadKurinEmblemCommand(senior.KurinKey, [1, 2, 3], "e.png"), default);
 

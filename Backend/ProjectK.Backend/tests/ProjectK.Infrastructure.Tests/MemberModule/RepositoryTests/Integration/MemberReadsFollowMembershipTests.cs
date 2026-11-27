@@ -283,7 +283,7 @@ public class MemberReadsFollowMembershipTests
 
         var olderYouth = new Kurin(11);
         var newerYouth = new Kurin(12);
-        var senior = new Kurin(5, KurinBranch.USP);
+        var senior = new Kurin(5, Ulad.USP);
         var person = Person();
         var inOlder = Joining(person.MemberKey, olderYouth.KurinKey);
         inOlder.JoinedAtUtc = DateTime.UtcNow.AddYears(-3);
@@ -308,8 +308,8 @@ public class MemberReadsFollowMembershipTests
         await using var context = NewContext();
         var uow = new InfraUnitOfWork(context);
 
-        var usp = new Kurin(5, KurinBranch.USP);
-        var ups = new Kurin(20, KurinBranch.UPS);
+        var usp = new Kurin(5, Ulad.USP);
+        var ups = new Kurin(20, Ulad.UPS);
         var person = Person();
         var inUps = Joining(person.MemberKey, ups.KurinKey);
         inUps.JoinedAtUtc = DateTime.UtcNow.AddDays(-1);

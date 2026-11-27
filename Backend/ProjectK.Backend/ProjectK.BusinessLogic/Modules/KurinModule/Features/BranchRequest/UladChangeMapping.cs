@@ -5,15 +5,15 @@ using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 
 /// <summary>A kurin's request to change its гілки, as the kurin and the administrator read it.</summary>
-internal static class BranchRequestMapping
+internal static class UladChangeMapping
 {
-    public static KurinBranchRequestDto ToDto(this KurinBranchRequest request, KurinEntity kurin, string? requestedByName) => new(
-        KurinBranchRequestKey: request.KurinBranchRequestKey,
+    public static UladChangeDto ToDto(this UladChange request, KurinEntity kurin, string? requestedByName) => new(
+        KurinBranchRequestKey: request.UladChangeKey,
         KurinKey: kurin.KurinKey,
         KraiCode: kurin.KraiCode,
         KurinNamedAfter: kurin.NamedAfter,
         CurrentBranches: kurin.Numbering,
-        WantedBranches: request.WantedBranches,
+        WantedBranches: request.WantedUlads,
         Note: request.Note,
         Status: request.Status,
         RequestedByName: requestedByName,

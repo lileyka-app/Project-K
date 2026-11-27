@@ -80,7 +80,7 @@ public class GetMemberDossierHandlerTests
     }
 
     private static MembershipDto Belonging() => new(
-        Guid.NewGuid(), Guid.NewGuid(), 42, KurinBranch.UPYu, null,
+        Guid.NewGuid(), Guid.NewGuid(), 42, Ulad.UPYu, null,
         null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-2), null);
 
     private Task<ServiceResult<MemberDossierDto>> Open(params string[] include)
@@ -192,7 +192,7 @@ public class GetMemberDossierHandlerTests
         _memberships
             .Setup(d => d.GetForMemberAsync(MemberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([
-                new MembershipDto(Guid.NewGuid(), KurinKey, 42, KurinBranch.UPYu, null,
+                new MembershipDto(Guid.NewGuid(), KurinKey, 42, Ulad.UPYu, null,
                     GroupKey, "Гурток", MembershipKind.Youth, DateTime.UtcNow.AddYears(-1), null)
             ]);
         MemberFieldMaskModel MaskOver(params Guid[] groups) => new(

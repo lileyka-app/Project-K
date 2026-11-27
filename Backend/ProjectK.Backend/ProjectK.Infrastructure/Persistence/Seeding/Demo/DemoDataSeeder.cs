@@ -162,7 +162,7 @@ public partial class DemoDataSeeder : IDemoDataSeeder
 
     private async Task<Kurin> EnsureKurinAsync(CancellationToken cancellationToken)
     {
-        var kurin = await _dbContext.Kurins.FirstOrDefaultAsync(k => k.KraiCode == Krai.Ukraine && k.Branch == KurinBranch.UPYu && k.Number == KurinNumber, cancellationToken);
+        var kurin = await _dbContext.Kurins.FirstOrDefaultAsync(k => k.KraiCode == Krai.Ukraine && k.Branch == Ulad.UPYu && k.Number == KurinNumber, cancellationToken);
         if (kurin == null)
         {
             kurin = new Kurin(KurinNumber);
@@ -172,7 +172,7 @@ public partial class DemoDataSeeder : IDemoDataSeeder
         kurin.NamedAfter = "Данила Ясеня";
         kurin.Stanytsia = "Люксембург";
         kurin.RegionOrCountry = "Люксембург";
-        kurin.SetBranches([new KurinNumberingDto(KurinBranch.UPYu, KurinNumber)]);
+        kurin.SetUlads([new KurinNumberingDto(Ulad.UPYu, KurinNumber)]);
         kurin.ProfileVerificationEnabled = true;
         kurin.Description =
             "Курінь УПЮ при станиці Люксембург. Три гуртки, сходини щосуботи в домівці в Бонневуа, "

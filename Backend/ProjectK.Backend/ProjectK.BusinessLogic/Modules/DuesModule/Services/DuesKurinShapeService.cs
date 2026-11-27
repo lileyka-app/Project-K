@@ -16,7 +16,7 @@ internal sealed class DuesKurinShapeService : IDuesKurinShapeService
     public async Task<bool> IsSeniorAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
-        return kurin is not null && KurinBranchSetRules.IsSenior(kurin.Branch);
+        return kurin is not null && KurinUladSetRules.IsSenior(kurin.Branch);
     }
 
     public async Task<bool> TagsOnAsync(Guid kurinKey, CancellationToken cancellationToken = default)

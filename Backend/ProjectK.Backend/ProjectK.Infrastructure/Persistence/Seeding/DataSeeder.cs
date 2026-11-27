@@ -159,7 +159,7 @@ public static class DataSeeder
     /// </summary>
     internal static Task<Kurin?> FindSeederKurinAsync(AppDbContext dbContext)
         => dbContext.Kurins
-            .Where(k => k.Branch == KurinBranch.UPYu && k.Number == 1)
+            .Where(k => k.Branch == Ulad.UPYu && k.Number == 1)
             .OrderBy(k => k.KraiCode == Krai.Ukraine ? 0 : 1)
             .FirstOrDefaultAsync();
 

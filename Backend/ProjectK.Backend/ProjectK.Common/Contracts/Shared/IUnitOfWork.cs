@@ -20,7 +20,7 @@ public interface IUnitOfWork
 {
     IKraiRepository Krais { get; }
     IKurinRepository Kurins { get; }
-    IKurinBranchRequestRepository KurinBranchRequests { get; }
+    IUladChangeRepository UladChanges { get; }
     IGroupRepository Groups { get; }
     IMembershipRepository Memberships { get; }
     IMembershipRequestRepository MembershipRequests { get; }

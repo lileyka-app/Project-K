@@ -192,9 +192,9 @@ public sealed class KurinReportDataServiceTests
             RevokedAtUtc = revokedAtUtc
         });
 
-    private Task<Common.Models.KurinModule.KurinReportDataModel?> Build(KurinBranch branch = KurinBranch.UPYu)
+    private Task<Common.Models.KurinModule.KurinReportDataModel?> Build(Ulad branch = Ulad.UPYu)
     {
-        _kurin.SetBranches([new KurinNumberingDto(branch, 7)]);
+        _kurin.SetUlads([new KurinNumberingDto(branch, 7)]);
         _source
             .Setup(s => s.LoadAsync(_kurinKey, It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new KurinReportSourceDataModel(
@@ -397,7 +397,7 @@ public sealed class KurinReportDataServiceTests
         var zvyazkovyi = Person("Звʼязкова", level: PlastLevel.Starshoplastun, withAccount: true);
         GiveOffice(zvyazkovyi, LeadershipType.KV, LeadershipRole.Zvyazkovyi);
 
-        var report = await Build(KurinBranch.USP);
+        var report = await Build(Ulad.USP);
 
         report!.Staff.Should().BeEmpty();
         report.Youth.Select(member => member.FullName).Should().BeEquivalentTo("Тест Член", "Тест Звʼязкова");
@@ -409,7 +409,7 @@ public sealed class KurinReportDataServiceTests
     {
         Person("Сеньйор", _alphaKey, PlastLevel.SeniorPratsi);
 
-        var report = await Build(KurinBranch.UPS);
+        var report = await Build(Ulad.UPS);
         var counts = report!.LevelTally.ToDictionary(row => row.Label, row => row.Count);
 
         counts.Should().ContainKey("пл. сен. праці");
@@ -460,7 +460,7 @@ public sealed class KurinReportDataServiceTests
         GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
         _kurin.RoleNames = """{"Pysar":"Скриптор"}""";
 
-        var report = await Build(KurinBranch.USP);
+        var report = await Build(Ulad.USP);
 
         report!.Youth.SelectMany(member => member.LeadershipHistory).Select(history => history.RoleLabel)
             .Should().BeEquivalentTo("Скриптор", "Впорядник");

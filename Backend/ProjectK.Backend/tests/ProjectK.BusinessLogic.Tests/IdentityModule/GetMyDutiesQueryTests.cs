@@ -51,7 +51,7 @@ public class GetMyDutiesQueryTests
     private static readonly Guid Skhodyny = Guid.NewGuid();
     private static readonly DateTime Start = new(2026, 10, 6, 16, 0, 0, DateTimeKind.Utc);
     private static readonly Guid Bobry = Guid.NewGuid();
-    private static readonly MembershipDto Standing = new(Guid.NewGuid(), Kurin, 1, KurinBranch.UPYu, null, null, null, MembershipKind.Staff, Start.AddYears(-1), null);
+    private static readonly MembershipDto Standing = new(Guid.NewGuid(), Kurin, 1, Ulad.UPYu, null, null, null, MembershipKind.Staff, Start.AddYears(-1), null);
 
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 10, 9, 12, 0, 0, TimeSpan.Zero));
     private readonly List<PermissionModel> _permissions = [new(ResourceType.GroupScore, ResourceAction.Create, AccessScope.KurinWide)];

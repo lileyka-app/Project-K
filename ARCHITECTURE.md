@@ -269,13 +269,13 @@ BusinessLogic/Modules/<M>/
 |---|---|---|---|
 | `Kurin` | курінь | | |
 | `Group` | гурток | лише в УПЮ | |
-| `Ulad` | улад (УПЮ, УСП, УПС) | | `KurinBranch` |
+| `Ulad` | улад (УПЮ, УСП, УПС) | поля `Branch…` у сутностях і DTO лишаються, бо це колонки й JSON | |
 | `Membership` | членство | людина в курені: вид, гурток, від — до | |
 | `MembershipKind.Youth` / `.Staff` | юнацтво й члени / виховний склад | | |
 | `MembershipGroupPeriod` | час у гуртку | | |
 | `MembershipTransfer` | перехід (запит чи запрошення) | | `MembershipRequest`, `MembershipAskOffer`, `MembershipAskRoute`, `MembershipAskRouting` |
 | `MembershipTransferKind.Move` / `.AlsoJoin` | «Перевести до нас» / «Прийняти ще й до нас» | | `Transfer` / `AlsoJoin` |
-| `UladChange` | запит на улади й числа | | `KurinBranchRequest` |
+| `UladChange` | запит на улади й числа | | |
 | `Leadership` | провід (куреня, гуртка, КВ) | `LeadershipType`: `Kurin`, `Group`, `Kv` | |
 | `Office` | роль у проводі, яку хтось обіймає | | `LeadershipHistory` (рядок), `MemberOfficeModel` (значення) |
 | `OfficeRole` | назва ролі (курінний, писар, Звʼязковий…) | | `LeadershipRole` |

@@ -256,6 +256,6 @@ public class AccessContextResolverTests
         _memberships
             .Setup(d => d.GetCurrentForAccountAsync(user.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync([.. memberships.Select(m => new MembershipDto(
-                Guid.NewGuid(), m.KurinKey, 1, KurinBranch.UPYu, null, null, null,
+                Guid.NewGuid(), m.KurinKey, 1, Ulad.UPYu, null, null, null,
                 MembershipKind.Youth, m.JoinedAtUtc, null))]);
 }

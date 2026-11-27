@@ -33,7 +33,7 @@ public class SeniorDuesSeamTests
     {
         var kurins = new Mock<IKurinRepository>();
         kurins.Setup(k => k.GetByKeyAsync(KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Kurin(1, KurinBranch.USP) { KurinKey = KurinKey });
+            .ReturnsAsync(new Kurin(1, Ulad.USP) { KurinKey = KurinKey });
         var tags = new Mock<IKurinTagRepository>();
         tags.Setup(t => t.GetSettingsAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tagsOn is { } on ? new KurinTagSettings { KurinKey = KurinKey, Enabled = on } : null);
@@ -105,7 +105,7 @@ public class SeniorDuesSeamTests
         user.SetupGet(u => u.UserId).Returns(userKey);
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(userKey, It.IsAny<CancellationToken>())).ReturnsAsync(
-            [new MembershipDto(Membership.MembershipKey, KurinKey, 1, KurinBranch.USP, null, null, null, MembershipKind.Youth, Membership.JoinedAtUtc, null)]);
+            [new MembershipDto(Membership.MembershipKey, KurinKey, 1, Ulad.USP, null, null, null, MembershipKind.Youth, Membership.JoinedAtUtc, null)]);
         var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(userKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(MemberKey, userKey, "Ірина", "Коваль", "i@example.org", null));

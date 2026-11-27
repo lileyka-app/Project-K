@@ -84,7 +84,7 @@ public class CalendarFeedTests
         var currentUser = new Mock<ICurrentUserContext>();
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(
-            [new MembershipDto(Guid.NewGuid(), Kurin, 12, KurinBranch.UPYu, null, Sokoly, "Соколи", MembershipKind.Youth, DateTime.UtcNow, null)]);
+            [new MembershipDto(Guid.NewGuid(), Kurin, 12, Ulad.UPYu, null, Sokoly, "Соколи", MembershipKind.Youth, DateTime.UtcNow, null)]);
         var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));

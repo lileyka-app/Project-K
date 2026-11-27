@@ -21,13 +21,13 @@ public sealed record CurrentMemberModel(
 {
     /// <summary>Whether the youth programme — проби, вмілості, точкування — is theirs in this kurin. The rule the card draws by.</summary>
     public bool HasYouthProgramIn(MembershipDto membership) =>
-        PlastLadderRules.PersonalBranch(Levels, membership.Branch) == KurinBranch.UPYu;
+        PlastLadderRules.PersonalUlad(Levels, membership.Branch) == Ulad.UPYu;
 
     /// <summary>Whether it is theirs anywhere they stand.</summary>
     public bool HasYouthProgram => Memberships.Any(HasYouthProgramIn);
 
     /// <summary>Their улад across the kurins they stand in (<see cref="UladRules"/>).</summary>
-    public KurinBranch Ulad => UladRules.Of(Levels, Memberships.Select(m => m.Branch));
+    public Ulad Ulad => UladRules.Of(Levels, Memberships.Select(m => m.Branch));
 
     /// <summary>Whether they are an adult on <paramref name="today"/> (<see cref="AdulthoodRules"/>).</summary>
     public bool IsAdultOn(DateOnly today) => AdulthoodRules.IsAdult(BornOn, today);

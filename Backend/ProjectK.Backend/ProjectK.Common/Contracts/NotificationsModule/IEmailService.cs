@@ -12,5 +12,5 @@ public interface IEmailService
     /// <summary>Tells an administrator a senior kurin asks to change its гілки.</summary>
     /// <param name="kurin">The kurin as it stands: «Сторожі Горган» · 5-й курінь УСП.</param>
     /// <param name="wanted">What it asks for: «5-й курінь УСП · 20-й курінь УПС».</param>
-    Task SendKurinBranchRequestEmailAsync(string to, string kurin, string wanted, CancellationToken cancellationToken = default);
+    Task SendUladChangeEmailAsync(string to, string kurin, string wanted, CancellationToken cancellationToken = default);
 }

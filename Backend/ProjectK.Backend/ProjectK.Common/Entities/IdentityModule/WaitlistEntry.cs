@@ -65,8 +65,8 @@ public class WaitlistEntry : Entity
     /// <summary>The senior гілки applied for with their numbers, УСП first.</summary>
     public IReadOnlyList<KurinNumberingDto> ClaimedSeniorBranches =>
     [
-        .. ClaimedUspNumber is int usp ? [new KurinNumberingDto(KurinBranch.USP, usp)] : Array.Empty<KurinNumberingDto>(),
-        .. ClaimedUpsNumber is int ups ? [new KurinNumberingDto(KurinBranch.UPS, ups)] : Array.Empty<KurinNumberingDto>()
+        .. ClaimedUspNumber is int usp ? [new KurinNumberingDto(Ulad.USP, usp)] : Array.Empty<KurinNumberingDto>(),
+        .. ClaimedUpsNumber is int ups ? [new KurinNumberingDto(Ulad.UPS, ups)] : Array.Empty<KurinNumberingDto>()
     ];
 
     /// <summary>

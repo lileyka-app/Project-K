@@ -45,7 +45,7 @@ internal sealed class ExportKurinReportPdfQueryHandler
         }
 
         var bytes = _renderer.Render(report, request.TimeZone);
-        var fileName = $"kurin-{KurinBranchRules.InFileName(report.Kurin.Number)}-report-{_timeProvider.GetUtcNow():yyyyMMdd-HHmmss}.pdf";
+        var fileName = $"kurin-{KurinUladRules.InFileName(report.Kurin.Number)}-report-{_timeProvider.GetUtcNow():yyyyMMdd-HHmmss}.pdf";
 
         return new ServiceResult<KurinReportPdfModel>(ResultType.Success, new KurinReportPdfModel(bytes, fileName));
     }

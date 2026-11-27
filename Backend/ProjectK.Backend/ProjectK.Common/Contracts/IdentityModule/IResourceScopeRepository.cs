@@ -28,7 +28,7 @@ public interface IResourceScopeRepository
     /// one row per гілка of each kurin; empty for anything else. Whether they make the person a
     /// senior is <c>SeniorStandingRules</c>' to say.
     /// </summary>
-    Task<IReadOnlyList<MembershipBranchRowModel>> GetOpenMembershipBranchesAsync(
+    Task<IReadOnlyList<MembershipUladRowModel>> GetOpenMembershipUladsAsync(
         ResourceType resourceType,
         Guid resourceKey,
         CancellationToken cancellationToken = default);

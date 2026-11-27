@@ -33,6 +33,6 @@ internal sealed class MembershipRequestNoticeService
     public async Task<string> KurinAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
         var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
-        return kurin is null ? "інший курінь" : KurinBranchRules.InText(kurin);
+        return kurin is null ? "інший курінь" : KurinUladRules.InText(kurin);
     }
 }

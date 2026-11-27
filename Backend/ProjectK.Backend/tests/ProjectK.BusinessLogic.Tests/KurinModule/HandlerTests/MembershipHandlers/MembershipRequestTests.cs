@@ -40,7 +40,7 @@ public class MembershipRequestTests
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IMembershipRequestRepository> _requests = new();
     private readonly Mock<IKurinRepository> _kurins = new();
-    private readonly Dictionary<Guid, KurinBranch> _branches = new();
+    private readonly Dictionary<Guid, Ulad> _branches = new();
     private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IDuesModule> _dues = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
@@ -62,7 +62,7 @@ public class MembershipRequestTests
         _unitOfWork.SetupGet(u => u.Groups).Returns(Mock.Of<IGroupRepository>());
         _unitOfWork.SetupGet(u => u.Kurins).Returns(_kurins.Object);
         _kurins.Setup(r => r.GetByKeyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Guid key, CancellationToken _) => new Kurin(1, _branches.GetValueOrDefault(key, KurinBranch.UPYu)) { KurinKey = key });
+            .ReturnsAsync((Guid key, CancellationToken _) => new Kurin(1, _branches.GetValueOrDefault(key, Ulad.UPYu)) { KurinKey = key });
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         _memberships.Setup(r => r.GetActiveForMemberAsync(_person, It.IsAny<CancellationToken>()))
@@ -70,7 +70,7 @@ public class MembershipRequestTests
         _memberships.Setup(r => r.GetActiveAsync(_person, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid _, Guid kurin, CancellationToken _) => _standing.FirstOrDefault(m => m.KurinKey == kurin && m.LeftAtUtc is null));
         _memberships.Setup(r => r.GetRecordsForMemberAsync(_person, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => _standing.Select(m => new MembershipDto(m.MembershipKey, m.KurinKey, 1, _branches.GetValueOrDefault(m.KurinKey, KurinBranch.UPYu), null, m.GroupKey, null, m.Kind, m.JoinedAtUtc, m.LeftAtUtc)).ToList());
+            .ReturnsAsync(() => _standing.Select(m => new MembershipDto(m.MembershipKey, m.KurinKey, 1, _branches.GetValueOrDefault(m.KurinKey, Ulad.UPYu), null, m.GroupKey, null, m.Kind, m.JoinedAtUtc, m.LeftAtUtc)).ToList());
         _memberships.Setup(r => r.Open(It.IsAny<Membership>())).Callback<Membership>(m => { _opened.Add(m); _standing.Add(m); });
 
         _requests.Setup(r => r.Create(It.IsAny<MembershipRequest>(), It.IsAny<CancellationToken>()))
@@ -436,7 +436,7 @@ public class MembershipRequestTests
 
     // ── Youth and senior lines ──────────────────────────────────────────────────────────────────
 
-    private void Senior(Guid kurinKey) => _branches[kurinKey] = KurinBranch.USP;
+    private void Senior(Guid kurinKey) => _branches[kurinKey] = Ulad.USP;
 
     private void HoldsASeniorLevel() =>
         _members.Setup(d => d.GetLevelsAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync([PlastLevel.Uchasnyk, PlastLevel.Starshoplastun]);

@@ -693,7 +693,7 @@ public class UpsertMemberProfileCommandHandlerTests
         var cmd = ProfileCommandFor(existing, group);
         cmd.PlastLevelHistories = [new PlastLevelHistoryDto { PlastLevel = PlastLevel.Starshoplastun, DateAchieved = new DateOnly(2025, 10, 1) }];
         _kurinsMock.Setup(k => k.GetByKeyAsync(group.KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Kurin(5, KurinBranch.USP) { KurinKey = group.KurinKey });
+            .ReturnsAsync(new Kurin(5, Ulad.USP) { KurinKey = group.KurinKey });
 
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(ownerUserKey);
         ExistingMemberIs(existing, existing.MemberKey);
@@ -717,9 +717,9 @@ public class UpsertMemberProfileCommandHandlerTests
         var cmd = ProfileCommandFor(existing, senior);
         cmd.PlastLevelHistories = [new PlastLevelHistoryDto { PlastLevel = PlastLevel.Starshoplastun, DateAchieved = new DateOnly(2025, 10, 1) }];
         _kurinsMock.Setup(k => k.GetByKeyAsync(youth.KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Kurin(4, KurinBranch.UPYu) { KurinKey = youth.KurinKey });
+            .ReturnsAsync(new Kurin(4, Ulad.UPYu) { KurinKey = youth.KurinKey });
         _kurinsMock.Setup(k => k.GetByKeyAsync(senior.KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Kurin(5, KurinBranch.USP) { KurinKey = senior.KurinKey });
+            .ReturnsAsync(new Kurin(5, Ulad.USP) { KurinKey = senior.KurinKey });
 
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(ownerUserKey);
         _currentUserContextMock.SetupGet(x => x.KurinKey).Returns(senior.KurinKey);

@@ -128,9 +128,9 @@ public class KurinTagHandlerTests
     [Fact]
     public void Tags_AreOnByDefault_OnlyInASeniorKurin()
     {
-        KurinTagRules.EnabledByDefault(KurinBranch.UPYu).Should().BeFalse();
-        KurinTagRules.EnabledByDefault(KurinBranch.USP).Should().BeTrue();
-        KurinTagRules.EnabledByDefault(KurinBranch.UPS).Should().BeTrue();
+        KurinTagRules.EnabledByDefault(Ulad.UPYu).Should().BeFalse();
+        KurinTagRules.EnabledByDefault(Ulad.USP).Should().BeTrue();
+        KurinTagRules.EnabledByDefault(Ulad.UPS).Should().BeTrue();
     }
 
     [Fact]
@@ -302,7 +302,7 @@ public class KurinTagHandlerTests
         new(_uow.Object, _visibility.Object, _audit.Object, new MembershipService(_uow.Object));
 
     private static MembershipDto CurrentIn(Guid kurinKey) =>
-        new(Guid.NewGuid(), kurinKey, 1, KurinBranch.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-1), null);
+        new(Guid.NewGuid(), kurinKey, 1, Ulad.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-1), null);
 
     private void TagsAre(bool enabled) =>
         _visibility.Setup(v => v.SettingsAsync(KurinKey, It.IsAny<CancellationToken>()))

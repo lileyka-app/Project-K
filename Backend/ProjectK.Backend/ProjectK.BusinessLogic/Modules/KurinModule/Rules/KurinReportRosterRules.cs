@@ -103,7 +103,7 @@ internal static class KurinReportRosterRules
     /// покласти, інакше стовпчик не сходився б зі складом. Те саме, що показує реєстр.
     /// </summary>
     public static IReadOnlyList<KurinReportLevelCountModel> LevelTally(
-        KurinBranch branch,
+        Ulad branch,
         IReadOnlyList<KurinReportMemberModel> youth)
     {
         var ladder = PlastLadderRules.TallyFor(branch);

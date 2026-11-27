@@ -37,7 +37,7 @@ public class KurinSettingsGrantsTests
     [InlineData(typeof(KurinSettingsController), nameof(KurinSettingsController.GetCardFields))]
     [InlineData(typeof(KurinSettingsController), nameof(KurinSettingsController.GetCardSharing))]
     [InlineData(typeof(KurinSettingsController), nameof(KurinSettingsController.GetAccessPolicy))]
-    [InlineData(typeof(KurinBranchRequestsController), nameof(KurinBranchRequestsController.GetBranchRequest))]
+    [InlineData(typeof(UladChangesController), nameof(UladChangesController.GetBranchRequest))]
     [InlineData(typeof(KurinTagsController), nameof(KurinTagsController.GetTagSettings))]
     public void TheSettingsReads_AskForKurinSettingsRead(Type controller, string action)
     {
@@ -45,7 +45,7 @@ public class KurinSettingsGrantsTests
     }
 
     [Theory]
-    [InlineData(typeof(KurinBranchRequestsController), nameof(KurinBranchRequestsController.SubmitBranchRequest))]
+    [InlineData(typeof(UladChangesController), nameof(UladChangesController.SubmitBranchRequest))]
     [InlineData(typeof(KurinTagsController), nameof(KurinTagsController.SetTagSettings))]
     public void TheirWrites_StillAskForKurinUpdate(Type controller, string action)
     {

@@ -54,38 +54,38 @@ internal static class RosterImportRules
     };
 
     /// <summary>Whether each row names a гурток to be placed in.</summary>
-    public static bool PlacesInGroups(KurinBranch branch) => !KurinBranchSetRules.IsSenior(branch);
+    public static bool PlacesInGroups(Ulad branch) => !KurinUladSetRules.IsSenior(branch);
 
     /// <summary>The fields a row cannot go without, in the order the screen names them.</summary>
-    public static IReadOnlyList<RosterField> RequiredFor(KurinBranch branch)
+    public static IReadOnlyList<RosterField> RequiredFor(Ulad branch)
         => PlacesInGroups(branch) ? YouthRequired : SeniorRequired;
 
-    public static IReadOnlyList<RosterField> OptionalFor(KurinBranch branch) => Optional;
+    public static IReadOnlyList<RosterField> OptionalFor(Ulad branch) => Optional;
 
     /// <summary>
     /// The ступені a «Дата: …» column can be. Cumulative, as the registry's columns are: a senior kurin
     /// still keeps the day its people were заприсяжені. A senior kurin gets the whole ladder: it is often
     /// УСП and УПС at once, and its main branch alone would leave the сеніорські dates out.
     /// </summary>
-    public static IReadOnlyList<PlastLevel> LevelDatesFor(KurinBranch branch)
+    public static IReadOnlyList<PlastLevel> LevelDatesFor(Ulad branch)
         => PlacesInGroups(branch) ? PlastLadderRules.DefaultFor(branch) : PlastLadderRules.InOrder;
 
     /// <summary>What the mapping screen offers this kurin.</summary>
-    public static RosterImportShape ShapeFor(KurinBranch branch)
+    public static RosterImportShape ShapeFor(Ulad branch)
         => new(RequiredFor(branch), OptionalFor(branch), LevelDatesFor(branch), PlacesInGroups(branch));
 
     /// <summary>
     /// A field the kurin has no use for is not suggested: a «Гурток» column in a senior kurin's
     /// file starts on «Не імпортувати» rather than on a field the screen does not offer.
     /// </summary>
-    public static RosterField Offered(RosterField field, KurinBranch branch)
+    public static RosterField Offered(RosterField field, Ulad branch)
         => field == RosterField.GroupName && !PlacesInGroups(branch) ? RosterField.Ignore : field;
 
     /// <summary>
     /// The template's header row: the required fields and the phone, in the order a person fills
     /// them in. The kurin column is left out — the file is for this kurin.
     /// </summary>
-    public static IReadOnlyList<(RosterField Field, string Heading)> TemplateColumnsFor(KurinBranch branch)
+    public static IReadOnlyList<(RosterField Field, string Heading)> TemplateColumnsFor(Ulad branch)
     {
         var required = RequiredFor(branch);
         IEnumerable<RosterField> order =

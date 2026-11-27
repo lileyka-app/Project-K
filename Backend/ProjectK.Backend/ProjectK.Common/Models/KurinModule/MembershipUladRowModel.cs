@@ -7,4 +7,4 @@ namespace ProjectK.Common.Models.KurinModule;
 /// УПС gives two rows. Read as stored; whether this makes the person a senior is
 /// <c>SeniorStandingRules</c>' to say.
 /// </summary>
-public sealed record MembershipBranchRowModel(MembershipKind Kind, KurinBranch Branch);
+public sealed record MembershipUladRowModel(MembershipKind Kind, Ulad Branch);

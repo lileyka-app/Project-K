@@ -164,7 +164,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
             title = $"{title} {PlastLevelCatalogRules.CarriedSkobName(skob, level.IsPlastunka)}";
         }
 
-        return new LifeStoryRowModel(Day(level.DateAchieved), title, KurinBranchRules.Label(PlastLadderRules.BranchOf(level.PlastLevel)));
+        return new LifeStoryRowModel(Day(level.DateAchieved), title, KurinUladRules.Label(PlastLadderRules.BranchOf(level.PlastLevel)));
     }
 
     private static LifeStoryRowModel OfficeRow(
@@ -231,9 +231,9 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
     /// <summary>A senior kurin by its name and гілки, an УПЮ one by its number and patron.</summary>
     private static string KurinName(MembershipDto membership)
     {
-        if (KurinBranchSetRules.IsSenior(membership.Branch))
+        if (KurinUladSetRules.IsSenior(membership.Branch))
         {
-            var branches = KurinBranchRules.DescribeSenior(membership.Numbering);
+            var branches = KurinUladRules.DescribeSenior(membership.Numbering);
             return membership.KurinNamedAfter is { } name ? $"«{name}» · {branches}" : branches;
         }
 

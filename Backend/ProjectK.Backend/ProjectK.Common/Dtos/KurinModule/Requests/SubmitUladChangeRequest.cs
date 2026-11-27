@@ -1,7 +1,7 @@
 namespace ProjectK.Common.Dtos.KurinModule.Requests;
 
 /// <summary>Body of <c>POST api/kurin/{kurinKey}/branch-request</c>: a null number leaves that гілка out.</summary>
-public sealed class SubmitKurinBranchRequest
+public sealed class SubmitUladChangeRequest
 {
     public int? UspNumber { get; set; }
     public int? UpsNumber { get; set; }

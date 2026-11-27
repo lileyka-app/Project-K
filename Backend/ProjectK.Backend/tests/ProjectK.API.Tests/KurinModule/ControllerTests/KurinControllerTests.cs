@@ -166,6 +166,6 @@ public class KurinControllerTests
     }
 
     private static KurinDto Kurin(Guid key, int? number, bool profileVerificationEnabled = false) => new(
-        key, number, KurinBranch.UPYu, [], "ua", null, null, null, null, 0, profileVerificationEnabled, true,
+        key, number, Ulad.UPYu, [], "ua", null, null, null, null, 0, profileVerificationEnabled, true,
         new Dictionary<string, string>(), null, false);
 }

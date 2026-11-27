@@ -88,7 +88,7 @@ internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistr
         var staff = people.Where(member => member.IsStaff).ToList();
 
         // A senior kurin has no гуртки, so nobody in it is a виховник: one sheet of its члени.
-        var sheets = KurinBranchSetRules.IsSenior(kurin.Branch)
+        var sheets = KurinUladSetRules.IsSenior(kurin.Branch)
             ? new List<SheetTableModel> { Members("Члени", chosen, people, tagNames), Tally(kurin.Branch, people) }
             : new List<SheetTableModel>
             {
@@ -105,7 +105,7 @@ internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistr
 
         return new ServiceResult<RegistryFileModel>(
             ResultType.Success,
-            new RegistryFileModel(content, $"reyestr-kurin-{KurinBranchRules.InFileName(kurin.Number)}-{stamp}.xlsx"));
+            new RegistryFileModel(content, $"reyestr-kurin-{KurinUladRules.InFileName(kurin.Number)}-{stamp}.xlsx"));
     }
 
     /// <summary>One sheet of people, in the columns asked for, name first.</summary>
@@ -140,7 +140,7 @@ internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistr
     /// the roster above it. Впорядники are left out: they are counted as кадра, not as юнацтво;
     /// a senior kurin has none and counts all its члени.
     /// </summary>
-    private static SheetTableModel Tally(KurinBranch branch, IReadOnlyList<MemberDto> youth)
+    private static SheetTableModel Tally(Ulad branch, IReadOnlyList<MemberDto> youth)
     {
         var rows = new List<IReadOnlyList<SheetCellModel>>();
 

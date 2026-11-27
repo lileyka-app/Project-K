@@ -37,7 +37,7 @@ public class ExportRegistryHandlerTests
         _uow.Setup(u => u.Kurins).Returns(_kurins.Object);
         _uow.Setup(u => u.KurinTags).Returns(_tags.Object);
         _tags.Setup(t => t.GetForKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        KurinOfBranch(KurinBranch.UPYu);
+        KurinOfBranch(Ulad.UPYu);
 
         _writer
             .Setup(w => w.Write(It.IsAny<IReadOnlyList<SheetTableModel>>()))
@@ -51,7 +51,7 @@ public class ExportRegistryHandlerTests
             TimeProvider.System);
     }
 
-    private void KurinOfBranch(KurinBranch branch)
+    private void KurinOfBranch(Ulad branch)
         => _kurins
             .Setup(k => k.GetByKeyAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Kurin(3, branch) { KurinKey = _kurinKey });
@@ -193,7 +193,7 @@ public class ExportRegistryHandlerTests
     [Fact]
     public async Task Tally_ShouldFollowTheKurinsBranch()
     {
-        KurinOfBranch(KurinBranch.UPS);
+        KurinOfBranch(Ulad.UPS);
         RosterIs(Person("Сеньйор", PlastLevel.SeniorPratsi));
 
         await Export();
@@ -211,7 +211,7 @@ public class ExportRegistryHandlerTests
     [Fact]
     public async Task ShouldWriteOneSheetOfMembers_ForASeniorKurin()
     {
-        KurinOfBranch(KurinBranch.USP);
+        KurinOfBranch(Ulad.USP);
         RosterIs(Person("Скоб", PlastLevel.Starshoplastun));
 
         await Export();

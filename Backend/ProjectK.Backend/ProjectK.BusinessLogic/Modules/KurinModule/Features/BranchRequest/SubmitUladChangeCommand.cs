@@ -20,11 +20,11 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
 /// </summary>
 /// <param name="UspNumber">The wanted number in УСП; null leaves the kurin out of УСП.</param>
 /// <param name="UpsNumber">The wanted number in УПС; null leaves the kurin out of УПС.</param>
-public sealed record SubmitKurinBranchRequestCommand(Guid KurinKey, int? UspNumber, int? UpsNumber, string? Note)
-    : IRequest<ServiceResult<KurinBranchRequestDto>>;
+public sealed record SubmitUladChangeCommand(Guid KurinKey, int? UspNumber, int? UpsNumber, string? Note)
+    : IRequest<ServiceResult<UladChangeDto>>;
 
-internal sealed class SubmitKurinBranchRequestCommandHandler
-    : IRequestHandler<SubmitKurinBranchRequestCommand, ServiceResult<KurinBranchRequestDto>>
+internal sealed class SubmitUladChangeCommandHandler
+    : IRequestHandler<SubmitUladChangeCommand, ServiceResult<UladChangeDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
@@ -32,7 +32,7 @@ internal sealed class SubmitKurinBranchRequestCommandHandler
     private readonly IDomainEventPublisher _events;
     private readonly KurinNumberOptions _numbers;
 
-    public SubmitKurinBranchRequestCommandHandler(
+    public SubmitUladChangeCommandHandler(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUser,
         UserManager<AppUser> userManager,
@@ -46,26 +46,26 @@ internal sealed class SubmitKurinBranchRequestCommandHandler
         _numbers = numbers.Value;
     }
 
-    public async Task<ServiceResult<KurinBranchRequestDto>> Handle(SubmitKurinBranchRequestCommand request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<UladChangeDto>> Handle(SubmitUladChangeCommand request, CancellationToken cancellationToken)
     {
         if (_currentUser.UserId is not Guid userKey)
         {
-            return ServiceResult<KurinBranchRequestDto>.Failure(ResultType.Unauthorized, KurinErrors.Unauthorized, "Sign in to send a request.");
+            return ServiceResult<UladChangeDto>.Failure(ResultType.Unauthorized, KurinErrors.Unauthorized, "Sign in to send a request.");
         }
 
         var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
-            return ServiceResult<KurinBranchRequestDto>.Failure(ResultType.NotFound, KurinErrors.KurinNotFound, "Kurin not found.");
+            return ServiceResult<UladChangeDto>.Failure(ResultType.NotFound, KurinErrors.KurinNotFound, "Kurin not found.");
         }
 
         // A УПЮ kurin has one number it sets in its own settings; гілки change only for the older ones.
-        if (!KurinBranchSetRules.IsSenior(kurin.Branch))
+        if (!KurinUladSetRules.IsSenior(kurin.Branch))
         {
-            return ServiceResult<KurinBranchRequestDto>.Failure(ResultType.BadRequest, KurinErrors.NotSeniorKurin, "Only a УСП or УПС kurin changes its гілки by request.");
+            return ServiceResult<UladChangeDto>.Failure(ResultType.BadRequest, KurinErrors.NotSeniorKurin, "Only a УСП or УПС kurin changes its гілки by request.");
         }
 
-        var wanted = new KurinBranchRequest
+        var wanted = new UladChange
         {
             KurinKey = kurin.KurinKey,
             RequestedByUserKey = userKey,
@@ -80,54 +80,54 @@ internal sealed class SubmitKurinBranchRequestCommandHandler
             return refused;
         }
 
-        foreach (var numbering in wanted.WantedBranches)
+        foreach (var numbering in wanted.WantedUlads)
         {
             if (await _unitOfWork.Kurins.IsNumberTakenAsync(kurin.KraiCode, numbering.Branch, numbering.Number!.Value, kurin.KurinKey, cancellationToken))
             {
-                return ServiceResult<KurinBranchRequestDto>.Failure(ResultType.Conflict, KurinErrors.KurinNumberTaken, "A kurin with this number already exists in this край.");
+                return ServiceResult<UladChangeDto>.Failure(ResultType.Conflict, KurinErrors.KurinNumberTaken, "A kurin with this number already exists in this край.");
             }
         }
 
-        var open = await _unitOfWork.KurinBranchRequests.GetPendingForKurinAsync(kurin.KurinKey, cancellationToken);
+        var open = await _unitOfWork.UladChanges.GetPendingForKurinAsync(kurin.KurinKey, cancellationToken);
         if (open is not null)
         {
-            _unitOfWork.KurinBranchRequests.Delete(open, cancellationToken);
+            _unitOfWork.UladChanges.Delete(open, cancellationToken);
         }
 
-        _unitOfWork.KurinBranchRequests.Create(wanted, cancellationToken);
+        _unitOfWork.UladChanges.Create(wanted, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var requester = await _userManager.FindByIdAsync(userKey.ToString());
         var requesterName = requester is null ? null : NameRules.FirstLast(requester.FirstName, requester.LastName);
-        var current = KurinBranchRules.DescribeSenior(kurin.Numbering);
+        var current = KurinUladRules.DescribeSenior(kurin.Numbering);
         await _events.PublishAsync(
-            new KurinBranchRequestSubmitted(
-                wanted.KurinBranchRequestKey,
+            new UladChangeSubmitted(
+                wanted.UladChangeKey,
                 kurin.KurinKey,
                 kurin.NamedAfter is null ? current : $"«{kurin.NamedAfter}» · {current}",
-                KurinBranchRules.DescribeSenior(wanted.WantedBranches),
+                KurinUladRules.DescribeSenior(wanted.WantedUlads),
                 userKey),
             cancellationToken);
 
-        return new ServiceResult<KurinBranchRequestDto>(ResultType.Created, wanted.ToDto(kurin, requesterName));
+        return new ServiceResult<UladChangeDto>(ResultType.Created, wanted.ToDto(kurin, requesterName));
     }
 
-    private ServiceResult<KurinBranchRequestDto>? Refusal(Common.Entities.KurinModule.Kurin kurin, KurinBranchRequest wanted)
+    private ServiceResult<UladChangeDto>? Refusal(Common.Entities.KurinModule.Kurin kurin, UladChange wanted)
     {
-        if (wanted.Note?.Length > KurinBranchRequest.NoteMaxLength)
+        if (wanted.Note?.Length > UladChange.NoteMaxLength)
         {
-            return ServiceResult<KurinBranchRequestDto>.Failure(ResultType.BadRequest, KurinErrors.NoteTooLong, $"A note is up to {KurinBranchRequest.NoteMaxLength} characters.");
+            return ServiceResult<UladChangeDto>.Failure(ResultType.BadRequest, KurinErrors.NoteTooLong, $"A note is up to {UladChange.NoteMaxLength} characters.");
         }
 
-        var branches = wanted.WantedBranches;
+        var branches = wanted.WantedUlads;
         if (branches.Count == 0)
         {
-            return ServiceResult<KurinBranchRequestDto>.Failure(ResultType.BadRequest, KurinBranchSetRules.InvalidCode, "A senior kurin keeps at least one гілка.");
+            return ServiceResult<UladChangeDto>.Failure(ResultType.BadRequest, KurinUladSetRules.InvalidCode, "A senior kurin keeps at least one гілка.");
         }
 
         if (branches.Any(b => !_numbers.IsAllowed(b.Number!.Value)))
         {
-            return ServiceResult<KurinBranchRequestDto>.Failure(
+            return ServiceResult<UladChangeDto>.Failure(
                 ResultType.BadRequest,
                 KurinErrors.KurinNumberOutOfRange,
                 _numbers.OutOfRangeMessage);
@@ -135,7 +135,7 @@ internal sealed class SubmitKurinBranchRequestCommandHandler
 
         if (branches.SequenceEqual(kurin.Numbering))
         {
-            return ServiceResult<KurinBranchRequestDto>.Failure(ResultType.BadRequest, KurinErrors.NothingToChange, "The kurin already has these гілки and numbers.");
+            return ServiceResult<UladChangeDto>.Failure(ResultType.BadRequest, KurinErrors.NothingToChange, "The kurin already has these гілки and numbers.");
         }
 
         return null;

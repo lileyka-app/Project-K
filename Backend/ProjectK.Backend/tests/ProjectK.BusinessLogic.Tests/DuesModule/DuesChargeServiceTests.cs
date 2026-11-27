@@ -462,7 +462,7 @@ public class DuesChargeServiceTests
 
     private MembershipDto LeftElsewhere(DateTime joined, DateTime left)
     {
-        var record = new MembershipDto(Guid.NewGuid(), Guid.NewGuid(), 1, KurinBranch.UPYu, null, GroupB, "Г", MembershipKind.Youth, joined, left);
+        var record = new MembershipDto(Guid.NewGuid(), Guid.NewGuid(), 1, Ulad.UPYu, null, GroupB, "Г", MembershipKind.Youth, joined, left);
         _history.Add(record);
         return record;
     }

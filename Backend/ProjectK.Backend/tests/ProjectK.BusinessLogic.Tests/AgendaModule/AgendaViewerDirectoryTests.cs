@@ -56,7 +56,7 @@ public class AgendaViewerDirectoryTests
     }
 
     private void StandIn(Guid kurin, int number, Guid? group, MembershipKind kind = MembershipKind.Youth) =>
-        _memberships.Add(new MembershipDto(Guid.NewGuid(), kurin, number, KurinBranch.UPYu, null, group, null, kind, DateTime.UtcNow, null));
+        _memberships.Add(new MembershipDto(Guid.NewGuid(), kurin, number, Ulad.UPYu, null, group, null, kind, DateTime.UtcNow, null));
 
     [Fact]
     public async Task AYouth_SeesTheirOwnGurtok_InEachKurin_AndNothingMore()

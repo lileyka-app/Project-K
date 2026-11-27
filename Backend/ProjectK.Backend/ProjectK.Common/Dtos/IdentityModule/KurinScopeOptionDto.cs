@@ -10,7 +10,7 @@ namespace ProjectK.Common.Dtos.IdentityModule;
 public sealed record KurinScopeOptionDto(
     Guid KurinKey,
     int? KurinNumber,
-    KurinBranch Branch,
+    Ulad Branch,
     string? NamedAfter,
     MembershipKind Kind,
     IReadOnlyList<KurinNumberingDto> Branches);

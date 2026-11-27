@@ -42,7 +42,7 @@ public class MockEmailService : IEmailService
         return SendEmailAsync(to, "Лілейка · нова заявка на розгляд", body, cancellationToken);
     }
 
-    public Task SendKurinBranchRequestEmailAsync(string to, string kurin, string wanted, CancellationToken cancellationToken = default)
+    public Task SendUladChangeEmailAsync(string to, string kurin, string wanted, CancellationToken cancellationToken = default)
     {
         var body = $"Запит на улади й числа: {kurin} → {wanted}";
         return SendEmailAsync(to, "Лілейка · запит на улади й числа", body, cancellationToken);

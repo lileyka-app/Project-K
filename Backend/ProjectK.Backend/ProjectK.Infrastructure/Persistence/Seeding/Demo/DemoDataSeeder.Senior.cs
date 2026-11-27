@@ -30,7 +30,7 @@ public partial class DemoDataSeeder
     private async Task SeedSeniorKurinsAsync(CancellationToken cancellationToken)
     {
         var orden = await EnsureSeniorKurinAsync(
-            [new KurinNumberingDto(KurinBranch.USP, 187), new KurinNumberingDto(KurinBranch.UPS, 173)],
+            [new KurinNumberingDto(Ulad.USP, 187), new KurinNumberingDto(Ulad.UPS, 173)],
             "Сторожі Горган",
             "Львів",
             "Старший курінь у двох уладах: 187-й курінь УСП і 173-й курінь УПС. Один склад, одна домівка, "
@@ -53,7 +53,7 @@ public partial class DemoDataSeeder
         await SeedSeniorDuesAsync(orden, ordenLeader, ordenMembers, ordenLeadership, cancellationToken);
 
         var chorty = await EnsureSeniorKurinAsync(
-            [new KurinNumberingDto(KurinBranch.USP, 191)],
+            [new KurinNumberingDto(Ulad.USP, 191)],
             "Вітролови",
             "Тернопіль",
             "Курінь УСП. Від минулого року частина куреня вже сеньйори, тож курінь просить і числа в УПС.",
@@ -61,9 +61,9 @@ public partial class DemoDataSeeder
         var chortyLink = await EnsureSeniorLeaderAsync(chorty.KurinKey, ChortyEmail, "Марта", "Ковалишин", 1984, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        if (!await _dbContext.KurinBranchRequests.AnyAsync(r => r.KurinKey == chorty.KurinKey, cancellationToken))
+        if (!await _dbContext.UladChanges.AnyAsync(r => r.KurinKey == chorty.KurinKey, cancellationToken))
         {
-            _dbContext.KurinBranchRequests.Add(new KurinBranchRequest
+            _dbContext.UladChanges.Add(new UladChange
             {
                 KurinKey = chorty.KurinKey,
                 RequestedByUserKey = chortyLink.UserKey!.Value,
@@ -108,7 +108,7 @@ public partial class DemoDataSeeder
     private async Task SeedSameNumberYouthKurinAsync(CancellationToken cancellationToken)
     {
         var kurin = await EnsureSeniorKurinAsync(
-            [new KurinNumberingDto(KurinBranch.UPYu, 187)],
+            [new KurinNumberingDto(Ulad.UPYu, 187)],
             "Ярини Березняк",
             "Львів",
             "Курінь УПЮ. Сходини щосуботи в домівці на Личаківській.",
@@ -272,7 +272,7 @@ public partial class DemoDataSeeder
             cancellationToken);
         if (kurin is null)
         {
-            kurin = Kurin.InBranches(branches);
+            kurin = Kurin.InUlads(branches);
             _dbContext.Kurins.Add(kurin);
         }
 

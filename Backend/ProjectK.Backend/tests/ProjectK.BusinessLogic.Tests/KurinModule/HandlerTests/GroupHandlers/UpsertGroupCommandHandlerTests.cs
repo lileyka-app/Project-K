@@ -88,7 +88,7 @@ public class UpsertGroupHandlerTests
     [Fact]
     public async Task Handle_ShouldRefuseAGroup_InASeniorKurin()
     {
-        var senior = new Kurin(5, KurinBranch.USP);
+        var senior = new Kurin(5, Ulad.USP);
         _groupRepositoryMock
             .Setup(r => r.GetByKeyAsync(Guid.Empty, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Group)null!);

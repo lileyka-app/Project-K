@@ -37,7 +37,7 @@ internal sealed class MembershipAskRoutingService
     {
         var memberUserKey = (await _members.FindAsync(memberKey, cancellationToken))?.UserKey;
         var toKurin = await _unitOfWork.Kurins.GetByKeyAsync(toKurinKey, cancellationToken);
-        var toSenior = toKurin is not null && KurinBranchSetRules.IsSenior(toKurin.Branch);
+        var toSenior = toKurin is not null && KurinUladSetRules.IsSenior(toKurin.Branch);
 
         var open = (await _unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
             .Where(m => m.LeftAtUtc is null && m.KurinKey != toKurinKey)
@@ -62,7 +62,7 @@ internal sealed class MembershipAskRoutingService
             levels.AddRange((await _members.GetWaitingLevelsAsync([memberKey], cancellationToken)).Select(waiting => waiting.PlastLevel));
         }
 
-        return route with { StillYouth = UladRules.Of(levels, open.Select(m => m.Branch)) == KurinBranch.UPYu };
+        return route with { StillYouth = UladRules.Of(levels, open.Select(m => m.Branch)) == Ulad.UPYu };
     }
 
     private static MembershipAskRouteModel Route(bool toSenior, bool hasAccount, List<MembershipDto> open)
@@ -76,14 +76,14 @@ internal sealed class MembershipAskRoutingService
                 : new MembershipAskRouteModel(toSenior, JoinsAtOnce: true, PersonAnswers: false, TransferAllowed: false, []);
         }
 
-        var sameLine = open.Where(m => KurinBranchSetRules.IsSenior(m.Branch) == toSenior).Select(m => m.KurinKey).Distinct().ToList();
+        var sameLine = open.Where(m => KurinUladSetRules.IsSenior(m.Branch) == toSenior).Select(m => m.KurinKey).Distinct().ToList();
         if (sameLine.Count > 0)
         {
             return new MembershipAskRouteModel(toSenior, JoinsAtOnce: false, PersonAnswers: false, TransferAllowed: true, sameLine);
         }
 
         var youthIn = open
-            .Where(m => !KurinBranchSetRules.IsSenior(m.Branch) && m.Kind == MembershipKind.Youth)
+            .Where(m => !KurinUladSetRules.IsSenior(m.Branch) && m.Kind == MembershipKind.Youth)
             .Select(m => m.KurinKey).Distinct().ToList();
         if (toSenior && youthIn.Count > 0)
         {

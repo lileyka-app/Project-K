@@ -105,7 +105,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
         };
     }
 
-    public async Task<IReadOnlyList<MembershipBranchRowModel>> GetOpenMembershipBranchesAsync(
+    public async Task<IReadOnlyList<MembershipUladRowModel>> GetOpenMembershipUladsAsync(
         ResourceType resourceType,
         Guid resourceKey,
         CancellationToken cancellationToken = default)
@@ -118,8 +118,8 @@ public class ResourceScopeRepository : IResourceScopeRepository
         return await (
                 from membership in _context.Memberships
                 where membership.MemberKey == memberKey && membership.LeftAtUtc == null
-                join branch in _context.Set<KurinBranchNumber>() on membership.KurinKey equals branch.KurinKey
-                select new MembershipBranchRowModel(membership.Kind, branch.Branch))
+                join branch in _context.Set<UladNumber>() on membership.KurinKey equals branch.KurinKey
+                select new MembershipUladRowModel(membership.Kind, branch.Branch))
             .ToListAsync(cancellationToken);
     }
 

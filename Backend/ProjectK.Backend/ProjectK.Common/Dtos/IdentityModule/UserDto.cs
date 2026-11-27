@@ -14,7 +14,7 @@ public sealed record UserDto
     /// The kurin's main улад. Each улад counts its own numbers, so the number alone would put
     /// 5-й курінь УПЮ and 5-й курінь УСП under one heading.
     /// </summary>
-    public required KurinBranch? KurinBranch { get; init; }
+    public required Ulad? KurinBranch { get; init; }
     public required IReadOnlyList<KurinNumberingDto>? KurinBranches { get; init; }
     public required string? KurinNamedAfter { get; init; }
 

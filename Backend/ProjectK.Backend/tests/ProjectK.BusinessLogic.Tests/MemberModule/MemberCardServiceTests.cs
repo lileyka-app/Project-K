@@ -56,7 +56,7 @@ public class MemberCardServiceTests
         _unitOfWork.SetupGet(u => u.MemberCardShares).Returns(_shares.Object);
         _memberships.Setup(r => r.GetActiveForMemberAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(() => _standing);
         _memberships.Setup(r => r.GetRecordsForMemberAsync(_person, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => _standing.Select(m => new MembershipDto(m.MembershipKey, m.KurinKey, 15, KurinBranch.UPYu, null, null, "Соколи", m.Kind, m.JoinedAtUtc, null)).ToList());
+            .ReturnsAsync(() => _standing.Select(m => new MembershipDto(m.MembershipKey, m.KurinKey, 15, Ulad.UPYu, null, null, "Соколи", m.Kind, m.JoinedAtUtc, null)).ToList());
         _kurinSharing.Setup(r => r.GetForKurinsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> keys, CancellationToken _) => _settings.Where(s => keys.Contains(s.KurinKey)).ToList());
         _shares.Setup(r => r.GetForMemberAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(() => _share);
@@ -269,7 +269,7 @@ public class MemberCardServiceTests
     {
         Born(25);
         Earned();
-        _scope.Setup(s => s.GetOpenMembershipBranchesAsync(ResourceType.Member, _person, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
+        _scope.Setup(s => s.GetOpenMembershipUladsAsync(ResourceType.Member, _person, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
 
         var card = await Cards().ReadAsync(_person, CardField.Awards, null, default);
 
@@ -281,7 +281,7 @@ public class MemberCardServiceTests
     {
         Born(25);
         Earned();
-        _scope.Setup(s => s.GetOpenMembershipBranchesAsync(ResourceType.Member, _person, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
+        _scope.Setup(s => s.GetOpenMembershipUladsAsync(ResourceType.Member, _person, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
 
         var card = await Cards().ReadAsync(_person, CardField.Awards | CardField.AwardsHistory, null, default);
 

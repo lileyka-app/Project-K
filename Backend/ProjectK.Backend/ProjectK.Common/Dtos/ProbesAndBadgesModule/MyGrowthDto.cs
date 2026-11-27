@@ -13,7 +13,7 @@ public sealed record MyGrowthDto
     public required bool HasYouthProgram { get; init; }
 
     /// <summary>The person's улад across the kurins they stand in, from their confirmed ступені (<c>UladRules</c>).</summary>
-    public required KurinBranch Ulad { get; init; }
+    public required Ulad Ulad { get; init; }
 
     /// <summary>Whether the person is 18 or older today; false without a date of birth.</summary>
     public required bool IsAdult { get; init; }

@@ -19,7 +19,7 @@ public sealed record MyKurinRefDto
     {
         KurinKey = membership.KurinKey,
         KurinNumber = membership.KurinNumber,
-        Branches = [.. KurinBranchSetRules.Ordered(membership.Numbering, n => n.Branch)],
+        Branches = [.. KurinUladSetRules.Ordered(membership.Numbering, n => n.Branch)],
         NamedAfter = membership.KurinNamedAfter,
         IsCurrent = membership.KurinKey == currentKurinKey
     };

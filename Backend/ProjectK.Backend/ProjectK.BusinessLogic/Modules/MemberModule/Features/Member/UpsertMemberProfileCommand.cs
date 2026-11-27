@@ -339,7 +339,7 @@ internal sealed class UpsertMemberProfileCommandHandler
         IEnumerable<Guid> standingKurinKeys,
         CancellationToken cancellationToken)
     {
-        var branches = new List<KurinBranch>();
+        var branches = new List<Ulad>();
         foreach (var kurinKey in standingKurinKeys.Distinct())
         {
             if (await _kurinData.Kurins.GetByKeyAsync(kurinKey, cancellationToken) is { } kurin)
@@ -349,7 +349,7 @@ internal sealed class UpsertMemberProfileCommandHandler
         }
 
         var counting = PlastLevelHistoryRules.CountingLevels(member.PlastLevelHistory, member.LatestPlastLevel);
-        return UladRules.Of(counting, branches) == KurinBranch.UPYu;
+        return UladRules.Of(counting, branches) == Ulad.UPYu;
     }
 
     private bool IsAdmin() => _currentUserContext.IsAdmin();

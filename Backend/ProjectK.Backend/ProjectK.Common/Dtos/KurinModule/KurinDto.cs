@@ -21,7 +21,7 @@ namespace ProjectK.Common.Dtos.KurinModule;
 public sealed record KurinDto(
     Guid KurinKey,
     int? Number,
-    KurinBranch Branch,
+    Ulad Branch,
     IReadOnlyList<KurinNumberingDto> Branches,
     string KraiCode,
     string? Stanytsia,

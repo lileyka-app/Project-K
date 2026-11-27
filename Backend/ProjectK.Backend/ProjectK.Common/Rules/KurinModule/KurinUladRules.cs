@@ -8,18 +8,18 @@ namespace ProjectK.Common.Rules.KurinModule;
 /// How a гілка and a senior kurin's numbers read in a letter or a notification. The web mirrors it in
 /// <c>kurin-label.function.ts</c>.
 /// </summary>
-public static class KurinBranchRules
+public static class KurinUladRules
 {
-    public static string Label(KurinBranch branch) => branch switch
+    public static string Label(Ulad branch) => branch switch
     {
-        KurinBranch.USP => "УСП",
-        KurinBranch.UPS => "УПС",
+        Ulad.USP => "УСП",
+        Ulad.UPS => "УПС",
         _ => "УПЮ"
     };
 
     /// <summary>«5-й курінь УСП · 20-й курінь УПС».</summary>
     public static string DescribeSenior(IEnumerable<KurinNumberingDto> branches)
-        => string.Join(" · ", KurinBranchSetRules.Ordered(branches, b => b.Branch)
+        => string.Join(" · ", KurinUladSetRules.Ordered(branches, b => b.Branch)
             .Select(b => b.Number is int number ? $"{number}-й курінь {Label(b.Branch)}" : $"курінь {Label(b.Branch)}"));
 
     /// <summary>
@@ -35,7 +35,7 @@ public static class KurinBranchRules
     /// <inheritdoc cref="InText(ProjectK.Common.Entities.KurinModule.Kurin)"/>
     public static string InText(IReadOnlyCollection<KurinNumberingDto> branches)
     {
-        var senior = branches.Where(b => KurinBranchSetRules.IsSenior(b.Branch)).ToList();
+        var senior = branches.Where(b => KurinUladSetRules.IsSenior(b.Branch)).ToList();
         if (senior.Count > 0)
         {
             return DescribeSenior(senior);
