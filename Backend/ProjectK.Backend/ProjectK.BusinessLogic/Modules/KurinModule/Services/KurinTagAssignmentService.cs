@@ -1,10 +1,10 @@
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule.Tags;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
@@ -16,10 +16,10 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 internal sealed class KurinTagAssignmentService
 {
     private readonly IUnitOfWork _uow;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IMembershipDirectory _memberships;
 
-    public KurinTagAssignmentService(IUnitOfWork uow, IAuditModule audit, IMembershipDirectory memberships)
+    public KurinTagAssignmentService(IUnitOfWork uow, IJournalModule audit, IMembershipDirectory memberships)
     {
         _uow = uow;
         _audit = audit;
@@ -77,7 +77,7 @@ internal sealed class KurinTagAssignmentService
     {
         _uow.KurinTags.AddAssignment(new MemberTag { KurinTagKey = tag.KurinTagKey, MemberKey = memberKey });
         await _audit.RecordAsync(
-            new AuditModel(AuditArea.Tag, AuditActionRules.Tag.Put, tag.KurinTagKey, tag.Name,
+            new KurinJournalEntryModel(JournalArea.Tag, JournalActionRules.Tag.Put, tag.KurinTagKey, tag.Name,
                 SubjectMemberKey: memberKey, KurinKey: tag.KurinKey),
             cancellationToken);
     }
@@ -86,7 +86,7 @@ internal sealed class KurinTagAssignmentService
     {
         _uow.KurinTags.RemoveAssignment(assignment);
         await _audit.RecordAsync(
-            new AuditModel(AuditArea.Tag, AuditActionRules.Tag.TakenOff, tag.KurinTagKey, tag.Name,
+            new KurinJournalEntryModel(JournalArea.Tag, JournalActionRules.Tag.TakenOff, tag.KurinTagKey, tag.Name,
                 SubjectMemberKey: assignment.MemberKey, KurinKey: tag.KurinKey),
             cancellationToken);
     }

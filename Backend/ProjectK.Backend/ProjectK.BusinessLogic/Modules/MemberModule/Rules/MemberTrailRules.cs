@@ -1,9 +1,9 @@
 using System.Globalization;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Rules;
@@ -46,12 +46,12 @@ internal static class MemberTrailRules
     ];
 
     /// <summary>A new card: every field it was made with, the verification it has not had yet left out.</summary>
-    public static IReadOnlyList<AuditChangeDto> Added(Member member) =>
-        AuditChangeRules.Added(Of(member).Where(field => field.Field != ProfileVerification).ToArray());
+    public static IReadOnlyList<JournalChangeDto> Added(Member member) =>
+        JournalChangeRules.Added(Of(member).Where(field => field.Field != ProfileVerification).ToArray());
 
     /// <summary>The fields that differ between two snapshots taken with <see cref="Of"/>.</summary>
-    public static IReadOnlyList<AuditChangeDto> Between((string Field, object? Value)[] before, (string Field, object? Value)[] after) =>
-        AuditChangeRules.Of(before.Zip(after, (was, now) => (was.Field, was.Value, now.Value)).ToArray());
+    public static IReadOnlyList<JournalChangeDto> Between((string Field, object? Value)[] before, (string Field, object? Value)[] after) =>
+        JournalChangeRules.Of(before.Zip(after, (was, now) => (was.Field, was.Value, now.Value)).ToArray());
 
     /// <summary>
     /// The journal entry for a profile write: a new card with what it was made with, an edit with what
@@ -60,7 +60,7 @@ internal static class MemberTrailRules
     /// acts in, or to where the person stands when it acts in none. <c>before</c> is the card taken
     /// with <see cref="Of"/> before the edit, null for a new card.
     /// </summary>
-    public static AuditModel? RecordOf(
+    public static KurinJournalEntryModel? RecordOf(
         Member member,
         (string Field, object? Value)[]? before,
         Guid kurinKey,
@@ -74,9 +74,9 @@ internal static class MemberTrailRules
             return null;
         }
 
-        return new AuditModel(
-            AuditArea.Member,
-            before is null ? AuditActionRules.Member.Added : AuditActionRules.Member.Changed,
+        return new KurinJournalEntryModel(
+            JournalArea.Member,
+            before is null ? JournalActionRules.Member.Added : JournalActionRules.Member.Changed,
             member.MemberKey,
             LabelOf(member),
             member.MemberKey,

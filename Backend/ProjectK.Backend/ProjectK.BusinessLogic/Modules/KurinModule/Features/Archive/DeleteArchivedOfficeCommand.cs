@@ -1,14 +1,14 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
@@ -24,9 +24,9 @@ internal sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<Delet
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
     private readonly ArchiveDeletionService _gate;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
-    public DeleteArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveDeletionService gate, IAuditModule audit)
+    public DeleteArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveDeletionService gate, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _members = members;
@@ -68,13 +68,13 @@ internal sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<Delet
 
         await _unitOfWork.Archive.RemoveOfficeAsync(office.HistoryKey, cancellationToken);
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Archive,
-                AuditActionRules.Archive.OfficeDeleted,
+            new KurinJournalEntryModel(
+                JournalArea.Archive,
+                JournalActionRules.Archive.OfficeDeleted,
                 office.HistoryKey,
                 office.GroupName is { } groupName ? $"{role} · {groupName}" : role,
                 office.MemberKey,
-                AuditChangeRules.Removed(
+                JournalChangeRules.Removed(
                     ("holder", holder),
                     ("role", role),
                     ("group", office.GroupName),

@@ -1,11 +1,11 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -20,9 +20,9 @@ internal sealed class EndArchiveDangerZoneCommandHandler : IRequestHandler<EndAr
     private readonly IUnitOfWork _unitOfWork;
     private readonly ArchiveDangerZoneService _zone;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
-    public EndArchiveDangerZoneCommandHandler(IUnitOfWork unitOfWork, ArchiveDangerZoneService zone, ICurrentUserContext currentUser, IAuditModule audit)
+    public EndArchiveDangerZoneCommandHandler(IUnitOfWork unitOfWork, ArchiveDangerZoneService zone, ICurrentUserContext currentUser, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _zone = zone;
@@ -39,7 +39,7 @@ internal sealed class EndArchiveDangerZoneCommandHandler : IRequestHandler<EndAr
 
         var reason = timedOut ? "time" : request.Reason == ArchiveDangerZoneEnd.Left ? "left" : "manual";
         await _audit.RecordAsync(
-            ArchiveDangerZoneService.JournalEntry(AuditActionRules.Archive.DangerZoneEnded, userKey, request.KurinKey, "reason", reason),
+            ArchiveDangerZoneService.JournalEntry(JournalActionRules.Archive.DangerZoneEnded, userKey, request.KurinKey, "reason", reason),
             cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

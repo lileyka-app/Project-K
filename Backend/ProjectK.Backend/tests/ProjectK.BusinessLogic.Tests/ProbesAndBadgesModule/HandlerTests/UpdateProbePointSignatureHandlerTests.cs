@@ -7,13 +7,13 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
@@ -121,8 +121,8 @@ public class UpdateProbePointSignatureHandlerTests
 
         Assert.Equal(ResultType.Success, result.Type);
         var entry = Assert.Single(_journal.Entries);
-        Assert.Equal(AuditActionRules.Probe.PointSigned, entry.Action);
-        Assert.Equal(AuditArea.Probe, entry.Area);
+        Assert.Equal(JournalActionRules.Probe.PointSigned, entry.Action);
+        Assert.Equal(JournalArea.Probe, entry.Area);
         Assert.Equal(_kurinKey, entry.KurinKey);
         Assert.Equal("Марта Впорядниця", entry.ActorName);
         Assert.Equal("Mentor", entry.ActorRole);
@@ -132,7 +132,7 @@ public class UpdateProbePointSignatureHandlerTests
         Assert.Equal("probe-1", entry.SubjectLabel);
         Assert.Equal("на сходинах", entry.Note);
         var change = Assert.Single(entry.Changes);
-        Assert.Equal(new AuditChangeDto("point", null, "point-1"), change);
+        Assert.Equal(new JournalChangeDto("point", null, "point-1"), change);
     }
 
     [Fact]
@@ -265,14 +265,14 @@ public class UpdateProbePointSignatureHandlerTests
             _journal.Entries,
             unsigned =>
             {
-                Assert.Equal(AuditActionRules.Probe.PointUnsigned, unsigned.Action);
-                Assert.Equal(new AuditChangeDto("point", "point-1", null), Assert.Single(unsigned.Changes));
+                Assert.Equal(JournalActionRules.Probe.PointUnsigned, unsigned.Action);
+                Assert.Equal(new JournalChangeDto("point", "point-1", null), Assert.Single(unsigned.Changes));
                 Assert.Equal(progress.ProbeProgressKey, unsigned.SubjectKey);
             },
             reopened =>
             {
-                Assert.Equal(AuditActionRules.Probe.Reopened, reopened.Action);
-                Assert.Equal(new AuditChangeDto("status", "Completed", "InProgress"), Assert.Single(reopened.Changes));
+                Assert.Equal(JournalActionRules.Probe.Reopened, reopened.Action);
+                Assert.Equal(new JournalChangeDto("status", "Completed", "InProgress"), Assert.Single(reopened.Changes));
                 Assert.Equal(progress.ProbeProgressKey, reopened.SubjectKey);
             });
     }

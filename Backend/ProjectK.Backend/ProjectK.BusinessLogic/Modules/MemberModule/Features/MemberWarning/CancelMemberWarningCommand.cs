@@ -1,16 +1,16 @@
 using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
@@ -33,14 +33,14 @@ internal sealed class CancelMemberWarningCommandHandler : IRequestHandler<Cancel
     private readonly ICurrentUserContext _currentUserContext;
     private readonly TimeProvider _timeProvider;
     private readonly IResourceAccessService _access;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
     public CancelMemberWarningCommandHandler(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         TimeProvider timeProvider,
         IResourceAccessService access,
-        IAuditModule audit)
+        IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _currentUserContext = currentUserContext;
@@ -77,13 +77,13 @@ internal sealed class CancelMemberWarningCommandHandler : IRequestHandler<Cancel
         warning.UpdatedDate = warning.RevokedAtUtc.Value;
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Warning,
-                AuditActionRules.Warning.Cancelled,
+            new KurinJournalEntryModel(
+                JournalArea.Warning,
+                JournalActionRules.Warning.Cancelled,
                 warning.MemberWarningKey,
                 KurinReportRules.WarningLevel(warning.Level),
                 warning.MemberKey,
-                AuditChangeRules.Removed(
+                JournalChangeRules.Removed(
                     ("level", warning.Level),
                     ("issuedAtUtc", warning.IssuedAtUtc),
                     ("expiresAtUtc", warning.ExpiresAtUtc))),

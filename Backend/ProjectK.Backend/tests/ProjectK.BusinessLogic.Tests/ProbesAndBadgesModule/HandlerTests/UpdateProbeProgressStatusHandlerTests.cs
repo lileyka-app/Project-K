@@ -8,7 +8,7 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.IdentityModule;
@@ -16,7 +16,7 @@ using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
@@ -201,12 +201,12 @@ public class UpdateProbeProgressStatusHandlerTests
 
         // The journal names the same actor the signature does, from the one resolution.
         var entry = Assert.Single(_journal.Entries);
-        Assert.Equal(AuditActionRules.Probe.Completed, entry.Action);
+        Assert.Equal(JournalActionRules.Probe.Completed, entry.Action);
         Assert.Equal("Ivan Shevchenko", entry.ActorName);
         Assert.Equal(actorUserKey, entry.ActorUserKey);
         Assert.Equal(progress.ProbeProgressKey, entry.SubjectKey);
-        Assert.Equal(new AuditChangeDto("status", "InProgress", "Completed"), Assert.Single(entry.Changes));
-        Assert.Equal(entry.KurinAuditEventKey, trail.ProbeProgressAuditEventKey);
+        Assert.Equal(new JournalChangeDto("status", "InProgress", "Completed"), Assert.Single(entry.Changes));
+        Assert.Equal(entry.KurinJournalEntryKey, trail.ProbeProgressAuditEventKey);
         Assert.Equal([progress.ProbeProgressKey], Assert.Single(_journal.SubjectReads));
         _memberDirectoryMock.Verify(x => x.FindByAccountAsync(actorUserKey, It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -298,7 +298,7 @@ public class UpdateProbeProgressStatusHandlerTests
         Assert.Equal(expected, result.Type);
         Assert.Equal(after, progress.Status);
         Assert.Equal(
-            mayUnsign ? new[] { AuditActionRules.Probe.Unverified } : Array.Empty<string>(),
+            mayUnsign ? new[] { JournalActionRules.Probe.Unverified } : Array.Empty<string>(),
             _journal.Entries.Select(entry => entry.Action).ToArray());
     }
 }

@@ -7,8 +7,8 @@ using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -19,17 +19,17 @@ using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Exceptions;
-using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.ScoreModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.ScoreModule;
 
@@ -53,8 +53,8 @@ public class ScoreHandlerTests
     private readonly List<ScoreItem> _items = [];
     private readonly List<ScoreTrailEvent> _trail = [];
     private readonly List<ScoreNotHeldOccurrence> _notHeld = [];
-    private readonly List<AuditModel> _journal = [];
-    private readonly Mock<IAuditModule> _audit = new();
+    private readonly List<KurinJournalEntryModel> _journal = [];
+    private readonly Mock<IJournalModule> _audit = new();
     private readonly List<KurinMembershipModel> _memberships = [];
     private readonly List<KurinMemberModel> _people = [];
     // People who stand in no kurin any more: the directory reads them only by key.
@@ -107,7 +107,7 @@ public class ScoreHandlerTests
         notHeld.Setup(r => r.Create(It.IsAny<ScoreNotHeldOccurrence>(), It.IsAny<CancellationToken>())).Callback<ScoreNotHeldOccurrence, CancellationToken>((n, _) => _notHeld.Add(n));
         notHeld.Setup(r => r.Delete(It.IsAny<ScoreNotHeldOccurrence>(), It.IsAny<CancellationToken>())).Callback<ScoreNotHeldOccurrence, CancellationToken>((n, _) => _notHeld.Remove(n));
         _score.SetupGet(s => s.ScoreNotHeldOccurrences).Returns(notHeld.Object);
-        _audit.Setup(a => a.RecordAsync(It.IsAny<AuditModel>(), It.IsAny<CancellationToken>())).Callback<AuditModel, CancellationToken>((r, _) => _journal.Add(r)).Returns(Task.CompletedTask);
+        _audit.Setup(a => a.RecordAsync(It.IsAny<KurinJournalEntryModel>(), It.IsAny<CancellationToken>())).Callback<KurinJournalEntryModel, CancellationToken>((r, _) => _journal.Add(r)).Returns(Task.CompletedTask);
         _score.SetupGet(s => s.KurinScoreSettings).Returns(Empty<IKurinScoreSettingsRepository, KurinScoreSettings>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync((KurinScoreSettings?)null)));
         _score.SetupGet(s => s.ScoreRules).Returns(Empty<IScoreRuleRepository, ScoreRule>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
         _score.SetupGet(s => s.ScoreAttendanceRates).Returns(Empty<IScoreAttendanceRateRepository, ScoreAttendanceRate>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
@@ -347,8 +347,8 @@ public class ScoreHandlerTests
         _notHeld.Should().ContainSingle().Which.Should().BeEquivalentTo(new { KurinKey = Kurin, AgendaItemKey = Skhodyny, OccurrenceStartUtc = Start, MarkedByUserKey = (Guid?)Actor });
         _journal.Should().ContainSingle().Which.Should().BeEquivalentTo(new
         {
-            Area = AuditArea.Agenda,
-            Action = AuditActionRules.Agenda.OccurrenceNotHeld,
+            Area = JournalArea.Agenda,
+            Action = JournalActionRules.Agenda.OccurrenceNotHeld,
             SubjectKey = Skhodyny,
             SubjectLabel = "Сходини · 06.10.2026"
         });
@@ -396,7 +396,7 @@ public class ScoreHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         _notHeld.Should().BeEmpty();
-        _journal.Should().ContainSingle().Which.Action.Should().Be(AuditActionRules.Agenda.OccurrenceHeld);
+        _journal.Should().ContainSingle().Which.Action.Should().Be(JournalActionRules.Agenda.OccurrenceHeld);
     }
 
     [Fact]
@@ -421,7 +421,7 @@ public class ScoreHandlerTests
         result.Type.Should().Be(ResultType.Success);
         _marks.Should().ContainSingle();
         _notHeld.Should().BeEmpty();
-        _journal.Should().ContainSingle().Which.Action.Should().Be(AuditActionRules.Agenda.OccurrenceHeld);
+        _journal.Should().ContainSingle().Which.Action.Should().Be(JournalActionRules.Agenda.OccurrenceHeld);
     }
 
     [Fact]

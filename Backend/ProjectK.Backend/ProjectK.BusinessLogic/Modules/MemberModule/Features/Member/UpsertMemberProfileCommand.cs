@@ -1,8 +1,8 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -72,7 +72,7 @@ internal sealed class UpsertMemberProfileCommandHandler
     private readonly IAccountProvisioningService _accounts;
     private readonly IKraiModule _profiles;
     private readonly IMemberFieldAccess _fieldAccess;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IResourceAccessService _access;
 
     public UpsertMemberProfileCommandHandler(
@@ -82,7 +82,7 @@ internal sealed class UpsertMemberProfileCommandHandler
         IAccountProvisioningService accounts,
         IKraiModule profiles,
         IMemberFieldAccess fieldAccess,
-        IAuditModule audit,
+        IJournalModule audit,
         IResourceAccessService access)
     {
         _access = access;

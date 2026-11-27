@@ -1,14 +1,14 @@
 using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 
@@ -25,7 +25,7 @@ internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCom
     private readonly IAccessChangeStore _accessChanges;
     private readonly IDomainEventPublisher _events;
     private readonly IMemberModule _members;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly ICurrentUserContext _currentUser;
 
     public MoveToGroupCommandHandler(
@@ -33,7 +33,7 @@ internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCom
         IDomainEventPublisher events,
         IAccessChangeStore accessChanges,
         IMemberModule members,
-        IAuditModule audit,
+        IJournalModule audit,
         ICurrentUserContext currentUser)
     {
         _currentUser = currentUser;
@@ -89,13 +89,13 @@ internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCom
                 : null;
             var person = await _members.FindAsync(request.MemberKey, cancellationToken);
             await _audit.RecordAsync(
-                new AuditModel(
-                    AuditArea.Membership,
-                    AuditActionRules.Membership.MovedToGroup,
+                new KurinJournalEntryModel(
+                    JournalArea.Membership,
+                    JournalActionRules.Membership.MovedToGroup,
                     membership.MembershipKey,
                     person?.FullName ?? string.Empty,
                     request.MemberKey,
-                    AuditChangeRules.Of(("group", fromGroup, toGroup)),
+                    JournalChangeRules.Of(("group", fromGroup, toGroup)),
                     KurinKey: request.KurinKey),
                 cancellationToken);
         }

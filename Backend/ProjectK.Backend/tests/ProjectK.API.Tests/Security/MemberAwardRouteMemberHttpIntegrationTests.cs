@@ -18,8 +18,8 @@ using ProjectK.API.Tests.TestHelpers;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
@@ -160,8 +160,8 @@ public class MemberAwardRouteMemberHttpIntegrationTests
                     currentUser,
                     Mock.Of<IDomainEventPublisher>(),
                     access,
-                    Mock.Of<IAuditModule>());
-                var delete = new DeleteMemberAwardCommandHandler(currentUser, members.Object, access, Mock.Of<IAuditModule>(), Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalogService>(), unitOfWork.Object);
+                    Mock.Of<IJournalModule>());
+                var delete = new DeleteMemberAwardCommandHandler(currentUser, members.Object, access, Mock.Of<IJournalModule>(), Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalogService>(), unitOfWork.Object);
 
                 var mediator = new Mock<IMediator>();
                 mediator

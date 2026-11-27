@@ -1,20 +1,20 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
@@ -41,7 +41,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IKurinCatalogService _kurinCatalog;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IKurinJournalRepository _journal;
     private readonly IBadgeCatalogService _badges;
 
@@ -52,7 +52,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IKurinCatalogService kurinCatalog,
-        IAuditModule audit,
+        IJournalModule audit,
         IBadgeCatalogService badges)
     {
         _unitOfWork = unitOfWork;
@@ -133,13 +133,13 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
         }
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Badge,
-                previousStatus is null ? AuditActionRules.Badge.Submitted : AuditActionRules.Badge.Resubmitted,
+            new KurinJournalEntryModel(
+                JournalArea.Badge,
+                previousStatus is null ? JournalActionRules.Badge.Submitted : JournalActionRules.Badge.Resubmitted,
                 progress.BadgeProgressKey,
-                ProgressAuditRules.Badge(_badges.GetBadgeById(progress.BadgeId), progress.BadgeId),
+                ProgressJournalRules.Badge(_badges.GetBadgeById(progress.BadgeId), progress.BadgeId),
                 request.MemberKey,
-                AuditChangeRules.Of(("status", previousStatus, progress.Status)),
+                JournalChangeRules.Of(("status", previousStatus, progress.Status)),
                 request.Note),
             cancellationToken);
 

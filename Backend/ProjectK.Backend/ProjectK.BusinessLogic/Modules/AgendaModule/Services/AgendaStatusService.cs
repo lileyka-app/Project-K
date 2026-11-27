@@ -1,13 +1,13 @@
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Events.AgendaModule;
 using ProjectK.Common.Models.AgendaModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Rules.AgendaModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
@@ -18,10 +18,10 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 internal sealed class AgendaStatusService
 {
     private readonly IUnitOfWork _uow;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IDomainEventPublisher _events;
 
-    public AgendaStatusService(IUnitOfWork uow, IAuditModule audit, IDomainEventPublisher events)
+    public AgendaStatusService(IUnitOfWork uow, IJournalModule audit, IDomainEventPublisher events)
     {
         _uow = uow;
         _audit = audit;
@@ -87,15 +87,15 @@ internal sealed class AgendaStatusService
         CancellationToken cancellationToken)
     {
         var changes = movedFrom is null
-            ? AuditChangeRules.Of(("status", taskBefore, item.Status))
-            : AuditChangeRules.Of(("status", movedFrom, movedTo), ("taskStatus", taskBefore, item.Status));
+            ? JournalChangeRules.Of(("status", taskBefore, item.Status))
+            : JournalChangeRules.Of(("status", movedFrom, movedTo), ("taskStatus", taskBefore, item.Status));
         if (changes.Count == 0)
         {
             return Task.CompletedTask;
         }
 
         return _audit.RecordAsync(
-            new AuditModel(AuditArea.Agenda, AuditActionRules.Agenda.StatusChanged, item.AgendaItemKey, label, memberKey, changes, KurinKey: item.KurinKey),
+            new KurinJournalEntryModel(JournalArea.Agenda, JournalActionRules.Agenda.StatusChanged, item.AgendaItemKey, label, memberKey, changes, KurinKey: item.KurinKey),
             cancellationToken);
     }
 

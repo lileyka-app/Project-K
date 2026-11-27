@@ -4,11 +4,11 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.KurinHandlers;
 
@@ -34,13 +34,13 @@ public class SetAgendaArchivePolicyHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Settings);
-        entry.Action.Should().Be(AuditActionRules.Settings.ArchivePolicyChanged);
+        entry.Area.Should().Be(JournalArea.Settings);
+        entry.Action.Should().Be(JournalActionRules.Settings.ArchivePolicyChanged);
         entry.KurinKey.Should().Be(_kurin.KurinKey);
         entry.SubjectLabel.Should().Be(SetAgendaArchivePolicyCommandHandler.Label);
         entry.Changes.Should().Equal(
-            new AuditChangeDto("autoArchiveAfterDays", "14", "30"),
-            new AuditChangeDto("purgeAfterDays", null, "365"));
+            new JournalChangeDto("autoArchiveAfterDays", "14", "30"),
+            new JournalChangeDto("purgeAfterDays", null, "365"));
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Common.Contracts.Shared;
@@ -28,5 +28,5 @@ public interface ICurrentMember
     /// the action. Worked out once: every signature, trail row and journal entry of one request names
     /// the same person the same way.
     /// </summary>
-    Task<AuditActorModel> ActorAsync(CancellationToken cancellationToken = default);
+    Task<JournalAuthorModel> AuthorAsync(CancellationToken cancellationToken = default);
 }

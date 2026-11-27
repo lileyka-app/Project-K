@@ -3,17 +3,17 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Migrations;
-using ProjectK.Infrastructure.Persistence.Repositories.AuditModule;
+using ProjectK.Infrastructure.Persistence.Repositories.JournalModule;
 
 namespace ProjectK.API.Tests.Services;
 
@@ -133,31 +133,31 @@ public class ProgressTrailFoldTests : IDisposable
 
         await using var context = new AppDbContext(_options);
         var entries = await new KurinJournalRepository(context).GetForSubjectsAsync([probe.ProbeProgressKey]);
-        Assert.Equal([AuditActionRules.Probe.Started, AuditActionRules.Probe.Completed], entries.Select(e => e.Action));
+        Assert.Equal([JournalActionRules.Probe.Started, JournalActionRules.Probe.Completed], entries.Select(e => e.Action));
 
         var first = entries[0];
-        Assert.Equal(started, first.KurinAuditEventKey);
+        Assert.Equal(started, first.KurinJournalEntryKey);
         Assert.Equal(_kurinKey, first.KurinKey);
         Assert.Equal(_start, first.OccurredAtUtc);
         Assert.Equal(actorUserKey, first.ActorUserKey);
         Assert.Equal("Марта", first.ActorName);
         Assert.Equal("KV:Vykhovnyk", first.ActorRole);
-        Assert.Equal(AuditArea.Probe, first.Area);
+        Assert.Equal(JournalArea.Probe, first.Area);
         Assert.Equal(member.MemberKey, first.SubjectMemberKey);
         Assert.Equal("Олесь Юнак", first.SubjectMemberName);
         Assert.Equal(_groupKey, first.SubjectGroupKey);
         Assert.Equal("probe-1", first.SubjectLabel);
-        Assert.Equal([new AuditChangeDto("status", "NotStarted", "InProgress")], first.Changes);
+        Assert.Equal([new JournalChangeDto("status", "NotStarted", "InProgress")], first.Changes);
         Assert.Equal("усі", entries[1].Note);
     }
 
     [Theory]
-    [InlineData(0, 1, "InProgress", AuditActionRules.Probe.Started)]
-    [InlineData(1, 2, "Completed", AuditActionRules.Probe.Completed)]
-    [InlineData(2, 3, "Verified", AuditActionRules.Probe.Verified)]
-    [InlineData(3, 2, "Unverify", AuditActionRules.Probe.Unverified)]
-    [InlineData(2, 1, "Unsign", AuditActionRules.Probe.Reopened)]
-    [InlineData(3, 1, "Unsign", AuditActionRules.Probe.Reopened)]
+    [InlineData(0, 1, "InProgress", JournalActionRules.Probe.Started)]
+    [InlineData(1, 2, "Completed", JournalActionRules.Probe.Completed)]
+    [InlineData(2, 3, "Verified", JournalActionRules.Probe.Verified)]
+    [InlineData(3, 2, "Unverify", JournalActionRules.Probe.Unverified)]
+    [InlineData(2, 1, "Unsign", JournalActionRules.Probe.Reopened)]
+    [InlineData(3, 1, "Unsign", JournalActionRules.Probe.Reopened)]
     public async Task AProbeRow_FoldsToTheActionItsStatusesMean_AndReadsBackAsItWas(int from, int to, string oldAction, string action)
     {
         var (_, probe, _) = await SeedPersonAsync();
@@ -175,11 +175,11 @@ public class ProgressTrailFoldTests : IDisposable
     }
 
     [Theory]
-    [InlineData(null, 1, "Submitted", AuditActionRules.Badge.Submitted)]
-    [InlineData(3, 1, "Resubmitted", AuditActionRules.Badge.Resubmitted)]
-    [InlineData(1, 2, "Confirmed", AuditActionRules.Badge.Confirmed)]
-    [InlineData(1, 3, "Rejected", AuditActionRules.Badge.Rejected)]
-    [InlineData(2, 3, "RemovedConfirmed", AuditActionRules.Badge.ConfirmationRemoved)]
+    [InlineData(null, 1, "Submitted", JournalActionRules.Badge.Submitted)]
+    [InlineData(3, 1, "Resubmitted", JournalActionRules.Badge.Resubmitted)]
+    [InlineData(1, 2, "Confirmed", JournalActionRules.Badge.Confirmed)]
+    [InlineData(1, 3, "Rejected", JournalActionRules.Badge.Rejected)]
+    [InlineData(2, 3, "RemovedConfirmed", JournalActionRules.Badge.ConfirmationRemoved)]
     public async Task ABadgeRow_FoldsToTheActionItsStatusesMean_AndReadsBackAsItWas(int? from, int to, string oldAction, string action)
     {
         var (_, _, badge) = await SeedPersonAsync();
@@ -190,7 +190,7 @@ public class ProgressTrailFoldTests : IDisposable
         await using var context = new AppDbContext(_options);
         var entry = Assert.Single(await new KurinJournalRepository(context).GetForSubjectsAsync([badge.BadgeProgressKey]));
         Assert.Equal(action, entry.Action);
-        Assert.Equal(AuditArea.Badge, entry.Area);
+        Assert.Equal(JournalArea.Badge, entry.Area);
         Assert.Equal("badge-1", entry.SubjectLabel);
         var item = Assert.Single(ProgressTrailRules.ForBadge(badge.BadgeProgressKey, [entry]));
         Assert.Equal((BadgeProgressStatus?)from, item.FromStatus);
@@ -206,17 +206,17 @@ public class ProgressTrailFoldTests : IDisposable
         await OldRowAsync("ProbeProgressAuditEvents", probe.ProbeProgressKey, 1, 2, "Completed", 0);
         await using (var context = new AppDbContext(_options))
         {
-            context.KurinAuditEvents.Add(new()
+            context.KurinJournalEntries.Add(new()
             {
                 KurinKey = _kurinKey,
                 OccurredAtUtc = _start.AddSeconds(1),
                 ActorRole = "KV:Vykhovnyk",
-                Area = AuditArea.Probe,
-                Action = AuditActionRules.Probe.Completed,
+                Area = JournalArea.Probe,
+                Action = JournalActionRules.Probe.Completed,
                 SubjectMemberKey = member.MemberKey,
                 SubjectKey = probe.ProbeProgressKey,
                 SubjectLabel = "Проба",
-                Changes = [new AuditChangeDto("status", "InProgress", "Completed")]
+                Changes = [new JournalChangeDto("status", "InProgress", "Completed")]
             });
             await context.SaveChangesAsync();
         }
@@ -225,7 +225,7 @@ public class ProgressTrailFoldTests : IDisposable
         await FoldAsync();
 
         await using var check = new AppDbContext(_options);
-        var entry = Assert.Single(await check.KurinAuditEvents.ToListAsync());
+        var entry = Assert.Single(await check.KurinJournalEntries.ToListAsync());
         Assert.Equal("Проба", entry.SubjectLabel);
     }
 
@@ -243,11 +243,11 @@ public class ProgressTrailFoldTests : IDisposable
         await FoldAsync();
 
         await using var check = new AppDbContext(_options);
-        var entry = Assert.Single(await check.KurinAuditEvents.ToListAsync());
+        var entry = Assert.Single(await check.KurinJournalEntries.ToListAsync());
         Assert.Equal(gone.MemberKey, entry.SubjectMemberKey);
         Assert.Null(entry.SubjectMemberName);
         Assert.Null(entry.SubjectGroupKey);
         Assert.Equal(2000, entry.Note!.Length);
-        Assert.Equal([new AuditChangeDto("status", null, "Submitted")], entry.Changes);
+        Assert.Equal([new JournalChangeDto("status", null, "Submitted")], entry.Changes);
     }
 }

@@ -2,18 +2,18 @@ using MediatR;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.ScoreModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Exceptions;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 
@@ -34,7 +34,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
     public SetOccurrenceNotHeldCommandHandler(
         ScoreAccessService access,
@@ -44,7 +44,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
         ICurrentUserContext currentUser,
         TimeProvider time,
         IKraiModule profiles,
-        IAuditModule audit)
+        IJournalModule audit)
     {
         _access = access;
         _score = score;
@@ -119,11 +119,11 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
     }
 
     /// <summary>The journal entry for either way, also written when a mark takes «did not take place» back.</summary>
-    internal static Task RecordAsync(IAuditModule audit, Guid kurinKey, EventOccurrenceModel occurrence, bool notHeld, CancellationToken cancellationToken) =>
+    internal static Task RecordAsync(IJournalModule audit, Guid kurinKey, EventOccurrenceModel occurrence, bool notHeld, CancellationToken cancellationToken) =>
         audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Agenda,
-                notHeld ? AuditActionRules.Agenda.OccurrenceNotHeld : AuditActionRules.Agenda.OccurrenceHeld,
+            new KurinJournalEntryModel(
+                JournalArea.Agenda,
+                notHeld ? JournalActionRules.Agenda.OccurrenceNotHeld : JournalActionRules.Agenda.OccurrenceHeld,
                 occurrence.Event.AgendaItemKey,
                 occurrence.Label,
                 KurinKey: kurinKey),

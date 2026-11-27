@@ -9,14 +9,14 @@ using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -85,14 +85,14 @@ public class ChangeAgendaTargetStatusHandlerTests
         await _handler.Handle(new ChangeAgendaTargetStatusCommand(_item.AgendaItemKey, _target.AgendaAssignmentKey, AgendaItemStatus.Done, _youth), default);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Agenda.StatusChanged);
+        entry.Action.Should().Be(JournalActionRules.Agenda.StatusChanged);
         entry.SubjectLabel.Should().Be("Здати вкладку");
         entry.SubjectMemberKey.Should().Be(_youth);
         entry.SubjectMemberName.Should().Be("Марта Мельник");
         entry.SubjectGroupKey.Should().Be(_groupKey);
         entry.Changes.Should().Equal(
-            new AuditChangeDto("status", "Todo", "Done"),
-            new AuditChangeDto("taskStatus", "Todo", "InProgress"));
+            new JournalChangeDto("status", "Todo", "Done"),
+            new JournalChangeDto("taskStatus", "Todo", "InProgress"));
     }
 
     [Fact]
@@ -106,8 +106,8 @@ public class ChangeAgendaTargetStatusHandlerTests
         entry.SubjectLabel.Should().Be("Здати вкладку — Соколи");
         entry.SubjectMemberKey.Should().BeNull();
         entry.Changes.Should().Equal(
-            new AuditChangeDto("status", "Todo", "Done"),
-            new AuditChangeDto("taskStatus", "Todo", "Done"));
+            new JournalChangeDto("status", "Todo", "Done"),
+            new JournalChangeDto("taskStatus", "Todo", "Done"));
     }
 
     [Fact]

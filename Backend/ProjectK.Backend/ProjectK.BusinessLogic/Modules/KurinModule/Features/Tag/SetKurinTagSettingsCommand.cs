@@ -1,15 +1,15 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 
@@ -28,9 +28,9 @@ internal sealed class SetKurinTagSettingsCommandHandler : IRequestHandler<SetKur
 
     private readonly IUnitOfWork _uow;
     private readonly IKurinTagVisibility _visibility;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
-    public SetKurinTagSettingsCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IAuditModule audit)
+    public SetKurinTagSettingsCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IJournalModule audit)
     {
         _uow = uow;
         _visibility = visibility;
@@ -55,13 +55,13 @@ internal sealed class SetKurinTagSettingsCommandHandler : IRequestHandler<SetKur
         stored.Enabled = request.Enabled == before.EnabledByDefault ? null : request.Enabled;
         stored.OwnTagsVisible = request.OwnTagsVisible;
 
-        var changes = AuditChangeRules.Of(
+        var changes = JournalChangeRules.Of(
             ("enabled", before.Enabled, request.Enabled),
             ("ownTagsVisible", before.OwnTagsVisible, request.OwnTagsVisible));
         if (changes.Count > 0)
         {
             await _audit.RecordAsync(
-                new AuditModel(AuditArea.Settings, AuditActionRules.Settings.TagSettingsChanged, request.KurinKey, Label,
+                new KurinJournalEntryModel(JournalArea.Settings, JournalActionRules.Settings.TagSettingsChanged, request.KurinKey, Label,
                     Changes: changes, KurinKey: request.KurinKey),
                 cancellationToken);
         }

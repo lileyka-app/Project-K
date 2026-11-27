@@ -1,12 +1,12 @@
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
@@ -19,12 +19,12 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 internal sealed class MembershipMoveService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IDomainEventPublisher _events;
     private readonly IDuesModule _dues;
     private readonly TimeProvider _time;
 
-    public MembershipMoveService(IUnitOfWork unitOfWork, IAuditModule audit, IDomainEventPublisher events, IDuesModule dues, TimeProvider time)
+    public MembershipMoveService(IUnitOfWork unitOfWork, IJournalModule audit, IDomainEventPublisher events, IDuesModule dues, TimeProvider time)
     {
         _time = time;
         _unitOfWork = unitOfWork;
@@ -67,13 +67,13 @@ internal sealed class MembershipMoveService
             ? await _unitOfWork.Groups.GetByKeyAsync(groupKey, cancellationToken)
             : null;
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Membership,
-                AuditActionRules.Membership.Left,
+            new KurinJournalEntryModel(
+                JournalArea.Membership,
+                JournalActionRules.Membership.Left,
                 membership.MembershipKey,
                 personName,
                 membership.MemberKey,
-                AuditChangeRules.Removed(("kind", membership.Kind), ("group", group?.Name)),
+                JournalChangeRules.Removed(("kind", membership.Kind), ("group", group?.Name)),
                 KurinKey: membership.KurinKey),
             cancellationToken);
 
@@ -98,13 +98,13 @@ internal sealed class MembershipMoveService
 
         _unitOfWork.Memberships.Open(membership);
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Membership,
-                AuditActionRules.Membership.Joined,
+            new KurinJournalEntryModel(
+                JournalArea.Membership,
+                JournalActionRules.Membership.Joined,
                 membership.MembershipKey,
                 person.FullName,
                 person.MemberKey,
-                AuditChangeRules.Added(("kind", kind), ("group", (string?)null)),
+                JournalChangeRules.Added(("kind", kind), ("group", (string?)null)),
                 KurinKey: kurinKey),
             cancellationToken);
         return membership;

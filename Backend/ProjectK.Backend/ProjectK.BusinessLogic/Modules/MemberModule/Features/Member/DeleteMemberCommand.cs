@@ -1,13 +1,13 @@
 using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
@@ -24,9 +24,9 @@ internal sealed class DeleteMemberCommandHandler : IRequestHandler<DeleteMemberC
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IDomainEventPublisher _events;
-    public DeleteMemberCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IAuditModule audit, IDomainEventPublisher events)
+    public DeleteMemberCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IJournalModule audit, IDomainEventPublisher events)
     {
         _unitOfWork = unitOfWork;
         _members = members;
@@ -54,13 +54,13 @@ internal sealed class DeleteMemberCommandHandler : IRequestHandler<DeleteMemberC
         // Recorded while the person can still be named and placed; their card goes with them.
         var person = await _members.FindAsync(request.MemberKey, cancellationToken);
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Member,
-                AuditActionRules.Member.Deleted,
+            new KurinJournalEntryModel(
+                JournalArea.Member,
+                JournalActionRules.Member.Deleted,
                 request.MemberKey,
                 person?.FullName ?? string.Empty,
                 request.MemberKey,
-                AuditChangeRules.Removed(("firstName", person?.FirstName), ("lastName", person?.LastName))),
+                JournalChangeRules.Removed(("firstName", person?.FirstName), ("lastName", person?.LastName))),
             cancellationToken);
 
         if (await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken) is { } member)

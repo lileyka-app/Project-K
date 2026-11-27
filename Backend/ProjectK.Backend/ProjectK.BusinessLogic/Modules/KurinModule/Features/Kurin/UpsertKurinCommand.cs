@@ -1,18 +1,18 @@
 using MediatR;
 using Microsoft.Extensions.Options;
 using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
 
@@ -66,13 +66,13 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
     private readonly IBackendCache _cache;
     private readonly KurinNumberOptions _numbers;
     private readonly KraiOptions _krai;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IMembershipDirectory _memberships;
 
     /// <summary>What the kurin's journal calls these settings.</summary>
     public const string Label = "Дані куреня";
 
-    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCache cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IAuditModule audit, IMembershipDirectory memberships)
+    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCache cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IJournalModule audit, IMembershipDirectory memberships)
     {
         _unitOfWork = unitOfWork;
         _links = links;
@@ -145,11 +145,11 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
 
             _unitOfWork.Kurins.Update(existing, cancellationToken);
 
-            var recorded = AuditChangeRules.Of(before.Zip(Snapshot(existing), (was, now) => (was.Field, was.Value, now.Value)).ToArray());
+            var recorded = JournalChangeRules.Of(before.Zip(Snapshot(existing), (was, now) => (was.Field, was.Value, now.Value)).ToArray());
             if (recorded.Count > 0)
             {
                 await _audit.RecordAsync(
-                    new AuditModel(AuditArea.Settings, AuditActionRules.Settings.KurinChanged, existing.KurinKey, Label, Changes: recorded, KurinKey: existing.KurinKey),
+                    new KurinJournalEntryModel(JournalArea.Settings, JournalActionRules.Settings.KurinChanged, existing.KurinKey, Label, Changes: recorded, KurinKey: existing.KurinKey),
                     cancellationToken);
             }
         }

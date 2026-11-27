@@ -1,14 +1,14 @@
 using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
@@ -39,9 +39,9 @@ internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccessChangeStore _accessChanges;
     private readonly IMemberModule _members;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
-    public JoinKurinCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IAccessChangeStore accessChanges, IAuditModule audit)
+    public JoinKurinCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IAccessChangeStore accessChanges, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _accessChanges = accessChanges;
@@ -136,13 +136,13 @@ internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand
 
         _unitOfWork.Memberships.Open(membership);
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Membership,
-                AuditActionRules.Membership.Joined,
+            new KurinJournalEntryModel(
+                JournalArea.Membership,
+                JournalActionRules.Membership.Joined,
                 membership.MembershipKey,
                 person.FullName,
                 memberKey,
-                AuditChangeRules.Added(("kind", request.Kind), ("group", groupName)),
+                JournalChangeRules.Added(("kind", request.Kind), ("group", groupName)),
                 KurinKey: request.KurinKey),
             cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

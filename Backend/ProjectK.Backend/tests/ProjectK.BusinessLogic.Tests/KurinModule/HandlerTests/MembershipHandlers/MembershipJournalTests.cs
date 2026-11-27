@@ -8,12 +8,12 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MembershipHandlers;
 
@@ -73,16 +73,16 @@ public class MembershipJournalTests
         await Leave().Handle(new LeaveKurinCommand(_membership.MemberKey, _kurinKey), default);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Membership);
-        entry.Action.Should().Be(AuditActionRules.Membership.Left);
+        entry.Area.Should().Be(JournalArea.Membership);
+        entry.Action.Should().Be(JournalActionRules.Membership.Left);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectKey.Should().Be(_membership.MembershipKey);
         entry.SubjectMemberKey.Should().Be(_membership.MemberKey);
         entry.SubjectGroupKey.Should().Be(_sokoly.GroupKey, "they are still placed there when it is recorded");
         entry.SubjectLabel.Should().Be("Олесь Юнак");
         entry.Changes.Should().Equal(
-            new AuditChangeDto("kind", "Youth", null),
-            new AuditChangeDto("group", "Соколи", null));
+            new JournalChangeDto("kind", "Youth", null),
+            new JournalChangeDto("group", "Соколи", null));
     }
 
     [Fact]
@@ -91,10 +91,10 @@ public class MembershipJournalTests
         await Move().Handle(new MoveToGroupCommand(_membership.MemberKey, _kurinKey, _orly.GroupKey), default);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Membership.MovedToGroup);
+        entry.Action.Should().Be(JournalActionRules.Membership.MovedToGroup);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectGroupKey.Should().Be(_sokoly.GroupKey);
-        entry.Changes.Should().Equal(new AuditChangeDto("group", "Соколи", "Орли"));
+        entry.Changes.Should().Equal(new JournalChangeDto("group", "Соколи", "Орли"));
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class MembershipJournalTests
     {
         await Move().Handle(new MoveToGroupCommand(_membership.MemberKey, _kurinKey, null), default);
 
-        _journal.Entries.Single().Changes.Should().Equal(new AuditChangeDto("group", "Соколи", null));
+        _journal.Entries.Single().Changes.Should().Equal(new JournalChangeDto("group", "Соколи", null));
     }
 
     [Fact]

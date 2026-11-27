@@ -4,14 +4,14 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 using ProjectK.BusinessLogic.Services.Caching;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.GroupHandlers;
 
@@ -25,7 +25,7 @@ public class DeleteGroupHandlerTests
     private readonly Mock<IMembershipRepository> _membershipRepositoryMock = new();
     private readonly Mock<IMentorAssignmentRepository> _mentorRepositoryMock = new();
     private readonly Mock<IAgendaItemRepository> _agendaItemRepositoryMock = new();
-    private readonly Mock<IAuditModule> _auditMock = new();
+    private readonly Mock<IJournalModule> _auditMock = new();
     private readonly Mock<IDuesModule> _dues = new();
     private readonly DeleteGroupCommandHandler _handler;
 
@@ -71,7 +71,7 @@ public class DeleteGroupHandlerTests
         _groupRepositoryMock.Verify(r => r.Delete(It.IsAny<Group>(), It.IsAny<CancellationToken>()), Times.Never);
         _membershipRepositoryMock.Verify(r => r.DetachFromGroupAsync(groupKey, default), Times.Once);
         _auditMock.Verify(a => a.RecordAsync(
-            It.Is<AuditModel>(record => record.Action == AuditActionRules.Archive.GroupDissolved && record.SubjectKey == groupKey),
+            It.Is<KurinJournalEntryModel>(record => record.Action == JournalActionRules.Archive.GroupDissolved && record.SubjectKey == groupKey),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 

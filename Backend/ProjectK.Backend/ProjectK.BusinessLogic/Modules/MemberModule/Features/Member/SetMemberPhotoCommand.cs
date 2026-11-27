@@ -1,15 +1,15 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
@@ -28,9 +28,9 @@ internal sealed class SetMemberPhotoCommandHandler
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPhotoService _photoService;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
-    public SetMemberPhotoCommandHandler(IUnitOfWork unitOfWork, IPhotoService photoService, IAuditModule audit)
+    public SetMemberPhotoCommandHandler(IUnitOfWork unitOfWork, IPhotoService photoService, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _photoService = photoService;
@@ -94,13 +94,13 @@ internal sealed class SetMemberPhotoCommandHandler
 
         // Where the photo is stored is not the journal's business: it says only that it changed.
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Member,
-                member.ProfilePhotoBlobName is null ? AuditActionRules.Member.PhotoRemoved : AuditActionRules.Member.PhotoChanged,
+            new KurinJournalEntryModel(
+                JournalArea.Member,
+                member.ProfilePhotoBlobName is null ? JournalActionRules.Member.PhotoRemoved : JournalActionRules.Member.PhotoChanged,
                 member.MemberKey,
                 MemberTrailRules.LabelOf(member),
                 member.MemberKey,
-                AuditChangeRules.Of((MemberTrailRules.ProfileVerification, verificationBefore, member.ProfileVerificationStatus))),
+                JournalChangeRules.Of((MemberTrailRules.ProfileVerification, verificationBefore, member.ProfileVerificationStatus))),
             cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

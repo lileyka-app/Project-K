@@ -4,7 +4,7 @@ using ProjectK.BusinessLogic.Modules.KurinModule;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
@@ -13,10 +13,10 @@ using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Exceptions;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.TagHandlers;
@@ -31,8 +31,8 @@ public class KurinTagHandlerTests
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IKurinTagVisibility> _visibility = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
-    private readonly List<AuditModel> _journal = [];
-    private readonly Mock<IAuditModule> _audit = new();
+    private readonly List<KurinJournalEntryModel> _journal = [];
+    private readonly Mock<IJournalModule> _audit = new();
     private readonly Mock<IUnitOfWorkTransaction> _transaction = new();
     private readonly List<string> _order = [];
 
@@ -41,8 +41,8 @@ public class KurinTagHandlerTests
         _uow.Setup(u => u.KurinTags).Returns(_tags.Object);
         _uow.Setup(u => u.Memberships).Returns(_memberships.Object);
         _currentUser.Setup(c => c.KurinKey).Returns(KurinKey);
-        _audit.Setup(a => a.RecordAsync(It.IsAny<AuditModel>(), It.IsAny<CancellationToken>()))
-            .Callback<AuditModel, CancellationToken>((record, _) => _journal.Add(record))
+        _audit.Setup(a => a.RecordAsync(It.IsAny<KurinJournalEntryModel>(), It.IsAny<CancellationToken>()))
+            .Callback<KurinJournalEntryModel, CancellationToken>((record, _) => _journal.Add(record))
             .Returns(Task.CompletedTask);
         _uow.Setup(u => u.BeginTransactionAsync(It.IsAny<CancellationToken>()))
             .Callback(() => _order.Add("begin"))
@@ -150,8 +150,8 @@ public class KurinTagHandlerTests
         _tags.Verify(t => t.RemoveAssignment(It.Is<MemberTag>(a => a.KurinTagKey == gone.KurinTagKey)), Times.Once);
         _journal.Select(entry => (entry.Action, entry.SubjectLabel, entry.SubjectMemberKey)).Should().BeEquivalentTo(new[]
         {
-            (AuditActionRules.Tag.Put, "Рада куреня", (Guid?)MemberKey),
-            (AuditActionRules.Tag.TakenOff, "Табір 2026", (Guid?)MemberKey)
+            (JournalActionRules.Tag.Put, "Рада куреня", (Guid?)MemberKey),
+            (JournalActionRules.Tag.TakenOff, "Табір 2026", (Guid?)MemberKey)
         });
         _uow.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -259,7 +259,7 @@ public class KurinTagHandlerTests
 
         result.Data!.MemberCount.Should().Be(1);
         _tags.Verify(t => t.RemoveAssignment(It.Is<MemberTag>(a => a.MemberKey == other)), Times.Once);
-        _journal.Select(entry => entry.Action).Should().BeEquivalentTo([AuditActionRules.Tag.Put, AuditActionRules.Tag.TakenOff]);
+        _journal.Select(entry => entry.Action).Should().BeEquivalentTo([JournalActionRules.Tag.Put, JournalActionRules.Tag.TakenOff]);
     }
 
     /// <summary>Who left the kurin is not in the list sent back from the screen; their tag waits for a return.</summary>
@@ -276,7 +276,7 @@ public class KurinTagHandlerTests
         await TagMembersHandler().Handle(new SetTagMembersCommand(KurinKey, tag.KurinTagKey, [MemberKey]), default);
 
         _tags.Verify(t => t.RemoveAssignment(It.IsAny<MemberTag>()), Times.Never);
-        _journal.Select(entry => entry.Action).Should().Equal(AuditActionRules.Tag.Put);
+        _journal.Select(entry => entry.Action).Should().Equal(JournalActionRules.Tag.Put);
     }
 
     [Fact]
@@ -292,7 +292,7 @@ public class KurinTagHandlerTests
 
         stored.Enabled.Should().BeNull("on is what a senior kurin has anyway, so it keeps following its branch");
         stored.OwnTagsVisible.Should().BeFalse();
-        _journal.Single().Action.Should().Be(AuditActionRules.Settings.TagSettingsChanged);
+        _journal.Single().Action.Should().Be(JournalActionRules.Settings.TagSettingsChanged);
     }
 
     private SetMemberTagsCommandHandler MemberTagsHandler() =>

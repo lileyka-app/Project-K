@@ -1,19 +1,19 @@
 using FluentValidation;
 using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
@@ -36,7 +36,7 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IResourceAccessService _access;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
     public ReviewMemberAwardCommandHandler(
         IUnitOfWork unitOfWork,
@@ -44,7 +44,7 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IResourceAccessService access,
-        IAuditModule audit)
+        IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _members = members;
@@ -99,13 +99,13 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
         _unitOfWork.MemberAwards.Update(award, cancellationToken);
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Award,
-                approved ? AuditActionRules.Award.Confirmed : AuditActionRules.Award.Rejected,
+            new KurinJournalEntryModel(
+                JournalArea.Award,
+                approved ? JournalActionRules.Award.Confirmed : JournalActionRules.Award.Rejected,
                 award.MemberAwardKey,
                 KurinReportRules.AwardLevel(awardLevel),
                 award.MemberKey,
-                AuditChangeRules.Of(("status", fromStatus, award.Status))),
+                JournalChangeRules.Of(("status", fromStatus, award.Status))),
             cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);

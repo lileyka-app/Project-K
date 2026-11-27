@@ -1,16 +1,16 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -26,7 +26,7 @@ internal sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<D
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
     private readonly ArchiveDeletionService _gate;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IDuesModule _dues;
     private readonly IDomainEventPublisher _events;
 
@@ -34,7 +34,7 @@ internal sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<D
         IUnitOfWork unitOfWork,
         IMemberModule members,
         ArchiveDeletionService gate,
-        IAuditModule audit,
+        IJournalModule audit,
         IDuesModule dues,
         IDomainEventPublisher events)
     {
@@ -95,13 +95,13 @@ internal sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<D
         await _events.PublishAsync(new MembershipsRemoved([membership.MembershipKey]), cancellationToken);
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Archive,
-                AuditActionRules.Archive.MembershipDeleted,
+            new KurinJournalEntryModel(
+                JournalArea.Archive,
+                JournalActionRules.Archive.MembershipDeleted,
                 membership.MembershipKey,
                 person,
                 membership.MemberKey,
-                AuditChangeRules.Removed(
+                JournalChangeRules.Removed(
                     ("holder", person),
                     ("kind", membership.Kind),
                     ("joinedOn", joinedOn),

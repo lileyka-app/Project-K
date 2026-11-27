@@ -14,7 +14,7 @@ using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
@@ -107,7 +107,7 @@ public class ProbeProjectHandlerTests
         project.Reach.Should().Be(ProbeProjectReach.GroupOrKurin | ProbeProjectReach.Stanytsia);
         project.CommandantName.Should().Be("Олена Коваль");
         result.Data!.ProjectKey.Should().Be(project.ProbeProjectKey);
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionRules.Probe.ProjectAdded);
+        _journal.Entries.Should().ContainSingle(e => e.Action == JournalActionRules.Probe.ProjectAdded);
     }
 
     [Fact]
@@ -253,7 +253,7 @@ public class ProbeProjectHandlerTests
         _projects.Verify(r => r.Delete(project, It.IsAny<CancellationToken>()), Times.Once);
         _photos.Verify(p => p.DeletePhotoAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
         spare.IsSpare.Should().BeFalse();
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionRules.Probe.ProjectRemoved);
+        _journal.Entries.Should().ContainSingle(e => e.Action == JournalActionRules.Probe.ProjectRemoved);
     }
 
     [Fact]
@@ -282,7 +282,7 @@ public class ProbeProjectHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         (main.IsSpare, spare.IsSpare).Should().Be((true, false));
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionRules.Probe.ProjectsSwapped);
+        _journal.Entries.Should().ContainSingle(e => e.Action == JournalActionRules.Probe.ProjectsSwapped);
     }
 
     [Fact]
@@ -311,7 +311,7 @@ public class ProbeProjectHandlerTests
 
         project.CompletedAtUtc.Should().NotBeNull();
         project.CommandantComment.Should().Be("Взірцево");
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionRules.Probe.ProjectCompleted);
+        _journal.Entries.Should().ContainSingle(e => e.Action == JournalActionRules.Probe.ProjectCompleted);
     }
 
     [Fact]
@@ -483,7 +483,7 @@ public class ProbeProjectHandlerTests
         result.Type.Should().Be(ResultType.Success);
         _file!.ApplicationSubmittedOn.Should().Be(new DateOnly(2025, 10, 1));
         _file.OpenedOn.Should().Be(new DateOnly(2025, 11, 1));
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionRules.Probe.StagesChanged);
+        _journal.Entries.Should().ContainSingle(e => e.Action == JournalActionRules.Probe.StagesChanged);
     }
 
     private static DateOnly? Day(string? day) => day is null ? null : DateOnly.Parse(day);

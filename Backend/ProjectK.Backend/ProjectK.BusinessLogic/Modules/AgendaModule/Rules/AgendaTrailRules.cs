@@ -1,7 +1,7 @@
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 
@@ -26,8 +26,8 @@ internal static class AgendaTrailRules
     ];
 
     /// <summary>The fields that differ between two snapshots taken with <see cref="Of"/>.</summary>
-    public static IReadOnlyList<AuditChangeDto> Between((string Field, object? Value)[] before, (string Field, object? Value)[] after) =>
-        AuditChangeRules.Of(before.Zip(after, (was, now) => (was.Field, was.Value, now.Value)).ToArray());
+    public static IReadOnlyList<JournalChangeDto> Between((string Field, object? Value)[] before, (string Field, object? Value)[] after) =>
+        JournalChangeRules.Of(before.Zip(after, (was, now) => (was.Field, was.Value, now.Value)).ToArray());
 
     /// <summary>The item's targets, as <see cref="AgendaTargetNamesModel"/> takes them.</summary>
     public static List<(AgendaTargetType Type, Guid Key)> TargetsOf(AgendaItem item) =>

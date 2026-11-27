@@ -1,15 +1,15 @@
 using MediatR;
 using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MentorAssignment;
@@ -22,14 +22,14 @@ internal sealed class RevokeMentorCommandHandler : IRequestHandler<RevokeMentorC
     private readonly IBackendCache _cache;
     private readonly IAccessChangeStore _accessChanges;
     private readonly IMemberModule _members;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
     public RevokeMentorCommandHandler(
         IUnitOfWork unitOfWork,
         IBackendCache cache,
         IAccessChangeStore accessChanges,
         IMemberModule members,
-        IAuditModule audit)
+        IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _cache = cache;
@@ -58,13 +58,13 @@ internal sealed class RevokeMentorCommandHandler : IRequestHandler<RevokeMentorC
         var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
         var mentor = await _members.FindByAccountAsync(request.MentorUserKey, cancellationToken);
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Office,
-                AuditActionRules.Office.MentorRevoked,
+            new KurinJournalEntryModel(
+                JournalArea.Office,
+                JournalActionRules.Office.MentorRevoked,
                 existingAssignment.MentorAssignmentKey,
                 KurinReportRules.LeadershipRole(LeadershipRole.Vykhovnyk),
                 mentor?.MemberKey,
-                AuditChangeRules.Removed(("group", group?.Name)),
+                JournalChangeRules.Removed(("group", group?.Name)),
                 KurinKey: group?.KurinKey),
             cancellationToken);
 

@@ -1,14 +1,14 @@
 using System.Text.Json;
-using ProjectK.Common.Dtos.AuditModule;
-using ProjectK.Common.Entities.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
+using ProjectK.Common.Entities.JournalModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 
@@ -157,19 +157,19 @@ public partial class DemoDataSeeder
                 row => row.ToDictionary(cell => cell.Audience.ToString(), _ => CapabilityReach.None.ToString()));
         kurin.AccessPolicy = JsonSerializer.Serialize(new { v = 1, grants });
 
-        _dbContext.KurinAuditEvents.Add(new KurinAuditEvent
+        _dbContext.KurinJournalEntries.Add(new KurinJournalEntry
         {
             KurinKey = kurin.KurinKey,
             OccurredAtUtc = DaysAgo(40),
             ActorUserKey = zvyazkovyi.UserKey,
             ActorName = zvyazkovyi.FullName,
             ActorRole = ZvyazkovyiRole,
-            Area = AuditArea.Settings,
-            Action = AuditActionRules.Settings.AccessPolicyChanged,
+            Area = JournalArea.Settings,
+            Action = JournalActionRules.Settings.AccessPolicyChanged,
             SubjectKey = kurin.KurinKey,
             SubjectLabel = "Права й видимість",
             Changes = narrowed
-                .Select(cell => new AuditChangeDto($"{cell.Capability}/{cell.Audience}", CapabilityReach.OwnGroup.ToString(), CapabilityReach.None.ToString()))
+                .Select(cell => new JournalChangeDto($"{cell.Capability}/{cell.Audience}", CapabilityReach.OwnGroup.ToString(), CapabilityReach.None.ToString()))
                 .ToList(),
             Note = "Старші рівні — за рішенням ради куреня"
         });

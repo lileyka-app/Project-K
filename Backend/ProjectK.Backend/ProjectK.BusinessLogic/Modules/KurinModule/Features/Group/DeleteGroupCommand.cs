@@ -1,16 +1,16 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 
@@ -24,7 +24,7 @@ internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCom
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBackendCache _cache;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly TimeProvider _time;
     private readonly IDuesModule _dues;
     private readonly IDomainEventPublisher _events;
@@ -32,7 +32,7 @@ internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCom
     public DeleteGroupCommandHandler(
         IUnitOfWork unitOfWork,
         IBackendCache cache,
-        IAuditModule audit,
+        IJournalModule audit,
         TimeProvider time,
         IDuesModule dues,
         IDomainEventPublisher events)
@@ -81,7 +81,7 @@ internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCom
 
         existing.DissolvedAtUtc = now;
         await _audit.RecordAsync(
-            new AuditModel(AuditArea.Archive, AuditActionRules.Archive.GroupDissolved, existing.GroupKey, existing.Name, KurinKey: existing.KurinKey),
+            new KurinJournalEntryModel(JournalArea.Archive, JournalActionRules.Archive.GroupDissolved, existing.GroupKey, existing.Name, KurinKey: existing.KurinKey),
             cancellationToken);
 
         var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);

@@ -1,13 +1,13 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -23,9 +23,9 @@ internal sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetA
     private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
-    public SetAgendaItemArchivedCommandHandler(IUnitOfWork uow, IAgendaAccessService access, ICurrentUserContext currentUser, TimeProvider time, IAuditModule audit)
+    public SetAgendaItemArchivedCommandHandler(IUnitOfWork uow, IAgendaAccessService access, ICurrentUserContext currentUser, TimeProvider time, IJournalModule audit)
     {
         _uow = uow;
         _access = access;
@@ -74,9 +74,9 @@ internal sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetA
 
         item.UpdatedDate = now;
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Agenda,
-                request.Archived ? AuditActionRules.Agenda.Archived : AuditActionRules.Agenda.Restored,
+            new KurinJournalEntryModel(
+                JournalArea.Agenda,
+                request.Archived ? JournalActionRules.Agenda.Archived : JournalActionRules.Agenda.Restored,
                 item.AgendaItemKey,
                 item.Title,
                 KurinKey: item.KurinKey),

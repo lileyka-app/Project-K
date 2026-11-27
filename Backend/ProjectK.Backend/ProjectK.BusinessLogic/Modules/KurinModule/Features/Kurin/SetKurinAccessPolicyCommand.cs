@@ -1,16 +1,16 @@
 using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 
@@ -30,13 +30,13 @@ internal sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKu
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKurinAccessPolicyReader _policies;
     private readonly IAccessChangeStore _accessChanges;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
     public SetKurinAccessPolicyCommandHandler(
         IUnitOfWork unitOfWork,
         IKurinAccessPolicyReader policies,
         IAccessChangeStore accessChanges,
-        IAuditModule audit)
+        IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _policies = policies;
@@ -70,7 +70,7 @@ internal sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKu
         if (changes.Count > 0)
         {
             await _audit.RecordAsync(
-                new AuditModel(AuditArea.Settings, AuditActionRules.Settings.AccessPolicyChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
+                new KurinJournalEntryModel(JournalArea.Settings, JournalActionRules.Settings.AccessPolicyChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
                 cancellationToken);
         }
 
@@ -82,8 +82,8 @@ internal sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKu
     }
 
     /// <summary>Every cell whose reach differs, named <c>Capability/Audience</c>, from the old reach to the new.</summary>
-    private static IReadOnlyList<AuditChangeDto> ChangedCells(KurinAccessPolicyModel before, KurinAccessPolicyModel after) =>
-        AuditChangeRules.Of(KurinCapabilityRules.All
+    private static IReadOnlyList<JournalChangeDto> ChangedCells(KurinAccessPolicyModel before, KurinAccessPolicyModel after) =>
+        JournalChangeRules.Of(KurinCapabilityRules.All
             .SelectMany(descriptor => KurinCapabilityRules.Audiences.Select(audience => (
                 Field: $"{descriptor.Key}/{audience}",
                 From: (object?)before.Reach(descriptor.Key, audience),

@@ -7,14 +7,14 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MembershipHandlers;
 
@@ -83,13 +83,13 @@ public class JoinKurinByPublicIdTests
         _accessChanges.Verify(s => s.MarkUser(opened.UserKey!.Value), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Membership);
-        entry.Action.Should().Be(AuditActionRules.Membership.Joined);
+        entry.Area.Should().Be(JournalArea.Membership);
+        entry.Action.Should().Be(JournalActionRules.Membership.Joined);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectKey.Should().Be(opened.MembershipKey);
         entry.SubjectMemberKey.Should().Be(_memberKey);
         entry.SubjectLabel.Should().Be("Оксана Тестова");
-        entry.Changes.Should().Equal(new AuditChangeDto("kind", null, "Youth"));
+        entry.Changes.Should().Equal(new JournalChangeDto("kind", null, "Youth"));
     }
 
     [Fact]

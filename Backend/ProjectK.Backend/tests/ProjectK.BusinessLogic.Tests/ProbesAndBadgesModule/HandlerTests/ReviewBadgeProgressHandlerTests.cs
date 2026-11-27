@@ -7,13 +7,13 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
@@ -61,9 +61,9 @@ public class ReviewBadgeProgressHandlerTests
     }
 
     [Theory]
-    [InlineData(BadgeProgressStatus.Submitted, true, AuditActionRules.Badge.Confirmed, "Confirmed")]
-    [InlineData(BadgeProgressStatus.Submitted, false, AuditActionRules.Badge.Rejected, "Rejected")]
-    [InlineData(BadgeProgressStatus.Confirmed, false, AuditActionRules.Badge.ConfirmationRemoved, "Rejected")]
+    [InlineData(BadgeProgressStatus.Submitted, true, JournalActionRules.Badge.Confirmed, "Confirmed")]
+    [InlineData(BadgeProgressStatus.Submitted, false, JournalActionRules.Badge.Rejected, "Rejected")]
+    [InlineData(BadgeProgressStatus.Confirmed, false, JournalActionRules.Badge.ConfirmationRemoved, "Rejected")]
     public async Task Handle_ShouldRecordTheDecisionInTheJournal(BadgeProgressStatus from, bool approved, string action, string to)
     {
         var memberKey = Guid.NewGuid();
@@ -82,7 +82,7 @@ public class ReviewBadgeProgressHandlerTests
         Assert.Equal("badge-1", entry.SubjectLabel);
         Assert.Equal(groupKey, entry.SubjectGroupKey);
         Assert.Equal("так", entry.Note);
-        Assert.Equal(new AuditChangeDto("status", from.ToString(), to), Assert.Single(entry.Changes));
+        Assert.Equal(new JournalChangeDto("status", from.ToString(), to), Assert.Single(entry.Changes));
     }
 
     /// <summary>
@@ -167,7 +167,7 @@ public class ReviewBadgeProgressHandlerTests
         Assert.Equal(BadgeProgressStatus.Submitted, trail.FromStatus);
         Assert.Equal(BadgeProgressStatus.Confirmed, trail.ToStatus);
         Assert.Equal("Confirmed", trail.Action);
-        Assert.Equal(Assert.Single(_journal.Entries).KurinAuditEventKey, trail.BadgeProgressAuditEventKey);
+        Assert.Equal(Assert.Single(_journal.Entries).KurinJournalEntryKey, trail.BadgeProgressAuditEventKey);
 
         _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }

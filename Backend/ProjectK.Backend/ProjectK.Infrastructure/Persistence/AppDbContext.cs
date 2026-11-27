@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.AgendaModule;
-using ProjectK.Common.Entities.AuditModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Entities.IdentityModule;
+using ProjectK.Common.Entities.JournalModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Planning;
@@ -75,7 +75,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<PrivateScoreCriterion> PrivateScoreCriteria { get; set; }
     public DbSet<PrivateScoreEntry> PrivateScoreEntries { get; set; }
 
-    public DbSet<KurinAuditEvent> KurinAuditEvents { get; set; }
+    public DbSet<KurinJournalEntry> KurinJournalEntries { get; set; }
 
     public DbSet<WaitlistEntry> WaitlistEntries { get; set; }
     public DbSet<UserRefreshToken> UserRefreshTokens { get; set; }

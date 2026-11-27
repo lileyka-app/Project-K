@@ -1,20 +1,20 @@
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
 using ProjectK.Common.Extensions;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.Shared;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
@@ -30,7 +30,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
     private readonly IUnitOfWork _kurinData;
     private readonly IMembershipRepository _memberships;
     private readonly IMemberFieldAccess _fieldAccess;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IOfficeDirectory _offices;
 
     public MemberProfileVerificationService(
@@ -39,7 +39,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
         IBlobReadLinks links,
         IUnitOfWork kurinData,
         IMemberFieldAccess fieldAccess,
-        IAuditModule audit,
+        IJournalModule audit,
         IResourceScopeReader scopeReader,
         IOfficeDirectory offices)
     {
@@ -74,7 +74,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
         member.UpdatedDate = DateTime.UtcNow;
 
         // Checking a profile again is an act of its own, so it is recorded even when it was already current.
-        await RecordAsync(AuditActionRules.Member.ProfileVerified, member, statusBefore, member.ProfileVerificationNote, cancellationToken);
+        await RecordAsync(JournalActionRules.Member.ProfileVerified, member, statusBefore, member.ProfileVerificationNote, cancellationToken);
 
         var result = await SaveAsync(member, groupKey, cancellationToken);
         if (result.Type == ResultType.Success)
@@ -105,7 +105,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
 
         if (statusBefore != MemberProfileVerificationStatus.Unverified)
         {
-            await RecordAsync(AuditActionRules.Member.VerificationReset, member, statusBefore, null, cancellationToken);
+            await RecordAsync(JournalActionRules.Member.VerificationReset, member, statusBefore, null, cancellationToken);
         }
 
         return await SaveAsync(member, groupKey, cancellationToken);
@@ -211,13 +211,13 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
         string? note,
         CancellationToken cancellationToken) =>
         _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Member,
+            new KurinJournalEntryModel(
+                JournalArea.Member,
                 action,
                 member.MemberKey,
                 MemberTrailRules.LabelOf(member),
                 member.MemberKey,
-                AuditChangeRules.Of((MemberTrailRules.ProfileVerification, statusBefore, member.ProfileVerificationStatus)),
+                JournalChangeRules.Of((MemberTrailRules.ProfileVerification, statusBefore, member.ProfileVerificationStatus)),
                 note),
             cancellationToken);
 

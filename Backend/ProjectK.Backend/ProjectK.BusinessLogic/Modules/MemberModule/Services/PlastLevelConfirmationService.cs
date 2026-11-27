@@ -1,18 +1,18 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
@@ -30,7 +30,7 @@ internal sealed class PlastLevelConfirmationService
     private readonly IResourceAccessService _access;
     private readonly ICurrentPermissions _permissions;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly TimeProvider _time;
 
     public PlastLevelConfirmationService(
@@ -38,7 +38,7 @@ internal sealed class PlastLevelConfirmationService
         IResourceAccessService access,
         ICurrentPermissions permissions,
         ICurrentUserContext currentUser,
-        IAuditModule audit,
+        IJournalModule audit,
         TimeProvider time)
     {
         _unitOfWork = unitOfWork;
@@ -65,7 +65,7 @@ internal sealed class PlastLevelConfirmationService
         member!.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(member.PlastLevelHistory);
         member.UpdatedDate = level.ConfirmedAtUtc.Value;
 
-        await SaveAsync(AuditActionRules.Member.LevelConfirmed, member, before, cancellationToken);
+        await SaveAsync(JournalActionRules.Member.LevelConfirmed, member, before, cancellationToken);
         return new ServiceResult<PlastLevelHistoryDto>(ResultType.Success, level.ToDto());
     }
 
@@ -83,7 +83,7 @@ internal sealed class PlastLevelConfirmationService
         member.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(member.PlastLevelHistory);
         member.UpdatedDate = _time.GetUtcNow().UtcDateTime;
 
-        await SaveAsync(AuditActionRules.Member.LevelRejected, member, before, cancellationToken);
+        await SaveAsync(JournalActionRules.Member.LevelRejected, member, before, cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 
@@ -134,8 +134,8 @@ internal sealed class PlastLevelConfirmationService
     private async Task SaveAsync(string action, MemberEntity member, (string Field, object? Value)[] before, CancellationToken cancellationToken)
     {
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Member,
+            new KurinJournalEntryModel(
+                JournalArea.Member,
                 action,
                 member.MemberKey,
                 MemberTrailRules.LabelOf(member),

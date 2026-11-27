@@ -1,11 +1,11 @@
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.ProbesAndBadgesModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 
@@ -153,7 +153,7 @@ public partial class DemoDataSeeder
             progress.CompletedByName = mentor.FullName;
             progress.CompletedByRole = mentorRole;
             AddJournalEntry(
-                person, kurinKey, AuditArea.Probe, AuditActionRules.Probe.Completed, progress.ProbeProgressKey, probe.Title,
+                person, kurinKey, JournalArea.Probe, JournalActionRules.Probe.Completed, progress.ProbeProgressKey, probe.Title,
                 ProbeProgressStatus.InProgress, ProbeProgressStatus.Completed, mentor, mentorRole, completedAt, "Усі точки підписані");
         }
 
@@ -166,7 +166,7 @@ public partial class DemoDataSeeder
             progress.VerifiedByName = verifier.FullName;
             progress.VerifiedByRole = verifierRole;
             AddJournalEntry(
-                person, kurinKey, AuditArea.Probe, AuditActionRules.Probe.Verified, progress.ProbeProgressKey, probe.Title,
+                person, kurinKey, JournalArea.Probe, JournalActionRules.Probe.Verified, progress.ProbeProgressKey, probe.Title,
                 ProbeProgressStatus.Completed, ProbeProgressStatus.Verified, verifier, verifierRole, verifiedAt, "Перевірено на сходинах куреня");
         }
 
@@ -221,7 +221,7 @@ public partial class DemoDataSeeder
             };
             AddSubmittedEntry(progress, person, submittedAt);
             AddJournalEntry(
-                person, kurinKey, AuditArea.Badge, AuditActionRules.Badge.Confirmed, progress.BadgeProgressKey, _catalog.GetBadgeTitle(badgeId),
+                person, kurinKey, JournalArea.Badge, JournalActionRules.Badge.Confirmed, progress.BadgeProgressKey, _catalog.GetBadgeTitle(badgeId),
                 BadgeProgressStatus.Submitted, BadgeProgressStatus.Confirmed, mentor, mentorRole, reviewedAt, note);
             _dbContext.BadgeProgresses.Add(progress);
         }
@@ -269,7 +269,7 @@ public partial class DemoDataSeeder
                 };
                 AddSubmittedEntry(progress, person, submittedAt);
                 AddJournalEntry(
-                    person, kurinKey, AuditArea.Badge, AuditActionRules.Badge.Rejected, progress.BadgeProgressKey, _catalog.GetBadgeTitle(badgeId),
+                    person, kurinKey, JournalArea.Badge, JournalActionRules.Badge.Rejected, progress.BadgeProgressKey, _catalog.GetBadgeTitle(badgeId),
                     BadgeProgressStatus.Submitted, BadgeProgressStatus.Rejected, mentor, mentorRole, reviewedAt, note);
                 _dbContext.BadgeProgresses.Add(progress);
             }
@@ -278,6 +278,6 @@ public partial class DemoDataSeeder
 
     private void AddSubmittedEntry(BadgeProgress progress, DemoMember person, DateTime submittedAt, string? note = null) =>
         AddJournalEntry(
-            person, progress.KurinKey, AuditArea.Badge, AuditActionRules.Badge.Submitted, progress.BadgeProgressKey, _catalog.GetBadgeTitle(progress.BadgeId),
+            person, progress.KurinKey, JournalArea.Badge, JournalActionRules.Badge.Submitted, progress.BadgeProgressKey, _catalog.GetBadgeTitle(progress.BadgeId),
             null, BadgeProgressStatus.Submitted, person, SystemRoleRules.Member, submittedAt, note);
 }

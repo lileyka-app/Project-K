@@ -1,15 +1,15 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
@@ -25,9 +25,9 @@ internal sealed class SetGroupProbeEditionCommandHandler : IRequestHandler<SetGr
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IProbesCatalogService _catalog;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
-    public SetGroupProbeEditionCommandHandler(IUnitOfWork unitOfWork, IProbesCatalogService catalog, IAuditModule audit)
+    public SetGroupProbeEditionCommandHandler(IUnitOfWork unitOfWork, IProbesCatalogService catalog, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _catalog = catalog;
@@ -59,12 +59,12 @@ internal sealed class SetGroupProbeEditionCommandHandler : IRequestHandler<SetGr
         }
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Settings,
-                AuditActionRules.Settings.GroupProbeEditionChanged,
+            new KurinJournalEntryModel(
+                JournalArea.Settings,
+                JournalActionRules.Settings.GroupProbeEditionChanged,
                 group.GroupKey,
                 group.Name,
-                Changes: AuditChangeRules.Of(("probeEdition", TitleOf(offered, group.ProbeEdition), TitleOf(offered, edition))),
+                Changes: JournalChangeRules.Of(("probeEdition", TitleOf(offered, group.ProbeEdition), TitleOf(offered, edition))),
                 KurinKey: group.KurinKey),
             cancellationToken);
 

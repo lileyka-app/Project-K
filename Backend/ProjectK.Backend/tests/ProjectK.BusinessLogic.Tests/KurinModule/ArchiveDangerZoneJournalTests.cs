@@ -1,8 +1,8 @@
 using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Dtos.AuditModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule;
 
@@ -15,15 +15,15 @@ public class ArchiveDangerZoneJournalTests
         var userKey = Guid.NewGuid();
         var kurinKey = Guid.NewGuid();
 
-        var entry = ArchiveDangerZoneService.JournalEntry(AuditActionRules.Archive.DangerZoneEnded, userKey, kurinKey, "reason", "spent");
+        var entry = ArchiveDangerZoneService.JournalEntry(JournalActionRules.Archive.DangerZoneEnded, userKey, kurinKey, "reason", "spent");
 
-        entry.Area.Should().Be(AuditArea.Archive);
-        entry.Action.Should().Be(AuditActionRules.Archive.DangerZoneEnded);
+        entry.Area.Should().Be(JournalArea.Archive);
+        entry.Action.Should().Be(JournalActionRules.Archive.DangerZoneEnded);
         entry.SubjectKey.Should().Be(userKey);
         entry.SubjectLabel.Should().Be("Небезпечний режим");
         entry.SubjectMemberKey.Should().BeNull();
         entry.Note.Should().BeNull();
         entry.KurinKey.Should().Be(kurinKey);
-        entry.Changes.Should().BeEquivalentTo([new AuditChangeDto("reason", null, "spent")]);
+        entry.Changes.Should().BeEquivalentTo([new JournalChangeDto("reason", null, "spent")]);
     }
 }

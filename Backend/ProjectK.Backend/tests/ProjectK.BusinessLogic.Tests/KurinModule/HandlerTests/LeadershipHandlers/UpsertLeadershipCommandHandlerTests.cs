@@ -6,16 +6,16 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.KurinModule.Requests;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.LeadershipHandlers;
 
@@ -431,13 +431,13 @@ public class UpsertLeadershipHandlerTests
         await _handler.Handle(command, CancellationToken.None);
 
         var entry = Assert.Single(_journal.Entries);
-        Assert.Equal(AuditArea.Office, entry.Area);
-        Assert.Equal(AuditActionRules.Office.Assigned, entry.Action);
+        Assert.Equal(JournalArea.Office, entry.Area);
+        Assert.Equal(JournalActionRules.Office.Assigned, entry.Action);
         Assert.Equal(existing.KurinKey, entry.KurinKey);
         Assert.Equal(existing.LeadershipKey, entry.SubjectKey);
         Assert.Equal("Курінний", entry.SubjectLabel);
         Assert.Equal(newMemberKey, entry.SubjectMemberKey);
-        Assert.Equal(new[] { new AuditChangeDto("holder", "Тарас B", "Ореста B") }, entry.Changes);
+        Assert.Equal(new[] { new JournalChangeDto("holder", "Тарас B", "Ореста B") }, entry.Changes);
     }
 
     [Fact]
@@ -451,10 +451,10 @@ public class UpsertLeadershipHandlerTests
         await _handler.Handle(command, CancellationToken.None);
 
         var entry = Assert.Single(_journal.Entries);
-        Assert.Equal(AuditActionRules.Office.Ended, entry.Action);
+        Assert.Equal(JournalActionRules.Office.Ended, entry.Action);
         Assert.Equal("Писар", entry.SubjectLabel);
         Assert.Equal(memberKey, entry.SubjectMemberKey);
-        Assert.Equal(new[] { new AuditChangeDto("holder", "A B", null) }, entry.Changes);
+        Assert.Equal(new[] { new JournalChangeDto("holder", "A B", null) }, entry.Changes);
     }
 
     [Fact]

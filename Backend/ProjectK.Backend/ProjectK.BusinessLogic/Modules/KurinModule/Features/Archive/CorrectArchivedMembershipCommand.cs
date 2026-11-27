@@ -1,17 +1,17 @@
 using FluentValidation;
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -42,10 +42,10 @@ internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
     private readonly ArchiveReachService _reach;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IDuesModule _dues;
 
-    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveReachService reach, IAuditModule audit, IDuesModule dues)
+    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveReachService reach, IJournalModule audit, IDuesModule dues)
     {
         _dues = dues;
         _unitOfWork = unitOfWork;
@@ -85,7 +85,7 @@ internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<
 
         var joinedOn = DateOnly.FromDateTime(membership.JoinedAtUtc);
         var leftOn = DateOnly.FromDateTime(leftAt);
-        var changes = AuditChangeRules.Of(
+        var changes = JournalChangeRules.Of(
             ("kind", membership.Kind, request.Kind),
             ("joinedOn", joinedOn, request.JoinedOn),
             ("leftOn", leftOn, request.LeftOn));
@@ -124,9 +124,9 @@ internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<
 
         var person = (await _members.GetByKeysAsync([membership.MemberKey], cancellationToken)).FirstOrDefault()?.FullName ?? string.Empty;
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Membership,
-                AuditActionRules.Membership.Corrected,
+            new KurinJournalEntryModel(
+                JournalArea.Membership,
+                JournalActionRules.Membership.Corrected,
                 membership.MembershipKey,
                 person,
                 membership.MemberKey,

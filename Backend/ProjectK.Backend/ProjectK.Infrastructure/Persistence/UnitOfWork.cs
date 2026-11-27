@@ -1,9 +1,9 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -14,9 +14,9 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Exceptions;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
-using ProjectK.Infrastructure.Persistence.Repositories.AuditModule;
 using ProjectK.Infrastructure.Persistence.Repositories.DuesModule;
 using ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
+using ProjectK.Infrastructure.Persistence.Repositories.JournalModule;
 using ProjectK.Infrastructure.Persistence.Repositories.KraiModule;
 using ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 using ProjectK.Infrastructure.Persistence.Repositories.MemberModule;
@@ -86,7 +86,7 @@ public class UnitOfWork : IUnitOfWork
 
     private IResourceScopeRepository? _resourceScopes;
     private IKurinReportRepository? _kurinReports;
-    private IKurinAuditRepository? _kurinAudit;
+    private IKurinJournalEntryRepository? _kurinJournalEntries;
     private IKurinJournalRepository? _kurinJournal;
     private IKraiRepository _krais;
 
@@ -143,7 +143,7 @@ public class UnitOfWork : IUnitOfWork
     public IPrivateScoreEntryRepository PrivateScoreEntries => _privateScoreEntries ??= new PrivateScoreEntryRepository(_context);
     public IResourceScopeRepository ResourceScopes => _resourceScopes ??= new ResourceScopeRepository(_context);
     public IKurinReportRepository KurinReports => _kurinReports ??= new KurinReportRepository(_context);
-    public IKurinAuditRepository KurinAudit => _kurinAudit ??= new KurinAuditRepository(_context);
+    public IKurinJournalEntryRepository KurinJournalEntries => _kurinJournalEntries ??= new KurinJournalEntryRepository(_context);
     public IKurinJournalRepository KurinJournal => _kurinJournal ??= new KurinJournalRepository(_context);
 
     public UnitOfWork(AppDbContext context)

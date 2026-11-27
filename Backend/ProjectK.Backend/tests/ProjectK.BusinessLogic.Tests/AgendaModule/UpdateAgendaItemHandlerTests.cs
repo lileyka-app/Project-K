@@ -9,7 +9,7 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule.Requests;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
@@ -17,7 +17,7 @@ using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -122,10 +122,10 @@ public class UpdateAgendaItemHandlerTests
 
         // Measured against the item as it was before the request was written over it: only the end moved.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Agenda.Changed);
+        entry.Action.Should().Be(JournalActionRules.Agenda.Changed);
         entry.SubjectKey.Should().Be(item.AgendaItemKey);
         entry.KurinKey.Should().Be(_kurinKey);
-        entry.Changes.Should().Equal(new AuditChangeDto("end", null, "2026-08-14"));
+        entry.Changes.Should().Equal(new JournalChangeDto("end", null, "2026-08-14"));
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public class UpdateAgendaItemHandlerTests
 
         // Someone the directory cannot name still shows up as a person.
         _journal.Entries.Single().Changes.Should().Equal(
-            new AuditChangeDto("targets", "Весь курінь, Соколи", "Весь курінь, Людина"));
+            new JournalChangeDto("targets", "Весь курінь, Соколи", "Весь курінь, Людина"));
     }
 
     // Switching «кожному окремо» to a shared mode after someone moved their part would silently drop it.

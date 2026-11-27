@@ -1,12 +1,12 @@
 using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 
@@ -23,9 +23,9 @@ internal sealed class SetAgendaArchivePolicyCommandHandler : IRequestHandler<Set
     public const string Label = "Архів задач";
 
     private readonly IUnitOfWork _uow;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
-    public SetAgendaArchivePolicyCommandHandler(IUnitOfWork uow, IAuditModule audit)
+    public SetAgendaArchivePolicyCommandHandler(IUnitOfWork uow, IJournalModule audit)
     {
         _uow = uow;
         _audit = audit;
@@ -44,7 +44,7 @@ internal sealed class SetAgendaArchivePolicyCommandHandler : IRequestHandler<Set
             return KurinErrors.NotFound<AgendaArchivePolicyDto>();
         }
 
-        var changes = AuditChangeRules.Of(
+        var changes = JournalChangeRules.Of(
             ("autoArchiveAfterDays", kurin.TaskAutoArchiveAfterDays, request.AutoArchiveAfterDays),
             ("purgeAfterDays", kurin.TaskArchivePurgeAfterDays, request.PurgeAfterDays));
 
@@ -53,7 +53,7 @@ internal sealed class SetAgendaArchivePolicyCommandHandler : IRequestHandler<Set
         if (changes.Count > 0)
         {
             await _audit.RecordAsync(
-                new AuditModel(AuditArea.Settings, AuditActionRules.Settings.ArchivePolicyChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
+                new KurinJournalEntryModel(JournalArea.Settings, JournalActionRules.Settings.ArchivePolicyChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
                 cancellationToken);
         }
 

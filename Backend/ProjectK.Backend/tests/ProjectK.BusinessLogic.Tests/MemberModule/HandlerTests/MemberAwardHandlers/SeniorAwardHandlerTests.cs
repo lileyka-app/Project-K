@@ -246,7 +246,7 @@ _currentUser.Object, _directory.Object, _access.Object,
         _honours.Setup(h => h.GetById("orden-sv-yuriia-sribla"))
             .Returns(new CatalogHonourDto("orden-sv-yuriia-sribla", HonourKind.Award, "Орден святого Юрія в сріблі", "orden-sv-yuriia", "usp", 1, ""));
         await Record("orden-sv-yuriia-bronza");
-        _journal.Entries.Single().Changes.Should().Contain(new Common.Dtos.AuditModule.AuditChangeDto("award", null, "Орден святого Юрія в бронзі"));
+        _journal.Entries.Single().Changes.Should().Contain(new Common.Dtos.JournalModule.JournalChangeDto("award", null, "Орден святого Юрія в бронзі"));
 
         await Upsert().Handle(new UpsertMemberAwardCommand
         {
@@ -257,7 +257,7 @@ _currentUser.Object, _directory.Object, _access.Object,
         }, CancellationToken.None);
 
         _journal.Entries.Single().Changes.Should().Equal(
-            new Common.Dtos.AuditModule.AuditChangeDto("award", "Орден святого Юрія в бронзі", "Орден святого Юрія в сріблі"));
+            new Common.Dtos.JournalModule.JournalChangeDto("award", "Орден святого Юрія в бронзі", "Орден святого Юрія в сріблі"));
         _journal.Entries.SelectMany(e => e.Changes).Should().NotContain(c => c.Field == "catalogId");
     }
 

@@ -1,17 +1,17 @@
 using FluentValidation;
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Exceptions;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
@@ -27,9 +27,9 @@ internal sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurin
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinTagVisibility _visibility;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
-    public UpsertKurinTagCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IAuditModule audit)
+    public UpsertKurinTagCommandHandler(IUnitOfWork uow, IKurinTagVisibility visibility, IJournalModule audit)
     {
         _uow = uow;
         _visibility = visibility;
@@ -65,8 +65,8 @@ internal sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurin
             tag = new KurinTag { KurinKey = request.KurinKey, Name = name, ColorHex = color };
             _uow.KurinTags.Create(tag, cancellationToken);
             await _audit.RecordAsync(
-                new AuditModel(AuditArea.Tag, AuditActionRules.Tag.Created, tag.KurinTagKey, name,
-                    Changes: AuditChangeRules.Added(("name", name), ("color", color)), KurinKey: request.KurinKey),
+                new KurinJournalEntryModel(JournalArea.Tag, JournalActionRules.Tag.Created, tag.KurinTagKey, name,
+                    Changes: JournalChangeRules.Added(("name", name), ("color", color)), KurinKey: request.KurinKey),
                 cancellationToken);
         }
         else
@@ -78,14 +78,14 @@ internal sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurin
             }
 
             tag = existing;
-            var changes = AuditChangeRules.Of(("name", tag.Name, name), ("color", tag.ColorHex, color));
+            var changes = JournalChangeRules.Of(("name", tag.Name, name), ("color", tag.ColorHex, color));
             tag.Name = name;
             tag.ColorHex = color;
             tag.UpdatedDate = DateTime.UtcNow;
             if (changes.Count > 0)
             {
                 await _audit.RecordAsync(
-                    new AuditModel(AuditArea.Tag, AuditActionRules.Tag.Changed, tag.KurinTagKey, name, Changes: changes, KurinKey: request.KurinKey),
+                    new KurinJournalEntryModel(JournalArea.Tag, JournalActionRules.Tag.Changed, tag.KurinTagKey, name, Changes: changes, KurinKey: request.KurinKey),
                     cancellationToken);
             }
         }

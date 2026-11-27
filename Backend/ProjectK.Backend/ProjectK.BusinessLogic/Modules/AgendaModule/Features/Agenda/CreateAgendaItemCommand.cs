@@ -2,7 +2,7 @@ using FluentValidation;
 using MediatR;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
@@ -10,12 +10,12 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule.Requests;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.AgendaModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
@@ -49,7 +49,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
     private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly AgendaTargetNameService _targetNames;
     private readonly AgendaNotificationRecipientService _recipients;
 
@@ -62,7 +62,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
         IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
-        IAuditModule audit, AgendaTargetNameService targetNames, AgendaNotificationRecipientService recipients)
+        IJournalModule audit, AgendaTargetNameService targetNames, AgendaNotificationRecipientService recipients)
     {
         _uow = uow;
         _memberships = memberships;
@@ -129,12 +129,12 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
         var targets = AgendaTrailRules.TargetsOf(item);
         var names = await _targetNames.LoadAsync(item.KurinKey, targets, cancellationToken);
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Agenda,
-                AuditActionRules.Agenda.Created,
+            new KurinJournalEntryModel(
+                JournalArea.Agenda,
+                JournalActionRules.Agenda.Created,
                 item.AgendaItemKey,
                 item.Title,
-                Changes: AuditChangeRules.Added([.. AgendaTrailRules.Of(item), (AgendaTrailRules.Targets, names.Describe(targets))]),
+                Changes: JournalChangeRules.Added([.. AgendaTrailRules.Of(item), (AgendaTrailRules.Targets, names.Describe(targets))]),
                 KurinKey: item.KurinKey),
             cancellationToken);
 

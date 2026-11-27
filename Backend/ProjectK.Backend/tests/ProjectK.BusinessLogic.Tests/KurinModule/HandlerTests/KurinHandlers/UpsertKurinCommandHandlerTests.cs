@@ -9,14 +9,14 @@ using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.KurinHandlers;
@@ -301,10 +301,10 @@ public class UpsertKurinHandlerTests
         testKurin.Stanytsia.Should().Be("Lviv");
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Settings);
-        entry.Action.Should().Be(AuditActionRules.Settings.KurinChanged);
+        entry.Area.Should().Be(JournalArea.Settings);
+        entry.Action.Should().Be(JournalActionRules.Settings.KurinChanged);
         entry.KurinKey.Should().Be(kurinKey);
-        entry.Changes.Should().Equal(new AuditChangeDto("stanytsia", null, "Lviv"));
+        entry.Changes.Should().Equal(new JournalChangeDto("stanytsia", null, "Lviv"));
     }
 
     [Fact]
@@ -319,8 +319,8 @@ public class UpsertKurinHandlerTests
         await _handler.Handle(new UpsertKurinCommand(kurinKey, 48, profileVerificationEnabled: true), default);
 
         _journal.Entries.Should().ContainSingle().Which.Changes.Should().Equal(
-            new AuditChangeDto("number", "47", "48"),
-            new AuditChangeDto("profileVerificationEnabled", "false", "true"));
+            new JournalChangeDto("number", "47", "48"),
+            new JournalChangeDto("profileVerificationEnabled", "false", "true"));
     }
 
     [Fact]

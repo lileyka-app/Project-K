@@ -1,8 +1,8 @@
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Entities.AuditModule;
+using ProjectK.Common.Entities.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 
@@ -16,24 +16,24 @@ internal static class ProgressTrailRules
 {
     private static readonly Dictionary<string, (string Action, ProbeProgressStatus To)> ProbeActions = new(StringComparer.Ordinal)
     {
-        [AuditActionRules.Probe.Started] = ("InProgress", ProbeProgressStatus.InProgress),
-        [AuditActionRules.Probe.Completed] = ("Completed", ProbeProgressStatus.Completed),
-        [AuditActionRules.Probe.Verified] = ("Verified", ProbeProgressStatus.Verified),
-        [AuditActionRules.Probe.Unverified] = ("Unverify", ProbeProgressStatus.Completed),
-        [AuditActionRules.Probe.Reopened] = ("Unsign", ProbeProgressStatus.InProgress)
+        [JournalActionRules.Probe.Started] = ("InProgress", ProbeProgressStatus.InProgress),
+        [JournalActionRules.Probe.Completed] = ("Completed", ProbeProgressStatus.Completed),
+        [JournalActionRules.Probe.Verified] = ("Verified", ProbeProgressStatus.Verified),
+        [JournalActionRules.Probe.Unverified] = ("Unverify", ProbeProgressStatus.Completed),
+        [JournalActionRules.Probe.Reopened] = ("Unsign", ProbeProgressStatus.InProgress)
     };
 
     private static readonly Dictionary<string, (string Action, BadgeProgressStatus To)> BadgeActions = new(StringComparer.Ordinal)
     {
-        [AuditActionRules.Badge.Submitted] = ("Submitted", BadgeProgressStatus.Submitted),
-        [AuditActionRules.Badge.Resubmitted] = ("Resubmitted", BadgeProgressStatus.Submitted),
-        [AuditActionRules.Badge.Confirmed] = ("Confirmed", BadgeProgressStatus.Confirmed),
-        [AuditActionRules.Badge.Rejected] = ("Rejected", BadgeProgressStatus.Rejected),
-        [AuditActionRules.Badge.ConfirmationRemoved] = ("RemovedConfirmed", BadgeProgressStatus.Rejected)
+        [JournalActionRules.Badge.Submitted] = ("Submitted", BadgeProgressStatus.Submitted),
+        [JournalActionRules.Badge.Resubmitted] = ("Resubmitted", BadgeProgressStatus.Submitted),
+        [JournalActionRules.Badge.Confirmed] = ("Confirmed", BadgeProgressStatus.Confirmed),
+        [JournalActionRules.Badge.Rejected] = ("Rejected", BadgeProgressStatus.Rejected),
+        [JournalActionRules.Badge.ConfirmationRemoved] = ("RemovedConfirmed", BadgeProgressStatus.Rejected)
     };
 
     /// <summary>The status changes of one проба, oldest first, out of <paramref name="journal"/>.</summary>
-    public static IReadOnlyCollection<ProbeProgressAuditEventDto> ForProbe(Guid probeProgressKey, IEnumerable<KurinAuditEvent> journal) =>
+    public static IReadOnlyCollection<ProbeProgressAuditEventDto> ForProbe(Guid probeProgressKey, IEnumerable<KurinJournalEntry> journal) =>
         journal
             .Where(entry => entry.SubjectKey == probeProgressKey && ProbeActions.ContainsKey(entry.Action))
             .OrderBy(entry => entry.OccurredAtUtc)
@@ -42,7 +42,7 @@ internal static class ProgressTrailRules
                 var (action, to) = ProbeActions[entry.Action];
                 var status = StatusChange(entry);
                 return new ProbeProgressAuditEventDto(
-                    entry.KurinAuditEventKey,
+                    entry.KurinJournalEntryKey,
                     Parse<ProbeProgressStatus>(status?.From),
                     Parse<ProbeProgressStatus>(status?.To) ?? to,
                     action,
@@ -55,7 +55,7 @@ internal static class ProgressTrailRules
             .ToList();
 
     /// <summary>The status changes of one вмілість, oldest first, out of <paramref name="journal"/>.</summary>
-    public static IReadOnlyCollection<BadgeProgressAuditEventDto> ForBadge(Guid badgeProgressKey, IEnumerable<KurinAuditEvent> journal) =>
+    public static IReadOnlyCollection<BadgeProgressAuditEventDto> ForBadge(Guid badgeProgressKey, IEnumerable<KurinJournalEntry> journal) =>
         journal
             .Where(entry => entry.SubjectKey == badgeProgressKey && BadgeActions.ContainsKey(entry.Action))
             .OrderBy(entry => entry.OccurredAtUtc)
@@ -64,7 +64,7 @@ internal static class ProgressTrailRules
                 var (action, to) = BadgeActions[entry.Action];
                 var status = StatusChange(entry);
                 return new BadgeProgressAuditEventDto(
-                    entry.KurinAuditEventKey,
+                    entry.KurinJournalEntryKey,
                     Parse<BadgeProgressStatus>(status?.From),
                     Parse<BadgeProgressStatus>(status?.To) ?? to,
                     action,
@@ -76,7 +76,7 @@ internal static class ProgressTrailRules
             })
             .ToList();
 
-    private static AuditChangeDto? StatusChange(KurinAuditEvent entry) =>
+    private static JournalChangeDto? StatusChange(KurinJournalEntry entry) =>
         entry.Changes.FirstOrDefault(change => string.Equals(change.Field, "status", StringComparison.Ordinal));
 
     private static TStatus? Parse<TStatus>(string? value) where TStatus : struct, Enum =>

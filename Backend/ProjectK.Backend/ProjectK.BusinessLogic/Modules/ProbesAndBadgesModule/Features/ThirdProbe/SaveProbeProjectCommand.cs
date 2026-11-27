@@ -2,18 +2,18 @@ using MediatR;
 using ProjectK.BusinessLogic.Behaviors;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.Shared;
 
@@ -54,7 +54,7 @@ internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbe
     private readonly IProbesAndBadgesAccessService _access;
     private readonly IPhotoService _photos;
     private readonly ICurrentMember _actors;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IProbeCatalogService _probes;
     private readonly IThirdProbeService _reader;
     private readonly ProbeProjectWriteService _writes;
@@ -64,7 +64,7 @@ internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbe
         IProbesAndBadgesAccessService access,
         IPhotoService photos,
         ICurrentMember actors,
-        IAuditModule audit,
+        IJournalModule audit,
         IProbeCatalogService probes,
         IThirdProbeService reader, ProbeProjectWriteService writes)
     {
@@ -157,7 +157,7 @@ internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbe
                 ProbesAndBadgesErrors.TooManyShared, $"At most {ProbeProjectRules.MaxSharedMainProjects} of the main projects may be shared.");
         }
 
-        var actor = await _actors.ActorAsync(cancellationToken);
+        var actor = await _actors.AuthorAsync(cancellationToken);
         Apply(project, input);
         project.UpdatedDate = DateTime.UtcNow;
         project.UpdatedByUserKey = actor.UserKey;
@@ -172,13 +172,13 @@ internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbe
         }
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Probe,
-                isNew ? AuditActionRules.Probe.ProjectAdded : AuditActionRules.Probe.ProjectEdited,
+            new KurinJournalEntryModel(
+                JournalArea.Probe,
+                isNew ? JournalActionRules.Probe.ProjectAdded : JournalActionRules.Probe.ProjectEdited,
                 project.ProbeProjectKey,
-                ProgressAuditRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
+                ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
                 request.MemberKey,
-                isNew ? AuditChangeRules.Added(("project", project.Title)) : AuditChangeRules.Of(("project", titleBefore, project.Title))),
+                isNew ? JournalChangeRules.Added(("project", project.Title)) : JournalChangeRules.Of(("project", titleBefore, project.Title))),
             cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);

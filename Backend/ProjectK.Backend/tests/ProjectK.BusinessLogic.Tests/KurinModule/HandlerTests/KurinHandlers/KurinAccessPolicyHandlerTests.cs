@@ -10,11 +10,11 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.IdentityModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.KurinHandlers;
 
@@ -118,8 +118,8 @@ public class KurinAccessPolicyHandlerTests
 
         // One change per cell that moved, from the reach it had to the new one; filed under the kurin.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Settings);
-        entry.Action.Should().Be(AuditActionRules.Settings.AccessPolicyChanged);
+        entry.Area.Should().Be(JournalArea.Settings);
+        entry.Action.Should().Be(JournalActionRules.Settings.AccessPolicyChanged);
         entry.KurinKey.Should().Be(_kurin.KurinKey);
         entry.SubjectLabel.Should().Be(SetKurinAccessPolicyCommandHandler.Label);
         entry.Changes.Should().HaveCount(2).And.OnlyContain(change => change.From != null && !change.Redacted);

@@ -96,7 +96,7 @@ flowchart TB
 | `DuesModule` | 6 · 22 · 4,1 тис. | вкладка: ставки, нарахування, операції гурткової й курінної каси, баланс людини; у старшому курені (без гуртків) рахунок людини в касі куреня (нарахування з `GroupKey = null`), ставки за тегом (`KurinDuesRate.TagKey`, тег запамʼятовує `DuesCharge.RateTagKey`, несплачений квартал переоцінюється), там платить і провід; статті для краю й передачі просто краю; годинник кварталів і формат чисел краю (`DuesKrai`); пільги краю, надані людям, і звіт, скільки вони зняли (`GetKraiConcessionReportQuery`, віддає `KraiController`); «моя вкладка» на головній. Передачі й записи, які чекають підтвердження, віддає в обовʼязки двері `DuesModule` |
 | `ScoreModule` | 7 · 22 · 3,2 тис. | точкування: присутність на подіях, бали вручну й автоматично, таблиця гуртків, книга КВ. Події, їхні повторення й категорії бере з `IAgendaModule` (`AgendaEventSummaryModel`, `AgendaEventOccurrenceModel`, `AgendaCategorySummaryModel`), а не з таблиць агенди; «мої бали» на головній. Події без відміченої присутності віддає в обовʼязки через двері `IScoreModule.GetDutiesAsync` (`ScoreDutyService`). Перший модуль на шаблоні: двері `ScoreModule`, `Services/` (`ScoreAccessService`, `ScoreBookService`, `ScoreTrailService`…), `Rules/`, `Models/`, `EventHandlers/`, усе крім запитів — `internal` |
 | `KraiModule` | 2 · 11 · 1,2 тис. | краї й профілі країв: які вмілості бачать курені, валюта, часовий пояс, формат чисел, поля картки, куди курені передають вкладку і які пільги дає край; ревізії профілю й відновлення давнішої; які поля прибирає зі своєї картки курінь. Додати й перейменувати край (`CreateKraiCommand`, `RenameKraiCommand`), публічний список для форми заявки (`GetKraiNamesQuery`); 28 країв засіває міграція |
-| `AuditModule` | 1 · 1 · 0,3 тис. | журнал дій куреня: хто, що й коли змінив (`KurinAuditEvent`). Інші модулі пишуть у нього через `IAuditModule` перед своїм `SaveChanges`, читають — через `IUnitOfWork.KurinJournal`; таблицю бачить лише цей модуль |
+| `JournalModule` | 1 · 1 · 0,3 тис. | журнал дій куреня: хто, що й коли змінив (`KurinJournalEntry`). Інші модулі пишуть у нього через `IJournalModule` перед своїм `SaveChanges`, читають — через `IUnitOfWork.KurinJournal`; таблицю бачить лише цей модуль |
 
 У `API/Controllers/` є ще три теки без двійника в `BusinessLogic`: `DemoModule`, `DevModule` і
 `TestModule` — контролери, які існують лише в окремих середовищах і беруть запити з `IdentityModule`.
@@ -200,7 +200,7 @@ BusinessLogic/Modules/<M>/
 | `IBadgesCatalogService`, `IProbesCatalogService`, `IHonoursCatalogService` | каталог | фіксовані довідники вмілостей, проб і відзначень |
 | `IDuesModule` | вкладка | які квартали закриті без боргу (для точкування) |
 | `IKraiModule` | край | профіль краю чи куреня з усіма значеннями: вмілості, валюта, пояс, формат чисел, поля картки, вкладка (куди передають, пільги) |
-| `IKurinJournalRepository` | журнал | записи журналу дій за предметами (історія на картці проби й вмілості) і сторінка журналу з фільтрами; на `IUnitOfWork.KurinJournal`; читати його поза журналом можуть лише проби й вмілості (`AuditBoundaryRules`) |
+| `IKurinJournalRepository` | журнал | записи журналу дій за предметами (історія на картці проби й вмілості) і сторінка журналу з фільтрами; на `IUnitOfWork.KurinJournal`; читати його поза журналом можуть лише проби й вмілості (`JournalBoundaryRules`) |
 
 Контракти запису:
 
@@ -259,7 +259,7 @@ BusinessLogic/Modules/<M>/
 | `Session` | сесія | вхід на одному пристрої | `UserRefreshToken` (таблиця лишається) |
 | `Role` (`UserRole`) | роль системи | адміністратор / користувач — не роль у курені | |
 | `Viewer` | — | той, хто зараз дивиться, з його правами: гурток, теги, чи бачить увесь курінь. Будується раз на запит; від нього залежить, що видно | |
-| `Author` | «хто зробив» у журналі | акаунт, імʼя й роль, якою дію дозволено | `AuditActorModel` |
+| `Author` | «хто зробив» у журналі | акаунт, імʼя й роль, якою дію дозволено — `JournalAuthorModel`; поля `Actor…` у сутностях і DTO лишаються, бо це колонки й JSON | |
 | `Waitlist` | заявка на курінь | заява людини відкрити курінь | |
 | `AccountInvitation` | лист активації | посилання, щоб завести акаунт | `Invitation` (плутається з запрошенням до куреня) |
 
@@ -284,7 +284,7 @@ BusinessLogic/Modules/<M>/
 | `Capability` | право в курені, налаштоване куренем | `KurinCapability` | |
 | `Scope` | межа права: своє / свій гурток / увесь курінь | | `AccessScope`, `CapabilityReach`, `…Reach` |
 | `Archive` | архів куреня | колишні ролі, членства, розформовані гуртки | |
-| `Journal` | журнал дій куреня | | `KurinAuditEvent`, `Audit…` |
+| `Journal` | журнал дій куреня | | |
 | `History` | історія змін одного запису | як `PlastLevelHistory` | `Trail` (`ScoreTrailEvent`), `DuesEntryEvent` |
 | `Planning` | планування (зустріч КВ) | `PlanningSession`, `PlanningParticipant` | |
 | `Duty` | обовʼязок — що чекає на провід | «Мої обовʼязки» | |
@@ -497,7 +497,7 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 |---|---|---|
 | База | SQL Server, EF Core 10, міграції в збірці. Модель — по класу `IEntityTypeConfiguration` на сутність, `AppDbContext` бере їх зі збірки | `Infrastructure/Persistence`, `Infrastructure/Persistence/Configurations/<Module>`, `Infrastructure/Persistence/Migrations` |
 | Інтерсептори збереження | правила, які мають спрацювати на кожному збереженні, хоч би хто зберігав: публічний код нового члена (`MemberPublicIdInterceptor`) і гуртки членства для архіву (`MembershipGroupPeriodInterceptor`). Підключає їх `AddAppDbContextInterceptors` — у хості, у фабриці для `dotnet ef` і в тестах | `Infrastructure/Persistence/Interceptors` |
-| Доступ до даних | репозиторії поверх `BaseEntityRepository<T>`, по теці на модуль, лише через один `IUnitOfWork` (`KurinAudit` пише журнал, `KurinJournal` читає; модуль бере тільки свої репозиторії — `Modules_ShouldUseOnlyTheirOwnRepositories`). Його реалізує один `UnitOfWork` на запит, тож зміна й запис журналу комітяться одним `SaveChanges`. Транзакцію на весь запит дає `TransactionBehavior` для `ITransactionalRequest` | `Infrastructure/Persistence/Repositories/<Module>`, `Infrastructure/Persistence/UnitOfWork.cs` |
+| Доступ до даних | репозиторії поверх `BaseEntityRepository<T>`, по теці на модуль, лише через один `IUnitOfWork` (`KurinJournalEntries` пише журнал, `KurinJournal` читає; модуль бере тільки свої репозиторії — `Modules_ShouldUseOnlyTheirOwnRepositories`). Його реалізує один `UnitOfWork` на запит, тож зміна й запис журналу комітяться одним `SaveChanges`. Транзакцію на весь запит дає `TransactionBehavior` для `ITransactionalRequest` | `Infrastructure/Persistence/Repositories/<Module>`, `Infrastructure/Persistence/UnitOfWork.cs` |
 | Сховища | сесії й посилання на календар — `RefreshTokenStoreService`, `CalendarFeedStore`; каталог у памʼяті — `CatalogStore`. Стан у памʼяті процесу тримає модуль, якому він належить: позначки зміни прав (`AccessChangeStore`), живі зони небезпечного режиму архіву (`ArchiveDangerZoneStore`) | `Infrastructure/Persistence/Repositories/<Module>` (`RefreshTokenStoreService`, `CalendarFeedStore`), `Infrastructure/Integrations/Catalog` (`CatalogStore`); `BusinessLogic/Modules/<Module>/Services` |
 | Сесії | рядок на кожен вхід (`IRefreshTokenStoreService`); вихід обриває одну, зміна пароля, підтверджена зміна пошти й призупинення акаунта адміністратором — усі; призупинений (`OnboardingStatus.Suspended`) не проходить ні вхід, ні другий фактор, ні оновлення токена. Перемикач акаунтів тримає сесії інших акаунтів цього браузера в httpOnly-cookie `savedSessions` (`SavedSessionsCookie`, до 5, по одній на акаунт): `login?addAccount=true` відкладає поточну, `auth/accounts/switch` міняє місцями, вихід обриває всі. Зміна безпеки (`RefreshTokenInvalidationService`) публікує `AccountSessionsEnded`; з неї агенда вимикає посилання на календар (`ICalendarFeedStore`, лише хеш токена) і кладе сповіщення в дзвіночок | `Infrastructure/Persistence/Repositories/IdentityModule`, `API/Security` |
 | Календар назовні | ICS-файл за секретним посиланням `GET /api/calendar/feed/{token}.ics` — анонімно, бо Google, Apple й Outlook забирають його зі своїх серверів без cookie; ліміт `CalendarFeedLimit` рахує за посиланням, не за IP. Свій серіалізатор RFC 5545 (`IcsRules`), повтори розгорнуті на сервері (`AgendaRecurrenceRules`), тож у файлі ні RRULE, ні VTIMEZONE. Вимкнене посилання 90 днів віддає подію-повідомлення замість мовчання | `AgendaModule/Features/CalendarFeed`, `API/Controllers/AgendaModule/CalendarFeedController` |
@@ -511,7 +511,7 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 | Телеметрія | раз на добу анонімний пінг сервісу статусу (`Telemetry:Endpoint`): id інсталяції, версія, коди країв, кількості, запити й 5xx; у відповідь — останній реліз. Увімкнена в `Production` і `SelfHost` (`Telemetry:Enabled`) | `Infrastructure/Integrations/Telemetry`, `API/Middleware/TelemetryCountingMiddleware` |
 
 Фонові служби лежать в одній теці, `Infrastructure/BackgroundServices/`: прибирання аудиту
-(`AuditCleanupBackgroundService`), закінчення строку пересторог (`MemberWarningExpiryBackgroundService`),
+(`JournalCleanupBackgroundService`), закінчення строку пересторог (`MemberWarningExpiryBackgroundService`),
 прибирання осиротілих фото (`OrphanPhotoCleanupBackgroundService`), архів задач — зроблені в архів і
 давні архівні геть, за строками кожного куреня (`AgendaArchiveBackgroundService`), оновлення каталогу
 щогодини (`CatalogSyncBackgroundService`, `Catalog:RefreshMinutes`), щоденний пінг телеметрії
@@ -647,7 +647,7 @@ swagger tofile --output swagger.json Backend/ProjectK.Backend/ProjectK.API/bin/R
 | `ProjectK.BusinessLogic.Tests` | хендлери: доменні рішення |
 | `ProjectK.Infrastructure.Tests` | репозиторії, сховища |
 | `ProjectK.API.Tests` | контролери, серіалізація, **і вся авторизація** — матриця політик, ресурсні перевірки, анонімний доступ |
-| `ProjectK.Architecture.Tests` | межі й розкладка: залежності шарів (`LayerRules`), імена запитів і хендлерів, а ще `sealed` на запитах, хендлерах, обробниках подій і валідаторах (`NamingRules`), чужі репозиторії й сутності мембера, події замість прямих викликів (`MemberBoundaryRules`), модулі не називають хендлерів, служб і кодів помилок одне одного, а сутності не мають навігацій у чужий модуль (`ModuleBoundaryRules`), таблиця журналу (`AuditBoundaryRules`), розкладка модулів і зрізів (`LayoutRules`), контролери (`ApiRules`), десять видів `Common` і теки кожного проєкту (`ProjectLayoutRules`, `CommonRules`), закінчення-ролі назв і static-класів (`RoleRules`), шаблон модуля й `internal` усередині (`ModuleShapeRules`), двері модулів і один UoW (`ContractRules`), мапінг без AutoMapper (`MappingRules`), репозиторії лише через UoW (`RepositoryRules`), коди помилок з каталогу модуля — і в хендлерах, і в контролерах (`ErrorRules`) |
+| `ProjectK.Architecture.Tests` | межі й розкладка: залежності шарів (`LayerRules`), імена запитів і хендлерів, а ще `sealed` на запитах, хендлерах, обробниках подій і валідаторах (`NamingRules`), чужі репозиторії й сутності мембера, події замість прямих викликів (`MemberBoundaryRules`), модулі не називають хендлерів, служб і кодів помилок одне одного, а сутності не мають навігацій у чужий модуль (`ModuleBoundaryRules`), таблиця журналу (`JournalBoundaryRules`), розкладка модулів і зрізів (`LayoutRules`), контролери (`ApiRules`), десять видів `Common` і теки кожного проєкту (`ProjectLayoutRules`, `CommonRules`), закінчення-ролі назв і static-класів (`RoleRules`), шаблон модуля й `internal` усередині (`ModuleShapeRules`), двері модулів і один UoW (`ContractRules`), мапінг без AutoMapper (`MappingRules`), репозиторії лише через UoW (`RepositoryRules`), коди помилок з каталогу модуля — і в хендлерах, і в контролерах (`ErrorRules`) |
 | `ProjectK.LoadTests` | навантаження |
 | `Frontend/.../e2e` | Playwright проти docker-стека |
 

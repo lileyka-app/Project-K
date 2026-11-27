@@ -1,15 +1,15 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
@@ -25,7 +25,7 @@ internal sealed class SwapSpareProjectCommandHandler : IRequestHandler<SwapSpare
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IProbesAndBadgesAccessService _access;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IProbeCatalogService _probes;
     private readonly IThirdProbeService _reader;
     private readonly ProbeProjectWriteService _writes;
@@ -33,7 +33,7 @@ internal sealed class SwapSpareProjectCommandHandler : IRequestHandler<SwapSpare
     public SwapSpareProjectCommandHandler(
         IUnitOfWork unitOfWork,
         IProbesAndBadgesAccessService access,
-        IAuditModule audit,
+        IJournalModule audit,
         IProbeCatalogService probes,
         IThirdProbeService reader, ProbeProjectWriteService writes)
     {
@@ -72,13 +72,13 @@ internal sealed class SwapSpareProjectCommandHandler : IRequestHandler<SwapSpare
         main.IsSpare = true;
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Probe,
-                AuditActionRules.Probe.ProjectsSwapped,
+            new KurinJournalEntryModel(
+                JournalArea.Probe,
+                JournalActionRules.Probe.ProjectsSwapped,
                 spare.ProbeProjectKey,
-                ProgressAuditRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
+                ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
                 request.MemberKey,
-                AuditChangeRules.Of(("project", main.Title, spare.Title))),
+                JournalChangeRules.Of(("project", main.Title, spare.Title))),
             cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);

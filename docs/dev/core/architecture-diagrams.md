@@ -33,7 +33,7 @@ flowchart TB
         DUES["DuesModule"]
         SCORE["ScoreModule"]
         KRAI["KraiModule"]
-        AUDIT["AuditModule"]
+        AUDIT["JournalModule"]
         HTTP --> IDENTITY & KURIN & MEMBER & AGENDA & PB
         HTTP --> NOTIF & DUES & SCORE & KRAI & AUDIT
     end
@@ -132,7 +132,7 @@ flowchart TB
         direction LR
         ENT["Entities<br/>Member · Membership · Kurin · Group · AgendaItem …"]
         IFACE["Contracts<br/>IUnitOfWork · IEmailService · IPhotoService …"]
-        CONTRACTS["Двері модулів<br/>IMemberModule · IKurinModule · IAgendaModule · IDuesModule · IScoreModule<br/>IProbesAndBadgesModule · IKraiModule · IAuditModule · INotificationsModule · IIdentityModule<br/>про запит: ICurrentMember · ICurrentUserContext"]
+        CONTRACTS["Двері модулів<br/>IMemberModule · IKurinModule · IAgendaModule · IDuesModule · IScoreModule<br/>IProbesAndBadgesModule · IKraiModule · IJournalModule · INotificationsModule · IIdentityModule<br/>про запит: ICurrentMember · ICurrentUserContext"]
         KINDS["Dtos · Records · Events<br/>Enums · Rules · Options"]
     end
 

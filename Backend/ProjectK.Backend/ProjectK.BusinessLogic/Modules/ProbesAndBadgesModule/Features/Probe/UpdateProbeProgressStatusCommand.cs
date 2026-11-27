@@ -1,21 +1,21 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
@@ -41,7 +41,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentMember _actors;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IKurinJournalRepository _journal;
     private readonly IProbeCatalogService _probesCatalogReader;
     private readonly IResourceAccessService _access;
@@ -51,7 +51,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         ICurrentMember actors,
-        IAuditModule audit,
+        IJournalModule audit,
         IProbeCatalogService probesCatalogReader,
         IResourceAccessService access,
         IMemberProbeLineService line)
@@ -131,20 +131,20 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
         }
 
         var now = DateTime.UtcNow;
-        var actor = await _actors.ActorAsync(cancellationToken);
+        var actor = await _actors.AuthorAsync(cancellationToken);
 
         progress.Status = request.Status;
 
         ApplyStatusSideEffects(progress, currentStatus, request.Status, now, actor.UserKey, actor.Name, actor.Role);
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Probe,
+            new KurinJournalEntryModel(
+                JournalArea.Probe,
                 JournalAction(currentStatus, request.Status),
                 progress.ProbeProgressKey,
-                ProgressAuditRules.Probe(_probesCatalogReader.GetGroupedProbeById(progress.ProbeId), progress.ProbeId),
+                ProgressJournalRules.Probe(_probesCatalogReader.GetGroupedProbeById(progress.ProbeId), progress.ProbeId),
                 request.MemberKey,
-                AuditChangeRules.Of(("status", currentStatus, request.Status)),
+                JournalChangeRules.Of(("status", currentStatus, request.Status)),
                 request.Note),
             cancellationToken);
 
@@ -229,10 +229,10 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
 
     private static string JournalAction(ProbeProgressStatus currentStatus, ProbeProgressStatus targetStatus) => targetStatus switch
     {
-        ProbeProgressStatus.Completed when currentStatus == ProbeProgressStatus.Verified => AuditActionRules.Probe.Unverified,
-        ProbeProgressStatus.Completed => AuditActionRules.Probe.Completed,
-        ProbeProgressStatus.Verified => AuditActionRules.Probe.Verified,
-        _ => AuditActionRules.Probe.Started
+        ProbeProgressStatus.Completed when currentStatus == ProbeProgressStatus.Verified => JournalActionRules.Probe.Unverified,
+        ProbeProgressStatus.Completed => JournalActionRules.Probe.Completed,
+        ProbeProgressStatus.Verified => JournalActionRules.Probe.Verified,
+        _ => JournalActionRules.Probe.Started
     };
 
     private static void ApplyStatusSideEffects(

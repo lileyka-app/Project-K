@@ -1,19 +1,19 @@
 using FluentValidation;
 using MediatR;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
@@ -42,7 +42,7 @@ internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<Review
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly ICurrentMember _actors;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IKurinJournalRepository _journal;
     private readonly IBadgeCatalogService _badges;
 
@@ -52,7 +52,7 @@ internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<Review
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         ICurrentMember actors,
-        IAuditModule audit,
+        IJournalModule audit,
         IBadgeCatalogService badges)
     {
         _unitOfWork = unitOfWork;
@@ -92,7 +92,7 @@ internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<Review
         }
 
         var now = DateTime.UtcNow;
-        var actor = await _actors.ActorAsync(cancellationToken);
+        var actor = await _actors.AuthorAsync(cancellationToken);
         var targetStatus = approved ? BadgeProgressStatus.Confirmed : BadgeProgressStatus.Rejected;
 
         progress.Status = targetStatus;
@@ -103,15 +103,15 @@ internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<Review
         progress.ReviewNote = request.Note;
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Badge,
-                approved ? AuditActionRules.Badge.Confirmed
-                    : canRemoveConfirmed ? AuditActionRules.Badge.ConfirmationRemoved
-                    : AuditActionRules.Badge.Rejected,
+            new KurinJournalEntryModel(
+                JournalArea.Badge,
+                approved ? JournalActionRules.Badge.Confirmed
+                    : canRemoveConfirmed ? JournalActionRules.Badge.ConfirmationRemoved
+                    : JournalActionRules.Badge.Rejected,
                 progress.BadgeProgressKey,
-                ProgressAuditRules.Badge(_badges.GetBadgeById(progress.BadgeId), progress.BadgeId),
+                ProgressJournalRules.Badge(_badges.GetBadgeById(progress.BadgeId), progress.BadgeId),
                 progress.MemberKey,
-                AuditChangeRules.Of(("status", fromStatus, targetStatus)),
+                JournalChangeRules.Of(("status", fromStatus, targetStatus)),
                 request.Note),
             cancellationToken);
 

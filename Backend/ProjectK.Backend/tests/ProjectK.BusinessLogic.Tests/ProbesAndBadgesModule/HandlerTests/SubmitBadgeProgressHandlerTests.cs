@@ -9,14 +9,14 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
@@ -151,13 +151,13 @@ public class SubmitBadgeProgressHandlerTests
         await _handler.Handle(new SubmitBadgeProgressCommand(memberKey, "badge-1", "готовий"), CancellationToken.None);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Badge);
-        entry.Action.Should().Be(AuditActionRules.Badge.Submitted);
+        entry.Area.Should().Be(JournalArea.Badge);
+        entry.Action.Should().Be(JournalActionRules.Badge.Submitted);
         entry.SubjectLabel.Should().Be("Велосипедист");
         entry.SubjectMemberName.Should().Be("Ivan Petrenko");
         entry.SubjectGroupKey.Should().Be(groupKey);
         entry.Note.Should().Be("готовий");
-        entry.Changes.Should().Equal(new AuditChangeDto("status", null, "Submitted"));
+        entry.Changes.Should().Equal(new JournalChangeDto("status", null, "Submitted"));
     }
 
     [Fact]
@@ -169,8 +169,8 @@ public class SubmitBadgeProgressHandlerTests
         await _handler.Handle(new SubmitBadgeProgressCommand(memberKey, "badge-1", null), CancellationToken.None);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Badge.Resubmitted);
+        entry.Action.Should().Be(JournalActionRules.Badge.Resubmitted);
         entry.SubjectKey.Should().Be(progress.BadgeProgressKey);
-        entry.Changes.Should().Equal(new AuditChangeDto("status", "Rejected", "Submitted"));
+        entry.Changes.Should().Equal(new JournalChangeDto("status", "Rejected", "Submitted"));
     }
 }

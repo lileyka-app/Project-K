@@ -9,15 +9,15 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule.Requests;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -116,18 +116,18 @@ public class CreateAgendaItemHandlerTests
         var result = await _handler.Handle(command, default);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Agenda);
-        entry.Action.Should().Be(AuditActionRules.Agenda.Created);
+        entry.Area.Should().Be(JournalArea.Agenda);
+        entry.Action.Should().Be(JournalActionRules.Agenda.Created);
         entry.KurinKey.Should().Be(kurinKey);
         entry.SubjectKey.Should().Be(result.Data);
         entry.SubjectLabel.Should().Be("Табір");
         entry.Changes.Should().Equal(
-            new AuditChangeDto("title", null, "Табір"),
-            new AuditChangeDto("kind", null, "Event"),
-            new AuditChangeDto("start", null, "2026-08-10"),
-            new AuditChangeDto("end", null, "2026-08-14"),
-            new AuditChangeDto("location", null, "Карпати"),
-            new AuditChangeDto("targets", null, "Весь курінь, Соколи, Олесь Юнак"));
+            new JournalChangeDto("title", null, "Табір"),
+            new JournalChangeDto("kind", null, "Event"),
+            new JournalChangeDto("start", null, "2026-08-10"),
+            new JournalChangeDto("end", null, "2026-08-14"),
+            new JournalChangeDto("location", null, "Карпати"),
+            new JournalChangeDto("targets", null, "Весь курінь, Соколи, Олесь Юнак"));
     }
 
     [Fact]

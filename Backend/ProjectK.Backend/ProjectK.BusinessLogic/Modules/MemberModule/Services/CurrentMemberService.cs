@@ -2,7 +2,7 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 
@@ -18,7 +18,7 @@ internal sealed class CurrentMemberService : ICurrentMember
 
     private bool _personRead;
     private MemberSummaryModel? _person;
-    private AuditActorModel? _actor;
+    private JournalAuthorModel? _actor;
 
     public CurrentMemberService(ICurrentUserContext currentUser, IMemberModule members, IMembershipDirectory memberships)
     {
@@ -70,14 +70,14 @@ internal sealed class CurrentMemberService : ICurrentMember
     /// address and the roles. It used to be <c>UserId.ToString()</c> — so every signature and every
     /// вмілість event recorded a guid where a name belongs, and the screens dutifully printed it.
     /// </remarks>
-    public async Task<AuditActorModel> ActorAsync(CancellationToken cancellationToken = default)
+    public async Task<JournalAuthorModel> AuthorAsync(CancellationToken cancellationToken = default)
     {
         if (_actor is not null)
         {
             return _actor;
         }
 
-        _actor = new AuditActorModel(UserKey, await ActorNameAsync(cancellationToken), ActorRole());
+        _actor = new JournalAuthorModel(UserKey, await AuthorNameAsync(cancellationToken), ActorRole());
         return _actor;
     }
 
@@ -86,7 +86,7 @@ internal sealed class CurrentMemberService : ICurrentMember
     /// deliberate and readable as markers — a bare guid in the same slot reads as a name that went
     /// wrong, which is exactly the confusion this used to cause.
     /// </summary>
-    private async Task<string?> ActorNameAsync(CancellationToken cancellationToken)
+    private async Task<string?> AuthorNameAsync(CancellationToken cancellationToken)
     {
         if (UserKey is not { } userKey)
         {

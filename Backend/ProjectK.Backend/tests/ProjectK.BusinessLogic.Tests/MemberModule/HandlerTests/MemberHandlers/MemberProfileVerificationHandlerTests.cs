@@ -7,14 +7,14 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 using MentorAssignmentEntity = ProjectK.Common.Entities.KurinModule.MentorAssignment;
 
@@ -90,13 +90,13 @@ public class MemberProfileVerificationHandlerTests
         _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Member);
-        entry.Action.Should().Be(AuditActionRules.Member.ProfileVerified);
+        entry.Area.Should().Be(JournalArea.Member);
+        entry.Action.Should().Be(JournalActionRules.Member.ProfileVerified);
         entry.KurinKey.Should().Be(kurinKey);
         entry.SubjectMemberKey.Should().Be(member.MemberKey);
         entry.SubjectLabel.Should().Be("Ivan Petrenko");
         entry.Note.Should().Be("checked");
-        entry.Changes.Should().Equal(new AuditChangeDto("profileVerification", "Unverified", "VerifiedCurrent"));
+        entry.Changes.Should().Equal(new JournalChangeDto("profileVerification", "Unverified", "VerifiedCurrent"));
     }
 
     [Fact]
@@ -189,8 +189,8 @@ public class MemberProfileVerificationHandlerTests
         member.ProfileVerificationNote.Should().BeNull();
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Member.VerificationReset);
-        entry.Changes.Should().Equal(new AuditChangeDto("profileVerification", "VerifiedCurrent", "Unverified"));
+        entry.Action.Should().Be(JournalActionRules.Member.VerificationReset);
+        entry.Changes.Should().Equal(new JournalChangeDto("profileVerification", "VerifiedCurrent", "Unverified"));
 
         await handler.Handle(new ResetMemberProfileVerificationCommand(member.MemberKey), CancellationToken.None);
         _journal.Entries.Should().ContainSingle("resetting an unverified profile changes nothing");

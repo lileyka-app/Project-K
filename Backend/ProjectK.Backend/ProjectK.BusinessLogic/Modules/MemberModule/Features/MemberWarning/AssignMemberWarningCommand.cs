@@ -1,18 +1,18 @@
 using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
@@ -43,14 +43,14 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IResourceAccessService _access;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
     public AssignMemberWarningCommandHandler(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IResourceAccessService access,
-        IAuditModule audit)
+        IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _currentUserContext = currentUserContext;
@@ -116,13 +116,13 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
         _unitOfWork.MemberWarnings.Create(warningEntity, cancellationToken);
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Warning,
-                AuditActionRules.Warning.Given,
+            new KurinJournalEntryModel(
+                JournalArea.Warning,
+                JournalActionRules.Warning.Given,
                 warningEntity.MemberWarningKey,
                 KurinReportRules.WarningLevel(warningEntity.Level),
                 warningEntity.MemberKey,
-                AuditChangeRules.Added(
+                JournalChangeRules.Added(
                     ("level", warningEntity.Level),
                     ("expiresAtUtc", warningEntity.ExpiresAtUtc))),
             cancellationToken);

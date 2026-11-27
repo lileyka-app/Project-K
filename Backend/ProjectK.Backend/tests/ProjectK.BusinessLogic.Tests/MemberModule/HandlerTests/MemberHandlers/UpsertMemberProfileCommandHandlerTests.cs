@@ -8,20 +8,20 @@ using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Rules.Shared;
 
@@ -156,19 +156,19 @@ public class UpsertMemberProfileCommandHandlerTests
         // A new person is in no kurin yet: the entry goes to the one they are placed in. Their
         // contacts and birth date are recorded as given, never with what they are.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Member);
-        entry.Action.Should().Be(AuditActionRules.Member.Added);
+        entry.Area.Should().Be(JournalArea.Member);
+        entry.Action.Should().Be(JournalActionRules.Member.Added);
         entry.KurinKey.Should().Be(group.KurinKey);
         entry.SubjectKey.Should().Be(created.MemberKey);
         entry.SubjectMemberKey.Should().Be(created.MemberKey);
         entry.SubjectLabel.Should().Be("Ivan Petrenko");
         entry.Changes.Should().Equal(
-            new AuditChangeDto("firstName", null, "Ivan"),
-            new AuditChangeDto("middleName", null, "I"),
-            new AuditChangeDto("lastName", null, "Petrenko"),
-            new AuditChangeDto("email", null, null, Redacted: true),
-            new AuditChangeDto("phoneNumber", null, null, Redacted: true),
-            new AuditChangeDto("dateOfBirth", null, null, Redacted: true));
+            new JournalChangeDto("firstName", null, "Ivan"),
+            new JournalChangeDto("middleName", null, "I"),
+            new JournalChangeDto("lastName", null, "Petrenko"),
+            new JournalChangeDto("email", null, null, Redacted: true),
+            new JournalChangeDto("phoneNumber", null, null, Redacted: true),
+            new JournalChangeDto("dateOfBirth", null, null, Redacted: true));
     }
 
     [Theory]
@@ -443,16 +443,16 @@ public class UpsertMemberProfileCommandHandlerTests
         await _handler.Handle(cmd, CancellationToken.None);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Member.Changed);
+        entry.Action.Should().Be(JournalActionRules.Member.Changed);
         entry.KurinKey.Should().Be(group.KurinKey);
         entry.SubjectMemberKey.Should().Be(existing.MemberKey);
         entry.SubjectGroupKey.Should().Be(group.GroupKey);
         entry.SubjectLabel.Should().Be("Changed Name");
         entry.Changes.Should().Equal(
-            new AuditChangeDto("firstName", "Old", "Changed"),
-            new AuditChangeDto("phoneNumber", null, null, Redacted: true),
-            new AuditChangeDto("address", null, null, Redacted: true),
-            new AuditChangeDto("profileVerification", "VerifiedCurrent", "VerifiedStale"));
+            new JournalChangeDto("firstName", "Old", "Changed"),
+            new JournalChangeDto("phoneNumber", null, null, Redacted: true),
+            new JournalChangeDto("address", null, null, Redacted: true),
+            new JournalChangeDto("profileVerification", "VerifiedCurrent", "VerifiedStale"));
     }
 
     [Fact]
@@ -780,7 +780,7 @@ public class UpsertMemberProfileCommandHandlerTests
         await _handler.Handle(cmd, CancellationToken.None);
 
         _journal.Entries.Single().Changes.Should().Equal(
-            new AuditChangeDto("plastLevels", null, $"{PlastLevelRules.Of(PlastLevel.Skob)} (2024-04-22)"));
+            new JournalChangeDto("plastLevels", null, $"{PlastLevelRules.Of(PlastLevel.Skob)} (2024-04-22)"));
     }
 
     [Fact]

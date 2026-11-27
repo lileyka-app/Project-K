@@ -4,7 +4,7 @@ using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.ScoreModule;
@@ -49,7 +49,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly ScoreTrailService _trail;
 
     public MarkAttendanceCommandHandler(
@@ -61,7 +61,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
         ICurrentUserContext currentUser,
         TimeProvider time,
         IKraiModule profiles,
-        IAuditModule audit, ScoreTrailService trail)
+        IJournalModule audit, ScoreTrailService trail)
     {
         _access = access;
         _score = score;

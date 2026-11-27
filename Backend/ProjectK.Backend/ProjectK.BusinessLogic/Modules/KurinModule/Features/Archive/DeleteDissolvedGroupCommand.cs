@@ -1,13 +1,13 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -21,9 +21,9 @@ internal sealed class DeleteDissolvedGroupCommandHandler : IRequestHandler<Delet
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ArchiveDeletionService _gate;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
-    public DeleteDissolvedGroupCommandHandler(IUnitOfWork unitOfWork, ArchiveDeletionService gate, IAuditModule audit)
+    public DeleteDissolvedGroupCommandHandler(IUnitOfWork unitOfWork, ArchiveDeletionService gate, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _gate = gate;
@@ -51,12 +51,12 @@ internal sealed class DeleteDissolvedGroupCommandHandler : IRequestHandler<Delet
 
         var holdings = await _unitOfWork.Archive.RemoveDissolvedGroupAsync(group.GroupKey, cancellationToken);
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Archive,
-                AuditActionRules.Archive.GroupDeleted,
+            new KurinJournalEntryModel(
+                JournalArea.Archive,
+                JournalActionRules.Archive.GroupDeleted,
                 group.GroupKey,
                 group.Name,
-                Changes: AuditChangeRules.Removed(
+                Changes: JournalChangeRules.Removed(
                     ("group", group.Name),
                     ("dissolvedOn", DateOnly.FromDateTime(group.DissolvedAtUtc)),
                     ("offices", holdings == 0 ? null : holdings)),

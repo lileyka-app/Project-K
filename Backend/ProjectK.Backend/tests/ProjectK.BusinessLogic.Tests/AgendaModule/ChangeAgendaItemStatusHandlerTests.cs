@@ -9,14 +9,14 @@ using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -91,14 +91,14 @@ public class ChangeAgendaItemStatusHandlerTests
         _uow.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Agenda);
-        entry.Action.Should().Be(AuditActionRules.Agenda.StatusChanged);
+        entry.Area.Should().Be(JournalArea.Agenda);
+        entry.Action.Should().Be(JournalActionRules.Agenda.StatusChanged);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectKey.Should().Be(item.AgendaItemKey);
         entry.SubjectLabel.Should().Be("Прибирання");
         entry.Changes.Should().Equal(
-            new AuditChangeDto("status", "Todo", "Done"),
-            new AuditChangeDto("taskStatus", "Todo", "Done"));
+            new JournalChangeDto("status", "Todo", "Done"),
+            new JournalChangeDto("taskStatus", "Todo", "Done"));
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public class ChangeAgendaItemStatusHandlerTests
 
         await _handler.Handle(new ChangeAgendaItemStatusCommand(item.AgendaItemKey, AgendaItemStatus.InProgress), default);
 
-        _journal.Entries.Single().Changes.Should().Equal(new AuditChangeDto("status", "Todo", "InProgress"));
+        _journal.Entries.Single().Changes.Should().Equal(new JournalChangeDto("status", "Todo", "InProgress"));
     }
 
     [Fact]

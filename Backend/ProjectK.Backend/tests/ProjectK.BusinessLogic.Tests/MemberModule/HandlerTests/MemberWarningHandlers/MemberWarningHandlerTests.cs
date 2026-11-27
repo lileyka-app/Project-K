@@ -5,15 +5,15 @@ using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
 using ProjectK.Common.Models.IdentityModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberWarningHandlers;
 
@@ -98,15 +98,15 @@ public class MemberWarningHandlerTests
         _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Warning);
-        entry.Action.Should().Be(AuditActionRules.Warning.Given);
+        entry.Area.Should().Be(JournalArea.Warning);
+        entry.Action.Should().Be(JournalActionRules.Warning.Given);
         entry.ActorUserKey.Should().Be(userKey);
         entry.SubjectKey.Should().Be(created.MemberWarningKey);
         entry.SubjectMemberKey.Should().Be(memberKey);
         entry.SubjectLabel.Should().Be("1-а пересторога");
         entry.Changes.Should().Equal(
-            new AuditChangeDto("level", null, "Level1"),
-            new AuditChangeDto("expiresAtUtc", null, AuditChangeRules.Format(created.ExpiresAtUtc)));
+            new JournalChangeDto("level", null, "Level1"),
+            new JournalChangeDto("expiresAtUtc", null, JournalChangeRules.Format(created.ExpiresAtUtc)));
     }
 
     [Fact]
@@ -289,7 +289,7 @@ public class MemberWarningHandlerTests
         _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Warning.Cancelled);
+        entry.Action.Should().Be(JournalActionRules.Warning.Cancelled);
         entry.SubjectKey.Should().Be(warningKey);
         entry.Changes.Select(change => change.Field).Should().Equal("level", "issuedAtUtc", "expiresAtUtc");
         entry.Changes.Should().OnlyContain(change => change.To == null);

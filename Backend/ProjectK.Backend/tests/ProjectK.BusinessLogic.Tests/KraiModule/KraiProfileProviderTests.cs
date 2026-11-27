@@ -8,14 +8,14 @@ using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.AgendaModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Tests.KraiModule;
@@ -201,11 +201,11 @@ public class KraiProfileProviderTests
 
         // Filed under the kurin itself, so an unscoped admin's change is kept too.
         var entry = journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Settings);
-        entry.Action.Should().Be(AuditActionRules.Settings.CardFieldsChanged);
+        entry.Area.Should().Be(JournalArea.Settings);
+        entry.Action.Should().Be(JournalActionRules.Settings.CardFieldsChanged);
         entry.KurinKey.Should().Be(kurin.KurinKey);
         entry.SubjectKey.Should().Be(kurin.KurinKey);
-        entry.Changes.Should().Equal(new AuditChangeDto("hiddenFields", null, "Примітка"));
+        entry.Changes.Should().Equal(new JournalChangeDto("hiddenFields", null, "Примітка"));
 
         await handler.Handle(new SetKurinCardFieldsCommand(kurin.KurinKey, ["note"]), default);
         journal.Entries.Should().ContainSingle("saving the same fields again changes nothing");
@@ -223,7 +223,7 @@ public class KraiProfileProviderTests
 
         await handler.Handle(new SetKurinCardFieldsCommand(kurin.KurinKey, ["address", "school"]), default);
 
-        journal.Entries.Single().Changes.Should().Equal(new AuditChangeDto("hiddenFields", "Школа", "Адреса, Школа"));
+        journal.Entries.Single().Changes.Should().Equal(new JournalChangeDto("hiddenFields", "Школа", "Адреса, Школа"));
     }
 
     [Fact]

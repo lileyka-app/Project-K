@@ -199,9 +199,9 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 
 ## Журнал дій
 
-`KurinAuditEvent` — хто, що й коли змінив у курені. Обробник пише запис через
-`IAuditModule.RecordAsync` перед власним `SaveChangesAsync`, тож запис і зміна комітяться разом. Дія —
-рядок з `AuditActionRules`, розділ — `AuditArea`; зміни — `AuditChangeRules` (лише змінене, особисті поля як
+`KurinJournalEntry` — хто, що й коли змінив у курені. Обробник пише запис через
+`IJournalModule.RecordAsync` перед власним `SaveChangesAsync`, тож запис і зміна комітяться разом. Дія —
+рядок з `JournalActionRules`, розділ — `JournalArea`; зміни — `JournalChangeRules` (лише змінене, особисті поля як
 «змінено» без значень). Історія на картці проби й вмілості читається з того ж журналу
 (`IUnitOfWork.KurinJournal`). Строк — 365 днів, див. [зберігання](/dev/operations/data-retention/).
 

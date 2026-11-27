@@ -2,7 +2,7 @@ using FluentValidation;
 using MediatR;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
@@ -10,13 +10,13 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule.Requests;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.AgendaModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AgendaModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
@@ -50,7 +50,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
     private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly AgendaTargetNameService _targetNames;
     private readonly AgendaNotificationRecipientService _recipients;
     private readonly AgendaRosterService _roster;
@@ -64,7 +64,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
         IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
-        IAuditModule audit, AgendaTargetNameService targetNames, AgendaNotificationRecipientService recipients, AgendaRosterService roster)
+        IJournalModule audit, AgendaTargetNameService targetNames, AgendaNotificationRecipientService recipients, AgendaRosterService roster)
     {
         _uow = uow;
         _memberships = memberships;
@@ -180,17 +180,17 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
         if (!targetsBefore.ToHashSet().SetEquals(targetsAfter))
         {
             var names = await _targetNames.LoadAsync(item.KurinKey, targetsBefore.Concat(targetsAfter), cancellationToken);
-            changes.AddRange(AuditChangeRules.Of((AgendaTrailRules.Targets, names.Describe(targetsBefore), names.Describe(targetsAfter))));
+            changes.AddRange(JournalChangeRules.Of((AgendaTrailRules.Targets, names.Describe(targetsBefore), names.Describe(targetsAfter))));
         }
 
-        changes.AddRange(AuditChangeRules.Of(("status", statusBefore, item.Status)));
+        changes.AddRange(JournalChangeRules.Of(("status", statusBefore, item.Status)));
         if (changes.Count == 0)
         {
             return;
         }
 
         await _audit.RecordAsync(
-            new AuditModel(AuditArea.Agenda, AuditActionRules.Agenda.Changed, item.AgendaItemKey, item.Title, Changes: changes, KurinKey: item.KurinKey),
+            new KurinJournalEntryModel(JournalArea.Agenda, JournalActionRules.Agenda.Changed, item.AgendaItemKey, item.Title, Changes: changes, KurinKey: item.KurinKey),
             cancellationToken);
     }
 

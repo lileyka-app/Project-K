@@ -7,19 +7,19 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
 using ProjectK.Common.Models.IdentityModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberAwardHandlers;
 
@@ -207,17 +207,17 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
         _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Award);
-        entry.Action.Should().Be(AuditActionRules.Award.Added);
+        entry.Area.Should().Be(JournalArea.Award);
+        entry.Action.Should().Be(JournalActionRules.Award.Added);
         entry.KurinKey.Should().Be(kurinKey);
         entry.SubjectKey.Should().Be(created.MemberAwardKey);
         entry.SubjectMemberKey.Should().Be(memberKey);
         entry.SubjectLabel.Should().Be("1-е відзначення");
         entry.Changes.Should().Equal(
-            new AuditChangeDto("level", null, "First"),
-            new AuditChangeDto("dateAcquired", null, AuditChangeRules.Format(dateAcquired)),
-            new AuditChangeDto("note", null, "Test"),
-            new AuditChangeDto("status", null, "Submitted"));
+            new JournalChangeDto("level", null, "First"),
+            new JournalChangeDto("dateAcquired", null, JournalChangeRules.Format(dateAcquired)),
+            new JournalChangeDto("note", null, "Test"),
+            new JournalChangeDto("status", null, "Submitted"));
     }
 
     [Fact]
@@ -280,11 +280,11 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
 
         // Only what changed, from → to: the level stayed, and the edit un-confirmed it.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Award.Changed);
+        entry.Action.Should().Be(JournalActionRules.Award.Changed);
         entry.SubjectKey.Should().Be(awardKey);
         entry.Changes.Select(change => change.Field).Should().Equal("dateAcquired", "note", "status");
-        entry.Changes.Should().Contain(new AuditChangeDto("note", "Old Note", "New Note"));
-        entry.Changes.Should().Contain(new AuditChangeDto("status", "Confirmed", "Submitted"));
+        entry.Changes.Should().Contain(new JournalChangeDto("note", "Old Note", "New Note"));
+        entry.Changes.Should().Contain(new JournalChangeDto("status", "Confirmed", "Submitted"));
     }
 
     /// <summary>
@@ -461,9 +461,9 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
             Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Award.Confirmed);
+        entry.Action.Should().Be(JournalActionRules.Award.Confirmed);
         entry.ActorUserKey.Should().Be(actorUserKey);
-        entry.Changes.Should().Equal(new AuditChangeDto("status", "Submitted", "Confirmed"));
+        entry.Changes.Should().Equal(new JournalChangeDto("status", "Submitted", "Confirmed"));
     }
 
     [Fact]
@@ -551,15 +551,15 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
 
         result.Type.Should().Be(ResultType.Success);
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Award.Deleted);
+        entry.Action.Should().Be(JournalActionRules.Award.Deleted);
         entry.SubjectLabel.Should().Be("2-е відзначення");
         entry.SubjectMemberName.Should().Be("Олесь Юнак");
         entry.SubjectGroupKey.Should().Be(groupKey);
         entry.Changes.Should().Equal(
-            new AuditChangeDto("level", "Second", null),
-            new AuditChangeDto("dateAcquired", "2026-05-01", null),
-            new AuditChangeDto("note", "за табір", null),
-            new AuditChangeDto("status", "Confirmed", null));
+            new JournalChangeDto("level", "Second", null),
+            new JournalChangeDto("dateAcquired", "2026-05-01", null),
+            new JournalChangeDto("note", "за табір", null),
+            new JournalChangeDto("status", "Confirmed", null));
     }
 
     [Fact]

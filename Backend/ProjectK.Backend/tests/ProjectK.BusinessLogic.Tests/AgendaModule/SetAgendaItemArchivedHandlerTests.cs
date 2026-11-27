@@ -9,7 +9,7 @@ using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.AgendaModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -54,7 +54,7 @@ public class SetAgendaItemArchivedHandlerTests
         item.ArchivedByUserKey.Should().Be(_author);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Agenda.Archived);
+        entry.Action.Should().Be(JournalActionRules.Agenda.Archived);
         entry.SubjectKey.Should().Be(item.AgendaItemKey);
         entry.SubjectLabel.Should().Be("Прибрати");
 
@@ -76,7 +76,7 @@ public class SetAgendaItemArchivedHandlerTests
 
         item.ArchivedAtUtc.Should().BeNull();
         item.CompletedAtUtc.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
-        _journal.Entries.Single().Action.Should().Be(AuditActionRules.Agenda.Restored);
+        _journal.Entries.Single().Action.Should().Be(JournalActionRules.Agenda.Restored);
     }
 
     [Fact]

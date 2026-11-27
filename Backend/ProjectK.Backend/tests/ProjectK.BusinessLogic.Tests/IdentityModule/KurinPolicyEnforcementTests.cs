@@ -5,7 +5,7 @@ using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
@@ -53,7 +53,7 @@ public class KurinPolicyEnforcementTests
             .Setup(x => x.GetActiveByMemberKeyAsync(_access.MemberKey, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(active.Select(held => new MemberWarning { MemberKey = _access.MemberKey, Level = held }).ToList());
         var handler = new AssignMemberWarningCommandHandler(
-            _unitOfWork.Object, actor, Mock.Of<IDomainEventPublisher>(), _access.ServiceFor(actor), Mock.Of<IAuditModule>());
+            _unitOfWork.Object, actor, Mock.Of<IDomainEventPublisher>(), _access.ServiceFor(actor), Mock.Of<IJournalModule>());
         return handler.Handle(new AssignMemberWarningCommand(_access.MemberKey, level), CancellationToken.None);
     }
 
@@ -70,7 +70,7 @@ public class KurinPolicyEnforcementTests
             IssuedByUserKey = issuedBy
         };
         _warnings.Setup(x => x.GetByKeyAsync(warning.MemberWarningKey, It.IsAny<CancellationToken>())).ReturnsAsync(warning);
-        var handler = new CancelMemberWarningCommandHandler(_unitOfWork.Object, actor, _clock, _access.ServiceFor(actor), Mock.Of<IAuditModule>());
+        var handler = new CancelMemberWarningCommandHandler(_unitOfWork.Object, actor, _clock, _access.ServiceFor(actor), Mock.Of<IJournalModule>());
         return handler.Handle(new CancelMemberWarningCommand(_access.MemberKey, warning.MemberWarningKey), CancellationToken.None);
     }
 
@@ -85,7 +85,7 @@ public class KurinPolicyEnforcementTests
         };
         _awards.Setup(x => x.GetByKeyAsync(award.MemberAwardKey, It.IsAny<CancellationToken>())).ReturnsAsync(award);
         var handler = new ReviewMemberAwardCommandHandler(
-            _unitOfWork.Object, Mock.Of<IMemberModule>(), actor, Mock.Of<IDomainEventPublisher>(), _access.ServiceFor(actor), Mock.Of<IAuditModule>());
+            _unitOfWork.Object, Mock.Of<IMemberModule>(), actor, Mock.Of<IDomainEventPublisher>(), _access.ServiceFor(actor), Mock.Of<IJournalModule>());
         return handler.Handle(
             new ReviewMemberAwardCommand { MemberKey = _access.MemberKey, MemberAwardKey = award.MemberAwardKey, IsApproved = true },
             CancellationToken.None);

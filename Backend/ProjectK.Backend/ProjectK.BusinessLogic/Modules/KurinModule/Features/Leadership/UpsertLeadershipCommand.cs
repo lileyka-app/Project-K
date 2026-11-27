@@ -1,20 +1,20 @@
 using MediatR;
 using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.KurinModule.Requests;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using LeadershipEntity = ProjectK.Common.Entities.KurinModule.Leadership;
@@ -63,7 +63,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
     private readonly IMemberModule _members;
     private readonly IBackendCache _cache;
     private readonly IAccessChangeStore _accessChanges;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
     public UpsertLeadershipCommandHandler(
         IUnitOfWork unitOfWork,
@@ -71,7 +71,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
         IMemberModule members,
         IBackendCache cache,
         IAccessChangeStore accessChanges,
-        IAuditModule audit)
+        IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _currentUserContext = currentUserContext;
@@ -201,13 +201,13 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
             var seated = change.Seated.Count > 0;
             var subject = seated ? change.Seated : change.Ended;
             await _audit.RecordAsync(
-                new AuditModel(
-                    AuditArea.Office,
-                    seated ? AuditActionRules.Office.Assigned : AuditActionRules.Office.Ended,
+                new KurinJournalEntryModel(
+                    JournalArea.Office,
+                    seated ? JournalActionRules.Office.Assigned : JournalActionRules.Office.Ended,
                     leadership.LeadershipKey,
                     KurinRoleRules.Label(change.Role, kurinNames),
                     subject.Count == 1 ? subject[0] : null,
-                    AuditChangeRules.Of(("holder", NamesOf(change.Ended, names), NamesOf(change.Seated, names))),
+                    JournalChangeRules.Of(("holder", NamesOf(change.Ended, names), NamesOf(change.Seated, names))),
                     KurinKey: leadership.KurinKey),
                 cancellationToken);
         }

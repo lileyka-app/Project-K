@@ -5,9 +5,9 @@ using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule;
 
@@ -149,8 +149,8 @@ public class MemberProfileWriteRulesTests
         var acting = Guid.NewGuid();
 
         var added = MemberTrailRules.RecordOf(member, before: null, KurinKey, acting);
-        added!.Action.Should().Be(AuditActionRules.Member.Added);
-        added.Area.Should().Be(AuditArea.Member);
+        added!.Action.Should().Be(JournalActionRules.Member.Added);
+        added.Area.Should().Be(JournalArea.Member);
         added.KurinKey.Should().Be(KurinKey);
 
         var before = MemberTrailRules.Of(member);
@@ -158,7 +158,7 @@ public class MemberProfileWriteRulesTests
 
         member.School = "New school";
         var changed = MemberTrailRules.RecordOf(member, before, KurinKey, acting);
-        changed!.Action.Should().Be(AuditActionRules.Member.Changed);
+        changed!.Action.Should().Be(JournalActionRules.Member.Changed);
         changed.KurinKey.Should().Be(acting);
         MemberTrailRules.RecordOf(member, before, KurinKey, actingKurinKey: null)!.KurinKey.Should().Be(KurinKey);
     }

@@ -1,7 +1,7 @@
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Entities.AuditModule;
+using ProjectK.Common.Entities.JournalModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 
@@ -39,7 +39,7 @@ internal static class ProbeMapping
     /// <param name="pointSignatures">Its points.</param>
     public static ProbeProgressDto ToDto(
         this ProbeProgress entity,
-        IEnumerable<KurinAuditEvent> journal,
+        IEnumerable<KurinJournalEntry> journal,
         IReadOnlyCollection<ProbePointProgressDto>? pointSignatures = null) => new()
         {
             ProbeProgressKey = entity.ProbeProgressKey,

@@ -1,11 +1,11 @@
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
@@ -22,7 +22,7 @@ internal abstract class CampCertificateHandlerBase
         IUnitOfWork unitOfWork,
         IProbesAndBadgesAccessService access,
         IPhotoService photos,
-        IAuditModule audit,
+        IJournalModule audit,
         IProbeCatalogService probes,
         IThirdProbeService reader)
     {
@@ -37,12 +37,12 @@ internal abstract class CampCertificateHandlerBase
     protected IUnitOfWork UnitOfWork { get; }
     protected IProbesAndBadgesAccessService Access { get; }
     protected IPhotoService Photos { get; }
-    protected IAuditModule Audit { get; }
+    protected IJournalModule Audit { get; }
     protected IProbeCatalogService Probes { get; }
     protected IThirdProbeService Reader { get; }
 
     protected Task RecordAsync(string action, ThirdProbeFile file, Guid memberKey, string probeId, CancellationToken cancellationToken) =>
         Audit.RecordAsync(
-            new AuditModel(AuditArea.Probe, action, file.ThirdProbeFileKey, ProgressAuditRules.Probe(Probes.GetGroupedProbeById(probeId), probeId), memberKey),
+            new KurinJournalEntryModel(JournalArea.Probe, action, file.ThirdProbeFileKey, ProgressJournalRules.Probe(Probes.GetGroupedProbeById(probeId), probeId), memberKey),
             cancellationToken);
 }

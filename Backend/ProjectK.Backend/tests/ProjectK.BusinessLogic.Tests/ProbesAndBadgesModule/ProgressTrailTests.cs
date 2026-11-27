@@ -9,13 +9,13 @@ using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
-using ProjectK.Common.Entities.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
+using ProjectK.Common.Entities.JournalModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 
@@ -30,28 +30,28 @@ public class ProgressTrailTests
     private readonly Guid _memberKey = Guid.NewGuid();
     private readonly DateTime _start = new(2026, 5, 1, 10, 0, 0, DateTimeKind.Utc);
 
-    private KurinAuditEvent Entry(Guid subjectKey, string action, string? from, string? to, int minutes, string? note = null) => new()
+    private KurinJournalEntry Entry(Guid subjectKey, string action, string? from, string? to, int minutes, string? note = null) => new()
     {
         KurinKey = _kurinKey,
         OccurredAtUtc = _start.AddMinutes(minutes),
         ActorUserKey = Guid.NewGuid(),
         ActorName = "Марта",
         ActorRole = "KV:Vykhovnyk",
-        Area = action.StartsWith("Probe.", StringComparison.Ordinal) ? AuditArea.Probe : AuditArea.Badge,
+        Area = action.StartsWith("Probe.", StringComparison.Ordinal) ? JournalArea.Probe : JournalArea.Badge,
         Action = action,
         SubjectMemberKey = _memberKey,
         SubjectKey = subjectKey,
         SubjectLabel = "label",
-        Changes = from is null && to is null ? [] : [new AuditChangeDto("status", from, to)],
+        Changes = from is null && to is null ? [] : [new JournalChangeDto("status", from, to)],
         Note = note
     };
 
     [Theory]
-    [InlineData(AuditActionRules.Probe.Started, "NotStarted", "InProgress", "InProgress", ProbeProgressStatus.NotStarted, ProbeProgressStatus.InProgress)]
-    [InlineData(AuditActionRules.Probe.Completed, "InProgress", "Completed", "Completed", ProbeProgressStatus.InProgress, ProbeProgressStatus.Completed)]
-    [InlineData(AuditActionRules.Probe.Verified, "Completed", "Verified", "Verified", ProbeProgressStatus.Completed, ProbeProgressStatus.Verified)]
-    [InlineData(AuditActionRules.Probe.Unverified, "Verified", "Completed", "Unverify", ProbeProgressStatus.Verified, ProbeProgressStatus.Completed)]
-    [InlineData(AuditActionRules.Probe.Reopened, "Completed", "InProgress", "Unsign", ProbeProgressStatus.Completed, ProbeProgressStatus.InProgress)]
+    [InlineData(JournalActionRules.Probe.Started, "NotStarted", "InProgress", "InProgress", ProbeProgressStatus.NotStarted, ProbeProgressStatus.InProgress)]
+    [InlineData(JournalActionRules.Probe.Completed, "InProgress", "Completed", "Completed", ProbeProgressStatus.InProgress, ProbeProgressStatus.Completed)]
+    [InlineData(JournalActionRules.Probe.Verified, "Completed", "Verified", "Verified", ProbeProgressStatus.Completed, ProbeProgressStatus.Verified)]
+    [InlineData(JournalActionRules.Probe.Unverified, "Verified", "Completed", "Unverify", ProbeProgressStatus.Verified, ProbeProgressStatus.Completed)]
+    [InlineData(JournalActionRules.Probe.Reopened, "Completed", "InProgress", "Unsign", ProbeProgressStatus.Completed, ProbeProgressStatus.InProgress)]
     public void ForProbe_ShouldReadAJournalStatusChangeAsTheOldTrailItem(
         string action, string from, string to, string oldAction, ProbeProgressStatus fromStatus, ProbeProgressStatus toStatus)
     {
@@ -60,7 +60,7 @@ public class ProgressTrailTests
 
         var item = Assert.Single(ProgressTrailRules.ForProbe(progressKey, [entry]));
 
-        Assert.Equal(entry.KurinAuditEventKey, item.ProbeProgressAuditEventKey);
+        Assert.Equal(entry.KurinJournalEntryKey, item.ProbeProgressAuditEventKey);
         Assert.Equal(fromStatus, item.FromStatus);
         Assert.Equal(toStatus, item.ToStatus);
         Assert.Equal(oldAction, item.Action);
@@ -72,11 +72,11 @@ public class ProgressTrailTests
     }
 
     [Theory]
-    [InlineData(AuditActionRules.Badge.Submitted, null, "Submitted", "Submitted", null, BadgeProgressStatus.Submitted)]
-    [InlineData(AuditActionRules.Badge.Resubmitted, "Rejected", "Submitted", "Resubmitted", BadgeProgressStatus.Rejected, BadgeProgressStatus.Submitted)]
-    [InlineData(AuditActionRules.Badge.Confirmed, "Submitted", "Confirmed", "Confirmed", BadgeProgressStatus.Submitted, BadgeProgressStatus.Confirmed)]
-    [InlineData(AuditActionRules.Badge.Rejected, "Submitted", "Rejected", "Rejected", BadgeProgressStatus.Submitted, BadgeProgressStatus.Rejected)]
-    [InlineData(AuditActionRules.Badge.ConfirmationRemoved, "Confirmed", "Rejected", "RemovedConfirmed", BadgeProgressStatus.Confirmed, BadgeProgressStatus.Rejected)]
+    [InlineData(JournalActionRules.Badge.Submitted, null, "Submitted", "Submitted", null, BadgeProgressStatus.Submitted)]
+    [InlineData(JournalActionRules.Badge.Resubmitted, "Rejected", "Submitted", "Resubmitted", BadgeProgressStatus.Rejected, BadgeProgressStatus.Submitted)]
+    [InlineData(JournalActionRules.Badge.Confirmed, "Submitted", "Confirmed", "Confirmed", BadgeProgressStatus.Submitted, BadgeProgressStatus.Confirmed)]
+    [InlineData(JournalActionRules.Badge.Rejected, "Submitted", "Rejected", "Rejected", BadgeProgressStatus.Submitted, BadgeProgressStatus.Rejected)]
+    [InlineData(JournalActionRules.Badge.ConfirmationRemoved, "Confirmed", "Rejected", "RemovedConfirmed", BadgeProgressStatus.Confirmed, BadgeProgressStatus.Rejected)]
     public void ForBadge_ShouldReadAJournalStatusChangeAsTheOldTrailItem(
         string action, string? from, string to, string oldAction, BadgeProgressStatus? fromStatus, BadgeProgressStatus toStatus)
     {
@@ -85,7 +85,7 @@ public class ProgressTrailTests
 
         var item = Assert.Single(ProgressTrailRules.ForBadge(progressKey, [entry]));
 
-        Assert.Equal(entry.KurinAuditEventKey, item.BadgeProgressAuditEventKey);
+        Assert.Equal(entry.KurinJournalEntryKey, item.BadgeProgressAuditEventKey);
         Assert.Equal(fromStatus, item.FromStatus);
         Assert.Equal(toStatus, item.ToStatus);
         Assert.Equal(oldAction, item.Action);
@@ -97,10 +97,10 @@ public class ProgressTrailTests
         var progressKey = Guid.NewGuid();
         var journal = new[]
         {
-            Entry(progressKey, AuditActionRules.Probe.Verified, "Completed", "Verified", 20),
-            Entry(progressKey, AuditActionRules.Probe.PointSigned, null, null, 5),
-            Entry(Guid.NewGuid(), AuditActionRules.Probe.Completed, "InProgress", "Completed", 1),
-            Entry(progressKey, AuditActionRules.Probe.Completed, "InProgress", "Completed", 10)
+            Entry(progressKey, JournalActionRules.Probe.Verified, "Completed", "Verified", 20),
+            Entry(progressKey, JournalActionRules.Probe.PointSigned, null, null, 5),
+            Entry(Guid.NewGuid(), JournalActionRules.Probe.Completed, "InProgress", "Completed", 1),
+            Entry(progressKey, JournalActionRules.Probe.Completed, "InProgress", "Completed", 10)
         };
 
         var trail = ProgressTrailRules.ForProbe(progressKey, journal);
@@ -113,7 +113,7 @@ public class ProgressTrailTests
     {
         var progressKey = Guid.NewGuid();
 
-        var item = Assert.Single(ProgressTrailRules.ForBadge(progressKey, [Entry(progressKey, AuditActionRules.Badge.Confirmed, null, null, 0)]));
+        var item = Assert.Single(ProgressTrailRules.ForBadge(progressKey, [Entry(progressKey, JournalActionRules.Badge.Confirmed, null, null, 0)]));
 
         Assert.Null(item.FromStatus);
         Assert.Equal(BadgeProgressStatus.Confirmed, item.ToStatus);
@@ -129,9 +129,9 @@ public class ProgressTrailTests
         var third = new BadgeProgress { MemberKey = _memberKey, KurinKey = _kurinKey, BadgeId = "c", Status = BadgeProgressStatus.Draft };
         journal.Entries.AddRange(
         [
-            Entry(first.BadgeProgressKey, AuditActionRules.Badge.Submitted, null, "Submitted", 0),
-            Entry(first.BadgeProgressKey, AuditActionRules.Badge.Confirmed, "Submitted", "Confirmed", 1),
-            Entry(second.BadgeProgressKey, AuditActionRules.Badge.Submitted, null, "Submitted", 2)
+            Entry(first.BadgeProgressKey, JournalActionRules.Badge.Submitted, null, "Submitted", 0),
+            Entry(first.BadgeProgressKey, JournalActionRules.Badge.Confirmed, "Submitted", "Confirmed", 1),
+            Entry(second.BadgeProgressKey, JournalActionRules.Badge.Submitted, null, "Submitted", 2)
         ]);
 
         var progresses = new Mock<IBadgeProgressRepository>();
@@ -164,7 +164,7 @@ public class ProgressTrailTests
         var waiting = new BadgeProgress { MemberKey = _memberKey, KurinKey = _kurinKey, BadgeId = "a", Status = BadgeProgressStatus.Submitted };
         var alsoWaiting = new BadgeProgress { MemberKey = otherMember, KurinKey = _kurinKey, BadgeId = "b", Status = BadgeProgressStatus.Submitted };
         var done = new BadgeProgress { MemberKey = _memberKey, KurinKey = _kurinKey, BadgeId = "c", Status = BadgeProgressStatus.Confirmed };
-        journal.Entries.Add(Entry(waiting.BadgeProgressKey, AuditActionRules.Badge.Submitted, null, "Submitted", 0, "прошу"));
+        journal.Entries.Add(Entry(waiting.BadgeProgressKey, JournalActionRules.Badge.Submitted, null, "Submitted", 0, "прошу"));
 
         var members = new Mock<IMembershipDirectory>();
         members.Setup(x => x.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(
@@ -201,9 +201,9 @@ public class ProgressTrailTests
         var progress = new ProbeProgress { MemberKey = _memberKey, KurinKey = _kurinKey, ProbeId = "probe-1", Status = ProbeProgressStatus.Verified };
         journal.Entries.AddRange(
         [
-            Entry(progress.ProbeProgressKey, AuditActionRules.Probe.PointSigned, null, null, 0),
-            Entry(progress.ProbeProgressKey, AuditActionRules.Probe.Completed, "InProgress", "Completed", 1),
-            Entry(progress.ProbeProgressKey, AuditActionRules.Probe.Verified, "Completed", "Verified", 2)
+            Entry(progress.ProbeProgressKey, JournalActionRules.Probe.PointSigned, null, null, 0),
+            Entry(progress.ProbeProgressKey, JournalActionRules.Probe.Completed, "InProgress", "Completed", 1),
+            Entry(progress.ProbeProgressKey, JournalActionRules.Probe.Verified, "Completed", "Verified", 2)
         ]);
 
         var probes = new Mock<IProbeProgressRepository>();

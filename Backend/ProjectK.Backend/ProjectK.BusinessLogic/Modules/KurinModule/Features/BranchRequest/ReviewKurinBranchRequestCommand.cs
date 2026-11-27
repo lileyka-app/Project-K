@@ -1,15 +1,15 @@
 using MediatR;
 using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
@@ -27,14 +27,14 @@ internal sealed class ReviewKurinBranchRequestCommandHandler : IRequestHandler<R
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IDomainEventPublisher _events;
     private readonly IBackendCache _cache;
 
     public ReviewKurinBranchRequestCommandHandler(
         IUnitOfWork unitOfWork,
         ICurrentUserContext currentUser,
-        IAuditModule audit,
+        IJournalModule audit,
         IDomainEventPublisher events,
         IBackendCache cache)
     {
@@ -78,12 +78,12 @@ internal sealed class ReviewKurinBranchRequestCommandHandler : IRequestHandler<R
             kurin.SetBranches(pending.WantedBranches);
             _unitOfWork.Kurins.Update(kurin, cancellationToken);
             await _audit.RecordAsync(
-                new AuditModel(
-                    AuditArea.Settings,
-                    AuditActionRules.Settings.KurinChanged,
+                new KurinJournalEntryModel(
+                    JournalArea.Settings,
+                    JournalActionRules.Settings.KurinChanged,
                     kurin.KurinKey,
                     Label,
-                    Changes: AuditChangeRules.Of(("branches", before, KurinBranchRules.DescribeSenior(kurin.Numbering))),
+                    Changes: JournalChangeRules.Of(("branches", before, KurinBranchRules.DescribeSenior(kurin.Numbering))),
                     KurinKey: kurin.KurinKey),
                 cancellationToken);
         }

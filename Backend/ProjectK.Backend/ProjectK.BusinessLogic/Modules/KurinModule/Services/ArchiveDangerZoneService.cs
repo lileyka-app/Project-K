@@ -1,9 +1,9 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Models.AuditModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
@@ -21,8 +21,8 @@ internal sealed class ArchiveDangerZoneService
     /// The journal entry for a zone entered, refused or ended: about the account, in the kurin, with
     /// the one detail that says how — <c>method</c> on the way in, <c>reason</c> on the way out.
     /// </summary>
-    public static AuditModel JournalEntry(string action, Guid userKey, Guid kurinKey, string field, string value)
-        => new(AuditArea.Archive, action, userKey, "Небезпечний режим", Changes: AuditChangeRules.Added((field, value)), KurinKey: kurinKey);
+    public static KurinJournalEntryModel JournalEntry(string action, Guid userKey, Guid kurinKey, string field, string value)
+        => new(JournalArea.Archive, action, userKey, "Небезпечний режим", Changes: JournalChangeRules.Added((field, value)), KurinKey: kurinKey);
 
     private readonly ArchiveDangerZoneStoreService _store;
     private readonly IJwtService _jwt;

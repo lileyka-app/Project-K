@@ -2,8 +2,8 @@ using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
@@ -14,12 +14,12 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.ProbesAndBadgesModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.GroupHandlers;
 
@@ -37,7 +37,7 @@ public class GroupProbeEditionHandlerTests
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IProbesCatalogService> _catalog = new();
-    private readonly Mock<IAuditModule> _audit = new();
+    private readonly Mock<IJournalModule> _audit = new();
     private readonly Group _group;
     private readonly Kurin _kurin = new(47) { KraiCode = "ua" };
 
@@ -80,7 +80,7 @@ public class GroupProbeEditionHandlerTests
         result.Type.Should().Be(ResultType.Success);
         _group.ProbeEdition.Should().Be(New);
         _audit.Verify(x => x.RecordAsync(
-            It.Is<AuditModel>(r => r.Action == AuditActionRules.Settings.GroupProbeEditionChanged
+            It.Is<KurinJournalEntryModel>(r => r.Action == JournalActionRules.Settings.GroupProbeEditionChanged
                 && r.SubjectKey == _group.GroupKey && r.KurinKey == _kurin.KurinKey
                 && r.Changes!.Single().From == null && r.Changes!.Single().To == NewTitle),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -103,7 +103,7 @@ public class GroupProbeEditionHandlerTests
         var result = await SetHandler().Handle(new SetGroupProbeEditionCommand(_group.GroupKey, ""), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
-        _audit.Verify(x => x.RecordAsync(It.IsAny<AuditModel>(), It.IsAny<CancellationToken>()), Times.Never);
+        _audit.Verify(x => x.RecordAsync(It.IsAny<KurinJournalEntryModel>(), It.IsAny<CancellationToken>()), Times.Never);
         _unitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 

@@ -1,11 +1,11 @@
-using ProjectK.Common.Dtos.AuditModule;
-using ProjectK.Common.Entities.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
+using ProjectK.Common.Entities.JournalModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
@@ -23,7 +23,7 @@ public partial class DemoDataSeeder
     private void AddJournalEntry(
         DemoMember subject,
         Guid kurinKey,
-        AuditArea area,
+        JournalArea area,
         string action,
         Guid subjectKey,
         string label,
@@ -35,23 +35,23 @@ public partial class DemoDataSeeder
         string? note) =>
         AddJournalEntry(
             subject, kurinKey, area, action, subjectKey, label,
-            AuditChangeRules.Of(("status", fromStatus, toStatus)), actor, actorRole, occurredAtUtc, note);
+            JournalChangeRules.Of(("status", fromStatus, toStatus)), actor, actorRole, occurredAtUtc, note);
 
     /// <summary>The journal entry a handler writes for one change of a member's record.</summary>
     private void AddJournalEntry(
         DemoMember subject,
         Guid kurinKey,
-        AuditArea area,
+        JournalArea area,
         string action,
         Guid subjectKey,
         string label,
-        IReadOnlyList<AuditChangeDto> changes,
+        IReadOnlyList<JournalChangeDto> changes,
         DemoMember actor,
         string actorRole,
         DateTime occurredAtUtc,
         string? note = null)
     {
-        _dbContext.KurinAuditEvents.Add(new KurinAuditEvent
+        _dbContext.KurinJournalEntries.Add(new KurinJournalEntry
         {
             KurinKey = kurinKey,
             OccurredAtUtc = occurredAtUtc,
@@ -74,8 +74,8 @@ public partial class DemoDataSeeder
     {
         var label = KurinReportRules.AwardLevel(award.Level!.Value);
         AddJournalEntry(
-            subject, award.KurinKey, AuditArea.Award, AuditActionRules.Award.Added, award.MemberAwardKey, label,
-            AuditChangeRules.Added(
+            subject, award.KurinKey, JournalArea.Award, JournalActionRules.Award.Added, award.MemberAwardKey, label,
+            JournalChangeRules.Added(
                 ("level", award.Level),
                 ("dateAcquired", award.DateAcquired),
                 ("note", award.Note),
@@ -85,8 +85,8 @@ public partial class DemoDataSeeder
         if (reviewer is not null && award.ReviewedAtUtc is { } reviewedAt)
         {
             AddJournalEntry(
-                subject, award.KurinKey, AuditArea.Award, AuditActionRules.Award.Confirmed, award.MemberAwardKey, label,
-                AuditChangeRules.Of(("status", BadgeProgressStatus.Submitted, award.Status)),
+                subject, award.KurinKey, JournalArea.Award, JournalActionRules.Award.Confirmed, award.MemberAwardKey, label,
+                JournalChangeRules.Of(("status", BadgeProgressStatus.Submitted, award.Status)),
                 reviewer, ZvyazkovyiRole, reviewedAt);
         }
     }
@@ -95,15 +95,15 @@ public partial class DemoDataSeeder
     {
         var label = KurinReportRules.WarningLevel(warning.Level);
         AddJournalEntry(
-            subject, warning.KurinKey, AuditArea.Warning, AuditActionRules.Warning.Given, warning.MemberWarningKey, label,
-            AuditChangeRules.Added(("level", warning.Level), ("expiresAtUtc", warning.ExpiresAtUtc)),
+            subject, warning.KurinKey, JournalArea.Warning, JournalActionRules.Warning.Given, warning.MemberWarningKey, label,
+            JournalChangeRules.Added(("level", warning.Level), ("expiresAtUtc", warning.ExpiresAtUtc)),
             issuer, issuerRole, warning.IssuedAtUtc);
 
         if (revoker is not null && warning.RevokedAtUtc is { } revokedAt)
         {
             AddJournalEntry(
-                subject, warning.KurinKey, AuditArea.Warning, AuditActionRules.Warning.Cancelled, warning.MemberWarningKey, label,
-                AuditChangeRules.Removed(
+                subject, warning.KurinKey, JournalArea.Warning, JournalActionRules.Warning.Cancelled, warning.MemberWarningKey, label,
+                JournalChangeRules.Removed(
                     ("level", warning.Level),
                     ("issuedAtUtc", warning.IssuedAtUtc),
                     ("expiresAtUtc", warning.ExpiresAtUtc)),

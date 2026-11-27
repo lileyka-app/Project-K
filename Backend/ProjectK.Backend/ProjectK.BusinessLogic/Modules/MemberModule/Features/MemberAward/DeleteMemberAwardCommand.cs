@@ -1,17 +1,17 @@
 using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
@@ -35,7 +35,7 @@ internal sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMe
     private readonly ICurrentUserContext _currentUser;
     private readonly IMemberModule _members;
     private readonly IResourceAccessService _access;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IHonoursCatalogService _honours;
     private readonly IKurinRepository _kurins;
 
@@ -43,7 +43,7 @@ internal sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMe
         ICurrentUserContext currentUser,
         IMemberModule members,
         IResourceAccessService access,
-        IAuditModule audit,
+        IJournalModule audit,
         IHonoursCatalogService honours,
         IUnitOfWork kurinData)
     {
@@ -97,13 +97,13 @@ internal sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMe
 
         // What was removed goes into the entry whole: after the save there is nothing left to look at.
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Award,
-                AuditActionRules.Award.Deleted,
+            new KurinJournalEntryModel(
+                JournalArea.Award,
+                JournalActionRules.Award.Deleted,
                 award.MemberAwardKey,
                 KurinReportRules.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title),
                 award.MemberKey,
-                AuditChangeRules.Removed(
+                JournalChangeRules.Removed(
                     ("level", award.Level),
                     ("award", award.CatalogId is { } catalogId ? _honours.GetById(catalogId)?.Title ?? catalogId : null),
                     ("dateAcquired", award.DateAcquired),

@@ -1,16 +1,16 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.Shared;
 
@@ -49,7 +49,7 @@ internal sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdPr
     private readonly IUnitOfWork _unitOfWork;
     private readonly IProbesAndBadgesAccessService _access;
     private readonly ICurrentMember _actors;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IProbeCatalogService _probes;
     private readonly IThirdProbeService _reader;
     private readonly ProbeProjectWriteService _writes;
@@ -58,7 +58,7 @@ internal sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdPr
         IUnitOfWork unitOfWork,
         IProbesAndBadgesAccessService access,
         ICurrentMember actors,
-        IAuditModule audit,
+        IJournalModule audit,
         IProbeCatalogService probes,
         IThirdProbeService reader, ProbeProjectWriteService writes)
     {
@@ -88,7 +88,7 @@ memberKey, probeId, cancellationToken, access => request.Sign ? access.CanSignAs
             return ProbeProjectWriteRules.Refuse<ThirdProbeDto>(ProbesAndBadgesErrors.FieldTooLong, $"A comment holds at most {ProbeProjectRules.MaxCommentLength} characters.");
         }
 
-        var actor = await _actors.ActorAsync(cancellationToken);
+        var actor = await _actors.AuthorAsync(cancellationToken);
         var at = request.Sign ? DateTime.UtcNow : (DateTime?)null;
         var by = request.Sign ? actor.UserKey : null;
         var name = request.Sign ? actor.Name : null;
@@ -134,13 +134,13 @@ memberKey, probeId, cancellationToken, access => request.Sign ? access.CanSignAs
         }
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Probe,
-                AuditActionRules.Probe.ThirdProbe(request.Part.ToString(), request.Sign),
+            new KurinJournalEntryModel(
+                JournalArea.Probe,
+                JournalActionRules.Probe.ThirdProbe(request.Part.ToString(), request.Sign),
                 subjectKey,
-                ProgressAuditRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
+                ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
                 memberKey,
-                request.Sign ? AuditChangeRules.Added((Field(request.Part), subject)) : AuditChangeRules.Removed((Field(request.Part), subject)),
+                request.Sign ? JournalChangeRules.Added((Field(request.Part), subject)) : JournalChangeRules.Removed((Field(request.Part), subject)),
                 comment),
             cancellationToken);
 

@@ -10,7 +10,7 @@ using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.IdentityModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -82,7 +82,7 @@ public class MemberLevelConfirmationTests
         _waiting.ConfirmedAtUtc.Should().Be(Now);
         _member.LatestPlastLevel.Should().Be(PlastLevel.Starshoplastun);
         var entry = _journal.Entries.Single();
-        entry.Action.Should().Be(AuditActionRules.Member.LevelConfirmed);
+        entry.Action.Should().Be(JournalActionRules.Member.LevelConfirmed);
         entry.KurinKey.Should().Be(KurinKey);
         entry.Changes.Should().ContainSingle(change => change.Field == "plastLevels");
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -97,7 +97,7 @@ public class MemberLevelConfirmationTests
         result.Type.Should().Be(ResultType.Success);
         _member.PlastLevelHistory.Should().Equal(_skob);
         _member.LatestPlastLevel.Should().Be(PlastLevel.Skob);
-        _journal.Entries.Single().Action.Should().Be(AuditActionRules.Member.LevelRejected);
+        _journal.Entries.Single().Action.Should().Be(JournalActionRules.Member.LevelRejected);
     }
 
     [Theory]

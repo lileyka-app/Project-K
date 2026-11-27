@@ -1,16 +1,16 @@
 using FluentValidation;
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
@@ -42,9 +42,9 @@ internal sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<Corr
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ArchiveReachService _reach;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
-    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveReachService reach, IAuditModule audit)
+    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveReachService reach, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _reach = reach;
@@ -85,7 +85,7 @@ internal sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<Corr
         }
 
         var kurinNames = await _unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken);
-        var changes = AuditChangeRules.Of(
+        var changes = JournalChangeRules.Of(
             ("role", KurinRoleRules.Label(office.Role, kurinNames), KurinRoleRules.Label(request.Role, kurinNames)),
             ("startDate", office.StartDate, request.StartDate),
             ("endDate", office.EndDate, request.EndDate));
@@ -97,9 +97,9 @@ internal sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<Corr
         await _unitOfWork.Archive.CorrectOfficeAsync(office.HistoryKey, request.Role, request.StartDate, request.EndDate, cancellationToken);
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Office,
-                AuditActionRules.Office.Corrected,
+            new KurinJournalEntryModel(
+                JournalArea.Office,
+                JournalActionRules.Office.Corrected,
                 office.HistoryKey,
                 office.GroupName is { } correctedGroup ? $"{KurinRoleRules.Label(request.Role, kurinNames)} · {correctedGroup}" : KurinRoleRules.Label(request.Role, kurinNames),
                 office.MemberKey,

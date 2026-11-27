@@ -9,13 +9,13 @@ using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -102,13 +102,13 @@ public class DeleteAgendaItemHandlerTests
         _uow.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Agenda.Deleted);
+        entry.Action.Should().Be(JournalActionRules.Agenda.Deleted);
         entry.SubjectKey.Should().Be(item.AgendaItemKey);
         entry.SubjectLabel.Should().Be("Подія");
         entry.Changes.Should().Equal(
-            new AuditChangeDto("title", "Подія", null),
-            new AuditChangeDto("kind", "Event", null),
-            new AuditChangeDto("location", "Пласт-дім", null),
-            new AuditChangeDto("targets", "Весь курінь", null));
+            new JournalChangeDto("title", "Подія", null),
+            new JournalChangeDto("kind", "Event", null),
+            new JournalChangeDto("location", "Пласт-дім", null),
+            new JournalChangeDto("targets", "Весь курінь", null));
     }
 }

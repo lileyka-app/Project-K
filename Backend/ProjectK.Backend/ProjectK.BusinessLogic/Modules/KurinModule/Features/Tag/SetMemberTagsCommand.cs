@@ -1,6 +1,6 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
@@ -32,7 +32,7 @@ internal sealed class SetMemberTagsCommandHandler : IRequestHandler<SetMemberTag
     public SetMemberTagsCommandHandler(
         IUnitOfWork uow,
         IKurinTagVisibility visibility,
-        IAuditModule audit,
+        IJournalModule audit,
         ICurrentUserContext currentUser,
         IMembershipDirectory memberships)
     {

@@ -44,9 +44,9 @@ public class DismissedDutyCleanupTests : IDisposable
 
         var services = new ServiceCollection();
         services.AddDbContext<AppDbContext>(opt => opt.UseSqlite(_connection).AddAppDbContextInterceptors());
-        var service = new AuditCleanupBackgroundService(
-            services.BuildServiceProvider(), new Mock<ILogger<AuditCleanupBackgroundService>>().Object);
-        var cleanup = typeof(AuditCleanupBackgroundService).GetMethod("CleanupOldRecordsAsync", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var service = new JournalCleanupBackgroundService(
+            services.BuildServiceProvider(), new Mock<ILogger<JournalCleanupBackgroundService>>().Object);
+        var cleanup = typeof(JournalCleanupBackgroundService).GetMethod("CleanupOldRecordsAsync", BindingFlags.NonPublic | BindingFlags.Instance)!;
         await (Task)cleanup.Invoke(service, [CancellationToken.None])!;
 
         await using var check = new AppDbContext(_options);

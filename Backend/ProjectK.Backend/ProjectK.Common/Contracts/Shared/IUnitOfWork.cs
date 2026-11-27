@@ -1,7 +1,7 @@
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -73,8 +73,8 @@ public interface IUnitOfWork
     IPrivateScoreCriterionRepository PrivateScoreCriteria { get; }
     IPrivateScoreEntryRepository PrivateScoreEntries { get; }
 
-    /// <summary>Journal writes; only <c>IAuditModule</c> uses it, so the actor and private data are always handled.</summary>
-    IKurinAuditRepository KurinAudit { get; }
+    /// <summary>Journal writes; only <c>IJournalModule</c> uses it, so the actor and private data are always handled.</summary>
+    IKurinJournalEntryRepository KurinJournalEntries { get; }
     IKurinJournalRepository KurinJournal { get; }
 
     /// <summary>Where a resource stands (kurin, гурток, owner) and which гуртки an account leads: what authorization reads.</summary>

@@ -1,16 +1,16 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
@@ -41,7 +41,7 @@ internal sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThi
     private readonly IUnitOfWork _unitOfWork;
     private readonly IProbesAndBadgesAccessService _access;
     private readonly ICurrentMember _actors;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IProbeCatalogService _probes;
     private readonly IThirdProbeService _reader;
     private readonly ThirdProbeFileService _files;
@@ -51,7 +51,7 @@ internal sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThi
         IUnitOfWork unitOfWork,
         IProbesAndBadgesAccessService access,
         ICurrentMember actors,
-        IAuditModule audit,
+        IJournalModule audit,
         IProbeCatalogService probes,
         IThirdProbeService reader,
         ThirdProbeFileService files, ProbeProjectWriteService writes)
@@ -85,7 +85,7 @@ memberKey, probeId, cancellationToken, access => access.CanSignAsync(memberKey, 
 
         var file = await _files.GetOrAddAsync(memberKey, probeId, cancellationToken);
         var before = ThirdProbeService.Stages(file);
-        var actor = await _actors.ActorAsync(cancellationToken);
+        var actor = await _actors.AuthorAsync(cancellationToken);
         file.MotivationLetterOn = stages.MotivationLetterOn;
         file.SelfReflectionOn = stages.SelfReflectionOn;
         file.ApplicationSubmittedOn = stages.ApplicationSubmittedOn;
@@ -99,13 +99,13 @@ memberKey, probeId, cancellationToken, access => access.CanSignAsync(memberKey, 
         file.StagesUpdatedByName = actor.Name;
 
         await _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Probe,
-                AuditActionRules.Probe.StagesChanged,
+            new KurinJournalEntryModel(
+                JournalArea.Probe,
+                JournalActionRules.Probe.StagesChanged,
                 file.ThirdProbeFileKey,
-                ProgressAuditRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
+                ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
                 memberKey,
-                AuditChangeRules.Of(
+                JournalChangeRules.Of(
                     ("motivationLetter", before.MotivationLetterOn, stages.MotivationLetterOn),
                     ("selfReflection", before.SelfReflectionOn, stages.SelfReflectionOn),
                     ("applicationSubmitted", before.ApplicationSubmittedOn, stages.ApplicationSubmittedOn),

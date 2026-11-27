@@ -2,24 +2,24 @@ using FluentValidation;
 using MediatR;
 using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
@@ -49,7 +49,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
     private readonly IKurinRepository _kurins;
     private readonly IHonoursCatalogService _honours;
     private readonly IResourceAccessService _access;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IResourceScopeReader _scope;
     private readonly TimeProvider _time;
 
@@ -58,7 +58,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
         IDomainEventPublisher events,
         IUnitOfWork kurinData,
         IResourceAccessService access,
-        IAuditModule audit,
+        IJournalModule audit,
         IHonoursCatalogService honours,
         IResourceScopeReader scopeReader,
         TimeProvider time)
@@ -160,14 +160,14 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
 
             _unitOfWork.MemberAwards.Update(existingAward, cancellationToken);
 
-            var changes = AuditChangeRules.Of(
+            var changes = JournalChangeRules.Of(
                 ("level", before.Level, existingAward.Level),
                 ("dateAcquired", before.DateAcquired, existingAward.DateAcquired),
                 ("note", before.Note, existingAward.Note),
                 ("status", before.Status, existingAward.Status));
             if (changes.Count > 0)
             {
-                await RecordAsync(AuditActionRules.Award.Changed, existingAward, changes, cancellationToken);
+                await RecordAsync(JournalActionRules.Award.Changed, existingAward, changes, cancellationToken);
             }
         }
         else
@@ -189,9 +189,9 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
             existingAward = newAward;
 
             await RecordAsync(
-                AuditActionRules.Award.Added,
+                JournalActionRules.Award.Added,
                 newAward,
-                AuditChangeRules.Added(
+                JournalChangeRules.Added(
                     ("level", newAward.Level),
                     ("dateAcquired", newAward.DateAcquired),
                     ("note", newAward.Note),
@@ -252,13 +252,13 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
             existingAward.UpdatedDate = now;
             _unitOfWork.MemberAwards.Update(existingAward, cancellationToken);
 
-            var changes = AuditChangeRules.Of(
+            var changes = JournalChangeRules.Of(
                 ("award", HonourTitle(before.CatalogId), HonourTitle(existingAward.CatalogId)),
                 ("dateAcquired", before.DateAcquired, existingAward.DateAcquired),
                 ("note", before.Note, existingAward.Note));
             if (changes.Count > 0)
             {
-                await RecordAsync(AuditActionRules.Award.Changed, existingAward, changes, cancellationToken);
+                await RecordAsync(JournalActionRules.Award.Changed, existingAward, changes, cancellationToken);
             }
         }
         else
@@ -278,9 +278,9 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
             _unitOfWork.MemberAwards.Create(existingAward, cancellationToken);
 
             await RecordAsync(
-                AuditActionRules.Award.Added,
+                JournalActionRules.Award.Added,
                 existingAward,
-                AuditChangeRules.Added(
+                JournalChangeRules.Added(
                     ("award", HonourTitle(existingAward.CatalogId)),
                     ("dateAcquired", existingAward.DateAcquired),
                     ("note", existingAward.Note)),
@@ -310,11 +310,11 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
     private Task RecordAsync(
         string action,
         ProjectK.Common.Entities.MemberModule.MemberAward award,
-        IReadOnlyList<AuditChangeDto> changes,
+        IReadOnlyList<JournalChangeDto> changes,
         CancellationToken cancellationToken) =>
         _audit.RecordAsync(
-            new AuditModel(
-                AuditArea.Award,
+            new KurinJournalEntryModel(
+                JournalArea.Award,
                 action,
                 award.MemberAwardKey,
                 KurinReportRules.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title),

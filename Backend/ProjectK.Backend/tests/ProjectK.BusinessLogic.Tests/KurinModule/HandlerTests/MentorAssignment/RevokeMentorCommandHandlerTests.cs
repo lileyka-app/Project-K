@@ -7,12 +7,12 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using MentorAssignmentEntity = ProjectK.Common.Entities.KurinModule.MentorAssignment;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MentorAssignment;
@@ -61,13 +61,13 @@ public class RevokeMentorCommandHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Office);
-        entry.Action.Should().Be(AuditActionRules.Office.MentorRevoked);
+        entry.Area.Should().Be(JournalArea.Office);
+        entry.Action.Should().Be(JournalActionRules.Office.MentorRevoked);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectKey.Should().Be(_assignment.MentorAssignmentKey);
         entry.SubjectMemberKey.Should().Be(_mentorMemberKey);
         entry.SubjectLabel.Should().Be("Впорядник");
-        entry.Changes.Should().Equal(new AuditChangeDto("group", "Соколи", null));
+        entry.Changes.Should().Equal(new JournalChangeDto("group", "Соколи", null));
     }
 
     [Fact]

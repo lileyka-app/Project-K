@@ -5,9 +5,9 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
@@ -15,11 +15,11 @@ using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule;
 
@@ -44,11 +44,11 @@ public class KurinArchiveHandlerTests
     private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IJwtService> _jwt = new();
     private readonly Mock<IReauthentication> _reauth = new();
-    private readonly Mock<IAuditModule> _audit = new();
+    private readonly Mock<IJournalModule> _audit = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IKurinArchiveRepository> _archive = new();
     private readonly ArchiveDangerZoneStoreService _zones = new();
-    private readonly List<AuditModel> _journal = [];
+    private readonly List<KurinJournalEntryModel> _journal = [];
 
     public KurinArchiveHandlerTests()
     {
@@ -69,8 +69,8 @@ public class KurinArchiveHandlerTests
                 var parts = token.Split('|');
                 return parts.Length == 4 ? new ArchiveDangerTicketModel(Guid.Parse(parts[0]), Guid.Parse(parts[1]), Guid.Parse(parts[2]), parts[3]) : null;
             });
-        _audit.Setup(a => a.RecordAsync(It.IsAny<AuditModel>(), It.IsAny<CancellationToken>()))
-            .Callback((AuditModel record, CancellationToken _) => _journal.Add(record))
+        _audit.Setup(a => a.RecordAsync(It.IsAny<KurinJournalEntryModel>(), It.IsAny<CancellationToken>()))
+            .Callback((KurinJournalEntryModel record, CancellationToken _) => _journal.Add(record))
             .Returns(Task.CompletedTask);
         _unitOfWork.Setup(u => u.Archive).Returns(_archive.Object);
         _archive.Setup(a => a.GetRoleNamesAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<LeadershipRole, string>());
@@ -133,7 +133,7 @@ public class KurinArchiveHandlerTests
         result.Data!.DeletionsLeft.Should().Be(ArchiveDangerZoneService.Deletions - 1);
         _archive.Verify(a => a.RemoveOfficeAsync(office.HistoryKey, It.IsAny<CancellationToken>()), Times.Once);
         var entry = _journal.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Archive.OfficeDeleted);
+        entry.Action.Should().Be(JournalActionRules.Archive.OfficeDeleted);
         entry.Changes!.Select(change => change.Field).Should().Contain(["holder", "role", "startDate", "endDate"]);
         entry.Changes!.Should().OnlyContain(change => change.To == null);
     }
@@ -196,7 +196,7 @@ public class KurinArchiveHandlerTests
         var result = await DeleteOffice().Handle(new DeleteArchivedOfficeCommand(_kurinKey, eleventh.HistoryKey, ticket), default);
 
         result.ErrorCode.Should().Be(KurinErrors.DangerZoneClosed);
-        _journal.Should().ContainSingle(entry => entry.Action == AuditActionRules.Archive.DangerZoneEnded);
+        _journal.Should().ContainSingle(entry => entry.Action == JournalActionRules.Archive.DangerZoneEnded);
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public class KurinArchiveHandlerTests
 
         result.Type.Should().Be(ResultType.BadRequest);
         result.ErrorCode.Should().Be(KurinErrors.WrongCredentials);
-        _journal.Should().ContainSingle(entry => entry.Action == AuditActionRules.Archive.DangerZoneRefused);
+        _journal.Should().ContainSingle(entry => entry.Action == JournalActionRules.Archive.DangerZoneRefused);
         _zones.Close(_userKey, _kurinKey).Should().BeNull();
         events.Verify(e => e.PublishAsync(It.IsAny<ArchiveDangerZoneEntered>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -229,7 +229,7 @@ public class KurinArchiveHandlerTests
         result.Type.Should().Be(ResultType.Success);
         result.Data!.DeletionsLeft.Should().Be(ArchiveDangerZoneService.Deletions);
         result.Data.ExpiresAtUtc.Should().Be(Now.UtcDateTime.Add(ArchiveDangerZoneService.Lifetime));
-        _journal.Should().ContainSingle(entry => entry.Action == AuditActionRules.Archive.DangerZoneEntered);
+        _journal.Should().ContainSingle(entry => entry.Action == JournalActionRules.Archive.DangerZoneEntered);
         events.Verify(e => e.PublishAsync(It.Is<ArchiveDangerZoneEntered>(raised => raised.KurinKey == _kurinKey), It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -276,7 +276,7 @@ public class KurinArchiveHandlerTests
         corrected.Type.Should().Be(ResultType.Success);
         _archive.Verify(a => a.CorrectOfficeAsync(theirs.HistoryKey, LeadershipRole.Skarbnyk, new DateOnly(2021, 10, 1), new DateOnly(2023, 8, 31), It.IsAny<CancellationToken>()), Times.Once);
         var entry = _journal.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionRules.Office.Corrected);
+        entry.Action.Should().Be(JournalActionRules.Office.Corrected);
         entry.Changes!.Select(change => change.Field).Should().BeEquivalentTo(["role", "startDate"]);
         refused.ErrorCode.Should().Be(KurinErrors.ArchiveOutOfReach);
     }

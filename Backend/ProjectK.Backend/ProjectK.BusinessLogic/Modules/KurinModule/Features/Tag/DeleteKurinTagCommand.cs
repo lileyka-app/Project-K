@@ -1,13 +1,13 @@
 using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 
@@ -21,10 +21,10 @@ public sealed record DeleteKurinTagCommand(Guid KurinKey, Guid KurinTagKey) : IR
 internal sealed class DeleteKurinTagCommandHandler : IRequestHandler<DeleteKurinTagCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IDomainEventPublisher _events;
 
-    public DeleteKurinTagCommandHandler(IUnitOfWork uow, IAuditModule audit, IDomainEventPublisher events)
+    public DeleteKurinTagCommandHandler(IUnitOfWork uow, IJournalModule audit, IDomainEventPublisher events)
     {
         _uow = uow;
         _audit = audit;
@@ -40,8 +40,8 @@ internal sealed class DeleteKurinTagCommandHandler : IRequestHandler<DeleteKurin
         }
 
         await _audit.RecordAsync(
-            new AuditModel(AuditArea.Tag, AuditActionRules.Tag.Deleted, tag.KurinTagKey, tag.Name,
-                Changes: AuditChangeRules.Removed(("name", tag.Name), ("carriedBy", tag.Members.Count)),
+            new KurinJournalEntryModel(JournalArea.Tag, JournalActionRules.Tag.Deleted, tag.KurinTagKey, tag.Name,
+                Changes: JournalChangeRules.Removed(("name", tag.Name), ("carriedBy", tag.Members.Count)),
                 KurinKey: request.KurinKey),
             cancellationToken);
 

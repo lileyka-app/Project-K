@@ -1,19 +1,19 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
@@ -41,7 +41,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentMember _actors;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly IKurinJournalRepository _journal;
     private readonly IProbeCatalogService _probes;
     private readonly IMemberProbeLineService _line;
@@ -50,7 +50,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         ICurrentMember actors,
-        IAuditModule audit,
+        IJournalModule audit,
         IProbeCatalogService probes,
         IMemberProbeLineService line)
     {
@@ -94,7 +94,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
             return refusal;
         }
 
-        var actor = await _actors.ActorAsync(cancellationToken);
+        var actor = await _actors.AuthorAsync(cancellationToken);
         var actorName = actor.Name;
         var now = DateTime.UtcNow;
         var pointUpdateContext = new PointSignatureUpdateContext(
@@ -179,21 +179,21 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
         var probeId = request.ProbeId.Trim();
         var pointId = request.PointId.Trim();
         var subjectKey = probeProgress?.ProbeProgressKey ?? pointProgress?.ProbePointProgressKey ?? Guid.Empty;
-        var probeLabel = ProgressAuditRules.Probe(_probes.GetGroupedProbeById(probeId), probeId);
+        var probeLabel = ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId);
 
         if (pointChanged)
         {
-            var pointLabel = ProgressAuditRules.ProbePoint(_probes.GetGroupedProbeById(probeId), pointId);
+            var pointLabel = ProgressJournalRules.ProbePoint(_probes.GetGroupedProbeById(probeId), pointId);
             await _audit.RecordAsync(
-                new AuditModel(
-                    AuditArea.Probe,
-                    request.IsSigned ? AuditActionRules.Probe.PointSigned : AuditActionRules.Probe.PointUnsigned,
+                new KurinJournalEntryModel(
+                    JournalArea.Probe,
+                    request.IsSigned ? JournalActionRules.Probe.PointSigned : JournalActionRules.Probe.PointUnsigned,
                     subjectKey,
                     probeLabel,
                     request.MemberKey,
                     request.IsSigned
-                        ? AuditChangeRules.Added(("point", pointLabel))
-                        : AuditChangeRules.Removed(("point", pointLabel)),
+                        ? JournalChangeRules.Added(("point", pointLabel))
+                        : JournalChangeRules.Removed(("point", pointLabel)),
                     request.Note),
                 cancellationToken);
         }
@@ -201,13 +201,13 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
         if (pointWasUnsigned && statusBefore is { } before && IsCompletedOrVerified(before) && probeProgress is not null)
         {
             await _audit.RecordAsync(
-                new AuditModel(
-                    AuditArea.Probe,
-                    AuditActionRules.Probe.Reopened,
+                new KurinJournalEntryModel(
+                    JournalArea.Probe,
+                    JournalActionRules.Probe.Reopened,
                     subjectKey,
                     probeLabel,
                     request.MemberKey,
-                    AuditChangeRules.Of(("status", before, probeProgress.Status))),
+                    JournalChangeRules.Of(("status", before, probeProgress.Status))),
                 cancellationToken);
         }
     }

@@ -1,6 +1,6 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
@@ -29,7 +29,7 @@ internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Cha
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly TimeProvider _time;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
     private readonly AgendaStatusService _statuses;
     private readonly AgendaRosterService _roster;
 
@@ -42,7 +42,7 @@ internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Cha
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
         TimeProvider time,
-        IAuditModule audit,
+        IJournalModule audit,
         AgendaStatusService statuses, AgendaRosterService roster)
     {
         _uow = uow;

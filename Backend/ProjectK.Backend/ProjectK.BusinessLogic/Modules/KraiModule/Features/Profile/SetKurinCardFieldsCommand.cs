@@ -1,15 +1,15 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
 using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
@@ -22,12 +22,12 @@ internal sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKuri
     private readonly IUnitOfWork _unitOfWork;
     private readonly KraiProfileService _profiles;
     private readonly IBackendCache _cache;
-    private readonly IAuditModule _audit;
+    private readonly IJournalModule _audit;
 
     /// <summary>What the kurin's journal calls this setting.</summary>
     public const string Label = "Поля картки";
 
-    public SetKurinCardFieldsCommandHandler(IUnitOfWork unitOfWork, KraiProfileService profiles, IBackendCache cache, IAuditModule audit)
+    public SetKurinCardFieldsCommandHandler(IUnitOfWork unitOfWork, KraiProfileService profiles, IBackendCache cache, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _profiles = profiles;
@@ -51,14 +51,14 @@ internal sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKuri
 
         // One change for the whole list: a card field's key can be the very name the journal
         // keeps private (address, school), and a field per key would be recorded without its values.
-        var changes = AuditChangeRules.Of((
+        var changes = JournalChangeRules.Of((
             "hiddenFields",
             HiddenLabels(profile.CardFields, hiddenBefore),
             HiddenLabels(profile.CardFields, kurin.HiddenCardFields)));
         if (changes.Count > 0)
         {
             await _audit.RecordAsync(
-                new AuditModel(AuditArea.Settings, AuditActionRules.Settings.CardFieldsChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
+                new KurinJournalEntryModel(JournalArea.Settings, JournalActionRules.Settings.CardFieldsChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
                 cancellationToken);
         }
 

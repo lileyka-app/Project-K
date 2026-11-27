@@ -7,13 +7,13 @@ using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using MentorAssignmentEntity = ProjectK.Common.Entities.KurinModule.MentorAssignment;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MentorAssignment;
@@ -77,13 +77,13 @@ public class AssignMentorCommandHandlerTests
 
         // Filed under the гурток's kurin, not the one the person joined last.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Office);
-        entry.Action.Should().Be(AuditActionRules.Office.MentorAssigned);
+        entry.Area.Should().Be(JournalArea.Office);
+        entry.Action.Should().Be(JournalActionRules.Office.MentorAssigned);
         entry.KurinKey.Should().Be(kurinKey);
         entry.SubjectKey.Should().Be(result.Data);
         entry.SubjectMemberKey.Should().Be(member.MemberKey);
         entry.SubjectLabel.Should().Be("Впорядник");
-        entry.Changes.Should().Equal(new AuditChangeDto("group", null, "G"));
+        entry.Changes.Should().Equal(new JournalChangeDto("group", null, "G"));
     }
 
     [Fact]
