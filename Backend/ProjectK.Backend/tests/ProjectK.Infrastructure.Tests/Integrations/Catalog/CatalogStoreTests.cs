@@ -5,10 +5,10 @@ namespace ProjectK.Infrastructure.Tests.Integrations.Catalog;
 
 public class CatalogStoreTests
 {
-    private static CatalogStore Loaded()
+    private static CatalogService Loaded()
     {
-        var store = new CatalogStore();
-        store.Replace(CatalogMapping.ToState(CatalogClient.Parse(CatalogTestData.Bytes), "https://catalog.test", DateTimeOffset.UnixEpoch));
+        var store = new CatalogService();
+        store.Replace(CatalogMapping.ToState(CatalogDownloadService.Parse(CatalogTestData.Bytes), "https://catalog.test", DateTimeOffset.UnixEpoch));
         return store;
     }
 
@@ -30,7 +30,7 @@ public class CatalogStoreTests
         var store = Loaded();
         store.Name("ua", "Пласт в Україні");
 
-        store.Replace(CatalogMapping.ToState(CatalogClient.Parse(CatalogTestData.Bytes), "https://catalog.test", DateTimeOffset.UnixEpoch));
+        store.Replace(CatalogMapping.ToState(CatalogDownloadService.Parse(CatalogTestData.Bytes), "https://catalog.test", DateTimeOffset.UnixEpoch));
 
         Assert.Equal("Пласт в Україні", ((IBadgesCatalogService)store).GetById("plavets")!.Country);
     }

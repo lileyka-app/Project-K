@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 /// </summary>
 internal static class MemberLookupPhotoRules
 {
-    public static TList WithPhotoLinks<TList>(this TList lookups, IBlobReadLinks links)
+    public static TList WithPhotoLinks<TList>(this TList lookups, IBlobReadLinkService links)
         where TList : IEnumerable<MemberLookupDto>
     {
         foreach (var lookup in lookups)

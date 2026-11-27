@@ -6,8 +6,8 @@ namespace ProjectK.Infrastructure.Tests.Integrations.Catalog;
 
 public class CatalogMappingTests
 {
-    private static CatalogState Map() =>
-        CatalogMapping.ToState(CatalogClient.Parse(CatalogTestData.Bytes), "https://catalog.test", DateTimeOffset.UnixEpoch);
+    private static CatalogStateModel Map() =>
+        CatalogMapping.ToState(CatalogDownloadService.Parse(CatalogTestData.Bytes), "https://catalog.test", DateTimeOffset.UnixEpoch);
 
     [Fact]
     public void Badge_KeepsTheShapeClientsRead()
@@ -120,6 +120,6 @@ public class CatalogMappingTests
     {
         var body = System.Text.Encoding.UTF8.GetBytes("""{ "schemaVersion": 3, "revision": 1 }""");
 
-        Assert.Throws<InvalidDataException>(() => CatalogClient.Parse(body));
+        Assert.Throws<InvalidDataException>(() => CatalogDownloadService.Parse(body));
     }
 }

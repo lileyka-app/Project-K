@@ -33,7 +33,7 @@ internal sealed class GetMemberDossierQueryHandler
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
     private readonly IProbesAndBadgesModule _progress;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IMemberFieldAccess _fieldAccess;
     private readonly ICurrentUserContext _currentUser;
     private readonly IOfficeDirectory _offices;
@@ -42,7 +42,7 @@ internal sealed class GetMemberDossierQueryHandler
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         IProbesAndBadgesModule progress,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         IMemberFieldAccess fieldAccess,
         ICurrentUserContext currentUser,
         IOfficeDirectory offices)

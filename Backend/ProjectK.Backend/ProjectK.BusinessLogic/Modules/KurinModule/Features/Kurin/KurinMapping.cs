@@ -2,10 +2,10 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
+using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Common.Models.IdentityModule;
 using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
@@ -16,7 +16,7 @@ internal static class KurinMapping
     /// The kurin with how many people belong to it now; the count is the membership's answer
     /// (<c>IMembershipDirectory.CountCurrentInKurinAsync</c>), never the kurin's own navigation.
     /// </summary>
-    public static KurinDto ToDto(this KurinEntity kurin, IBlobReadLinks links, int currentUserCount) => new(
+    public static KurinDto ToDto(this KurinEntity kurin, IBlobReadLinkService links, int currentUserCount) => new(
         KurinKey: kurin.KurinKey,
         Number: kurin.Number,
         Branch: kurin.Branch,

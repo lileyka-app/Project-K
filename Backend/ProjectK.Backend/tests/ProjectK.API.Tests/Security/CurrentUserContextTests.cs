@@ -10,7 +10,7 @@ public class CurrentUserContextTests
     public void NoHttpContext_ShouldExposeAnonymousUser()
     {
         var accessor = new HttpContextAccessor();
-        var context = new HttpCurrentUserContext(accessor);
+        var context = new CurrentUserContextService(accessor);
 
         Assert.False(context.IsAuthenticated);
         Assert.Null(context.UserId);
@@ -36,7 +36,7 @@ public class CurrentUserContextTests
         var httpContext = new DefaultHttpContext { User = principal };
 
         var accessor = new HttpContextAccessor { HttpContext = httpContext };
-        var context = new HttpCurrentUserContext(accessor);
+        var context = new CurrentUserContextService(accessor);
 
         Assert.True(context.IsAuthenticated);
         Assert.Equal(userId, context.UserId);
@@ -61,7 +61,7 @@ public class CurrentUserContextTests
         var httpContext = new DefaultHttpContext { User = principal };
 
         var accessor = new HttpContextAccessor { HttpContext = httpContext };
-        var context = new HttpCurrentUserContext(accessor);
+        var context = new CurrentUserContextService(accessor);
 
         Assert.True(context.IsAuthenticated);
         Assert.Null(context.UserId);

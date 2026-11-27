@@ -27,7 +27,7 @@ public static class TelegramAlertRules
         ["Geo.Blocked"] = "Запит заблоковано за країною"
     };
 
-    public static TelegramAlert Describe(LogEvent logEvent, string environmentName, string version, string? codename)
+    public static TelegramAlertModel Describe(LogEvent logEvent, string environmentName, string version, string? codename)
     {
         var payload = ReadPayload(logEvent);
         string? Prop(string name) => payload.TryGetValue(name, out var value) ? value : Scalar(logEvent, name);
@@ -92,7 +92,7 @@ public static class TelegramAlertRules
 
         var groupKey = GroupKeyOf(logEvent, isSecurity, action, ip, path);
 
-        return new TelegramAlert(groupKey, RedactionRules.Apply(text.ToString()), title, logEvent.Level, ip, country, path, traceId, isRequestLog);
+        return new TelegramAlertModel(groupKey, RedactionRules.Apply(text.ToString()), title, logEvent.Level, ip, country, path, traceId, isRequestLog);
     }
 
     private static string TitleOf(LogEvent logEvent, bool isSecurity, string? action)
@@ -182,7 +182,7 @@ public static class TelegramAlertRules
     /// «Ще 36 таких за 5 хв» — what the alert would have repeated, in one message: how many, from where,
     /// and which paths, the first few of them.
     /// </summary>
-    public static string Digest(string environmentName, TelegramAlert first, int more, IReadOnlyCollection<string> paths, TimeSpan window)
+    public static string Digest(string environmentName, TelegramAlertModel first, int more, IReadOnlyCollection<string> paths, TimeSpan window)
     {
         var text = new StringBuilder()
             .Append(LevelMark(first.Level)).Append(' ')

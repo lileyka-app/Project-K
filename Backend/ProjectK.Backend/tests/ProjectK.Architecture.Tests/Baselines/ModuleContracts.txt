@@ -1,5 +1,4 @@
 IAccessChangeStore
-ICalendarFeedStore
 ICurrentPermissions
 IGroupProbeEditions
 IHasCardExtras

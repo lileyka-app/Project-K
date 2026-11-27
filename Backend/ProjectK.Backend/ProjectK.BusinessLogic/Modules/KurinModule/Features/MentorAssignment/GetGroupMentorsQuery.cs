@@ -15,9 +15,9 @@ internal sealed class GetGroupMentorsQueryHandler : IRequestHandler<GetGroupMent
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
 
-    public GetGroupMentorsQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, IBlobReadLinks links)
+    public GetGroupMentorsQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, IBlobReadLinkService links)
     {
         _unitOfWork = unitOfWork;
         _members = members;

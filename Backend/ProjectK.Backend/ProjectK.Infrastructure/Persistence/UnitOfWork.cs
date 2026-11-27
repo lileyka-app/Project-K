@@ -175,6 +175,6 @@ public class UnitOfWork : IUnitOfWork
 
     public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken token = default)
     {
-        return new EfCoreUnitOfWorkTransaction(await _context.Database.BeginTransactionAsync(token));
+        return new UnitOfWorkTransactionService(await _context.Database.BeginTransactionAsync(token));
     }
 }

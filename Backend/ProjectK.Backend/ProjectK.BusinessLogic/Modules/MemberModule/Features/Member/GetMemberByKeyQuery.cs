@@ -26,7 +26,7 @@ public sealed class GetMemberByKeyQuery : IRequest<ServiceResult<MemberDto>>
 internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKeyQuery, ServiceResult<MemberDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IMemberFieldAccess _fieldAccess;
     private readonly IResourceAccessService _resourceAccess;
@@ -39,7 +39,7 @@ internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKe
     private readonly TimeProvider _time;
 
     public GetMemberByKeyQueryHandler(
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         ICurrentUserContext currentUserContext,
         IMemberFieldAccess fieldAccess,
         IResourceAccessService resourceAccess,

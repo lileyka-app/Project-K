@@ -5,6 +5,7 @@ using Azure.Storage.Blobs.Models;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.Shared;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
@@ -12,7 +13,6 @@ using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Processing;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.Infrastructure.Integrations.Blobs;
 
@@ -41,14 +41,14 @@ public class AzureBlobPhotoService : IPhotoService
     private readonly BlobStorageOptions _options;
     private volatile bool _containerInitialized;
     private readonly SemaphoreSlim _containerInitLock = new(1, 1);
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly ILogger<AzureBlobPhotoService>? _logger;
 
     private readonly ConcurrentDictionary<string, bool> _usageCache = new();
 
     public AzureBlobPhotoService(
         BlobStorageOptions options,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         ILogger<AzureBlobPhotoService>? logger = null)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
@@ -122,7 +122,7 @@ public class AzureBlobPhotoService : IPhotoService
         return await UploadPhotoAsync(ms, fileName, uploadContext, cancellationToken).ConfigureAwait(false);
     }
 
-    internal async Task<PreparedBlobUpload> PrepareUploadAsync(
+    internal async Task<PreparedBlobUploadModel> PrepareUploadAsync(
         Stream photoStream,
         string fileName,
         BlobUploadContextModel uploadContext,
@@ -137,7 +137,7 @@ public class AzureBlobPhotoService : IPhotoService
         };
     }
 
-    internal async Task<PreparedBlobUpload> PrepareUploadAsync(
+    internal async Task<PreparedBlobUploadModel> PrepareUploadAsync(
         byte[] photoBytes,
         string fileName,
         BlobUploadContextModel uploadContext,
@@ -156,7 +156,7 @@ public class AzureBlobPhotoService : IPhotoService
         return (upload.ProcessedBytes, upload.FinalExtension);
     }
 
-    private async Task<PreparedBlobUpload> PrepareJpegUploadAsync(
+    private async Task<PreparedBlobUploadModel> PrepareJpegUploadAsync(
         Stream photoStream,
         string fileName,
         BlobUploadContextModel uploadContext,
@@ -186,7 +186,7 @@ public class AzureBlobPhotoService : IPhotoService
 
             _logger?.LogInformation("Image {FileName} compressed to {CompressedSize} bytes", fileName, processedBytes.Length);
 
-            return new PreparedBlobUpload(processedBytes, ".jpg", uploadContext.ContentType); // Force extension to jpg since we encoded as jpeg
+            return new PreparedBlobUploadModel(processedBytes, ".jpg", uploadContext.ContentType); // Force extension to jpg since we encoded as jpeg
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -225,7 +225,7 @@ public class AzureBlobPhotoService : IPhotoService
     /// not start with %PDF- is refused, whatever its name or declared type. That is a check of the
     /// first five bytes, not of the document, so the blob is stored as a download.
     /// </summary>
-    private static async Task<PreparedBlobUpload> PreparePdfUploadAsync(
+    private static async Task<PreparedBlobUploadModel> PreparePdfUploadAsync(
         Stream stream,
         BlobUploadContextModel uploadContext,
         CancellationToken cancellationToken)
@@ -238,13 +238,13 @@ public class AzureBlobPhotoService : IPhotoService
             throw new InvalidOperationException("Uploaded file is not a PDF.");
         }
 
-        return new PreparedBlobUpload(bytes, ".pdf", uploadContext.ContentType);
+        return new PreparedBlobUploadModel(bytes, ".pdf", uploadContext.ContentType);
     }
 
     internal static bool IsPdf(ReadOnlySpan<byte> bytes) =>
         bytes.Length > 5 && bytes[..5].SequenceEqual("%PDF-"u8);
 
-    private async Task<PreparedBlobUpload> PreparePngUploadAsync(
+    private async Task<PreparedBlobUploadModel> PreparePngUploadAsync(
         Stream photoStream,
         string fileName,
         BlobUploadContextModel uploadContext,
@@ -262,7 +262,7 @@ public class AzureBlobPhotoService : IPhotoService
                 fileName,
                 processedBytes.Length);
 
-            return new PreparedBlobUpload(processedBytes, ".png", uploadContext.ContentType);
+            return new PreparedBlobUploadModel(processedBytes, ".png", uploadContext.ContentType);
         }
         catch (Exception ex)
         {

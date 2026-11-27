@@ -18,7 +18,7 @@ internal sealed class ThirdProbeService : IThirdProbeService
     private readonly IProbesAndBadgesAccessService _access;
     private readonly IMemberProbeSequenceService _line;
     private readonly IBadgeCatalogService _badges;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IMemberModule _members;
 
     public ThirdProbeService(
@@ -26,7 +26,7 @@ internal sealed class ThirdProbeService : IThirdProbeService
         IProbesAndBadgesAccessService access,
         IMemberProbeSequenceService line,
         IBadgeCatalogService badges,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         IMemberModule members)
     {
         _members = members;

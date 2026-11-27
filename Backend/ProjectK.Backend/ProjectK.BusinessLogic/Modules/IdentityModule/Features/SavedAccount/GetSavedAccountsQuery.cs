@@ -28,7 +28,7 @@ internal sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAcc
     private readonly UserManager<AppUser> _userManager;
     private readonly IAccessContextService _access;
     private readonly IMemberModule _members;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
 
     public GetSavedAccountsQueryHandler(
         ISavedSessionService saved,
@@ -36,7 +36,7 @@ internal sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAcc
         UserManager<AppUser> userManager,
         IAccessContextService access,
         IMemberModule members,
-        IBlobReadLinks links)
+        IBlobReadLinkService links)
     {
         _saved = saved;
         _refreshTokens = refreshTokens;

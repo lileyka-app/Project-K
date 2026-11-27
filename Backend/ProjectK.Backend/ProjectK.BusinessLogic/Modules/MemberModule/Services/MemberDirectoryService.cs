@@ -14,9 +14,9 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 internal sealed class MemberDirectoryService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
 
-    public MemberDirectoryService(IUnitOfWork unitOfWork, IBlobReadLinks links)
+    public MemberDirectoryService(IUnitOfWork unitOfWork, IBlobReadLinkService links)
     {
         _unitOfWork = unitOfWork;
         _links = links;

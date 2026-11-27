@@ -20,7 +20,7 @@ public class SignedBlobReadLinksTests
 
     private static readonly DateTimeOffset Noon = new(2026, 10, 8, 12, 20, 0, TimeSpan.Zero);
 
-    private static SignedBlobReadLinks Links(DateTimeOffset now, string? publicBaseUrl = null) =>
+    private static BlobReadLinkService Links(DateTimeOffset now, string? publicBaseUrl = null) =>
         new(new BlobStorageOptions { ConnectionString = Azurite, ContainerName = "photos", PublicBaseUrl = publicBaseUrl },
             new StoppedClock(now));
 
@@ -100,7 +100,7 @@ public class SignedBlobReadLinksTests
             ContainerName = "photos"
         };
 
-        Assert.Throws<InvalidOperationException>(() => new SignedBlobReadLinks(options, new StoppedClock(Noon)));
+        Assert.Throws<InvalidOperationException>(() => new BlobReadLinkService(options, new StoppedClock(Noon)));
     }
 
     private sealed class StoppedClock(DateTimeOffset now) : TimeProvider

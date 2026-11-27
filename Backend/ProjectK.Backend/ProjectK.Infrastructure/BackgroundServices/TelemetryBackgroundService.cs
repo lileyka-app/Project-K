@@ -11,7 +11,7 @@ using ProjectK.Infrastructure.Integrations.Telemetry;
 namespace ProjectK.Infrastructure.BackgroundServices;
 
 /// <summary>
-/// Pings the status service once a day with a <see cref="TelemetryReport"/>: the first ping a few
+/// Pings the status service once a day with a <see cref="TelemetryReportModel"/>: the first ping a few
 /// minutes after startup, then every <see cref="TelemetryOptions.IntervalHours"/>. A failed ping is
 /// logged and skipped; it never affects the API. The answer names the latest release, and an older
 /// installation says so in its log.
@@ -24,7 +24,7 @@ internal sealed class TelemetryBackgroundService : BackgroundService
 
     private readonly IServiceProvider _services;
     private readonly IHttpClientFactory _httpClients;
-    private readonly TelemetryCounters _counters;
+    private readonly TelemetryCounterService _counters;
     private readonly TelemetryOptions _options;
     private readonly IConfiguration _configuration;
     private readonly IHostEnvironment _environment;
@@ -34,7 +34,7 @@ internal sealed class TelemetryBackgroundService : BackgroundService
     public TelemetryBackgroundService(
         IServiceProvider services,
         IHttpClientFactory httpClients,
-        TelemetryCounters counters,
+        TelemetryCounterService counters,
         IOptions<TelemetryOptions> options,
         IConfiguration configuration,
         IHostEnvironment environment,
@@ -71,10 +71,10 @@ internal sealed class TelemetryBackgroundService : BackgroundService
         try
         {
             var version = _configuration["ReleaseInfo:Version"] ?? "unknown";
-            TelemetryReport report;
+            TelemetryReportModel report;
             using (var scope = _services.CreateScope())
             {
-                var collector = scope.ServiceProvider.GetRequiredService<TelemetryCollector>();
+                var collector = scope.ServiceProvider.GetRequiredService<TelemetryReadService>();
                 var id = await collector.InstanceIdAsync(cancellationToken);
                 report = await collector.CollectAsync(id, version, _environment.EnvironmentName, _counters.TakeAndReset(), DateTime.UtcNow - _startedUtc, DateTime.UtcNow, cancellationToken);
             }

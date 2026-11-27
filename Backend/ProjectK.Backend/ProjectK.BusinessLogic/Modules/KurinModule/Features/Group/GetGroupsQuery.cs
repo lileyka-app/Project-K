@@ -20,10 +20,10 @@ public sealed class GetGroupsQuery : IRequest<ServiceResult<IEnumerable<GroupDto
 internal sealed class GetGroupsQueryHandler : IRequestHandler<GetGroupsQuery, ServiceResult<IEnumerable<GroupDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IBackendCacheService _cache;
 
-    public GetGroupsQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCacheService cache)
+    public GetGroupsQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache)
     {
         _unitOfWork = unitOfWork;
         _links = links;

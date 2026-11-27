@@ -20,9 +20,9 @@ public sealed class GetGroupByKeyQuery : IRequest<ServiceResult<GroupDto>>
 internal sealed class GetGroupByKeyQueryHandler : IRequestHandler<GetGroupByKeyQuery, ServiceResult<GroupDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IBackendCacheService _cache;
-    public GetGroupByKeyQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCacheService cache)
+    public GetGroupByKeyQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache)
     {
         _unitOfWork = unitOfWork;
         _links = links;

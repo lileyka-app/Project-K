@@ -15,11 +15,11 @@ public sealed record SetKurinKraiCommand(Guid KurinKey, string KraiCode) : IRequ
 internal sealed class SetKurinKraiCommandHandler : IRequestHandler<SetKurinKraiCommand, ServiceResult<KurinDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IBackendCacheService _cache;
     private readonly IMembershipDirectory _memberships;
 
-    public SetKurinKraiCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCacheService cache, IMembershipDirectory memberships)
+    public SetKurinKraiCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache, IMembershipDirectory memberships)
     {
         _unitOfWork = unitOfWork;
         _links = links;

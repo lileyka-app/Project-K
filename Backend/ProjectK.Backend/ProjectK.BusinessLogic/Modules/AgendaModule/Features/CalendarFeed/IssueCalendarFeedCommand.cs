@@ -17,11 +17,11 @@ public sealed record IssueCalendarFeedCommand(bool IncludeSchedules, bool Includ
 
 internal sealed class IssueCalendarFeedCommandHandler : IRequestHandler<IssueCalendarFeedCommand, ServiceResult<IssuedCalendarFeedDto>>
 {
-    private readonly ICalendarFeedStore _feeds;
+    private readonly ICalendarFeedService _feeds;
     private readonly ICurrentUserContext _currentUser;
     private readonly IActivityLogService _activityLogger;
 
-    public IssueCalendarFeedCommandHandler(ICalendarFeedStore feeds, ICurrentUserContext currentUser, IActivityLogService activityLogger)
+    public IssueCalendarFeedCommandHandler(ICalendarFeedService feeds, ICurrentUserContext currentUser, IActivityLogService activityLogger)
     {
         _feeds = feeds;
         _currentUser = currentUser;

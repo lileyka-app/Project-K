@@ -23,13 +23,13 @@ internal sealed class DeleteGroupSilhouetteCommandHandler : IRequestHandler<Dele
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPhotoService _photoService;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IBackendCacheService _cache;
 
     public DeleteGroupSilhouetteCommandHandler(
         IUnitOfWork unitOfWork,
         IPhotoService photoService,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         IBackendCacheService cache)
     {
         _unitOfWork = unitOfWork;

@@ -19,10 +19,10 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.EventHandlers;
 /// </summary>
 internal sealed class AccountSessionsEndedEventHandler : INotificationHandler<DomainEventNotification<AccountSessionsEnded>>
 {
-    private readonly ICalendarFeedStore _calendarFeeds;
+    private readonly ICalendarFeedService _calendarFeeds;
     private readonly INotificationsModule _notifications;
 
-    public AccountSessionsEndedEventHandler(ICalendarFeedStore calendarFeeds, INotificationsModule notifications)
+    public AccountSessionsEndedEventHandler(ICalendarFeedService calendarFeeds, INotificationsModule notifications)
     {
         _calendarFeeds = calendarFeeds;
         _notifications = notifications;

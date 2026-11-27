@@ -23,13 +23,13 @@ public sealed class GetMembersQuery : IRequest<ServiceResult<IEnumerable<MemberD
 internal sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, ServiceResult<IEnumerable<MemberDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IMemberFieldAccess _fieldAccess;
     private readonly IKurinTagVisibility _tagVisibility;
 
     public GetMembersQueryHandler(
         IUnitOfWork unitOfWork,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         IMemberFieldAccess fieldAccess,
         IKurinTagVisibility tagVisibility)
     {

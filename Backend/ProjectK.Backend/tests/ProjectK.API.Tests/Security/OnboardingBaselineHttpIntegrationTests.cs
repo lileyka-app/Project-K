@@ -282,9 +282,9 @@ public class OnboardingBaselineHttpIntegrationTests
             builder.Services.AddSingleton(mockUserManager.Object);
             builder.Services.AddSingleton(TimeProvider.System);
             builder.Services.AddSingleton(new Mock<ISessionService>().Object);
-            builder.Services.AddSingleton(new Mock<ICalendarFeedStore>().Object);
+            builder.Services.AddSingleton(new Mock<ICalendarFeedService>().Object);
             builder.Services.AddSingleton(new Mock<IBackendCacheService>().Object);
-            builder.Services.AddSingleton(new Mock<IBlobReadLinks>().Object);
+            builder.Services.AddSingleton(new Mock<IBlobReadLinkService>().Object);
             builder.Services.AddScoped<RefreshTokenInvalidationService>();
             builder.Services.AddScoped<IAccountProvisioningService, AccountProvisioningService>();
             builder.Services.AddScoped<IDomainEventPublisher, DomainEventPublisherService>();

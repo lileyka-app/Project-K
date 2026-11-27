@@ -12,10 +12,10 @@ public sealed record UpdateCalendarFeedCommand(bool IncludeSchedules, bool Inclu
 
 internal sealed class UpdateCalendarFeedCommandHandler : IRequestHandler<UpdateCalendarFeedCommand, ServiceResult<CalendarFeedStatusDto>>
 {
-    private readonly ICalendarFeedStore _feeds;
+    private readonly ICalendarFeedService _feeds;
     private readonly ICurrentUserContext _currentUser;
 
-    public UpdateCalendarFeedCommandHandler(ICalendarFeedStore feeds, ICurrentUserContext currentUser)
+    public UpdateCalendarFeedCommandHandler(ICalendarFeedService feeds, ICurrentUserContext currentUser)
     {
         _feeds = feeds;
         _currentUser = currentUser;

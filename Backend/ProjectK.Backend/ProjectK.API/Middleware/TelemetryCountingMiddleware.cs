@@ -9,9 +9,9 @@ namespace ProjectK.API.Middleware;
 public sealed class TelemetryCountingMiddleware
 {
     private readonly RequestDelegate _next;
-    private readonly TelemetryCounters _counters;
+    private readonly TelemetryCounterService _counters;
 
-    public TelemetryCountingMiddleware(RequestDelegate next, TelemetryCounters counters)
+    public TelemetryCountingMiddleware(RequestDelegate next, TelemetryCounterService counters)
     {
         _next = next;
         _counters = counters;

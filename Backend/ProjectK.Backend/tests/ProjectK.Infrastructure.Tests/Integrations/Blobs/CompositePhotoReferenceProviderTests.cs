@@ -8,7 +8,7 @@ public class CompositePhotoReferenceProviderTests
     public async Task GetAllReferencedBlobNamesAsync_ShouldMergeDistinctReferences()
     {
         // Arrange
-        var provider = new CompositePhotoReferenceReader(
+        var provider = new CompositePhotoReferenceService(
         [
             new StaticPhotoReferenceProvider("member-photos/2026/05/27/a.jpg", "photos/legacy.jpg"),
             new StaticPhotoReferenceProvider("member-photos/2026/05/27/a.jpg", "group-silhouettes/2026/05/27/b.png")
@@ -27,7 +27,7 @@ public class CompositePhotoReferenceProviderTests
             result);
     }
 
-    private sealed class StaticPhotoReferenceProvider : IPhotoReferenceReader
+    private sealed class StaticPhotoReferenceProvider : IPhotoReferenceService
     {
         private readonly IReadOnlyCollection<string> _references;
 

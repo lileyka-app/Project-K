@@ -22,11 +22,11 @@ public sealed class GetKurinByKeyQuery : IRequest<ServiceResult<KurinDto>>
 internal sealed class GetKurinByKeyQueryHandler : IRequestHandler<GetKurinByKeyQuery, ServiceResult<KurinDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IBackendCacheService _cache;
     private readonly IMembershipDirectory _memberships;
 
-    public GetKurinByKeyQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCacheService cache, IMembershipDirectory memberships)
+    public GetKurinByKeyQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache, IMembershipDirectory memberships)
     {
         _unitOfWork = unitOfWork;
         _links = links;

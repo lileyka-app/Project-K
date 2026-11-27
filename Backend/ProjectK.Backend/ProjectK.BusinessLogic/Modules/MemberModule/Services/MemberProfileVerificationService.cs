@@ -25,7 +25,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
 {
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IResourceScopeReader _scopeReader;
     private readonly IUnitOfWork _kurinData;
     private readonly IMembershipRepository _memberships;
@@ -36,7 +36,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
     public MemberProfileVerificationService(
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         IUnitOfWork kurinData,
         IMemberFieldAccess fieldAccess,
         IJournalModule audit,

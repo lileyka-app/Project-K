@@ -3,16 +3,16 @@ using System.Diagnostics;
 namespace ProjectK.API.Middleware;
 
 /// <summary>
-/// Feeds <see cref="RequestTimings"/>. Leaves out what is not work: the probes themselves
+/// Feeds <see cref="RequestTimingService"/>. Leaves out what is not work: the probes themselves
 /// (<c>/health</c>, the root) and CORS preflights, which answer in microseconds and would pull the
 /// median down to nothing on a quiet day.
 /// </summary>
 public sealed class RequestTimingMiddleware
 {
     private readonly RequestDelegate _next;
-    private readonly RequestTimings _timings;
+    private readonly RequestTimingService _timings;
 
-    public RequestTimingMiddleware(RequestDelegate next, RequestTimings timings)
+    public RequestTimingMiddleware(RequestDelegate next, RequestTimingService timings)
     {
         _next = next;
         _timings = timings;

@@ -51,7 +51,7 @@ internal static class LeadershipMapping
     /// A person the member module handed back as a summary. The summary carries no middle name and no
     /// verification, so the picker shows neither.
     /// </summary>
-    public static MemberLookupDto ToLookupDto(this MemberSummaryModel member, IBlobReadLinks links) => new()
+    public static MemberLookupDto ToLookupDto(this MemberSummaryModel member, IBlobReadLinkService links) => new()
     {
         MemberKey = member.MemberKey,
         UserKey = member.UserKey,

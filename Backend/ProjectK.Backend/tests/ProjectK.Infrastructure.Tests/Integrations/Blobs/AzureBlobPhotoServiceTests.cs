@@ -1,13 +1,13 @@
 using Microsoft.Extensions.Logging;
 using Moq;
 using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.Shared;
 using ProjectK.Infrastructure.Integrations.Blobs;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.PixelFormats;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.Infrastructure.Tests.Integrations.Blobs;
 
@@ -27,7 +27,7 @@ public class AzureBlobPhotoServiceTests
             ContainerName = "test-photos"
         };
 
-        _service = new AzureBlobPhotoService(options, Mock.Of<IBlobReadLinks>(), _loggerMock.Object);
+        _service = new AzureBlobPhotoService(options, Mock.Of<IBlobReadLinkService>(), _loggerMock.Object);
     }
 
     [Fact]

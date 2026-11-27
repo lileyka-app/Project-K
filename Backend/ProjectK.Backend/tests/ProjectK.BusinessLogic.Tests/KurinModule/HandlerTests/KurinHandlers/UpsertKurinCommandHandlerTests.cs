@@ -24,7 +24,7 @@ namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.KurinHandlers;
 
 public class UpsertKurinHandlerTests
 {
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly Mock<IKurinRepository> _kurinRepositoryMock;
     private readonly Mock<IKraiRepository> _kraiRepositoryMock;
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;

@@ -89,7 +89,7 @@ public sealed class DataSeeder
 
         // 4. Seed comprehensive demo data (kurin, groups, mentors, members). The catalogue service
         // starts after this, so without the built-in copy nobody would get a probe or a вмілість.
-        var catalog = _services.GetRequiredService<CatalogStore>();
+        var catalog = _services.GetRequiredService<CatalogService>();
         if (!catalog.IsLoaded)
         {
             CatalogSyncBackgroundService.LoadBuiltIn(catalog, _services.GetRequiredService<IOptions<CatalogOptions>>().Value.BaseUrl);

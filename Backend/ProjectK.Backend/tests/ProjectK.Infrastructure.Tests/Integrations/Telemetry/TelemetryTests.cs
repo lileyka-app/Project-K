@@ -31,7 +31,7 @@ public class TelemetryTests
     [InlineData("1st", "other")]
     public void Kind_ShouldBeAShortLowercaseCode(string environment, string expected)
     {
-        Assert.Equal(expected, TelemetryCollector.Kind(environment));
+        Assert.Equal(expected, TelemetryReadService.Kind(environment));
     }
 
     [Theory]
@@ -75,7 +75,7 @@ public class TelemetryTests
     [Fact]
     public void Counters_ShouldStartAgainFromZero_AfterAPing()
     {
-        var counters = new TelemetryCounters();
+        var counters = new TelemetryCounterService();
         counters.Count(200);
         counters.Count(503);
         counters.Count(404);
@@ -91,12 +91,12 @@ public class TelemetryTests
         string first;
         await using (var db = new AppDbContext(options))
         {
-            first = await new TelemetryCollector(db).InstanceIdAsync(CancellationToken.None);
+            first = await new TelemetryReadService(db).InstanceIdAsync(CancellationToken.None);
         }
 
         await using (var db = new AppDbContext(options))
         {
-            Assert.Equal(first, await new TelemetryCollector(db).InstanceIdAsync(CancellationToken.None));
+            Assert.Equal(first, await new TelemetryReadService(db).InstanceIdAsync(CancellationToken.None));
         }
 
         Assert.True(Guid.TryParse(first, out _));
@@ -118,7 +118,7 @@ public class TelemetryTests
             Session(Guid.NewGuid(), now.AddDays(-40)));
         await db.SaveChangesAsync();
 
-        var report = await new TelemetryCollector(db).CollectAsync("id", "v1.2.0", "SelfHost", (120, 2), TimeSpan.FromHours(30.5), now, CancellationToken.None);
+        var report = await new TelemetryReadService(db).CollectAsync("id", "v1.2.0", "SelfHost", (120, 2), TimeSpan.FromHours(30.5), now, CancellationToken.None);
 
         Assert.Equal(["cz", "ua"], report.Krais);
         Assert.Equal(3, report.Kurins);
@@ -164,7 +164,7 @@ public class TelemetryTests
     {
         var services = new ServiceCollection();
         services.AddScoped(_ => new AppDbContext(options));
-        services.AddScoped<TelemetryCollector>();
+        services.AddScoped<TelemetryReadService>();
         var provider = services.BuildServiceProvider();
 
         var httpClients = new Mock<IHttpClientFactory>();
@@ -176,7 +176,7 @@ public class TelemetryTests
         return new TelemetryBackgroundService(
             provider,
             httpClients.Object,
-            new TelemetryCounters(),
+            new TelemetryCounterService(),
             Options.Create(new TelemetryOptions { Enabled = "true", Endpoint = "https://status.test/v1/ping" }),
             configuration,
             environment.Object,

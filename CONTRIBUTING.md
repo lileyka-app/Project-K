@@ -73,10 +73,12 @@ flowchart TB
 `Errors`, `Options` — плюс технічні, що повторюють базовий тип фреймворку: `Controller`,
 `Middleware`, `Filter`, `Attribute`, `Behavior`, `Interceptor`, `BackgroundService`, `Converter`,
 `Exception`, `Extensions`, `DbContext`, `DbContextFactory`, `Configuration`, `Seeder`,
-`ControllerFeatureProvider`, а в `API/Security/` — `Policies` і `Cookie`. Хендлер запиту —
+`ControllerFeatureProvider`, `Enricher` і `Sink` (Serilog), `TelemetryInitializer` (Application Insights), а в
+`API/Security/` — `Policies` і `Cookie`. Хендлер запиту —
 `…CommandHandler` / `…QueryHandler`. Сутності, enum-и й події звуться самим іменником; власні імена
-мають лише `ServiceResult`, `ICurrentUserContext`, `IDomainEventPublisher`, `Program` і
-`DependencyInjection`. Тримає це `RoleRules`.
+мають лише `ServiceResult`, `ICurrentUserContext`, `ICurrentMember`, `IDomainEventPublisher` з подією
+`IDomainEvent` і обгорткою `DomainEventNotification`, транзакція `IUnitOfWorkTransaction` (її відкриває
+`IUnitOfWork.BeginTransactionAsync`), `Program` і `DependencyInjection`. Тримає це `RoleRules`.
 
 ### Що куди лягає
 
@@ -116,7 +118,7 @@ flowchart TB
 | Старт хоста, rate limiting, Swagger, серіалізація | `API/Hosting/` | `Add…` / `Use…` у `…Extensions`, `…Options`, `…Converter`, `…ControllerFeatureProvider` |
 | Конвеєр HTTP | `API/Middleware/` | `…Middleware` |
 | Фільтри MVC | `API/Filters/` | `…Filter`, `…Attribute` |
-| Політики авторизації, кукі, поточний користувач з HTTP | `API/Security/` | `…Policies`, `…Cookie`, `HttpCurrentUserContext` |
+| Політики авторизації, кукі, поточний користувач з HTTP | `API/Security/` | `…Policies`, `…Cookie`, `CurrentUserContextService` |
 | Запит із файлом (`IFormFile` — у Common його не буває) і перевірка завантажень | `API/Requests/` | `…Request`, `…Rules` |
 | Розширення контролера (`ToActionResult`, `UserKey`) | `API/Extensions/` | `…Extensions` |
 
@@ -685,7 +687,7 @@ Enum із `HasConversion<int>()` лежить у базі числами, тож
 // Features/Group/GroupMapping.cs
 internal static class GroupMapping
 {
-    public static GroupDto ToDto(this Group group, IBlobReadLinks links) => new(
+    public static GroupDto ToDto(this Group group, IBlobReadLinkService links) => new(
         GroupKey: group.GroupKey,
         KurinKey: group.KurinKey,
         Name: group.Name,

@@ -20,7 +20,7 @@ internal static class MemberMapping
     /// elsewhere, so the read that knows them fills those afterwards; the mask fills the birthday.
     /// The offices they held come from the kurin module (<c>IOfficeDirectory.GetHeldByMemberAsync</c>).
     /// </summary>
-    public static MemberDto ToDto(this MemberEntity member, IBlobReadLinks links, IReadOnlyList<OfficeDto> offices) => new()
+    public static MemberDto ToDto(this MemberEntity member, IBlobReadLinkService links, IReadOnlyList<OfficeDto> offices) => new()
     {
         MemberKey = member.MemberKey,
         PublicId = member.PublicId,
@@ -64,7 +64,7 @@ internal static class MemberMapping
     };
 
     /// <summary>A person in a picker. Which office they hold is the reader's to say, so <c>UserRole</c> stays empty.</summary>
-    public static MemberLookupDto ToLookupDto(this MemberEntity member, IBlobReadLinks links) => new()
+    public static MemberLookupDto ToLookupDto(this MemberEntity member, IBlobReadLinkService links) => new()
     {
         MemberKey = member.MemberKey,
         UserKey = member.UserKey,

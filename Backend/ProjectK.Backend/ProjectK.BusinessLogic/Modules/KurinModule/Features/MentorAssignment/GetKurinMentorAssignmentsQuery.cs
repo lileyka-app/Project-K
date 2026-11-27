@@ -16,10 +16,10 @@ internal sealed class GetKurinMentorAssignmentsQueryHandler : IRequestHandler<Ge
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
 
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IKurinDirectory _kurins;
 
-    public GetKurinMentorAssignmentsQueryHandler(IUnitOfWork unitOfWork, IMembershipDirectory memberships, IBlobReadLinks links, IKurinDirectory kurins)
+    public GetKurinMentorAssignmentsQueryHandler(IUnitOfWork unitOfWork, IMembershipDirectory memberships, IBlobReadLinkService links, IKurinDirectory kurins)
     {
         _unitOfWork = unitOfWork;
         _memberships = memberships;

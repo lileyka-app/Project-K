@@ -8,7 +8,7 @@ public class CardTokenSignerTests
 {
     private static readonly DateTime Now = new(2026, 10, 31, 12, 0, 0, DateTimeKind.Utc);
 
-    private static CardTokenSigner Signer(string key = "a-test-key-long-enough-for-hmac-signing-0123456789") =>
+    private static CardTokenService Signer(string key = "a-test-key-long-enough-for-hmac-signing-0123456789") =>
         new(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Jwt:Key"] = key }).Build());
 
     [Fact]

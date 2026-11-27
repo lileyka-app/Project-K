@@ -21,7 +21,7 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
     private readonly IMembershipDirectory _memberships;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IResourceScopeReader _scopeReader;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly ICurrentPermissions _permissions;
     private readonly IKurinJournalRepository _journal;
 
@@ -29,7 +29,7 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         ICurrentUserContext currentUserContext,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         ICurrentPermissions permissions,
         IResourceScopeReader scopeReader)
     {

@@ -28,7 +28,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(TimeProvider.System);
 
         // Reading the caller's identity is a request concern, so it stays with the host.
-        services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
+        services.AddScoped<ICurrentUserContext, CurrentUserContextService>();
 
         services.AddInfrastructure(configuration);
         services.AddBusinessLogic(configuration);

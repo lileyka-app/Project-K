@@ -95,7 +95,7 @@ public class ResourceAuthorizationHttpIntegrationTests
                 .ReturnsAsync(new ResourceScopeModel(memberKurinKey, null, null));
 
             builder.Services.AddScoped(_ => Mock.Of<ProjectK.Common.Contracts.Shared.IUnitOfWork>(u => u.ResourceScopes == scopeReader.Object));
-            builder.Services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
+            builder.Services.AddScoped<ICurrentUserContext, CurrentUserContextService>();
             builder.Services.AddScoped<IResourceAccessService, ResourceAccessService>();
             builder.Services.AddScoped<ICurrentPermissions, CurrentPermissionsService>();
             builder.Services.AddSingleton<IKurinAccessPolicyReader>(new FixedKurinAccessPolicyProvider());

@@ -19,7 +19,7 @@ public sealed class CatalogSyncBackgroundServiceTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "projectk-catalog-tests", Guid.NewGuid().ToString("N"));
     private readonly StubHandler _handler = new();
-    private readonly CatalogStore _store = new();
+    private readonly CatalogService _store = new();
 
     private string SnapshotPath => Path.Combine(_directory, "catalog.json");
 
@@ -27,8 +27,8 @@ public sealed class CatalogSyncBackgroundServiceTests : IDisposable
     {
         var options = Options.Create(new CatalogOptions { BaseUrl = "https://catalog.test/", Krai = krai, RefreshMinutes = refreshMinutes, SnapshotPath = SnapshotPath });
         var factory = new Mock<IHttpClientFactory>();
-        factory.Setup(f => f.CreateClient(CatalogClient.HttpClientName)).Returns(() => new HttpClient(_handler, disposeHandler: false));
-        return new CatalogSyncBackgroundService(_store, new CatalogClient(factory.Object, options), options, _database.GetRequiredService<IServiceScopeFactory>(), NullLogger<CatalogSyncBackgroundService>.Instance);
+        factory.Setup(f => f.CreateClient(CatalogDownloadService.HttpClientName)).Returns(() => new HttpClient(_handler, disposeHandler: false));
+        return new CatalogSyncBackgroundService(_store, new CatalogDownloadService(factory.Object, options), options, _database.GetRequiredService<IServiceScopeFactory>(), NullLogger<CatalogSyncBackgroundService>.Instance);
     }
 
     private readonly ServiceProvider _database = Database(Guid.NewGuid().ToString());

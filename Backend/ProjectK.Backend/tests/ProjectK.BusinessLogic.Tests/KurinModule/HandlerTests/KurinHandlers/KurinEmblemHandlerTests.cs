@@ -19,7 +19,7 @@ public class KurinEmblemHandlerTests
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IPhotoService> _photos = new();
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
 
     public KurinEmblemHandlerTests()
     {

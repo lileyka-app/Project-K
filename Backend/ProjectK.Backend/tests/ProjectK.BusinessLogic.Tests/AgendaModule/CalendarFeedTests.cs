@@ -63,7 +63,7 @@ public class CalendarFeedTests
         IsKurinSchedule = true
     };
 
-    private readonly Mock<ICalendarFeedStore> _feeds = new();
+    private readonly Mock<ICalendarFeedService> _feeds = new();
     private readonly Mock<IOfficeDirectory> _offices = new();
     private readonly List<AgendaItem> _items = [];
     private CalendarFeed _feed = new() { UserId = User, TokenHash = SecretHashRules.Sha256Hex(Token) };

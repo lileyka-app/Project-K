@@ -36,7 +36,7 @@ internal sealed class MemberCardService
     private readonly IKurinDirectory _kurins;
     private readonly IMemberModule _members;
     private readonly IProbesAndBadgesModule _probesAndBadges;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IResourceScopeReader _scope;
     private readonly IAwardsCatalogService _honours;
     private readonly EmailOptions _site;
@@ -48,7 +48,7 @@ internal sealed class MemberCardService
         IKurinDirectory kurins,
         IMemberModule members,
         IProbesAndBadgesModule probesAndBadges,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         IAwardsCatalogService honours,
         IOptions<EmailOptions> site,
         TimeProvider time,

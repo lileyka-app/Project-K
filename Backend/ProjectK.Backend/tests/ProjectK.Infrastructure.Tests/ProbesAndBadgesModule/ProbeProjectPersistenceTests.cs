@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.Shared;
 using ProjectK.Infrastructure.Integrations.Blobs;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Repositories.ProbesAndBadgesModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.Infrastructure.Tests.ProbesAndBadgesModule;
 
@@ -54,7 +54,7 @@ public class ProbeProjectPersistenceTests
 
         await using (var context = new AppDbContext(options))
         {
-            var referenced = await new ProbeProjectImageReferenceReader(context).GetAllReferencedBlobNamesAsync(CancellationToken.None);
+            var referenced = await new ProbeProjectImageReferenceService(context).GetAllReferencedBlobNamesAsync(CancellationToken.None);
             Assert.Equal(["probe-project-images/a.jpg", "third-probe-certificates/p.pdf"], referenced.Order());
         }
     }
@@ -91,7 +91,7 @@ public class ProbeProjectPersistenceTests
 
         await using (var context = new AppDbContext(options))
         {
-            var referenced = await new ProbeProjectImageReferenceReader(context).GetAllReferencedBlobNamesAsync(CancellationToken.None);
+            var referenced = await new ProbeProjectImageReferenceService(context).GetAllReferencedBlobNamesAsync(CancellationToken.None);
             Assert.Equal(["probe-project-images/a.jpg", "probe-project-images/b.jpg"], referenced.Order());
         }
     }

@@ -35,9 +35,9 @@ public sealed class UpsertGroupCommand : IRequest<ServiceResult<GroupDto>>
 internal sealed class UpsertGroupCommandHandler : IRequestHandler<UpsertGroupCommand, ServiceResult<GroupDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IBackendCacheService _cache;
-    public UpsertGroupCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCacheService cache)
+    public UpsertGroupCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache)
     {
         _unitOfWork = unitOfWork;
         _links = links;

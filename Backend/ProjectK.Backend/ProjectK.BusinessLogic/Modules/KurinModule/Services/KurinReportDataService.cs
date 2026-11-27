@@ -19,7 +19,7 @@ internal sealed class KurinReportDataService
 {
     private readonly IKurinReportRepository _source;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IKurinReportMediaService _media;
     private readonly IProbesAndBadgesModule _probesAndBadges;
     private readonly IAwardsCatalogService _honours;
@@ -28,7 +28,7 @@ internal sealed class KurinReportDataService
 
     public KurinReportDataService(
         ICurrentUserContext currentUser,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         IKurinReportMediaService media,
         IProbesAndBadgesModule probesAndBadges,
         IUnitOfWork unitOfWork,

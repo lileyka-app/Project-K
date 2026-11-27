@@ -11,7 +11,7 @@ namespace ProjectK.Infrastructure.Integrations.Logging.TelegramDevAlerts;
 
 /// <summary>
 /// Sends warnings and errors to the developers' Telegram chat. Events are described by
-/// <see cref="TelegramAlertRules"/>, bursts folded by <see cref="TelegramAlertGrouper"/>, and the
+/// <see cref="TelegramAlertRules"/>, bursts folded by <see cref="TelegramAlertGroupService"/>, and the
 /// messages leave one by one through a queue — a burst used to be dropped while one message was in
 /// flight, so the chat saw a random few of forty.
 /// </summary>
@@ -27,7 +27,7 @@ public sealed class TelegramDevAlertSink : ILogEventSink, IDisposable
     private readonly string _environmentName;
     private readonly string _version;
     private readonly string? _codename;
-    private readonly TelegramAlertGrouper _grouper;
+    private readonly TelegramAlertGroupService _grouper;
     private readonly Channel<string> _outbox = Channel.CreateBounded<string>(
         new BoundedChannelOptions(100) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
     private readonly CancellationTokenSource _stopping = new();
@@ -44,7 +44,7 @@ public sealed class TelegramDevAlertSink : ILogEventSink, IDisposable
         _environmentName = environmentName;
         _version = version;
         _codename = codename;
-        _grouper = new TelegramAlertGrouper(TimeSpan.FromSeconds(Math.Max(10, options.GroupWindowSeconds)));
+        _grouper = new TelegramAlertGroupService(TimeSpan.FromSeconds(Math.Max(10, options.GroupWindowSeconds)));
         _httpClient = new HttpClient
         {
             Timeout = TimeSpan.FromSeconds(Math.Max(1, options.TimeoutSeconds))

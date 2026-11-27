@@ -19,7 +19,7 @@ public class RoleRules
         "Module", "EventHandler", "Repository", "UnitOfWork", "Dto", "Request", "Errors", "Options",
         "Controller", "Middleware", "Filter", "Attribute", "Behavior", "Interceptor", "BackgroundService",
         "Converter", "Exception", "Extensions", "DbContext", "DbContextFactory", "Configuration", "Seeder",
-        "Policies", "Cookie", "ControllerFeatureProvider",
+        "Policies", "Cookie", "ControllerFeatureProvider", "Enricher", "Sink", "TelemetryInitializer",
     ];
 
     /// <summary>What a static class may be: a rule, a mapping, extension methods, error codes, or host wiring.</summary>
@@ -27,13 +27,16 @@ public class RoleRules
 
     private static readonly string[] OwnNames = ["Program", "DependencyInjection"];
 
-    /// <summary>Named in CONTRIBUTING itself: the one result type, the caller from the token, the event bus and its envelope.</summary>
+    /// <summary>Named in CONTRIBUTING itself: the one result type, the caller and the person from the token, the event bus with its event and envelope, the transaction.</summary>
     private static readonly string[] NamedInTheRules =
     [
         "ProjectK.Common.Models.Shared.ServiceResult",
         "ProjectK.Common.Models.Shared.ServiceResult",
         "ProjectK.Common.Contracts.Shared.ICurrentUserContext",
         "ProjectK.Common.Contracts.Shared.IDomainEventPublisher",
+        "ProjectK.Common.Contracts.Shared.IDomainEvent",
+        "ProjectK.Common.Contracts.Shared.ICurrentMember",
+        "ProjectK.Common.Contracts.Shared.IUnitOfWorkTransaction",
         "ProjectK.BusinessLogic.Shared.Models.DomainEventNotification",
     ];
 

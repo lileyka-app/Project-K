@@ -177,7 +177,7 @@ public class KurinPolicyHttpIntegrationTests
             unitOfWork.SetupGet(x => x.ResourceScopes).Returns(scopeReader.Object);
             builder.Services.AddSingleton(unitOfWork.Object);
             builder.Services.AddSingleton(mediator.Object);
-            builder.Services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
+            builder.Services.AddScoped<ICurrentUserContext, CurrentUserContextService>();
             builder.Services.AddScoped<IResourceAccessService, ResourceAccessService>();
             builder.Services.AddScoped<ICurrentPermissions, CurrentPermissionsService>();
             builder.Services.AddScoped<IKurinAccessPolicyReader, KurinAccessPolicyService>();

@@ -73,9 +73,9 @@ public static class DependencyInjection
 
         services.AddScoped<IJwtService, JwtService>();
         services.AddScoped<ISessionService, SessionService>();
-        services.AddScoped<ICalendarFeedStore, CalendarFeedStore>();
+        services.AddScoped<ICalendarFeedService, CalendarFeedService>();
         services.AddSingleton<IQrCodeService, QrCodeService>();
-        services.AddSingleton<ICardTokenService, CardTokenSigner>();
+        services.AddSingleton<ICardTokenService, CardTokenService>();
 
         services.AddHostedService<JournalCleanupBackgroundService>();
         services.AddHostedService<MemberWarningExpiryBackgroundService>();
@@ -83,10 +83,10 @@ public static class DependencyInjection
         services.AddHostedService<DemoResetBackgroundService>();
 
         services.AddScoped<IKurinReportMediaService, KurinReportMediaService>();
-        services.AddSingleton<IKurinReportPdfService, KurinReportPdfRenderer>();
-        services.AddSingleton<ILifeStoryPdfService, LifeStoryPdfRenderer>();
-        services.AddSingleton<ISpreadsheetWriteService, ClosedXmlSpreadsheetWriter>();
-        services.AddSingleton<ISpreadsheetReadService, ClosedXmlSpreadsheetReader>();
+        services.AddSingleton<IKurinReportPdfService, KurinReportPdfService>();
+        services.AddSingleton<ILifeStoryPdfService, LifeStoryPdfService>();
+        services.AddSingleton<ISpreadsheetWriteService, SpreadsheetWriteService>();
+        services.AddSingleton<ISpreadsheetReadService, SpreadsheetReadService>();
 
         services.AddScoped<IGeoIPService, GeoIPService>();
         services.AddScoped<IDemoDataSeeder, DemoDataSeeder>();
@@ -143,25 +143,25 @@ public static class DependencyInjection
             ContainerName = configuration[$"{BlobStorageOptions.SectionName}:ContainerName"] ?? "photos",
             PublicBaseUrl = configuration[$"{BlobStorageOptions.SectionName}:PublicBaseUrl"]
         };
-        services.AddScoped<MemberPhotoReferenceReader>();
-        services.AddScoped<GroupSilhouetteReferenceReader>();
-        services.AddScoped<KurinEmblemReferenceReader>();
-        services.AddScoped<ProbeProjectImageReferenceReader>();
-        services.AddScoped<IPhotoReferenceReader>(sp =>
+        services.AddScoped<MemberPhotoReferenceService>();
+        services.AddScoped<GroupSilhouetteReferenceService>();
+        services.AddScoped<KurinEmblemReferenceService>();
+        services.AddScoped<ProbeProjectImageReferenceService>();
+        services.AddScoped<IPhotoReferenceService>(sp =>
         {
-            var providers = new IPhotoReferenceReader[]
+            var providers = new IPhotoReferenceService[]
             {
-                sp.GetRequiredService<MemberPhotoReferenceReader>(),
-                sp.GetRequiredService<GroupSilhouetteReferenceReader>(),
-                sp.GetRequiredService<KurinEmblemReferenceReader>(),
-                sp.GetRequiredService<ProbeProjectImageReferenceReader>()
+                sp.GetRequiredService<MemberPhotoReferenceService>(),
+                sp.GetRequiredService<GroupSilhouetteReferenceService>(),
+                sp.GetRequiredService<KurinEmblemReferenceService>(),
+                sp.GetRequiredService<ProbeProjectImageReferenceService>()
             };
 
-            return new CompositePhotoReferenceReader(providers);
+            return new CompositePhotoReferenceService(providers);
         });
 
         services.AddSingleton(blobOptions);
-        services.AddSingleton<IBlobReadLinks, SignedBlobReadLinks>();
+        services.AddSingleton<IBlobReadLinkService, BlobReadLinkService>();
 
         services.Configure<OrphanCleanupOptions>(configuration.GetSection(OrphanCleanupOptions.SectionName));
 
@@ -170,7 +170,7 @@ public static class DependencyInjection
             var opts = sp.GetRequiredService<BlobStorageOptions>();
             return new AzureBlobPhotoService(
                 opts,
-                sp.GetRequiredService<IBlobReadLinks>(),
+                sp.GetRequiredService<IBlobReadLinkService>(),
                 sp.GetRequiredService<ILogger<AzureBlobPhotoService>>());
         });
 
@@ -184,7 +184,7 @@ public static class DependencyInjection
     private static void AddTelemetry(IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<TelemetryOptions>(configuration.GetSection(TelemetryOptions.SectionName));
-        services.AddSingleton<TelemetryCounters>();
+        services.AddSingleton<TelemetryCounterService>();
 
         var options = configuration.GetSection(TelemetryOptions.SectionName).Get<TelemetryOptions>() ?? new TelemetryOptions();
         if (!options.IsEnabled)
@@ -192,7 +192,7 @@ public static class DependencyInjection
             return;
         }
 
-        services.AddScoped<TelemetryCollector>();
+        services.AddScoped<TelemetryReadService>();
         services.AddHttpClient(TelemetryBackgroundService.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(Math.Max(1, options.TimeoutSeconds)));
         services.AddHostedService<TelemetryBackgroundService>();
     }
@@ -207,11 +207,11 @@ public static class DependencyInjection
 
         if (string.IsNullOrWhiteSpace(configuration[$"{FeedbackOptions.SectionName}:GitHub:Token"]))
         {
-            services.AddScoped<IProblemReportService, LogProblemReporter>();
+            services.AddScoped<IProblemReportService, LogProblemReportService>();
             return;
         }
 
-        services.AddHttpClient<IProblemReportService, GitHubProblemReporter>();
+        services.AddHttpClient<IProblemReportService, GitHubProblemReportService>();
     }
 
     /// <summary>
@@ -229,14 +229,14 @@ public static class DependencyInjection
         };
         if (!configured.IsConfigured)
         {
-            services.AddSingleton<IPushQueueService, DisabledPushQueue>();
+            services.AddSingleton<IPushQueueService, DisabledPushQueueService>();
             return;
         }
 
-        services.AddSingleton<ChannelPushQueue>();
-        services.AddSingleton<IPushQueueService>(sp => sp.GetRequiredService<ChannelPushQueue>());
-        services.AddHttpClient<WebPushSender>(client => client.Timeout = TimeSpan.FromSeconds(15));
-        services.AddScoped<WebPushDispatcher>();
+        services.AddSingleton<ChannelPushQueueService>();
+        services.AddSingleton<IPushQueueService>(sp => sp.GetRequiredService<ChannelPushQueueService>());
+        services.AddHttpClient<WebPushSendService>(client => client.Timeout = TimeSpan.FromSeconds(15));
+        services.AddScoped<WebPushDispatchService>();
         services.AddHostedService<WebPushBackgroundService>();
     }
 
@@ -249,14 +249,14 @@ public static class DependencyInjection
         services.Configure<CatalogOptions>(configuration.GetSection(CatalogOptions.SectionName));
         var timeout = TimeSpan.FromSeconds(Math.Max(1, configuration.GetValue<int?>($"{CatalogOptions.SectionName}:TimeoutSeconds") ?? 30));
 
-        services.AddSingleton<CatalogStore>();
-        services.AddSingleton<IBadgesCatalogService>(sp => sp.GetRequiredService<CatalogStore>());
-        services.AddSingleton<IProbesCatalogService>(sp => sp.GetRequiredService<CatalogStore>());
-        services.AddSingleton<ICatalogKraiNameService>(sp => sp.GetRequiredService<CatalogStore>());
-        services.AddSingleton<IAwardsCatalogService>(sp => sp.GetRequiredService<CatalogStore>());
-        services.AddHttpClient(CatalogClient.HttpClientName, client => client.Timeout = timeout);
-        services.AddSingleton<CatalogClient>();
-        services.AddSingleton<IAwardImagesCatalogService, CatalogAwardImages>();
+        services.AddSingleton<CatalogService>();
+        services.AddSingleton<IBadgesCatalogService>(sp => sp.GetRequiredService<CatalogService>());
+        services.AddSingleton<IProbesCatalogService>(sp => sp.GetRequiredService<CatalogService>());
+        services.AddSingleton<ICatalogKraiNameService>(sp => sp.GetRequiredService<CatalogService>());
+        services.AddSingleton<IAwardsCatalogService>(sp => sp.GetRequiredService<CatalogService>());
+        services.AddHttpClient(CatalogDownloadService.HttpClientName, client => client.Timeout = timeout);
+        services.AddSingleton<CatalogDownloadService>();
+        services.AddSingleton<IAwardImagesCatalogService, AwardImagesCatalogService>();
         services.AddHostedService<CatalogSyncBackgroundService>();
     }
 

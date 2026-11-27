@@ -128,7 +128,7 @@ public static class Program
         builder.Services.AddLileykaRateLimiting(builder.Configuration);
 
         builder.Services.AddMemoryCache();
-        builder.Services.AddSingleton<RequestTimings>();
+        builder.Services.AddSingleton<RequestTimingService>();
         builder.Services.AddHttpClient();
         builder.Services.AddControllers()
             .ConfigureApplicationPartManager(manager =>
@@ -277,7 +277,7 @@ public static class Program
 
         app.MapControllers();
 
-        app.MapGet("/health", (IConfiguration config, RequestTimings timings) => Results.Ok(new
+        app.MapGet("/health", (IConfiguration config, RequestTimingService timings) => Results.Ok(new
         {
             status = "ready",
             version = config[ReleaseStampRules.VersionKey] ?? ReleaseStampRules.Unknown,

@@ -23,7 +23,7 @@ internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery
     private readonly ICurrentMember _me;
     private readonly IResourceScopeReader _scopeReader;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly ICurrentUserContext _currentUser;
     private readonly IOfficeDirectory _offices;
 
@@ -31,7 +31,7 @@ internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery
         ICurrentMember me,
         IOfficeDirectory offices,
         IUnitOfWork unitOfWork,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         ICurrentUserContext currentUser,
         IResourceScopeReader scopeReader)
     {

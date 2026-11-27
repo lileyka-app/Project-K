@@ -16,11 +16,11 @@ internal sealed class DeleteKurinEmblemCommandHandler : IRequestHandler<DeleteKu
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPhotoService _photoService;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IBackendCacheService _cache;
     private readonly IMembershipDirectory _memberships;
 
-    public DeleteKurinEmblemCommandHandler(IUnitOfWork unitOfWork, IPhotoService photoService, IBlobReadLinks links, IBackendCacheService cache, IMembershipDirectory memberships)
+    public DeleteKurinEmblemCommandHandler(IUnitOfWork unitOfWork, IPhotoService photoService, IBlobReadLinkService links, IBackendCacheService cache, IMembershipDirectory memberships)
     {
         _unitOfWork = unitOfWork;
         _photoService = photoService;

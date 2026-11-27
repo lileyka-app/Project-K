@@ -27,14 +27,14 @@ internal sealed class UploadProbeProjectImageCommandHandler
     private readonly IUnitOfWork _unitOfWork;
     private readonly IProbesAndBadgesAccessService _access;
     private readonly IPhotoService _photos;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly ProbeProjectWriteService _writes;
 
     public UploadProbeProjectImageCommandHandler(
         IUnitOfWork unitOfWork,
         IProbesAndBadgesAccessService access,
         IPhotoService photos,
-        IBlobReadLinks links, ProbeProjectWriteService writes)
+        IBlobReadLinkService links, ProbeProjectWriteService writes)
     {
         _unitOfWork = unitOfWork;
         _access = access;

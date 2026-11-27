@@ -27,13 +27,13 @@ internal sealed class UploadGroupSilhouetteCommandHandler : IRequestHandler<Uplo
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPhotoService _photoService;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IBackendCacheService _cache;
 
     public UploadGroupSilhouetteCommandHandler(
         IUnitOfWork unitOfWork,
         IPhotoService photoService,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         IBackendCacheService cache)
     {
         _unitOfWork = unitOfWork;

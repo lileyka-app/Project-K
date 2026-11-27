@@ -29,7 +29,7 @@ public class ThirdProbeReaderTests
     private readonly Mock<IProbesAndBadgesAccessService> _access = new();
     private readonly Mock<IMemberProbeSequenceService> _line = new();
     private readonly Mock<IBadgeCatalogService> _catalog = new();
-    private readonly Mock<IBlobReadLinks> _links = new();
+    private readonly Mock<IBlobReadLinkService> _links = new();
     private readonly Mock<IMemberModule> _members = new();
     private readonly Guid _memberKey = Guid.NewGuid();
     private readonly ThirdProbeService _reader;

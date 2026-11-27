@@ -52,7 +52,7 @@ public class GetMyGroupsQueryTests
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.SetupGet(u => u.Groups).Returns(groups.Object);
 
-        var links = new Mock<IBlobReadLinks>();
+        var links = new Mock<IBlobReadLinkService>();
         links.Setup(l => l.For(It.IsAny<string?>())).Returns((string? name) => name is null ? null : $"https://blob/{name}");
 
         var offices = new Mock<IOfficeDirectory>();

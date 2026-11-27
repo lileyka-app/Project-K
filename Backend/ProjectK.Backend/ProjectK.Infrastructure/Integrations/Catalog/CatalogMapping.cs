@@ -29,7 +29,7 @@ internal static class CatalogMapping
         ["ups"] = "УПС",
     };
 
-    public static CatalogState ToState(CatalogDocument document, string sourceUrl, DateTimeOffset? fetchedAtUtc)
+    public static CatalogStateModel ToState(CatalogContentModel document, string sourceUrl, DateTimeOffset? fetchedAtUtc)
     {
         var categories = (document.Categories ?? [])
             .GroupBy(category => category.Id)
@@ -62,7 +62,7 @@ internal static class CatalogMapping
             FixerMode: string.Empty,
             TotalBadges: badges.Count);
 
-        return new CatalogState(document.Revision, metadata, badges, probes, awardImages) { Awards = honours };
+        return new CatalogStateModel(document.Revision, metadata, badges, probes, awardImages) { Awards = honours };
     }
 
     // Вишколи are not відзначення and are not recorded on the card.
@@ -74,7 +74,7 @@ internal static class CatalogMapping
     // The УПЮ відзначення stay out: they are recorded by level, with their pictures by level.
     private const string YouthAwardGroup = "upyu-vidznachennia";
 
-    private static List<CatalogAwardDto> Awards(CatalogDocument document)
+    private static List<CatalogAwardDto> Awards(CatalogContentModel document)
     {
         var degrees = (document.PlastLevels ?? [])
             .OrderBy(degree => UladRank(degree.Ulad))
@@ -111,7 +111,7 @@ internal static class CatalogMapping
         _ => 3
     };
 
-    private static BadgeDto ToBadge(CatalogBadge badge, IReadOnlyDictionary<string, string> categories)
+    private static BadgeDto ToBadge(CatalogBadgeModel badge, IReadOnlyDictionary<string, string> categories)
     {
         var requirements = string.Join("\n", (badge.Requirements ?? []).Select(r => $"{r.Id}. {r.Text}"));
         if (!string.IsNullOrWhiteSpace(badge.Author))
@@ -139,7 +139,7 @@ internal static class CatalogMapping
         };
     }
 
-    private static ProbeModel ToProbe(CatalogProbe probe, IReadOnlyDictionary<string, string> editions)
+    private static ProbeModel ToProbe(CatalogProbeContentModel probe, IReadOnlyDictionary<string, string> editions)
     {
         var sections = (probe.Sections ?? [])
             .Select(section => new ProbeSectionDto(section.Id, section.Code, section.Title, ToPoints(section.Points)))
@@ -160,6 +160,6 @@ internal static class CatalogMapping
 
     private static string KraiCode(string? krai) => krai?.Trim().ToLowerInvariant() ?? string.Empty;
 
-    private static List<ProbePointDto> ToPoints(IReadOnlyList<CatalogRequirement>? points)
+    private static List<ProbePointDto> ToPoints(IReadOnlyList<CatalogRequirementModel>? points)
         => [.. (points ?? []).Select(point => new ProbePointDto(point.Id, point.Text))];
 }

@@ -173,7 +173,7 @@ flowchart LR
         direction TB
         ME["MockEmailService<br/>лист іде в лог"]
         AZU["Azurite<br/>UseDevelopmentStorage=true"]
-        LOGR["LogProblemReporter<br/>звіт іде в лог"]
+        LOGR["LogProblemReportService<br/>звіт іде в лог"]
         FILE["Файл і консоль"]
         SEED["Демо-курінь і акаунти<br/>DevToolsController"]
     end
@@ -191,7 +191,7 @@ flowchart LR
         direction TB
         RE["ResendEmailService<br/>Email:Provider = Resend"]
         AZ["Azure Blob Storage<br/>ConnectionStrings:BlobStorage"]
-        GHR["GitHubProblemReporter<br/>Feedback:GitHub:Token"]
+        GHR["GitHubProblemReportService<br/>Feedback:GitHub:Token"]
         AI["Application Insights<br/>Telegram-сінк для алертів"]
         NOSEED["Без демо-даних<br/>без DevToolsController"]
     end

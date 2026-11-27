@@ -47,12 +47,12 @@ public class WebPushDispatcherTests
             .ReturnsAsync(() => _registered.ToList());
     }
 
-    private WebPushSender Sender() => new(
+    private WebPushSendService Sender() => new(
         new HttpClient(_pushService),
         Options.Create(new WebPushOptions { PublicKey = VapidPublic, PrivateKey = VapidPrivate, Subject = "mailto:push@example.com" }),
         TimeProvider.System);
 
-    private WebPushDispatcher Dispatcher() => new(_unitOfWork.Object, Sender(), NullLogger<WebPushDispatcher>.Instance);
+    private WebPushDispatchService Dispatcher() => new(_unitOfWork.Object, Sender(), NullLogger<WebPushDispatchService>.Instance);
 
     private WebPushSubscription Device(string endpoint, HttpStatusCode answer)
     {
@@ -196,11 +196,11 @@ public class WebPushDispatcherTests
     public async Task Deliver_ShouldFailLoudlyOnABrokenServerKeyAndForgetNoDevice()
     {
         Device("https://fcm.googleapis.com/fcm/send/phone", HttpStatusCode.Created);
-        var sender = new WebPushSender(
+        var sender = new WebPushSendService(
             new HttpClient(_pushService),
             Options.Create(new WebPushOptions { PublicKey = VapidPublic, PrivateKey = "too-short" }),
             TimeProvider.System);
-        var dispatcher = new WebPushDispatcher(_unitOfWork.Object, sender, NullLogger<WebPushDispatcher>.Instance);
+        var dispatcher = new WebPushDispatchService(_unitOfWork.Object, sender, NullLogger<WebPushDispatchService>.Instance);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => dispatcher.DeliverAsync(Assigned(Guid.NewGuid()), CancellationToken.None));
 
@@ -212,12 +212,12 @@ public class WebPushDispatcherTests
     public async Task BackgroundService_ShouldSendWhatTheRequestQueued()
     {
         Device("https://fcm.googleapis.com/fcm/send/phone", HttpStatusCode.Created);
-        var queue = new ChannelPushQueue();
+        var queue = new ChannelPushQueueService();
         var services = new ServiceCollection();
         services.AddScoped(_ => _unitOfWork.Object);
         services.AddSingleton(Sender());
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
-        services.AddScoped<WebPushDispatcher>();
+        services.AddScoped<WebPushDispatchService>();
         await using var provider = services.BuildServiceProvider();
         using var worker = new WebPushBackgroundService(queue, provider, NullLogger<WebPushBackgroundService>.Instance);
 

@@ -12,10 +12,10 @@ public sealed record GetCalendarFeedQuery : IRequest<ServiceResult<CalendarFeedS
 
 internal sealed class GetCalendarFeedQueryHandler : IRequestHandler<GetCalendarFeedQuery, ServiceResult<CalendarFeedStatusDto>>
 {
-    private readonly ICalendarFeedStore _feeds;
+    private readonly ICalendarFeedService _feeds;
     private readonly ICurrentUserContext _currentUser;
 
-    public GetCalendarFeedQueryHandler(ICalendarFeedStore feeds, ICurrentUserContext currentUser)
+    public GetCalendarFeedQueryHandler(ICalendarFeedService feeds, ICurrentUserContext currentUser)
     {
         _feeds = feeds;
         _currentUser = currentUser;

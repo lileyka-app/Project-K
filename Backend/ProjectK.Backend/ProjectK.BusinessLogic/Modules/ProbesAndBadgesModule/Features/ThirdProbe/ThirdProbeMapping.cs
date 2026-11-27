@@ -29,7 +29,7 @@ internal static class ThirdProbeMapping
     public static ProbeProjectReach Join(IEnumerable<ProbeProjectReach>? reaches) =>
         (reaches ?? []).Aggregate(ProbeProjectReach.None, (all, flag) => all | flag);
 
-    public static ProbeProjectDto ToDto(this ProbeProject project, IBlobReadLinks links) => new(
+    public static ProbeProjectDto ToDto(this ProbeProject project, IBlobReadLinkService links) => new(
         project.ProbeProjectKey,
         project.Title,
         project.Area,
@@ -58,6 +58,6 @@ internal static class ThirdProbeMapping
             .Select(image => image.ToDto(links))
             .ToList());
 
-    public static ProbeProjectImageDto ToDto(this ProbeProjectImage image, IBlobReadLinks links) =>
+    public static ProbeProjectImageDto ToDto(this ProbeProjectImage image, IBlobReadLinkService links) =>
         new(image.ProbeProjectImageKey, links.For(image.BlobName)!);
 }

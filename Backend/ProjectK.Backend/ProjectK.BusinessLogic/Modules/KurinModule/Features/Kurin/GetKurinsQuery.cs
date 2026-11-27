@@ -16,11 +16,11 @@ public sealed class GetKurinsQuery : IRequest<ServiceResult<IEnumerable<KurinDto
 internal sealed class GetKurinsQueryHandler : IRequestHandler<GetKurinsQuery, ServiceResult<IEnumerable<KurinDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IBackendCacheService _cache;
     private readonly IMembershipDirectory _memberships;
 
-    public GetKurinsQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCacheService cache, IMembershipDirectory memberships)
+    public GetKurinsQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache, IMembershipDirectory memberships)
     {
         _unitOfWork = unitOfWork;
         _links = links;

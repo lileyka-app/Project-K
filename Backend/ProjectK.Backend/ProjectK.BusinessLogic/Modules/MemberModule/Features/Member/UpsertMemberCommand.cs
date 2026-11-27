@@ -59,7 +59,7 @@ internal sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberC
 {
     private readonly IMediator _mediator;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IAccountProvisioningService _accountProvisioning;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
@@ -69,7 +69,7 @@ internal sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberC
     public UpsertMemberCommandHandler(
         IMediator mediator,
         IUnitOfWork unitOfWork,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         IAccountProvisioningService accountProvisioning,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,

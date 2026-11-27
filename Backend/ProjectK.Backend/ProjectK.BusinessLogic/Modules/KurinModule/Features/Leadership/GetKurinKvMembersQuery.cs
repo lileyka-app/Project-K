@@ -15,8 +15,8 @@ public sealed record GetKurinKvMembersQuery(Guid kurinKey) : IRequest<ServiceRes
 internal sealed class GetKurinKvMembersQueryHandler : IRequestHandler<GetKurinKvMembersQuery, ServiceResult<IEnumerable<MemberLookupDto>>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IBlobReadLinks _links;
-    public GetKurinKvMembersQueryHandler(IUnitOfWork uow, IBlobReadLinks links)
+    private readonly IBlobReadLinkService _links;
+    public GetKurinKvMembersQueryHandler(IUnitOfWork uow, IBlobReadLinkService links)
     {
         _uow = uow;
         _links = links;

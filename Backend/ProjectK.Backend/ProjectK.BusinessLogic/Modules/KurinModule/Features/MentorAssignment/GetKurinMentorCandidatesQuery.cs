@@ -14,9 +14,9 @@ public sealed record GetKurinMentorCandidatesQuery(Guid KurinKey) : IRequest<Ser
 internal sealed class GetKurinMentorCandidatesQueryHandler : IRequestHandler<GetKurinMentorCandidatesQuery, ServiceResult<IEnumerable<MemberLookupDto>>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
 
-    public GetKurinMentorCandidatesQueryHandler(IUnitOfWork uow, IBlobReadLinks links)
+    public GetKurinMentorCandidatesQueryHandler(IUnitOfWork uow, IBlobReadLinkService links)
     {
         _uow = uow;
         _links = links;

@@ -1,6 +1,6 @@
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Infrastructure.Integrations.Reports;
 using QuestPDF.Infrastructure;
-using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.API.Tests.Services.Reports;
 
@@ -9,7 +9,7 @@ public sealed class LifeStoryPdfRendererTests
     private static string Render(LifeStoryDataModel story)
     {
         QuestPDF.Settings.License = LicenseType.Community;
-        return System.Text.Encoding.ASCII.GetString(new LifeStoryPdfRenderer().Render(story, "Europe/Kyiv"));
+        return System.Text.Encoding.ASCII.GetString(new LifeStoryPdfService().Render(story, "Europe/Kyiv"));
     }
 
     [Fact]

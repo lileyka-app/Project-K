@@ -48,7 +48,7 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
     /// <summary>How long a revoked link keeps showing its notice; matches the cleanup of revoked links.</summary>
     private static readonly TimeSpan NoticeWindow = TimeSpan.FromDays(90);
 
-    private readonly ICalendarFeedStore _feeds;
+    private readonly ICalendarFeedService _feeds;
     private readonly UserManager<AppUser> _userManager;
     private readonly AgendaViewerService _scopes;
     private readonly AgendaReadService _agenda;
@@ -58,7 +58,7 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
     private readonly string _siteUrl;
 
     public RenderCalendarFeedQueryHandler(
-        ICalendarFeedStore feeds,
+        ICalendarFeedService feeds,
         UserManager<AppUser> userManager,
         AgendaViewerService scopes,
         AgendaReadService agenda,

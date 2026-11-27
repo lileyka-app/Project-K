@@ -63,7 +63,7 @@ public sealed class UpsertKurinCommand : IRequest<ServiceResult<KurinDto>>
 internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCommand, ServiceResult<KurinDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly IBackendCacheService _cache;
     private readonly KurinNumberOptions _numbers;
     private readonly KraiOptions _krai;
@@ -73,7 +73,7 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
     /// <summary>What the kurin's journal calls these settings.</summary>
     public const string Label = "Дані куреня";
 
-    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCacheService cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IJournalModule audit, IMembershipDirectory memberships)
+    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IJournalModule audit, IMembershipDirectory memberships)
     {
         _unitOfWork = unitOfWork;
         _links = links;

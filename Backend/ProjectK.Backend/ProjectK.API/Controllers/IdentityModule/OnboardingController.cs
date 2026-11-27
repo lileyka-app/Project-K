@@ -10,6 +10,7 @@ using ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule.Requests;
 using ProjectK.Common.Dtos.KraiModule;
+using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KurinModule;
@@ -52,7 +53,7 @@ public class OnboardingController : ControllerBase
     /// </summary>
     [AllowAnonymous]
     [HttpGet("kurin-numbers")]
-    [ProducesResponseType(typeof(KurinNumberRange), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(KurinNumberRangeDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetKurinNumberRange()
     {
         var response = await _mediator.Send(new GetKurinNumberRangeQuery());

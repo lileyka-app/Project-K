@@ -1,7 +1,7 @@
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.KurinModule;
 using ProjectK.Infrastructure.Integrations.Reports;
 using QuestPDF.Infrastructure;
-using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.API.Tests.Services.Reports;
 
@@ -67,7 +67,7 @@ public sealed class KurinReportPdfRendererTests
     private static string RenderToText(KurinReportDataModel report)
     {
         QuestPDF.Settings.License = LicenseType.Community;
-        return System.Text.Encoding.ASCII.GetString(new KurinReportPdfRenderer().Render(report));
+        return System.Text.Encoding.ASCII.GetString(new KurinReportPdfService().Render(report));
     }
 
     [Fact]

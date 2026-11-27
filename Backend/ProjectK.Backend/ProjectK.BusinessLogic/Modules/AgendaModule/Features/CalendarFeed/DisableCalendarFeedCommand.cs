@@ -14,11 +14,11 @@ public sealed record DisableCalendarFeedCommand : IRequest<ServiceResult<Calenda
 
 internal sealed class DisableCalendarFeedCommandHandler : IRequestHandler<DisableCalendarFeedCommand, ServiceResult<CalendarFeedStatusDto>>
 {
-    private readonly ICalendarFeedStore _feeds;
+    private readonly ICalendarFeedService _feeds;
     private readonly ICurrentUserContext _currentUser;
     private readonly IActivityLogService _activityLogger;
 
-    public DisableCalendarFeedCommandHandler(ICalendarFeedStore feeds, ICurrentUserContext currentUser, IActivityLogService activityLogger)
+    public DisableCalendarFeedCommandHandler(ICalendarFeedService feeds, ICurrentUserContext currentUser, IActivityLogService activityLogger)
     {
         _feeds = feeds;
         _currentUser = currentUser;
