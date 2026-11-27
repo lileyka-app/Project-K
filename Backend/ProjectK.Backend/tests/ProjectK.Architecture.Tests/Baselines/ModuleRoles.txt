@@ -1,2 +1,1 @@
-ProbesAndBadgesModule.CampCertificateHandlerBase
 ProbesAndBadgesModule.ProbeStart

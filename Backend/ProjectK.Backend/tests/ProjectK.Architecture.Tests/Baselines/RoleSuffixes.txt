@@ -2,7 +2,6 @@ CachePolicy
 CacheScope
 CacheScopeContext
 CalendarFeedStore
-CampCertificateHandlerBase
 CardTokenSigner
 CatalogAward
 CatalogAwardImages

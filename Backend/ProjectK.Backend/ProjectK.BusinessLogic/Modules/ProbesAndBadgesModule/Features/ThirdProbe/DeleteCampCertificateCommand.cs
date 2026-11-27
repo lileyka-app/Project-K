@@ -1,7 +1,5 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.JournalModule;
-using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
@@ -14,18 +12,25 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 public sealed record DeleteCampCertificateCommand(Guid MemberKey, string ProbeId) : IRequest<ServiceResult<ThirdProbeDto>>;
 
 internal sealed class DeleteCampCertificateCommandHandler
-    : CampCertificateHandlerBase, IRequestHandler<DeleteCampCertificateCommand, ServiceResult<ThirdProbeDto>>
+    : IRequestHandler<DeleteCampCertificateCommand, ServiceResult<ThirdProbeDto>>
 {
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IPhotoService _photos;
+    private readonly IThirdProbeService _reader;
+    private readonly CampCertificateService _certificates;
     private readonly ProbeProjectWriteService _writes;
+
     public DeleteCampCertificateCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccessService access,
         IPhotoService photos,
-        IJournalModule audit,
-        IProbeCatalogService probes,
-        IThirdProbeService reader, ProbeProjectWriteService writes)
-        : base(unitOfWork, access, photos, audit, probes, reader)
+        IThirdProbeService reader,
+        CampCertificateService certificates,
+        ProbeProjectWriteService writes)
     {
+        _unitOfWork = unitOfWork;
+        _photos = photos;
+        _reader = reader;
+        _certificates = certificates;
         _writes = writes;
     }
 
@@ -37,18 +42,18 @@ internal sealed class DeleteCampCertificateCommandHandler
             return refused;
         }
 
-        var file = await UnitOfWork.ProbeProjects.GetFileAsync(request.MemberKey, probeId, cancellationToken);
+        var file = await _unitOfWork.ProbeProjects.GetFileAsync(request.MemberKey, probeId, cancellationToken);
         if (file?.CampCertificateBlobName is { } blob)
         {
             file.CampCertificateBlobName = null;
             file.CampCertificateContentType = null;
             file.CampCertificateFileName = null;
             file.CampCertificateBytes = 0;
-            await RecordAsync(JournalActionRules.Probe.CertificateRemoved, file, request.MemberKey, probeId, cancellationToken);
-            await UnitOfWork.SaveChangesAsync(cancellationToken);
-            await Photos.DeletePhotoAsync(blob, cancellationToken);
+            await _certificates.RecordAsync(JournalActionRules.Probe.CertificateRemoved, file, request.MemberKey, probeId, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _photos.DeletePhotoAsync(blob, cancellationToken);
         }
 
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await Reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
+        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await _reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
     }
 }

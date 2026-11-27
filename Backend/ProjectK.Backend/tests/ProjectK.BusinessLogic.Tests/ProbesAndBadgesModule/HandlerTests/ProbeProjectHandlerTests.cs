@@ -76,7 +76,7 @@ public class ProbeProjectHandlerTests
         _unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, new ThirdProbeFileService(_unitOfWork.Object), new ProbeProjectWriteService(_access.Object));
 
     private UploadCampCertificateCommandHandler CertificateHandler() => new(
-        _unitOfWork.Object, _access.Object, _photos.Object, _journal.Audit, _probes.Object, _reader.Object, new ThirdProbeFileService(_unitOfWork.Object), new ProbeProjectWriteService(_access.Object));
+        _unitOfWork.Object, _photos.Object, _reader.Object, new CampCertificateService(_journal.Audit, _probes.Object), new ThirdProbeFileService(_unitOfWork.Object), new ProbeProjectWriteService(_access.Object));
 
     private ProbeProject Given(bool isSpare = false, bool isShared = false, int images = 0, string title = "Похід")
     {
