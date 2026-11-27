@@ -65,7 +65,7 @@ public class ProbeProjectPersistenceTests
     [InlineData("%PDF", false)]
     public void APdf_IsToldByItsBytes(string content, bool expected)
     {
-        Assert.Equal(expected, AzureBlobPhotoService.IsPdf(System.Text.Encoding.ASCII.GetBytes(content)));
+        Assert.Equal(expected, PhotoEncodingService.IsPdf(System.Text.Encoding.ASCII.GetBytes(content)));
     }
 
     [Fact]

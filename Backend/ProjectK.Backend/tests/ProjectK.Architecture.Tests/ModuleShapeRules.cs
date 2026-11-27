@@ -54,9 +54,8 @@ public class ModuleShapeRules
                 .Select(file => $"{module}/{file}"));
         }
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "ModuleFolders",
             $"Module folders and root files off the template: only {string.Join("/, ", ModuleFolders)}/, "
             + $"and at the root <M>Module.cs and <M>Errors.cs ({Template}):");
     }
@@ -68,9 +67,8 @@ public class ModuleShapeRules
             .Where(entry => !Fits(entry.Type, entry.Module, entry.Tail))
             .Select(entry => $"{entry.Module}.{SourceTree.SourceName(entry.Type)}");
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "ModuleRoles",
             "Module types whose folder and ending disagree: Features/<Area> holds …Command, …Query (with their "
             + "…Handler and …Validator) and …Mapping; Services/ …Service; Rules/ static …Rules; Models/ …Model; "
             + $"EventHandlers/ …EventHandler; the root <M>Module and <M>Errors ({Template}):");
@@ -106,9 +104,8 @@ public class ModuleShapeRules
                 && !(entry.Tail == "" && SourceTree.SourceName(entry.Type) == entry.Module))
             .Select(entry => $"{entry.Module}.{SourceTree.SourceName(entry.Type)}");
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "ModuleInternals",
             $"Public types inside a module; only requests and the <M>Module door are public, the rest is internal ({Template}):");
     }
 }

@@ -104,10 +104,10 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<AuthController, InviteKurinFounderCommand>>(nameof(AuthController.RegisterKurin), "RequireAdmin");
         yield return Row<Action<AuthController>>(nameof(AuthController.Logout), "RequireUser");
         yield return Row<Action<AuthController, CheckEntityAccessRequest>>(nameof(AuthController.CheckAccess), "RequireUser");
-        yield return Row<Action<AuthController>>(nameof(AuthController.GetMfaSetup), "RequireUser");
-        yield return Row<Action<AuthController, MfaVerifyRequest>>(nameof(AuthController.EnableMfa), "RequireUser");
-        yield return Row<Action<AuthController, MfaRecoveryCodesRequest>>(nameof(AuthController.RotateMfaRecoveryCodes), "RequireUser");
-        yield return Row<Action<AuthController>>(nameof(AuthController.GetMfaStatus), "RequireUser");
+        yield return Row<Action<MfaController>>(nameof(MfaController.GetMfaSetup), "RequireUser");
+        yield return Row<Action<MfaController, MfaVerifyRequest>>(nameof(MfaController.EnableMfa), "RequireUser");
+        yield return Row<Action<MfaController, MfaRecoveryCodesRequest>>(nameof(MfaController.RotateMfaRecoveryCodes), "RequireUser");
+        yield return Row<Action<MfaController>>(nameof(MfaController.GetMfaStatus), "RequireUser");
 
         yield return Row<Action<UserController>>(nameof(UserController.GetAllUsers), "RequireAdmin");
         yield return Row<Action<UserController>>(nameof(UserController.GetAccountSettings), "RequireUser");
@@ -414,7 +414,7 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<AuthController, LoginUserRequest, bool>>(nameof(AuthController.Login));
         yield return Row<Action<DevToolsController, ReturnFromImpersonationRequest>>(nameof(DevToolsController.Return));
         yield return Row<Action<AuthController>>(nameof(AuthController.Refresh));
-        yield return Row<Action<AuthController, MfaLoginRequest, bool>>(nameof(AuthController.VerifyMfaLogin));
+        yield return Row<Action<MfaController, MfaLoginRequest, bool>>(nameof(MfaController.VerifyMfaLogin));
         yield return AnonymousEndpoint<AuthController>(nameof(AuthController.GetSavedAccounts));
         yield return AnonymousEndpoint<AuthController>(nameof(AuthController.SwitchAccount));
 

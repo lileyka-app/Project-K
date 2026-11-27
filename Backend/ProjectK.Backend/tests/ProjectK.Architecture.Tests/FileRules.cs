@@ -28,9 +28,8 @@ public partial class FileRules
             .SelectMany(SourceTree.Files)
             .Where(file => SourceTree.Read(file).Split('\n').Length > MaxLines);
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "LongFiles",
             $"Source files longer than {MaxLines} lines; split by a narrower concept, not by technique ({Composition}):");
     }
 
@@ -45,9 +44,8 @@ public partial class FileRules
                 return Interface().IsMatch(text) && !ConcreteType().IsMatch(text);
             });
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "InterfaceFiles",
             $"Module service interfaces in a file of their own; an internal I…Service sits above its one implementation ({Composition}):");
     }
 }

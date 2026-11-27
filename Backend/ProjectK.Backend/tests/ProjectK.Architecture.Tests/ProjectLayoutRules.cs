@@ -39,9 +39,8 @@ public class ProjectLayoutRules
                 .Where(file => file != "GlobalSuppressions.cs" && !rootFiles.Contains(file, StringComparer.Ordinal))
                 .Select(file => $"{project}/{file}"));
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "ProjectFolders." + project,
             $"{project} outside its top folders ({string.Join(", ", folders)}) ({WhatGoesWhere}):");
     }
 
@@ -53,9 +52,8 @@ public class ProjectLayoutRules
                 || type.Namespace!.StartsWith($"ProjectK.Common.{kind}.", StringComparison.Ordinal)))
             .Select(SourceTree.SourceNameWithNamespace);
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "CommonKinds",
             $"Common types outside the ten kinds ({string.Join(", ", CommonKinds)}); Records/ became Models/ ({CommonLayout}):");
     }
 
@@ -66,9 +64,8 @@ public class ProjectLayoutRules
             .Where(type => !Holds(type))
             .Select(SourceTree.SourceName);
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "CommonKindRoles",
             "Common types in the wrong kind: Contracts/ holds interfaces only, Models/ …Model, Exceptions/ …Exception, "
             + $"Extensions/ static …Extensions, Rules/ static …Rules, Dtos/ …Dto or …Request ({CommonLayout}):");
     }

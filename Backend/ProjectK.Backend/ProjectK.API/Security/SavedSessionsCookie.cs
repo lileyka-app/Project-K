@@ -1,3 +1,6 @@
+using MediatR;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Features.SavedAccount;
+using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.API.Security;
@@ -51,5 +54,24 @@ public static class SavedSessionsCookie
         return request.Cookies.TryGetValue(Name, out var value) && !string.IsNullOrWhiteSpace(value)
             ? value.Split(Separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList()
             : [];
+    }
+
+    /// <summary>
+    /// On a sign-in that adds an account, keeps the session the browser was using so the person can
+    /// switch back to it. Read from the request before the new refresh cookie replaces it.
+    /// </summary>
+    public static async Task KeepPreviousAsync(HttpContext context, ISender mediator, bool addAccount, Guid signedInUserKey)
+    {
+        var previous = RefreshTokenCookie.Read(context.Request);
+        if (!addAccount || previous.Count == 0)
+        {
+            return;
+        }
+
+        var saved = await mediator.Send(new AddSavedAccountCommand(Read(context.Request), previous, signedInUserKey));
+        if (saved.Type == ResultType.Success && saved.Data is not null)
+        {
+            Write(context, saved.Data);
+        }
     }
 }

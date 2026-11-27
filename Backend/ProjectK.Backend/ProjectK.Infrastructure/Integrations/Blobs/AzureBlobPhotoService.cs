@@ -7,42 +7,18 @@ using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.Shared;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Processing;
 
 namespace ProjectK.Infrastructure.Integrations.Blobs;
 
 public class AzureBlobPhotoService : IPhotoService
 {
-    /// <summary>
-    /// Decodes only what <c>ImageUploadRules</c> accepts. The format is told by the bytes, not the
-    /// declared content type, so with the default configuration a TIFF sent as image/png reached the
-    /// TIFF decoder; metadata (EXIF, ICC) is never used here, and its parsers are where the open
-    /// ImageSharp 3.x advisories sit. 4.x fixes them but will not build without a Six Labors licence.
-    /// </summary>
-    private static readonly DecoderOptions PhotoDecoding = new()
-    {
-        Configuration = new Configuration(new PngConfigurationModule(), new JpegConfigurationModule(), new WebpConfigurationModule()),
-        SkipMetadata = true
-    };
-
-    /// <summary>
-    /// The most pixels a picture may have before it is decoded. Size on the wire says little: a
-    /// 1 MB PNG of 16k×16k flat colour decodes to a gigabyte. 40 MP is a 48 MP phone photo's
-    /// binned output with room to spare, about 160 MB once decoded.
-    /// </summary>
-    internal const long MaxDecodedPixels = 40_000_000;
-
     private readonly BlobContainerClient _container;
     private readonly BlobStorageOptions _options;
     private volatile bool _containerInitialized;
     private readonly SemaphoreSlim _containerInitLock = new(1, 1);
     private readonly IBlobReadLinkService _links;
     private readonly ILogger<AzureBlobPhotoService>? _logger;
+    private readonly PhotoEncodingService _encoding;
 
     private readonly ConcurrentDictionary<string, bool> _usageCache = new();
 
@@ -60,6 +36,7 @@ public class AzureBlobPhotoService : IPhotoService
         _container = blobServiceClient.GetBlobContainerClient(_options.ContainerName);
         _links = links;
         _logger = logger;
+        _encoding = new PhotoEncodingService(logger);
     }
 
     public async Task<PhotoUploadModel> UploadPhotoAsync(Stream photoStream, string fileName, CancellationToken cancellationToken)
@@ -80,7 +57,7 @@ public class AzureBlobPhotoService : IPhotoService
 
         await EnsureContainerAsync(cancellationToken).ConfigureAwait(false);
 
-        var upload = await PrepareUploadAsync(photoStream, fileName, uploadContext, cancellationToken).ConfigureAwait(false);
+        var upload = await _encoding.PrepareUploadAsync(photoStream, fileName, uploadContext, cancellationToken).ConfigureAwait(false);
 
         var blobName = BuildBlobName(uploadContext, upload.FinalExtension);
         var blobClient = _container.GetBlobClient(blobName);
@@ -120,155 +97,6 @@ public class AzureBlobPhotoService : IPhotoService
 
         await using var ms = new MemoryStream(photoBytes, writable: false);
         return await UploadPhotoAsync(ms, fileName, uploadContext, cancellationToken).ConfigureAwait(false);
-    }
-
-    internal async Task<PreparedBlobUploadModel> PrepareUploadAsync(
-        Stream photoStream,
-        string fileName,
-        BlobUploadContextModel uploadContext,
-        CancellationToken cancellationToken)
-    {
-        return uploadContext.ProcessingMode switch
-        {
-            BlobUploadProcessingMode.CompressToJpeg => await PrepareJpegUploadAsync(photoStream, fileName, uploadContext, cancellationToken).ConfigureAwait(false),
-            BlobUploadProcessingMode.EncodeAsPng => await PreparePngUploadAsync(photoStream, fileName, uploadContext, cancellationToken).ConfigureAwait(false),
-            BlobUploadProcessingMode.KeepPdf => await PreparePdfUploadAsync(photoStream, uploadContext, cancellationToken).ConfigureAwait(false),
-            _ => throw new ArgumentOutOfRangeException(nameof(uploadContext), uploadContext.ProcessingMode, "Unsupported blob upload processing mode.")
-        };
-    }
-
-    internal async Task<PreparedBlobUploadModel> PrepareUploadAsync(
-        byte[] photoBytes,
-        string fileName,
-        BlobUploadContextModel uploadContext,
-        CancellationToken cancellationToken)
-    {
-        await using var ms = new MemoryStream(photoBytes, writable: false);
-        return await PrepareUploadAsync(ms, fileName, uploadContext, cancellationToken).ConfigureAwait(false);
-    }
-
-    internal async Task<(byte[] ProcessedBytes, string FinalExtension)> CompressImageAsync(byte[] photoBytes, string fileName, CancellationToken cancellationToken)
-    {
-        await using var ms = new MemoryStream(photoBytes, writable: false);
-        var upload = await PrepareJpegUploadAsync(ms, fileName, BlobUploadContextModel.MemberPhoto, cancellationToken)
-            .ConfigureAwait(false);
-
-        return (upload.ProcessedBytes, upload.FinalExtension);
-    }
-
-    private async Task<PreparedBlobUploadModel> PrepareJpegUploadAsync(
-        Stream photoStream,
-        string fileName,
-        BlobUploadContextModel uploadContext,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            using var image = await LoadBoundedAsync(photoStream, cancellationToken).ConfigureAwait(false);
-
-            // Resize if too large (max 1920x1920)
-            const int MaxDimension = 1920;
-            if (image.Width > MaxDimension || image.Height > MaxDimension)
-            {
-                image.Mutate(x => x.Resize(new ResizeOptions
-                {
-                    Mode = ResizeMode.Max,
-                    Size = new Size(MaxDimension, MaxDimension)
-                }));
-            }
-
-            // Compress and convert to JPEG to ensure small size (Quality 75 is a good balance)
-            using var msCompressed = new MemoryStream();
-            var encoder = new JpegEncoder { Quality = 75 };
-            await image.SaveAsync(msCompressed, encoder, cancellationToken).ConfigureAwait(false);
-
-            byte[] processedBytes = msCompressed.ToArray();
-
-            _logger?.LogInformation("Image {FileName} compressed to {CompressedSize} bytes", fileName, processedBytes.Length);
-
-            return new PreparedBlobUploadModel(processedBytes, ".jpg", uploadContext.ContentType); // Force extension to jpg since we encoded as jpeg
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // Nothing but a decoded image is ever written. A file that failed to decode used to be
-            // stored under its own extension and content type — while the container was public, an
-            // .html or .svg upload became a page served from the storage domain.
-            _logger?.LogWarning(ex, "Uploaded file {FileName} is not a decodable image.", fileName);
-            throw new InvalidOperationException("Uploaded file is not a valid image.", ex);
-        }
-    }
-
-    /// <summary>Reads the header first and decodes only a picture within <see cref="MaxDecodedPixels"/>.</summary>
-    internal static async Task<Image> LoadBoundedAsync(Stream stream, CancellationToken cancellationToken)
-    {
-        if (!stream.CanSeek)
-        {
-            var buffered = new MemoryStream();
-            await stream.CopyToAsync(buffered, cancellationToken).ConfigureAwait(false);
-            buffered.Position = 0;
-            stream = buffered;
-        }
-
-        var start = stream.Position;
-        var info = await Image.IdentifyAsync(PhotoDecoding, stream, cancellationToken).ConfigureAwait(false);
-        if ((long)info.Width * info.Height > MaxDecodedPixels)
-        {
-            throw new InvalidOperationException($"The picture has more than {MaxDecodedPixels} pixels.");
-        }
-
-        stream.Position = start;
-        return await Image.LoadAsync(PhotoDecoding, stream, cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// A PDF is not decoded like a picture, so it is let in only by its signature: a file that does
-    /// not start with %PDF- is refused, whatever its name or declared type. That is a check of the
-    /// first five bytes, not of the document, so the blob is stored as a download.
-    /// </summary>
-    private static async Task<PreparedBlobUploadModel> PreparePdfUploadAsync(
-        Stream stream,
-        BlobUploadContextModel uploadContext,
-        CancellationToken cancellationToken)
-    {
-        using var ms = new MemoryStream();
-        await stream.CopyToAsync(ms, cancellationToken).ConfigureAwait(false);
-        var bytes = ms.ToArray();
-        if (!IsPdf(bytes))
-        {
-            throw new InvalidOperationException("Uploaded file is not a PDF.");
-        }
-
-        return new PreparedBlobUploadModel(bytes, ".pdf", uploadContext.ContentType);
-    }
-
-    internal static bool IsPdf(ReadOnlySpan<byte> bytes) =>
-        bytes.Length > 5 && bytes[..5].SequenceEqual("%PDF-"u8);
-
-    private async Task<PreparedBlobUploadModel> PreparePngUploadAsync(
-        Stream photoStream,
-        string fileName,
-        BlobUploadContextModel uploadContext,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            using var image = await LoadBoundedAsync(photoStream, cancellationToken).ConfigureAwait(false);
-            using var msPng = new MemoryStream();
-            await image.SaveAsync(msPng, new PngEncoder(), cancellationToken).ConfigureAwait(false);
-
-            var processedBytes = msPng.ToArray();
-            _logger?.LogInformation(
-                "Image {FileName} encoded as PNG: {ProcessedSize} bytes",
-                fileName,
-                processedBytes.Length);
-
-            return new PreparedBlobUploadModel(processedBytes, ".png", uploadContext.ContentType);
-        }
-        catch (Exception ex)
-        {
-            _logger?.LogWarning(ex, "Failed to encode image {FileName} as PNG.", fileName);
-            throw new InvalidOperationException("Uploaded file is not a valid image.", ex);
-        }
     }
 
     public async Task<bool> DeletePhotoAsync(string photoUrl, CancellationToken cancellationToken)

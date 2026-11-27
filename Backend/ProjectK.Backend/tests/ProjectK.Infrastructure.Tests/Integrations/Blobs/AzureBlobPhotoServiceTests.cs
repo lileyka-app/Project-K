@@ -56,7 +56,7 @@ public class AzureBlobPhotoServiceTests
         byte[] originalBytes = msOriginal.ToArray();
 
         // Act
-        var result = await _service.CompressImageAsync(originalBytes, "test.png", CancellationToken.None);
+        var result = await new PhotoEncodingService().CompressImageAsync(originalBytes, "test.png", CancellationToken.None);
 
         // Assert
         Assert.Equal(".jpg", result.FinalExtension);
@@ -77,7 +77,7 @@ public class AzureBlobPhotoServiceTests
         string fileName = "document.pdf";
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _service.CompressImageAsync(invalidImageBytes, fileName, CancellationToken.None));
+            () => new PhotoEncodingService().CompressImageAsync(invalidImageBytes, fileName, CancellationToken.None));
     }
 
     [Fact]
@@ -90,7 +90,7 @@ public class AzureBlobPhotoServiceTests
         await image.SaveAsync(tiff, new SixLabors.ImageSharp.Formats.Tiff.TiffEncoder());
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => _service.CompressImageAsync(tiff.ToArray(), "photo.png", CancellationToken.None));
+            () => new PhotoEncodingService().CompressImageAsync(tiff.ToArray(), "photo.png", CancellationToken.None));
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class AzureBlobPhotoServiceTests
         byte[] originalBytes = msOriginal.ToArray();
 
         // Act
-        var result = await _service.CompressImageAsync(originalBytes, "small.jpg", CancellationToken.None);
+        var result = await new PhotoEncodingService().CompressImageAsync(originalBytes, "small.jpg", CancellationToken.None);
 
         // Assert
         Assert.Equal(".jpg", result.FinalExtension);
@@ -125,7 +125,7 @@ public class AzureBlobPhotoServiceTests
         var originalBytes = msOriginal.ToArray();
 
         // Act
-        var result = await _service.PrepareUploadAsync(
+        var result = await new PhotoEncodingService().PrepareUploadAsync(
             originalBytes,
             "avatar.png",
             BlobUploadContextModel.MemberPhoto,
@@ -150,7 +150,7 @@ public class AzureBlobPhotoServiceTests
         var originalBytes = msOriginal.ToArray();
 
         // Act
-        var result = await _service.PrepareUploadAsync(
+        var result = await new PhotoEncodingService().PrepareUploadAsync(
             originalBytes,
             "silhouette.jpg",
             BlobUploadContextModel.GroupSilhouette,
@@ -186,7 +186,7 @@ public class AzureBlobPhotoServiceTests
         byte[] invalidImageBytes = new byte[] { 0x01, 0x02, 0x03, 0x04 };
 
         // Act & Assert
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.PrepareUploadAsync(
+        await Assert.ThrowsAsync<InvalidOperationException>(() => new PhotoEncodingService().PrepareUploadAsync(
                 invalidImageBytes,
                 "broken.webp",
                 BlobUploadContextModel.GroupSilhouette,
@@ -199,7 +199,7 @@ public class AzureBlobPhotoServiceTests
         await using var stream = new MemoryStream(PngHeader(20_000, 20_000));
 
         var refusal = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => AzureBlobPhotoService.LoadBoundedAsync(stream, CancellationToken.None));
+            () => PhotoEncodingService.LoadBoundedAsync(stream, CancellationToken.None));
 
         Assert.Contains("pixels", refusal.Message);
     }
@@ -212,7 +212,7 @@ public class AzureBlobPhotoServiceTests
         await source.SaveAsPngAsync(stream);
         stream.Position = 0;
 
-        using var image = await AzureBlobPhotoService.LoadBoundedAsync(stream, CancellationToken.None);
+        using var image = await PhotoEncodingService.LoadBoundedAsync(stream, CancellationToken.None);
 
         Assert.Equal((40, 30), (image.Width, image.Height));
     }

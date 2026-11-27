@@ -27,9 +27,8 @@ public class ContractRules
             })
             .Select(SourceTree.SourceName);
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "ModuleContracts",
             "Contracts in Common/Contracts/<M>/ other than the module's door I<M>Module, a repository or an outside "
             + $"service; questions and synchronous writes to a module go through its I<M>Module ({Boundaries}):");
     }
@@ -43,9 +42,8 @@ public class ContractRules
                 && SourceTree.SourceName(type) != "IUnitOfWork")
             .Select(SourceTree.SourceName);
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "UnitOfWorkFacades",
             $"Unit-of-work facades beside IUnitOfWork; every repository sits in the one IUnitOfWork, and the module boundary test keeps the tables apart ({Boundaries}):");
     }
 }

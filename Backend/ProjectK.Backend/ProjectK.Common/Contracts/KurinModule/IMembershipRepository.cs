@@ -160,6 +160,7 @@ public interface IMembershipRepository : IBaseEntityRepository<Membership>
     /// It never closes a membership in another kurin: a person may stand in several, and leaving
     /// one goes through its own route, with the debt check, the audit entry and the notices.
     /// The write is left on the unit of work, so it commits with whatever caused it.
+    /// </para>
     /// </summary>
     Task PlaceAsync(
         Guid memberKey,

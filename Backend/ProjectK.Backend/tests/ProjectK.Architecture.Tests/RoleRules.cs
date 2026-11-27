@@ -66,9 +66,8 @@ public class RoleRules
                 && !RoleSuffixes.Any(suffix => Name(type).EndsWith(suffix, StringComparison.Ordinal)))
             .Select(SourceTree.SourceName);
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "RoleSuffixes",
             $"Types that end in no role ({string.Join(", ", RoleSuffixes)}); "
             + $"a class with dependencies is …Service, a static one …Rules, data made with new …Model ({Roles}, {Vocabulary}):");
     }
@@ -82,9 +81,8 @@ public class RoleRules
                 && !StaticSuffixes.Any(suffix => type.Name.EndsWith(suffix, StringComparison.Ordinal)))
             .Select(SourceTree.SourceName);
 
-        Baseline.HoldFile(
+        Baseline.None(
             offenders,
-            "StaticRoles",
             $"Static classes that are not {string.Join(", ", StaticSuffixes)}: labels and constant strings are …Rules too, "
             + $"and a static class that writes is a …Service ({Vocabulary}):");
     }

@@ -92,6 +92,6 @@ public class LayoutRules
             .Where(type => !Regex.IsMatch(type.Namespace ?? "", @"^ProjectK\.BusinessLogic\.Modules\.\w+\.EventHandlers$"))
             .Select(SourceTree.SourceName);
 
-        Baseline.HoldFile(offenders, "EventHandlerHomes", $"Event handlers outside Modules/<M>/EventHandlers/ of the module whose data they change ({Slices}):");
+        Baseline.None(offenders, $"Event handlers outside Modules/<M>/EventHandlers/ of the module whose data they change ({Slices}):");
     }
 }
