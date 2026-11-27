@@ -146,7 +146,7 @@ public partial class DemoDataSeeder
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         var dissolvedAt = dissolvedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        foreach (var stint in await _dbContext.MembershipGroupStints.Where(s => s.MembershipKey == moving.MembershipKey).ToListAsync(cancellationToken))
+        foreach (var stint in await _dbContext.MembershipGroupPeriods.Where(s => s.MembershipKey == moving.MembershipKey).ToListAsync(cancellationToken))
         {
             if (stint.GroupKey == berkuty.GroupKey)
             {
@@ -159,12 +159,12 @@ public partial class DemoDataSeeder
         }
 
         // A гурток bounces back from a stint closed twice by the reopen above; keep one per гурток.
-        var duplicates = await _dbContext.MembershipGroupStints
+        var duplicates = await _dbContext.MembershipGroupPeriods
             .Where(s => s.MembershipKey == moving.MembershipKey && s.GroupKey == berkuty.GroupKey)
             .OrderBy(s => s.FromUtc)
             .Skip(1)
             .ToListAsync(cancellationToken);
-        _dbContext.MembershipGroupStints.RemoveRange(duplicates);
+        _dbContext.MembershipGroupPeriods.RemoveRange(duplicates);
 
         // As dissolving does: nobody's membership points at the гурток any more.
         foreach (var membership in await _dbContext.Memberships.Where(ms => ms.GroupKey == berkuty.GroupKey).ToListAsync(cancellationToken))

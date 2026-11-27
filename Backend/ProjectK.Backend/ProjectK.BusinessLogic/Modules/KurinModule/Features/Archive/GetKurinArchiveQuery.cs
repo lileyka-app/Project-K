@@ -45,7 +45,7 @@ internal sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArch
             .Where(office => reach.Reaches([office.GroupKey]))
             .ToList();
         var memberships = (await _unitOfWork.Archive.GetFormerMembershipsAsync(request.KurinKey, cancellationToken))
-            .Where(membership => reach.Reaches(membership.Stints.Select(stint => (Guid?)stint.GroupKey)))
+            .Where(membership => reach.Reaches(membership.GroupPeriods.Select(stint => (Guid?)stint.GroupKey)))
             .ToList();
         var dissolved = (await _unitOfWork.Archive.GetDissolvedGroupsAsync(request.KurinKey, cancellationToken))
             .Where(group => reach.Reaches([group.GroupKey]))
@@ -93,14 +93,14 @@ internal sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArch
             membership.Kind,
             DateOnly.FromDateTime(membership.JoinedAtUtc),
             DateOnly.FromDateTime(membership.LeftAtUtc),
-            membership.Stints
-                .Select(stint => new ArchivedStintDto(
+            membership.GroupPeriods
+                .Select(stint => new ArchivedGroupPeriodDto(
                     stint.GroupKey,
                     stint.GroupName,
                     stint.FromUtc is { } from ? DateOnly.FromDateTime(from) : null,
                     stint.ToUtc is { } to ? DateOnly.FromDateTime(to) : null))
                 .ToList(),
-            !own && correcting?.Reaches(membership.Stints.Select(stint => (Guid?)stint.GroupKey)) == true,
+            !own && correcting?.Reaches(membership.GroupPeriods.Select(stint => (Guid?)stint.GroupKey)) == true,
             own);
     }
 }

@@ -44,7 +44,7 @@ public class SaveChangesInterceptorsTests
         await context.SaveChangesAsync();
 
         Assert.False(string.IsNullOrEmpty(member.PublicId));
-        var stint = Assert.Single(context.MembershipGroupStints.Local);
+        var stint = Assert.Single(context.MembershipGroupPeriods.Local);
         Assert.Equal(membership.MembershipKey, stint.MembershipKey);
         Assert.Equal(groupKey, stint.GroupKey);
         Assert.Equal(joined, stint.FromUtc);
@@ -59,7 +59,7 @@ public class SaveChangesInterceptorsTests
         var interceptors = context.GetService<IDbContextOptions>().FindExtension<CoreOptionsExtension>()!.Interceptors!;
 
         Assert.Equal(
-            [typeof(MemberPublicIdInterceptor), typeof(MembershipGroupStintInterceptor)],
+            [typeof(MemberPublicIdInterceptor), typeof(MembershipGroupPeriodInterceptor)],
             interceptors.Select(interceptor => interceptor.GetType()));
     }
 

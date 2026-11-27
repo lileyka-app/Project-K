@@ -26,7 +26,7 @@ public interface IKurinArchiveRepository
     Task<MembershipPeriodModel?> FindMembershipAsync(Guid kurinKey, Guid membershipKey, CancellationToken cancellationToken = default);
 
     /// <summary>Every гурток the membership was ever in, its current one included.</summary>
-    Task<IReadOnlyList<Guid>> GetStintGroupKeysAsync(Guid membershipKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Guid>> GetPeriodGroupKeysAsync(Guid membershipKey, CancellationToken cancellationToken = default);
 
     /// <summary>The dissolved гурток; null unless it is this kurin's.</summary>
     Task<DissolvedGroupModel?> FindDissolvedGroupAsync(Guid kurinKey, Guid groupKey, CancellationToken cancellationToken = default);

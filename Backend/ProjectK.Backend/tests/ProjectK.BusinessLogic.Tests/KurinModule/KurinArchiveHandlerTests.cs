@@ -353,7 +353,7 @@ public class KurinArchiveHandlerTests
     {
         var membership = FormerMembership();
         _archive.Setup(a => a.FindMembershipAsync(_kurinKey, membership.MembershipKey, It.IsAny<CancellationToken>())).ReturnsAsync(membership);
-        _archive.Setup(a => a.GetStintGroupKeysAsync(membership.MembershipKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        _archive.Setup(a => a.GetPeriodGroupKeysAsync(membership.MembershipKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _dues.Setup(d => d.HasLedgerAsync(_kurinKey, It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         var result = await CorrectMembership().Handle(new CorrectArchivedMembershipCommand(_kurinKey, membership.MembershipKey, MembershipKind.Staff, new DateOnly(2019, 9, 1), new DateOnly(2023, 6, 30)), default);
@@ -367,7 +367,7 @@ public class KurinArchiveHandlerTests
     {
         var membership = FormerMembership() with { JoinedAtUtc = new DateTime(2019, 9, 1, 14, 0, 0, DateTimeKind.Utc) };
         _archive.Setup(a => a.FindMembershipAsync(_kurinKey, membership.MembershipKey, It.IsAny<CancellationToken>())).ReturnsAsync(membership);
-        _archive.Setup(a => a.GetStintGroupKeysAsync(membership.MembershipKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        _archive.Setup(a => a.GetPeriodGroupKeysAsync(membership.MembershipKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _archive.Setup(a => a.GetOtherPeriodsAsync(membership.MemberKey, _kurinKey, membership.MembershipKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         var result = await CorrectMembership().Handle(new CorrectArchivedMembershipCommand(_kurinKey, membership.MembershipKey, MembershipKind.Youth, new DateOnly(2019, 9, 1), new DateOnly(2019, 9, 1)), default);
@@ -381,7 +381,7 @@ public class KurinArchiveHandlerTests
     {
         var membership = FormerMembership();
         _archive.Setup(a => a.FindMembershipAsync(_kurinKey, membership.MembershipKey, It.IsAny<CancellationToken>())).ReturnsAsync(membership);
-        _archive.Setup(a => a.GetStintGroupKeysAsync(membership.MembershipKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        _archive.Setup(a => a.GetPeriodGroupKeysAsync(membership.MembershipKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _archive.Setup(a => a.GetOtherPeriodsAsync(membership.MemberKey, _kurinKey, membership.MembershipKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([(new DateTime(2024, 1, 10, 0, 0, 0, DateTimeKind.Utc), (DateTime?)null)]);
 

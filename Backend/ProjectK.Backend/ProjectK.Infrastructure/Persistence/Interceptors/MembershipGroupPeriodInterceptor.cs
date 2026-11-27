@@ -9,7 +9,7 @@ namespace ProjectK.Infrastructure.Persistence.Interceptors;
 /// leaving, a transfer, an import and a dissolved гурток, and a path that forgot to write the stint
 /// would leave a hole in the archive nobody notices.
 /// </summary>
-public sealed class MembershipGroupStintInterceptor : SaveChangesInterceptor
+public sealed class MembershipGroupPeriodInterceptor : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
@@ -17,7 +17,7 @@ public sealed class MembershipGroupStintInterceptor : SaveChangesInterceptor
         {
             var moves = GroupMoves(context);
             var keys = LeftMembershipKeys(moves);
-            ApplyGroupMoves(context, moves, keys.Count == 0 ? [] : OpenStints(context, keys).ToList());
+            ApplyGroupMoves(context, moves, keys.Count == 0 ? [] : OpenPeriods(context, keys).ToList());
         }
 
         return result;
@@ -32,7 +32,7 @@ public sealed class MembershipGroupStintInterceptor : SaveChangesInterceptor
         {
             var moves = GroupMoves(context);
             var keys = LeftMembershipKeys(moves);
-            ApplyGroupMoves(context, moves, keys.Count == 0 ? [] : await OpenStints(context, keys).ToListAsync(cancellationToken));
+            ApplyGroupMoves(context, moves, keys.Count == 0 ? [] : await OpenPeriods(context, keys).ToListAsync(cancellationToken));
         }
 
         return result;
@@ -44,8 +44,8 @@ public sealed class MembershipGroupStintInterceptor : SaveChangesInterceptor
     private static List<Guid> LeftMembershipKeys(List<GroupMove> moves) =>
         moves.Where(move => move.WasIn is not null).Select(move => move.Membership.MembershipKey).ToList();
 
-    private static IQueryable<MembershipGroupStint> OpenStints(DbContext context, List<Guid> keys) =>
-        context.Set<MembershipGroupStint>().Where(stint => keys.Contains(stint.MembershipKey) && stint.ToUtc == null);
+    private static IQueryable<MembershipGroupPeriod> OpenPeriods(DbContext context, List<Guid> keys) =>
+        context.Set<MembershipGroupPeriod>().Where(stint => keys.Contains(stint.MembershipKey) && stint.ToUtc == null);
 
     private static List<GroupMove> GroupMoves(DbContext context)
     {
@@ -71,9 +71,9 @@ public sealed class MembershipGroupStintInterceptor : SaveChangesInterceptor
         return moves;
     }
 
-    private static void ApplyGroupMoves(DbContext context, List<GroupMove> moves, List<MembershipGroupStint> openInStore)
+    private static void ApplyGroupMoves(DbContext context, List<GroupMove> moves, List<MembershipGroupPeriod> openInStore)
     {
-        var stints = context.Set<MembershipGroupStint>();
+        var stints = context.Set<MembershipGroupPeriod>();
         var now = DateTime.UtcNow;
         foreach (var move in moves)
         {
@@ -81,7 +81,7 @@ public sealed class MembershipGroupStintInterceptor : SaveChangesInterceptor
             if (move.Added)
             {
                 // Joined straight into a гурток — or seeded as a membership that has already ended.
-                stints.Add(new MembershipGroupStint
+                stints.Add(new MembershipGroupPeriod
                 {
                     MembershipKey = membershipKey,
                     GroupKey = move.IsIn!.Value,
@@ -98,7 +98,7 @@ public sealed class MembershipGroupStintInterceptor : SaveChangesInterceptor
                     .FirstOrDefault(stint => stint.MembershipKey == membershipKey && stint.GroupKey == leftGroup && stint.ToUtc == null);
                 if (open is null)
                 {
-                    stints.Add(new MembershipGroupStint { MembershipKey = membershipKey, GroupKey = leftGroup, ToUtc = until });
+                    stints.Add(new MembershipGroupPeriod { MembershipKey = membershipKey, GroupKey = leftGroup, ToUtc = until });
                 }
                 else
                 {
@@ -108,7 +108,7 @@ public sealed class MembershipGroupStintInterceptor : SaveChangesInterceptor
 
             if (move.IsIn is { } enteredGroup)
             {
-                stints.Add(new MembershipGroupStint { MembershipKey = membershipKey, GroupKey = enteredGroup, FromUtc = now });
+                stints.Add(new MembershipGroupPeriod { MembershipKey = membershipKey, GroupKey = enteredGroup, FromUtc = now });
             }
         }
     }

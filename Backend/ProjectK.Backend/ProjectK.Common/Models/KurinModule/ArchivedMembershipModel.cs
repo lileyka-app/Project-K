@@ -10,4 +10,4 @@ public sealed record ArchivedMembershipModel(
     MembershipKind Kind,
     DateTime JoinedAtUtc,
     DateTime LeftAtUtc,
-    IReadOnlyList<ArchivedStintModel> Stints);
+    IReadOnlyList<ArchivedGroupPeriodModel> GroupPeriods);

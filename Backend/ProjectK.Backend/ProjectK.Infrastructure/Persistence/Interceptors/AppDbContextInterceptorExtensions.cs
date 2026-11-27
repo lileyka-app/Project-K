@@ -13,13 +13,13 @@ namespace ProjectK.Infrastructure.Persistence.Interceptors;
 public static class AppDbContextInterceptorExtensions
 {
     private static readonly MemberPublicIdInterceptor PublicIds = new();
-    private static readonly MembershipGroupStintInterceptor GroupStints = new();
+    private static readonly MembershipGroupPeriodInterceptor GroupPeriods = new();
 
     // Not named AddInterceptors: EF's own AddInterceptors(params IInterceptor[]) would win the call.
     public static TBuilder AddAppDbContextInterceptors<TBuilder>(this TBuilder builder)
         where TBuilder : DbContextOptionsBuilder
     {
-        builder.AddInterceptors(PublicIds, GroupStints);
+        builder.AddInterceptors(PublicIds, GroupPeriods);
         return builder;
     }
 }

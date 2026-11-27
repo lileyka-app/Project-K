@@ -61,7 +61,7 @@ public class KurinArchivePersistenceTests
         }
 
         await using var read = new AppDbContext(_options);
-        var stint = await read.MembershipGroupStints.SingleAsync();
+        var stint = await read.MembershipGroupPeriods.SingleAsync();
         Assert.Equal(newJoined, stint.FromUtc);
         Assert.Equal(newLeft, stint.ToUtc);
         var corrected = await read.Memberships.SingleAsync();
@@ -94,7 +94,7 @@ public class KurinArchivePersistenceTests
         }
 
         await using var read = new AppDbContext(_options);
-        var stints = await read.MembershipGroupStints.Where(stint => stint.MembershipKey == membershipKey).OrderBy(stint => stint.FromUtc).ToListAsync();
+        var stints = await read.MembershipGroupPeriods.Where(stint => stint.MembershipKey == membershipKey).OrderBy(stint => stint.FromUtc).ToListAsync();
         Assert.Equal([_sokoly.GroupKey, _vovky.GroupKey], stints.Select(stint => stint.GroupKey));
         Assert.Equal(new DateTime(2024, 9, 1), stints[0].FromUtc);
         Assert.NotNull(stints[0].ToUtc);
@@ -109,7 +109,7 @@ public class KurinArchivePersistenceTests
         {
             Join(context, _sokoly.GroupKey);
             await context.SaveChangesAsync();
-            (await context.MembershipGroupStints.SingleAsync()).FromUtc = null;
+            (await context.MembershipGroupPeriods.SingleAsync()).FromUtc = null;
             await context.SaveChangesAsync();
         }
 
@@ -120,7 +120,7 @@ public class KurinArchivePersistenceTests
         }
 
         await using var read = new AppDbContext(_options);
-        var stint = await read.MembershipGroupStints.SingleAsync();
+        var stint = await read.MembershipGroupPeriods.SingleAsync();
         Assert.Null(stint.FromUtc);
         Assert.NotNull(stint.ToUtc);
     }

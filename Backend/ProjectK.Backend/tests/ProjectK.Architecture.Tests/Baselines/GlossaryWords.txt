@@ -27,8 +27,6 @@ AnswerMyInvitationCommandHandler
 ArchiveDangerZoneStoreService
 ArchiveReachModel
 ArchiveReachService
-ArchivedStintDto
-ArchivedStintModel
 AuditActionRules
 AuditActorModel
 AuditArea
@@ -212,9 +210,6 @@ MembershipAskRouteModel
 MembershipAskRoutingService
 MembershipBranchRowModel
 MembershipDirectoryExtensions
-MembershipGroupStint
-MembershipGroupStintConfiguration
-MembershipGroupStintInterceptor
 MembershipInvitationDto
 MembershipRequest
 MembershipRequestConfiguration

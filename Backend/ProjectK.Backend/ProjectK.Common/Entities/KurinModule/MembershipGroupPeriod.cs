@@ -10,9 +10,9 @@ namespace ProjectK.Common.Entities.KurinModule;
 /// running then has no known start.
 /// </para>
 /// </summary>
-public class MembershipGroupStint
+public class MembershipGroupPeriod
 {
-    public Guid MembershipGroupStintKey { get; set; } = Guid.NewGuid();
+    public Guid MembershipGroupPeriodKey { get; set; } = Guid.NewGuid();
 
     public Guid MembershipKey { get; set; }
     public Membership Membership { get; set; } = null!;

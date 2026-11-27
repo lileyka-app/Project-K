@@ -77,7 +77,7 @@ internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOwnRecord, "Nobody corrects their own record.");
         }
 
-        var groups = await _unitOfWork.Archive.GetStintGroupKeysAsync(membership.MembershipKey, cancellationToken);
+        var groups = await _unitOfWork.Archive.GetPeriodGroupKeysAsync(membership.MembershipKey, cancellationToken);
         if (!reach.Reaches(groups.Select(group => (Guid?)group).Append(membership.GroupKey)))
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The membership is outside your гуртки.");

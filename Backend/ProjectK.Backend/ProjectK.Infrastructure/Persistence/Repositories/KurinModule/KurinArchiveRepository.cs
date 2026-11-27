@@ -2,9 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Infrastructure.Persistence;
-using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
@@ -60,10 +60,10 @@ public class KurinArchiveRepository : IKurinArchiveRepository
 
         var keys = memberships.Select(membership => membership.MembershipKey).ToList();
         var stints = await (
-                from stint in _context.MembershipGroupStints.Where(stint => keys.Contains(stint.MembershipKey))
+                from stint in _context.MembershipGroupPeriods.Where(stint => keys.Contains(stint.MembershipKey))
                 join groupRow in AllGroupsOf(kurinKey) on stint.GroupKey equals groupRow.GroupKey into inGroup
                 from groupRow in inGroup.DefaultIfEmpty()
-                select new { stint.MembershipKey, Stint = new ArchivedStintModel(stint.GroupKey, groupRow == null ? null : groupRow.Name, stint.FromUtc, stint.ToUtc) })
+                select new { stint.MembershipKey, Stint = new ArchivedGroupPeriodModel(stint.GroupKey, groupRow == null ? null : groupRow.Name, stint.FromUtc, stint.ToUtc) })
             .AsNoTracking()
             .ToListAsync(cancellationToken);
         var byMembership = stints.ToLookup(row => row.MembershipKey, row => row.Stint);
@@ -140,8 +140,8 @@ public class KurinArchiveRepository : IKurinArchiveRepository
                 membership.LeftAtUtc);
     }
 
-    public async Task<IReadOnlyList<Guid>> GetStintGroupKeysAsync(Guid membershipKey, CancellationToken cancellationToken = default) =>
-        await _context.MembershipGroupStints
+    public async Task<IReadOnlyList<Guid>> GetPeriodGroupKeysAsync(Guid membershipKey, CancellationToken cancellationToken = default) =>
+        await _context.MembershipGroupPeriods
             .Where(stint => stint.MembershipKey == membershipKey)
             .Select(stint => stint.GroupKey)
             .Distinct()
@@ -242,7 +242,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
         membership.JoinedAtUtc = joinedAtUtc;
         membership.LeftAtUtc = leftAtUtc;
 
-        foreach (var stint in await _context.MembershipGroupStints.Where(stint => stint.MembershipKey == membershipKey).ToListAsync(cancellationToken))
+        foreach (var stint in await _context.MembershipGroupPeriods.Where(stint => stint.MembershipKey == membershipKey).ToListAsync(cancellationToken))
         {
             if (stint.FromUtc == joinedWas)
             {
@@ -278,8 +278,8 @@ public class KurinArchiveRepository : IKurinArchiveRepository
         var holdings = leaderships.Sum(leadership => leadership.LeadershipHistories.Count);
         _context.Leaderships.RemoveRange(leaderships);
 
-        _context.MembershipGroupStints.RemoveRange(
-            await _context.MembershipGroupStints.Where(stint => stint.GroupKey == group.GroupKey).ToListAsync(cancellationToken));
+        _context.MembershipGroupPeriods.RemoveRange(
+            await _context.MembershipGroupPeriods.Where(stint => stint.GroupKey == group.GroupKey).ToListAsync(cancellationToken));
 
         // Membership.Group is NO ACTION; dissolving detached them, this is for any that slipped back.
         foreach (var membership in await _context.Memberships.Where(membership => membership.GroupKey == group.GroupKey).ToListAsync(cancellationToken))

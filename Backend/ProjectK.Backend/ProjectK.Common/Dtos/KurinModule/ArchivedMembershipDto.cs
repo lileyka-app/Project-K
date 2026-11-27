@@ -18,6 +18,6 @@ public sealed record ArchivedMembershipDto(
     MembershipKind Kind,
     DateOnly JoinedOn,
     DateOnly LeftOn,
-    IReadOnlyList<ArchivedStintDto> Groups,
+    IReadOnlyList<ArchivedGroupPeriodDto> Groups,
     bool CanCorrect,
     bool IsOwn);

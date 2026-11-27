@@ -272,7 +272,7 @@ BusinessLogic/Modules/<M>/
 | `Ulad` | улад (УПЮ, УСП, УПС) | | `KurinBranch` |
 | `Membership` | членство | людина в курені: вид, гурток, від — до | |
 | `MembershipKind.Youth` / `.Staff` | юнацтво й члени / виховний склад | | |
-| `MembershipGroupPeriod` | час у гуртку | | `MembershipGroupStint` |
+| `MembershipGroupPeriod` | час у гуртку | | |
 | `MembershipTransfer` | перехід (запит чи запрошення) | | `MembershipRequest`, `MembershipAskOffer`, `MembershipAskRoute`, `MembershipAskRouting` |
 | `MembershipTransferKind.Move` / `.AlsoJoin` | «Перевести до нас» / «Прийняти ще й до нас» | | `Transfer` / `AlsoJoin` |
 | `UladChange` | запит на улади й числа | | `KurinBranchRequest` |
@@ -458,7 +458,7 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 **Архів куреня** (`KurinModule/Features/Archive`: `KurinArchiveController`, `IKurinArchiveRepository`) — колишні ролі, закриті
 членства з гуртками, через які вони пройшли, і розформовані гуртки. Розформований гурток не
 стирається: `Group.DissolvedAtUtc` і фільтр запитів ховають його всюди, крім архіву, а провід лишається
-з датами. Гуртки членства пише інтерсептор збереження (`MembershipGroupStintInterceptor`, `MembershipGroupStint`), тож
+з датами. Гуртки членства пише інтерсептор збереження (`MembershipGroupPeriodInterceptor`, `MembershipGroupPeriod`), тож
 жоден шлях — прийом, перехід, вихід, переведення, імпорт — не забуде запис; історія починається з 1.4.
 Хто що бачить і править, вирішують хендлери за `KurinArchive:Read/Update` (Звʼязковий — увесь курінь,
 гуртковий і впорядник — свої гуртки), як у журналі; своє ніхто не править. Видаляє лише Звʼязковий і
@@ -496,7 +496,7 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 | Що | Чим | Де код |
 |---|---|---|
 | База | SQL Server, EF Core 10, міграції в збірці. Модель — по класу `IEntityTypeConfiguration` на сутність, `AppDbContext` бере їх зі збірки | `Infrastructure/Persistence`, `Infrastructure/Persistence/Configurations/<Module>`, `Infrastructure/Persistence/Migrations` |
-| Інтерсептори збереження | правила, які мають спрацювати на кожному збереженні, хоч би хто зберігав: публічний код нового члена (`MemberPublicIdInterceptor`) і гуртки членства для архіву (`MembershipGroupStintInterceptor`). Підключає їх `AddAppDbContextInterceptors` — у хості, у фабриці для `dotnet ef` і в тестах | `Infrastructure/Persistence/Interceptors` |
+| Інтерсептори збереження | правила, які мають спрацювати на кожному збереженні, хоч би хто зберігав: публічний код нового члена (`MemberPublicIdInterceptor`) і гуртки членства для архіву (`MembershipGroupPeriodInterceptor`). Підключає їх `AddAppDbContextInterceptors` — у хості, у фабриці для `dotnet ef` і в тестах | `Infrastructure/Persistence/Interceptors` |
 | Доступ до даних | репозиторії поверх `BaseEntityRepository<T>`, по теці на модуль, лише через один `IUnitOfWork` (`KurinAudit` пише журнал, `KurinJournal` читає; модуль бере тільки свої репозиторії — `Modules_ShouldUseOnlyTheirOwnRepositories`). Його реалізує один `UnitOfWork` на запит, тож зміна й запис журналу комітяться одним `SaveChanges`. Транзакцію на весь запит дає `TransactionBehavior` для `ITransactionalRequest` | `Infrastructure/Persistence/Repositories/<Module>`, `Infrastructure/Persistence/UnitOfWork.cs` |
 | Сховища | сесії й посилання на календар — `RefreshTokenStoreService`, `CalendarFeedStore`; каталог у памʼяті — `CatalogStore`. Стан у памʼяті процесу тримає модуль, якому він належить: позначки зміни прав (`AccessChangeStore`), живі зони небезпечного режиму архіву (`ArchiveDangerZoneStore`) | `Infrastructure/Persistence/Repositories/<Module>` (`RefreshTokenStoreService`, `CalendarFeedStore`), `Infrastructure/Integrations/Catalog` (`CatalogStore`); `BusinessLogic/Modules/<Module>/Services` |
 | Сесії | рядок на кожен вхід (`IRefreshTokenStoreService`); вихід обриває одну, зміна пароля, підтверджена зміна пошти й призупинення акаунта адміністратором — усі; призупинений (`OnboardingStatus.Suspended`) не проходить ні вхід, ні другий фактор, ні оновлення токена. Перемикач акаунтів тримає сесії інших акаунтів цього браузера в httpOnly-cookie `savedSessions` (`SavedSessionsCookie`, до 5, по одній на акаунт): `login?addAccount=true` відкладає поточну, `auth/accounts/switch` міняє місцями, вихід обриває всі. Зміна безпеки (`RefreshTokenInvalidationService`) публікує `AccountSessionsEnded`; з неї агенда вимикає посилання на календар (`ICalendarFeedStore`, лише хеш токена) і кладе сповіщення в дзвіночок | `Infrastructure/Persistence/Repositories/IdentityModule`, `API/Security` |
