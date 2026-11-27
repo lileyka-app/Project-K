@@ -11,7 +11,7 @@ public class ApplyRosterRequest
 {
     public IReadOnlyList<SheetRowDto> Rows { get; set; } = [];
 
-    public IReadOnlyList<ColumnMapping> Mapping { get; set; } = [];
+    public IReadOnlyList<RosterColumnMappingDto> Mapping { get; set; } = [];
 
     /// <summary>Open the гуртки the file names and the kurin does not have.</summary>
     public bool CreateMissingGroups { get; set; }

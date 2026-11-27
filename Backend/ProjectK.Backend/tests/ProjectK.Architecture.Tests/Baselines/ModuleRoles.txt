@@ -1,10 +1,2 @@
-KurinModule.RosterColumnPreview
-KurinModule.RosterField
-KurinModule.RosterImportFields
-KurinModule.RosterImportReport
-KurinModule.RosterPreview
-KurinModule.RosterRow
-KurinModule.RowOutcome
-KurinModule.RowResult
 ProbesAndBadgesModule.CampCertificateHandlerBase
 ProbesAndBadgesModule.ProbeStart

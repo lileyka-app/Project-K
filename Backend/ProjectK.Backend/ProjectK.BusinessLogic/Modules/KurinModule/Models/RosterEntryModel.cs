@@ -2,16 +2,17 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
+using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.Shared;
 
-namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Models;
 
 /// <summary>
 /// One row of the file after the mapping has been applied to it — still only what the file said,
 /// with nothing looked up and nothing decided.
 /// </summary>
-internal sealed class RosterRow
+internal sealed class RosterEntryModel
 {
     public int Number { get; init; }
 
@@ -88,7 +89,7 @@ internal sealed class RosterRow
     }
 
     /// <summary>Reads one row of the file through the mapping the провід confirmed.</summary>
-    public static RosterRow From(SheetRowDto row, IReadOnlyList<ColumnMapping> mapping)
+    public static RosterEntryModel From(SheetRowDto row, IReadOnlyList<RosterColumnMappingDto> mapping)
     {
         string? At(int index) => index >= 0 && index < row.Cells.Count
             ? TextRules.TrimOrNull(row.Cells[index])
@@ -99,7 +100,7 @@ internal sealed class RosterRow
             .Select(column => At(column.Index))
             .FirstOrDefault(value => value is not null);
 
-        var parsed = new RosterRow
+        var parsed = new RosterEntryModel
         {
             Number = row.Number,
             LastName = Of(RosterField.LastName),

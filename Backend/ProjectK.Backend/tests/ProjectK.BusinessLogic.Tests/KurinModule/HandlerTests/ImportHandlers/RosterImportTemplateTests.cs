@@ -48,7 +48,7 @@ public class RosterImportTemplateTests
         return _written.Single().Headers;
     }
 
-    private async Task<RosterPreview> Preview(IReadOnlyList<string> headings)
+    private async Task<RosterImportPreviewDto> Preview(IReadOnlyList<string> headings)
     {
         _reader
             .Setup(r => r.Read(It.IsAny<Stream>(), It.IsAny<int>()))

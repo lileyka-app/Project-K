@@ -1,4 +1,5 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
+using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Rules;

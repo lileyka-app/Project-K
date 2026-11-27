@@ -328,7 +328,7 @@ BusinessLogic/Modules/<M>/
 Предметні іменники, що жили класами-поняттями, стали словами з цих таблиць: `DuesLedger` —
 `KurinDuesModel`, `ScoreBook` — `KurinScoreModel`, `ScoreLedger` — `ScoreTotalsModel`, `ScoreLine` —
 `ScorePointsModel`, `ProbeLine` — `ProbeSequenceRules`, `DuesTagLens` — `DuesTagsModel`, `RosterImportShape` —
-`RosterImportFields`.
+`RosterImportFieldsDto`.
 
 ---
 

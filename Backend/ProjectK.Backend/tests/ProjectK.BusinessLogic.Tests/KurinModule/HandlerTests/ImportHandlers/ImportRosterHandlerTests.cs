@@ -67,7 +67,7 @@ public class ImportRosterHandlerTests
     }
 
     /// <summary>Прізвище, Ім'я, Дата народження, Ступінь, Дата ступеня, Гурток, Курінь, Пошта.</summary>
-    private static readonly IReadOnlyList<ColumnMapping> FullMapping =
+    private static readonly IReadOnlyList<RosterColumnMappingDto> FullMapping =
     [
         new(0, RosterField.LastName),
         new(1, RosterField.FirstName),
@@ -111,7 +111,7 @@ public class ImportRosterHandlerTests
                 DryRun: false),
             CancellationToken.None);
 
-        report.Data!.Rows.Should().OnlyContain(row => row.Outcome == RowOutcome.Created);
+        report.Data!.Rows.Should().OnlyContain(row => row.Outcome == RosterImportOutcome.Created);
         report.Data.MissingGroups.Should().BeEmpty();
         written!.GroupKey.Should().BeNull();
         written.KurinKey.Should().Be(KurinKey);
@@ -149,7 +149,7 @@ public class ImportRosterHandlerTests
                 DryRun: false),
             CancellationToken.None);
 
-        report.Data!.Rows.Should().ContainSingle(row => row.Outcome == RowOutcome.Rejected && row.Reason == reason);
+        report.Data!.Rows.Should().ContainSingle(row => row.Outcome == RosterImportOutcome.Rejected && row.Reason == reason);
         _sender.Verify(s => s.Send(It.IsAny<JoinKurinCommand>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -176,7 +176,7 @@ public class ImportRosterHandlerTests
         report.Data!.InvitedCount.Should().Be(1);
         report.Data.Rows.Single(row => row.RowNumber == 2).AccountInvited.Should().BeTrue();
         var without = report.Data.Rows.Single(row => row.RowNumber == 3);
-        without.Outcome.Should().Be(RowOutcome.Rejected);
+        without.Outcome.Should().Be(RosterImportOutcome.Rejected);
         without.AccountInvited.Should().BeFalse();
         without.Reason.Should().Contain("пошти");
         _people.Verify(p => p.InviteImportedAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -227,12 +227,12 @@ public class ImportRosterHandlerTests
             CancellationToken.None);
 
         var row = report.Data!.Rows.Single();
-        row.Outcome.Should().Be(RowOutcome.Created);
+        row.Outcome.Should().Be(RosterImportOutcome.Created);
         row.AccountInvited.Should().BeFalse();
         row.Reason.Should().Contain("акаунт");
     }
 
-    private Task<ServiceResult<RosterImportReport>> RunAsync(
+    private Task<ServiceResult<RosterImportReportDto>> RunAsync(
         IReadOnlyList<SheetRowDto> rows,
         bool createMissingGroups = false)
         => _handler.Handle(
@@ -258,7 +258,7 @@ public class ImportRosterHandlerTests
         var report = await RunAsync([Row(2, "Петренко", "Іван", "01.01.2010", "скоб", "", "Ведмеді", "2", "ivan@example.com")]);
 
         var row = report.Data!.Rows.Single();
-        row.Outcome.Should().Be(RowOutcome.Rejected);
+        row.Outcome.Should().Be(RosterImportOutcome.Rejected);
         row.Reason.Should().Contain("дати");
     }
 
@@ -267,7 +267,7 @@ public class ImportRosterHandlerTests
     {
         var report = await RunAsync([Row(2, "Петренко", "Іван", "01.01.2010", "", "22.04.2024", "Ведмеді", "2", "ivan@example.com")]);
 
-        report.Data!.Rows.Single().Outcome.Should().Be(RowOutcome.Rejected);
+        report.Data!.Rows.Single().Outcome.Should().Be(RosterImportOutcome.Rejected);
     }
 
     [Theory]
@@ -277,7 +277,7 @@ public class ImportRosterHandlerTests
     {
         var report = await RunAsync([Row(2, lastName, firstName, "01.01.2010", "скоб", "22.04.2024", "Ведмеді", "2", "ivan@example.com")]);
 
-        report.Data!.Rows.Single().Outcome.Should().Be(RowOutcome.Rejected);
+        report.Data!.Rows.Single().Outcome.Should().Be(RosterImportOutcome.Rejected);
     }
 
     [Fact]
@@ -286,11 +286,11 @@ public class ImportRosterHandlerTests
         var rows = new[] { Row(2, "Петренко", "Іван", "01.01.2010", "скоб", "22.04.2024", "Соколи", "2", "ivan@example.com") };
 
         var refused = await RunAsync(rows);
-        refused.Data!.Rows.Single().Outcome.Should().Be(RowOutcome.Rejected);
+        refused.Data!.Rows.Single().Outcome.Should().Be(RosterImportOutcome.Rejected);
         refused.Data.MissingGroups.Should().ContainSingle().Which.Should().Be("Соколи");
 
         var allowed = await RunAsync(rows, createMissingGroups: true);
-        allowed.Data!.Rows.Single().Outcome.Should().Be(RowOutcome.Created);
+        allowed.Data!.Rows.Single().Outcome.Should().Be(RosterImportOutcome.Created);
     }
 
     /// <summary>
@@ -327,7 +327,7 @@ public class ImportRosterHandlerTests
         var report = await RunAsync([Row(2, "Петренко", "Іван", "01.01.2010", "скоб", "22.04.2024", "Ведмеді", "2", "ivan@example.com")]);
 
         report.Data!.AttachedCount.Should().Be(0);
-        report.Data.Rows.Single().Outcome.Should().Be(RowOutcome.Rejected);
+        report.Data.Rows.Single().Outcome.Should().Be(RosterImportOutcome.Rejected);
         _sender.Verify(s => s.Send(It.IsAny<JoinKurinCommand>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -409,7 +409,7 @@ public class ImportRosterHandlerTests
     {
         var report = await RunAsync([Row(2, "Петренко", "Іван", "торік", "скоб", "22.04.2024", "Ведмеді", "2", "ivan@example.com")]);
 
-        report.Data!.Rows.Single().Outcome.Should().Be(RowOutcome.Rejected);
+        report.Data!.Rows.Single().Outcome.Should().Be(RosterImportOutcome.Rejected);
     }
 
     /// <summary>

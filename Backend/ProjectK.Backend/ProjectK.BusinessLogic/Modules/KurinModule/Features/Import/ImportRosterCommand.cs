@@ -1,11 +1,13 @@
 using MediatR;
 using ProjectK.BusinessLogic.Behaviors;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
+using ProjectK.BusinessLogic.Modules.KurinModule.Models;
 using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.Shared;
@@ -26,57 +28,9 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 public sealed record ImportRosterCommand(
     Guid KurinKey,
     IReadOnlyList<SheetRowDto> Rows,
-    IReadOnlyList<ColumnMapping> Mapping,
+    IReadOnlyList<RosterColumnMappingDto> Mapping,
     bool CreateMissingGroups,
-    bool DryRun) : IRequest<ServiceResult<RosterImportReport>>, ITransactionalRequest;
-
-/// <summary>What the import would do, or did, with one row.</summary>
-public enum RowOutcome
-{
-    /// <summary>A person the system has never seen. A member record is opened.</summary>
-    Created,
-
-    /// <summary>Someone already here. They are taken into the kurin, not duplicated.</summary>
-    Attached,
-
-    /// <summary>Already in this kurin. Nothing to do, and not an error.</summary>
-    AlreadyHere,
-
-    Rejected
-}
-
-/// <summary>One row's verdict, with the row number the person sees in Excel.</summary>
-/// <param name="AccountInvited">
-/// Whether an account was opened for the person and an activation letter sent to the row's
-/// address (on a dry run: whether one would be).
-/// </param>
-public sealed record RowResult(
-    int RowNumber,
-    string Name,
-    RowOutcome Outcome,
-    string? Reason = null,
-    bool AccountInvited = false);
-
-/// <summary>
-/// The whole picture before or after writing: what happens to each row, which гуртки would have
-/// to be opened, and which rows name a different kurin than the one being imported into.
-/// </summary>
-public sealed record RosterImportReport(
-    IReadOnlyList<RowResult> Rows,
-    IReadOnlyList<string> MissingGroups,
-    IReadOnlyList<int> ForeignKurinRows,
-    bool DryRun)
-{
-    public int CreatedCount => Rows.Count(row => row.Outcome == RowOutcome.Created);
-
-    public int AttachedCount => Rows.Count(row => row.Outcome == RowOutcome.Attached);
-
-    public int AlreadyHereCount => Rows.Count(row => row.Outcome == RowOutcome.AlreadyHere);
-
-    public int RejectedCount => Rows.Count(row => row.Outcome == RowOutcome.Rejected);
-
-    public int InvitedCount => Rows.Count(row => row.AccountInvited);
-}
+    bool DryRun) : IRequest<ServiceResult<RosterImportReportDto>>, ITransactionalRequest;
 
 /// <summary>
 /// Reads every row, decides what it means, and — unless this is a dry run — writes it.
@@ -86,7 +40,7 @@ public sealed record RosterImportReport(
 /// the rules that could disagree with it.
 /// </para>
 /// </summary>
-internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterCommand, ServiceResult<RosterImportReport>>
+internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterCommand, ServiceResult<RosterImportReportDto>>
 {
     private readonly IUnitOfWork _kurinData;
     private readonly IMemberModule _members;
@@ -108,21 +62,21 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
         _sender = sender;
     }
 
-    public async Task<ServiceResult<RosterImportReport>> Handle(
+    public async Task<ServiceResult<RosterImportReportDto>> Handle(
         ImportRosterCommand request,
         CancellationToken cancellationToken)
     {
         var kurin = await _kurinData.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
-            return KurinErrors.NotFound<RosterImportReport>();
+            return KurinErrors.NotFound<RosterImportReportDto>();
         }
 
         // A УПЮ kurin places every row in a гурток; a senior one has none, takes people into the
         // kurin itself and ignores any гурток the file names.
         var placesInGroups = RosterImportRules.PlacesInGroups(kurin.Branch);
 
-        var rows = request.Rows.Select(row => RosterRow.From(row, request.Mapping)).ToList();
+        var rows = request.Rows.Select(row => RosterEntryModel.From(row, request.Mapping)).ToList();
 
         List<GroupEntity> groups = placesInGroups
             ? [.. await _kurinData.Groups.GetAllAsync(request.KurinKey, cancellationToken)]
@@ -169,13 +123,13 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
             await _kurinData.SaveChangesAsync(cancellationToken);
         }
 
-        var results = new List<RowResult>(rows.Count);
+        var results = new List<RosterImportEntryDto>(rows.Count);
 
         foreach (var row in rows)
         {
             if (row.Rejection(placesInGroups) is { } reason)
             {
-                results.Add(new RowResult(row.Number, row.DisplayName, RowOutcome.Rejected, reason));
+                results.Add(new RosterImportEntryDto(row.Number, row.DisplayName, RosterImportOutcome.Rejected, reason));
                 continue;
             }
 
@@ -185,10 +139,10 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
             {
                 if (!request.CreateMissingGroups)
                 {
-                    results.Add(new RowResult(
+                    results.Add(new RosterImportEntryDto(
                         row.Number,
                         row.DisplayName,
-                        RowOutcome.Rejected,
+                        RosterImportOutcome.Rejected,
                         $"У курені немає гуртка «{groupName}»."));
                     continue;
                 }
@@ -202,7 +156,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
 
             if (match is not null && alreadyHere.Contains(match.MemberKey))
             {
-                results.Add(new RowResult(row.Number, row.DisplayName, RowOutcome.AlreadyHere));
+                results.Add(new RosterImportEntryDto(row.Number, row.DisplayName, RosterImportOutcome.AlreadyHere));
                 continue;
             }
 
@@ -210,25 +164,25 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
             // or not from a file at all — the person answers, or their kurin does, and nobody still in УПЮ.
             if (match is not null && !placesInGroups && await SeniorRefusalAsync(match.MemberKey, request.KurinKey, cancellationToken) is { } refusal)
             {
-                results.Add(new RowResult(row.Number, row.DisplayName, RowOutcome.Rejected, refusal));
+                results.Add(new RosterImportEntryDto(row.Number, row.DisplayName, RosterImportOutcome.Rejected, refusal));
                 continue;
             }
 
             // Nor does a УПЮ kurin take someone straight from another kurin: that kurin is asked first.
             if (match is not null && placesInGroups && await StandsElsewhereAsync(match.MemberKey, cancellationToken))
             {
-                results.Add(new RowResult(row.Number, row.DisplayName, RowOutcome.Rejected, StandsElsewhere));
+                results.Add(new RosterImportEntryDto(row.Number, row.DisplayName, RosterImportOutcome.Rejected, StandsElsewhere));
                 continue;
             }
 
-            var outcome = match is null ? RowOutcome.Created : RowOutcome.Attached;
+            var outcome = match is null ? RosterImportOutcome.Created : RosterImportOutcome.Attached;
 
             // A row with an address gets an account: the file is how a kurin brings its people
             // in, and a person with no way to sign in is only half brought in. On a dry run this
             // is a promise, and the tally shows how many letters are about to go out.
             if (request.DryRun)
             {
-                results.Add(new RowResult(row.Number, row.DisplayName, outcome, AccountInvited: row.Email is not null));
+                results.Add(new RosterImportEntryDto(row.Number, row.DisplayName, outcome, AccountInvited: row.Email is not null));
                 continue;
             }
 
@@ -239,7 +193,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
 
             if (failure is not null)
             {
-                results.Add(new RowResult(row.Number, row.DisplayName, RowOutcome.Rejected, failure));
+                results.Add(new RosterImportEntryDto(row.Number, row.DisplayName, RosterImportOutcome.Rejected, failure));
                 continue;
             }
 
@@ -247,12 +201,12 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
                 ? await InviteAsync(key, cancellationToken)
                 : SentAccountInvitation.NotApplicable;
 
-            results.Add(new RowResult(row.Number, row.DisplayName, outcome, invitation.Note, invitation.Sent));
+            results.Add(new RosterImportEntryDto(row.Number, row.DisplayName, outcome, invitation.Note, invitation.Sent));
         }
 
-        return new ServiceResult<RosterImportReport>(
+        return new ServiceResult<RosterImportReportDto>(
             ResultType.Success,
-            new RosterImportReport(results, missingGroups, foreignKurinRows, request.DryRun));
+            new RosterImportReportDto(results, missingGroups, foreignKurinRows, request.DryRun));
     }
 
     private async Task<string?> SeniorRefusalAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken)
@@ -282,7 +236,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
     /// its own; a name is not, and is trusted only together with a birthday — two juniors called
     /// Іван Петренко in one станиця is not a hypothetical.
     /// </summary>
-    private static MemberIdentityModel? MatchFor(RosterRow row, IReadOnlyCollection<MemberIdentityModel> candidates)
+    private static MemberIdentityModel? MatchFor(RosterEntryModel row, IReadOnlyCollection<MemberIdentityModel> candidates)
     {
         if (row.Email is not null)
         {
@@ -311,7 +265,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
     }
 
     private async Task<string?> CreateAsync(
-        RosterRow row,
+        RosterEntryModel row,
         Guid kurinKey,
         Guid groupKey,
         Action<Guid> created,

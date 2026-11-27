@@ -1,4 +1,5 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
+using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.KurinModule;
@@ -71,7 +72,7 @@ internal static class RosterImportRules
         => PlacesInGroups(branch) ? PlastLadderRules.DefaultFor(branch) : PlastLadderRules.InOrder;
 
     /// <summary>What the mapping screen offers this kurin.</summary>
-    public static RosterImportFields FieldsFor(Ulad branch)
+    public static RosterImportFieldsDto FieldsFor(Ulad branch)
         => new(RequiredFor(branch), OptionalFor(branch), LevelDatesFor(branch), PlacesInGroups(branch));
 
     /// <summary>

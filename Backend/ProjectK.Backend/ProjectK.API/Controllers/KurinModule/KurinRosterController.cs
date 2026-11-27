@@ -8,6 +8,7 @@ using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.KurinModule;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
+using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.KurinModule.Requests;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
@@ -48,7 +49,7 @@ public class KurinRosterController : ControllerBase
     [HttpPost("import/preview")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Update, "route:kurinKey")]
     [RequestSizeLimit(MaxRosterBytes)]
-    [ProducesResponseType(typeof(RosterPreview), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(RosterImportPreviewDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> PreviewRosterImport(
         Guid kurinKey,
@@ -94,7 +95,7 @@ public class KurinRosterController : ControllerBase
     [Authorize(Policy = AuthorizationPolicies.RequireKurinManagement)]
     [HttpPost("import")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Update, "route:kurinKey")]
-    [ProducesResponseType(typeof(RosterImportReport), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(RosterImportReportDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ImportRoster(
         Guid kurinKey,

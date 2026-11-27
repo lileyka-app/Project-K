@@ -1,6 +1,5 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
-using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
@@ -10,28 +9,10 @@ using ProjectK.Common.Models.Shared;
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 
 /// <summary>Reads an uploaded roster and says what it looks like. Writes nothing.</summary>
-public sealed record PreviewRosterImportQuery(Guid KurinKey, Stream Content) : IRequest<ServiceResult<RosterPreview>>;
-
-/// <summary>One column of the file: its heading, an example of what is in it, and our guess.</summary>
-public sealed record RosterColumnPreview(
-    int Index,
-    string Header,
-    string? Sample,
-    RosterField SuggestedField,
-    PlastLevel? SuggestedLevel);
-
-/// <summary>
-/// The file as the mapping screen needs it: the columns to map, and every data row, so the
-/// import can be planned and applied without uploading the file a second time.
-/// <paramref name="Shape"/> is what this kurin's import asks for.
-/// </summary>
-public sealed record RosterPreview(
-    IReadOnlyList<RosterColumnPreview> Columns,
-    IReadOnlyList<SheetRowDto> Rows,
-    RosterImportFields Shape);
+public sealed record PreviewRosterImportQuery(Guid KurinKey, Stream Content) : IRequest<ServiceResult<RosterImportPreviewDto>>;
 
 internal sealed class PreviewRosterImportQueryHandler
-    : IRequestHandler<PreviewRosterImportQuery, ServiceResult<RosterPreview>>
+    : IRequestHandler<PreviewRosterImportQuery, ServiceResult<RosterImportPreviewDto>>
 {
     /// <summary>
     /// A kurin is dozens of people, not thousands. The cap is here so a wrong file cannot take
@@ -48,14 +29,14 @@ internal sealed class PreviewRosterImportQueryHandler
         _kurinData = kurinData;
     }
 
-    public async Task<ServiceResult<RosterPreview>> Handle(
+    public async Task<ServiceResult<RosterImportPreviewDto>> Handle(
         PreviewRosterImportQuery request,
         CancellationToken cancellationToken)
     {
         var kurin = await _kurinData.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
-            return KurinErrors.NotFound<RosterPreview>();
+            return KurinErrors.NotFound<RosterImportPreviewDto>();
         }
 
         IReadOnlyList<SheetRowDto> rows;
@@ -67,13 +48,13 @@ internal sealed class PreviewRosterImportQueryHandler
         {
             // Anything the spreadsheet library refuses is the same answer to the person holding
             // the file: this is not a workbook we can read.
-            return ServiceResult<RosterPreview>.Failure(
+            return ServiceResult<RosterImportPreviewDto>.Failure(
                 ResultType.BadRequest, KurinErrors.UnreadableFile, "This file could not be read as a spreadsheet.");
         }
 
         if (rows.Count == 0)
         {
-            return ServiceResult<RosterPreview>.Failure(
+            return ServiceResult<RosterImportPreviewDto>.Failure(
                 ResultType.BadRequest, KurinErrors.EmptyFile, "The spreadsheet has no rows.");
         }
 
@@ -84,7 +65,7 @@ internal sealed class PreviewRosterImportQueryHandler
             .Select((text, index) =>
             {
                 var (field, level) = RosterHeaderRules.Guess(text);
-                return new RosterColumnPreview(
+                return new RosterImportColumnDto(
                     index,
                     text,
                     FirstValueIn(body, index),
@@ -93,9 +74,9 @@ internal sealed class PreviewRosterImportQueryHandler
             })
             .ToList();
 
-        return new ServiceResult<RosterPreview>(
+        return new ServiceResult<RosterImportPreviewDto>(
             ResultType.Success,
-            new RosterPreview(columns, body, RosterImportRules.FieldsFor(kurin.Branch)));
+            new RosterImportPreviewDto(columns, body, RosterImportRules.FieldsFor(kurin.Branch)));
     }
 
     /// <summary>
