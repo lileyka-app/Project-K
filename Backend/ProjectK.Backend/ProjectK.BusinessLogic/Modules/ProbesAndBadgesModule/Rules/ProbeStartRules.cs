@@ -1,4 +1,5 @@
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
+using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
@@ -9,7 +10,7 @@ internal static class ProbeStartRules
 {
     public static ServiceResult<T>? Of<T>(ProbeStart start) => start switch
     {
-        ProbeStart.NotInLine => ServiceResult<T>.Failure(
+        ProbeStart.NotInSequence => ServiceResult<T>.Failure(
             ResultType.Conflict, ProbesAndBadgesErrors.ProbeNotInLine, "This probe is not one the member walks: it belongs to another edition of the programme."),
         ProbeStart.WaitsForPrevious => ServiceResult<T>.Failure(
             ResultType.Conflict, ProbesAndBadgesErrors.ProbeWaitsForPrevious, "This probe opens once the one before it is closed."),

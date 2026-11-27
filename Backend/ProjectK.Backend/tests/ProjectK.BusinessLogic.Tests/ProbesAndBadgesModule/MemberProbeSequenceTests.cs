@@ -75,7 +75,7 @@ public class MemberProbeSequenceTests
         _groupEditions.Setup(x => x.ForMemberAsync(_memberKey, _kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(New);
         Given(("probe-1", ProbeProgressStatus.Verified));
 
-        (await _line.CanStartAsync(_memberKey, "probe-2-2026")).Should().Be(ProbeStart.NotInLine);
+        (await _line.CanStartAsync(_memberKey, "probe-2-2026")).Should().Be(ProbeStart.NotInSequence);
         (await _line.CanStartAsync(_memberKey, "probe-2")).Should().Be(ProbeStart.Allowed);
     }
 

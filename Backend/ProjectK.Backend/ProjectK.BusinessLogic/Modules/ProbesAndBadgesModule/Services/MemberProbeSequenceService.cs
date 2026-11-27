@@ -37,13 +37,13 @@ internal sealed class MemberProbeSequenceService : IMemberProbeSequenceService
     {
         if (await ReadAsync(memberKey, cancellationToken) is not { } read)
         {
-            return ProbeStart.NotInLine;
+            return ProbeStart.NotInSequence;
         }
 
         var place = read.Line.ToList().FindIndex(probe => probe.Id == probeId);
         if (place < 0)
         {
-            return ProbeStart.NotInLine;
+            return ProbeStart.NotInSequence;
         }
 
         if (place == 0)

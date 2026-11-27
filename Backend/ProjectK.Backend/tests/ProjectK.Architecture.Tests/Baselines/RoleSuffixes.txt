@@ -61,7 +61,6 @@ MemberPhotoReferenceReader
 MemoryBackendCache
 PreparedBlobUpload
 ProbeProjectImageReferenceReader
-ProbeStart
 RequestTimingSnapshot
 RequestTimings
 SecretPathMaskingEnricher

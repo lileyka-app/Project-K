@@ -88,7 +88,7 @@ public class UpdateProbeProgressStatusHandlerTests
             .Setup(x => x.FindInYouthKurinAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(KurinPeople.In(memberKey, _kurinKey));
         _line.Setup(x => x.CanStartAsync(memberKey, "probe-1-2026", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ProbeStart.NotInLine);
+            .ReturnsAsync(ProbeStart.NotInSequence);
 
         var result = await _handler.Handle(
             new UpdateProbeProgressStatusCommand(memberKey, "probe-1-2026", ProbeProgressStatus.InProgress, null), CancellationToken.None);
