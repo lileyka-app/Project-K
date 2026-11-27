@@ -44,7 +44,7 @@ public class AuthController : ControllerBase
     /// </remarks>
     [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
     [HttpPost("register/kurin")]
-    [ProducesResponseType(typeof(KurinFounderInvitationDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(KurinFounderAccountInvitationDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> RegisterKurin([FromBody] InviteKurinFounderCommand command)

@@ -39,9 +39,9 @@ public class AuthControllerTests
     {
         // The route takes no password any more: the founder chooses one on activation.
         var command = new InviteKurinFounderCommand("founder@example.com", "Kurin", "Founder", null, 1, null);
-        var invitation = new KurinFounderInvitationDto(Guid.NewGuid(), Guid.NewGuid(), command.Email, InvitationSent: true);
+        var invitation = new KurinFounderAccountInvitationDto(Guid.NewGuid(), Guid.NewGuid(), command.Email, InvitationSent: true);
         _mediatorMock.Setup(m => m.Send(command, default))
-            .ReturnsAsync(new ServiceResult<KurinFounderInvitationDto>(ResultType.Created, invitation));
+            .ReturnsAsync(new ServiceResult<KurinFounderAccountInvitationDto>(ResultType.Created, invitation));
 
         var result = await _controller.RegisterKurin(command);
 

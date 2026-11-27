@@ -15,21 +15,21 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// after its replacement. Answers with the account's key; a letter that could not be sent answers
 /// <c>InvitationNotSent</c> and changes no invitation.
 /// </summary>
-public sealed record ResendMemberInvitationCommand(Guid MemberKey) : IRequest<ServiceResult<Guid>>;
+public sealed record ResendMemberAccountInvitationCommand(Guid MemberKey) : IRequest<ServiceResult<Guid>>;
 
-internal sealed class ResendMemberInvitationCommandHandler
-    : IRequestHandler<ResendMemberInvitationCommand, ServiceResult<Guid>>
+internal sealed class ResendMemberAccountInvitationCommandHandler
+    : IRequestHandler<ResendMemberAccountInvitationCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccountProvisioningService _accounts;
     private readonly IEmailService _emailService;
-    private readonly ILogger<ResendMemberInvitationCommandHandler> _logger;
+    private readonly ILogger<ResendMemberAccountInvitationCommandHandler> _logger;
 
-    public ResendMemberInvitationCommandHandler(
+    public ResendMemberAccountInvitationCommandHandler(
         IUnitOfWork unitOfWork,
         IAccountProvisioningService accounts,
         IEmailService emailService,
-        ILogger<ResendMemberInvitationCommandHandler> logger)
+        ILogger<ResendMemberAccountInvitationCommandHandler> logger)
     {
         _logger = logger;
         _unitOfWork = unitOfWork;
@@ -38,7 +38,7 @@ internal sealed class ResendMemberInvitationCommandHandler
     }
 
     public async Task<ServiceResult<Guid>> Handle(
-        ResendMemberInvitationCommand request,
+        ResendMemberAccountInvitationCommand request,
         CancellationToken cancellationToken)
     {
         var member = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
@@ -52,7 +52,7 @@ internal sealed class ResendMemberInvitationCommandHandler
             return ServiceResult<Guid>.Failure(ResultType.Conflict, MemberErrors.NoAccount, "This member has no account to invite to.");
         }
 
-        var reissued = await _accounts.ReissueInvitationAsync(member.UserKey.Value, member.Email, cancellationToken);
+        var reissued = await _accounts.ReissueAccountInvitationAsync(member.UserKey.Value, member.Email, cancellationToken);
         if (reissued.Type != ResultType.Success || reissued.Data is null)
         {
             return ServiceResult<Guid>.Failure(
@@ -65,7 +65,7 @@ internal sealed class ResendMemberInvitationCommandHandler
         // and the one the person already holds keeps working.
         try
         {
-            await _emailService.SendInvitationEmailAsync(member.Email, reissued.Data.InvitationToken, cancellationToken);
+            await _emailService.SendAccountInvitationEmailAsync(member.Email, reissued.Data.InvitationToken, cancellationToken);
         }
         catch (Exception exception)
         {

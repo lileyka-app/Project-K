@@ -14,10 +14,10 @@ using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Options.KraiModule;
-using ProjectK.Common.Options.KurinModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Options.KraiModule;
+using ProjectK.Common.Options.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Onboarding;
 
@@ -63,7 +63,7 @@ public class ApproveWaitlistEntryHandlerTests
     {
         var entry = Given(claimed: "47");
         _email
-            .Setup(x => x.SendInvitationEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(x => x.SendAccountInvitationEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("API key is invalid"));
 
         var result = await _handler.Handle(new ApproveWaitlistEntryCommand(entry.WaitlistEntryKey), CancellationToken.None);

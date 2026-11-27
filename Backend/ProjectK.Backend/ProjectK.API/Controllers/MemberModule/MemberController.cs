@@ -285,7 +285,7 @@ public class MemberController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ResendInvitation(Guid memberKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new ResendMemberInvitationCommand(memberKey), cancellationToken);
+        var response = await _mediator.Send(new ResendMemberAccountInvitationCommand(memberKey), cancellationToken);
         return response.ToActionResult(this);
     }
 

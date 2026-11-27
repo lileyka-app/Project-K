@@ -99,7 +99,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     public async Task<IActionResult> ResendInvitation(Guid key)
     {
-        var response = await _mediator.Send(new ResendInvitationCommand(key));
+        var response = await _mediator.Send(new ResendAccountInvitationCommand(key));
         return response.ToActionResult(this);
     }
 
@@ -111,7 +111,7 @@ public class OnboardingController : ControllerBase
     [EnableRateLimiting("AccountSecurityLimit")]
     [HttpPost("invitation/resend")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
-    public async Task<IActionResult> ResendInvitationByEmail([FromBody] ResendInvitationByEmailCommand command)
+    public async Task<IActionResult> ResendInvitationByEmail([FromBody] ResendAccountInvitationByEmailCommand command)
     {
         var response = await _mediator.Send(command);
         return response.Type == ResultType.Success
@@ -152,10 +152,10 @@ public class OnboardingController : ControllerBase
     /// </remarks>
     [AllowAnonymous]
     [HttpGet("invitation/{token}/validate")]
-    [ProducesResponseType(typeof(InvitationValidationDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(AccountInvitationValidationDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> ValidateInvitationToken(string token)
     {
-        var response = await _mediator.Send(new ValidateInvitationTokenQuery(token));
+        var response = await _mediator.Send(new ValidateAccountInvitationTokenQuery(token));
         return response.ToActionResult(this);
     }
 

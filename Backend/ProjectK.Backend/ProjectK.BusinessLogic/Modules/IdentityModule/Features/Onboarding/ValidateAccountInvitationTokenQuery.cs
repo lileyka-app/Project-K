@@ -6,28 +6,28 @@ using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
-public sealed record ValidateInvitationTokenQuery(string Token) : IRequest<ServiceResult<InvitationValidationDto>>;
+public sealed record ValidateAccountInvitationTokenQuery(string Token) : IRequest<ServiceResult<AccountInvitationValidationDto>>;
 
-internal sealed class ValidateInvitationTokenQueryHandler : IRequestHandler<ValidateInvitationTokenQuery, ServiceResult<InvitationValidationDto>>
+internal sealed class ValidateAccountInvitationTokenQueryHandler : IRequestHandler<ValidateAccountInvitationTokenQuery, ServiceResult<AccountInvitationValidationDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _timeProvider;
 
-    public ValidateInvitationTokenQueryHandler(IUnitOfWork unitOfWork, TimeProvider timeProvider)
+    public ValidateAccountInvitationTokenQueryHandler(IUnitOfWork unitOfWork, TimeProvider timeProvider)
     {
         _unitOfWork = unitOfWork;
         _timeProvider = timeProvider;
     }
 
-    public async Task<ServiceResult<InvitationValidationDto>> Handle(ValidateInvitationTokenQuery request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<AccountInvitationValidationDto>> Handle(ValidateAccountInvitationTokenQuery request, CancellationToken cancellationToken)
     {
-        var invitation = await _unitOfWork.Invitations.GetByTokenAsync(request.Token, cancellationToken);
+        var invitation = await _unitOfWork.AccountInvitations.GetByTokenAsync(request.Token, cancellationToken);
 
         if (invitation == null || invitation.ExpiresAtUtc < _timeProvider.GetUtcNow().UtcDateTime)
         {
             // The placeholder response carried no information; the message is what the activation
             // page shows, and it was being dropped into CreatedAtActionName.
-            return ServiceResult<InvitationValidationDto>.Failure(
+            return ServiceResult<AccountInvitationValidationDto>.Failure(
                 ResultType.NotFound,
                 IdentityErrors.InvalidInvitationToken,
                 "Invalid or expired invitation token.");
@@ -38,14 +38,14 @@ internal sealed class ValidateInvitationTokenQueryHandler : IRequestHandler<Vali
         {
             // The placeholder response carried no information; the message is what the activation
             // page shows, and it was being dropped into CreatedAtActionName.
-            return ServiceResult<InvitationValidationDto>.Failure(
+            return ServiceResult<AccountInvitationValidationDto>.Failure(
                 ResultType.NotFound,
                 IdentityErrors.WaitlistEntryNotFound,
                 "Associated waitlist entry not found.");
         }
 
-        return new ServiceResult<InvitationValidationDto>(
+        return new ServiceResult<AccountInvitationValidationDto>(
             ResultType.Success,
-            new InvitationValidationDto(entry.Email, entry.FirstName, entry.LastName, true));
+            new AccountInvitationValidationDto(entry.Email, entry.FirstName, entry.LastName, true));
     }
 }

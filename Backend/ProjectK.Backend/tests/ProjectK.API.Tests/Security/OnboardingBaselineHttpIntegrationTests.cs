@@ -201,7 +201,7 @@ public class OnboardingBaselineHttpIntegrationTests
             var mockUnitOfWork = new Mock<IUnitOfWork>();
             var mockWaitlistRepo = new Mock<IWaitlistRepository>();
             var mockMemberRepo = new Mock<IMemberRepository>();
-            var mockInvitationRepo = new Mock<IInvitationRepository>();
+            var mockInvitationRepo = new Mock<IAccountInvitationRepository>();
             var mockKurinRepo = new Mock<IKurinRepository>();
             var mockGroupRepo = new Mock<IGroupRepository>();
 
@@ -217,9 +217,9 @@ public class OnboardingBaselineHttpIntegrationTests
                 VerificationStatus = WaitlistVerificationStatus.Submitted
             };
 
-            var dummyInvitation = new Invitation
+            var dummyInvitation = new AccountInvitation
             {
-                InvitationKey = Guid.NewGuid(),
+                AccountInvitationKey = Guid.NewGuid(),
                 Token = "valid-token-123",
                 WaitlistEntryKey = dummyWaitlistEntry.WaitlistEntryKey,
                 TargetUserKey = Guid.NewGuid(),
@@ -246,7 +246,7 @@ public class OnboardingBaselineHttpIntegrationTests
                 .ReturnsAsync((Guid key, CancellationToken _) => new Group("Test", Guid.NewGuid()) { GroupKey = key });
 
             mockUnitOfWork.Setup(u => u.WaitlistEntries).Returns(mockWaitlistRepo.Object);
-            mockUnitOfWork.Setup(u => u.Invitations).Returns(mockInvitationRepo.Object);
+            mockUnitOfWork.Setup(u => u.AccountInvitations).Returns(mockInvitationRepo.Object);
             mockUnitOfWork.Setup(u => u.Memberships).Returns(new Mock<IMembershipRepository>().Object);
             mockUnitOfWork.Setup(u => u.Kurins).Returns(mockKurinRepo.Object);
             mockUnitOfWork.Setup(u => u.Groups).Returns(mockGroupRepo.Object);

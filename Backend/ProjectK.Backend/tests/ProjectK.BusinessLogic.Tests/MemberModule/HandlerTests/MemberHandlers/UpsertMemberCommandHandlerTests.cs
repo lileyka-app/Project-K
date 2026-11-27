@@ -119,7 +119,7 @@ public class UpsertMemberHandlerTests
         var member = GivenWrittenMember(isCreated: true);
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<ProvisionMemberAccountCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitationModel>(ResultType.Success, new MemberInvitationModel(Guid.NewGuid(), true)));
+            .ReturnsAsync(new ServiceResult<MemberAccountInvitationModel>(ResultType.Success, new MemberAccountInvitationModel(Guid.NewGuid(), true)));
 
         var result = await _handler.Handle(
             new UpsertMemberCommand
@@ -147,7 +147,7 @@ public class UpsertMemberHandlerTests
         GivenWrittenMember(isCreated: true);
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<ProvisionMemberAccountCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitationModel>(ResultType.Success, new MemberInvitationModel(Guid.NewGuid(), false)));
+            .ReturnsAsync(new ServiceResult<MemberAccountInvitationModel>(ResultType.Success, new MemberAccountInvitationModel(Guid.NewGuid(), false)));
 
         var result = await _handler.Handle(
             new UpsertMemberCommand { KurinKey = Guid.NewGuid(), CreateUserAccount = true, Email = "ivan@example.com" },

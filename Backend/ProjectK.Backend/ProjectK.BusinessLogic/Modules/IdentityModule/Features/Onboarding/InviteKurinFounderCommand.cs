@@ -31,7 +31,7 @@ public sealed record InviteKurinFounderCommand(
     string LastName,
     string? PhoneNumber,
     int? KurinNumber,
-    string? KraiCode) : IRequest<ServiceResult<KurinFounderInvitationDto>>;
+    string? KraiCode) : IRequest<ServiceResult<KurinFounderAccountInvitationDto>>;
 
 internal sealed class InviteKurinFounderCommandValidator : AbstractValidator<InviteKurinFounderCommand>
 {
@@ -62,7 +62,7 @@ internal sealed class InviteKurinFounderCommandValidator : AbstractValidator<Inv
 /// application — so there is one path by which a kurin gets its first Зв'язковий, not two.
 /// </summary>
 internal sealed class InviteKurinFounderCommandHandler
-    : IRequestHandler<InviteKurinFounderCommand, ServiceResult<KurinFounderInvitationDto>>
+    : IRequestHandler<InviteKurinFounderCommand, ServiceResult<KurinFounderAccountInvitationDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccountProvisioningService _accountProvisioning;
@@ -93,7 +93,7 @@ internal sealed class InviteKurinFounderCommandHandler
         _logger = logger;
     }
 
-    public async Task<ServiceResult<KurinFounderInvitationDto>> Handle(
+    public async Task<ServiceResult<KurinFounderAccountInvitationDto>> Handle(
         InviteKurinFounderCommand request,
         CancellationToken cancellationToken)
     {
@@ -107,23 +107,23 @@ internal sealed class InviteKurinFounderCommandHandler
         switch (await _accountProvisioning.CheckAvailabilityAsync(email, cancellationToken))
         {
             case AccountAvailability.EmailTaken:
-                return ServiceResult<KurinFounderInvitationDto>.Failure(
+                return ServiceResult<KurinFounderAccountInvitationDto>.Failure(
                     ResultType.Conflict, IdentityErrors.EmailTaken, "An account with this email already exists.");
             case AccountAvailability.WaitlistPending:
-                return ServiceResult<KurinFounderInvitationDto>.Failure(
+                return ServiceResult<KurinFounderAccountInvitationDto>.Failure(
                     ResultType.Conflict, IdentityErrors.WaitlistPending, "A waitlist entry with this email is pending; approve it instead.");
         }
 
         var kraiCode = Krai.NormalizeCode(request.KraiCode) ?? _krai.Default;
         if (!await _unitOfWork.Krais.ExistsAsync(kraiCode, cancellationToken))
         {
-            return ServiceResult<KurinFounderInvitationDto>.Failure(
+            return ServiceResult<KurinFounderAccountInvitationDto>.Failure(
                 ResultType.BadRequest, IdentityErrors.KraiNotFound, "There is no such krai.");
         }
 
         if (request.KurinNumber is int number && await _unitOfWork.Kurins.ExistsAsync(kraiCode, number, cancellationToken))
         {
-            return ServiceResult<KurinFounderInvitationDto>.Failure(
+            return ServiceResult<KurinFounderAccountInvitationDto>.Failure(
                 ResultType.Conflict, IdentityErrors.KurinNumberTaken, "A kurin with this number already exists in this krai.");
         }
 
@@ -163,7 +163,7 @@ internal sealed class InviteKurinFounderCommandHandler
 
         if (provisioned.Type != ResultType.Success || provisioned.Data is null)
         {
-            return ServiceResult<KurinFounderInvitationDto>.Failure(
+            return ServiceResult<KurinFounderAccountInvitationDto>.Failure(
                 provisioned.Type,
                 provisioned.ErrorCode ?? IdentityErrors.UserNotCreated,
                 provisioned.ErrorMessage ?? "Failed to create user.");
@@ -179,7 +179,7 @@ internal sealed class InviteKurinFounderCommandHandler
         var sent = true;
         try
         {
-            await _emailService.SendInvitationEmailAsync(email, provisioned.Data.InvitationToken, cancellationToken);
+            await _emailService.SendAccountInvitationEmailAsync(email, provisioned.Data.InvitationToken, cancellationToken);
         }
         catch (Exception exception)
         {
@@ -187,8 +187,8 @@ internal sealed class InviteKurinFounderCommandHandler
             sent = false;
         }
 
-        return new ServiceResult<KurinFounderInvitationDto>(
+        return new ServiceResult<KurinFounderAccountInvitationDto>(
             ResultType.Created,
-            new KurinFounderInvitationDto(kurin.KurinKey, provisioned.Data.UserKey, email, sent));
+            new KurinFounderAccountInvitationDto(kurin.KurinKey, provisioned.Data.UserKey, email, sent));
     }
 }

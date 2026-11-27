@@ -73,8 +73,8 @@ internal sealed class IdentityModule : IIdentityModule
     public Task<AccountSnapshotModel?> FindAsync(Guid userKey, CancellationToken cancellationToken = default) =>
         _accounts.FindAsync(userKey, cancellationToken);
 
-    public Task<ServiceResult<AccountProvisioningModel>> ReissueInvitationAsync(Guid userKey, string email, CancellationToken cancellationToken = default) =>
-        _accounts.ReissueInvitationAsync(userKey, email, cancellationToken);
+    public Task<ServiceResult<AccountProvisioningModel>> ReissueAccountInvitationAsync(Guid userKey, string email, CancellationToken cancellationToken = default) =>
+        _accounts.ReissueAccountInvitationAsync(userKey, email, cancellationToken);
 
     public Task<ServiceResult<Guid>> ChangeEmailAsync(Guid userKey, string email, CancellationToken cancellationToken = default) =>
         _accounts.ChangeEmailAsync(userKey, email, cancellationToken);

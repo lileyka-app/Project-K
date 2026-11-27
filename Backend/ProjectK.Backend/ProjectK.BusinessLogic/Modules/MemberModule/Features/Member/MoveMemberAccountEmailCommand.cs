@@ -49,7 +49,7 @@ internal sealed class MoveMemberAccountEmailCommandHandler
         }
 
         return account.Status == OnboardingStatus.PendingActivation
-            ? await _mediator.Send(new ResendMemberInvitationCommand(member.MemberKey), cancellationToken)
+            ? await _mediator.Send(new ResendMemberAccountInvitationCommand(member.MemberKey), cancellationToken)
             : await _accounts.ChangeEmailAsync(userKey, member.Email, cancellationToken);
     }
 }

@@ -4,11 +4,14 @@ using ProjectK.Common.Entities.IdentityModule;
 
 namespace ProjectK.Infrastructure.Persistence.Configurations.IdentityModule;
 
-internal sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitation>
+internal sealed class AccountInvitationConfiguration : IEntityTypeConfiguration<AccountInvitation>
 {
-    public void Configure(EntityTypeBuilder<Invitation> builder)
+    public void Configure(EntityTypeBuilder<AccountInvitation> builder)
     {
-        builder.HasKey(e => e.InvitationKey);
+        // The glossary renamed the invitation to an account invitation; the table and its key keep their stored names.
+        builder.ToTable("Invitations");
+        builder.HasKey(e => e.AccountInvitationKey);
+        builder.Property(e => e.AccountInvitationKey).HasColumnName("InvitationKey");
         builder.HasOne(e => e.WaitlistEntry)
             .WithMany()
             .HasForeignKey(e => e.WaitlistEntryKey)

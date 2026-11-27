@@ -39,7 +39,7 @@ public interface IUnitOfWork
     IProbeProjectRepository ProbeProjects { get; }
     IMentorAssignmentRepository MentorAssignments { get; }
     IWaitlistRepository WaitlistEntries { get; }
-    IInvitationRepository Invitations { get; }
+    IAccountInvitationRepository AccountInvitations { get; }
     IAppNotificationRepository AppNotifications { get; }
     IWebPushSubscriptionRepository WebPushSubscriptions { get; }
     ISystemSettingRepository SystemSettings { get; }

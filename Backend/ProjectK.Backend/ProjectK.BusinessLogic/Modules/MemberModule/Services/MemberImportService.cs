@@ -40,6 +40,6 @@ internal sealed class MemberImportService
             : null;
     }
 
-    public Task<ServiceResult<MemberInvitationModel>> InviteImportedAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public Task<ServiceResult<MemberAccountInvitationModel>> InviteImportedAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => _sender.Send(new ProvisionMemberAccountCommand(memberKey), cancellationToken);
 }

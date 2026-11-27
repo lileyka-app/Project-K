@@ -76,20 +76,20 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
 
         var waitlistEntryKey = request.WaitlistEntryKey ?? OpenApprovedWaitlistEntry(request, cancellationToken);
 
-        var invitation = new Invitation
+        var invitation = new AccountInvitation
         {
-            InvitationKey = Guid.NewGuid(),
+            AccountInvitationKey = Guid.NewGuid(),
             Token = Guid.NewGuid().ToString("N"),
             WaitlistEntryKey = waitlistEntryKey,
             TargetUserKey = user.Id,
             ExpiresAtUtc = _timeProvider.GetUtcNow().UtcDateTime.AddDays(OnboardingRules.InvitationLifetimeDays)
         };
 
-        _unitOfWork.Invitations.Create(invitation, cancellationToken);
+        _unitOfWork.AccountInvitations.Create(invitation, cancellationToken);
 
         return new ServiceResult<AccountProvisioningModel>(
             ResultType.Success,
-            new AccountProvisioningModel(user.Id, invitation.InvitationKey, invitation.Token));
+            new AccountProvisioningModel(user.Id, invitation.AccountInvitationKey, invitation.Token));
     }
 
     public async Task<AccountSnapshotModel?> FindAsync(Guid userKey, CancellationToken cancellationToken = default)
@@ -98,7 +98,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
         return user is null ? null : new AccountSnapshotModel(user.Id, user.Email ?? string.Empty, user.OnboardingStatus);
     }
 
-    public async Task<ServiceResult<AccountProvisioningModel>> ReissueInvitationAsync(
+    public async Task<ServiceResult<AccountProvisioningModel>> ReissueAccountInvitationAsync(
         Guid userKey,
         string email,
         CancellationToken cancellationToken = default)
@@ -156,27 +156,27 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
         }
 
         // Revoked by account, not by entry: older tokens may hang off an entry this one replaced.
-        var live = await _unitOfWork.Invitations.GetActiveForTargetUserAsync(user.Id, cancellationToken);
+        var live = await _unitOfWork.AccountInvitations.GetActiveForTargetUserAsync(user.Id, cancellationToken);
         foreach (var stale in live)
         {
             stale.IsRevoked = true;
-            _unitOfWork.Invitations.Update(stale, cancellationToken);
+            _unitOfWork.AccountInvitations.Update(stale, cancellationToken);
         }
 
-        var invitation = new Invitation
+        var invitation = new AccountInvitation
         {
-            InvitationKey = Guid.NewGuid(),
+            AccountInvitationKey = Guid.NewGuid(),
             Token = Guid.NewGuid().ToString("N"),
             WaitlistEntryKey = entryKey,
             TargetUserKey = user.Id,
             ExpiresAtUtc = now.AddDays(OnboardingRules.InvitationLifetimeDays)
         };
 
-        _unitOfWork.Invitations.Create(invitation, cancellationToken);
+        _unitOfWork.AccountInvitations.Create(invitation, cancellationToken);
 
         return new ServiceResult<AccountProvisioningModel>(
             ResultType.Success,
-            new AccountProvisioningModel(user.Id, invitation.InvitationKey, invitation.Token));
+            new AccountProvisioningModel(user.Id, invitation.AccountInvitationKey, invitation.Token));
     }
 
     public async Task<ServiceResult<Guid>> ChangeEmailAsync(

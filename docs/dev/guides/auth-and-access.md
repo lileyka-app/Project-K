@@ -61,7 +61,7 @@ sidebar:
   надсилає нове запрошення, якщо акаунт ще не активований.
 
 Листи йдуть через `IEmailService` — див. [Пошта](/dev/guides/email/). Сутності: `WaitlistEntry`,
-`Invitation`.
+`AccountInvitation`.
 
 ## MFA
 

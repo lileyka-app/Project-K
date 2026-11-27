@@ -81,9 +81,9 @@ public class AuditCleanupBackgroundServiceTests : IDisposable
                 }
             );
 
-            context.Invitations.AddRange(
-                new Invitation { InvitationKey = Guid.NewGuid(), Token = "old", ExpiresAtUtc = oldDateOnboarding },
-                new Invitation { InvitationKey = Guid.NewGuid(), Token = "new", ExpiresAtUtc = newDateOnboarding }
+            context.AccountInvitations.AddRange(
+                new AccountInvitation { AccountInvitationKey = Guid.NewGuid(), Token = "old", ExpiresAtUtc = oldDateOnboarding },
+                new AccountInvitation { AccountInvitationKey = Guid.NewGuid(), Token = "new", ExpiresAtUtc = newDateOnboarding }
             );
 
             context.AppNotifications.AddRange(
@@ -106,7 +106,7 @@ public class AuditCleanupBackgroundServiceTests : IDisposable
         using (var context = new AppDbContext(_options))
         {
             Assert.Equal(1, await context.WaitlistEntries.CountAsync());
-            Assert.Equal(1, await context.Invitations.CountAsync());
+            Assert.Equal(1, await context.AccountInvitations.CountAsync());
 
             var remainingNotifications = await context.AppNotifications.ToListAsync();
             Assert.Equal(2, remainingNotifications.Count);
@@ -141,9 +141,9 @@ public class AuditCleanupBackgroundServiceTests : IDisposable
                 CreateUser("waiting@example.com", OnboardingStatus.PendingActivation),
                 CreateUser("finished@example.com", OnboardingStatus.Active));
 
-            context.Invitations.Add(new Invitation
+            context.AccountInvitations.Add(new AccountInvitation
             {
-                InvitationKey = Guid.NewGuid(),
+                AccountInvitationKey = Guid.NewGuid(),
                 Token = "live",
                 WaitlistEntryKey = waiting.WaitlistEntryKey,
                 ExpiresAtUtc = DateTime.UtcNow.AddDays(7)
@@ -160,7 +160,7 @@ public class AuditCleanupBackgroundServiceTests : IDisposable
             var remaining = await context.WaitlistEntries.Select(entry => entry.Email).ToListAsync();
             Assert.Contains("waiting@example.com", remaining);
             Assert.DoesNotContain("finished@example.com", remaining);
-            Assert.Equal(1, await context.Invitations.CountAsync(invitation => invitation.Token == "live"));
+            Assert.Equal(1, await context.AccountInvitations.CountAsync(invitation => invitation.Token == "live"));
         }
     }
 

@@ -75,7 +75,6 @@ IAccessSnapshotService
 IAgendaAccessService
 ICalendarFeedStore
 IDuesKurinShapeService
-IInvitationRepository
 IKurinAccessPolicyReader
 IKurinBranchRequestRepository
 IKurinDirectory
@@ -91,10 +90,6 @@ IProbesAndBadgesAccessService
 IRefreshTokenStoreService
 IResourceAccessService
 IResourceScopeReader
-Invitation
-InvitationConfiguration
-InvitationRepository
-InvitationValidationDto
 KraiCardFieldsDocumentDto
 KraiCatalogDocumentDto
 KraiConcessionDocumentDto
@@ -125,7 +120,6 @@ KurinBranchSetRules
 KurinCatalogViewModel
 KurinDuesSettings
 KurinEmblemReferenceReader
-KurinFounderInvitationDto
 KurinMembershipRequestsController
 KurinReportLeadershipHistoryModel
 KurinReportSourceAwardModel
@@ -146,7 +140,6 @@ LedGroupSourcesRowModel
 LifeStoryRowModel
 MemberDirectoryService
 MemberFieldAccessService
-MemberInvitationModel
 MemberListRowModel
 MemberLookupRowModel
 MemberOfficeModel
@@ -186,13 +179,6 @@ PushRouteRules
 RecordScoreGroupMoveEventHandler
 RefreshTokenStoreService
 RequestTimingSnapshot
-ResendInvitationByEmailCommand
-ResendInvitationByEmailCommandHandler
-ResendInvitationByEmailCommandValidator
-ResendInvitationCommand
-ResendInvitationCommandHandler
-ResendMemberInvitationCommand
-ResendMemberInvitationCommandHandler
 ResourceAccessDecisionModel
 ResourceAccessInstrumentationService
 ResourceAccessService
@@ -221,6 +207,4 @@ SubmitKurinBranchRequestCommand
 SubmitKurinBranchRequestCommandHandler
 UserRefreshToken
 UserRefreshTokenConfiguration
-ValidateInvitationTokenQuery
-ValidateInvitationTokenQueryHandler
 WaitlistEntrySource

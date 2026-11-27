@@ -5,4 +5,4 @@ namespace ProjectK.Common.Dtos.IdentityModule;
 /// is false when both were stored but the letter did not go; it can be sent again by address
 /// (<c>invitation/resend</c>, or «Забув пароль»).
 /// </summary>
-public sealed record KurinFounderInvitationDto(Guid KurinKey, Guid UserKey, string Email, bool InvitationSent);
+public sealed record KurinFounderAccountInvitationDto(Guid KurinKey, Guid UserKey, string Email, bool InvitationSent);

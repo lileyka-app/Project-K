@@ -156,7 +156,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
         // «already approved» (409). The letter goes again from the entry («Надіслати ще раз»).
         try
         {
-            await _emailService.SendInvitationEmailAsync(entry.Email, provisioned.Data.InvitationToken, cancellationToken);
+            await _emailService.SendAccountInvitationEmailAsync(entry.Email, provisioned.Data.InvitationToken, cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

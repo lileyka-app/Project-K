@@ -10,22 +10,22 @@ using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Onboarding;
 
-public sealed class ResendInvitationHandlerTests
+public sealed class ResendAccountInvitationHandlerTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IInvitationRepository> _invitations = new();
+    private readonly Mock<IAccountInvitationRepository> _invitations = new();
     private readonly Mock<IWaitlistRepository> _waitlistEntries = new();
     private readonly Mock<IAppUserRepository> _users = new();
     private readonly Mock<IEmailService> _emailService = new();
-    private readonly ResendInvitationCommandHandler _handler;
+    private readonly ResendAccountInvitationCommandHandler _handler;
 
-    public ResendInvitationHandlerTests()
+    public ResendAccountInvitationHandlerTests()
     {
-        _unitOfWork.SetupGet(unitOfWork => unitOfWork.Invitations).Returns(_invitations.Object);
+        _unitOfWork.SetupGet(unitOfWork => unitOfWork.AccountInvitations).Returns(_invitations.Object);
         _unitOfWork.SetupGet(unitOfWork => unitOfWork.WaitlistEntries).Returns(_waitlistEntries.Object);
         _unitOfWork.SetupGet(unitOfWork => unitOfWork.Users).Returns(_users.Object);
         _unitOfWork.Setup(unitOfWork => unitOfWork.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
-        _handler = new ResendInvitationCommandHandler(_unitOfWork.Object, _emailService.Object, TimeProvider.System);
+        _handler = new ResendAccountInvitationCommandHandler(_unitOfWork.Object, _emailService.Object, TimeProvider.System);
     }
 
     /// <summary>
@@ -53,22 +53,22 @@ public sealed class ResendInvitationHandlerTests
             .ReturnsAsync(entry);
         _invitations
             .Setup(repository => repository.GetActiveByWaitlistEntryKeyAsync(entry.WaitlistEntryKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Invitation?)null);
+            .ReturnsAsync((AccountInvitation?)null);
         _users
             .Setup(repository => repository.GetByEmailAsync(entry.Email, It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
 
-        Invitation? issued = null;
+        AccountInvitation? issued = null;
         _invitations
-            .Setup(repository => repository.Create(It.IsAny<Invitation>(), It.IsAny<CancellationToken>()))
-            .Callback<Invitation, CancellationToken>((invitation, _) => issued = invitation);
+            .Setup(repository => repository.Create(It.IsAny<AccountInvitation>(), It.IsAny<CancellationToken>()))
+            .Callback<AccountInvitation, CancellationToken>((invitation, _) => issued = invitation);
 
-        var result = await _handler.Handle(new ResendInvitationCommand(entry.WaitlistEntryKey), CancellationToken.None);
+        var result = await _handler.Handle(new ResendAccountInvitationCommand(entry.WaitlistEntryKey), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
         issued.Should().NotBeNull();
         issued!.TargetUserKey.Should().Be(user.Id);
-        _emailService.Verify(service => service.SendInvitationEmailAsync(
+        _emailService.Verify(service => service.SendAccountInvitationEmailAsync(
             entry.Email,
             It.IsAny<string>(),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -83,9 +83,9 @@ public sealed class ResendInvitationHandlerTests
             WaitlistEntryKey = Guid.NewGuid(),
             Email = "pending@example.com"
         };
-        var existing = new Invitation
+        var existing = new AccountInvitation
         {
-            InvitationKey = Guid.NewGuid(),
+            AccountInvitationKey = Guid.NewGuid(),
             WaitlistEntryKey = entry.WaitlistEntryKey,
             TargetUserKey = Guid.NewGuid(),
             Token = "old"
@@ -98,12 +98,12 @@ public sealed class ResendInvitationHandlerTests
             .Setup(repository => repository.GetActiveByWaitlistEntryKeyAsync(entry.WaitlistEntryKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existing);
 
-        Invitation? issued = null;
+        AccountInvitation? issued = null;
         _invitations
-            .Setup(repository => repository.Create(It.IsAny<Invitation>(), It.IsAny<CancellationToken>()))
-            .Callback<Invitation, CancellationToken>((invitation, _) => issued = invitation);
+            .Setup(repository => repository.Create(It.IsAny<AccountInvitation>(), It.IsAny<CancellationToken>()))
+            .Callback<AccountInvitation, CancellationToken>((invitation, _) => issued = invitation);
 
-        var result = await _handler.Handle(new ResendInvitationCommand(entry.WaitlistEntryKey), CancellationToken.None);
+        var result = await _handler.Handle(new ResendAccountInvitationCommand(entry.WaitlistEntryKey), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
         existing.IsRevoked.Should().BeTrue();
@@ -118,11 +118,11 @@ public sealed class ResendInvitationHandlerTests
             .Setup(repository => repository.GetByKeyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((WaitlistEntry?)null);
 
-        var result = await _handler.Handle(new ResendInvitationCommand(Guid.NewGuid()), CancellationToken.None);
+        var result = await _handler.Handle(new ResendAccountInvitationCommand(Guid.NewGuid()), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.NotFound);
         result.ErrorCode.Should().Be("WaitlistEntryNotFound");
-        _emailService.Verify(service => service.SendInvitationEmailAsync(
+        _emailService.Verify(service => service.SendAccountInvitationEmailAsync(
             It.IsAny<string>(),
             It.IsAny<string>(),
             It.IsAny<CancellationToken>()), Times.Never);

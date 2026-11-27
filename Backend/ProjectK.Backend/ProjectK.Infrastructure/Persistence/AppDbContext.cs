@@ -80,7 +80,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<WaitlistEntry> WaitlistEntries { get; set; }
     public DbSet<UserRefreshToken> UserRefreshTokens { get; set; }
     public DbSet<CalendarFeed> CalendarFeeds { get; set; }
-    public DbSet<Invitation> Invitations { get; set; }
+    public DbSet<AccountInvitation> AccountInvitations { get; set; }
     public DbSet<AppNotification> AppNotifications { get; set; }
     public DbSet<WebPushSubscription> WebPushSubscriptions { get; set; }
     public DbSet<SystemSetting> SystemSettings { get; set; }

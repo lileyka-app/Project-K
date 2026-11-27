@@ -88,7 +88,7 @@ public class JournalCleanupBackgroundService : BackgroundService
             _logger.LogInformation("Cleaned up {Count} old WaitlistEntries.", deletedWaitlistEntries);
 
         // 2. Cleanup expired/used Invitations (> 30 days)
-        var deletedInvitations = await dbContext.Invitations
+        var deletedInvitations = await dbContext.AccountInvitations
             .Where(i =>
                 (i.UsedAtUtc.HasValue && i.UsedAtUtc < onboardingRetentionDate) ||
                 (!i.UsedAtUtc.HasValue && i.ExpiresAtUtc < onboardingRetentionDate))

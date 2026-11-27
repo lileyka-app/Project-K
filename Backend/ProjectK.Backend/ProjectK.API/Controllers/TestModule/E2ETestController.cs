@@ -98,7 +98,7 @@ public sealed class E2ETestController : ControllerBase
         }
 
         var normalizedEmail = email.Trim().ToUpperInvariant();
-        var invitation = await _dbContext.Invitations
+        var invitation = await _dbContext.AccountInvitations
             .AsNoTracking()
             .Include(item => item.WaitlistEntry)
             .Include(item => item.TargetUser)
@@ -116,7 +116,7 @@ public sealed class E2ETestController : ControllerBase
 
         return Ok(new
         {
-            invitation.InvitationKey,
+            invitation.AccountInvitationKey,
             invitation.Token,
             invitation.WaitlistEntryKey,
             invitation.TargetUserKey,

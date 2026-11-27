@@ -55,7 +55,7 @@ public class ResendEmailService : IEmailService
         await _resend.EmailSendAsync(message, cancellationToken);
     }
 
-    public async Task SendInvitationEmailAsync(string to, string token, CancellationToken cancellationToken = default)
+    public async Task SendAccountInvitationEmailAsync(string to, string token, CancellationToken cancellationToken = default)
     {
         var activationUrl = $"{_settings.BaseUrl}/activate/{token}";
         var letter = new Letter(

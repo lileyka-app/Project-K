@@ -38,7 +38,7 @@ public class ResendEmailServiceTests
     [Fact]
     public async Task Invitation_ShouldBeInUkrainian_UnderTheBanner_WithTheLinkThreeTimes()
     {
-        await _service.SendInvitationEmailAsync("marta@example.com", "tok+en", CancellationToken.None);
+        await _service.SendAccountInvitationEmailAsync("marta@example.com", "tok+en", CancellationToken.None);
 
         var message = Assert.Single(_sent);
         Assert.Equal("Лілейка <lileyka@example.com>", message.From);
@@ -105,7 +105,7 @@ public class ResendEmailServiceTests
             RedirectAllTo = "delivered@resend.dev"
         }));
 
-        await service.SendInvitationEmailAsync("marta@example.com", "t", CancellationToken.None);
+        await service.SendAccountInvitationEmailAsync("marta@example.com", "t", CancellationToken.None);
 
         var message = Assert.Single(sent);
         Assert.Equal(["delivered@resend.dev"], message.To.ToArray());
@@ -136,7 +136,7 @@ public class ResendEmailServiceTests
             .ReturnsAsync(new ResendResponse<Guid>(Guid.NewGuid(), null!));
         var service = new ResendEmailService(resend.Object, Options.Create(new EmailOptions { FromEmail = "a@example.com", BaseUrl = "https://lileyka.example" }));
 
-        await service.SendInvitationEmailAsync("marta@example.com", "t", CancellationToken.None);
+        await service.SendAccountInvitationEmailAsync("marta@example.com", "t", CancellationToken.None);
 
         Assert.Null(Assert.Single(sent).ReplyTo);
     }

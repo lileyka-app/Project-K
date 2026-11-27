@@ -245,7 +245,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
 
             var invitation = row.Email is not null && memberKey is { } key
                 ? await InviteAsync(key, cancellationToken)
-                : Invitation.NotApplicable;
+                : SentAccountInvitation.NotApplicable;
 
             results.Add(new RowResult(row.Number, row.DisplayName, outcome, invitation.Note, invitation.Sent));
         }
@@ -339,9 +339,9 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
         return "Не вдалося створити запис.";
     }
 
-    private readonly record struct Invitation(bool Sent, string? Note)
+    private readonly record struct SentAccountInvitation(bool Sent, string? Note)
     {
-        public static Invitation NotApplicable => new(false, null);
+        public static SentAccountInvitation NotApplicable => new(false, null);
     }
 
     /// <summary>
@@ -349,16 +349,16 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
     /// they are, quietly; any other refusal is noted on the row, because the import itself went
     /// through and the провід has to know who still cannot sign in.
     /// </summary>
-    private async Task<Invitation> InviteAsync(Guid memberKey, CancellationToken cancellationToken)
+    private async Task<SentAccountInvitation> InviteAsync(Guid memberKey, CancellationToken cancellationToken)
     {
         var result = await _people.InviteImportedAsync(memberKey, cancellationToken);
         return result.Type switch
         {
             ResultType.Success or ResultType.Created when result.Data is { Sent: false } =>
-                new Invitation(false, "Акаунт відкрито, але лист не надіслано — надішли його з картки людини."),
-            ResultType.Success or ResultType.Created => new Invitation(true, null),
-            ResultType.Conflict => Invitation.NotApplicable,
-            _ => new Invitation(false, "Запис створено, але акаунт відкрити не вдалося.")
+                new SentAccountInvitation(false, "Акаунт відкрито, але лист не надіслано — надішли його з картки людини."),
+            ResultType.Success or ResultType.Created => new SentAccountInvitation(true, null),
+            ResultType.Conflict => SentAccountInvitation.NotApplicable,
+            _ => new SentAccountInvitation(false, "Запис створено, але акаунт відкрити не вдалося.")
         };
     }
 

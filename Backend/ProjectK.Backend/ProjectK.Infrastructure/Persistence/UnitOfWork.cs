@@ -57,7 +57,7 @@ public class UnitOfWork : IUnitOfWork
     private IMemberLifeEntryRepository _memberLifeEntries;
     private IWaitlistRepository _waitlistEntries;
     private IKurinBranchRequestRepository _kurinBranchRequests;
-    private IInvitationRepository _invitations;
+    private IAccountInvitationRepository _accountInvitations;
     private IAppNotificationRepository _appNotifications;
     private IWebPushSubscriptionRepository _webPushSubscriptions;
     private ISystemSettingRepository _systemSettings;
@@ -116,7 +116,7 @@ public class UnitOfWork : IUnitOfWork
     public IMemberAwardRepository MemberAwards => _memberAwards ??= new MemberAwardRepository(_context);
     public IMemberLifeEntryRepository MemberLifeEntries => _memberLifeEntries ??= new MemberLifeEntryRepository(_context);
     public IWaitlistRepository WaitlistEntries => _waitlistEntries ??= new WaitlistRepository(_context);
-    public IInvitationRepository Invitations => _invitations ??= new InvitationRepository(_context);
+    public IAccountInvitationRepository AccountInvitations => _accountInvitations ??= new AccountInvitationRepository(_context);
     public IAppNotificationRepository AppNotifications => _appNotifications ??= new AppNotificationRepository(_context);
     public IWebPushSubscriptionRepository WebPushSubscriptions => _webPushSubscriptions ??= new WebPushSubscriptionRepository(_context);
     public ISystemSettingRepository SystemSettings => _systemSettings ??= new SystemSettingRepository(_context);

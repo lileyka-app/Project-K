@@ -97,7 +97,7 @@ public class ImportRosterHandlerTests
             .ReturnsAsync(Guid.NewGuid());
         _people
             .Setup(p => p.InviteImportedAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitationModel>(ResultType.Success, new MemberInvitationModel(Guid.NewGuid(), true)));
+            .ReturnsAsync(new ServiceResult<MemberAccountInvitationModel>(ResultType.Success, new MemberAccountInvitationModel(Guid.NewGuid(), true)));
 
         var report = await _handler.Handle(
             new ImportRosterCommand(
@@ -191,7 +191,7 @@ public class ImportRosterHandlerTests
             .ReturnsAsync(memberKey);
         _people
             .Setup(p => p.InviteImportedAsync(memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitationModel>(ResultType.Success, new MemberInvitationModel(Guid.NewGuid(), true)));
+            .ReturnsAsync(new ServiceResult<MemberAccountInvitationModel>(ResultType.Success, new MemberAccountInvitationModel(Guid.NewGuid(), true)));
 
         var report = await _handler.Handle(
             new ImportRosterCommand(
@@ -215,7 +215,7 @@ public class ImportRosterHandlerTests
             .ReturnsAsync(Guid.NewGuid());
         _people
             .Setup(p => p.InviteImportedAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitationModel>(ResultType.InternalServerError));
+            .ReturnsAsync(new ServiceResult<MemberAccountInvitationModel>(ResultType.InternalServerError));
 
         var report = await _handler.Handle(
             new ImportRosterCommand(
@@ -468,7 +468,7 @@ public class ImportRosterHandlerTests
             .ReturnsAsync(Guid.NewGuid());
         _people
             .Setup(p => p.InviteImportedAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitationModel>(ResultType.Success, new MemberInvitationModel(Guid.NewGuid(), true)));
+            .ReturnsAsync(new ServiceResult<MemberAccountInvitationModel>(ResultType.Success, new MemberAccountInvitationModel(Guid.NewGuid(), true)));
 
         var report = await _handler.Handle(
             new ImportRosterCommand(

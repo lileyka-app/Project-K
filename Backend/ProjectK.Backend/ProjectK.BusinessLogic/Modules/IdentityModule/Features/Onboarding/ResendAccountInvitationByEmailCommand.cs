@@ -13,11 +13,11 @@ using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
-public sealed record ResendInvitationByEmailCommand(string Email) : IRequest<ServiceResult<Unit>>, ITransactionalRequest;
+public sealed record ResendAccountInvitationByEmailCommand(string Email) : IRequest<ServiceResult<Unit>>, ITransactionalRequest;
 
-internal sealed class ResendInvitationByEmailCommandValidator : AbstractValidator<ResendInvitationByEmailCommand>
+internal sealed class ResendAccountInvitationByEmailCommandValidator : AbstractValidator<ResendAccountInvitationByEmailCommand>
 {
-    public ResendInvitationByEmailCommandValidator()
+    public ResendAccountInvitationByEmailCommandValidator()
     {
         RuleFor(command => command.Email)
             .NotEmpty()
@@ -25,20 +25,20 @@ internal sealed class ResendInvitationByEmailCommandValidator : AbstractValidato
     }
 }
 
-internal sealed class ResendInvitationByEmailCommandHandler : IRequestHandler<ResendInvitationByEmailCommand, ServiceResult<Unit>>
+internal sealed class ResendAccountInvitationByEmailCommandHandler : IRequestHandler<ResendAccountInvitationByEmailCommand, ServiceResult<Unit>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEmailService _emailService;
     private readonly TimeProvider _timeProvider;
-    private readonly ILogger<ResendInvitationByEmailCommandHandler> _logger;
+    private readonly ILogger<ResendAccountInvitationByEmailCommandHandler> _logger;
 
-    public ResendInvitationByEmailCommandHandler(
+    public ResendAccountInvitationByEmailCommandHandler(
         UserManager<AppUser> userManager,
         IUnitOfWork unitOfWork,
         IEmailService emailService,
         TimeProvider timeProvider,
-        ILogger<ResendInvitationByEmailCommandHandler> logger)
+        ILogger<ResendAccountInvitationByEmailCommandHandler> logger)
     {
         _userManager = userManager;
         _unitOfWork = unitOfWork;
@@ -48,7 +48,7 @@ internal sealed class ResendInvitationByEmailCommandHandler : IRequestHandler<Re
     }
 
     public async Task<ServiceResult<Unit>> Handle(
-        ResendInvitationByEmailCommand request,
+        ResendAccountInvitationByEmailCommand request,
         CancellationToken cancellationToken)
     {
         // Every exit from here answers the same, so each one says in the log which it was. Without
@@ -86,9 +86,9 @@ internal sealed class ResendInvitationByEmailCommandHandler : IRequestHandler<Re
                 "An account awaiting activation had no waitlist entry for an invitation to hang off; one was rebuilt from the account.");
         }
 
-        var newInvitation = new Invitation
+        var newInvitation = new AccountInvitation
         {
-            InvitationKey = Guid.NewGuid(),
+            AccountInvitationKey = Guid.NewGuid(),
             Token = Guid.NewGuid().ToString("N"),
             WaitlistEntryKey = entry.WaitlistEntryKey,
             TargetUserKey = user.Id,
@@ -100,7 +100,7 @@ internal sealed class ResendInvitationByEmailCommandHandler : IRequestHandler<Re
         // no second live token is left behind for the next resend to pick between.
         try
         {
-            await _emailService.SendInvitationEmailAsync(user.Email!, newInvitation.Token, cancellationToken);
+            await _emailService.SendAccountInvitationEmailAsync(user.Email!, newInvitation.Token, cancellationToken);
         }
         catch (Exception exception)
         {
@@ -124,14 +124,14 @@ internal sealed class ResendInvitationByEmailCommandHandler : IRequestHandler<Re
         // One save: a person is never left holding two live invitations. Revoking by account
         // rather than by entry matters for anyone whose older tokens hang off an entry that is no
         // longer the one their address finds.
-        var live = await _unitOfWork.Invitations.GetActiveForTargetUserAsync(user.Id, cancellationToken);
+        var live = await _unitOfWork.AccountInvitations.GetActiveForTargetUserAsync(user.Id, cancellationToken);
         foreach (var invitation in live)
         {
             invitation.IsRevoked = true;
-            _unitOfWork.Invitations.Update(invitation, cancellationToken);
+            _unitOfWork.AccountInvitations.Update(invitation, cancellationToken);
         }
 
-        _unitOfWork.Invitations.Create(newInvitation, cancellationToken);
+        _unitOfWork.AccountInvitations.Create(newInvitation, cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

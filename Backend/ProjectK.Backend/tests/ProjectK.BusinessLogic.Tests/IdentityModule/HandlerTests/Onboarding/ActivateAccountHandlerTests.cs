@@ -28,7 +28,7 @@ public class ActivateAccountHandlerTests
 
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMemberModule> _memberDirectory = new();
-    private readonly Mock<IInvitationRepository> _invitations = new();
+    private readonly Mock<IAccountInvitationRepository> _invitations = new();
     private readonly Mock<IWaitlistRepository> _waitlistEntries = new();
     private readonly Mock<IMemberRepository> _members = new();
     private readonly Mock<IKurinFounderWriter> _activation = new();
@@ -43,7 +43,7 @@ public class ActivateAccountHandlerTests
         var store = new Mock<IUserStore<AppUser>>();
         _userManager = new Mock<UserManager<AppUser>>(store.Object, null, null, null, null, null, null, null, null);
 
-        _unitOfWork.SetupGet(x => x.Invitations).Returns(_invitations.Object);
+        _unitOfWork.SetupGet(x => x.AccountInvitations).Returns(_invitations.Object);
         _unitOfWork.SetupGet(x => x.WaitlistEntries).Returns(_waitlistEntries.Object);
         _unitOfWork.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
@@ -65,9 +65,9 @@ public class ActivateAccountHandlerTests
         _handler = new ActivateAccountCommandHandler(_unitOfWork.Object, _memberDirectory.Object, _userManager.Object, _activation.Object, _clock, _loginResponses.Object, _events.Object);
     }
 
-    private Invitation GivenInvitation(Guid userKey, DateTime? expiresAtUtc = null)
+    private AccountInvitation GivenInvitation(Guid userKey, DateTime? expiresAtUtc = null)
     {
-        var invitation = new Invitation
+        var invitation = new AccountInvitation
         {
             Token = "token",
             TargetUserKey = userKey,
@@ -87,7 +87,7 @@ public class ActivateAccountHandlerTests
     }
 
     /// <summary>The queue entry; for a founder, also the kurin their approval opened.</summary>
-    private void GivenWaitlistEntry(Invitation invitation, bool isKurinLeaderCandidate, Guid? foundedKurinKey = null)
+    private void GivenWaitlistEntry(AccountInvitation invitation, bool isKurinLeaderCandidate, Guid? foundedKurinKey = null)
     {
         _waitlistEntries
             .Setup(x => x.GetByKeyAsync(invitation.WaitlistEntryKey, It.IsAny<CancellationToken>()))
@@ -116,7 +116,7 @@ public class ActivateAccountHandlerTests
     {
         _invitations
             .Setup(x => x.GetByTokenAsync("token", It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Invitation?)null);
+            .ReturnsAsync((AccountInvitation?)null);
 
         var result = await _handler.Handle(new ActivateAccountCommand("token", "Password@1"), CancellationToken.None);
 

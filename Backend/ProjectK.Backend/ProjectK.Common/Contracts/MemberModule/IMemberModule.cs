@@ -116,5 +116,5 @@ public interface IMemberModule
     /// For a roster import: opens an account and sends the activation letter. Conflict when the person
     /// already has an account; the result says whether the letter went out.
     /// </summary>
-    Task<ServiceResult<MemberInvitationModel>> InviteImportedAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<ServiceResult<MemberAccountInvitationModel>> InviteImportedAsync(Guid memberKey, CancellationToken cancellationToken = default);
 }

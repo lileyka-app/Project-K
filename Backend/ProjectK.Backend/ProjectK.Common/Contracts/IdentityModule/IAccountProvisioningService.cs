@@ -42,7 +42,7 @@ public interface IAccountProvisioningService
     /// A new address is persisted immediately; the invitation is only added to the unit of work.
     /// </para>
     /// </summary>
-    Task<ServiceResult<AccountProvisioningModel>> ReissueInvitationAsync(
+    Task<ServiceResult<AccountProvisioningModel>> ReissueAccountInvitationAsync(
         Guid userKey,
         string email,
         CancellationToken cancellationToken = default);

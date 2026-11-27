@@ -33,12 +33,12 @@
 
 ## 2. Онбординг
 
-**Що:** `WaitlistEntry` (з краєм, який вибрав заявник, — `KraiCode`), `Invitation`.
+**Що:** `WaitlistEntry` (з краєм, який вибрав заявник, — `KraiCode`), `AccountInvitation`.
 **Скільки:**
 
 - `WaitlistEntry` — 30 днів після кінцевого стану (`Rejected`, або `ApprovedForInvitation`, чиє
   запрошення вже використане чи протерміноване);
-- `Invitation` — 30 днів після `UsedAtUtc` або `ExpiresAtUtc`.
+- `AccountInvitation` — 30 днів після `UsedAtUtc` або `ExpiresAtUtc`.
 
 Жорстке видалення. Це персональні дані (пошта, імена) людей, які **не** завершили онбординг —
 тримати їх довше немає підстави.

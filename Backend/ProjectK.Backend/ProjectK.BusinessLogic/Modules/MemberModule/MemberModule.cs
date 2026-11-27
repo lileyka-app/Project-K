@@ -74,6 +74,6 @@ internal sealed class MemberModule : IMemberModule
     public Task<Guid?> CreateImportedAsync(ImportedMemberModel person, CancellationToken cancellationToken = default) =>
         _imports.CreateImportedAsync(person, cancellationToken);
 
-    public Task<ServiceResult<MemberInvitationModel>> InviteImportedAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
+    public Task<ServiceResult<MemberAccountInvitationModel>> InviteImportedAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
         _imports.InviteImportedAsync(memberKey, cancellationToken);
 }

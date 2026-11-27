@@ -18,7 +18,7 @@ public class MockEmailService : IEmailService
         return Task.CompletedTask;
     }
 
-    public Task SendInvitationEmailAsync(string to, string token, CancellationToken cancellationToken = default)
+    public Task SendAccountInvitationEmailAsync(string to, string token, CancellationToken cancellationToken = default)
     {
         var body = $"Ваш токен запрошення: {token}";
         return SendEmailAsync(to, "Лілейка · запрошення до системи", body, cancellationToken);

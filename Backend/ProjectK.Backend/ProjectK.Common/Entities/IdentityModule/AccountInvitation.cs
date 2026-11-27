@@ -3,10 +3,10 @@ using ProjectK.Common.Entities.Shared;
 
 namespace ProjectK.Common.Entities.IdentityModule;
 
-public class Invitation : Entity
+public class AccountInvitation : Entity
 {
     [Key]
-    public Guid InvitationKey { get; set; }
+    public Guid AccountInvitationKey { get; set; }
 
     [Required, MaxLength(100)]
     public string Token { get; set; } = null!;

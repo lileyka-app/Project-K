@@ -89,7 +89,7 @@ public class ProvisionMemberAccountCommandHandlerTests
                 It.IsAny<CancellationToken>()),
             Times.Once);
         _emailServiceMock.Verify(
-            x => x.SendInvitationEmailAsync(member.Email, "invitation-token", It.IsAny<CancellationToken>()),
+            x => x.SendAccountInvitationEmailAsync(member.Email, "invitation-token", It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
@@ -98,7 +98,7 @@ public class ProvisionMemberAccountCommandHandlerTests
     {
         var member = GivenMember();
         _emailServiceMock
-            .Setup(x => x.SendInvitationEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(x => x.SendAccountInvitationEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("API key is invalid"));
 
         var result = await _handler.Handle(

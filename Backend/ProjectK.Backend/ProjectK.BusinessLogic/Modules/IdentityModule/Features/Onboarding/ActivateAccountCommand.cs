@@ -56,7 +56,7 @@ internal sealed class ActivateAccountCommandHandler : IRequestHandler<ActivateAc
     public async Task<ServiceResult<LoginUserDto>> Handle(ActivateAccountCommand request, CancellationToken cancellationToken)
     {
         // 1. Validate Token
-        var invitation = await _unitOfWork.Invitations.GetByTokenAsync(request.Token, cancellationToken);
+        var invitation = await _unitOfWork.AccountInvitations.GetByTokenAsync(request.Token, cancellationToken);
 
         if (invitation == null || invitation.ExpiresAtUtc < _timeProvider.GetUtcNow().UtcDateTime)
         {
@@ -104,7 +104,7 @@ internal sealed class ActivateAccountCommandHandler : IRequestHandler<ActivateAc
         // The entry keeps the only record of how this account came to be; leaving it looking
         // exactly like an entry still waiting is what let retention mistake the two.
         invitation.UsedAtUtc = DateTime.UtcNow;
-        _unitOfWork.Invitations.Update(invitation, cancellationToken);
+        _unitOfWork.AccountInvitations.Update(invitation, cancellationToken);
 
         // The entry is marked accepted so retention can tell it from one still waiting.
         if (entry is not null)
