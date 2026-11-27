@@ -28,7 +28,7 @@ public sealed record RosterColumnPreview(
 public sealed record RosterPreview(
     IReadOnlyList<RosterColumnPreview> Columns,
     IReadOnlyList<SheetRowDto> Rows,
-    RosterImportShape Shape);
+    RosterImportFields Shape);
 
 internal sealed class PreviewRosterImportQueryHandler
     : IRequestHandler<PreviewRosterImportQuery, ServiceResult<RosterPreview>>
@@ -95,7 +95,7 @@ internal sealed class PreviewRosterImportQueryHandler
 
         return new ServiceResult<RosterPreview>(
             ResultType.Success,
-            new RosterPreview(columns, body, RosterImportRules.ShapeFor(kurin.Branch)));
+            new RosterPreview(columns, body, RosterImportRules.FieldsFor(kurin.Branch)));
     }
 
     /// <summary>

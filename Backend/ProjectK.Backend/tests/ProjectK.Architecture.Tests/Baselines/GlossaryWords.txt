@@ -95,7 +95,6 @@ RequestTimingSnapshot
 ResourceAccessDecisionModel
 ResourceAccessInstrumentationService
 ResourceAccessService
-RosterImportShape
 RosterRow
 RowOutcome
 RowResult

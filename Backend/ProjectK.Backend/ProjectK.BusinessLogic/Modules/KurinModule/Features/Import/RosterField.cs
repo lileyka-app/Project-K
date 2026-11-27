@@ -42,7 +42,7 @@ public sealed record ColumnMapping(int Index, RosterField Field, PlastLevel? Lev
 /// carry, the ступені a date column can be, and whether rows go into гуртки at all. Sent with the
 /// preview, so the screen asks exactly what the import will check.
 /// </summary>
-public sealed record RosterImportShape(
+public sealed record RosterImportFields(
     IReadOnlyList<RosterField> Required,
     IReadOnlyList<RosterField> Optional,
     IReadOnlyList<PlastLevel> LevelDates,

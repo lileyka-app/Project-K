@@ -1,7 +1,7 @@
 KurinModule.RosterColumnPreview
 KurinModule.RosterField
+KurinModule.RosterImportFields
 KurinModule.RosterImportReport
-KurinModule.RosterImportShape
 KurinModule.RosterPreview
 KurinModule.RosterRow
 KurinModule.RowOutcome

@@ -71,7 +71,7 @@ internal static class RosterImportRules
         => PlacesInGroups(branch) ? PlastLadderRules.DefaultFor(branch) : PlastLadderRules.InOrder;
 
     /// <summary>What the mapping screen offers this kurin.</summary>
-    public static RosterImportShape ShapeFor(Ulad branch)
+    public static RosterImportFields FieldsFor(Ulad branch)
         => new(RequiredFor(branch), OptionalFor(branch), LevelDatesFor(branch), PlacesInGroups(branch));
 
     /// <summary>

@@ -67,8 +67,8 @@ RequestTimingSnapshot
 RequestTimings
 RosterColumnPreview
 RosterField
+RosterImportFields
 RosterImportReport
-RosterImportShape
 RosterPreview
 RosterRow
 RowOutcome
