@@ -20,7 +20,7 @@ internal sealed class MoveMemberAccountEmailCommandHandler
 {
     private readonly IMediator _mediator;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _accounts;
+    private readonly IIdentityModule _identity;
 
     public MoveMemberAccountEmailCommandHandler(
         IMediator mediator,
@@ -29,7 +29,7 @@ internal sealed class MoveMemberAccountEmailCommandHandler
     {
         _mediator = mediator;
         _unitOfWork = unitOfWork;
-        _accounts = accounts;
+        _identity = accounts;
     }
 
     public async Task<ServiceResult<Guid>> Handle(
@@ -42,7 +42,7 @@ internal sealed class MoveMemberAccountEmailCommandHandler
             return ServiceResult<Guid>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member with an account.");
         }
 
-        var account = await _accounts.FindAsync(userKey, cancellationToken);
+        var account = await _identity.FindAsync(userKey, cancellationToken);
         if (account is null)
         {
             return ServiceResult<Guid>.Failure(ResultType.NotFound, MemberErrors.AccountNotFound, "The member's account does not exist.");
@@ -50,6 +50,6 @@ internal sealed class MoveMemberAccountEmailCommandHandler
 
         return account.Status == OnboardingStatus.PendingActivation
             ? await _mediator.Send(new ResendMemberAccountInvitationCommand(member.MemberKey), cancellationToken)
-            : await _accounts.ChangeEmailAsync(userKey, member.Email, cancellationToken);
+            : await _identity.ChangeEmailAsync(userKey, member.Email, cancellationToken);
     }
 }

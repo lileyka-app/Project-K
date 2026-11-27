@@ -51,7 +51,7 @@ internal sealed class CreateMembershipTransferCommandHandler
     private readonly MembershipTransferOptionsService _routing;
     private readonly IDomainEventPublisher _events;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IIdentityModule _accessChanges;
+    private readonly IIdentityModule _identity;
     private readonly TimeProvider _time;
 
     public CreateMembershipTransferCommandHandler(
@@ -70,7 +70,7 @@ internal sealed class CreateMembershipTransferCommandHandler
         _routing = routing;
         _events = events;
         _currentUser = currentUser;
-        _accessChanges = accessChanges;
+        _identity = accessChanges;
         _time = time;
     }
 
@@ -115,7 +115,7 @@ internal sealed class CreateMembershipTransferCommandHandler
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             if (joined.UserKey is { } userKey)
             {
-                _accessChanges.MarkUser(userKey);
+                _identity.MarkUser(userKey);
             }
 
             return new ServiceResult<MembershipTransferSentDto>(ResultType.Created, new MembershipTransferSentDto(null, Joined: true));

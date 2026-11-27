@@ -14,12 +14,12 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 internal sealed class ScoreAccessService
 {
     private readonly ICurrentUserContext _currentUser;
-    private readonly IIdentityModule _resourceAccess;
+    private readonly IIdentityModule _identity;
 
     public ScoreAccessService(ICurrentUserContext currentUser, IIdentityModule resourceAccess)
     {
         _currentUser = currentUser;
-        _resourceAccess = resourceAccess;
+        _identity = resourceAccess;
     }
 
     public ServiceResult<T>? Refuse<T>(Guid kurinKey) =>
@@ -29,8 +29,8 @@ internal sealed class ScoreAccessService
     public async Task<bool> MayScoreAsync(Guid kurinKey, Guid? groupKey, ResourceAction action, CancellationToken cancellationToken)
     {
         var decision = groupKey is { } group
-            ? await _resourceAccess.CheckAccessAsync(ResourceType.GroupScore, action, group, cancellationToken)
-            : await _resourceAccess.CheckAccessAsync(ResourceType.GroupScore, action, ResourceType.KurinScore, kurinKey, cancellationToken);
+            ? await _identity.CheckAccessAsync(ResourceType.GroupScore, action, group, cancellationToken)
+            : await _identity.CheckAccessAsync(ResourceType.GroupScore, action, ResourceType.KurinScore, kurinKey, cancellationToken);
         return decision.IsAllowed;
     }
 
@@ -57,7 +57,7 @@ internal sealed class ScoreAccessService
     }
 
     public async Task<bool> MayManageAsync(Guid kurinKey, CancellationToken cancellationToken) =>
-        (await _resourceAccess.CheckAccessAsync(ResourceType.KurinScore, ResourceAction.Manage, kurinKey, cancellationToken)).IsAllowed;
+        (await _identity.CheckAccessAsync(ResourceType.KurinScore, ResourceAction.Manage, kurinKey, cancellationToken)).IsAllowed;
 
     /// <summary>What every settings write shares: it is the caller's kurin, and they manage its score.</summary>
     public async Task<ServiceResult<T>?> RefuseSettingsAsync<T>(Guid kurinKey, CancellationToken cancellationToken)
@@ -82,7 +82,7 @@ internal sealed class ScoreAccessService
             return refused;
         }
 
-        var decision = await _resourceAccess.CheckAccessAsync(ResourceType.KurinScorePrivate, action, kurinKey, cancellationToken);
+        var decision = await _identity.CheckAccessAsync(ResourceType.KurinScorePrivate, action, kurinKey, cancellationToken);
         return decision.IsAllowed ? null : ScoreErrors.Refused<T>();
     }
 }

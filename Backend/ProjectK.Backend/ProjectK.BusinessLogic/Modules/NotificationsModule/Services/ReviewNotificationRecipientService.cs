@@ -29,7 +29,7 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKurinModule _kurin;
-    private readonly IIdentityModule _policies;
+    private readonly IIdentityModule _identity;
 
     public ReviewNotificationRecipientService(
         IUnitOfWork unitOfWork,
@@ -38,7 +38,7 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
     {
         _unitOfWork = unitOfWork;
         _kurin = memberships;
-        _policies = policies;
+        _identity = policies;
     }
 
     public async Task<IReadOnlyCollection<Guid>> ResolveAsync(
@@ -48,7 +48,7 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
         Guid? excludedUserKey,
         CancellationToken cancellationToken = default)
     {
-        var policy = await _policies.GetAsync(kurinKey, cancellationToken);
+        var policy = await _identity.GetAsync(kurinKey, cancellationToken);
         var reviewers = new HashSet<Guid>();
 
         await AddKurinOfficeHoldersAsync(reviewers, subject, policy, kurinKey, groupKey, cancellationToken);

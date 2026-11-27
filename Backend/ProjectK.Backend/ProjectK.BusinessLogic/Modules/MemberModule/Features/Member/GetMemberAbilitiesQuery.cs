@@ -24,19 +24,19 @@ internal sealed class GetMemberAbilitiesQueryHandler : IRequestHandler<GetMember
         (KurinCapability.ConfirmAward3, 3), (KurinCapability.ConfirmAward4, 4)
     ];
 
-    private readonly IIdentityModule _access;
+    private readonly IIdentityModule _identity;
 
     public GetMemberAbilitiesQueryHandler(IIdentityModule access)
     {
-        _access = access;
+        _identity = access;
     }
 
     public async Task<ServiceResult<MemberAbilitiesDto>> Handle(GetMemberAbilitiesQuery request, CancellationToken cancellationToken)
     {
-        var reachable = await _access.ReachableCapabilitiesAsync(ResourceType.Member, request.MemberKey, cancellationToken);
+        var reachable = await _identity.ReachableCapabilitiesAsync(ResourceType.Member, request.MemberKey, cancellationToken);
 
         var give = Levels(WarningLevels, reachable);
-        var dues = await _access.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, ResourceType.Member, request.MemberKey, cancellationToken);
+        var dues = await _identity.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, ResourceType.Member, request.MemberKey, cancellationToken);
 
         // The issuer may take back what they gave while they could still give it, so anyone who may
         // give some level may cancel at least their own.

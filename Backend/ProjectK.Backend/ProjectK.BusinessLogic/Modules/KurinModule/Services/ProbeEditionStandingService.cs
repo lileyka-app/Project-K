@@ -20,7 +20,7 @@ internal sealed class ProbeEditionStandingService
     private readonly IProbesCatalogService _catalog;
     private readonly IProbesAndBadgesModule _progress;
     private readonly IMemberModule _members;
-    private readonly IIdentityModule _access;
+    private readonly IIdentityModule _identity;
     private readonly IMembershipService _memberships;
 
     public ProbeEditionStandingService(
@@ -33,7 +33,7 @@ internal sealed class ProbeEditionStandingService
         _catalog = catalog;
         _progress = progress;
         _members = members;
-        _access = access;
+        _identity = access;
         _memberships = memberships;
     }
 
@@ -58,7 +58,7 @@ internal sealed class ProbeEditionStandingService
         var rows = new List<GroupProbeEditionDto>();
         foreach (var group in ordered)
         {
-            var canChange = (await _access.CheckAccessAsync(
+            var canChange = (await _identity.CheckAccessAsync(
                 ResourceType.GroupProbeEdition, ResourceAction.Update, group.GroupKey, cancellationToken)).IsAllowed;
             var members = youthByGroup.GetValueOrDefault(group.GroupKey, [])
                 .Select(memberKey => Standing(memberKey, names.GetValueOrDefault(memberKey, string.Empty), placed.GetValueOrDefault(memberKey)))

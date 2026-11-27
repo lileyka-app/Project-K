@@ -25,7 +25,7 @@ internal sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, 
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinkService _links;
-    private readonly IIdentityModule _fieldAccess;
+    private readonly IIdentityModule _identity;
     private readonly IKurinTagVisibilityService _tagVisibility;
 
     public GetMembersQueryHandler(
@@ -36,7 +36,7 @@ internal sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, 
     {
         _unitOfWork = unitOfWork;
         _links = links;
-        _fieldAccess = fieldAccess;
+        _identity = fieldAccess;
         _tagVisibility = tagVisibility;
     }
 
@@ -58,7 +58,7 @@ internal sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, 
 
         // Read whole and masked here, row by row: the registry export reads through this query too,
         // so whatever a viewer may not see never reaches a sheet either.
-        var mask = await _fieldAccess.ForViewerAsync(cancellationToken);
+        var mask = await _identity.ForViewerAsync(cancellationToken);
         var response = new List<MemberDto>(rows.Count);
         foreach (var row in rows)
         {

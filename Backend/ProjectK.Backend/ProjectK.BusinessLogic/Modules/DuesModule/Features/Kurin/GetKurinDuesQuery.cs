@@ -27,7 +27,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
     private readonly IDuesChargeService _accrual;
     private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
-    private readonly IIdentityModule _resourceAccess;
+    private readonly IIdentityModule _identity;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
     private readonly IDuesKurinService _shape;
@@ -52,7 +52,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         _accrual = accrual;
         _kurin = memberships;
         _members = members;
-        _resourceAccess = resourceAccess;
+        _identity = resourceAccess;
         _time = time;
         _profiles = profiles;
         _shape = shape;
@@ -124,9 +124,9 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
             .OrderBy(g => g.GroupName)
             .ToList();
 
-        var canKeep = await _resourceAccess.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Create, kurinKey, cancellationToken);
-        var canVerify = await _resourceAccess.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Manage, kurinKey, cancellationToken);
-        var canSetRates = await _resourceAccess.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Update, kurinKey, cancellationToken);
+        var canKeep = await _identity.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Create, kurinKey, cancellationToken);
+        var canVerify = await _identity.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Manage, kurinKey, cancellationToken);
+        var canSetRates = await _identity.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Update, kurinKey, cancellationToken);
 
         var first = entries.Select(e => DuesQuarterModel.Of(e.OccurredOn).Index)
             .Concat(charges.Select(c => c.Quarter))

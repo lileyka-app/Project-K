@@ -22,7 +22,7 @@ public sealed record MoveToGroupCommand(Guid MemberKey, Guid KurinKey, Guid? Gro
 internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _accessChanges;
+    private readonly IIdentityModule _identity;
     private readonly IDomainEventPublisher _events;
     private readonly IMemberModule _members;
     private readonly IJournalModule _audit;
@@ -38,7 +38,7 @@ internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCom
     {
         _currentUser = currentUser;
         _unitOfWork = unitOfWork;
-        _accessChanges = accessChanges;
+        _identity = accessChanges;
         _events = events;
         _members = members;
         _audit = audit;
@@ -112,7 +112,7 @@ internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCom
         // What "own гурток" reaches moves with them.
         if (membership.UserKey is { } userKey)
         {
-            _accessChanges.MarkUser(userKey);
+            _identity.MarkUser(userKey);
         }
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

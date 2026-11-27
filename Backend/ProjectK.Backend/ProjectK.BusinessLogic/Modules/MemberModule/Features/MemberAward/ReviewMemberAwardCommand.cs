@@ -35,7 +35,7 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
     private readonly IMemberModule _members;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IIdentityModule _access;
+    private readonly IIdentityModule _identity;
     private readonly IJournalModule _audit;
 
     public ReviewMemberAwardCommandHandler(
@@ -48,7 +48,7 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
     {
         _unitOfWork = unitOfWork;
         _members = members;
-        _access = access;
+        _identity = access;
         _audit = audit;
         _currentUserContext = currentUserContext;
         _events = events;
@@ -71,14 +71,14 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
             return ServiceResult<MemberAwardDto>.Failure(ResultType.Conflict, MemberErrors.AwardNotSubmitted, "Only a submitted youth award is reviewed.");
         }
 
-        if (await _access.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Update, award.MemberKey, cancellationToken: cancellationToken, capability: KurinCapabilityRules.ConfirmAward(awardLevel)) is { IsAllowed: false } senior)
+        if (await _identity.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Update, award.MemberKey, cancellationToken: cancellationToken, capability: KurinCapabilityRules.ConfirmAward(awardLevel)) is { IsAllowed: false } senior)
         {
             return ServiceResult<MemberAwardDto>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
         }
 
         // The permission at the endpoint is shared by every level; which levels this person may
         // confirm is the kurin's policy.
-        var level = await _access.CheckCapabilityAsync(
+        var level = await _identity.CheckCapabilityAsync(
             KurinCapabilityRules.ConfirmAward(awardLevel), ResourceType.Member, award.MemberKey, cancellationToken);
         if (!level.IsAllowed)
         {

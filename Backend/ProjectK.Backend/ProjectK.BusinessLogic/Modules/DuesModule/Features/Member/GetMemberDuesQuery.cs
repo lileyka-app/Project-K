@@ -30,7 +30,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
-    private readonly IIdentityModule _resourceAccess;
+    private readonly IIdentityModule _identity;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
@@ -51,7 +51,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
         _unitOfWork = unitOfWork;
         _kurin = memberships;
         _members = members;
-        _resourceAccess = resourceAccess;
+        _identity = resourceAccess;
         _currentUser = currentUser;
         _time = time;
         _profiles = profiles;
@@ -101,7 +101,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
 
         var names = await _names.LoadAsync(kurinKey, cancellationToken);
         var canOpenGroup = currentGroup is { } groupKey
-            && (await _resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, groupKey, cancellationToken)).IsAllowed;
+            && (await _identity.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, groupKey, cancellationToken)).IsAllowed;
 
         return new ServiceResult<MemberDuesDto>(ResultType.Success, new MemberDuesDto
         {

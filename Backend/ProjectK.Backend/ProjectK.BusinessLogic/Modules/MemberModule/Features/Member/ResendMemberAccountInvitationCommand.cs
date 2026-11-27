@@ -21,7 +21,7 @@ internal sealed class ResendMemberAccountInvitationCommandHandler
     : IRequestHandler<ResendMemberAccountInvitationCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _accounts;
+    private readonly IIdentityModule _identity;
     private readonly IEmailService _emailService;
     private readonly ILogger<ResendMemberAccountInvitationCommandHandler> _logger;
 
@@ -33,7 +33,7 @@ internal sealed class ResendMemberAccountInvitationCommandHandler
     {
         _logger = logger;
         _unitOfWork = unitOfWork;
-        _accounts = accounts;
+        _identity = accounts;
         _emailService = emailService;
     }
 
@@ -52,7 +52,7 @@ internal sealed class ResendMemberAccountInvitationCommandHandler
             return ServiceResult<Guid>.Failure(ResultType.Conflict, MemberErrors.NoAccount, "This member has no account to invite to.");
         }
 
-        var reissued = await _accounts.ReissueAccountInvitationAsync(member.UserKey.Value, member.Email, cancellationToken);
+        var reissued = await _identity.ReissueAccountInvitationAsync(member.UserKey.Value, member.Email, cancellationToken);
         if (reissued.Type != ResultType.Success || reissued.Data is null)
         {
             return ServiceResult<Guid>.Failure(

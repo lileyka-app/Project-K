@@ -42,7 +42,7 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IIdentityModule _access;
+    private readonly IIdentityModule _identity;
     private readonly IJournalModule _audit;
 
     public AssignMemberWarningCommandHandler(
@@ -55,7 +55,7 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
         _unitOfWork = unitOfWork;
         _currentUserContext = currentUserContext;
         _events = events;
-        _access = access;
+        _identity = access;
         _audit = audit;
     }
 
@@ -79,7 +79,7 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
 
         // The permission at the endpoint covers every level; which levels this person may give is
         // the kurin's policy.
-        var level = await _access.CheckCapabilityAsync(
+        var level = await _identity.CheckCapabilityAsync(
             KurinCapabilityRules.GiveWarning(request.Level), ResourceType.Member, request.MemberKey, cancellationToken);
         if (!level.IsAllowed)
         {

@@ -27,7 +27,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 internal sealed class PlastLevelConfirmationService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _access;
+    private readonly IIdentityModule _identity;
     private readonly ICurrentUserContext _currentUser;
     private readonly IJournalModule _audit;
     private readonly TimeProvider _time;
@@ -40,7 +40,7 @@ internal sealed class PlastLevelConfirmationService
         TimeProvider time)
     {
         _unitOfWork = unitOfWork;
-        _access = access;
+        _identity = access;
         _currentUser = currentUser;
         _audit = audit;
         _time = time;
@@ -124,8 +124,8 @@ internal sealed class PlastLevelConfirmationService
             return false;
         }
 
-        return await _access.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, cancellationToken) == Scope.KurinWide
-               && (await _access.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, member.MemberKey, cancellationToken)).IsAllowed;
+        return await _identity.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, cancellationToken) == Scope.KurinWide
+               && (await _identity.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, member.MemberKey, cancellationToken)).IsAllowed;
     }
 
     private async Task SaveAsync(string action, MemberEntity member, (string Field, object? Value)[] before, CancellationToken cancellationToken)

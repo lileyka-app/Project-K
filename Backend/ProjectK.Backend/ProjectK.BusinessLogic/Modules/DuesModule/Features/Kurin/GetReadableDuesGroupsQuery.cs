@@ -17,13 +17,13 @@ public sealed record GetReadableDuesGroupsQuery(Guid KurinKey) : IRequest<Servic
 internal sealed class GetReadableDuesGroupsQueryHandler : IRequestHandler<GetReadableDuesGroupsQuery, ServiceResult<IReadOnlyList<DuesGroupLinkDto>>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _resourceAccess;
+    private readonly IIdentityModule _identity;
     private readonly ICurrentUserContext _currentUser;
 
     public GetReadableDuesGroupsQueryHandler(IUnitOfWork unitOfWork, IIdentityModule resourceAccess, ICurrentUserContext currentUser)
     {
         _unitOfWork = unitOfWork;
-        _resourceAccess = resourceAccess;
+        _identity = resourceAccess;
         _currentUser = currentUser;
     }
 
@@ -37,7 +37,7 @@ internal sealed class GetReadableDuesGroupsQueryHandler : IRequestHandler<GetRea
         var links = new List<DuesGroupLinkDto>();
         foreach (var group in (await _unitOfWork.Groups.GetAllAsync(request.KurinKey, cancellationToken)).OrderBy(g => g.Name))
         {
-            var decision = await _resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, group.GroupKey, cancellationToken);
+            var decision = await _identity.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, group.GroupKey, cancellationToken);
             if (decision.IsAllowed)
             {
                 links.Add(new DuesGroupLinkDto { GroupKey = group.GroupKey, GroupName = group.Name });

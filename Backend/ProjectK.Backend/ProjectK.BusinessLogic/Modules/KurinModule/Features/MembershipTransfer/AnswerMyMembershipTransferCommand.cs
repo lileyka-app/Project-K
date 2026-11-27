@@ -25,7 +25,7 @@ internal sealed class AnswerMyMembershipTransferCommandHandler : IRequestHandler
     private readonly MembershipTransferOptionsService _routing;
     private readonly IDomainEventPublisher _events;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IIdentityModule _accessChanges;
+    private readonly IIdentityModule _identity;
     private readonly TimeProvider _time;
 
     public AnswerMyMembershipTransferCommandHandler(
@@ -44,7 +44,7 @@ internal sealed class AnswerMyMembershipTransferCommandHandler : IRequestHandler
         _routing = routing;
         _events = events;
         _currentUser = currentUser;
-        _accessChanges = accessChanges;
+        _identity = accessChanges;
         _time = time;
     }
 
@@ -109,7 +109,7 @@ internal sealed class AnswerMyMembershipTransferCommandHandler : IRequestHandler
 
         if (request.Accept && me.UserKey is { } account)
         {
-            _accessChanges.MarkUser(account);
+            _identity.MarkUser(account);
         }
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

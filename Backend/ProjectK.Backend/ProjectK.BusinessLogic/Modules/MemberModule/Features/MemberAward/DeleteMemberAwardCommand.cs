@@ -34,7 +34,7 @@ internal sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMe
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
     private readonly IMemberModule _members;
-    private readonly IIdentityModule _access;
+    private readonly IIdentityModule _identity;
     private readonly IJournalModule _audit;
     private readonly IAwardsCatalogService _honours;
     private readonly IKurinRepository _kurins;
@@ -51,7 +51,7 @@ internal sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMe
         _unitOfWork = kurinData;
         _currentUser = currentUser;
         _members = members;
-        _access = access;
+        _identity = access;
         _audit = audit;
         _honours = honours;
     }
@@ -75,14 +75,14 @@ internal sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMe
         }
 
         if (award.CatalogId is null
-            && await _access.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Delete, award.MemberKey, cancellationToken: cancellationToken, capability: KurinCapability.RemoveAward) is { IsAllowed: false } senior)
+            && await _identity.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Delete, award.MemberKey, cancellationToken: cancellationToken, capability: KurinCapability.RemoveAward) is { IsAllowed: false } senior)
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
         }
 
         if (!await MayWithdrawAsync(award, cancellationToken))
         {
-            var removal = await _access.CheckCapabilityAsync(
+            var removal = await _identity.CheckCapabilityAsync(
                 KurinCapability.RemoveAward, ResourceType.Member, award.MemberKey, cancellationToken);
             if (!removal.IsAllowed)
             {

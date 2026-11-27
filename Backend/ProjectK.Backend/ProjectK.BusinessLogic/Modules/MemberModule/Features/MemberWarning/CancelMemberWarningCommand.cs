@@ -32,7 +32,7 @@ internal sealed class CancelMemberWarningCommandHandler : IRequestHandler<Cancel
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly TimeProvider _timeProvider;
-    private readonly IIdentityModule _access;
+    private readonly IIdentityModule _identity;
     private readonly IJournalModule _audit;
 
     public CancelMemberWarningCommandHandler(
@@ -45,7 +45,7 @@ internal sealed class CancelMemberWarningCommandHandler : IRequestHandler<Cancel
         _unitOfWork = unitOfWork;
         _currentUserContext = currentUserContext;
         _timeProvider = timeProvider;
-        _access = access;
+        _identity = access;
         _audit = audit;
     }
 
@@ -109,13 +109,13 @@ internal sealed class CancelMemberWarningCommandHandler : IRequestHandler<Cancel
         CancellationToken cancellationToken)
     {
         if (warning.IssuedByUserKey == userKey
-            && (await _access.CheckCapabilityAsync(
+            && (await _identity.CheckCapabilityAsync(
                 KurinCapabilityRules.GiveWarning(warning.Level), ResourceType.Member, warning.MemberKey, cancellationToken)).IsAllowed)
         {
             return true;
         }
 
-        return (await _access.CheckCapabilityAsync(
+        return (await _identity.CheckCapabilityAsync(
             KurinCapability.CancelWarning, ResourceType.Member, warning.MemberKey, cancellationToken)).IsAllowed;
     }
 }

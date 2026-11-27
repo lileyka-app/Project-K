@@ -20,7 +20,7 @@ internal sealed class AgendaViewerService
     private readonly ICurrentMember _currentMember;
     private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
-    private readonly IIdentityModule _scopeReader;
+    private readonly IIdentityModule _identity;
 
     public AgendaViewerService(
         ICurrentMember currentMember,
@@ -31,7 +31,7 @@ internal sealed class AgendaViewerService
         _currentMember = currentMember;
         _kurin = memberships;
         _members = members;
-        _scopeReader = scopeReader;
+        _identity = scopeReader;
     }
 
     public async Task<IReadOnlyList<AgendaKurinViewerModel>> GetForCurrentAccountAsync(CancellationToken cancellationToken = default) =>
@@ -59,7 +59,7 @@ internal sealed class AgendaViewerService
             var canSeeWholeKurin = RolePermissionRules.GrantsWholeKurinManagement(roles);
 
             var led = roles.Count > 0 && !canSeeWholeKurin
-                ? (await _scopeReader.GetLedGroupKeysAsync(userKey, membership.KurinKey, cancellationToken)).ToHashSet()
+                ? (await _identity.GetLedGroupKeysAsync(userKey, membership.KurinKey, cancellationToken)).ToHashSet()
                 : new HashSet<Guid>();
 
             // An item aimed at a tag reaches whoever carries it in that kurin now.

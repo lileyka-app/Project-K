@@ -34,7 +34,7 @@ internal sealed class GetMemberDossierQueryHandler
     private readonly IKurinModule _kurin;
     private readonly IProbesAndBadgesModule _progress;
     private readonly IBlobReadLinkService _links;
-    private readonly IIdentityModule _fieldAccess;
+    private readonly IIdentityModule _identity;
     private readonly ICurrentUserContext _currentUser;
 
     public GetMemberDossierQueryHandler(
@@ -49,7 +49,7 @@ internal sealed class GetMemberDossierQueryHandler
         _kurin = memberships;
         _progress = progress;
         _links = links;
-        _fieldAccess = fieldAccess;
+        _identity = fieldAccess;
         _currentUser = currentUser;
     }
 
@@ -94,7 +94,7 @@ internal sealed class GetMemberDossierQueryHandler
             ? await _kurin.GetForMemberAsync(request.MemberKey, cancellationToken)
             : null;
 
-        var mask = await _fieldAccess.ForViewerAsync(cancellationToken);
+        var mask = await _identity.ForViewerAsync(cancellationToken);
         var isSelf = mask.IsSelf(person.UserKey);
         // Where they stand is read only when it can change the answer.
         var showsBirthDate = mask.Shows(MemberDataGroup.BirthDate, person.UserKey, null)

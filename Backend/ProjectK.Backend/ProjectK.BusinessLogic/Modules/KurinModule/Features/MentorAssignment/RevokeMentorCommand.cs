@@ -21,7 +21,7 @@ internal sealed class RevokeMentorCommandHandler : IRequestHandler<RevokeMentorC
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBackendCacheService _cache;
-    private readonly IIdentityModule _accessChanges;
+    private readonly IIdentityModule _identity;
     private readonly IMemberModule _members;
     private readonly IJournalModule _audit;
 
@@ -34,7 +34,7 @@ internal sealed class RevokeMentorCommandHandler : IRequestHandler<RevokeMentorC
     {
         _unitOfWork = unitOfWork;
         _cache = cache;
-        _accessChanges = accessChanges;
+        _identity = accessChanges;
         _members = members;
         _audit = audit;
     }
@@ -74,7 +74,7 @@ internal sealed class RevokeMentorCommandHandler : IRequestHandler<RevokeMentorC
         // Revocation must take effect at once, not after the TTL — otherwise the
         // mentor keeps write access to the group until the cached set expires.
         _cache.Invalidate(BackendCacheRules.MentorScopeReads);
-        _accessChanges.MarkUser(request.MentorUserKey);
+        _identity.MarkUser(request.MentorUserKey);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

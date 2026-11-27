@@ -28,7 +28,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
     private readonly IBlobReadLinkService _links;
     private readonly IUnitOfWork _kurinData;
     private readonly IMembershipRepository _memberships;
-    private readonly IIdentityModule _fieldAccess;
+    private readonly IIdentityModule _identity;
     private readonly IJournalModule _audit;
     private readonly IKurinModule _kurin;
 
@@ -42,7 +42,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
         IKurinModule offices)
     {
         _kurin = offices;
-        _fieldAccess = fieldAccess;
+        _identity = fieldAccess;
         _audit = audit;
         _currentUserContext = currentUserContext;
         _events = events;
@@ -179,7 +179,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
             return false;
         }
 
-        var ledGroups = await _fieldAccess.GetLedGroupKeysAsync(
+        var ledGroups = await _identity.GetLedGroupKeysAsync(
             _currentUserContext.UserId.Value,
             _currentUserContext.KurinKey.Value,
             cancellationToken);
@@ -196,7 +196,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
             return ServiceResult<MemberDto>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The verification could not be saved.");
         }
 
-        var mask = await _fieldAccess.ForViewerAsync(cancellationToken);
+        var mask = await _identity.ForViewerAsync(cancellationToken);
         var offices = await _kurin.GetHeldByMemberAsync(member.MemberKey, cancellationToken);
         return new ServiceResult<MemberDto>(ResultType.Success, member.ToDto(_links, offices).MaskFor(mask, groupKey));
     }

@@ -69,7 +69,7 @@ internal sealed class UpsertMemberProfileCommandHandler
     private readonly IMembershipRepository _memberships;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IIdentityModule _accounts;
+    private readonly IIdentityModule _identity;
     private readonly IKraiModule _profiles;
     private readonly IJournalModule _audit;
 
@@ -82,7 +82,7 @@ internal sealed class UpsertMemberProfileCommandHandler
         IJournalModule audit)
     {
         _audit = audit;
-        _accounts = accounts;
+        _identity = accounts;
         _profiles = profiles;
         _kurinData = kurinData;
         _memberships = kurinData.Memberships;
@@ -118,7 +118,7 @@ internal sealed class UpsertMemberProfileCommandHandler
 
         var hiddenFromWriter = existing is null
             ? new HashSet<MemberDataGroup>()
-            : (await _accounts.ForViewerAsync(cancellationToken)).HiddenFrom(existing.UserKey, current?.GroupKey);
+            : (await _identity.ForViewerAsync(cancellationToken)).HiddenFrom(existing.UserKey, current?.GroupKey);
         if (existing is not null)
         {
             HiddenDataOnWriteRules.KeepStored(hiddenFromWriter, request, existing);
@@ -209,7 +209,7 @@ internal sealed class UpsertMemberProfileCommandHandler
             // marked the profile stale over ступені it never wrote.
             if (CanEditPlastLevels(existing)
                 && PlastLevelHistoryRules.Differs(request.PlastLevelHistories, existing.PlastLevelHistory)
-                && await _accounts.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, existing.MemberKey, ownerMayChange: true, cancellationToken) is { IsAllowed: false } senior)
+                && await _identity.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, existing.MemberKey, ownerMayChange: true, cancellationToken) is { IsAllowed: false } senior)
             {
                 return ServiceResult<MemberProfileWriteModel>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
             }
@@ -240,12 +240,12 @@ internal sealed class UpsertMemberProfileCommandHandler
                     // member by it. An account nobody has claimed yet follows the record — its letter
                     // went to the old address, which is usually the very mistake being fixed. One in
                     // use belongs to its owner, and only an admin may move it for them.
-                    var account = await _accounts.FindAsync(existing.UserKey.Value, cancellationToken);
+                    var account = await _identity.FindAsync(existing.UserKey.Value, cancellationToken);
                     accountEmailToFollow = account is not null
                         && (account.Status == OnboardingStatus.PendingActivation || IsAdmin());
 
                     if (accountEmailToFollow
-                        && await _accounts.CheckAvailabilityAsync(request.Email, cancellationToken) != AccountAvailability.Available)
+                        && await _identity.CheckAvailabilityAsync(request.Email, cancellationToken) != AccountAvailability.Available)
                     {
                         return ServiceResult<MemberProfileWriteModel>.Failure(
                             ResultType.Conflict,

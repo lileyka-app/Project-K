@@ -36,7 +36,7 @@ internal sealed class MemberCardService
     private readonly IMemberModule _members;
     private readonly IProbesAndBadgesModule _probesAndBadges;
     private readonly IBlobReadLinkService _links;
-    private readonly IIdentityModule _scope;
+    private readonly IIdentityModule _identity;
     private readonly IAwardsCatalogService _honours;
     private readonly EmailOptions _site;
     private readonly TimeProvider _time;
@@ -52,7 +52,7 @@ internal sealed class MemberCardService
         TimeProvider time,
         IIdentityModule scopeReader)
     {
-        _scope = scopeReader;
+        _identity = scopeReader;
         _honours = honours;
         _time = time;
         _unitOfWork = unitOfWork;
@@ -187,7 +187,7 @@ internal sealed class MemberCardService
             // By default the line the person stands in now: a УСП or УПС member shows the senior
             // відзначення, a юнак the УПЮ ones. The whole way, every line marked, only when they chose it.
             var whole = fields.HasFlag(CardField.AwardsHistory);
-            var senior = !whole && await _scope.StandsInSeniorKurinAsync(ResourceType.Member, memberKey, cancellationToken);
+            var senior = !whole && await _identity.StandsInSeniorKurinAsync(ResourceType.Member, memberKey, cancellationToken);
             awards = (await _members.GetConfirmedAwardsAsync(memberKey, cancellationToken))
                 .Where(a => whole || (senior ? a.CatalogId is not null : a.Level is not null))
                 .OrderByDescending(a => a.DateAcquired)

@@ -48,7 +48,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
     private readonly IMembershipRepository _memberships;
     private readonly IKurinRepository _kurins;
     private readonly IAwardsCatalogService _honours;
-    private readonly IIdentityModule _access;
+    private readonly IIdentityModule _identity;
     private readonly IJournalModule _audit;
     private readonly TimeProvider _time;
 
@@ -68,7 +68,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
         _currentUserContext = currentUserContext;
         _events = events;
         _memberships = kurinData.Memberships;
-        _access = access;
+        _identity = access;
         _audit = audit;
     }
 
@@ -124,7 +124,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
         }
 
         var action = existingAward is null ? ResourceAction.Create : ResourceAction.Update;
-        if (await _access.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, action, request.MemberKey, cancellationToken: cancellationToken) is { IsAllowed: false } senior)
+        if (await _identity.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, action, request.MemberKey, cancellationToken: cancellationToken) is { IsAllowed: false } senior)
         {
             return ServiceResult<MemberAwardDto>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
         }
@@ -134,7 +134,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
             // An edit sends the award back for review, so editing a confirmed one un-confirms it:
             // the same bar as removing it.
             if (existingAward.Status == BadgeProgressStatus.Confirmed
-                && !(await _access.CheckCapabilityAsync(KurinCapability.RemoveAward, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
+                && !(await _identity.CheckCapabilityAsync(KurinCapability.RemoveAward, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
             {
                 return ServiceResult<MemberAwardDto>.Failure(
                     ResultType.Forbidden,
@@ -234,7 +234,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
             }
 
             var owner = member.UserKey is { } account && account == userKey;
-            if (!owner && !(await _access.CheckCapabilityAsync(KurinCapability.RemoveAward, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
+            if (!owner && !(await _identity.CheckCapabilityAsync(KurinCapability.RemoveAward, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
             {
                 return ServiceResult<MemberAwardDto>.Failure(
                     ResultType.Forbidden,
@@ -301,7 +301,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
     {
         var levels = PlastLevelHistoryRules.CountingLevels(member.PlastLevelHistory, member.LatestPlastLevel);
         return PlastLadderRules.Highest(levels) is { } current && PlastLadderRules.BranchOf(current) != Ulad.UPYu
-               || await _access.StandsInSeniorKurinAsync(ResourceType.Member, member.MemberKey, cancellationToken);
+               || await _identity.StandsInSeniorKurinAsync(ResourceType.Member, member.MemberKey, cancellationToken);
     }
 
     private Task RecordAsync(

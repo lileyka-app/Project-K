@@ -22,7 +22,7 @@ internal sealed class AssignMentorCommandHandler : IRequestHandler<AssignMentorC
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
     private readonly IBackendCacheService _cache;
-    private readonly IIdentityModule _accessChanges;
+    private readonly IIdentityModule _identity;
     private readonly IJournalModule _audit;
 
     public AssignMentorCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IBackendCacheService cache, IIdentityModule accessChanges, IJournalModule audit)
@@ -30,7 +30,7 @@ internal sealed class AssignMentorCommandHandler : IRequestHandler<AssignMentorC
         _unitOfWork = unitOfWork;
         _members = members;
         _cache = cache;
-        _accessChanges = accessChanges;
+        _identity = accessChanges;
         _audit = audit;
     }
 
@@ -91,7 +91,7 @@ internal sealed class AssignMentorCommandHandler : IRequestHandler<AssignMentorC
         // The assignment itself is what grants гуртковий access — it is read when access is
         // decided. Only the cached scope set has to go, so the next check sees it at once.
         _cache.Invalidate(BackendCacheRules.MentorScopeReads);
-        _accessChanges.MarkUser(request.MentorUserKey);
+        _identity.MarkUser(request.MentorUserKey);
 
         return new ServiceResult<Guid>(ResultType.Success, assignment.MentorAssignmentKey);
     }

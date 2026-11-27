@@ -28,7 +28,7 @@ internal sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKu
     public const string Label = "Права й видимість";
 
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _policies;
+    private readonly IIdentityModule _identity;
     private readonly IJournalModule _audit;
 
     public SetKurinAccessPolicyCommandHandler(
@@ -37,7 +37,7 @@ internal sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKu
         IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
-        _policies = policies;
+        _identity = policies;
         _audit = audit;
     }
 
@@ -72,8 +72,8 @@ internal sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKu
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        _policies.Invalidate();
-        _policies.MarkKurin(request.KurinKey);
+        _identity.Invalidate();
+        _identity.MarkKurin(request.KurinKey);
 
         return new ServiceResult<KurinAccessPolicyDto>(ResultType.Success, policy.ToDto());
     }

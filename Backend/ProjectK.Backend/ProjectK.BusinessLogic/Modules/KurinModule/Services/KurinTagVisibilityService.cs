@@ -21,7 +21,7 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IIdentityModule _permissions;
+    private readonly IIdentityModule _identity;
     private readonly IBackendCacheService _cache;
 
     public KurinTagVisibilityService(
@@ -32,7 +32,7 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
-        _permissions = permissions;
+        _identity = permissions;
         _cache = cache;
     }
 
@@ -62,7 +62,7 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
         }
 
         return _currentUser.KurinKey == kurinKey
-            && await _permissions.GetCapabilityScopeAsync(KurinCapability.ManageTags, cancellationToken) == CapabilityScope.Kurin;
+            && await _identity.GetCapabilityScopeAsync(KurinCapability.ManageTags, cancellationToken) == CapabilityScope.Kurin;
     }
 
     /// <summary>
@@ -132,7 +132,7 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
         }
 
         return _currentUser.KurinKey == kurinKey
-            ? await _permissions.GetCapabilityScopeAsync(KurinCapability.SeeTags, cancellationToken)
+            ? await _identity.GetCapabilityScopeAsync(KurinCapability.SeeTags, cancellationToken)
             : CapabilityScope.None;
     }
 
@@ -152,7 +152,7 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
             return (userKey, _) => IsSelf(userKey);
         }
 
-        switch (await _permissions.GetCapabilityScopeAsync(KurinCapability.SeeTags, cancellationToken))
+        switch (await _identity.GetCapabilityScopeAsync(KurinCapability.SeeTags, cancellationToken))
         {
             case CapabilityScope.Kurin:
                 return (_, _) => true;
@@ -161,7 +161,7 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
                 var ledGroups = await _cache.GetOrCreateAsync(
                     BackendCacheRules.MentorScopeReads,
                     $"ledgroups:kurin:{kurinKey}",
-                    token => _permissions.GetLedGroupKeysAsync(viewer.Value, kurinKey, token),
+                    token => _identity.GetLedGroupKeysAsync(viewer.Value, kurinKey, token),
                     cancellationToken,
                     CacheScopeContextModel.From(_currentUser));
                 return (userKey, groupKey) => IsSelf(userKey) || (groupKey.HasValue && ledGroups.Contains(groupKey.Value));

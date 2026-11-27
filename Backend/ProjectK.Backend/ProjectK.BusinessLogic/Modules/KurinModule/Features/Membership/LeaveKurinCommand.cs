@@ -18,7 +18,7 @@ public sealed record LeaveKurinCommand(Guid MemberKey, Guid KurinKey) : IRequest
 internal sealed class LeaveKurinCommandHandler : IRequestHandler<LeaveKurinCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _accessChanges;
+    private readonly IIdentityModule _identity;
     private readonly IMemberModule _members;
     private readonly MembershipMoveService _moves;
     private readonly ICurrentUserContext _currentUser;
@@ -27,7 +27,7 @@ internal sealed class LeaveKurinCommandHandler : IRequestHandler<LeaveKurinComma
     {
         _currentUser = currentUser;
         _unitOfWork = unitOfWork;
-        _accessChanges = accessChanges;
+        _identity = accessChanges;
         _members = members;
         _moves = moves;
     }
@@ -75,7 +75,7 @@ internal sealed class LeaveKurinCommandHandler : IRequestHandler<LeaveKurinComma
 
         if (membership.UserKey is { } userKey)
         {
-            _accessChanges.MarkUser(userKey);
+            _identity.MarkUser(userKey);
         }
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

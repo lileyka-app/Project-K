@@ -37,7 +37,7 @@ public sealed record GetKurinJournalQuery(
 internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJournalQuery, ServiceResult<KurinJournalPageDto>>
 {
     private readonly ICurrentUserContext _currentUser;
-    private readonly IIdentityModule _permissions;
+    private readonly IIdentityModule _identity;
     private readonly ICurrentMember _currentMember;
     private readonly IKurinJournalRepository _journal;
     private readonly IProbesAndBadgesModule _probesAndBadges;
@@ -50,7 +50,7 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
         IProbesAndBadgesModule probesAndBadges)
     {
         _currentUser = currentUser;
-        _permissions = permissions;
+        _identity = permissions;
         _currentMember = currentMember;
         _journal = unitOfWork.KurinJournal;
         _probesAndBadges = probesAndBadges;
@@ -67,7 +67,7 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
                 "The journal can only be read in the kurin the session acts in.");
         }
 
-        var reach = await _permissions.GetCapabilityScopeAsync(KurinCapability.ReadJournal, cancellationToken);
+        var reach = await _identity.GetCapabilityScopeAsync(KurinCapability.ReadJournal, cancellationToken);
         if (reach == CapabilityScope.None)
         {
             return ServiceResult<KurinJournalPageDto>.Failure(
@@ -84,7 +84,7 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
                 return ServiceResult<KurinJournalPageDto>.Failure(ResultType.Unauthorized, JournalErrors.Unauthorized, "The session has no user.");
             }
 
-            var ledGroups = await _permissions.GetLedGroupKeysAsync(userKey, request.KurinKey, cancellationToken);
+            var ledGroups = await _identity.GetLedGroupKeysAsync(userKey, request.KurinKey, cancellationToken);
             var self = await _currentMember.FindAsync(cancellationToken);
             visibility = new JournalVisibilityModel(ledGroups, self?.MemberKey);
         }

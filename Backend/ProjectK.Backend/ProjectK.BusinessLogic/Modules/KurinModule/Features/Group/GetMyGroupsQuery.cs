@@ -22,7 +22,7 @@ public sealed record GetMyGroupsQuery : IRequest<ServiceResult<IReadOnlyList<MyG
 internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery, ServiceResult<IReadOnlyList<MyGroupDto>>>
 {
     private readonly ICurrentMember _me;
-    private readonly IIdentityModule _scopeReader;
+    private readonly IIdentityModule _identity;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinkService _links;
     private readonly ICurrentUserContext _currentUser;
@@ -38,7 +38,7 @@ internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery
     {
         _me = me;
         _offices = offices;
-        _scopeReader = scopeReader;
+        _identity = scopeReader;
         _unitOfWork = unitOfWork;
         _links = links;
         _currentUser = currentUser;
@@ -57,7 +57,7 @@ internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery
         {
             var holdsOffice = (await _offices.GetForAccountInKurinAsync(me.UserKey, membership.KurinKey, cancellationToken)).Count > 0;
             var led = holdsOffice
-                ? (await _scopeReader.GetLedGroupKeysAsync(me.UserKey, membership.KurinKey, cancellationToken)).ToHashSet()
+                ? (await _identity.GetLedGroupKeysAsync(me.UserKey, membership.KurinKey, cancellationToken)).ToHashSet()
                 : new HashSet<Guid>();
             if (led.Count == 0 && membership.GroupKey is null)
             {

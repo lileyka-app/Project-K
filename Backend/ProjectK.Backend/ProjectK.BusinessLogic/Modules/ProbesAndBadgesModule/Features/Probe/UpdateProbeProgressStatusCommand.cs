@@ -44,7 +44,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
     private readonly IJournalModule _audit;
     private readonly IKurinJournalRepository _journal;
     private readonly IProbeCatalogService _probesCatalogReader;
-    private readonly IIdentityModule _access;
+    private readonly IIdentityModule _identity;
     private readonly IMemberProbeSequenceService _line;
 
     public UpdateProbeProgressStatusCommandHandler(
@@ -63,7 +63,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
         _audit = audit;
         _journal = unitOfWork.KurinJournal;
         _probesCatalogReader = probesCatalogReader;
-        _access = access;
+        _identity = access;
     }
 
     public async Task<ServiceResult<ProbeProgressDto>> Handle(UpdateProbeProgressStatusCommand request, CancellationToken cancellationToken)
@@ -116,7 +116,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
         // Taking a проба back from verified undoes a sign-off, which the kurin may keep from people
         // it lets sign.
         if (currentStatus == ProbeProgressStatus.Verified
-            && !(await _access.CheckCapabilityAsync(KurinCapability.UnsignProbe, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
+            && !(await _identity.CheckCapabilityAsync(KurinCapability.UnsignProbe, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
         {
             return ServiceResult<ProbeProgressDto>.Failure(
                 ResultType.Forbidden,

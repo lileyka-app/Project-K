@@ -24,7 +24,7 @@ internal sealed class ProvisionMemberAccountCommandHandler
     : IRequestHandler<ProvisionMemberAccountCommand, ServiceResult<MemberAccountInvitationModel>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _accountProvisioning;
+    private readonly IIdentityModule _identity;
     private readonly IDomainEventPublisher _events;
     private readonly IEmailService _emailService;
     private readonly ILogger<ProvisionMemberAccountCommandHandler> _logger;
@@ -38,7 +38,7 @@ internal sealed class ProvisionMemberAccountCommandHandler
     {
         _logger = logger;
         _unitOfWork = unitOfWork;
-        _accountProvisioning = accountProvisioning;
+        _identity = accountProvisioning;
         _events = events;
         _emailService = emailService;
     }
@@ -58,13 +58,13 @@ internal sealed class ProvisionMemberAccountCommandHandler
             return ServiceResult<MemberAccountInvitationModel>.Failure(ResultType.Conflict, MemberErrors.AccountAlreadyLinked, "This member already has an account.");
         }
 
-        var availability = await _accountProvisioning.CheckAvailabilityAsync(member.Email, cancellationToken);
+        var availability = await _identity.CheckAvailabilityAsync(member.Email, cancellationToken);
         if (availability != AccountAvailability.Available)
         {
             return ServiceResult<MemberAccountInvitationModel>.Failure(ResultType.Conflict, MemberErrors.AccountEmailTaken, "This email is already used by another account or registration.");
         }
 
-        var provisioned = await _accountProvisioning.ProvisionAsync(
+        var provisioned = await _identity.ProvisionAsync(
             new AccountProvisioningRequestModel(
                 member.Email,
                 member.FirstName,

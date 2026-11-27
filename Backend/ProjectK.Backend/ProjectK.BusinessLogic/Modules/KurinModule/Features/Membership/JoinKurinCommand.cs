@@ -37,14 +37,14 @@ public sealed record JoinKurinCommand(
 internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand, ServiceResult<Guid>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _accessChanges;
+    private readonly IIdentityModule _identity;
     private readonly IMemberModule _members;
     private readonly IJournalModule _audit;
 
     public JoinKurinCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IIdentityModule accessChanges, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
-        _accessChanges = accessChanges;
+        _identity = accessChanges;
         _members = members;
         _audit = audit;
     }
@@ -149,7 +149,7 @@ internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand
 
         if (membership.UserKey is { } userKey)
         {
-            _accessChanges.MarkUser(userKey);
+            _identity.MarkUser(userKey);
         }
 
         return new ServiceResult<Guid>(ResultType.Created, membership.MembershipKey);

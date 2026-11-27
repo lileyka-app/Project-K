@@ -63,7 +63,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IMemberModule _members;
     private readonly IBackendCacheService _cache;
-    private readonly IIdentityModule _accessChanges;
+    private readonly IIdentityModule _identity;
     private readonly IJournalModule _audit;
 
     public UpsertLeadershipCommandHandler(
@@ -78,7 +78,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
         _currentUserContext = currentUserContext;
         _members = members;
         _cache = cache;
-        _accessChanges = accessChanges;
+        _identity = accessChanges;
         _audit = audit;
     }
 
@@ -173,7 +173,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
     {
         foreach (var userKey in holders.Select(holder => holder.UserKey).OfType<Guid>().Distinct())
         {
-            _accessChanges.MarkUser(userKey);
+            _identity.MarkUser(userKey);
         }
     }
 

@@ -13,12 +13,12 @@ public sealed record GetKurinAccessPolicyQuery(Guid KurinKey) : IRequest<Service
 internal sealed class GetKurinAccessPolicyQueryHandler : IRequestHandler<GetKurinAccessPolicyQuery, ServiceResult<KurinAccessPolicyDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _policies;
+    private readonly IIdentityModule _identity;
 
     public GetKurinAccessPolicyQueryHandler(IUnitOfWork unitOfWork, IIdentityModule policies)
     {
         _unitOfWork = unitOfWork;
-        _policies = policies;
+        _identity = policies;
     }
 
     public async Task<ServiceResult<KurinAccessPolicyDto>> Handle(GetKurinAccessPolicyQuery request, CancellationToken cancellationToken)
@@ -28,7 +28,7 @@ internal sealed class GetKurinAccessPolicyQueryHandler : IRequestHandler<GetKuri
             return KurinErrors.NotFound<KurinAccessPolicyDto>();
         }
 
-        var policy = await _policies.GetAsync(request.KurinKey, cancellationToken);
+        var policy = await _identity.GetAsync(request.KurinKey, cancellationToken);
         return new ServiceResult<KurinAccessPolicyDto>(ResultType.Success, policy.ToDto());
     }
 }

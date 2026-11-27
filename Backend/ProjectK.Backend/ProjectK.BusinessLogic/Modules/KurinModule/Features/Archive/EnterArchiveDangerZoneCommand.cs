@@ -25,7 +25,7 @@ internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Ent
     private readonly IUnitOfWork _unitOfWork;
     private readonly ArchiveScopeService _reach;
     private readonly ArchiveDangerZoneService _zone;
-    private readonly IIdentityModule _reauthentication;
+    private readonly IIdentityModule _identity;
     private readonly ICurrentUserContext _currentUser;
     private readonly ICurrentMember _currentMember;
     private readonly IJournalModule _audit;
@@ -44,7 +44,7 @@ internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Ent
         _unitOfWork = unitOfWork;
         _reach = reach;
         _zone = zone;
-        _reauthentication = reauthentication;
+        _identity = reauthentication;
         _currentUser = currentUser;
         _currentMember = currentMember;
         _audit = audit;
@@ -59,7 +59,7 @@ internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Ent
             return ServiceResult<ArchiveDangerZoneDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "Only the Звʼязковий deletes from the archive.");
         }
 
-        var proof = await _reauthentication.VerifyAsync(userKey, request.Password, request.Code, cancellationToken);
+        var proof = await _identity.VerifyAsync(userKey, request.Password, request.Code, cancellationToken);
         var method = proof.Method == ReauthenticationMethod.Password ? "password" : "code";
         switch (proof.Outcome)
         {

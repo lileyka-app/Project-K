@@ -26,7 +26,7 @@ internal sealed class AgendaAccessService : IAgendaAccessService
 
     private readonly ICurrentUserContext _currentUser;
     private readonly IKurinModule _kurin;
-    private readonly IIdentityModule _resourceAccess;
+    private readonly IIdentityModule _identity;
 
     public AgendaAccessService(
         ICurrentUserContext currentUser,
@@ -36,7 +36,7 @@ internal sealed class AgendaAccessService : IAgendaAccessService
     {
         _currentUser = currentUser;
         _kurin = memberships;
-        _resourceAccess = resourceAccess;
+        _identity = resourceAccess;
     }
 
     public async Task<AgendaViewerContextModel> BuildViewerAsync(Guid kurinKey, CancellationToken cancellationToken = default)
@@ -84,7 +84,7 @@ internal sealed class AgendaAccessService : IAgendaAccessService
         IReadOnlyCollection<Guid> ledGroups = Array.Empty<Guid>();
         if ((isLeadership || holdsGroupOffice) && !canSeeWholeKurin && userKey.HasValue)
         {
-            ledGroups = await _resourceAccess.GetLedGroupKeysAsync(userKey.Value, kurinKey, cancellationToken);
+            ledGroups = await _identity.GetLedGroupKeysAsync(userKey.Value, kurinKey, cancellationToken);
             foreach (var groupKey in ledGroups)
             {
                 visibilityGroups.Add(groupKey);
@@ -129,7 +129,7 @@ internal sealed class AgendaAccessService : IAgendaAccessService
         // A провід's scope is its гурток's, or the kurin alone for the КВ and the курінний провід —
         // so an own-group reach covers the провід of a гурток one leads and never a kurin-level one.
         return right is { } known
-            ? await _resourceAccess.CheckCapabilityAsync(known.Capability, known.Scope, target.TargetKey, cancellationToken)
+            ? await _identity.CheckCapabilityAsync(known.Capability, known.Scope, target.TargetKey, cancellationToken)
             : ResourceAccessDecisionModel.Deny($"Unknown target type {target.TargetType}.");
     }
 
@@ -137,7 +137,7 @@ internal sealed class AgendaAccessService : IAgendaAccessService
     {
         foreach (var capability in AssignCapabilities)
         {
-            if (await _resourceAccess.GetCapabilityScopeAsync(capability, cancellationToken) > CapabilityScope.None)
+            if (await _identity.GetCapabilityScopeAsync(capability, cancellationToken) > CapabilityScope.None)
             {
                 return true;
             }
@@ -148,17 +148,17 @@ internal sealed class AgendaAccessService : IAgendaAccessService
 
     public async Task<AgendaAssignScopeModel> GetAssignScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var kurin = await _resourceAccess.GetCapabilityScopeAsync(KurinCapability.AssignKurin, cancellationToken);
-        var groups = await _resourceAccess.GetCapabilityScopeAsync(KurinCapability.AssignGroups, cancellationToken);
-        var members = await _resourceAccess.GetCapabilityScopeAsync(KurinCapability.AssignMembers, cancellationToken);
-        var provid = await _resourceAccess.GetCapabilityScopeAsync(KurinCapability.AssignProvid, cancellationToken);
-        var tags = await _resourceAccess.GetCapabilityScopeAsync(KurinCapability.AssignTags, cancellationToken);
+        var kurin = await _identity.GetCapabilityScopeAsync(KurinCapability.AssignKurin, cancellationToken);
+        var groups = await _identity.GetCapabilityScopeAsync(KurinCapability.AssignGroups, cancellationToken);
+        var members = await _identity.GetCapabilityScopeAsync(KurinCapability.AssignMembers, cancellationToken);
+        var provid = await _identity.GetCapabilityScopeAsync(KurinCapability.AssignProvid, cancellationToken);
+        var tags = await _identity.GetCapabilityScopeAsync(KurinCapability.AssignTags, cancellationToken);
 
         var userKey = _currentUser.UserId;
         IReadOnlySet<Guid> ledGroups = new HashSet<Guid>();
         if (userKey.HasValue && new[] { kurin, groups, members, provid }.Contains(CapabilityScope.OwnGroup))
         {
-            ledGroups = (await _resourceAccess.GetLedGroupKeysAsync(userKey.Value, kurinKey, cancellationToken)).ToHashSet();
+            ledGroups = (await _identity.GetLedGroupKeysAsync(userKey.Value, kurinKey, cancellationToken)).ToHashSet();
         }
 
         return new AgendaAssignScopeModel(kurin, groups, members, provid, ledGroups, userKey, tags);

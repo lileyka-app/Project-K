@@ -14,7 +14,7 @@ public sealed class ResourceAuthorizeFilter : IAsyncActionFilter
     private readonly string _resourceKeySelector;
     private readonly bool _useScopeOverride;
     private readonly ResourceType _scopeResourceType;
-    private readonly IIdentityModule _resourceAccessService;
+    private readonly IIdentityModule _identity;
 
     public ResourceAuthorizeFilter(
         bool useStaticResourceType,
@@ -33,7 +33,7 @@ public sealed class ResourceAuthorizeFilter : IAsyncActionFilter
         _resourceKeySelector = resourceKeySelector;
         _useScopeOverride = useScopeOverride;
         _scopeResourceType = scopeResourceType;
-        _resourceAccessService = resourceAccessService;
+        _identity = resourceAccessService;
     }
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -56,7 +56,7 @@ public sealed class ResourceAuthorizeFilter : IAsyncActionFilter
             return;
         }
 
-        var decision = await _resourceAccessService.CheckAccessAsync(
+        var decision = await _identity.CheckAccessAsync(
             resourceType,
             _action,
             _useScopeOverride ? _scopeResourceType : resourceType,

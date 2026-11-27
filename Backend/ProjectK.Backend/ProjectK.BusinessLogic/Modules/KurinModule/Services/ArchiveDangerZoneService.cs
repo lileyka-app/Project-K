@@ -26,7 +26,7 @@ internal sealed class ArchiveDangerZoneService
 
     private readonly ArchiveDangerZoneStoreService _store;
     private readonly IJwtService _jwt;
-    private readonly IIdentityModule _reauthentication;
+    private readonly IIdentityModule _identity;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
@@ -39,7 +39,7 @@ internal sealed class ArchiveDangerZoneService
     {
         _store = store;
         _jwt = jwt;
-        _reauthentication = reauthentication;
+        _identity = reauthentication;
         _currentUser = currentUser;
         _time = time;
     }
@@ -70,7 +70,7 @@ internal sealed class ArchiveDangerZoneService
             return null;
         }
 
-        return await _reauthentication.GetSecurityStampAsync(read.UserId, cancellationToken) == read.SecurityStamp
+        return await _identity.GetSecurityStampAsync(read.UserId, cancellationToken) == read.SecurityStamp
             ? entry
             : null;
     }

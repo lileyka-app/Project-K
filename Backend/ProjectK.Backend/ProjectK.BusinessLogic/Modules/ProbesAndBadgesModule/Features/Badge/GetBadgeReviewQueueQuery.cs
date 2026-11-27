@@ -21,7 +21,7 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
     private readonly IKurinModule _kurin;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IBlobReadLinkService _links;
-    private readonly IIdentityModule _permissions;
+    private readonly IIdentityModule _identity;
     private readonly IKurinJournalRepository _journal;
 
     public GetBadgeReviewQueueQueryHandler(
@@ -35,14 +35,14 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
         _kurin = memberships;
         _currentUserContext = currentUserContext;
         _links = links;
-        _permissions = permissions;
+        _identity = permissions;
         _journal = unitOfWork.KurinJournal;
     }
 
     public async Task<ServiceResult<IEnumerable<BadgeProgressDto>>> Handle(GetBadgeReviewQueueQuery request, CancellationToken cancellationToken)
     {
         // Whose вмілості are in the queue is how far the kurin lets this person review them.
-        var reach = await _permissions.GetCapabilityScopeAsync(KurinCapability.ReviewBadge, cancellationToken);
+        var reach = await _identity.GetCapabilityScopeAsync(KurinCapability.ReviewBadge, cancellationToken);
         if (reach == CapabilityScope.None)
         {
             return ServiceResult<IEnumerable<BadgeProgressDto>>.Failure(
@@ -58,7 +58,7 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
             {
                 return ServiceResult<IEnumerable<BadgeProgressDto>>.Failure(ResultType.Unauthorized, ProbesAndBadgesErrors.Unauthorized, "No one is signed in.");
             }
-            allowedGroupKeys = await _permissions.GetLedGroupKeysAsync(_currentUserContext.UserId.Value, request.KurinKey, cancellationToken);
+            allowedGroupKeys = await _identity.GetLedGroupKeysAsync(_currentUserContext.UserId.Value, request.KurinKey, cancellationToken);
         }
 
         var membersInKurin = await _kurin.GetMembersInKurinAsync(request.KurinKey, cancellationToken);

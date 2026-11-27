@@ -23,14 +23,14 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
 {
     private readonly ScoreAccessService _access;
     private readonly KurinScoreService _books;
-    private readonly IIdentityModule _resourceAccess;
+    private readonly IIdentityModule _identity;
     private readonly IKurinModule _kurin;
 
     public GetKurinScoreQueryHandler(ScoreAccessService access, KurinScoreService books, IIdentityModule resourceAccess, IKurinModule kurins)
     {
         _access = access;
         _books = books;
-        _resourceAccess = resourceAccess;
+        _identity = resourceAccess;
         _kurin = kurins;
     }
 
@@ -51,7 +51,7 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
         var canScore = false;
         foreach (var (total, index) in book.Ledger.Groups(resolved.Period, book.GroupNames.Keys).Select((t, i) => (t, i)))
         {
-            var canOpen = (await _resourceAccess.CheckAccessAsync(ResourceType.GroupScore, ResourceAction.Read, total.GroupKey, cancellationToken)).IsAllowed;
+            var canOpen = (await _identity.CheckAccessAsync(ResourceType.GroupScore, ResourceAction.Read, total.GroupKey, cancellationToken)).IsAllowed;
             canScore |= await _access.MayScoreAsync(request.KurinKey, total.GroupKey, ResourceAction.Create, cancellationToken);
             rows.Add(total.ToDto(index + 1, book.GroupName(total.GroupKey), canOpen));
         }
