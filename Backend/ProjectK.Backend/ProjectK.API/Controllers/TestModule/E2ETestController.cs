@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using ProjectK.API.Extensions;
 using ProjectK.API.Hosting;
 using ProjectK.Common.Enums.Shared;
@@ -63,7 +64,10 @@ public sealed class E2ETestController : ControllerBase
 
         await _dbContext.Database.EnsureDeletedAsync(cancellationToken);
         await _dbContext.Database.MigrateAsync(cancellationToken);
-        await DataSeeder.SeedAsync(_services);
+        using (var seeding = _services.CreateScope())
+        {
+            await seeding.ServiceProvider.GetRequiredService<DataSeeder>().SeedAsync();
+        }
 
         return Ok(new
         {

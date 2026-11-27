@@ -12,7 +12,7 @@ namespace ProjectK.Infrastructure.Integrations.Catalog;
 /// </summary>
 internal static class CatalogMapping
 {
-    private static readonly Dictionary<string, string> KraiNames = KraiSeed.All.ToDictionary(
+    private static readonly Dictionary<string, string> KraiNames = KraiSeedRules.All.ToDictionary(
         seed => seed.Code, seed => seed.Name, StringComparer.OrdinalIgnoreCase);
 
     private static readonly Dictionary<string, string> Statuses = new(StringComparer.OrdinalIgnoreCase)

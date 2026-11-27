@@ -21,8 +21,20 @@ using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Seeding;
 
-public static class DataSeeder
+/// <summary>
+/// Brings a tier to its starting point: the system roles everywhere, and on the tiers that seed demo data
+/// the well-known accounts, kurin 1 rebuilt from scratch and the E2E fixtures. Resolved from a fresh scope
+/// for each run, so one seeding never shares a unit of work with whatever started it.
+/// </summary>
+public sealed class DataSeeder
 {
+    private readonly IServiceProvider _services;
+
+    public DataSeeder(IServiceProvider services)
+    {
+        _services = services;
+    }
+
     /// <summary>
     /// The address of the administrator this file creates for the tiers that seed demo data. It is
     /// the only administrator whose password lives in the repository, so everything below tells it
@@ -30,13 +42,12 @@ public static class DataSeeder
     /// </summary>
     private const string SeededAdministratorEmail = "admin@projectk.com";
 
-    public static async Task SeedAsync(IServiceProvider services)
+    public async Task SeedAsync()
     {
-        using var scope = services.CreateScope();
-        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var env = scope.ServiceProvider.GetRequiredService<IHostEnvironment>();
+        var roleManager = _services.GetRequiredService<RoleManager<AppRole>>();
+        var userManager = _services.GetRequiredService<UserManager<AppUser>>();
+        var dbContext = _services.GetRequiredService<AppDbContext>();
+        var env = _services.GetRequiredService<IHostEnvironment>();
 
         // 1. Seed the two roles the identity store still holds. Office roles are not among them:
         // what an office grants is worked out from the registry for the kurin the account is in,
@@ -65,11 +76,11 @@ public static class DataSeeder
         var seedsDemoData = env.IsDevelopment() || env.EnvironmentName == "E2E" || env.EnvironmentName == "Demo";
         if (!seedsDemoData)
         {
-            await WarnWhenNoAdministratorAsync(scope.ServiceProvider, userManager);
+            await WarnWhenNoAdministratorAsync(_services, userManager);
             return;
         }
 
-        await EnsureSeededAdministratorAsync(scope.ServiceProvider, userManager);
+        await EnsureSeededAdministratorAsync(_services, userManager);
 
         // 3. The load-test account: passwordless, reachable only through LoadTestLoginKey.
         await EnsurePasswordlessUser(userManager, "loadtest@projectk.com", "Load", "Tester", UserRole.Member);
@@ -78,20 +89,20 @@ public static class DataSeeder
 
         // 4. Seed comprehensive demo data (kurin, groups, mentors, members). The catalogue service
         // starts after this, so without the built-in copy nobody would get a probe or a вмілість.
-        var catalog = scope.ServiceProvider.GetRequiredService<CatalogStore>();
+        var catalog = _services.GetRequiredService<CatalogStore>();
         if (!catalog.IsLoaded)
         {
-            CatalogSyncBackgroundService.LoadBuiltIn(catalog, scope.ServiceProvider.GetRequiredService<IOptions<CatalogOptions>>().Value.BaseUrl);
+            CatalogSyncBackgroundService.LoadBuiltIn(catalog, _services.GetRequiredService<IOptions<CatalogOptions>>().Value.BaseUrl);
         }
 
-        var demoSeeder = scope.ServiceProvider.GetRequiredService<IDemoDataSeeder>();
+        var demoSeeder = _services.GetRequiredService<IDemoDataSeeder>();
         await demoSeeder.SeedAsync();
 
         // Named fixtures the Playwright suite addresses directly. E2E only: they live in their own
         // kurin and must not leak into demo data for other environments.
         if (env.EnvironmentName == "E2E")
         {
-            await E2eFixtureSeeder.SeedAsync(scope.ServiceProvider);
+            await _services.GetRequiredService<E2eFixtureSeeder>().SeedAsync();
         }
     }
 

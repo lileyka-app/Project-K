@@ -17,7 +17,7 @@ internal sealed class KraiProfileRevisionConfiguration : IEntityTypeConfiguratio
             .WithMany(k => k.ProfileRevisions)
             .HasForeignKey(e => e.KraiCode)
             .OnDelete(DeleteBehavior.Cascade);
-        builder.HasData(KraiSeed.All.Select(seed => new KraiProfileRevision
+        builder.HasData(KraiSeedRules.All.Select(seed => new KraiProfileRevision
         {
             KraiProfileRevisionKey = seed.RevisionKey,
             KraiCode = seed.Code,

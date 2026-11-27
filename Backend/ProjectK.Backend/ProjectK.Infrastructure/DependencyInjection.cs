@@ -90,6 +90,8 @@ public static class DependencyInjection
 
         services.AddScoped<IGeoIPService, GeoIPService>();
         services.AddScoped<IDemoDataSeeder, DemoDataSeeder>();
+        services.AddScoped<DataSeeder>();
+        services.AddScoped<E2eFixtureSeeder>();
         services.AddSingleton<IActivityLogService, ActivityLogService>();
 
         AddCatalog(services, configuration);

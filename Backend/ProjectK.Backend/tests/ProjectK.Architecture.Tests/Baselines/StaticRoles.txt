@@ -1,3 +1,0 @@
-DataSeeder
-E2eFixtureSeeder
-KraiSeed

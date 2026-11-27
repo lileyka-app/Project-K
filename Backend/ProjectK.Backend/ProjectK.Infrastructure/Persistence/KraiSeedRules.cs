@@ -7,7 +7,7 @@ namespace ProjectK.Infrastructure.Persistence;
 /// later is added by an admin (<c>POST api/krai</c>), not here: a code added here after an admin
 /// created it would make the migration fail on a duplicate key.
 /// </summary>
-internal static class KraiSeed
+internal static class KraiSeedRules
 {
     /// <summary>
     /// One край as seeded. <paramref name="Profile"/> is the JSON of its first revision; Україна

@@ -19,8 +19,17 @@ namespace ProjectK.Infrastructure.Persistence.Seeding;
 /// single-holder, so it cannot be added to the demo kurin which already has one.
 /// </para>
 /// </summary>
-public static class E2eFixtureSeeder
+public sealed class E2eFixtureSeeder
 {
+    private readonly AppDbContext _dbContext;
+    private readonly UserManager<AppUser> _userManager;
+
+    public E2eFixtureSeeder(AppDbContext dbContext, UserManager<AppUser> userManager)
+    {
+        _dbContext = dbContext;
+        _userManager = userManager;
+    }
+
     private const int KurinNumber = 2;
 
     /// <summary>
@@ -34,10 +43,10 @@ public static class E2eFixtureSeeder
     private const string AssignedGroupName = "Gurtok 1";
     private const string UnassignedGroupName = "Gurtok 2";
 
-    public static async Task SeedAsync(IServiceProvider services, CancellationToken cancellationToken = default)
+    public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
-        var dbContext = services.GetRequiredService<AppDbContext>();
-        var userManager = services.GetRequiredService<UserManager<AppUser>>();
+        var dbContext = _dbContext;
+        var userManager = _userManager;
 
         var kurin = await dbContext.Kurins.FirstOrDefaultAsync(k => k.Branch == Ulad.UPYu && k.Number == KurinNumber, cancellationToken);
         if (kurin == null)

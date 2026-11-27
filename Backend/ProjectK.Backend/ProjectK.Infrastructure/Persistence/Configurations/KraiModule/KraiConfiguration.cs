@@ -10,6 +10,6 @@ internal sealed class KraiConfiguration : IEntityTypeConfiguration<Krai>
     public void Configure(EntityTypeBuilder<Krai> builder)
     {
         builder.HasKey(e => e.Code);
-        builder.HasData(KraiSeed.All.Select(seed => new Krai { Code = seed.Code, Name = seed.Name, CreatedAtUtc = seed.SeededAtUtc }));
+        builder.HasData(KraiSeedRules.All.Select(seed => new Krai { Code = seed.Code, Name = seed.Name, CreatedAtUtc = seed.SeededAtUtc }));
     }
 }

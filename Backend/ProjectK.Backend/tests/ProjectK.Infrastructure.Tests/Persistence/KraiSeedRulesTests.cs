@@ -3,21 +3,21 @@ using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Tests.Persistence;
 
-public class KraiSeedTests
+public class KraiSeedRulesTests
 {
     [Fact]
     public void EveryKrai_HasItsOwnCodeAndRevisionKey()
     {
-        Assert.Equal(28, KraiSeed.All.Count);
-        Assert.Equal(KraiSeed.All.Count, KraiSeed.All.Select(seed => seed.Code).Distinct().Count());
-        Assert.Equal(KraiSeed.All.Count, KraiSeed.All.Select(seed => seed.RevisionKey).Distinct().Count());
-        Assert.All(KraiSeed.All, seed => Assert.Matches("^[a-z]{2}$", seed.Code));
+        Assert.Equal(28, KraiSeedRules.All.Count);
+        Assert.Equal(KraiSeedRules.All.Count, KraiSeedRules.All.Select(seed => seed.Code).Distinct().Count());
+        Assert.Equal(KraiSeedRules.All.Count, KraiSeedRules.All.Select(seed => seed.RevisionKey).Distinct().Count());
+        Assert.All(KraiSeedRules.All, seed => Assert.Matches("^[a-z]{2}$", seed.Code));
     }
 
     [Fact]
     public void EveryLaterKrai_HasAZoneThisMachineKnows_AndBadgesTheCatalogueMarks()
     {
-        Assert.All(KraiSeed.All.Where(seed => seed.Profile != "{}"), seed =>
+        Assert.All(KraiSeedRules.All.Where(seed => seed.Profile != "{}"), seed =>
         {
             using var profile = JsonDocument.Parse(seed.Profile);
             var locale = profile.RootElement.GetProperty("locale");
@@ -34,6 +34,6 @@ public class KraiSeedTests
     {
         Assert.Equal(
             """{"catalog":{"badgeSources":["pl"]},"locale":{"currency":"PLN","timeZone":"Europe/Warsaw"}}""",
-            KraiSeed.All.Single(seed => seed.Code == "pl").Profile);
+            KraiSeedRules.All.Single(seed => seed.Code == "pl").Profile);
     }
 }

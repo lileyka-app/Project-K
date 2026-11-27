@@ -51,7 +51,6 @@ IReauthentication
 IResourceScopeReader
 IUnitOfWorkTransaction
 InProcessDomainEventPublisher
-KraiSeed
 KurinEmblemReferenceReader
 KurinNumberRange
 KurinReportPdfRenderer
