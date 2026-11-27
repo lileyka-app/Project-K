@@ -26,36 +26,32 @@ public sealed record GetMemberDuesQuery(Guid MemberKey) : IRequest<ServiceResult
 internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQuery, ServiceResult<MemberDuesDto>>
 {
     private const int RecentEntries = 8;
-    private readonly KurinDuesService _ledgers;
+    private readonly DuesReadService _reads;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKurinModule _kurin;
     private readonly IMemberModule _members;
     private readonly IIdentityModule _identity;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly IKraiModule _profiles;
-    private readonly DuesNameService _names;
-    private readonly DuesKraiService _krai;
+    private readonly IKraiModule _krai;
 
     public GetMemberDuesQueryHandler(
-        KurinDuesService ledgers,
+        DuesReadService reads,
         IUnitOfWork unitOfWork,
         IKurinModule memberships,
         IMemberModule members,
         IIdentityModule resourceAccess,
         ICurrentUserContext currentUser,
         TimeProvider time,
-        IKraiModule profiles, DuesNameService names, DuesKraiService krai)
+        IKraiModule krai)
     {
-        _ledgers = ledgers;
+        _reads = reads;
         _unitOfWork = unitOfWork;
         _kurin = memberships;
         _members = members;
         _identity = resourceAccess;
         _currentUser = currentUser;
         _time = time;
-        _profiles = profiles;
-        _names = names;
         _krai = krai;
     }
 
@@ -66,7 +62,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
             return DuesErrors.Refused<MemberDuesDto>();
         }
 
-        var krai = await _krai.ForKurinAsync(kurinKey, cancellationToken);
+        var krai = (await _krai.GetForKurinAsync(kurinKey, cancellationToken)).ToDuesKrai();
         var current = krai.QuarterOf(_time.GetUtcNow());
         var everywhere = await _kurin.GetForMemberAsync(request.MemberKey, cancellationToken);
         var elsewhere = await ElsewhereAsync(request.MemberKey, kurinKey, everywhere, cancellationToken);
@@ -78,7 +74,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
             return new ServiceResult<MemberDuesDto>(ResultType.Success, NoAccount(kurinKey, krai, current, elsewhere));
         }
 
-        var ledger = await _ledgers.OpenAsync(kurinKey, cancellationToken);
+        var ledger = await _reads.OpenAsync(kurinKey, cancellationToken);
         var entries = await _unitOfWork.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
         var groupNames = (await _unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
             .ToDictionary(g => g.GroupKey, g => g.Name);
@@ -99,7 +95,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
             ? ledger.AmountFor(standing.MembershipKey, currentGroup, current, ledger.RateTagOf(standing.MembershipKey, current))
             : null;
 
-        var names = await _names.LoadAsync(kurinKey, cancellationToken);
+        var names = await _reads.NamesAsync(kurinKey, cancellationToken);
         var canOpenGroup = currentGroup is { } groupKey
             && (await _identity.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, groupKey, cancellationToken)).IsAllowed;
 
@@ -172,7 +168,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
         var result = new List<MemberDuesElsewhereDto>();
         foreach (var kurin in others.GroupBy(m => m.KurinKey))
         {
-            var ledger = await _ledgers.OpenAsync(kurin.Key, cancellationToken);
+            var ledger = await _reads.OpenAsync(kurin.Key, cancellationToken);
             // Every stretch in that kurin, closed ones too: a debt from before a move is still owed there.
             var mine = everywhere.Where(m => m.KurinKey == kurin.Key).Select(m => m.MembershipKey).ToHashSet();
             var accounts = ledger.Accounts().Where(a => mine.Contains(a.MembershipKey)).ToList();
@@ -181,7 +177,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
                 continue;
             }
 
-            var krai = await _krai.ForKurinAsync(kurin.Key, cancellationToken);
+            var krai = (await _krai.GetForKurinAsync(kurin.Key, cancellationToken)).ToDuesKrai();
             var line = kurin.First().InLineOf(levels);
             result.Add(new MemberDuesElsewhereDto
             {

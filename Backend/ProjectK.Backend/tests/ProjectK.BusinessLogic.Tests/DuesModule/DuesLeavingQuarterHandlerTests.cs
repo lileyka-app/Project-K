@@ -2,6 +2,7 @@ using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.Shared;
@@ -50,7 +51,7 @@ public class DuesLeavingQuarterHandlerTests
         dues.SetupGet(d => d.DuesEntries).Returns(Mock.Of<IDuesEntryRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(entries)));
         dues.SetupGet(d => d.DuesCharges).Returns(_charges.Object);
 
-        return new DuesLeavingQuarterEventHandler(dues.Object, new KurinDuesService(dues.Object, Mock.Of<IDuesChargeService>()), Mock.Of<IKraiModule>(), new DuesKraiService(Mock.Of<IKraiModule>()));
+        return new DuesLeavingQuarterEventHandler(dues.Object, DuesReads.Over(dues.Object), Mock.Of<IKraiModule>());
     }
 
     private void Pay(decimal amount) => _entries.Add(new DuesEntry

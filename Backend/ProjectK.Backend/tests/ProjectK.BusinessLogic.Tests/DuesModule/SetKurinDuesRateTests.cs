@@ -43,7 +43,7 @@ public class SetKurinDuesRateTests
     }
 
     private Task<Common.Models.Shared.ServiceResult<MediatR.Unit>> Send(SetKurinDuesRateRequest request) =>
-        new SetKurinDuesRateCommandHandler(_user.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object, _unitOfWork.Object, _accrual.Object, new DuesKraiService(KraiProfiles.Paying(Kurin, _upstream)))
+        new SetKurinDuesRateCommandHandler(_user.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object, _unitOfWork.Object, _accrual.Object)
             .Handle(new SetKurinDuesRateCommand(Kurin, request), CancellationToken.None);
 
     private static QuarterRequest From(DuesQuarterModel q) => new() { Year = q.Year, Number = q.Number };

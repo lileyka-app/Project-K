@@ -64,7 +64,7 @@ public class KraiConcessionReportTests
         var profiles = new Mock<IKraiModule>();
         profiles.Setup(p => p.GetForKraiAsync("cz", It.IsAny<CancellationToken>())).ReturnsAsync(profile);
 
-        return new GetKraiConcessionReportQueryHandler(unitOfWork.Object, new KurinDuesService(dues.Object, Mock.Of<IDuesChargeService>()), profiles.Object, new FixedTimeProvider(now));
+        return new GetKraiConcessionReportQueryHandler(unitOfWork.Object, DuesReads.Over(dues.Object), profiles.Object, new FixedTimeProvider(now));
     }
 
     private void Grant(Guid membership, string name, string kind, decimal value, DuesParts parts) => _grants.Add(new DuesConcessionGrant

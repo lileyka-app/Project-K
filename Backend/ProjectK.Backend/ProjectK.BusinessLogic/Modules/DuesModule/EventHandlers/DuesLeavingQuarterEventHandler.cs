@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.DuesModule;
@@ -18,25 +19,23 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 internal sealed class DuesLeavingQuarterEventHandler : INotificationHandler<DomainEventNotification<MembershipLeft>>
 {
     private readonly IUnitOfWork _dues;
-    private readonly KurinDuesService _ledgers;
-    private readonly IKraiModule _profiles;
-    private readonly DuesKraiService _krai;
+    private readonly DuesReadService _reads;
+    private readonly IKraiModule _krai;
 
-    public DuesLeavingQuarterEventHandler(IUnitOfWork dues, KurinDuesService ledgers, IKraiModule profiles, DuesKraiService krai)
+    public DuesLeavingQuarterEventHandler(IUnitOfWork dues, DuesReadService reads, IKraiModule krai)
     {
         _dues = dues;
-        _ledgers = ledgers;
-        _profiles = profiles;
+        _reads = reads;
         _krai = krai;
     }
 
     public async Task Handle(DomainEventNotification<MembershipLeft> notification, CancellationToken cancellationToken)
     {
         var left = notification.Event;
-        var krai = await _krai.ForKurinAsync(left.KurinKey, cancellationToken);
+        var krai = (await _krai.GetForKurinAsync(left.KurinKey, cancellationToken)).ToDuesKrai();
         var quarter = krai.QuarterOf(left.LeftAtUtc);
 
-        var ledger = await _ledgers.OpenAsync(left.KurinKey, cancellationToken);
+        var ledger = await _reads.OpenAsync(left.KurinKey, cancellationToken);
         var paidInFull = ledger.Accounts()
             .Where(account => account.MembershipKey == left.MembershipKey)
             .SelectMany(account => account.Quarters)

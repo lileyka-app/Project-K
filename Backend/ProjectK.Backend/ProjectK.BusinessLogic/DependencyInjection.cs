@@ -155,10 +155,7 @@ public static class DependencyInjection
         services.AddScoped<IDuesChargeService, DuesChargeService>();
         services.AddScoped<IDuesKurinService, DuesKurinService>();
         services.AddScoped<DuesAccountRowService>();
-        services.AddScoped<KurinDuesService>();
         services.AddScoped<DuesReadService>();
-        services.AddScoped<DuesKraiService>();
-        services.AddScoped<DuesNameService>();
         services.AddScoped<DuesConcessionGrantService>();
         services.AddScoped<DuesAccessService>();
         services.AddScoped<DuesEntryService>();

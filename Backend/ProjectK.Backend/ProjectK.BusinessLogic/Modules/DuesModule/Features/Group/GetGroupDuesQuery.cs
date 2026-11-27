@@ -1,6 +1,7 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features;
 using ProjectK.BusinessLogic.Modules.DuesModule.Models;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.IdentityModule;
@@ -32,10 +33,9 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
     private readonly IMemberModule _members;
     private readonly IIdentityModule _identity;
     private readonly TimeProvider _time;
-    private readonly IKraiModule _profiles;
+    private readonly IKraiModule _krai;
     private readonly DuesAccountRowService _rows;
-    private readonly DuesNameService _names;
-    private readonly DuesKraiService _krai;
+    private readonly DuesReadService _reads;
 
     public GetGroupDuesQueryHandler(
         DuesAccessService access,
@@ -45,8 +45,8 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
         IMemberModule members,
         IIdentityModule resourceAccess,
         TimeProvider time,
-        IKraiModule profiles,
-        DuesAccountRowService rows, DuesNameService names, DuesKraiService krai)
+        IKraiModule krai,
+        DuesAccountRowService rows, DuesReadService reads)
     {
         _access = access;
         _dues = dues;
@@ -55,10 +55,9 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
         _members = members;
         _identity = resourceAccess;
         _time = time;
-        _profiles = profiles;
-        _rows = rows;
-        _names = names;
         _krai = krai;
+        _rows = rows;
+        _reads = reads;
     }
 
     public async Task<ServiceResult<GroupDuesDto>> Handle(GetGroupDuesQuery request, CancellationToken cancellationToken)
@@ -78,11 +77,11 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
         var charges = await _dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
         var entries = await _dues.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
         var grants = await _dues.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken);
-        var names = await _names.LoadAsync(kurinKey, cancellationToken);
+        var names = await _reads.NamesAsync(kurinKey, cancellationToken);
 
         var ledger = new KurinDuesModel(kurinRates, groupRates, concessions, charges, entries, grants);
         var accounts = ledger.Accounts();
-        var krai = await _krai.ForKurinAsync(kurinKey, cancellationToken);
+        var krai = (await _krai.GetForKurinAsync(kurinKey, cancellationToken)).ToDuesKrai();
         var current = krai.QuarterOf(_time.GetUtcNow());
 
         var tags = await _rows.TagsAsync(kurinKey, cancellationToken);

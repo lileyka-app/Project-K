@@ -84,7 +84,7 @@ public class DuesChargeServiceTests
                 "ca", "Канада", 1, new KraiCatalogSettingsDto(["ca"], []), new KraiLocaleSettingsDto("CAD", _zone, "en-CA"), KraiCardFieldsSettingsDto.Default, KraiDuesSettingsDto.Default));
         }
 
-        return new DuesChargeService(_dues.Object, directory.Object, _time, profiles.Object, _shape.Object, new DuesKraiService(profiles.Object));
+        return new DuesChargeService(_dues.Object, directory.Object, _time, profiles.Object, _shape.Object);
     }
 
     private void RateFrom(DuesQuarterModel quarter) =>

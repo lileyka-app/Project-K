@@ -71,7 +71,7 @@ public class DuesEntryHandlerTests
         memberships.Setup(m => m.GetInKurinAsync(_kurin.KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([_youth, _moved]);
         memberships.Setup(m => m.GetCurrentKurinKeysForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([_kurin.KurinKey]);
-        return new DuesEntryService(_dues.Object, memberships.Object, Mock.Of<ProjectK.Common.Contracts.KraiModule.IKraiModule>(), Mock.Of<IDuesKurinService>(), new DuesKraiService(Mock.Of<ProjectK.Common.Contracts.KraiModule.IKraiModule>()));
+        return new DuesEntryService(_dues.Object, memberships.Object, Mock.Of<ProjectK.Common.Contracts.KraiModule.IKraiModule>(), Mock.Of<IDuesKurinService>());
     }
 
     private static UpsertDuesEntryRequest Contribution(Guid membershipKey, decimal amount = 300) => new()

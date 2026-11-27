@@ -25,14 +25,14 @@ internal sealed class GetKraiConcessionReportQueryHandler
     : IRequestHandler<GetKraiConcessionReportQuery, ServiceResult<KraiConcessionReportDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly KurinDuesService _ledgers;
+    private readonly DuesReadService _reads;
     private readonly IKraiModule _profiles;
     private readonly TimeProvider _time;
 
-    public GetKraiConcessionReportQueryHandler(IUnitOfWork unitOfWork, KurinDuesService ledgers, IKraiModule profiles, TimeProvider time)
+    public GetKraiConcessionReportQueryHandler(IUnitOfWork unitOfWork, DuesReadService reads, IKraiModule profiles, TimeProvider time)
     {
         _unitOfWork = unitOfWork;
-        _ledgers = ledgers;
+        _reads = reads;
         _profiles = profiles;
         _time = time;
     }
@@ -62,7 +62,7 @@ internal sealed class GetKraiConcessionReportQueryHandler
         var rows = new Dictionary<string, ReportRow>(StringComparer.Ordinal);
         foreach (var kurin in kurins)
         {
-            var ledger = await _ledgers.OpenAsync(kurin.KurinKey, cancellationToken);
+            var ledger = await _reads.OpenAsync(kurin.KurinKey, cancellationToken);
             foreach (var account in ledger.Accounts())
             {
                 if (account.Quarters.FirstOrDefault(q => q.Quarter == quarter) is not { } charged)

@@ -132,7 +132,7 @@ public class GetMyDutiesQueryTests
 
         var score = new BusinessLogic.Modules.ScoreModule.ScoreModule(new ScoreDutyService(books, agenda, Mock.Of<IKraiModule>(), kurins, _time), books);
         var dues = new BusinessLogic.Modules.DuesModule.DuesModule(
-            new DuesReadService(new KurinDuesService(_dues.Object, Mock.Of<IDuesChargeService>()), _time, Mock.Of<IKraiModule>(), new DuesKraiService(Mock.Of<IKraiModule>())),
+            DuesReads.Over(_dues.Object, time: _time),
             new DuesDutyService(_dues.Object, kurins));
         var kurinDoor = KurinDoor.Over(memberships.Object, duties: new PlastLevelDutyService(KurinDoor.Face<IMembershipService>(memberships.Object), members.Object));
         var progress = new BusinessLogic.Modules.ProbesAndBadgesModule.ProbesAndBadgesModule(null!, null!, null!, null!, null!, new BadgeDutyService(memberships.Object, new MemberProgressService(_unitOfWork.Object)));

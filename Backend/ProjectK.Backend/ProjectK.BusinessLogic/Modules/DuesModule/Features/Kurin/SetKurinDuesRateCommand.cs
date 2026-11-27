@@ -66,25 +66,23 @@ internal sealed class SetKurinDuesRateCommandValidator : AbstractValidator<SetKu
 internal sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDuesRateCommand, ServiceResult<Unit>>
 {
     private readonly ICurrentUserContext _currentUser;
-    private readonly IKraiModule _profiles;
+    private readonly IKraiModule _krai;
     private readonly IDuesKurinService _shape;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDuesChargeService _accrual;
-    private readonly DuesKraiService _krai;
 
     public SetKurinDuesRateCommandHandler(
         ICurrentUserContext currentUser,
-        IKraiModule profiles,
+        IKraiModule krai,
         IDuesKurinService shape,
         IUnitOfWork unitOfWork,
-        IDuesChargeService accrual, DuesKraiService krai)
+        IDuesChargeService accrual)
     {
         _accrual = accrual;
         _currentUser = currentUser;
-        _profiles = profiles;
+        _krai = krai;
         _shape = shape;
         _unitOfWork = unitOfWork;
-        _krai = krai;
     }
 
     public async Task<ServiceResult<Unit>> Handle(SetKurinDuesRateCommand request, CancellationToken cancellationToken)
@@ -119,7 +117,7 @@ internal sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinD
             .Where(r => r.TagKey == tagKey)
             .ToList();
         var existing = rates.FirstOrDefault(r => r.FromQuarter == from);
-        var krai = await _krai.ForKurinAsync(request.KurinKey, cancellationToken);
+        var krai = (await _krai.GetForKurinAsync(request.KurinKey, cancellationToken)).ToDuesKrai();
 
         IReadOnlyList<KurinDuesArticle> articles;
         if (request.Request.Articles is { } sent)

@@ -1,6 +1,7 @@
 using MediatR;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features;
 using ProjectK.BusinessLogic.Modules.DuesModule.Models;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.IdentityModule;
@@ -29,11 +30,10 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
     private readonly IMemberModule _members;
     private readonly IIdentityModule _identity;
     private readonly TimeProvider _time;
-    private readonly IKraiModule _profiles;
+    private readonly IKraiModule _krai;
     private readonly IDuesKurinService _shape;
     private readonly DuesAccountRowService _rows;
-    private readonly DuesNameService _names;
-    private readonly DuesKraiService _krai;
+    private readonly DuesReadService _reads;
 
     public GetKurinDuesQueryHandler(
         DuesAccessService access,
@@ -43,9 +43,9 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         IMemberModule members,
         IIdentityModule resourceAccess,
         TimeProvider time,
-        IKraiModule profiles,
+        IKraiModule krai,
         IDuesKurinService shape,
-        DuesAccountRowService rows, DuesNameService names, DuesKraiService krai)
+        DuesAccountRowService rows, DuesReadService reads)
     {
         _access = access;
         _unitOfWork = unitOfWork;
@@ -54,11 +54,10 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         _members = members;
         _identity = resourceAccess;
         _time = time;
-        _profiles = profiles;
+        _krai = krai;
         _shape = shape;
         _rows = rows;
-        _names = names;
-        _krai = krai;
+        _reads = reads;
     }
 
     public async Task<ServiceResult<KurinDuesDto>> Handle(GetKurinDuesQuery request, CancellationToken cancellationToken)
@@ -77,7 +76,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         var charges = await _unitOfWork.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
         var entries = await _unitOfWork.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
         var grants = await _unitOfWork.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken);
-        var names = await _names.LoadAsync(kurinKey, cancellationToken);
+        var names = await _reads.NamesAsync(kurinKey, cancellationToken);
         var groupNames = (await _unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
             .ToDictionary(g => g.GroupKey, g => g.Name);
 
@@ -85,7 +84,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         // Memberships the kurin no longer has are removed people; see GetGroupDuesQuery.
         var accounts = ledger.Accounts().Where(a => names.Memberships.ContainsKey(a.MembershipKey)).ToList();
         var kurinBox = ledger.KurinCashBox(accounts);
-        var krai = await _krai.ForKurinAsync(kurinKey, cancellationToken);
+        var krai = (await _krai.GetForKurinAsync(kurinKey, cancellationToken)).ToDuesKrai();
         var current = krai.QuarterOf(_time.GetUtcNow());
         var isSenior = await _shape.IsSeniorAsync(kurinKey, cancellationToken);
         var tags = await _rows.TagsAsync(kurinKey, cancellationToken);

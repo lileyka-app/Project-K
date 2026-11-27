@@ -79,7 +79,7 @@ public class SeniorDuesSeamTests
         var members = new Mock<IMemberModule>();
         memberships.Setup(m => m.GetMembersInKurinAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([KurinPeople.Of(MemberKey, Guid.NewGuid(), Guid.Empty, null, "Ірина", "Коваль", "i@example.org", null)]);
-        return await new DuesNameService(memberships.Object, members.Object).LoadAsync(KurinKey, CancellationToken.None);
+        return await DuesReads.Over(Mock.Of<IUnitOfWork>(), memberships.Object, members.Object).NamesAsync(KurinKey, CancellationToken.None);
     }
 
     [Theory]
@@ -130,10 +130,10 @@ public class SeniorDuesSeamTests
 
         var handler = new GetMyDuesQueryHandler(
             new CurrentMemberService(user.Object, members.Object, memberships.Object),
-            new KurinDuesService(dues.Object, Mock.Of<IDuesChargeService>()),
+            DuesReads.Over(dues.Object),
             user.Object,
             new FixedTimeProvider(new DateTimeOffset(2026, 5, 10, 12, 0, 0, TimeSpan.Zero)),
-            Mock.Of<IKraiModule>(), new DuesKraiService(Mock.Of<IKraiModule>()));
+            Mock.Of<IKraiModule>());
 
         var result = await handler.Handle(new GetMyDuesQuery(), CancellationToken.None);
 

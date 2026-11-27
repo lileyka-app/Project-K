@@ -20,17 +20,15 @@ internal sealed class DuesEntryService
 {
     private readonly IUnitOfWork _dues;
     private readonly IKurinModule _kurin;
-    private readonly IKraiModule _profiles;
+    private readonly IKraiModule _krai;
     private readonly IDuesKurinService _shape;
-    private readonly DuesKraiService _krai;
 
-    public DuesEntryService(IUnitOfWork dues, IKurinModule memberships, IKraiModule profiles, IDuesKurinService shape, DuesKraiService krai)
+    public DuesEntryService(IUnitOfWork dues, IKurinModule memberships, IKraiModule krai, IDuesKurinService shape)
     {
         _dues = dues;
         _kurin = memberships;
-        _profiles = profiles;
-        _shape = shape;
         _krai = krai;
+        _shape = shape;
     }
 
     /// <summary>
@@ -64,7 +62,7 @@ internal sealed class DuesEntryService
     /// </summary>
     public async Task<ServiceResult<T>?> CheckForKurinAsync<T>(Guid kurinKey, UpsertDuesEntryRequest request, CancellationToken cancellationToken)
     {
-        if (!(await _krai.ForKurinAsync(kurinKey, cancellationToken)).Takes(request.Kind))
+        if (!(await _krai.GetForKurinAsync(kurinKey, cancellationToken)).ToDuesKrai().Takes(request.Kind))
         {
             return ServiceResult<T>.Failure(ResultType.BadRequest, DuesErrors.DuesTransferOff, "The край does not take вкладка that way.");
         }

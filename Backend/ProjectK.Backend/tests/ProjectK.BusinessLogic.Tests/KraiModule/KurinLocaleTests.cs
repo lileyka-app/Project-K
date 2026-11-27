@@ -1,7 +1,7 @@
 using FluentAssertions;
 using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.Models;
-using ProjectK.BusinessLogic.Modules.DuesModule.Services;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Models.DuesModule;
@@ -36,13 +36,13 @@ public class KurinLocaleTests
         var profiles = new Mock<IKraiModule>().Object;
 
         (await profiles.ForKurinAsync(Kurin, default)).Should().Be(AgendaRecurrenceRules.DefaultZone);
-        (await new DuesKraiService(profiles).ForKurinAsync(Kurin, default)).Should().Be(DuesKraiModel.Default);
+        (await profiles.GetForKurinAsync(Kurin, default)).ToDuesKrai().Should().Be(DuesKraiModel.Default);
     }
 
     [Fact]
     public async Task AKurin_CountsItsDues_InItsKraisCurrency_AndWritesThemItsWay()
     {
-        var krai = await new DuesKraiService(Profile("Europe/Prague").Object).ForKurinAsync(Kurin, default);
+        var krai = (await Profile("Europe/Prague").Object.GetForKurinAsync(Kurin, default)).ToDuesKrai();
 
         krai.Currency.Should().Be("CZK");
         krai.NumberLocale.Should().Be("cs-CZ");
@@ -52,8 +52,8 @@ public class KurinLocaleTests
     [Fact]
     public async Task AKurinsQuarter_TurnsAtMidnightInItsKrai()
     {
-        var prague = await new DuesKraiService(Profile("Europe/Prague").Object).ForKurinAsync(Kurin, default);
-        var toronto = await new DuesKraiService(Profile("America/Toronto").Object).ForKurinAsync(Kurin, default);
+        var prague = (await Profile("Europe/Prague").Object.GetForKurinAsync(Kurin, default)).ToDuesKrai();
+        var toronto = (await Profile("America/Toronto").Object.GetForKurinAsync(Kurin, default)).ToDuesKrai();
         var lateOn31March = new DateTimeOffset(2026, 3, 31, 23, 30, 0, TimeSpan.Zero);
 
         prague.QuarterOf(lateOn31March).Should().Be(new Common.Models.DuesModule.DuesQuarterModel(2026, 2));

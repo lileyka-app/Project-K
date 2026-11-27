@@ -1,4 +1,5 @@
 using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -19,19 +20,17 @@ public sealed record GetMyDuesQuery : IRequest<ServiceResult<IReadOnlyList<MyDue
 internal sealed class GetMyDuesQueryHandler : IRequestHandler<GetMyDuesQuery, ServiceResult<IReadOnlyList<MyDuesDto>>>
 {
     private readonly ICurrentMember _me;
-    private readonly KurinDuesService _ledgers;
+    private readonly DuesReadService _reads;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
-    private readonly IKraiModule _profiles;
-    private readonly DuesKraiService _krai;
+    private readonly IKraiModule _krai;
 
-    public GetMyDuesQueryHandler(ICurrentMember me, KurinDuesService ledgers, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, DuesKraiService krai)
+    public GetMyDuesQueryHandler(ICurrentMember me, DuesReadService reads, ICurrentUserContext currentUser, TimeProvider time, IKraiModule krai)
     {
         _me = me;
-        _ledgers = ledgers;
+        _reads = reads;
         _currentUser = currentUser;
         _time = time;
-        _profiles = profiles;
         _krai = krai;
     }
 
@@ -47,9 +46,9 @@ internal sealed class GetMyDuesQueryHandler : IRequestHandler<GetMyDuesQuery, Se
 
         foreach (var membership in me.Memberships)
         {
-            var krai = await _krai.ForKurinAsync(membership.KurinKey, cancellationToken);
+            var krai = (await _krai.GetForKurinAsync(membership.KurinKey, cancellationToken)).ToDuesKrai();
             var quarter = krai.QuarterOf(_time.GetUtcNow());
-            var ledger = await _ledgers.OpenAsync(membership.KurinKey, cancellationToken);
+            var ledger = await _reads.OpenAsync(membership.KurinKey, cancellationToken);
             var accounts = ledger.Accounts().Where(a => a.MembershipKey == membership.MembershipKey).ToList();
             if (accounts.Count == 0)
             {

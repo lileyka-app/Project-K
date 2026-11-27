@@ -7,7 +7,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Models;
 
 /// <summary>
 /// The names a kurin's dues are read with — people by membership, by member and by account — in one
-/// read each. The dues module keeps keys only; this is where keys become names, and only for display. Read by <c>DuesNameService</c>.
+/// read each. The dues module keeps keys only; this is where keys become names, and only for display. Read by <c>DuesReadService</c>.
 /// </summary>
 internal sealed class DuesNamesModel
 {

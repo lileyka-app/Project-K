@@ -52,7 +52,7 @@ public class KurinDuesHandlerTests
     {
         var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetCurrentKurinKeysForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _collectorKurins);
-        return new DuesEntryService(_dues.Object, memberships.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object, new DuesKraiService(KraiProfiles.Paying(Kurin, _upstream)));
+        return new DuesEntryService(_dues.Object, memberships.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object);
     }
 
     private DuesEntry Transfer(decimal amount)
@@ -194,7 +194,7 @@ public class KurinDuesHandlerTests
         _dues.SetupGet(d => d.DuesCharges).Returns(Mock.Of<IDuesChargeRepository>(r =>
             r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<DuesCharge>>(new List<DuesCharge>())));
         _shape.Setup(s => s.IsSeniorAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var writer = new DuesEntryService(_dues.Object, directory.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object, new DuesKraiService(KraiProfiles.Paying(Kurin, _upstream)));
+        var writer = new DuesEntryService(_dues.Object, directory.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object);
         var request = new UpsertDuesEntryRequest
         {
             Kind = DuesEntryKind.Contribution,

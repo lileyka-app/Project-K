@@ -34,14 +34,14 @@ public class MemberDuesWithoutAccountTests
         var unitOfWork = new Mock<IUnitOfWork> { DefaultValue = DefaultValue.Mock };
 
         return new GetMemberDuesQueryHandler(
-            new KurinDuesService(dues.Object, Mock.Of<IDuesChargeService>()),
+            DuesReads.Over(dues.Object, _memberships.Object),
             unitOfWork.Object,
             _memberships.Object,
             Mock.Of<IMemberModule>(),
             Mock.Of<IIdentityModule>(),
             user.Object,
             new FixedTimeProvider(new DateTimeOffset(2026, 10, 6, 12, 0, 0, TimeSpan.Zero)),
-            KraiProfiles.Paying(Kurin, KraiDuesRules.Stanytsia), new DuesNameService(_memberships.Object, Mock.Of<IMemberModule>()), new DuesKraiService(KraiProfiles.Paying(Kurin, KraiDuesRules.Stanytsia)));
+            KraiProfiles.Paying(Kurin, KraiDuesRules.Stanytsia));
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.DuesModule.Models;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
@@ -61,18 +62,16 @@ internal sealed class DuesChargeService : IDuesChargeService
     private readonly IUnitOfWork _dues;
     private readonly IKurinModule _kurin;
     private readonly TimeProvider _time;
-    private readonly IKraiModule _profiles;
+    private readonly IKraiModule _krai;
     private readonly IDuesKurinService _shape;
-    private readonly DuesKraiService _krai;
 
-    public DuesChargeService(IUnitOfWork dues, IKurinModule memberships, TimeProvider time, IKraiModule profiles, IDuesKurinService shape, DuesKraiService krai)
+    public DuesChargeService(IUnitOfWork dues, IKurinModule memberships, TimeProvider time, IKraiModule krai, IDuesKurinService shape)
     {
         _dues = dues;
         _kurin = memberships;
         _time = time;
-        _profiles = profiles;
-        _shape = shape;
         _krai = krai;
+        _shape = shape;
     }
 
     public async Task ChargeKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
@@ -86,7 +85,7 @@ internal sealed class DuesChargeService : IDuesChargeService
         var memberships = await _kurin.GetInKurinAsync(kurinKey, cancellationToken);
         var pricing = await PricingAsync(kurinKey, rates, cancellationToken);
         var charged = await ChargedAsync(kurinKey, cancellationToken);
-        var krai = await _krai.ForKurinAsync(kurinKey, cancellationToken);
+        var krai = (await _krai.GetForKurinAsync(kurinKey, cancellationToken)).ToDuesKrai();
         var last = await LastDueQuarterAsync(kurinKey, krai, cancellationToken);
 
         var chargeable = memberships.Where(m => IsCharged(m, m.GroupKey, pricing)).ToList();
@@ -126,7 +125,7 @@ internal sealed class DuesChargeService : IDuesChargeService
         }
 
         var charged = await ChargedAsync(kurinKey, cancellationToken);
-        var krai = await _krai.ForKurinAsync(kurinKey, cancellationToken);
+        var krai = (await _krai.GetForKurinAsync(kurinKey, cancellationToken)).ToDuesKrai();
         var last = await LastDueQuarterAsync(kurinKey, krai, cancellationToken);
         var keptElsewhere = await ArrivalsKeptElsewhereAsync(kurinKey, [membership], pricing, last, charged, krai, cancellationToken);
         if (Charge(kurinKey, membership, groupKey, pricing, last, charged, krai, keptElsewhere))
