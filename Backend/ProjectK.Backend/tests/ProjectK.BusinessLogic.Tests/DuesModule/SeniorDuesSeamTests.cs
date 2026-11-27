@@ -130,7 +130,7 @@ public class SeniorDuesSeamTests
 
         var handler = new GetMyDuesQueryHandler(
             new CurrentMemberService(user.Object, members.Object, memberships.Object),
-            new DuesLedgerService(dues.Object, Mock.Of<IDuesAccrualService>()),
+            new DuesLedgerService(dues.Object, Mock.Of<IDuesChargeService>()),
             user.Object,
             new FixedTimeProvider(new DateTimeOffset(2026, 5, 10, 12, 0, 0, TimeSpan.Zero)),
             Mock.Of<IKraiModule>(), new DuesKraiService(Mock.Of<IKraiModule>()));

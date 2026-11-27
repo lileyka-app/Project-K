@@ -27,7 +27,7 @@ public class SetKurinDuesRateTests
     private readonly Mock<IDuesKurinShapeService> _shape = new();
     private readonly Mock<ProjectK.Common.Contracts.Shared.IUnitOfWork> _unitOfWork = new();
     private readonly Mock<ICurrentUserContext> _user = new();
-    private readonly Mock<IDuesAccrualService> _accrual = new();
+    private readonly Mock<IDuesChargeService> _accrual = new();
     private string _upstream = KraiDuesRules.Stanytsia;
 
     public SetKurinDuesRateTests()

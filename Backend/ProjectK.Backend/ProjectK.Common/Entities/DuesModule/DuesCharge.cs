@@ -23,7 +23,7 @@ public class DuesCharge : Entity
     /// <summary>
     /// The tag whose rate the quarter is priced at; null for the kurin's rate for everyone. Kept here
     /// because a person's tags have no history: a quarter paid in full keeps it for good, while one not
-    /// paid in full is set again when the kurin's rates or the person's tags change (DuesAccrual).
+    /// paid in full is set again when the kurin's rates or the person's tags change (DuesChargeService).
     /// </summary>
     public Guid? RateTagKey { get; set; }
 }

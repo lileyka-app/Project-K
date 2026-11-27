@@ -20,7 +20,7 @@ using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
-public class DuesAccrualTests
+public class DuesChargeServiceTests
 {
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid GroupA = Guid.NewGuid();
@@ -45,7 +45,7 @@ public class DuesAccrualTests
     // No row: the kurin pays наперед.
     private KurinDuesSettings? _settings;
 
-    public DuesAccrualTests()
+    public DuesChargeServiceTests()
     {
         var rates = new Mock<IKurinDuesRateRepository>();
         rates.Setup(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _rates);
@@ -71,7 +71,7 @@ public class DuesAccrualTests
         _dues.SetupGet(d => d.KurinDuesSettings).Returns(settings.Object);
     }
 
-    private DuesAccrualService Accrual()
+    private DuesChargeService Charges()
     {
         var directory = new Mock<IMembershipDirectory>();
         directory.Setup(d => d.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
@@ -85,7 +85,7 @@ public class DuesAccrualTests
                 "ca", "Канада", 1, new KraiCatalogSettingsDto(["ca"], []), new KraiLocaleSettingsDto("CAD", _zone, "en-CA"), KraiCardFieldsSettingsDto.Default, KraiDuesSettingsDto.Default));
         }
 
-        return new DuesAccrualService(_dues.Object, directory.Object, _time, profiles.Object, _shape.Object, new DuesKraiService(profiles.Object));
+        return new DuesChargeService(_dues.Object, directory.Object, _time, profiles.Object, _shape.Object, new DuesKraiService(profiles.Object));
     }
 
     private void RateFrom(DuesQuarterModel quarter) =>
@@ -114,7 +114,7 @@ public class DuesAccrualTests
         RateFrom(new DuesQuarterModel(2026, 1));
         Member(null, new DateTime(2025, 1, 1));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         _created.Should().BeEmpty();
     }
@@ -127,7 +127,7 @@ public class DuesAccrualTests
         var provid = Member(null, new DateTime(2025, 1, 1), MembershipKind.Staff);
         Senior();
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         QuartersOf(member).Should().Equal(new DuesQuarterModel(2026, 1), new DuesQuarterModel(2026, 2));
         QuartersOf(provid).Should().Equal(new DuesQuarterModel(2026, 1), new DuesQuarterModel(2026, 2));
@@ -148,7 +148,7 @@ public class DuesAccrualTests
         var untagged = Member(null, new DateTime(2025, 1, 1));
         Senior((both.MemberKey, [usp, ups]), (untagged.MemberKey, [other]));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         _created.Where(c => c.MembershipKey == both.MembershipKey).OrderBy(c => c.Quarter).Select(c => c.RateTagKey)
             .Should().Equal(usp, ups);
@@ -160,7 +160,7 @@ public class DuesAccrualTests
     {
         Member(GroupA, new DateTime(2025, 1, 1));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         _created.Should().BeEmpty();
     }
@@ -171,7 +171,7 @@ public class DuesAccrualTests
         RateFrom(new DuesQuarterModel(2025, 4));
         var youth = Member(GroupA, new DateTime(2024, 3, 1));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         QuartersOf(youth).Should().Equal(new DuesQuarterModel(2025, 4), new DuesQuarterModel(2026, 1), new DuesQuarterModel(2026, 2));
         _created.Should().OnlyContain(c => c.GroupKey == GroupA && c.KurinKey == Kurin);
@@ -183,7 +183,7 @@ public class DuesAccrualTests
         RateFrom(new DuesQuarterModel(2025, 1));
         var youth = Member(GroupA, new DateTime(2026, 2, 20));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         QuartersOf(youth).Should().Equal(new DuesQuarterModel(2026, 1), new DuesQuarterModel(2026, 2));
     }
@@ -196,7 +196,7 @@ public class DuesAccrualTests
         RateFrom(new DuesQuarterModel(2026, 1));
         var youth = Member(GroupA, new DateTime(2026, 6, 30, 22, 0, 0, DateTimeKind.Utc));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         QuartersOf(youth).Should().Equal(new DuesQuarterModel(2026, 3));
     }
@@ -209,7 +209,7 @@ public class DuesAccrualTests
         RateFrom(new DuesQuarterModel(2026, 1));
         var youth = Member(GroupA, new DateTime(2026, 5, 1));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         QuartersOf(youth).Should().Equal(new DuesQuarterModel(2026, 2));
     }
@@ -221,7 +221,7 @@ public class DuesAccrualTests
         Member(null, new DateTime(2025, 1, 1));
         Member(GroupA, new DateTime(2025, 1, 1), MembershipKind.Staff);
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         _created.Should().BeEmpty();
     }
@@ -232,7 +232,7 @@ public class DuesAccrualTests
         RateFrom(new DuesQuarterModel(2025, 3));
         var youth = Member(GroupA, new DateTime(2025, 1, 1), left: new DateTime(2025, 11, 2));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         QuartersOf(youth).Should().Equal(new DuesQuarterModel(2025, 3));
     }
@@ -244,7 +244,7 @@ public class DuesAccrualTests
         RateFrom(new DuesQuarterModel(2025, 4));
         var youth = Member(GroupA, new DateTime(2024, 3, 1));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         QuartersOf(youth).Should().Equal(new DuesQuarterModel(2025, 4), new DuesQuarterModel(2026, 1));
     }
@@ -256,19 +256,19 @@ public class DuesAccrualTests
         RateFrom(new DuesQuarterModel(2025, 4));
         var youth = Member(GroupA, new DateTime(2024, 3, 1), left: new DateTime(2026, 4, 3));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         QuartersOf(youth).Should().Equal(new DuesQuarterModel(2025, 4), new DuesQuarterModel(2026, 1));
     }
 
     [Fact]
-    public async Task Accruing_TwiceChargesNothingTwice()
+    public async Task Charging_TwiceChargesNothingTwice()
     {
         RateFrom(new DuesQuarterModel(2026, 1));
         Member(GroupA, new DateTime(2025, 1, 1));
 
-        await Accrual().AccrueKurinAsync(Kurin);
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         _created.Should().HaveCount(2);
         _dues.Verify(d => d.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -279,12 +279,12 @@ public class DuesAccrualTests
     {
         RateFrom(new DuesQuarterModel(2026, 1));
         var youth = Member(GroupB, new DateTime(2025, 1, 1));
-        var handler = new MembershipMovedToGroupEventHandler(Accrual());
+        var handler = new MembershipMovedToGroupEventHandler(Charges());
 
         await handler.Handle(
             new DomainEventNotification<MembershipMovedToGroup>(new MembershipMovedToGroup(youth.MembershipKey, Kurin, GroupA, GroupB)),
             CancellationToken.None);
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         _created.Should().HaveCount(2).And.OnlyContain(c => c.GroupKey == GroupA);
     }
@@ -321,7 +321,7 @@ public class DuesAccrualTests
         Paid(person, 510);
         TagRate(usp, new DuesQuarterModel(2025, 4), 300);
 
-        await Accrual().RepriceKurinAsync(Kurin, new DuesQuarterModel(2025, 4));
+        await Charges().RepriceKurinAsync(Kurin, new DuesQuarterModel(2025, 4));
 
         q4.RateTagKey.Should().BeNull();
         q1.RateTagKey.Should().BeNull();
@@ -340,7 +340,7 @@ public class DuesAccrualTests
         var q1 = Charged(gone, new DuesQuarterModel(2026, 1), usp);
         Senior();
 
-        await Accrual().RepriceKurinAsync(Kurin, new DuesQuarterModel(2026, 1));
+        await Charges().RepriceKurinAsync(Kurin, new DuesQuarterModel(2026, 1));
 
         q1.RateTagKey.Should().Be(usp);
     }
@@ -358,7 +358,7 @@ public class DuesAccrualTests
         Paid(person, 345);
         Senior();
 
-        await Accrual().RepriceKurinAsync(Kurin, DuesQuarterModel.FromIndex(0));
+        await Charges().RepriceKurinAsync(Kurin, DuesQuarterModel.FromIndex(0));
 
         q4.RateTagKey.Should().Be(usp);
         q1.RateTagKey.Should().BeNull();
@@ -375,7 +375,7 @@ public class DuesAccrualTests
         Charged(person, new DuesQuarterModel(2026, 2), usp);
         Senior((person.MemberKey, [usp]));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         _dues.VerifyGet(d => d.DuesEntries, Times.Never);
     }
@@ -391,7 +391,7 @@ public class DuesAccrualTests
         var q2 = Charged(person, new DuesQuarterModel(2026, 2));
         TagRate(usp, new DuesQuarterModel(2026, 1), 300);
 
-        await Accrual().RepriceKurinAsync(Kurin, new DuesQuarterModel(2026, 2));
+        await Charges().RepriceKurinAsync(Kurin, new DuesQuarterModel(2026, 2));
 
         q1.RateTagKey.Should().BeNull();
         q2.RateTagKey.Should().Be(usp);
@@ -408,7 +408,7 @@ public class DuesAccrualTests
         var q2 = Charged(person, new DuesQuarterModel(2026, 2));
         Senior((person.MemberKey, [usp]));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         q1.RateTagKey.Should().BeNull();
         q2.RateTagKey.Should().Be(usp);
@@ -426,7 +426,7 @@ public class DuesAccrualTests
         // With the kurin's tags off nobody carries one, as when the tag is taken off.
         Senior();
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         q2.RateTagKey.Should().BeNull();
     }
@@ -442,7 +442,7 @@ public class DuesAccrualTests
         Paid(person, 300);
         Senior();
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         q2.RateTagKey.Should().Be(usp);
         _dues.Verify(d => d.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
@@ -455,7 +455,7 @@ public class DuesAccrualTests
         var youth = Member(GroupA, new DateTime(2025, 1, 1));
         Charged(youth, new DuesQuarterModel(2026, 1));
 
-        await Accrual().RepriceKurinAsync(Kurin, new DuesQuarterModel(2026, 1));
+        await Charges().RepriceKurinAsync(Kurin, new DuesQuarterModel(2026, 1));
 
         _dues.Verify(d => d.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -481,7 +481,7 @@ public class DuesAccrualTests
             Senior();
         }
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         QuartersOf(arrived).Should().Equal(new DuesQuarterModel(2026, 2));
     }
@@ -493,7 +493,7 @@ public class DuesAccrualTests
         var arrived = Member(GroupA, new DateTime(2026, 2, 10));
         LeftElsewhere(new DateTime(2024, 9, 1), new DateTime(2026, 2, 9));
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         QuartersOf(arrived).Should().Equal(new DuesQuarterModel(2026, 1), new DuesQuarterModel(2026, 2));
     }
@@ -506,7 +506,7 @@ public class DuesAccrualTests
         var before = LeftElsewhere(new DateTime(2024, 9, 1), new DateTime(2025, 12, 20));
         _elsewhere.Add(new DuesCharge { KurinKey = Guid.NewGuid(), MembershipKey = before.MembershipKey, Quarter = new DuesQuarterModel(2025, 4).Index });
 
-        await Accrual().AccrueKurinAsync(Kurin);
+        await Charges().ChargeKurinAsync(Kurin);
 
         QuartersOf(arrived).Should().Equal(new DuesQuarterModel(2026, 1), new DuesQuarterModel(2026, 2));
     }

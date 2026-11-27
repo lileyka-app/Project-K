@@ -31,7 +31,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// does any quarter of someone who has left: their tags no longer count, their debt stays what it was.
 /// </para>
 /// </remarks>
-internal sealed class DuesAccrualService : IDuesAccrualService
+internal sealed class DuesChargeService : IDuesChargeService
 {
     private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
@@ -40,7 +40,7 @@ internal sealed class DuesAccrualService : IDuesAccrualService
     private readonly IDuesKurinShapeService _shape;
     private readonly DuesKraiService _krai;
 
-    public DuesAccrualService(IUnitOfWork dues, IMembershipDirectory memberships, TimeProvider time, IKraiModule profiles, IDuesKurinShapeService shape, DuesKraiService krai)
+    public DuesChargeService(IUnitOfWork dues, IMembershipDirectory memberships, TimeProvider time, IKraiModule profiles, IDuesKurinShapeService shape, DuesKraiService krai)
     {
         _dues = dues;
         _memberships = memberships;
@@ -50,7 +50,7 @@ internal sealed class DuesAccrualService : IDuesAccrualService
         _krai = krai;
     }
 
-    public async Task AccrueKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task ChargeKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var rates = await _dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
         if (rates.Count == 0)
@@ -84,7 +84,7 @@ internal sealed class DuesAccrualService : IDuesAccrualService
         }
     }
 
-    public async Task AccrueMembershipAsync(Guid kurinKey, Guid membershipKey, Guid groupKey, CancellationToken cancellationToken = default)
+    public async Task ChargeMembershipAsync(Guid kurinKey, Guid membershipKey, Guid groupKey, CancellationToken cancellationToken = default)
     {
         var rates = await _dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
         if (rates.Count == 0)

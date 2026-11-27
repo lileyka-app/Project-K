@@ -13,9 +13,9 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 /// </summary>
 internal sealed class KurinTagDeletedEventHandler : INotificationHandler<DomainEventNotification<KurinTagDeleted>>
 {
-    private readonly IDuesAccrualService _accrual;
+    private readonly IDuesChargeService _accrual;
 
-    public KurinTagDeletedEventHandler(IDuesAccrualService accrual)
+    public KurinTagDeletedEventHandler(IDuesChargeService accrual)
     {
         _accrual = accrual;
     }

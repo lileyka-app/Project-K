@@ -316,7 +316,7 @@ BusinessLogic/Modules/<M>/
 | `Score` | точкування | `ScoreEntry` — бал вручну, `ScoreItem` — позиція тарифу, `ScoreAttendance` — присутність | |
 | `KvBook` | Книга КВ | таблиці й ключі `PrivateScore…` у базі та JSON лишаються | |
 | `Dues` | вкладка | | |
-| `DuesCharge` | нарахування | | `Accrual` |
+| `DuesCharge` | нарахування | | |
 | `DuesEntry` | операція: внесок, передача, виправлення | | |
 | `DuesRate` | ставка | `GroupDuesRate`, `KurinDuesRate` | |
 | `DuesArticle` | стаття вкладки | | |

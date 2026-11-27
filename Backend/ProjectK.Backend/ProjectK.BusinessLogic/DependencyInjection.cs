@@ -152,7 +152,7 @@ public static class DependencyInjection
 
     private static void AddDuesModule(this IServiceCollection services)
     {
-        services.AddScoped<IDuesAccrualService, DuesAccrualService>();
+        services.AddScoped<IDuesChargeService, DuesChargeService>();
         services.AddScoped<IDuesKurinShapeService, DuesKurinShapeService>();
         services.AddScoped<DuesAccountRowService>();
         services.AddScoped<DuesLedgerService>();

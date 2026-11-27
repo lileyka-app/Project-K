@@ -46,7 +46,6 @@ DecideMembershipRequestCommand
 DecideMembershipRequestCommandHandler
 DuesAccessService
 DuesAccountRowService
-DuesAccrualService
 DuesBoxDto
 DuesBoxModel
 DuesCashBoxModel
@@ -79,7 +78,6 @@ IAccessContextService
 IAccessSnapshotService
 IAgendaAccessService
 ICalendarFeedStore
-IDuesAccrualService
 IDuesKurinShapeService
 IInvitationRepository
 IKurinAccessPolicyReader

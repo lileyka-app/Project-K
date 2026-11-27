@@ -15,7 +15,7 @@ public class KurinTagDeletedHandlerTests
     public async Task RepricesEveryUnpaidQuarterOfTheKurin()
     {
         var kurinKey = Guid.NewGuid();
-        var accrual = new Mock<IDuesAccrualService>();
+        var accrual = new Mock<IDuesChargeService>();
 
         await new KurinTagDeletedEventHandler(accrual.Object)
             .Handle(new DomainEventNotification<KurinTagDeleted>(new KurinTagDeleted(kurinKey, Guid.NewGuid())), CancellationToken.None);

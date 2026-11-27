@@ -34,7 +34,7 @@ public class MemberDuesWithoutAccountTests
         var unitOfWork = new Mock<IUnitOfWork> { DefaultValue = DefaultValue.Mock };
 
         return new GetMemberDuesQueryHandler(
-            new DuesLedgerService(dues.Object, Mock.Of<IDuesAccrualService>()),
+            new DuesLedgerService(dues.Object, Mock.Of<IDuesChargeService>()),
             unitOfWork.Object,
             _memberships.Object,
             Mock.Of<IMemberModule>(),

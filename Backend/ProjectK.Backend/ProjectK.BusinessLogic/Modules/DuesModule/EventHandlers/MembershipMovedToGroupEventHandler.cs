@@ -12,9 +12,9 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 internal sealed class MembershipMovedToGroupEventHandler
     : INotificationHandler<DomainEventNotification<MembershipMovedToGroup>>
 {
-    private readonly IDuesAccrualService _accrual;
+    private readonly IDuesChargeService _accrual;
 
-    public MembershipMovedToGroupEventHandler(IDuesAccrualService accrual)
+    public MembershipMovedToGroupEventHandler(IDuesChargeService accrual)
     {
         _accrual = accrual;
     }
@@ -23,7 +23,7 @@ internal sealed class MembershipMovedToGroupEventHandler
     {
         var moved = notification.Event;
         return moved.FromGroupKey is { } fromGroupKey && fromGroupKey != moved.ToGroupKey
-            ? _accrual.AccrueMembershipAsync(moved.KurinKey, moved.MembershipKey, fromGroupKey, cancellationToken)
+            ? _accrual.ChargeMembershipAsync(moved.KurinKey, moved.MembershipKey, fromGroupKey, cancellationToken)
             : Task.CompletedTask;
     }
 }

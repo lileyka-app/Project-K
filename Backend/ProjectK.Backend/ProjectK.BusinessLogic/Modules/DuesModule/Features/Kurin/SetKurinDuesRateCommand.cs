@@ -69,7 +69,7 @@ internal sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinD
     private readonly IKraiModule _profiles;
     private readonly IDuesKurinShapeService _shape;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IDuesAccrualService _accrual;
+    private readonly IDuesChargeService _accrual;
     private readonly DuesKraiService _krai;
 
     public SetKurinDuesRateCommandHandler(
@@ -77,7 +77,7 @@ internal sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinD
         IKraiModule profiles,
         IDuesKurinShapeService shape,
         IUnitOfWork unitOfWork,
-        IDuesAccrualService accrual, DuesKraiService krai)
+        IDuesChargeService accrual, DuesKraiService krai)
     {
         _accrual = accrual;
         _currentUser = currentUser;

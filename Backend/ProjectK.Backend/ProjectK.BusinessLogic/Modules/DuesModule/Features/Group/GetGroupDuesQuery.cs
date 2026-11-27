@@ -27,7 +27,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
 {
     private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
-    private readonly IDuesAccrualService _accrual;
+    private readonly IDuesChargeService _accrual;
     private readonly IMembershipDirectory _memberships;
     private readonly IMemberModule _members;
     private readonly IResourceAccessService _resourceAccess;
@@ -40,7 +40,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
     public GetGroupDuesQueryHandler(
         DuesAccessService access,
         IUnitOfWork dues,
-        IDuesAccrualService accrual,
+        IDuesChargeService accrual,
         IMembershipDirectory memberships,
         IMemberModule members,
         IResourceAccessService resourceAccess,
@@ -70,7 +70,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
         }
 
         var kurinKey = group.KurinKey;
-        await _accrual.AccrueKurinAsync(kurinKey, cancellationToken);
+        await _accrual.ChargeKurinAsync(kurinKey, cancellationToken);
 
         var kurinRates = await _dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
         var groupRates = await _dues.GroupDuesRates.GetForKurinAsync(kurinKey, cancellationToken);

@@ -11,9 +11,9 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 internal sealed class DuesLedgerService
 {
     private readonly IUnitOfWork _dues;
-    private readonly IDuesAccrualService _accrual;
+    private readonly IDuesChargeService _accrual;
 
-    public DuesLedgerService(IUnitOfWork dues, IDuesAccrualService accrual)
+    public DuesLedgerService(IUnitOfWork dues, IDuesChargeService accrual)
     {
         _dues = dues;
         _accrual = accrual;
@@ -21,7 +21,7 @@ internal sealed class DuesLedgerService
 
     public async Task<DuesLedgerModel> OpenAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
-        await _accrual.AccrueKurinAsync(kurinKey, cancellationToken);
+        await _accrual.ChargeKurinAsync(kurinKey, cancellationToken);
 
         return new DuesLedgerModel(
             await _dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken),
