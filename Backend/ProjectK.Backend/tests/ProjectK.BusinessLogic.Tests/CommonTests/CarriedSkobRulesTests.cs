@@ -10,10 +10,10 @@ public class CarriedSkobRulesTests
     [Fact]
     public void TheHetmanskiySkob_LeadsThePlainOne_AndNoSkobIsNone()
     {
-        PlastLevelDegreeRules.CarriedSkob([PlastLevel.Skob, PlastLevel.HetmanskiySkob, PlastLevel.Starshoplastun])
+        PlastLevelCatalogRules.CarriedSkob([PlastLevel.Skob, PlastLevel.HetmanskiySkob, PlastLevel.Starshoplastun])
             .Should().Be(PlastLevel.HetmanskiySkob);
-        PlastLevelDegreeRules.CarriedSkob([PlastLevel.Skob, PlastLevel.Starshoplastun]).Should().Be(PlastLevel.Skob);
-        PlastLevelDegreeRules.CarriedSkob([PlastLevel.Rozviduvach, PlastLevel.Starshoplastun]).Should().BeNull();
+        PlastLevelCatalogRules.CarriedSkob([PlastLevel.Skob, PlastLevel.Starshoplastun]).Should().Be(PlastLevel.Skob);
+        PlastLevelCatalogRules.CarriedSkob([PlastLevel.Rozviduvach, PlastLevel.Starshoplastun]).Should().BeNull();
     }
 
     [Theory]
@@ -22,7 +22,7 @@ public class CarriedSkobRulesTests
     [InlineData(PlastLevel.HetmanskiySkob, false, "гетьманський скоб")]
     [InlineData(PlastLevel.HetmanskiySkob, true, "гетьманська вірлиця")]
     public void TheCarriedSkob_ReadsForAPlastunOrAPlastunka(PlastLevel skob, bool isPlastunka, string name) =>
-        PlastLevelDegreeRules.CarriedSkobName(skob, isPlastunka).Should().Be(name);
+        PlastLevelCatalogRules.CarriedSkobName(skob, isPlastunka).Should().Be(name);
 
     [Fact]
     public void TheShortName_JoinsTheSkob_OnlyToAStarshyiPlastun()

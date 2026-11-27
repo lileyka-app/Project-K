@@ -41,8 +41,8 @@ internal sealed class MemberModule : IMemberModule
     public Task<IReadOnlyCollection<PlastLevel>> GetLevelsAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
         _directory.GetLevelsAsync(memberKey, cancellationToken);
 
-    public Task<CurrentDegreeModel?> GetCurrentDegreeAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
-        _directory.GetCurrentDegreeAsync(memberKey, cancellationToken);
+    public Task<CurrentPlastLevelModel?> GetCurrentPlastLevelAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
+        _directory.GetCurrentPlastLevelAsync(memberKey, cancellationToken);
 
     public Task<IReadOnlyCollection<WaitingLevelModel>> GetWaitingLevelsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default) =>
         _directory.GetWaitingLevelsAsync(memberKeys, cancellationToken);

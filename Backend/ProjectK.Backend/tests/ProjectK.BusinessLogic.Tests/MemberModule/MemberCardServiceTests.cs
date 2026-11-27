@@ -62,7 +62,7 @@ public class MemberCardServiceTests
         _shares.Setup(r => r.GetForMemberAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(() => _share);
         _members.Setup(m => m.FindAsync(_person, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(_person, null, "Назар", "Коваль", "n@x", "photo.jpg"));
-        _members.Setup(m => m.GetCurrentDegreeAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(new CurrentDegreeModel(PlastLevel.Uchasnyk, "upyu-uchasnyk"));
+        _members.Setup(m => m.GetCurrentPlastLevelAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(new CurrentPlastLevelModel(PlastLevel.Uchasnyk, "upyu-uchasnyk"));
     }
 
     private void Born(int yearsAgo) =>
@@ -242,8 +242,8 @@ public class MemberCardServiceTests
     public async Task AStarshyiPlastun_WithASkob_ShowsTheSkob()
     {
         Born(18);
-        _members.Setup(m => m.GetCurrentDegreeAsync(_person, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new CurrentDegreeModel(PlastLevel.Starshoplastun, "upyu-skob", PlastLevel.Skob));
+        _members.Setup(m => m.GetCurrentPlastLevelAsync(_person, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new CurrentPlastLevelModel(PlastLevel.Starshoplastun, "upyu-skob", PlastLevel.Skob));
         _honours.Setup(h => h.GetById("upyu-skob"))
             .Returns(new CatalogHonourDto("upyu-skob", HonourKind.Degree, "Пластун скоб", "upyu", "upyu", 4, "https://catalog.test/skob.svg"));
 

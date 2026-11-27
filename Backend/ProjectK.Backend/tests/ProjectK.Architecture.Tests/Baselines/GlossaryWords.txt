@@ -32,7 +32,6 @@ CancelMembershipRequestCommand
 CancelMembershipRequestCommandHandler
 CapabilityReach
 CapabilityReachExtensions
-CatalogDegree
 CatalogDocument
 CatalogHonourDto
 CatalogStore
@@ -52,7 +51,6 @@ CreateMembershipRequestRequest
 CreatePrivateScoreEntryCommand
 CreatePrivateScoreEntryCommandHandler
 CreatePrivateScoreEntryCommandValidator
-CurrentDegreeModel
 DecideMembershipRequestCommand
 DecideMembershipRequestCommandHandler
 DeletePrivateScoreEntryCommand
@@ -207,7 +205,6 @@ MembershipRequested
 MembershipRequestedEventHandler
 MembershipRequestsDto
 MyInvitationsController
-PlastLevelDegreeRules
 PrivateScoreController
 PrivateScoreCriterion
 PrivateScoreCriterionConfiguration

@@ -59,7 +59,7 @@ internal static class MemberMapping
         PlastLevel = history.PlastLevel,
         DateAchieved = history.DateAchieved,
         IsPlastunka = history.IsPlastunka,
-        CatalogId = PlastLevelDegreeRules.CatalogId(history.PlastLevel, history.IsPlastunka),
+        CatalogId = PlastLevelCatalogRules.CatalogId(history.PlastLevel, history.IsPlastunka),
         AwaitsConfirmation = history.AwaitsConfirmation
     };
 

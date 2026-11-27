@@ -6,7 +6,7 @@ namespace ProjectK.Common.Rules.Shared;
 /// Which catalogue ступінь a <see cref="PlastLevel"/> is, for a пластун or a пластунка: the catalogue
 /// draws them apart («Старший пластун», «Старша пластунка»), the ladder does not.
 /// </summary>
-public static class PlastLevelDegreeRules
+public static class PlastLevelCatalogRules
 {
     private static readonly IReadOnlyDictionary<PlastLevel, (string Plastun, string Plastunka)> Ids =
         new Dictionary<PlastLevel, (string, string)>

@@ -7,4 +7,4 @@ namespace ProjectK.Common.Models.MemberModule;
 /// and a пластунка. <paramref name="CatalogId"/> is null for a level the catalogue has no відзнака for.
 /// A старший пластун with a скоб from УПЮ is drawn as the скоб, which <paramref name="CarriedSkob"/> names.
 /// </summary>
-public sealed record CurrentDegreeModel(PlastLevel Level, string? CatalogId, PlastLevel? CarriedSkob = null);
+public sealed record CurrentPlastLevelModel(PlastLevel Level, string? CatalogId, PlastLevel? CarriedSkob = null);

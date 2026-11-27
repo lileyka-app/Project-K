@@ -13,5 +13,5 @@ internal sealed record CatalogDocument(
     [property: JsonPropertyName("awards")] IReadOnlyList<CatalogAward>? Awards)
 {
     [JsonPropertyName("editions")] public IReadOnlyList<CatalogEdition>? Editions { get; init; }
-    [JsonPropertyName("degrees")] public IReadOnlyList<CatalogDegree>? Degrees { get; init; }
+    [JsonPropertyName("degrees")] public IReadOnlyList<CatalogPlastLevel>? PlastLevels { get; init; }
 }

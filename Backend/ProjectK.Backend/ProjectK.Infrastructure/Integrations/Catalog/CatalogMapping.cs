@@ -1,8 +1,8 @@
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.Shared;
 using ProjectK.Infrastructure.Persistence;
-using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Integrations.Catalog;
 
@@ -76,7 +76,7 @@ internal static class CatalogMapping
 
     private static List<CatalogHonourDto> Honours(CatalogDocument document)
     {
-        var degrees = (document.Degrees ?? [])
+        var degrees = (document.PlastLevels ?? [])
             .OrderBy(degree => UladRank(degree.Ulad))
             .ThenBy(degree => degree.Order)
             .Select(degree => new CatalogHonourDto(

@@ -25,7 +25,7 @@ public static class PlastLevelRules
 
     /// <summary>
     /// The current ступінь's name: a старший пластун with a скоб from УПЮ is «ст. пл. скоб» or
-    /// «ст. пл. гетьм. скоб» (<see cref="PlastLevelDegreeRules.CarriedSkob"/>).
+    /// «ст. пл. гетьм. скоб» (<see cref="PlastLevelCatalogRules.CarriedSkob"/>).
     /// </summary>
     public static string Of(PlastLevel level, PlastLevel? carriedSkob) => (level, carriedSkob) switch
     {

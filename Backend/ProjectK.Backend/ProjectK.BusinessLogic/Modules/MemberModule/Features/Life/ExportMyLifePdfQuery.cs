@@ -149,7 +149,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
     private List<LifeStoryRowModel> LevelRows(IEnumerable<PlastLevelHistoryDto> levels)
     {
         var counted = levels.Where(l => !l.AwaitsConfirmation).OrderBy(l => l.DateAchieved).ToList();
-        var skob = PlastLevelDegreeRules.CarriedSkob(counted.Select(l => l.PlastLevel));
+        var skob = PlastLevelCatalogRules.CarriedSkob(counted.Select(l => l.PlastLevel));
         return counted.Select(level => LevelRow(level, skob)).ToList();
     }
 
@@ -161,7 +161,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
             : PlastLevelRules.Of(level.PlastLevel);
         if (level.PlastLevel == PlastLevel.Starshoplastun && carriedSkob is { } skob)
         {
-            title = $"{title} {PlastLevelDegreeRules.CarriedSkobName(skob, level.IsPlastunka)}";
+            title = $"{title} {PlastLevelCatalogRules.CarriedSkobName(skob, level.IsPlastunka)}";
         }
 
         return new LifeStoryRowModel(Day(level.DateAchieved), title, KurinBranchRules.Label(PlastLadderRules.BranchOf(level.PlastLevel)));

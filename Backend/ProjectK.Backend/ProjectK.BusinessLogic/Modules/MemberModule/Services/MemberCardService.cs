@@ -178,7 +178,7 @@ internal sealed class MemberCardService
         string? level = null;
         string? levelImage = null;
         if (fields.HasFlag(CardField.Level)
-            && await _members.GetCurrentDegreeAsync(memberKey, cancellationToken) is { } degree)
+            && await _members.GetCurrentPlastLevelAsync(memberKey, cancellationToken) is { } degree)
         {
             level = PlastLevelRules.Of(degree.Level, degree.CarriedSkob);
             levelImage = degree.CatalogId is { } id ? _honours.GetById(id)?.ImageUrl : null;

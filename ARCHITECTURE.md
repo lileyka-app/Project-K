@@ -293,7 +293,7 @@ BusinessLogic/Modules/<M>/
 
 | Код | Інтерфейс | Що це | Зараз ще |
 |---|---|---|---|
-| `PlastLevel` | ступінь | | `Degree` (`CurrentDegreeModel`, `CatalogDegree`) |
+| `PlastLevel` | ступінь | | `HonourKind.Degree` |
 | `Probe` | проба | `ProbeProgress`, `ProbePointDto` | |
 | `ProbeEdition` | редакція проб | місце людини в редакціях — `MemberProbeEditionModel` (`IsBound`) | |
 | `ThirdProbe` | третя проба | `ThirdProbeFile`, `ProbeProject` | |

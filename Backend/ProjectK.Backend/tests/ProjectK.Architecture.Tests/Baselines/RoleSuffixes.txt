@@ -9,10 +9,10 @@ CatalogAwardImages
 CatalogBadge
 CatalogCategory
 CatalogClient
-CatalogDegree
 CatalogDocument
 CatalogEdition
 CatalogImages
+CatalogPlastLevel
 CatalogProbe
 CatalogProbeSection
 CatalogRequirement

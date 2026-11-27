@@ -46,7 +46,7 @@ public interface IMemberModule
     /// The highest ступінь that counts for the person, with its catalogue entry; null without one. One that
     /// awaits the Звʼязковий's confirmation is left out, as in <see cref="GetLevelsAsync"/>.
     /// </summary>
-    Task<CurrentDegreeModel?> GetCurrentDegreeAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<CurrentPlastLevelModel?> GetCurrentPlastLevelAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The senior ступені these people entered for themselves that still wait for the Звʼязковий, in one

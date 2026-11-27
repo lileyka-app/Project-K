@@ -49,7 +49,7 @@ internal sealed class MemberDirectoryService
         return member?.PlastLevelHistory.Where(h => !h.AwaitsConfirmation).Select(h => h.PlastLevel).ToList() ?? [];
     }
 
-    public async Task<CurrentDegreeModel?> GetCurrentDegreeAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public async Task<CurrentPlastLevelModel?> GetCurrentPlastLevelAsync(Guid memberKey, CancellationToken cancellationToken = default)
     {
         var member = await _unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
         var counted = member?.PlastLevelHistory.Where(h => !h.AwaitsConfirmation).ToList() ?? [];
@@ -60,13 +60,13 @@ internal sealed class MemberDirectoryService
 
         var entry = counted.First(h => h.PlastLevel == highest);
         if (highest == PlastLevel.Starshoplastun
-            && PlastLevelDegreeRules.CarriedSkob(counted.Select(h => h.PlastLevel)) is { } skob)
+            && PlastLevelCatalogRules.CarriedSkob(counted.Select(h => h.PlastLevel)) is { } skob)
         {
             var skobEntry = counted.First(h => h.PlastLevel == skob);
-            return new CurrentDegreeModel(highest, PlastLevelDegreeRules.CatalogId(skob, skobEntry.IsPlastunka), skob);
+            return new CurrentPlastLevelModel(highest, PlastLevelCatalogRules.CatalogId(skob, skobEntry.IsPlastunka), skob);
         }
 
-        return new CurrentDegreeModel(highest, PlastLevelDegreeRules.CatalogId(highest, entry.IsPlastunka));
+        return new CurrentPlastLevelModel(highest, PlastLevelCatalogRules.CatalogId(highest, entry.IsPlastunka));
     }
 
     public Task<IReadOnlyCollection<WaitingLevelModel>> GetWaitingLevelsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default)
