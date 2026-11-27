@@ -19,9 +19,9 @@ internal sealed class DuesAccountRowService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKurinTagVisibility _tagVisibility;
-    private readonly IDuesKurinShapeService _shape;
+    private readonly IDuesKurinService _shape;
 
-    public DuesAccountRowService(IUnitOfWork unitOfWork, IKurinTagVisibility tagVisibility, IDuesKurinShapeService shape)
+    public DuesAccountRowService(IUnitOfWork unitOfWork, IKurinTagVisibility tagVisibility, IDuesKurinService shape)
     {
         _unitOfWork = unitOfWork;
         _tagVisibility = tagVisibility;
@@ -29,11 +29,11 @@ internal sealed class DuesAccountRowService
     }
 
     /// <summary>The kurin's tags and who carries them, cut to what the viewer may see; none with tags off.</summary>
-    public async Task<DuesTagLensModel> TagsAsync(Guid kurinKey, CancellationToken cancellationToken)
+    public async Task<DuesTagsModel> TagsAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
         if (!await _shape.TagsOnAsync(kurinKey, cancellationToken))
         {
-            return new DuesTagLensModel([], new Dictionary<Guid, IReadOnlyCollection<Guid>>(), (_, _) => false);
+            return new DuesTagsModel([], new Dictionary<Guid, IReadOnlyCollection<Guid>>(), (_, _) => false);
         }
 
         var shows = await _tagVisibility.ShowsTagsOfAsync(kurinKey, cancellationToken);
@@ -43,7 +43,7 @@ internal sealed class DuesAccountRowService
         var byMember = tags.Count == 0
             ? new Dictionary<Guid, IReadOnlyCollection<Guid>>()
             : await _shape.TagsByMemberAsync(kurinKey, cancellationToken);
-        return new DuesTagLensModel(tags, byMember, shows);
+        return new DuesTagsModel(tags, byMember, shows);
     }
 
     /// <summary>
@@ -54,11 +54,11 @@ internal sealed class DuesAccountRowService
     public static IReadOnlyList<DuesAccountDto> Map(
         IEnumerable<DuesAccountModel> accounts,
         Guid? groupKey,
-        DuesLedgerModel ledger,
+        KurinDuesModel ledger,
         DuesNamesModel names,
         IReadOnlyList<DuesConcessionGrant> grants,
         DuesQuarterModel current,
-        DuesTagLensModel tags)
+        DuesTagsModel tags)
     {
         return accounts
             .Where(a => a.GroupKey == groupKey && names.Memberships.ContainsKey(a.MembershipKey))

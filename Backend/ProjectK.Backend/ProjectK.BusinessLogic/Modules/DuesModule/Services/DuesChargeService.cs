@@ -37,10 +37,10 @@ internal sealed class DuesChargeService : IDuesChargeService
     private readonly IMembershipDirectory _memberships;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
-    private readonly IDuesKurinShapeService _shape;
+    private readonly IDuesKurinService _shape;
     private readonly DuesKraiService _krai;
 
-    public DuesChargeService(IUnitOfWork dues, IMembershipDirectory memberships, TimeProvider time, IKraiModule profiles, IDuesKurinShapeService shape, DuesKraiService krai)
+    public DuesChargeService(IUnitOfWork dues, IMembershipDirectory memberships, TimeProvider time, IKraiModule profiles, IDuesKurinService shape, DuesKraiService krai)
     {
         _dues = dues;
         _memberships = memberships;
@@ -191,7 +191,7 @@ internal sealed class DuesChargeService : IDuesChargeService
                     GroupKey = groupKey,
                     MembershipKey = membership.MembershipKey,
                     Quarter = quarter.Index,
-                    RateTagKey = pricing.IsSenior ? DuesLedgerModel.RateTagFor(pricing.Rates, tags, quarter) : null
+                    RateTagKey = pricing.IsSenior ? KurinDuesModel.RateTagFor(pricing.Rates, tags, quarter) : null
                 });
                 added = true;
             }
@@ -262,7 +262,7 @@ internal sealed class DuesChargeService : IDuesChargeService
     {
         // Whoever has left stays out: their tags are no longer read, and that must not move their debt.
         var members = memberships.Where(m => m.LeftAtUtc is null).ToDictionary(m => m.MembershipKey, m => m.MemberKey);
-        Guid? TagNow(DuesCharge charge) => DuesLedgerModel.RateTagFor(
+        Guid? TagNow(DuesCharge charge) => KurinDuesModel.RateTagFor(
             pricing.Rates,
             pricing.Tags.GetValueOrDefault(members[charge.MembershipKey]) ?? [],
             DuesQuarterModel.FromIndex(charge.Quarter));
@@ -274,7 +274,7 @@ internal sealed class DuesChargeService : IDuesChargeService
             return false;
         }
 
-        var ledger = new DuesLedgerModel(
+        var ledger = new KurinDuesModel(
             pricing.Rates,
             await _dues.GroupDuesRates.GetForKurinAsync(kurinKey, cancellationToken),
             await _dues.DuesConcessions.GetForKurinAsync(kurinKey, cancellationToken),

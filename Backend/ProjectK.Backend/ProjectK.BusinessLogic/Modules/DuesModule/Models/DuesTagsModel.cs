@@ -3,12 +3,12 @@ using ProjectK.Common.Dtos.DuesModule;
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Models;
 
 /// <summary>The kurin's tags and the ones on each person, as far as the viewer may see them.</summary>
-internal sealed class DuesTagLensModel
+internal sealed class DuesTagsModel
 {
     private readonly IReadOnlyDictionary<Guid, IReadOnlyCollection<Guid>> _byMember;
     private readonly Func<Guid?, Guid?, bool> _shows;
 
-    public DuesTagLensModel(IReadOnlyList<DuesTagDto> tags, IReadOnlyDictionary<Guid, IReadOnlyCollection<Guid>> byMember, Func<Guid?, Guid?, bool> shows)
+    public DuesTagsModel(IReadOnlyList<DuesTagDto> tags, IReadOnlyDictionary<Guid, IReadOnlyCollection<Guid>> byMember, Func<Guid?, Guid?, bool> shows)
     {
         All = tags;
         _byMember = byMember;

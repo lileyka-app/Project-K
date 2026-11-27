@@ -4,7 +4,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// What the dues module needs to know about a kurin's shape: whether it keeps its people in гуртки
 /// or each in the kurin's own box, and which tags they carry — the tags set a senior kurin's rates.
 /// </summary>
-internal interface IDuesKurinShapeService
+internal interface IDuesKurinService
 {
     /// <summary>A senior kurin (УСП, УПС) has no гуртки: every person has an account in the kurin's box.</summary>
     Task<bool> IsSeniorAsync(Guid kurinKey, CancellationToken cancellationToken = default);

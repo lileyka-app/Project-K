@@ -10,10 +10,10 @@ using ProjectK.Common.Rules.KraiModule;
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
 /// <summary>
-/// The край's own пільги. Rates as in <see cref="DuesLedgerTests"/>: 240 станиця (180 пільгова),
+/// The край's own пільги. Rates as in <see cref="KurinDuesModelTests"/>: 240 станиця (180 пільгова),
 /// 15 курінь, 45 гурток — 300 a quarter.
 /// </summary>
-public class DuesConcessionGrantLedgerTests
+public class DuesConcessionGrantKurinDuesTests
 {
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Group = Guid.NewGuid();
@@ -33,7 +33,7 @@ public class DuesConcessionGrantLedgerTests
     private readonly List<DuesCharge> _charges = [];
     private readonly List<DuesConcessionGrant> _grants = [];
 
-    private DuesLedgerModel Ledger() => new(_kurinRates, _groupRates, _concessions, _charges, [], _grants);
+    private KurinDuesModel Ledger() => new(_kurinRates, _groupRates, _concessions, _charges, [], _grants);
 
     private void Charge(params DuesQuarterModel[] quarters) =>
         _charges.AddRange(quarters.Select(q => new DuesCharge { KurinKey = Kurin, GroupKey = Group, MembershipKey = Youth, Quarter = q.Index }));

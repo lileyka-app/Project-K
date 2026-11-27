@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Tests.DuesModule;
 /// The money rules of the вкладка, one by one. Rates are the ones the гурток uses
 /// today: 240 станиця (180 пільгова), 15 курінь, 45 гурток — 300 a quarter.
 /// </summary>
-public class DuesLedgerTests
+public class KurinDuesModelTests
 {
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid GroupA = Guid.NewGuid();
@@ -35,7 +35,7 @@ public class DuesLedgerTests
     private readonly List<DuesCharge> _charges = [];
     private readonly List<DuesEntry> _entries = [];
 
-    private DuesLedgerModel Ledger() => new(_kurinRates, _groupRates, _concessions, _charges, _entries);
+    private KurinDuesModel Ledger() => new(_kurinRates, _groupRates, _concessions, _charges, _entries);
 
     private void Charge(Guid group, params DuesQuarterModel[] quarters) =>
         _charges.AddRange(quarters.Select(q => new DuesCharge { KurinKey = Kurin, GroupKey = group, MembershipKey = Youth, Quarter = q.Index }));

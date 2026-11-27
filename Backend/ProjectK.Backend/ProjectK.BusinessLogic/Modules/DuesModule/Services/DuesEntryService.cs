@@ -21,10 +21,10 @@ internal sealed class DuesEntryService
     private readonly IUnitOfWork _dues;
     private readonly IMembershipDirectory _memberships;
     private readonly IKraiModule _profiles;
-    private readonly IDuesKurinShapeService _shape;
+    private readonly IDuesKurinService _shape;
     private readonly DuesKraiService _krai;
 
-    public DuesEntryService(IUnitOfWork dues, IMembershipDirectory memberships, IKraiModule profiles, IDuesKurinShapeService shape, DuesKraiService krai)
+    public DuesEntryService(IUnitOfWork dues, IMembershipDirectory memberships, IKraiModule profiles, IDuesKurinService shape, DuesKraiService krai)
     {
         _dues = dues;
         _memberships = memberships;

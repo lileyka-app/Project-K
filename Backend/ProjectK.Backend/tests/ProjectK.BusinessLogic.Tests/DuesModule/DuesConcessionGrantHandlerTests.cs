@@ -59,7 +59,7 @@ public class DuesConcessionGrantHandlerTests
         groups.Setup(g => g.GetByKeyAsync(_group.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_group);
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.Groups).Returns(groups.Object);
-        return new DuesAccessService(uow.Object, _user.Object, Mock.Of<IDuesKurinShapeService>());
+        return new DuesAccessService(uow.Object, _user.Object, Mock.Of<IDuesKurinService>());
     }
 
     private IMembershipDirectory Memberships()

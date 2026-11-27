@@ -80,7 +80,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
         var grants = await _dues.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken);
         var names = await _names.LoadAsync(kurinKey, cancellationToken);
 
-        var ledger = new DuesLedgerModel(kurinRates, groupRates, concessions, charges, entries, grants);
+        var ledger = new KurinDuesModel(kurinRates, groupRates, concessions, charges, entries, grants);
         var accounts = ledger.Accounts();
         var krai = await _krai.ForKurinAsync(kurinKey, cancellationToken);
         var current = krai.QuarterOf(_time.GetUtcNow());

@@ -4,11 +4,11 @@ using ProjectK.Common.Rules.KurinModule;
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
 /// <inheritdoc />
-internal sealed class DuesKurinShapeService : IDuesKurinShapeService
+internal sealed class DuesKurinService : IDuesKurinService
 {
     private readonly IUnitOfWork _unitOfWork;
 
-    public DuesKurinShapeService(IUnitOfWork unitOfWork)
+    public DuesKurinService(IUnitOfWork unitOfWork)
     {
         _unitOfWork = unitOfWork;
     }

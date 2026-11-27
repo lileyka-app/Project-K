@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Tests.DuesModule;
 /// The УСП rate is 300 to the край (200 with a пільга) and 150 to the kurin (100); the rate for
 /// everyone else is 400 to the kurin.
 /// </summary>
-public class SeniorDuesLedgerTests
+public class SeniorKurinDuesModelTests
 {
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Usp = Guid.NewGuid();
@@ -26,7 +26,7 @@ public class SeniorDuesLedgerTests
     private readonly List<DuesCharge> _charges = [];
     private readonly List<DuesEntry> _entries = [];
 
-    public SeniorDuesLedgerTests()
+    public SeniorKurinDuesModelTests()
     {
         var everyone = new KurinDuesRate { KurinKey = Kurin, FromQuarter = Q1.Index };
         everyone.SetArticles([new KurinDuesArticle { Name = "Членська", Recipient = DuesRecipient.Kurin, Amount = 400, ReducedAmount = 300 }]);
@@ -39,7 +39,7 @@ public class SeniorDuesLedgerTests
         _rates.AddRange([everyone, usp]);
     }
 
-    private DuesLedgerModel Ledger() => new(_rates, [], _concessions, _charges, _entries);
+    private KurinDuesModel Ledger() => new(_rates, [], _concessions, _charges, _entries);
 
     private void Charge(Guid? tag, params DuesQuarterModel[] quarters) =>
         _charges.AddRange(quarters.Select(q => new DuesCharge { KurinKey = Kurin, MembershipKey = Person, Quarter = q.Index, RateTagKey = tag }));
@@ -147,10 +147,10 @@ public class SeniorDuesLedgerTests
         var upsRate = new KurinDuesRate { KurinKey = Kurin, TagKey = ups, FromQuarter = Q2.Index, KurinShare = 500 };
         var rates = _rates.Append(upsRate).ToList();
 
-        DuesLedgerModel.RateTagFor(rates, [Usp, ups], Q1).Should().Be(Usp);
-        DuesLedgerModel.RateTagFor(rates, [Usp, ups], Q2).Should().Be(ups);
-        DuesLedgerModel.RateTagFor(rates, [Guid.NewGuid()], Q2).Should().BeNull();
-        DuesLedgerModel.RateTagFor(rates, [], Q2).Should().BeNull();
+        KurinDuesModel.RateTagFor(rates, [Usp, ups], Q1).Should().Be(Usp);
+        KurinDuesModel.RateTagFor(rates, [Usp, ups], Q2).Should().Be(ups);
+        KurinDuesModel.RateTagFor(rates, [Guid.NewGuid()], Q2).Should().BeNull();
+        KurinDuesModel.RateTagFor(rates, [], Q2).Should().BeNull();
     }
 
     [Fact]
@@ -168,7 +168,7 @@ public class SeniorDuesLedgerTests
             FromQuarter = Q1.Index
         };
 
-        var quarter = new DuesLedgerModel(_rates, [], _concessions, _charges, _entries, [grant]).Accounts().Single().Quarters.Single();
+        var quarter = new KurinDuesModel(_rates, [], _concessions, _charges, _entries, [grant]).Accounts().Single().Quarters.Single();
 
         quarter.Charged.Total.Should().Be(150);
         quarter.ConcessionName.Should().Be("Багатодітна родина");

@@ -18,9 +18,9 @@ internal sealed class DuesAccessService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IDuesKurinShapeService _shape;
+    private readonly IDuesKurinService _shape;
 
-    public DuesAccessService(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IDuesKurinShapeService shape)
+    public DuesAccessService(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IDuesKurinService shape)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;

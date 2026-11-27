@@ -25,11 +25,11 @@ internal sealed class GetKraiConcessionReportQueryHandler
     : IRequestHandler<GetKraiConcessionReportQuery, ServiceResult<KraiConcessionReportDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly DuesLedgerService _ledgers;
+    private readonly KurinDuesService _ledgers;
     private readonly IKraiModule _profiles;
     private readonly TimeProvider _time;
 
-    public GetKraiConcessionReportQueryHandler(IUnitOfWork unitOfWork, DuesLedgerService ledgers, IKraiModule profiles, TimeProvider time)
+    public GetKraiConcessionReportQueryHandler(IUnitOfWork unitOfWork, KurinDuesService ledgers, IKraiModule profiles, TimeProvider time)
     {
         _unitOfWork = unitOfWork;
         _ledgers = ledgers;

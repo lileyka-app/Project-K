@@ -40,7 +40,7 @@ public class DuesChargeServiceTests
     private readonly List<DuesCharge> _elsewhere = [];
     private readonly List<MembershipDto> _history = [];
     private readonly Mock<IUnitOfWork> _dues = new();
-    private readonly Mock<IDuesKurinShapeService> _shape = new();
+    private readonly Mock<IDuesKurinService> _shape = new();
 
     // No row: the kurin pays наперед.
     private KurinDuesSettings? _settings;

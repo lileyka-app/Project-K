@@ -28,7 +28,7 @@ public class KurinDuesHandlerTests
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 10, 6, 12, 0, 0, TimeSpan.Zero));
     private readonly List<DuesEntry> _entries = [];
     private readonly Mock<IUnitOfWork> _dues = new();
-    private readonly Mock<IDuesKurinShapeService> _shape = new();
+    private readonly Mock<IDuesKurinService> _shape = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private string _upstream = KraiDuesRules.Stanytsia;
 
@@ -44,7 +44,7 @@ public class KurinDuesHandlerTests
         _user.SetupGet(u => u.KurinKey).Returns(Kurin);
     }
 
-    private DuesAccessService Access() => new(_dues.Object, _user.Object, Mock.Of<IDuesKurinShapeService>());
+    private DuesAccessService Access() => new(_dues.Object, _user.Object, Mock.Of<IDuesKurinService>());
 
     private IReadOnlyCollection<Guid> _collectorKurins = [Kurin];
 

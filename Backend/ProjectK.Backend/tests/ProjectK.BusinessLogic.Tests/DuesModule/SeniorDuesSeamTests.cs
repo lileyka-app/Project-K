@@ -51,7 +51,7 @@ public class SeniorDuesSeamTests
     [InlineData(false, false)]
     public async Task WithTheKurinsTagsOff_NobodyCarriesATagForTheRates(bool? stored, bool counted)
     {
-        var shape = new DuesKurinShapeService(Kurin(stored));
+        var shape = new DuesKurinService(Kurin(stored));
 
         var tags = await shape.TagsByMemberAsync(KurinKey);
 
@@ -62,7 +62,7 @@ public class SeniorDuesSeamTests
     private static readonly KurinMembershipModel Membership =
         new(Guid.NewGuid(), MemberKey, null, MembershipKind.Youth, new DateTime(2025, 1, 1), null);
 
-    private static DuesLedgerModel Ledger() => new(
+    private static KurinDuesModel Ledger() => new(
         [
             new KurinDuesRate { KurinKey = KurinKey, FromQuarter = Now.Index, KurinShare = 400 },
             new KurinDuesRate { KurinKey = KurinKey, TagKey = Tag, FromQuarter = Now.Index, KraiFull = 300, KurinShare = 150 }
@@ -88,7 +88,7 @@ public class SeniorDuesSeamTests
     public async Task TheRegister_NamesTheTagAQuarterIsPricedBy_OnlyWhereTheViewerSeesThePersonsTags(bool sees)
     {
         var ledger = Ledger();
-        var lens = new DuesTagLensModel([], new Dictionary<Guid, IReadOnlyCollection<Guid>> { [MemberKey] = [Tag] }, (_, _) => sees);
+        var lens = new DuesTagsModel([], new Dictionary<Guid, IReadOnlyCollection<Guid>> { [MemberKey] = [Tag] }, (_, _) => sees);
 
         var row = DuesAccountRowService.Map(ledger.Accounts(), null, ledger, await Names(), [], Now, lens).Single();
 
@@ -130,7 +130,7 @@ public class SeniorDuesSeamTests
 
         var handler = new GetMyDuesQueryHandler(
             new CurrentMemberService(user.Object, members.Object, memberships.Object),
-            new DuesLedgerService(dues.Object, Mock.Of<IDuesChargeService>()),
+            new KurinDuesService(dues.Object, Mock.Of<IDuesChargeService>()),
             user.Object,
             new FixedTimeProvider(new DateTimeOffset(2026, 5, 10, 12, 0, 0, TimeSpan.Zero)),
             Mock.Of<IKraiModule>(), new DuesKraiService(Mock.Of<IKraiModule>()));

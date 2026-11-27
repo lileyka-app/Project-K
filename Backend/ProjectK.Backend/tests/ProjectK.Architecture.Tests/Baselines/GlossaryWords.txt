@@ -26,11 +26,7 @@ CompositePhotoReferenceReader
 CorrectArchivedMembershipRequest
 DuesAccessService
 DuesAccountRowService
-DuesKurinShapeService
-DuesLedgerModel
-DuesLedgerService
 DuesNamesModel
-DuesTagLensModel
 DuplicateRowException
 GetKraiNamesQuery
 GetKraiNamesQueryHandler
@@ -46,7 +42,6 @@ IAccessContextService
 IAccessSnapshotService
 IAgendaAccessService
 ICalendarFeedStore
-IDuesKurinShapeService
 IKurinAccessPolicyReader
 IKurinDirectory
 IKurinFounderWriter

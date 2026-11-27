@@ -30,7 +30,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
     private readonly IResourceAccessService _resourceAccess;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
-    private readonly IDuesKurinShapeService _shape;
+    private readonly IDuesKurinService _shape;
     private readonly DuesAccountRowService _rows;
     private readonly DuesNameService _names;
     private readonly DuesKraiService _krai;
@@ -44,7 +44,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         IResourceAccessService resourceAccess,
         TimeProvider time,
         IKraiModule profiles,
-        IDuesKurinShapeService shape,
+        IDuesKurinService shape,
         DuesAccountRowService rows, DuesNameService names, DuesKraiService krai)
     {
         _access = access;
@@ -81,7 +81,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         var groupNames = (await _unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
             .ToDictionary(g => g.GroupKey, g => g.Name);
 
-        var ledger = new DuesLedgerModel(rates, groupRates, concessions, charges, entries, grants);
+        var ledger = new KurinDuesModel(rates, groupRates, concessions, charges, entries, grants);
         // Memberships the kurin no longer has are removed people; see GetGroupDuesQuery.
         var accounts = ledger.Accounts().Where(a => names.Memberships.ContainsKey(a.MembershipKey)).ToList();
         var kurinBox = ledger.KurinCashBox(accounts);

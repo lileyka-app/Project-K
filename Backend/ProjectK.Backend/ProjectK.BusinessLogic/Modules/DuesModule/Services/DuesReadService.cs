@@ -12,12 +12,12 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// </remarks>
 internal sealed class DuesReadService
 {
-    private readonly DuesLedgerService _ledgers;
+    private readonly KurinDuesService _ledgers;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
     private readonly DuesKraiService _krai;
 
-    public DuesReadService(DuesLedgerService ledgers, TimeProvider time, IKraiModule profiles, DuesKraiService krai)
+    public DuesReadService(KurinDuesService ledgers, TimeProvider time, IKraiModule profiles, DuesKraiService krai)
     {
         _ledgers = ledgers;
         _time = time;

@@ -26,7 +26,7 @@ public sealed record GetMemberDuesQuery(Guid MemberKey) : IRequest<ServiceResult
 internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQuery, ServiceResult<MemberDuesDto>>
 {
     private const int RecentEntries = 8;
-    private readonly DuesLedgerService _ledgers;
+    private readonly KurinDuesService _ledgers;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
     private readonly IMemberModule _members;
@@ -38,7 +38,7 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
     private readonly DuesKraiService _krai;
 
     public GetMemberDuesQueryHandler(
-        DuesLedgerService ledgers,
+        KurinDuesService ledgers,
         IUnitOfWork unitOfWork,
         IMembershipDirectory memberships,
         IMemberModule members,

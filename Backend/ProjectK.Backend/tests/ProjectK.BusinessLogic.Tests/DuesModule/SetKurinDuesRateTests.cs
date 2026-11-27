@@ -24,7 +24,7 @@ public class SetKurinDuesRateTests
     private static readonly DuesQuarterModel Q2 = new(2026, 2);
 
     private readonly List<KurinDuesRate> _rates = [];
-    private readonly Mock<IDuesKurinShapeService> _shape = new();
+    private readonly Mock<IDuesKurinService> _shape = new();
     private readonly Mock<ProjectK.Common.Contracts.Shared.IUnitOfWork> _unitOfWork = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly Mock<IDuesChargeService> _accrual = new();

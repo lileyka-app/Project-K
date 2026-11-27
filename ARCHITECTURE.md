@@ -138,9 +138,8 @@ BusinessLogic/Modules/<M>/
 `internal`. Що в кожному файлі й що кому можна — у [CONTRIBUTING.md](CONTRIBUTING.md#шаблон-модуля).
 Еталоном переходу є `ScoreModule`: решта модулів переїжджає так само, як він.
 
-Сьогодні модулі ще мають `Events/` замість `EventHandlers/`, а `Services/` тримає все разом:
-`…Service`, `…Reader`, `…Writer`, `<M>Access`, `…Trail`, `…Rules`, `…Names` і доменні іменники
-(`DuesLedger`). Кожен з них іде в `Services/`, `Rules/` чи `Models/` у фазі свого модуля; `ScoreModule` уже переведено.
+Так розкладено кожен модуль з фази 7 плану ARCH: теки `Events/` і змішаних `Services/`, де жили
+`…Reader`, `…Writer`, `<M>Access` і доменні іменники, більше немає.
 
 ### Межі модулів
 

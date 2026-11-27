@@ -18,11 +18,11 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 internal sealed class DuesLeavingQuarterEventHandler : INotificationHandler<DomainEventNotification<MembershipLeft>>
 {
     private readonly IUnitOfWork _dues;
-    private readonly DuesLedgerService _ledgers;
+    private readonly KurinDuesService _ledgers;
     private readonly IKraiModule _profiles;
     private readonly DuesKraiService _krai;
 
-    public DuesLeavingQuarterEventHandler(IUnitOfWork dues, DuesLedgerService ledgers, IKraiModule profiles, DuesKraiService krai)
+    public DuesLeavingQuarterEventHandler(IUnitOfWork dues, KurinDuesService ledgers, IKraiModule profiles, DuesKraiService krai)
     {
         _dues = dues;
         _ledgers = ledgers;

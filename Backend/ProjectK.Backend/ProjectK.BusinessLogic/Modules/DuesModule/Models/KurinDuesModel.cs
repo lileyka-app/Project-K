@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Models;
 /// is owed on at once.</item>
 /// </list>
 /// </summary>
-internal sealed class DuesLedgerModel
+internal sealed class KurinDuesModel
 {
     private readonly IReadOnlyList<KurinDuesRate> _kurinRates;
     private readonly ILookup<Guid, GroupDuesRate> _groupRates;
@@ -25,7 +25,7 @@ internal sealed class DuesLedgerModel
     private readonly IReadOnlyList<DuesCharge> _charges;
     private readonly IReadOnlyList<DuesEntry> _entries;
 
-    public DuesLedgerModel(
+    public KurinDuesModel(
         IEnumerable<KurinDuesRate> kurinRates,
         IEnumerable<GroupDuesRate> groupRates,
         IEnumerable<DuesConcession> concessions,

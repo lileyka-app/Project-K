@@ -19,13 +19,13 @@ public sealed record GetMyDuesQuery : IRequest<ServiceResult<IReadOnlyList<MyDue
 internal sealed class GetMyDuesQueryHandler : IRequestHandler<GetMyDuesQuery, ServiceResult<IReadOnlyList<MyDuesDto>>>
 {
     private readonly ICurrentMember _me;
-    private readonly DuesLedgerService _ledgers;
+    private readonly KurinDuesService _ledgers;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly IKraiModule _profiles;
     private readonly DuesKraiService _krai;
 
-    public GetMyDuesQueryHandler(ICurrentMember me, DuesLedgerService ledgers, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, DuesKraiService krai)
+    public GetMyDuesQueryHandler(ICurrentMember me, KurinDuesService ledgers, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, DuesKraiService krai)
     {
         _me = me;
         _ledgers = ledgers;
