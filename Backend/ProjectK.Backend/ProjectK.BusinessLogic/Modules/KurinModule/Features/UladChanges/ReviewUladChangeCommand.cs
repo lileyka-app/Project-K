@@ -12,7 +12,7 @@ using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
-namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.UladChanges;
 
 /// <summary>
 /// An administrator settles a kurin's request to change its гілки. Approving gives the kurin exactly

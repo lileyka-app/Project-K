@@ -12,7 +12,7 @@ using ProjectK.Common.Options.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
 
-namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.UladChanges;
 
 /// <summary>
 /// A senior kurin asks the administrators to change its гілки to the ones named here. A kurin keeps

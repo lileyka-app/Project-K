@@ -8,7 +8,7 @@ using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 
-namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.UladChanges;
 
 /// <summary>The administrators' inbox beside the applications: every request still waiting and the latest settled ones, newest first.</summary>
 public sealed record GetUladChangesQuery : IRequest<ServiceResult<IReadOnlyList<UladChangeDto>>>;

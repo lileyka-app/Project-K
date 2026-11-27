@@ -2,7 +2,7 @@ using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 
-namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.UladChanges;
 
 /// <summary>A kurin's request to change its гілки, as the kurin and the administrator read it.</summary>
 internal static class UladChangeMapping

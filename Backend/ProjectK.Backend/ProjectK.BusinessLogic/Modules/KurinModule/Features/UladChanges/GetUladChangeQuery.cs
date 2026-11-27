@@ -7,7 +7,7 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
-namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.BranchRequest;
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.UladChanges;
 
 /// <summary>The request one kurin is waiting on, if any; read by its settings.</summary>
 public sealed record GetUladChangeQuery(Guid KurinKey) : IRequest<ServiceResult<UladChangeDto?>>;
