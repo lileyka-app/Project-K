@@ -25,7 +25,6 @@ internal sealed class DecideMembershipTransferCommandHandler : IRequestHandler<D
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
     private readonly MembershipMoveService _moves;
-    private readonly MembershipTransferOptionsService _routing;
     private readonly IDomainEventPublisher _events;
     private readonly ICurrentUserContext _currentUser;
     private readonly IIdentityModule _identity;
@@ -35,7 +34,6 @@ internal sealed class DecideMembershipTransferCommandHandler : IRequestHandler<D
         IUnitOfWork unitOfWork,
         IMemberModule members,
         MembershipMoveService moves,
-        MembershipTransferOptionsService routing,
         IDomainEventPublisher events,
         ICurrentUserContext currentUser,
         IIdentityModule accessChanges,
@@ -44,7 +42,6 @@ internal sealed class DecideMembershipTransferCommandHandler : IRequestHandler<D
         _unitOfWork = unitOfWork;
         _members = members;
         _moves = moves;
-        _routing = routing;
         _events = events;
         _currentUser = currentUser;
         _identity = accessChanges;
@@ -89,7 +86,7 @@ internal sealed class DecideMembershipTransferCommandHandler : IRequestHandler<D
             }
 
             // A senior kurin takes nobody still in УПЮ — asked before that rule, or a ступінь withdrawn since.
-            var route = await _routing.ResolveAsync(asked.MemberKey, asked.ToKurinKey, cancellationToken);
+            var route = await _moves.RouteAsync(asked.MemberKey, asked.ToKurinKey, cancellationToken);
             if (route.StillYouth)
             {
                 asked.Lapse(now);

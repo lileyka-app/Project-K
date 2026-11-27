@@ -127,8 +127,6 @@ public static class DependencyInjection
         services.AddScoped<MemberProbeSequenceService>();
         services.AddScoped<IMemberProbeSequenceService>(sp => sp.GetRequiredService<MemberProbeSequenceService>());
         services.AddScoped<IProbesAndBadgesAccessService, ProbesAndBadgesAccessService>();
-        services.AddScoped<ThirdProbeFileService>();
-        services.AddScoped<CampCertificateService>();
         services.AddScoped<IThirdProbeService, ThirdProbeService>();
         services.AddScoped<IGroupProbeEditionService, GroupProbeEditionService>();
         services.AddScoped<BadgeDutyService>();
@@ -186,11 +184,8 @@ public static class DependencyInjection
         services.AddScoped<IOfficeService, OfficeService>();
         services.AddScoped<IKurinFounderService, KurinFounderService>();
         services.AddScoped<MembershipMoveService>();
-        services.AddScoped<MembershipTransferOptionsService>();
-        services.AddScoped<ArchiveScopeService>();
+        services.AddScoped<ArchiveService>();
         services.AddSingleton<ArchiveDangerZoneStoreService>();
-        services.AddScoped<ArchiveDangerZoneService>();
-        services.AddScoped<ArchiveDeletionService>();
     }
 
     /// <summary>

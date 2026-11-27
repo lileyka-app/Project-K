@@ -58,7 +58,7 @@ public class MembershipJournalTests
         new(_unitOfWork.Object, Mock.Of<IDomainEventPublisher>(), Mock.Of<IIdentityModule>(), _members.Object, _journal.Audit, _currentUser.Object);
 
     private LeaveKurinCommandHandler Leave() =>
-        new(_unitOfWork.Object, Mock.Of<IIdentityModule>(), _members.Object, new MembershipMoveService(_unitOfWork.Object, _journal.Audit, Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesModule>(), TimeProvider.System), _currentUser.Object);
+        new(_unitOfWork.Object, Mock.Of<IIdentityModule>(), _members.Object, new MembershipMoveService(_unitOfWork.Object, _journal.Audit, Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesModule>(), TimeProvider.System, Mock.Of<IMemberModule>()), _currentUser.Object);
 
     private void SignedInAsThem()
     {

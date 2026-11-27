@@ -19,13 +19,13 @@ internal sealed class GetFormerStandingQueryHandler
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUser;
-    private readonly MembershipTransferOptionsService _routing;
+    private readonly MembershipMoveService _moves;
 
-    public GetFormerStandingQueryHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, MembershipTransferOptionsService routing)
+    public GetFormerStandingQueryHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, MembershipMoveService moves)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
-        _routing = routing;
+        _moves = moves;
     }
 
     public async Task<ServiceResult<IReadOnlyList<FormerMemberStandingDto>>> Handle(GetFormerStandingQuery request, CancellationToken cancellationToken)
@@ -53,7 +53,7 @@ internal sealed class GetFormerStandingQueryHandler
                 standsIn.Add(kurin);
             }
 
-            result.Add(new FormerMemberStandingDto(person, standsIn, await _routing.GetOptionsAsync(person.MemberKey, request.KurinKey, cancellationToken)));
+            result.Add(new FormerMemberStandingDto(person, standsIn, await _moves.TransferOptionsAsync(person.MemberKey, request.KurinKey, cancellationToken)));
         }
 
         return new ServiceResult<IReadOnlyList<FormerMemberStandingDto>>(ResultType.Success, result);

@@ -15,7 +15,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer
 
 /// <summary>
 /// The asking kurin's Звʼязковий asks for a person — by the code the person handed over, or by key
-/// for someone who once stood in the asking kurin. Who answers is <see cref="MembershipTransferOptionsService"/>'s:
+/// for someone who once stood in the asking kurin. Who answers is <see cref="MembershipMoveService"/>'s:
 /// the Звʼязковий of a kurin of the same line, the person themself across the youth and senior lines,
 /// or nobody when they are taken in at once.
 /// </summary>
@@ -48,7 +48,6 @@ internal sealed class CreateMembershipTransferCommandHandler
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
     private readonly MembershipMoveService _moves;
-    private readonly MembershipTransferOptionsService _routing;
     private readonly IDomainEventPublisher _events;
     private readonly ICurrentUserContext _currentUser;
     private readonly IIdentityModule _identity;
@@ -58,7 +57,6 @@ internal sealed class CreateMembershipTransferCommandHandler
         IUnitOfWork unitOfWork,
         IMemberModule members,
         MembershipMoveService moves,
-        MembershipTransferOptionsService routing,
         IDomainEventPublisher events,
         ICurrentUserContext currentUser,
         IIdentityModule accessChanges,
@@ -67,7 +65,6 @@ internal sealed class CreateMembershipTransferCommandHandler
         _unitOfWork = unitOfWork;
         _members = members;
         _moves = moves;
-        _routing = routing;
         _events = events;
         _currentUser = currentUser;
         _identity = accessChanges;
@@ -96,7 +93,7 @@ internal sealed class CreateMembershipTransferCommandHandler
                 ResultType.Conflict, KurinErrors.AlreadyAMember, "They already belong to this kurin.");
         }
 
-        var route = await _routing.ResolveAsync(person.MemberKey, request.ToKurinKey, cancellationToken);
+        var route = await _moves.RouteAsync(person.MemberKey, request.ToKurinKey, cancellationToken);
         if (route.StillYouth)
         {
             return ServiceResult<MembershipTransferSentDto>.Failure(

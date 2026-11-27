@@ -96,15 +96,13 @@ public class MembershipTransferTests
         return membership;
     }
 
-    private MembershipMoveService Moves() => new(_unitOfWork.Object, _journal.Audit, _events.Object, _dues.Object, _time);
+    private MembershipMoveService Moves() => new(_unitOfWork.Object, _journal.Audit, _events.Object, _dues.Object, _time, _members.Object);
 
     private CreateMembershipTransferCommandHandler Create() =>
-        new(_unitOfWork.Object, _members.Object, Moves(), Routing(), _events.Object, _user.Object, Mock.Of<IIdentityModule>(), _time);
-
-    private MembershipTransferOptionsService Routing() => new(_unitOfWork.Object, _members.Object);
+        new(_unitOfWork.Object, _members.Object, Moves(), _events.Object, _user.Object, Mock.Of<IIdentityModule>(), _time);
 
     private DecideMembershipTransferCommandHandler Decide() =>
-        new(_unitOfWork.Object, _members.Object, Moves(), Routing(), _events.Object, _user.Object, Mock.Of<IIdentityModule>(), _time);
+        new(_unitOfWork.Object, _members.Object, Moves(), _events.Object, _user.Object, Mock.Of<IIdentityModule>(), _time);
 
     private MembershipTransfer Asked(MembershipTransferKind kind, DateTime? expires = null, Guid? by = null)
     {
@@ -417,7 +415,7 @@ public class MembershipTransferTests
         _unitOfWork.SetupGet(u => u.Kurins).Returns(Mock.Of<IKurinRepository>(r =>
             r.GetByKeyAsync(_kurinA, It.IsAny<CancellationToken>()) == Task.FromResult<Kurin?>(new Kurin(1))));
 
-        var result = await new GetFormerStandingQueryHandler(_unitOfWork.Object, _user.Object, Routing()).Handle(new GetFormerStandingQuery(_kurinB), default);
+        var result = await new GetFormerStandingQueryHandler(_unitOfWork.Object, _user.Object, Moves()).Handle(new GetFormerStandingQuery(_kurinB), default);
 
         result.Data!.Should().HaveCount(2);
         result.Data![0].StandsIn.Should().ContainSingle().Which.Number.Should().Be(1);
@@ -429,7 +427,7 @@ public class MembershipTransferTests
     {
         ActingIn(_kurinA);
 
-        var result = await new GetFormerStandingQueryHandler(_unitOfWork.Object, _user.Object, Routing()).Handle(new GetFormerStandingQuery(_kurinB), default);
+        var result = await new GetFormerStandingQueryHandler(_unitOfWork.Object, _user.Object, Moves()).Handle(new GetFormerStandingQuery(_kurinB), default);
 
         result.Type.Should().Be(ResultType.Forbidden);
     }
@@ -502,10 +500,10 @@ public class MembershipTransferTests
         Senior(_kurinB);
         StandsIn(_kurinA);
 
-        (await Routing().GetOptionsAsync(_person, _kurinB, default)).StillYouth.Should().BeTrue();
+        (await Moves().TransferOptionsAsync(_person, _kurinB, default)).StillYouth.Should().BeTrue();
 
         HoldsASeniorLevel();
-        (await Routing().GetOptionsAsync(_person, _kurinB, default)).StillYouth.Should().BeFalse();
+        (await Moves().TransferOptionsAsync(_person, _kurinB, default)).StillYouth.Should().BeFalse();
     }
 
     [Fact]
@@ -606,7 +604,7 @@ public class MembershipTransferTests
         ActingIn(_kurinB);
         StandsIn(_kurinA);
 
-        var offer = await Routing().GetOptionsAsync(_person, _kurinB, default);
+        var offer = await Moves().TransferOptionsAsync(_person, _kurinB, default);
         offer.TransferAllowed.Should().BeTrue();
         offer.AlongsideAllowed.Should().BeFalse();
 
@@ -621,7 +619,7 @@ public class MembershipTransferTests
         Senior(_kurinA);
         StandsIn(_kurinA);
 
-        (await Routing().GetOptionsAsync(_person, _kurinB, default)).AlongsideAllowed.Should().BeTrue();
+        (await Moves().TransferOptionsAsync(_person, _kurinB, default)).AlongsideAllowed.Should().BeTrue();
     }
 
     [Fact]
@@ -672,7 +670,7 @@ public class MembershipTransferTests
     }
 
     private AnswerMyMembershipTransferCommandHandler Answer() =>
-        new(_unitOfWork.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()), Moves(), Routing(), _events.Object, _user.Object, Mock.Of<IIdentityModule>(), _time);
+        new(_unitOfWork.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()), Moves(), _events.Object, _user.Object, Mock.Of<IIdentityModule>(), _time);
 
     [Fact]
     public async Task AcceptingAnInvitation_AddsAMembership_AndClosesNothing()

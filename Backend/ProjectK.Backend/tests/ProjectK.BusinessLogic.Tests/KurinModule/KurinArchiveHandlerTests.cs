@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Moq;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
@@ -40,7 +41,7 @@ public class KurinArchiveHandlerTests
     private readonly FixedTimeProvider _time = new(Now);
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly Mock<IIdentityModule> _permissions = new();
-    private readonly Mock<IIdentityModule> _reauth = new();
+    private readonly Mock<IReauthenticationService> _reauth = new();
     private readonly Mock<IResourceScopeRepository> _scopes = ScopeFacts.Repository();
     private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IJwtService> _jwt = new();
@@ -88,11 +89,16 @@ public class KurinArchiveHandlerTests
         }
     }
 
-    private ArchiveScopeService Reach() => new(_user.Object, IdentityDoor.Over(_permissions.Object, scopes: ScopeFacts.Reader(_scopes.Object)), UnitOfWorks.WithScopes(_scopes.Object), new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()));
-    private ArchiveDangerZoneService Zone() => new(_zones, _jwt.Object, _reauth.Object, _user.Object, _time);
-    private ArchiveDeletionService Gate() => new(Reach(), Zone(), _user.Object, _audit.Object);
+    private ArchiveService Archive() => new(
+        _user.Object,
+        IdentityDoor.Over(_permissions.Object, scopes: ScopeFacts.Reader(_scopes.Object), reauthentication: _reauth.Object),
+        new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()),
+        _zones,
+        _jwt.Object,
+        _audit.Object,
+        _time);
 
-    private string OpenZone() => Zone().Open(_userKey, _kurinKey, Stamp).Ticket;
+    private string OpenZone() => Archive().OpenZone(_userKey, _kurinKey, Stamp).Ticket;
 
     private static ArchivedOfficeModel FormerOffice(Guid? memberKey = null, Guid? groupKey = null, DateOnly? end = null) => new(
         Guid.NewGuid(),
@@ -106,7 +112,7 @@ public class KurinArchiveHandlerTests
         groupKey is null ? null : "Соколи",
         false);
 
-    private DeleteArchivedOfficeCommandHandler DeleteOffice() => new(_unitOfWork.Object, _members.Object, Gate(), _audit.Object);
+    private DeleteArchivedOfficeCommandHandler DeleteOffice() => new(_unitOfWork.Object, _members.Object, Archive(), _audit.Object);
 
     [Fact]
     public async Task Deleting_WithoutTheZone_IsRefused()
@@ -130,7 +136,7 @@ public class KurinArchiveHandlerTests
         var result = await DeleteOffice().Handle(new DeleteArchivedOfficeCommand(_kurinKey, office.HistoryKey, OpenZone()), default);
 
         result.Type.Should().Be(ResultType.Success);
-        result.Data!.DeletionsLeft.Should().Be(ArchiveDangerZoneService.Deletions - 1);
+        result.Data!.DeletionsLeft.Should().Be(ArchiveService.Deletions - 1);
         _archive.Verify(a => a.RemoveOfficeAsync(office.HistoryKey, It.IsAny<CancellationToken>()), Times.Once);
         var entry = _journal.Should().ContainSingle().Subject;
         entry.Action.Should().Be(JournalActionRules.Archive.OfficeDeleted);
@@ -165,25 +171,25 @@ public class KurinArchiveHandlerTests
     public async Task TheZone_DoesNotCarryToAnotherKurin_OrPastAPasswordChange_OrPastItsEnd()
     {
         var ticket = OpenZone();
-        var zone = Zone();
-        (await zone.CheckAsync(ticket, _kurinKey, default)).Should().NotBeNull();
+        var zone = Archive();
+        (await zone.CheckZoneAsync(ticket, _kurinKey, default)).Should().NotBeNull();
 
-        (await zone.CheckAsync(ticket, Guid.NewGuid(), default)).Should().BeNull();
+        (await zone.CheckZoneAsync(ticket, Guid.NewGuid(), default)).Should().BeNull();
 
         _reauth.Setup(r => r.GetSecurityStampAsync(_userKey, It.IsAny<CancellationToken>())).ReturnsAsync("stamp-2");
-        (await zone.CheckAsync(ticket, _kurinKey, default)).Should().BeNull();
+        (await zone.CheckZoneAsync(ticket, _kurinKey, default)).Should().BeNull();
 
         _reauth.Setup(r => r.GetSecurityStampAsync(_userKey, It.IsAny<CancellationToken>())).ReturnsAsync(Stamp);
-        _time.Advance(ArchiveDangerZoneService.Lifetime);
-        (await zone.CheckAsync(ticket, _kurinKey, default)).Should().BeNull();
-        zone.Close(_userKey, _kurinKey).Should().BeTrue("a zone that ran out of time is journalled as such");
+        _time.Advance(ArchiveService.Lifetime);
+        (await zone.CheckZoneAsync(ticket, _kurinKey, default)).Should().BeNull();
+        zone.CloseZone(_userKey, _kurinKey).Should().BeTrue("a zone that ran out of time is journalled as such");
     }
 
     [Fact]
     public async Task TheTenthDeletion_EndsTheZone()
     {
         var ticket = OpenZone();
-        for (var i = 0; i < ArchiveDangerZoneService.Deletions; i++)
+        for (var i = 0; i < ArchiveService.Deletions; i++)
         {
             var office = FormerOffice();
             _archive.Setup(a => a.FindOfficeAsync(_kurinKey, office.HistoryKey, It.IsAny<CancellationToken>())).ReturnsAsync(office);
@@ -205,7 +211,7 @@ public class KurinArchiveHandlerTests
         _reauth.Setup(r => r.VerifyAsync(_userKey, "nope", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ReauthenticationModel(ReauthenticationOutcome.Wrong, ReauthenticationMethod.Password));
         var events = new Mock<IDomainEventPublisher>();
-        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()), _audit.Object, events.Object);
+        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Archive(), IdentityDoor.Over(_permissions.Object, reauthentication: _reauth.Object), _user.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()), _audit.Object, events.Object);
 
         var result = await handler.Handle(new EnterArchiveDangerZoneCommand(_kurinKey, "nope", null), default);
 
@@ -222,13 +228,13 @@ public class KurinArchiveHandlerTests
         _reauth.Setup(r => r.VerifyAsync(_userKey, "right", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ReauthenticationModel(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, Stamp));
         var events = new Mock<IDomainEventPublisher>();
-        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()), _audit.Object, events.Object);
+        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Archive(), IdentityDoor.Over(_permissions.Object, reauthentication: _reauth.Object), _user.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()), _audit.Object, events.Object);
 
         var result = await handler.Handle(new EnterArchiveDangerZoneCommand(_kurinKey, "right", null), default);
 
         result.Type.Should().Be(ResultType.Success);
-        result.Data!.DeletionsLeft.Should().Be(ArchiveDangerZoneService.Deletions);
-        result.Data.ExpiresAtUtc.Should().Be(Now.UtcDateTime.Add(ArchiveDangerZoneService.Lifetime));
+        result.Data!.DeletionsLeft.Should().Be(ArchiveService.Deletions);
+        result.Data.ExpiresAtUtc.Should().Be(Now.UtcDateTime.Add(ArchiveService.Lifetime));
         _journal.Should().ContainSingle(entry => entry.Action == JournalActionRules.Archive.DangerZoneEntered);
         events.Verify(e => e.PublishAsync(It.Is<ArchiveDangerZoneEntered>(raised => raised.KurinKey == _kurinKey), It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -240,14 +246,14 @@ public class KurinArchiveHandlerTests
         _reauth.Setup(r => r.VerifyAsync(_userKey, "right", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ReauthenticationModel(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, Stamp, "Олена Адмін"));
         var events = new Mock<IDomainEventPublisher>();
-        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Reach(), Zone(), _reauth.Object, _user.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()), _audit.Object, events.Object);
+        var handler = new EnterArchiveDangerZoneCommandHandler(_unitOfWork.Object, Archive(), IdentityDoor.Over(_permissions.Object, reauthentication: _reauth.Object), _user.Object, new CurrentMemberService(_user.Object, _members.Object, Mock.Of<IKurinModule>()), _audit.Object, events.Object);
 
         await handler.Handle(new EnterArchiveDangerZoneCommand(_kurinKey, "right", null), default);
 
         events.Verify(e => e.PublishAsync(It.Is<ArchiveDangerZoneEntered>(raised => raised.ActorName == "Олена Адмін"), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    private CorrectArchivedOfficeCommandHandler CorrectOffice() => new(_unitOfWork.Object, Reach(), _audit.Object);
+    private CorrectArchivedOfficeCommandHandler CorrectOffice() => new(_unitOfWork.Object, Archive(), _audit.Object);
 
     [Fact]
     public async Task ACurrentHolding_IsNotCorrectedInTheArchive()
@@ -303,8 +309,8 @@ public class KurinArchiveHandlerTests
         new DateTime(2019, 9, 1, 0, 0, 0, DateTimeKind.Utc),
         new DateTime(2023, 6, 30, 0, 0, 0, DateTimeKind.Utc));
 
-    private DeleteArchivedMembershipCommandHandler DeleteMembership() => new(_unitOfWork.Object, _members.Object, Gate(), _audit.Object, _dues.Object, _events.Object);
-    private CorrectArchivedMembershipCommandHandler CorrectMembership() => new(_unitOfWork.Object, _members.Object, Reach(), _audit.Object, _dues.Object);
+    private DeleteArchivedMembershipCommandHandler DeleteMembership() => new(_unitOfWork.Object, _members.Object, Archive(), _audit.Object, _dues.Object, _events.Object);
+    private CorrectArchivedMembershipCommandHandler CorrectMembership() => new(_unitOfWork.Object, _members.Object, Archive(), _audit.Object, _dues.Object);
 
     [Fact]
     public async Task AMembershipWithDues_IsNotDeleted()

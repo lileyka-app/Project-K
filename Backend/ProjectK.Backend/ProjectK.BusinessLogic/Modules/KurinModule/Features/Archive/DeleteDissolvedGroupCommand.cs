@@ -20,19 +20,19 @@ public sealed record DeleteDissolvedGroupCommand(Guid KurinKey, Guid GroupKey, s
 internal sealed class DeleteDissolvedGroupCommandHandler : IRequestHandler<DeleteDissolvedGroupCommand, ServiceResult<ArchiveDeletionDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveDeletionService _gate;
+    private readonly ArchiveService _archive;
     private readonly IJournalModule _audit;
 
-    public DeleteDissolvedGroupCommandHandler(IUnitOfWork unitOfWork, ArchiveDeletionService gate, IJournalModule audit)
+    public DeleteDissolvedGroupCommandHandler(IUnitOfWork unitOfWork, ArchiveService archive, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
-        _gate = gate;
+        _archive = archive;
         _audit = audit;
     }
 
     public async Task<ServiceResult<ArchiveDeletionDto>> Handle(DeleteDissolvedGroupCommand request, CancellationToken cancellationToken)
     {
-        var (pass, refusal) = await _gate.OpenAsync(request.KurinKey, request.Ticket, cancellationToken);
+        var (pass, refusal) = await _archive.PassAsync(request.KurinKey, request.Ticket, cancellationToken);
         if (pass is null)
         {
             return refusal!;
@@ -44,9 +44,9 @@ internal sealed class DeleteDissolvedGroupCommandHandler : IRequestHandler<Delet
             return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such dissolved гурток in this kurin.");
         }
 
-        if (await _gate.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
+        if (await _archive.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
         {
-            return ArchiveDeletionService.Closed();
+            return ArchiveService.Closed();
         }
 
         var holdings = await _unitOfWork.Archive.RemoveDissolvedGroupAsync(group.GroupKey, cancellationToken);

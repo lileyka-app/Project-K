@@ -23,20 +23,20 @@ internal sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<Delet
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly ArchiveDeletionService _gate;
+    private readonly ArchiveService _archive;
     private readonly IJournalModule _audit;
 
-    public DeleteArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveDeletionService gate, IJournalModule audit)
+    public DeleteArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveService archive, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
         _members = members;
-        _gate = gate;
+        _archive = archive;
         _audit = audit;
     }
 
     public async Task<ServiceResult<ArchiveDeletionDto>> Handle(DeleteArchivedOfficeCommand request, CancellationToken cancellationToken)
     {
-        var (pass, refusal) = await _gate.OpenAsync(request.KurinKey, request.Ticket, cancellationToken);
+        var (pass, refusal) = await _archive.PassAsync(request.KurinKey, request.Ticket, cancellationToken);
         if (pass is null)
         {
             return refusal!;
@@ -58,9 +58,9 @@ internal sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<Delet
             return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOwnRecord, "Nobody deletes their own record.");
         }
 
-        if (await _gate.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
+        if (await _archive.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
         {
-            return ArchiveDeletionService.Closed();
+            return ArchiveService.Closed();
         }
 
         var role = KurinRoleRules.Label(office.Role, await _unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken));

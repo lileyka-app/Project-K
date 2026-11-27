@@ -50,7 +50,6 @@ internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThi
     private readonly IJournalModule _audit;
     private readonly IProbeCatalogService _probes;
     private readonly IThirdProbeService _reader;
-    private readonly ThirdProbeFileService _files;
     private readonly ProbeProjectWriteService _writes;
 
     public SaveThirdProbeFileCommandHandler(
@@ -60,7 +59,7 @@ internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThi
         IJournalModule audit,
         IProbeCatalogService probes,
         IThirdProbeService reader,
-        ThirdProbeFileService files, ProbeProjectWriteService writes)
+        ProbeProjectWriteService writes)
     {
         _unitOfWork = unitOfWork;
         _access = access;
@@ -68,7 +67,6 @@ internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThi
         _audit = audit;
         _probes = probes;
         _reader = reader;
-        _files = files;
         _writes = writes;
     }
 
@@ -91,7 +89,7 @@ internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThi
             return ProbeProjectWriteRules.Refuse<ThirdProbeDto>(ProbesAndBadgesErrors.BadgeNotHeld, "The вмілість must be one the person holds, confirmed.");
         }
 
-        var file = await _files.GetOrAddAsync(request.MemberKey, probeId, cancellationToken);
+        var file = await _writes.GetOrAddFileAsync(request.MemberKey, probeId, cancellationToken);
         if (file.ReflectionOn != input.ReflectionOn || file.ReflectionWith != input.ReflectionWith)
         {
             file.ReflectionConfirmedAtUtc = null;

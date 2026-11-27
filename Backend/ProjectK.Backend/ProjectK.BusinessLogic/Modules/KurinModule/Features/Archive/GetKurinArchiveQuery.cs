@@ -22,24 +22,24 @@ internal sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArch
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly ArchiveScopeService _reach;
+    private readonly ArchiveService _archive;
 
-    public GetKurinArchiveQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveScopeService reach)
+    public GetKurinArchiveQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveService archive)
     {
         _unitOfWork = unitOfWork;
         _members = members;
-        _reach = reach;
+        _archive = archive;
     }
 
     public async Task<ServiceResult<KurinArchiveDto>> Handle(GetKurinArchiveQuery request, CancellationToken cancellationToken)
     {
-        if (await _reach.ResolveAsync(request.KurinKey, ResourceAction.Read, cancellationToken) is not { } reach)
+        if (await _archive.ReachAsync(request.KurinKey, ResourceAction.Read, cancellationToken) is not { } reach)
         {
             return ServiceResult<KurinArchiveDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to read.");
         }
 
-        var correcting = await _reach.ResolveAsync(request.KurinKey, ResourceAction.Update, cancellationToken);
-        var deleting = await _reach.ResolveAsync(request.KurinKey, ResourceAction.Delete, cancellationToken);
+        var correcting = await _archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken);
+        var deleting = await _archive.ReachAsync(request.KurinKey, ResourceAction.Delete, cancellationToken);
 
         var offices = (await _unitOfWork.Archive.GetOfficesAsync(request.KurinKey, cancellationToken))
             .Where(office => reach.Reaches([office.GroupKey]))

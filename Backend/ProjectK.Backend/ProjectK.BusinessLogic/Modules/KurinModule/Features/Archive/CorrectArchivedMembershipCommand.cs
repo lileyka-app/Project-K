@@ -41,22 +41,22 @@ internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly ArchiveScopeService _reach;
+    private readonly ArchiveService _archive;
     private readonly IJournalModule _audit;
     private readonly IDuesModule _dues;
 
-    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveScopeService reach, IJournalModule audit, IDuesModule dues)
+    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveService archive, IJournalModule audit, IDuesModule dues)
     {
         _dues = dues;
         _unitOfWork = unitOfWork;
         _members = members;
-        _reach = reach;
+        _archive = archive;
         _audit = audit;
     }
 
     public async Task<ServiceResult<Unit>> Handle(CorrectArchivedMembershipCommand request, CancellationToken cancellationToken)
     {
-        if (await _reach.ResolveAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
+        if (await _archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
         }

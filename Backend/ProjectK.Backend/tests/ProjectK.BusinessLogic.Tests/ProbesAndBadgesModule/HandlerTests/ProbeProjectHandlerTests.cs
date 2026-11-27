@@ -65,18 +65,20 @@ public class ProbeProjectHandlerTests
     }
 
     private SaveProbeProjectCommandHandler SaveHandler() => new(
-        _unitOfWork.Object, _access.Object, _photos.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, new ProbeProjectWriteService(_access.Object));
+        _unitOfWork.Object, _access.Object, _photos.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
-    private UploadProbeProjectImageCommandHandler UploadHandler() => new(_unitOfWork.Object, _access.Object, _photos.Object, _links.Object, new ProbeProjectWriteService(_access.Object));
+    private ProbeProjectWriteService Writes() => new(_access.Object, _unitOfWork.Object, _journal.Audit, _probes.Object);
+
+    private UploadProbeProjectImageCommandHandler UploadHandler() => new(_unitOfWork.Object, _access.Object, _photos.Object, _links.Object, Writes());
 
     private SignThirdProbeCommandHandler SignHandler() => new(
-        _unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, new ProbeProjectWriteService(_access.Object));
+        _unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
     private SaveThirdProbeFileCommandHandler FileHandler() => new(
-        _unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, new ThirdProbeFileService(_unitOfWork.Object), new ProbeProjectWriteService(_access.Object));
+        _unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
     private UploadCampCertificateCommandHandler CertificateHandler() => new(
-        _unitOfWork.Object, _photos.Object, _reader.Object, new CampCertificateService(_journal.Audit, _probes.Object), new ThirdProbeFileService(_unitOfWork.Object), new ProbeProjectWriteService(_access.Object));
+        _unitOfWork.Object, _photos.Object, _reader.Object, Writes());
 
     private ProbeProject Given(bool isSpare = false, bool isShared = false, int images = 0, string title = "Похід")
     {
@@ -245,7 +247,7 @@ public class ProbeProjectHandlerTests
     {
         var project = Given(images: 2);
         var spare = Given(isSpare: true);
-        var handler = new DeleteProbeProjectCommandHandler(_unitOfWork.Object, _access.Object, _photos.Object, _journal.Audit, _probes.Object, _reader.Object, new ProbeProjectWriteService(_access.Object));
+        var handler = new DeleteProbeProjectCommandHandler(_unitOfWork.Object, _access.Object, _photos.Object, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
         var result = await handler.Handle(new DeleteProbeProjectCommand(_memberKey, ProbeId, project.ProbeProjectKey), CancellationToken.None);
 
@@ -263,7 +265,7 @@ public class ProbeProjectHandlerTests
         Given(isShared: true);
         var project = Given();
         var spare = Given(isSpare: true, isShared: true);
-        var handler = new DeleteProbeProjectCommandHandler(_unitOfWork.Object, _access.Object, _photos.Object, _journal.Audit, _probes.Object, _reader.Object, new ProbeProjectWriteService(_access.Object));
+        var handler = new DeleteProbeProjectCommandHandler(_unitOfWork.Object, _access.Object, _photos.Object, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
         var result = await handler.Handle(new DeleteProbeProjectCommand(_memberKey, ProbeId, project.ProbeProjectKey), CancellationToken.None);
 
@@ -276,7 +278,7 @@ public class ProbeProjectHandlerTests
     {
         var main = Given(title: "Шпаківні");
         var spare = Given(isSpare: true, title: "Ватра");
-        var handler = new SwapSpareProjectCommandHandler(_unitOfWork.Object, _access.Object, _journal.Audit, _probes.Object, _reader.Object, new ProbeProjectWriteService(_access.Object));
+        var handler = new SwapSpareProjectCommandHandler(_unitOfWork.Object, _access.Object, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
         var result = await handler.Handle(new SwapSpareProjectCommand(_memberKey, ProbeId, spare.ProbeProjectKey, main.ProbeProjectKey), CancellationToken.None);
 
@@ -292,7 +294,7 @@ public class ProbeProjectHandlerTests
         Given(isShared: true);
         var main = Given();
         var spare = Given(isSpare: true, isShared: true);
-        var handler = new SwapSpareProjectCommandHandler(_unitOfWork.Object, _access.Object, _journal.Audit, _probes.Object, _reader.Object, new ProbeProjectWriteService(_access.Object));
+        var handler = new SwapSpareProjectCommandHandler(_unitOfWork.Object, _access.Object, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
         var result = await handler.Handle(new SwapSpareProjectCommand(_memberKey, ProbeId, spare.ProbeProjectKey, main.ProbeProjectKey), CancellationToken.None);
 
@@ -475,7 +477,7 @@ public class ProbeProjectHandlerTests
     [Fact]
     public async Task Stages_ShouldBeSetByWhoeverMaySign_AndJournaled()
     {
-        var handler = new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, new ThirdProbeFileService(_unitOfWork.Object), new ProbeProjectWriteService(_access.Object));
+        var handler = new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes());
         var stages = new SetThirdProbeStagesCommand.ThirdProbeStagesInput(new DateOnly(2025, 9, 1), new DateOnly(2025, 9, 20), new DateOnly(2025, 10, 1), new DateOnly(2025, 11, 1), null, null, null, null, null);
 
         var result = await handler.Handle(new SetThirdProbeStagesCommand(_memberKey, ProbeId, stages), CancellationToken.None);
@@ -493,7 +495,7 @@ public class ProbeProjectHandlerTests
         new(null, null, null, new DateOnly(2026, 1, 1), Day(recommended), Day(submitted), Day(named), Day(frozen), Day(archived));
 
     private Task<ServiceResult<ThirdProbeDto>> SetStages(SetThirdProbeStagesCommand.ThirdProbeStagesInput stages) =>
-        new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, new ThirdProbeFileService(_unitOfWork.Object), new ProbeProjectWriteService(_access.Object))
+        new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes())
             .Handle(new SetThirdProbeStagesCommand(_memberKey, ProbeId, stages), CancellationToken.None);
 
     /// <summary>The край's closing path: recommended by the старшина, submitted for closing, named.</summary>
@@ -546,7 +548,7 @@ public class ProbeProjectHandlerTests
     public async Task Stages_ShouldBeForbidden_ToTheYouthThemself()
     {
         _access.Setup(a => a.CanSignAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(false);
-        var handler = new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, new ThirdProbeFileService(_unitOfWork.Object), new ProbeProjectWriteService(_access.Object));
+        var handler = new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
         var result = await handler.Handle(
             new SetThirdProbeStagesCommand(_memberKey, ProbeId, new SetThirdProbeStagesCommand.ThirdProbeStagesInput(null, null, null, null, null, null, null, null, null)), CancellationToken.None);

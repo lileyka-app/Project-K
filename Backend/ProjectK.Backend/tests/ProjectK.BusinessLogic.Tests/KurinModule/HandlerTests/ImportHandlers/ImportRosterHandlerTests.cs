@@ -5,6 +5,8 @@ using ProjectK.BusinessLogic.Modules.KurinModule;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
+using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
@@ -63,7 +65,7 @@ public class ImportRosterHandlerTests
         _sender.Setup(s => s.Send(It.IsAny<JoinKurinCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ServiceResult<Guid>(ResultType.Created, Guid.NewGuid()));
 
-        _handler = new ImportRosterCommandHandler(_kurinData.Object, _members.Object, _people.Object, _sender.Object, new MembershipTransferOptionsService(_kurinData.Object, _members.Object));
+        _handler = new ImportRosterCommandHandler(_kurinData.Object, _members.Object, _people.Object, _sender.Object, new MembershipMoveService(_kurinData.Object, Mock.Of<IJournalModule>(), Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesModule>(), TimeProvider.System, _members.Object));
     }
 
     /// <summary>Прізвище, Ім'я, Дата народження, Ступінь, Дата ступеня, Гурток, Курінь, Пошта.</summary>

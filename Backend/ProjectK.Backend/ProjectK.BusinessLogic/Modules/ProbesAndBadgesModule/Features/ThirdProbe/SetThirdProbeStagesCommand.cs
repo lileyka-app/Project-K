@@ -44,7 +44,6 @@ internal sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThi
     private readonly IJournalModule _audit;
     private readonly IProbeCatalogService _probes;
     private readonly IThirdProbeService _reader;
-    private readonly ThirdProbeFileService _files;
     private readonly ProbeProjectWriteService _writes;
 
     public SetThirdProbeStagesCommandHandler(
@@ -54,7 +53,7 @@ internal sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThi
         IJournalModule audit,
         IProbeCatalogService probes,
         IThirdProbeService reader,
-        ThirdProbeFileService files, ProbeProjectWriteService writes)
+        ProbeProjectWriteService writes)
     {
         _unitOfWork = unitOfWork;
         _access = access;
@@ -62,7 +61,6 @@ internal sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThi
         _audit = audit;
         _probes = probes;
         _reader = reader;
-        _files = files;
         _writes = writes;
     }
 
@@ -83,7 +81,7 @@ memberKey, probeId, cancellationToken, access => access.CanSignAsync(memberKey, 
             return ProbeProjectWriteRules.Refuse<ThirdProbeDto>(ProbesAndBadgesErrors.StagesOutOfOrder, message);
         }
 
-        var file = await _files.GetOrAddAsync(memberKey, probeId, cancellationToken);
+        var file = await _writes.GetOrAddFileAsync(memberKey, probeId, cancellationToken);
         var before = ThirdProbeService.Stages(file);
         var actor = await _actors.AuthorAsync(cancellationToken);
         file.MotivationLetterOn = stages.MotivationLetterOn;

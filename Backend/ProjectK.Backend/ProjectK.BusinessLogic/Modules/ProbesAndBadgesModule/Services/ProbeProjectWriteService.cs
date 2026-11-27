@@ -1,16 +1,35 @@
+using ProjectK.Common.Contracts.JournalModule;
+using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Entities.ProbesAndBadgesModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
-/// <summary>What every write to the third probe checks first: the right probe, and the right person.</summary>
+/// <summary>
+/// Every write to the third probe: what it checks first (the right probe and the right person), the file it
+/// creates on whichever write needs it first, and the journal line for the camp's certificate.
+/// </summary>
 internal sealed class ProbeProjectWriteService
 {
     private readonly IProbesAndBadgesAccessService _access;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IJournalModule _journal;
+    private readonly IProbeCatalogService _probes;
 
-    public ProbeProjectWriteService(IProbesAndBadgesAccessService access)
+    public ProbeProjectWriteService(
+        IProbesAndBadgesAccessService access,
+        IUnitOfWork unitOfWork,
+        IJournalModule journal,
+        IProbeCatalogService probes)
     {
         _access = access;
+        _unitOfWork = unitOfWork;
+        _journal = journal;
+        _probes = probes;
     }
 
     /// <summary>The refusal, or null when the write may go ahead.</summary>
@@ -31,4 +50,22 @@ internal sealed class ProbeProjectWriteService
             : await right(_access);
         return allowed ? null : ServiceResult<T>.Failure(ResultType.Forbidden, ProbesAndBadgesErrors.ProbeProjectEditNotAllowed, "The third probe of this person is not yours to change.");
     }
+
+    public async Task<ThirdProbeFile> GetOrAddFileAsync(Guid memberKey, string probeId, CancellationToken cancellationToken)
+    {
+        if (await _unitOfWork.ProbeProjects.GetFileAsync(memberKey, probeId, cancellationToken) is { } file)
+        {
+            return file;
+        }
+
+        file = new ThirdProbeFile { MemberKey = memberKey, ProbeId = probeId };
+        _unitOfWork.ProbeProjects.AddFile(file);
+        return file;
+    }
+
+    /// <summary>Records <paramref name="action"/> on the third probe's file, under the probe's catalogue name.</summary>
+    public Task RecordCertificateAsync(string action, ThirdProbeFile file, Guid memberKey, string probeId, CancellationToken cancellationToken) =>
+        _journal.RecordAsync(
+            new KurinJournalEntryModel(JournalArea.Probe, action, file.ThirdProbeFileKey, ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId), memberKey),
+            cancellationToken);
 }

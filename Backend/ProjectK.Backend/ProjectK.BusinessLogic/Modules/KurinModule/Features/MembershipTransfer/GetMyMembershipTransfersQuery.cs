@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer
 
 /// <summary>
 /// The kurins waiting on the signed-in person's own answer: requests across the youth and senior
-/// lines that no kurin answers for them (<see cref="MembershipTransferOptionsService"/>).
+/// lines that no kurin answers for them (<see cref="MembershipMoveService"/>).
 /// </summary>
 public sealed record GetMyMembershipTransfersQuery : IRequest<ServiceResult<IReadOnlyList<MyMembershipTransferDto>>>;
 

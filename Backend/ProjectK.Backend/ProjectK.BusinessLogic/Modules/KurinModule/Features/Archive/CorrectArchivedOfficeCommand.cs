@@ -41,19 +41,19 @@ internal sealed class CorrectArchivedOfficeCommandValidator : AbstractValidator<
 internal sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<CorrectArchivedOfficeCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveScopeService _reach;
+    private readonly ArchiveService _archive;
     private readonly IJournalModule _audit;
 
-    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveScopeService reach, IJournalModule audit)
+    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveService archive, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
-        _reach = reach;
+        _archive = archive;
         _audit = audit;
     }
 
     public async Task<ServiceResult<Unit>> Handle(CorrectArchivedOfficeCommand request, CancellationToken cancellationToken)
     {
-        if (await _reach.ResolveAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
+        if (await _archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
         }

@@ -21,13 +21,13 @@ internal sealed class FindMemberByPublicIdQueryHandler
 {
     private readonly IMemberModule _members;
     private readonly IUnitOfWork _kurinData;
-    private readonly MembershipTransferOptionsService _routing;
+    private readonly MembershipMoveService _moves;
 
-    public FindMemberByPublicIdQueryHandler(IMemberModule members, IUnitOfWork kurinData, MembershipTransferOptionsService routing)
+    public FindMemberByPublicIdQueryHandler(IMemberModule members, IUnitOfWork kurinData, MembershipMoveService moves)
     {
         _members = members;
         _kurinData = kurinData;
-        _routing = routing;
+        _moves = moves;
     }
 
     public async Task<ServiceResult<MembershipCandidateDto>> Handle(
@@ -63,6 +63,6 @@ internal sealed class FindMemberByPublicIdQueryHandler
                 card.ToCandidateDto(standing.Count),
                 standing.Any(m => m.KurinKey == request.KurinKey),
                 elsewhere,
-                await _routing.GetOptionsAsync(card.MemberKey, request.KurinKey, cancellationToken)));
+                await _moves.TransferOptionsAsync(card.MemberKey, request.KurinKey, cancellationToken)));
     }
 }

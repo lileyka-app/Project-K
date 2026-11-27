@@ -17,20 +17,17 @@ internal sealed class DeleteCampCertificateCommandHandler
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPhotoService _photos;
     private readonly IThirdProbeService _reader;
-    private readonly CampCertificateService _certificates;
     private readonly ProbeProjectWriteService _writes;
 
     public DeleteCampCertificateCommandHandler(
         IUnitOfWork unitOfWork,
         IPhotoService photos,
         IThirdProbeService reader,
-        CampCertificateService certificates,
         ProbeProjectWriteService writes)
     {
         _unitOfWork = unitOfWork;
         _photos = photos;
         _reader = reader;
-        _certificates = certificates;
         _writes = writes;
     }
 
@@ -49,7 +46,7 @@ internal sealed class DeleteCampCertificateCommandHandler
             file.CampCertificateContentType = null;
             file.CampCertificateFileName = null;
             file.CampCertificateBytes = 0;
-            await _certificates.RecordAsync(JournalActionRules.Probe.CertificateRemoved, file, request.MemberKey, probeId, cancellationToken);
+            await _writes.RecordCertificateAsync(JournalActionRules.Probe.CertificateRemoved, file, request.MemberKey, probeId, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             await _photos.DeletePhotoAsync(blob, cancellationToken);
         }

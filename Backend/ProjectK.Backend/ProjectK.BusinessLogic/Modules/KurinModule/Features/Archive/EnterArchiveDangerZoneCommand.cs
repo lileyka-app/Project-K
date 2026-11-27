@@ -23,8 +23,7 @@ public sealed record EnterArchiveDangerZoneCommand(Guid KurinKey, string? Passwo
 internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<EnterArchiveDangerZoneCommand, ServiceResult<ArchiveDangerZoneDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveScopeService _reach;
-    private readonly ArchiveDangerZoneService _zone;
+    private readonly ArchiveService _archive;
     private readonly IIdentityModule _identity;
     private readonly ICurrentUserContext _currentUser;
     private readonly ICurrentMember _currentMember;
@@ -33,8 +32,7 @@ internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Ent
 
     public EnterArchiveDangerZoneCommandHandler(
         IUnitOfWork unitOfWork,
-        ArchiveScopeService reach,
-        ArchiveDangerZoneService zone,
+        ArchiveService archive,
         IIdentityModule reauthentication,
         ICurrentUserContext currentUser,
         ICurrentMember currentMember,
@@ -42,8 +40,7 @@ internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Ent
         IDomainEventPublisher events)
     {
         _unitOfWork = unitOfWork;
-        _reach = reach;
-        _zone = zone;
+        _archive = archive;
         _identity = reauthentication;
         _currentUser = currentUser;
         _currentMember = currentMember;
@@ -53,7 +50,7 @@ internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Ent
 
     public async Task<ServiceResult<ArchiveDangerZoneDto>> Handle(EnterArchiveDangerZoneCommand request, CancellationToken cancellationToken)
     {
-        if (await _reach.ResolveAsync(request.KurinKey, ResourceAction.Delete, cancellationToken) is not { KurinWide: true }
+        if (await _archive.ReachAsync(request.KurinKey, ResourceAction.Delete, cancellationToken) is not { KurinWide: true }
             || _currentUser.UserId is not { } userKey)
         {
             return ServiceResult<ArchiveDangerZoneDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "Only the Звʼязковий deletes from the archive.");
@@ -69,13 +66,13 @@ internal sealed class EnterArchiveDangerZoneCommandHandler : IRequestHandler<Ent
                 return ServiceResult<ArchiveDangerZoneDto>.Failure(ResultType.BadRequest, KurinErrors.NoSecondFactor, "The account has no second factor; use the password.");
             case ReauthenticationOutcome.Wrong:
                 // Not 401: the session is fine, and the client would take a 401 for a lost one.
-                await _audit.RecordAsync(ArchiveDangerZoneService.JournalEntry(JournalActionRules.Archive.DangerZoneRefused, userKey, request.KurinKey, "method", method), cancellationToken);
+                await _audit.RecordAsync(ArchiveService.JournalEntry(JournalActionRules.Archive.DangerZoneRefused, userKey, request.KurinKey, "method", method), cancellationToken);
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
                 return ServiceResult<ArchiveDangerZoneDto>.Failure(ResultType.BadRequest, KurinErrors.WrongCredentials, "Wrong password or code.");
         }
 
-        var (ticket, entry) = _zone.Open(userKey, request.KurinKey, proof.SecurityStamp!);
-        await _audit.RecordAsync(ArchiveDangerZoneService.JournalEntry(JournalActionRules.Archive.DangerZoneEntered, userKey, request.KurinKey, "method", method), cancellationToken);
+        var (ticket, entry) = _archive.OpenZone(userKey, request.KurinKey, proof.SecurityStamp!);
+        await _audit.RecordAsync(ArchiveService.JournalEntry(JournalActionRules.Archive.DangerZoneEntered, userKey, request.KurinKey, "method", method), cancellationToken);
         // An administrator acting in the kurin has no member card; the leadership is told the account's name.
         var actor = (await _currentMember.FindAsync(cancellationToken))?.FullName ?? proof.AccountName ?? string.Empty;
         await _events.PublishAsync(new ArchiveDangerZoneEntered(request.KurinKey, actor, userKey), cancellationToken);

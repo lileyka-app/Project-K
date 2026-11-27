@@ -18,28 +18,28 @@ public sealed record EndArchiveDangerZoneCommand(Guid KurinKey, ArchiveDangerZon
 internal sealed class EndArchiveDangerZoneCommandHandler : IRequestHandler<EndArchiveDangerZoneCommand, ServiceResult<Unit>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveDangerZoneService _zone;
+    private readonly ArchiveService _archive;
     private readonly ICurrentUserContext _currentUser;
     private readonly IJournalModule _audit;
 
-    public EndArchiveDangerZoneCommandHandler(IUnitOfWork unitOfWork, ArchiveDangerZoneService zone, ICurrentUserContext currentUser, IJournalModule audit)
+    public EndArchiveDangerZoneCommandHandler(IUnitOfWork unitOfWork, ArchiveService archive, ICurrentUserContext currentUser, IJournalModule audit)
     {
         _unitOfWork = unitOfWork;
-        _zone = zone;
+        _archive = archive;
         _currentUser = currentUser;
         _audit = audit;
     }
 
     public async Task<ServiceResult<Unit>> Handle(EndArchiveDangerZoneCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.UserId is not { } userKey || _zone.Close(userKey, request.KurinKey) is not { } timedOut)
+        if (_currentUser.UserId is not { } userKey || _archive.CloseZone(userKey, request.KurinKey) is not { } timedOut)
         {
             return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
         }
 
         var reason = timedOut ? "time" : request.Reason == ArchiveDangerZoneEnd.Left ? "left" : "manual";
         await _audit.RecordAsync(
-            ArchiveDangerZoneService.JournalEntry(JournalActionRules.Archive.DangerZoneEnded, userKey, request.KurinKey, "reason", reason),
+            ArchiveService.JournalEntry(JournalActionRules.Archive.DangerZoneEnded, userKey, request.KurinKey, "reason", reason),
             cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

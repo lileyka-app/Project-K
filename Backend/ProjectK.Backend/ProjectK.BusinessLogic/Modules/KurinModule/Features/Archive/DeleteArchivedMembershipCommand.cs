@@ -25,7 +25,7 @@ internal sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<D
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMemberModule _members;
-    private readonly ArchiveDeletionService _gate;
+    private readonly ArchiveService _archive;
     private readonly IJournalModule _audit;
     private readonly IDuesModule _dues;
     private readonly IDomainEventPublisher _events;
@@ -33,7 +33,7 @@ internal sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<D
     public DeleteArchivedMembershipCommandHandler(
         IUnitOfWork unitOfWork,
         IMemberModule members,
-        ArchiveDeletionService gate,
+        ArchiveService archive,
         IJournalModule audit,
         IDuesModule dues,
         IDomainEventPublisher events)
@@ -42,13 +42,13 @@ internal sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<D
         _events = events;
         _unitOfWork = unitOfWork;
         _members = members;
-        _gate = gate;
+        _archive = archive;
         _audit = audit;
     }
 
     public async Task<ServiceResult<ArchiveDeletionDto>> Handle(DeleteArchivedMembershipCommand request, CancellationToken cancellationToken)
     {
-        var (pass, refusal) = await _gate.OpenAsync(request.KurinKey, request.Ticket, cancellationToken);
+        var (pass, refusal) = await _archive.PassAsync(request.KurinKey, request.Ticket, cancellationToken);
         if (pass is null)
         {
             return refusal!;
@@ -82,9 +82,9 @@ internal sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<D
             return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Conflict, KurinErrors.ArchiveOpenOffice, "An office from that time is still held; end it on the провід first.");
         }
 
-        if (await _gate.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
+        if (await _archive.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
         {
-            return ArchiveDeletionService.Closed();
+            return ArchiveService.Closed();
         }
 
         var person = (await _members.GetByKeysAsync([membership.MemberKey], cancellationToken)).FirstOrDefault()?.FullName ?? string.Empty;

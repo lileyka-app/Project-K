@@ -15,7 +15,7 @@ public class ArchiveDangerZoneJournalTests
         var userKey = Guid.NewGuid();
         var kurinKey = Guid.NewGuid();
 
-        var entry = ArchiveDangerZoneService.JournalEntry(JournalActionRules.Archive.DangerZoneEnded, userKey, kurinKey, "reason", "spent");
+        var entry = ArchiveService.JournalEntry(JournalActionRules.Archive.DangerZoneEnded, userKey, kurinKey, "reason", "spent");
 
         entry.Area.Should().Be(JournalArea.Archive);
         entry.Action.Should().Be(JournalActionRules.Archive.DangerZoneEnded);

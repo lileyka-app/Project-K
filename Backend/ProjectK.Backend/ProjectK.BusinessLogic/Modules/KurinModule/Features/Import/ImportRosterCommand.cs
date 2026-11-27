@@ -46,16 +46,16 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
     private readonly IMemberModule _members;
     private readonly IMemberModule _people;
     private readonly ISender _sender;
-    private readonly MembershipTransferOptionsService _routing;
+    private readonly MembershipMoveService _moves;
 
     public ImportRosterCommandHandler(
         IUnitOfWork kurinData,
         IMemberModule members,
         IMemberModule people,
         ISender sender,
-        MembershipTransferOptionsService routing)
+        MembershipMoveService moves)
     {
-        _routing = routing;
+        _moves = moves;
         _kurinData = kurinData;
         _members = members;
         _people = people;
@@ -211,7 +211,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
 
     private async Task<string?> SeniorRefusalAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken)
     {
-        var route = await _routing.ResolveAsync(memberKey, kurinKey, cancellationToken);
+        var route = await _moves.RouteAsync(memberKey, kurinKey, cancellationToken);
         if (route.StillYouth)
         {
             return "Людина ще в УПЮ.";
