@@ -43,7 +43,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinModule _kurin;
-    private readonly IAgendaPermissionService _access;
+    private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly IJournalModule _audit;
@@ -53,7 +53,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
     public CreateAgendaItemCommandHandler(
         IUnitOfWork uow,
         IKurinModule memberships,
-        IAgendaPermissionService access,
+        IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
         IJournalModule audit, AgendaNameService targetNames, AgendaRosterService roster)

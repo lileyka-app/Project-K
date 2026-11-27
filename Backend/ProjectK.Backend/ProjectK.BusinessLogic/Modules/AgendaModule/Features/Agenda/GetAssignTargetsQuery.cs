@@ -21,11 +21,11 @@ internal sealed class GetAssignTargetsQueryHandler
     : IRequestHandler<GetAssignTargetsQuery, ServiceResult<AgendaAssignTargetsDto>>
 {
     private readonly IKurinModule _kurin;
-    private readonly IAgendaPermissionService _access;
+    private readonly IAgendaAccessService _access;
 
     public GetAssignTargetsQueryHandler(
         IKurinModule memberships,
-        IAgendaPermissionService access)
+        IAgendaAccessService access)
     {
         _kurin = memberships;
         _access = access;

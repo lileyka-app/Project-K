@@ -25,7 +25,7 @@ public class GetThirdProbersQueryTests
     private readonly Mock<IBadgeProgressRepository> _badges = new();
     private readonly Mock<IKurinModule> _members = new();
     private readonly Mock<IMemberProbeSequenceService> _line = new();
-    private readonly Mock<IProbesAndBadgesPermissionService> _access = new();
+    private readonly Mock<IProbesAndBadgesAccessService> _access = new();
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly KurinMemberModel _withFile;
     private readonly KurinMemberModel _justClosed;
@@ -46,8 +46,8 @@ public class GetThirdProbersQueryTests
         _members.Setup(m => m.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(everyone);
         _line.Setup(l => l.ForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new ProbeDto("probe-2", "Друга", 10, 2, null, 2, "", ""),
-            new ProbeDto("probe-3", "Третя", 0, 0, null, 3, "", "")
+            new ProbeSummaryDto("probe-2", "Друга", 10, 2, null, 2, "", ""),
+            new ProbeSummaryDto("probe-3", "Третя", 0, 0, null, 3, "", "")
         ]);
         _access.Setup(a => a.CanSignAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _access.Setup(a => a.CanSignAsync(_notMine.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(false);

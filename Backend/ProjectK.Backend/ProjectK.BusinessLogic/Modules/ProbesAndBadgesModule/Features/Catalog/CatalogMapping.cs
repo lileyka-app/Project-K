@@ -6,7 +6,7 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 
 internal static class CatalogMapping
 {
-    public static ProbeDto ToSummaryDto(this CatalogProbe probe) => new(
+    public static ProbeSummaryDto ToSummaryDto(this CatalogProbe probe) => new(
         Id: probe.Id,
         Title: probe.Title,
         PointsCount: probe.Points.Count,

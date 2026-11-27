@@ -39,7 +39,7 @@ public sealed record SetThirdProbeStagesCommand(Guid MemberKey, string ProbeId, 
 internal sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThirdProbeStagesCommand, ServiceResult<ThirdProbeDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesPermissionService _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly ICurrentMember _actors;
     private readonly IJournalModule _audit;
     private readonly IProbeCatalogService _probes;
@@ -48,7 +48,7 @@ internal sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThi
 
     public SetThirdProbeStagesCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesPermissionService access,
+        IProbesAndBadgesAccessService access,
         ICurrentMember actors,
         IJournalModule audit,
         IProbeCatalogService probes,

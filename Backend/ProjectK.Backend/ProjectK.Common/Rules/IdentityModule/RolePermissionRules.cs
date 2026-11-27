@@ -6,7 +6,7 @@ namespace ProjectK.Common.Rules.IdentityModule;
 
 /// <summary>
 /// Resolves role names into permissions: the static grants of <see cref="RoleGrantRules"/>, and on top of
-/// them the pairs each kurin sets in its <see cref="KurinCapabilitiesModel"/>.
+/// them the pairs each kurin sets in its <see cref="KurinAccessPolicyModel"/>.
 /// </summary>
 public static class RolePermissionRules
 {
@@ -15,13 +15,13 @@ public static class RolePermissionRules
     /// policy. Where the kurin is known, resolve against its own policy instead.
     /// </summary>
     public static IReadOnlyCollection<PermissionModel> Resolve(IEnumerable<string> roles) =>
-        Resolve(roles, KurinCapabilitiesModel.Default);
+        Resolve(roles, KurinAccessPolicyModel.Default);
 
     /// <summary>
     /// Expands a set of role names into the union of their permissions in a kurin with
     /// <paramref name="policy"/>: the static grants, plus what the policy gives their audiences.
     /// </summary>
-    public static IReadOnlyCollection<PermissionModel> Resolve(IEnumerable<string> roles, KurinCapabilitiesModel policy)
+    public static IReadOnlyCollection<PermissionModel> Resolve(IEnumerable<string> roles, KurinAccessPolicyModel policy)
     {
         var held = roles as IReadOnlyCollection<string> ?? roles.ToList();
         var permissions = CollectStaticGrants(held);

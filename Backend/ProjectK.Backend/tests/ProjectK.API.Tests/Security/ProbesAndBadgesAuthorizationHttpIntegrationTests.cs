@@ -114,7 +114,7 @@ public class ProbesAndBadgesAuthorizationHttpIntegrationTests
 
             probesCatalogReader.Setup(x => x.GetProbeSummaries())
                 .Returns([
-                    new ProbeDto(
+                    new ProbeSummaryDto(
                         Id: "probe-1",
                         Title: "Probe 1",
                         PointsCount: 1,

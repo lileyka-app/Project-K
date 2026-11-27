@@ -13,7 +13,7 @@ namespace ProjectK.Common.Models.IdentityModule;
 /// that any more — it holds <see cref="SystemRoleRules.Admin"/> and nothing else that matters here.
 /// </para>
 /// </summary>
-public sealed record PermissionContextModel(
+public sealed record AccessContextModel(
     Guid UserKey,
     Guid? KurinKey,
     IReadOnlyCollection<string> Roles)
@@ -21,7 +21,7 @@ public sealed record PermissionContextModel(
     public bool IsAdmin => Roles.Contains(SystemRoleRules.Admin, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>An account with no kurin and nothing but the baseline. Used where there is no user.</summary>
-    public static PermissionContextModel None(Guid userKey) => new(userKey, null, [SystemRoleRules.Member]);
+    public static AccessContextModel None(Guid userKey) => new(userKey, null, [SystemRoleRules.Member]);
 }
 
 /// <summary>
@@ -67,7 +67,7 @@ public sealed record LeadershipRefModel(Guid LeadershipKey, LeadershipType Type,
 /// offices it sits in there, those of its mentor assignments in force (not narrowed to the kurin), and
 /// the гурток it is a member of. Which of them make the "own groups" tier is <c>LedGroupRules</c>' to say.
 /// </summary>
-public sealed record LedGroupGrantsModel(
+public sealed record LedGroupSourcesRowModel(
     IReadOnlyList<Guid> OfficeGroupKeys,
     IReadOnlyList<Guid> MentorGroupKeys,
     Guid? OwnGroupKey);
@@ -78,7 +78,7 @@ public sealed record OfficeModel(LeadershipType Type, OfficeRole Role);
 /// <summary>
 /// A single granted capability: an <see cref="ResourceAction"/> on a <see cref="ResourceType"/>
 /// at a given <see cref="Enums.IdentityModule.Scope"/>. Permissions are the one authorization vocabulary shared
-/// by <c>ResourcePermissionService</c>, the request policies and the frontend — roles map to a set of
+/// by <c>ResourceAccessService</c>, the request policies and the frontend — roles map to a set of
 /// these via <see cref="RolePermissionRules"/>, and nothing checks role names directly.
 /// </summary>
 public readonly record struct PermissionModel(ResourceType Resource, ResourceAction Action, Scope Scope)
@@ -96,12 +96,12 @@ public sealed record ReauthenticationModel(ReauthenticationOutcome Outcome, Reau
     public bool Succeeded => Outcome == ReauthenticationOutcome.Verified;
 }
 
-public sealed record PermissionDecisionModel(bool IsAllowed, string Reason)
+public sealed record ResourceAccessDecisionModel(bool IsAllowed, string Reason)
 {
-    public static PermissionDecisionModel Allow(string reason = "Access granted.") =>
+    public static ResourceAccessDecisionModel Allow(string reason = "Access granted.") =>
         new(true, reason);
 
-    public static PermissionDecisionModel Deny(string reason) =>
+    public static ResourceAccessDecisionModel Deny(string reason) =>
         new(false, reason);
 }
 

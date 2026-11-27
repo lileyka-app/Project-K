@@ -17,9 +17,9 @@ public class ScoreRule : Entity
     public Guid ScoreRuleKey { get; set; } = Guid.NewGuid();
     public Guid KurinKey { get; set; }
 
-    public ScoreOrigin Source { get; set; }
+    public ScoreSource Source { get; set; }
 
-    /// <summary>Which kind within the source: the level for <see cref="ScoreOrigin.Warning"/>, 0 otherwise.</summary>
+    /// <summary>Which kind within the source: the level for <see cref="ScoreSource.Warning"/>, 0 otherwise.</summary>
     public int Variant { get; set; }
 
     /// <summary>The first day it applies to.</summary>

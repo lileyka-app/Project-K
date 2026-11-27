@@ -102,7 +102,7 @@ public class KurinTagHandlerTests
         var tag = Tag("Новики");
         _tags.Setup(t => t.GetForKurinAsync(KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([tag]);
         _tags.Setup(t => t.GetTrackedForMemberAsync(KurinKey, MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        _uow.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new DuplicateKeyException(new InvalidOperationException()));
+        _uow.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new DuplicateRowException(new InvalidOperationException()));
 
         var result = await MemberTagsHandler().Handle(new SetMemberTagsCommand(MemberKey, [tag.KurinTagKey]), default);
 
@@ -116,7 +116,7 @@ public class KurinTagHandlerTests
     public async Task CreatingATag_WhoseNameWasJustTaken_AnswersNameTaken()
     {
         _tags.Setup(t => t.NameTakenAsync(KurinKey, "Новики", null, It.IsAny<CancellationToken>())).ReturnsAsync(false);
-        _uow.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new DuplicateKeyException(new InvalidOperationException()));
+        _uow.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new DuplicateRowException(new InvalidOperationException()));
 
         var result = await new UpsertKurinTagCommandHandler(_uow.Object, _visibility.Object, _audit.Object)
             .Handle(new UpsertKurinTagCommand(KurinKey, null, "Новики", KurinTagRules.Palette[0]), default);
@@ -284,7 +284,7 @@ public class KurinTagHandlerTests
     {
         _visibility.Setup(v => v.SettingsAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new KurinTagSettingsStateModel(Enabled: true, EnabledByDefault: true, OwnTagsVisible: true));
-        var stored = new KurinTagSetup { KurinKey = KurinKey, Enabled = false };
+        var stored = new KurinTagSettings { KurinKey = KurinKey, Enabled = false };
         _tags.Setup(t => t.GetSettingsAsync(KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(stored);
 
         await new SetKurinTagSettingsCommandHandler(_uow.Object, _visibility.Object, _audit.Object)

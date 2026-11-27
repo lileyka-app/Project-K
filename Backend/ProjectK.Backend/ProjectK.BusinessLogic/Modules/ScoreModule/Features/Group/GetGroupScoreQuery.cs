@@ -18,11 +18,11 @@ public sealed record GetGroupScoreQuery(Guid GroupKey, ScorePeriodRequest Period
 
 internal sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQuery, ServiceResult<GroupScoreDto>>
 {
-    private readonly ScorePermissionService _access;
+    private readonly ScoreAccessService _access;
     private readonly KurinScoreService _books;
     private readonly IUnitOfWork _unitOfWork;
 
-    public GetGroupScoreQueryHandler(ScorePermissionService access, KurinScoreService books, IUnitOfWork unitOfWork)
+    public GetGroupScoreQueryHandler(ScoreAccessService access, KurinScoreService books, IUnitOfWork unitOfWork)
     {
         _access = access;
         _books = books;
@@ -74,14 +74,14 @@ internal sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQ
             {
                 var membership = book.Memberships[key];
                 var total = scored.GetValueOrDefault(key);
-                return new ScoreMemberDto
+                return new ScoreMemberRowDto
                 {
                     MembershipKey = key,
                     MemberKey = membership.MemberKey,
                     FullName = book.NameOfMembership(key),
                     Standing = StandingOf(membership, group.GroupKey),
                     Total = total?.Total ?? 0,
-                    BySource = total?.BySource ?? new Dictionary<ScoreOrigin, int>()
+                    BySource = total?.BySource ?? new Dictionary<ScoreSource, int>()
                 };
             })
             .OrderByDescending(p => p.Total)

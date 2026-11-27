@@ -87,15 +87,15 @@ flowchart TB
 
 | Модуль | Області · запити · рядки | Про що |
 |---|---|---|
-| `IdentityModule` | 16 · 55 · 6,6 тис. | вхід і сесії, MFA, онбординг і список очікування, скидання пароля, перемикання куреня; акаунти: адміністрування, призупинення, безпека й профіль власного акаунта, збережені розкладки дашборда; налаштування інстансу (`SystemSetting`), первинна настройка, демо- і дев-вхід. Тут і рушій прав: `PermissionService`, `PermissionContextService`, `PermissionSetService`, `CurrentPermissionsService`, `ResourcePermissionService` (з частинами `ResourceScopeService`, `SeniorYouthGuardService`, `SignOffRules`). Назовні — двері `IIdentityModule` над гранями рушія. «Мої обовʼязки» (`Features/Duties`) питають `GetDutiesAsync` у дверей вкладки, точкування, куреня й проб. Зміна безпеки обриває всі сесії в `RefreshTokenInvalidationService`, а той публікує `AccountSessionsEnded` — посилання на календар вимикає вже агенда |
-| `KurinModule` | 12 · 73 · 9,3 тис. | курінь і все, що людина має в ньому. Сам курінь: картка, емблема, край, політика доступу, чи можуть люди до 18 ділитися карткою, скільки зроблені задачі лишаються на дошці й скільки живе їхній архів (`SetAgendaArchivePolicyCommand`), гуртки й редакції проб, які вони обрали, планування, прохання старшого куреня змінити гілки, теги (хто їх бачить — `SeeTags`, хто ставить — `ManageTags`, чи курінь ними користується — `KurinTagSetup`) і PDF-звіт (`KurinReportDataService`, людей і членства віддає значеннями `IKurinReportRepository`). Людина в курені: членства (прийом, вихід, перехід між гуртками), заявки й запрошення між куренями (`MembershipTransfer`), діловодства та їхня історія (`Leadership`), впорядники (`MentorAssignment`). Реєстр (`Registry`, рядки `MemberListItemModel`), імпорт і вивантаження реєстру (`Import`) та архів куреня (`Archive`: колишні ролі, закриті членства з гуртками, розформовані гуртки, небезпечний режим). Іншим модулям відповідає `IKurinDirectory`, `IKurinTagDirectory`, `IMembershipDirectory` (хто стоїть у курені й у якому гуртку — `KurinMemberModel`) і `IOfficeDirectory`; засновника нового куреня ставить `IKurinFounderWriter`. Каталог помилок один — `KurinErrors` |
-| `MemberModule` | 5 · 31 · 4,9 тис. | людина сама по собі: профіль і його перевірка, фото, ступені, відзначення (і закріплені на головній), перестороги, життєпис і його PDF (`Life`), своя картка й посилання на неї (`Card`). Тут живе й «хто я» — `ICurrentMember`. Про курінь модуль не знає: `MemberModel` не несе ні куреня, ні гуртка. Те, що з куреня ще треба картці й життєпису, він читає через контракти куреня; цей борг до LIFE-03 перелічений у baseline `Member_ShouldNotNameTheKurin` |
+| `IdentityModule` | 16 · 55 · 6,6 тис. | вхід і сесії, MFA, онбординг і список очікування, скидання пароля, перемикання куреня; акаунти: адміністрування, призупинення, безпека й профіль власного акаунта, збережені розкладки дашборда; налаштування інстансу (`SystemSetting`), первинна настройка, демо- і дев-вхід. Тут і рушій прав: `PermissionService`, `AccessContextService`, `AccessSnapshotService`, `CurrentPermissionsService`, `ResourceAccessService` (з частинами `ResourceScopeService`, `SeniorYouthRecordService`, `SignOffRules`). Назовні — двері `IIdentityModule` над гранями рушія. «Мої обовʼязки» (`Features/Duties`) питають `GetDutiesAsync` у дверей вкладки, точкування, куреня й проб. Зміна безпеки обриває всі сесії в `RefreshTokenInvalidationService`, а той публікує `AccountSessionsEnded` — посилання на календар вимикає вже агенда |
+| `KurinModule` | 12 · 73 · 9,3 тис. | курінь і все, що людина має в ньому. Сам курінь: картка, емблема, край, політика доступу, чи можуть люди до 18 ділитися карткою, скільки зроблені задачі лишаються на дошці й скільки живе їхній архів (`SetAgendaArchivePolicyCommand`), гуртки й редакції проб, які вони обрали, планування, прохання старшого куреня змінити гілки, теги (хто їх бачить — `SeeTags`, хто ставить — `ManageTags`, чи курінь ними користується — `KurinTagSettings`) і PDF-звіт (`KurinReportDataService`, людей і членства віддає значеннями `IKurinReportRepository`). Людина в курені: членства (прийом, вихід, перехід між гуртками), заявки й запрошення між куренями (`MembershipTransfer`), діловодства та їхня історія (`Leadership`), впорядники (`MentorAssignment`). Реєстр (`Registry`, рядки `MemberListRowModel`), імпорт і вивантаження реєстру (`Import`) та архів куреня (`Archive`: колишні ролі, закриті членства з гуртками, розформовані гуртки, небезпечний режим). Іншим модулям відповідає `IKurinDirectory`, `IKurinTagDirectory`, `IMembershipDirectory` (хто стоїть у курені й у якому гуртку — `KurinMemberModel`) і `IOfficeDirectory`; засновника нового куреня ставить `IKurinFounderWriter`. Каталог помилок один — `KurinErrors` |
+| `MemberModule` | 5 · 31 · 4,9 тис. | людина сама по собі: профіль і його перевірка, фото, ступені, відзначення (і закріплені на головній), перестороги, життєпис і його PDF (`Life`), своя картка й посилання на неї (`Card`). Тут живе й «хто я» — `ICurrentMember`. Про курінь модуль не знає: `MemberSummaryModel` не несе ні куреня, ні гуртка. Те, що з куреня ще треба картці й життєпису, він читає через контракти куреня; цей борг до LIFE-03 перелічений у baseline `Member_ShouldNotNameTheKurin` |
 | `AgendaModule` | 2 · 25 · 4,4 тис. | календар і задачі: події й задачі з призначенням «для кого», категорії, повтори, відповіді «буду / не буду», дошка й архів задач. Правила без стану, які читають і інші модулі, — у `Common/Rules/AgendaModule` (повтори `AgendaRecurrenceRules`, окремі дати серії `AgendaOccurrenceRules`, виконання `AgendaCompletionRules`, видимість `AgendaVisibilityRules`, пояс куреня `KurinTimeZoneRules`, адреси для сповіщень і календаря `AgendaLinkRules`), їхні значення — у `Common/Models/AgendaModule`. Сутності тримають `KurinKey` без навігації на `Kurin`. Гуртки, теги й політику архіву задач агенда читає через `IKurinDirectory` і `IKurinTagDirectory`; призначення, чия ціль зникла (людина, гурток, тег), прибирає сама з подій (`AgendaTargetCleanupEventHandler`). «Мої» задачі й події (`MyAgendaController`) і посилання на календар (`Features/CalendarFeed`, сутність `CalendarFeed`, `ICalendarFeedService`) — теж тут. Іншим модулям відповідає `IAgendaModule` — лише значеннями — і `IAgendaModule`: як людина бачить агенду в кожному своєму курені, для «моїх» сторінок і обовʼязків |
 | `ProbesAndBadgesModule` | 5 · 28 · 4,3 тис. | каталоги проб, вмілостей і відзначень (лише читання); які проби склав і які вмілості здобув конкретний член; третя проба; «мій ріст» на головній (`Growth`). Вмілості, які чекають підтвердження, віддає в обовʼязки двері `ProbesAndBadgesModule` |
 | `NotificationsModule` | 3 · 10 · 2 тис. | сповіщення (в застосунку, на телефон і поштою), «Повідомити про проблему», код для встановлення на телефон. Нічого, крім сповіщень: сховище файлів, QR, гео-блок і телеметрія — у `Shared`, JWT і рушій прав — в Identity |
 | `DuesModule` | 6 · 22 · 4,1 тис. | вкладка: ставки, нарахування, операції гурткової й курінної каси, баланс людини; у старшому курені (без гуртків) рахунок людини в касі куреня (нарахування з `GroupKey = null`), ставки за тегом (`KurinDuesRate.TagKey`, тег запамʼятовує `DuesCharge.RateTagKey`, несплачений квартал переоцінюється), там платить і провід; статті для краю й передачі просто краю; годинник кварталів і формат чисел краю (`DuesKrai`); пільги краю, надані людям, і звіт, скільки вони зняли (`GetKraiConcessionReportQuery`, віддає `KraiController`); «моя вкладка» на головній. Передачі й записи, які чекають підтвердження, віддає в обовʼязки двері `DuesModule` |
-| `ScoreModule` | 7 · 22 · 3,2 тис. | точкування: присутність на подіях, бали вручну й автоматично, таблиця гуртків, книга КВ. Події, їхні повторення й категорії бере з `IAgendaModule` (`AgendaEventModel`, `AgendaEventOccurrenceModel`, `AgendaCategoryModel`), а не з таблиць агенди; «мої бали» на головній. Події без відміченої присутності віддає в обовʼязки через двері `IScoreModule.GetDutiesAsync` (`ScoreDutyService`). Перший модуль на шаблоні: двері `ScoreModule`, `Services/` (`ScorePermissionService`, `KurinScoreService`, `ScoreHistoryService`…), `Rules/`, `Models/`, `EventHandlers/`, усе крім запитів — `internal` |
-| `KraiModule` | 2 · 11 · 1,2 тис. | краї й профілі країв: які вмілості бачать курені, валюта, часовий пояс, формат чисел, поля картки, куди курені передають вкладку і які пільги дає край; ревізії профілю й відновлення давнішої; які поля прибирає зі своєї картки курінь. Додати й перейменувати край (`CreateKraiCommand`, `RenameKraiCommand`), публічний список для форми заявки (`GetKraiOptionsQuery`); 28 країв засіває міграція |
+| `ScoreModule` | 7 · 22 · 3,2 тис. | точкування: присутність на подіях, бали вручну й автоматично, таблиця гуртків, книга КВ. Події, їхні повторення й категорії бере з `IAgendaModule` (`AgendaEventSummaryModel`, `AgendaEventOccurrenceModel`, `AgendaCategorySummaryModel`), а не з таблиць агенди; «мої бали» на головній. Події без відміченої присутності віддає в обовʼязки через двері `IScoreModule.GetDutiesAsync` (`ScoreDutyService`). Перший модуль на шаблоні: двері `ScoreModule`, `Services/` (`ScoreAccessService`, `KurinScoreService`, `ScoreHistoryService`…), `Rules/`, `Models/`, `EventHandlers/`, усе крім запитів — `internal` |
+| `KraiModule` | 2 · 11 · 1,2 тис. | краї й профілі країв: які вмілості бачать курені, валюта, часовий пояс, формат чисел, поля картки, куди курені передають вкладку і які пільги дає край; ревізії профілю й відновлення давнішої; які поля прибирає зі своєї картки курінь. Додати й перейменувати край (`CreateKraiCommand`, `RenameKraiCommand`), публічний список для форми заявки (`GetKraiNamesQuery`); 28 країв засіває міграція |
 | `JournalModule` | 1 · 1 · 0,3 тис. | журнал дій куреня: хто, що й коли змінив (`KurinJournalEntry`). Інші модулі пишуть у нього через `IJournalModule` перед своїм `SaveChanges`, читають — через `IUnitOfWork.KurinJournal`; таблицю бачить лише цей модуль |
 
 У `API/Controllers/` є ще три теки без двійника в `BusinessLogic`: `DemoModule`, `DevModule` і
@@ -190,7 +190,7 @@ BusinessLogic/Modules/<M>/
 | `IKurinModule` — курінь і гуртки | курінь | назви гуртків куреня; скільки зроблені задачі лишаються на дошці й скільки живе архів (`KurinTaskArchivePolicyModel`) — для календаря |
 | `IKurinModule` — теги | курінь | чи курінь користується тегами і як далеко глядач бачить, хто їх носить; теги куреня (`GetTagsAsync`), теги однієї людини (`GetTagKeysOfMemberAsync`), хто носить кожен тег (`GetCarriersAsync`) — для календаря й точкування |
 | `IKurinModule` — видимість тегів | курінь | чиї теги бачить глядач, перемикачі тегів куреня (`KurinTagSettingsStateModel`), чи може він ставити теги; заповнює видимі теги в рядках людей |
-| `IAgendaModule` | календар | лише значеннями: задачі й події, які бачить глядач, зі станом для нього (`AgendaViewerItemModel`, `AgendaViewerOccurrenceModel`) — для посилання на календар; категорії, подія та її повторення, відповіді на повторення (`AgendaCategoryModel`, `AgendaEventModel`, `AgendaEventOccurrenceModel`) — для точкування |
+| `IAgendaModule` | календар | лише значеннями: задачі й події, які бачить глядач, зі станом для нього (`AgendaViewerItemModel`, `AgendaViewerOccurrenceModel`) — для посилання на календар; категорії, подія та її повторення, відповіді на повторення (`AgendaCategorySummaryModel`, `AgendaEventSummaryModel`, `AgendaEventOccurrenceModel`) — для точкування |
 | `IAgendaModule.GetFor…AccountAsync` | календар | як людина бачить агенду в кожному своєму курені (`AgendaKurinViewerModel`): «мої» задачі й події, обовʼязки |
 | `IIdentityModule` | акаунти й права | двері Identity, один контракт: рішення доступу (`CheckAccessAsync`, `CheckCapabilityAsync`), дозволи в курені (`WidestScopeAsync`, `GetCapabilityScopeAsync`), гуртки, які людина веде, політика куреня, маска полів, повторний вхід, заведення акаунта, позначки зміни прав; двері беруть свої сервіси як `Lazy<T>`; імена акаунтів одним читанням (`GetAccountNamesAsync`, для історії профілю краю); чи вимагає інстанс MFA від проводу (`IsPrivilegedMfaRequiredAsync`, для `PrivilegedMfaEnforcementMiddleware`) |
 | `IProbesAndBadgesModule` | проби й вмілості | як далеко людина зайшла, підписані точки проби; що в курені підтверджено й підписано (для точкування) |
@@ -225,7 +225,7 @@ BusinessLogic/Modules/<M>/
 Точкування теж тримає ключі без зовнішніх ключів. Правила
 «лише раз» (одна присутність на людину й дату, одна тарифна позиція на подію) — унікальні індекси в
 базі, а не перевірки в обробнику. Переходи між гуртками модуль записує сам із події
-`MembershipMovedToGroup` (`ScoreGroupMoveEventHandler`), бо членство памʼятає лише теперішній
+`MembershipMovedToGroup` (`RecordScoreGroupMoveEventHandler`), бо членство памʼятає лише теперішній
 гурток.
 
 Мембера будували так, щоб його можна було винести в окремий сервіс: контракт замість репозиторію,
@@ -242,10 +242,11 @@ BusinessLogic/Modules/<M>/
 Ролі класів (`…Service`, `…Rules`, `…Model`…), дієслова методів і слова, яких у назвах більше не
 буде, — у [CONTRIBUTING.md](CONTRIBUTING.md#словник-імен).
 
-Колонка «Зараз ще» — старі назви того самого поняття; після фази 9 плану ARCH вона порожня.
-Перейменування не міняє ні бази (`ToTable` зі старою назвою, числа переліків
+Колонка «Зараз ще» — старі назви того самого поняття. Їх прибирає фаза 8 плану ARCH, по одному
+поняттю на коміт. Перейменування не міняє ні бази (`ToTable` зі старою назвою, числа переліків
 заморожені), ні JSON (поля DTO ті самі, перейменований член переліку дістає
-`[JsonStringEnumMemberName]`). Старі слова тримає `GlossaryRules` — без винятків: тип зі старим словом валить тести.
+`[JsonStringEnumMemberName]`). Старі слова тримає `GlossaryRules`: кожен тип із ними названо
+поіменно в `Baselines/GlossaryWords.txt`, і список лише коротшає.
 
 ### Люди й акаунти
 
@@ -256,7 +257,6 @@ BusinessLogic/Modules/<M>/
 | `Session` | сесія | вхід на одному пристрої — таблиця `UserRefreshTokens` лишається | |
 | `Role` (`UserRole`) | роль системи | адміністратор / користувач — не роль у курені | |
 | `Viewer` | — | той, хто зараз дивиться, з його правами: гурток, теги, чи бачить увесь курінь. Будується раз на запит; від нього залежить, що видно | |
-| `Permission` | право | що акаунт може зробити з ресурсом: `PermissionModel` (ресурс, дія, межа), рішення — `PermissionDecisionModel`; рушій — `PermissionService`, `PermissionContextService`, `ResourcePermissionService`; заголовок `X-Access-Stale` лишається | |
 | `Author` | «хто зробив» у журналі | акаунт, імʼя й роль, якою дію дозволено — `JournalAuthorModel`; поля `Actor…` у сутностях і DTO лишаються, бо це колонки й JSON | |
 | `Waitlist` | заявка на курінь | заява людини відкрити курінь | |
 | `AccountInvitation` | лист активації | посилання, щоб завести акаунт | |
@@ -279,7 +279,7 @@ BusinessLogic/Modules/<M>/
 | `OfficeRole` | назва ролі (курінний, писар, Звʼязковий…) | | |
 | `MentorAssignment` | впорядник гуртка | | |
 | `Tag` | тег куреня | `KurinTag`, `MemberTag` | |
-| `Capability` | право в курені, налаштоване куренем | одне право — `KurinCapability`; усі права куреня разом («Права й видимість») — `KurinCapabilitiesModel`; колонка `Kurin.AccessPolicy` і шлях `access-policy` лишаються, бо це база й API | |
+| `Capability` | право в курені, налаштоване куренем | `KurinCapability` | |
 | `Scope` | межа права: своє / свій гурток / увесь курінь | право в курені для однієї аудиторії — `CapabilityScope` (з `None`); окремим переліком, бо його значення інакше записані в JSON і в політиці куреня; методи `Reaches…` ще зі старим словом | |
 | `Archive` | архів куреня | колишні ролі, членства, розформовані гуртки | |
 | `Journal` | журнал дій куреня | | |
@@ -363,7 +363,7 @@ HTTP
   ↓     сесія = рядок у UserRefreshTokens; акаунт може бути в кількох місцях одночасно
   ↓     другий фактор: пароль → короткий mfaToken (5 хв, окрема audience) → код + mfaToken;
   ↓     код без mfaToken відхиляється — другий фактор ніколи не буває єдиним
-  ↓  PermissionStaleHeaderMiddleware  X-Access-Stale на токен, виданий до зміни прав
+  ↓  AccessStaleHeaderMiddleware      X-Access-Stale на токен, виданий до зміни прав
   ↓  гео-блок (SecurityHardeningMiddleware → IGeoIPService), rate limiting, журнал зміни IP (SecurityActivityMiddleware)
   ↓  гейт MFA для проводу читає клейм amr з токена, не акаунт (PrivilegedMfaEnforcementMiddleware)
   ↓  політика авторизації   AuthorizationPolicies.*   — «якого рівня має бути викликач»
@@ -427,7 +427,7 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 застарілим (`IIdentityModule.IsStale` → заголовок `X-Access-Stale`), клієнт робить рефреш, а рефреш
 віддає нові права разом із токенами.
 
-Ключове тут — слово «активний». Ролі рахуються для одного куреня за раз (`IPermissionContextService`),
+Ключове тут — слово «активний». Ролі рахуються для одного куреня за раз (`IAccessContextService`),
 бо та сама людина може бути виховником в одному курені й звичайним членом у другому. Доки ролі
 писалися в Identity як глобальні, друге членство протягло б права виховника й туди — тому ролі
 діловодств у сховище акаунтів більше не пишуться, і там лишились тільки `Admin` і `Member`.
@@ -438,20 +438,20 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 Один виняток з «усе в межах куреня»: **свій запис людина читає завжди**. Виведена з останнього
 куреня, вона не стоїть ніде, і жоден курінний обсяг до неї не дотягується — але картка, ступені,
 відзначення й проби її, а не куреня. Тож читання (`Read`, і тільки воно) власного запису проходить
-і без куреня в токені: `ResourcePermissionService` питає `IResourceScopeRepository.GetMemberAccountKeyAsync`,
+і без куреня в токені: `ResourceAccessService` питає `IResourceScopeRepository.GetMemberAccountKeyAsync`,
 чий це акаунт, — за членствами, закритими теж. Змінювати свій запис людина знову може, коли її
 прийме курінь.
 
 І одне обмеження в протилежний бік: **власне ніхто не підписує**. Впорядник чи Звʼязковий теж
 член куреня, а право в межах свого гуртка завжди дотягується до власного запису. Тож
-`ResourcePermissionService` відмовляє в `SignProbe`, `UnsignProbe` і `ReviewBadge` (і в їхніх
+`ResourceAccessService` відмовляє в `SignProbe`, `UnsignProbe` і `ReviewBadge` (і в їхніх
 `ProbeProgress:Update/Delete`, `BadgeProgress:Update`), коли запис — того, хто питає. Ці права
 зникають і з `ReachableCapabilitiesAsync`, тож кнопок на своїй картці немає.
 
 Юнацьке **старшого** — того, хто зараз стоїть у курені УСП чи УПС (`IResourceScopeRepository.StandsInSeniorKurinAsync`),
 — закритий запис. Проби не змінює ніхто. Вмілості й відзначення УПЮ змінює лише той, хто має право на весь
 курінь там, де людина стоїть зараз (Звʼязковий), і ніколи сама людина. Ступені — він і сама людина. Для проб і
-вмілостей це робить сам `ResourcePermissionService`; відзначення УПЮ й ступені ділять ендпоінт зі старшими
+вмілостей це робить сам `ResourceAccessService`; відзначення УПЮ й ступені ділять ендпоінт зі старшими
 відзначеннями й рештою профілю, тож їхні хендлери питають `CheckSeniorYouthRecordAsync`. Провід колишнього
 куреня сюди не доходить узагалі: перевірка обсягу тримає його в курені, де людина стоїть.
 
@@ -482,10 +482,10 @@ Permission                           напр. Group:Manage:KurinWide, MemberCon
 
 | Що | Де |
 |---|---|
-| Чисті правила: мапа ролей на дозволи, можливості куреня, аудиторії політики, діловодства, імена claims | `Common/Rules/IdentityModule/`: `RolePermissionRules`, `KurinCapabilityRules`, `PolicyAudienceRules`, `LeadershipOfficeRules`, `SystemRoleRules`, `JwtClaimRules` |
-| Політика куреня, дозвіл, маска полів | `Common/Models/IdentityModule/` (`KurinCapabilitiesModel`, `PermissionModel`, `CapabilityDescriptorModel`), `Common/Models/MemberModule/MemberFieldMaskModel` |
-| Рушій: хто викликач, які в нього права, чи доступний обʼєкт | `BusinessLogic/Modules/IdentityModule/Services/`: `PermissionContextService`, `PermissionService`, `CurrentPermissionsService`, `PermissionSetService`, `ResourcePermissionService`, `MemberFieldMaskService`, `AccessChangeStore`. `ResourcePermissionService` — єдина точка рішення; «де діє дозвіл» рахує `ResourceScopeService`, «своє не підписують» — `SignOffRules`, закритий запис старшого — `SeniorYouthGuardService` |
-| Права всередині модуля (кого з людей і гуртків зачіпає дія) | один клас на модуль у його `Services/`: `KurinPermissionRules`, `AgendaPermissionService`, `DuesPermissionService`, `ScorePermissionService`, `ProbesAndBadgesPermissionService` |
+| Чисті правила: мапа ролей на дозволи, можливості куреня, аудиторії політики, діловодства, імена claims | `Common/Rules/IdentityModule/`: `RolePermissionRules`, `KurinCapabilityRules`, `PolicyAudienceRules`, `LeadershipOfficeRules`, `SystemRoleRules`, `AccessTokenClaimRules` |
+| Політика куреня, дозвіл, маска полів | `Common/Models/IdentityModule/` (`KurinAccessPolicyModel`, `PermissionModel`, `CapabilityDescriptorModel`), `Common/Models/MemberModule/MemberFieldMaskModel` |
+| Рушій: хто викликач, які в нього права, чи доступний обʼєкт | `BusinessLogic/Modules/IdentityModule/Services/`: `AccessContextService`, `PermissionService`, `CurrentPermissionsService`, `AccessSnapshotService`, `ResourceAccessService`, `MemberFieldAccessService`, `AccessChangeStore`. `ResourceAccessService` — єдина точка рішення; «де діє дозвіл» рахує `ResourceScopeService`, «своє не підписують» — `SignOffRules`, закритий запис старшого — `SeniorYouthRecordService` |
+| Права всередині модуля (кого з людей і гуртків зачіпає дія) | один клас на модуль у його `Services/`: `KurinAccessRules`, `AgendaAccessService`, `DuesAccessService`, `ScoreAccessService`, `ProbesAndBadgesAccessService` |
 | Політики й ресурсна перевірка на ендпоінті | `API/Security/AuthorizationPolicies`, `API/Filters/ResourceAuthorizeAttribute` і `ResourceAuthorizeFilter` |
 | Хто викликач у хендлері | `ICurrentUserContext` (акаунт і курінь з токена, `API/Security/CurrentUserContextService`), `ICurrentMember` (людина за ним) |
 

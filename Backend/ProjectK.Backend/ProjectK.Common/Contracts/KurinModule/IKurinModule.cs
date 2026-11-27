@@ -183,7 +183,7 @@ public interface IKurinModule
     /// The гуртки with these keys, by key, wherever they are; dissolved ones too, since a person's
     /// history still names the гурток they led. A key with no гурток is left out.
     /// </summary>
-    Task<IReadOnlyDictionary<Guid, GroupModel>> GetGroupsAsync(IReadOnlyCollection<Guid> groupKeys, CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<Guid, GroupSummaryModel>> GetGroupsAsync(IReadOnlyCollection<Guid> groupKeys, CancellationToken cancellationToken = default);
 
     /// <summary>How long the kurin's done tasks stay on the board and its archive is kept; null when there is no such kurin.</summary>
     Task<KurinTaskArchivePolicyModel?> GetTaskArchivePolicyAsync(Guid kurinKey, CancellationToken cancellationToken = default);
@@ -211,7 +211,7 @@ public interface IKurinModule
     Task<CapabilityScope> GetCarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's tags, by name, whether tags are on or not.</summary>
-    Task<IReadOnlyList<KurinTagModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<KurinTagSummaryModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's tags one person carries now.</summary>
     Task<IReadOnlyList<Guid>> GetTagKeysOfMemberAsync(Guid kurinKey, Guid memberKey, CancellationToken cancellationToken = default);

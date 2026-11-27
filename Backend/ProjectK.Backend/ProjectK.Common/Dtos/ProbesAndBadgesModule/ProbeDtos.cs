@@ -4,8 +4,8 @@ namespace ProjectK.Common.Dtos.ProbesAndBadgesModule;
 
 /// <summary>What the probes and badges module knows about one person.</summary>
 public sealed record MemberProgressDto(
-    IReadOnlyCollection<ProbeStatusDto> Probes,
-    IReadOnlyCollection<BadgeStatusDto> Badges)
+    IReadOnlyCollection<ProbeProgressSummaryDto> Probes,
+    IReadOnlyCollection<BadgeProgressSummaryDto> Badges)
 {
     public static MemberProgressDto Empty { get; } = new([], []);
 
@@ -74,7 +74,7 @@ public sealed record ProbeProgressHistoryDto(
     string? Note);
 
 /// <summary>One probe, as far as a person has taken it.</summary>
-public sealed record ProbeStatusDto(
+public sealed record ProbeProgressSummaryDto(
     string ProbeId,
     ProbeProgressStatus Status,
     Guid KurinKey,
@@ -88,7 +88,7 @@ public sealed record ProbeSectionDto(string Id, string Code, string Title, IRead
 /// programme, null for the one every kurin has walked since before editions were named;
 /// <see cref="Order"/> is the probe's place in it; <see cref="StatusCode"/> is "approved" or "trial".
 /// </summary>
-public sealed record ProbeDto(
+public sealed record ProbeSummaryDto(
     string Id,
     string Title,
     int PointsCount,

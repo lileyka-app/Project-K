@@ -28,14 +28,14 @@ public static class ClaimsPrincipalExtensions
 
     /// <summary>
     /// Whether the token says the account has a second factor. The bearer handler renames <c>amr</c>
-    /// to <see cref="JwtClaimRules.AuthenticationMethodsMapped"/> on the way in; a principal
+    /// to <see cref="AccessTokenClaimRules.AuthenticationMethodsMapped"/> on the way in; a principal
     /// built anywhere else carries it under its own name, so every spelling counts.
     /// The API test PrivilegedMfaGateHttpTests reads a real token through the real handler for this.
     /// </summary>
     public static bool HasSecondFactor(this ClaimsPrincipal? principal)
         => principal is not null
-           && principal.FindAll(JwtClaimRules.AuthenticationMethodsMapped)
-               .Concat(principal.FindAll(JwtClaimRules.AuthenticationMethods))
+           && principal.FindAll(AccessTokenClaimRules.AuthenticationMethodsMapped)
+               .Concat(principal.FindAll(AccessTokenClaimRules.AuthenticationMethods))
                .Concat(principal.FindAll(ClaimTypes.AuthenticationMethod))
-               .Any(claim => claim.Value == JwtClaimRules.Mfa);
+               .Any(claim => claim.Value == AccessTokenClaimRules.Mfa);
 }

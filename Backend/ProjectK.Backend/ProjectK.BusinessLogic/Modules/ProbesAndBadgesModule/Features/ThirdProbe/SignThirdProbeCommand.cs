@@ -47,7 +47,7 @@ public sealed record SignThirdProbeCommand(
 internal sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdProbeCommand, ServiceResult<ThirdProbeDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesPermissionService _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly ICurrentMember _actors;
     private readonly IJournalModule _audit;
     private readonly IProbeCatalogService _probes;
@@ -56,7 +56,7 @@ internal sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdPr
 
     public SignThirdProbeCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesPermissionService access,
+        IProbesAndBadgesAccessService access,
         ICurrentMember actors,
         IJournalModule audit,
         IProbeCatalogService probes,

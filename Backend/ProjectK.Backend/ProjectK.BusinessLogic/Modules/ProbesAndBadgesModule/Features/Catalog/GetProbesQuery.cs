@@ -8,9 +8,9 @@ using ProjectK.Common.Models.Shared;
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 
 /// <summary>Every probe definition in the catalogue.</summary>
-public sealed record GetProbesQuery : IRequest<ServiceResult<IReadOnlyList<ProbeDto>>>;
+public sealed record GetProbesQuery : IRequest<ServiceResult<IReadOnlyList<ProbeSummaryDto>>>;
 
-internal sealed class GetProbesQueryHandler : IRequestHandler<GetProbesQuery, ServiceResult<IReadOnlyList<ProbeDto>>>
+internal sealed class GetProbesQueryHandler : IRequestHandler<GetProbesQuery, ServiceResult<IReadOnlyList<ProbeSummaryDto>>>
 {
     private readonly IProbeCatalogService _catalog;
 
@@ -19,8 +19,8 @@ internal sealed class GetProbesQueryHandler : IRequestHandler<GetProbesQuery, Se
         _catalog = catalog;
     }
 
-    public Task<ServiceResult<IReadOnlyList<ProbeDto>>> Handle(GetProbesQuery request, CancellationToken cancellationToken)
+    public Task<ServiceResult<IReadOnlyList<ProbeSummaryDto>>> Handle(GetProbesQuery request, CancellationToken cancellationToken)
     {
-        return Task.FromResult(new ServiceResult<IReadOnlyList<ProbeDto>>(ResultType.Success, _catalog.GetProbeSummaries()));
+        return Task.FromResult(new ServiceResult<IReadOnlyList<ProbeSummaryDto>>(ResultType.Success, _catalog.GetProbeSummaries()));
     }
 }

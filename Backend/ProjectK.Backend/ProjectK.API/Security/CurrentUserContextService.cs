@@ -20,7 +20,7 @@ public sealed class CurrentUserContextService : ICurrentUserContext
 
     public Guid? UserId => Principal.GetUserKey();
 
-    public Guid? KurinKey => ParseGuid(Principal?.FindFirstValue(JwtClaimRules.KurinKey));
+    public Guid? KurinKey => ParseGuid(Principal?.FindFirstValue(AccessTokenClaimRules.KurinKey));
 
     public IReadOnlyCollection<string> Roles => ResolveRoles();
 

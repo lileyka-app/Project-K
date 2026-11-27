@@ -9,9 +9,9 @@ namespace ProjectK.Infrastructure.Persistence.Configurations.ScoreModule;
 /// in dues. The two "only once" rules of точкування are unique indexes over the rows still
 /// standing, so they hold whoever writes and however fast.
 /// </summary>
-internal sealed class KurinScoreSettingsConfiguration : IEntityTypeConfiguration<KurinScoreSetup>
+internal sealed class KurinScoreSettingsConfiguration : IEntityTypeConfiguration<KurinScoreSettings>
 {
-    public void Configure(EntityTypeBuilder<KurinScoreSetup> builder)
+    public void Configure(EntityTypeBuilder<KurinScoreSettings> builder)
     {
         builder.HasKey(e => e.KurinScoreSettingsKey);
         builder.Property(e => e.Algorithm).HasConversion<int>();

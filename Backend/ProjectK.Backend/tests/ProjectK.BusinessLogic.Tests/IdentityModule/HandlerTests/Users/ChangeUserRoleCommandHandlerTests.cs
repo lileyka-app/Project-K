@@ -19,7 +19,7 @@ public class ChangeUserRoleCommandHandlerTests
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
     private readonly Mock<IActivityLogService> _activityLoggerMock;
-    private readonly Mock<IPermissionChangeService> _accessChanges = new();
+    private readonly Mock<IAccessChangeService> _accessChanges = new();
     private readonly ChangeUserRoleCommandHandler _handler;
 
     public ChangeUserRoleCommandHandlerTests()

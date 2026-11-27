@@ -23,7 +23,7 @@ internal interface IKurinTagService
     Task<CapabilityScope> GetCarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's tags, by name, whether tags are on or not.</summary>
-    Task<IReadOnlyList<KurinTagModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<KurinTagSummaryModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's tags one person carries now.</summary>
     Task<IReadOnlyList<Guid>> GetTagKeysOfMemberAsync(Guid kurinKey, Guid memberKey, CancellationToken cancellationToken = default);
@@ -55,9 +55,9 @@ internal sealed class KurinTagService : IKurinTagService
     public Task<CapabilityScope> GetCarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => _visibility.CarrierScopeAsync(kurinKey, cancellationToken);
 
-    public async Task<IReadOnlyList<KurinTagModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<KurinTagSummaryModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => (await _unitOfWork.KurinTags.GetForKurinAsync(kurinKey, cancellationToken))
-            .Select(tag => new KurinTagModel(tag.KurinTagKey, tag.Name, tag.ColorHex))
+            .Select(tag => new KurinTagSummaryModel(tag.KurinTagKey, tag.Name, tag.ColorHex))
             .ToList();
 
     public async Task<IReadOnlyList<Guid>> GetTagKeysOfMemberAsync(Guid kurinKey, Guid memberKey, CancellationToken cancellationToken = default)

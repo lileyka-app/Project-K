@@ -19,7 +19,7 @@ internal interface IKurinService
     /// The гуртки with these keys, by key, wherever they are; dissolved ones too, since a person's
     /// history still names the гурток they led. A key with no гурток is left out.
     /// </summary>
-    Task<IReadOnlyDictionary<Guid, GroupModel>> GetGroupsAsync(IReadOnlyCollection<Guid> groupKeys, CancellationToken cancellationToken = default);
+    Task<IReadOnlyDictionary<Guid, GroupSummaryModel>> GetGroupsAsync(IReadOnlyCollection<Guid> groupKeys, CancellationToken cancellationToken = default);
 
     /// <summary>How long the kurin's done tasks stay on the board and its archive is kept; null when there is no such kurin.</summary>
     Task<KurinTaskArchivePolicyModel?> GetTaskArchivePolicyAsync(Guid kurinKey, CancellationToken cancellationToken = default);
@@ -51,9 +51,9 @@ internal sealed class KurinService : IKurinService
         => (await _unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
             .ToDictionary(group => group.GroupKey, group => group.Name);
 
-    public async Task<IReadOnlyDictionary<Guid, GroupModel>> GetGroupsAsync(IReadOnlyCollection<Guid> groupKeys, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyDictionary<Guid, GroupSummaryModel>> GetGroupsAsync(IReadOnlyCollection<Guid> groupKeys, CancellationToken cancellationToken = default)
         => (await _unitOfWork.Groups.GetByKeysIncludingDissolvedAsync(groupKeys, cancellationToken))
-            .ToDictionary(group => group.GroupKey, group => new GroupModel(group.GroupKey, group.KurinKey, group.Name));
+            .ToDictionary(group => group.GroupKey, group => new GroupSummaryModel(group.GroupKey, group.KurinKey, group.Name));
 
     public async Task<KurinTaskArchivePolicyModel?> GetTaskArchivePolicyAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken) is { } kurin

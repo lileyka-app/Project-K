@@ -29,14 +29,14 @@ internal sealed class UpdateDuesConcessionGrantCommandValidator : AbstractValida
 
 internal sealed class UpdateDuesConcessionGrantCommandHandler : IRequestHandler<UpdateDuesConcessionGrantCommand, ServiceResult<Unit>>
 {
-    private readonly DuesPermissionService _access;
+    private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
     private readonly IKurinModule _kurin;
     private readonly ICurrentUserContext _currentUser;
     private readonly DuesConcessionGrantService _grants;
 
     public UpdateDuesConcessionGrantCommandHandler(
-        DuesPermissionService access,
+        DuesAccessService access,
         IUnitOfWork dues,
         IKurinModule memberships,
         ICurrentUserContext currentUser, DuesConcessionGrantService grants)

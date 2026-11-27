@@ -34,7 +34,7 @@ internal static class KurinDirectories
     {
         var directory = new Mock<IKurinModule>();
         directory.Setup(d => d.GetGroupsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, GroupModel>());
+            .ReturnsAsync(new Dictionary<Guid, GroupSummaryModel>());
         return directory.Object;
     }
 

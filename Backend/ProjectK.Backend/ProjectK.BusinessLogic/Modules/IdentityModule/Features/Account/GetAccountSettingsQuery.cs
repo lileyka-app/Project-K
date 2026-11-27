@@ -17,9 +17,9 @@ internal sealed class GetAccountSettingsQueryHandler : IRequestHandler<GetAccoun
     private readonly UserManager<AppUser> _userManager;
     private readonly IMemberModule _members;
 
-    private readonly IPermissionContextService _access;
+    private readonly IAccessContextService _access;
 
-    public GetAccountSettingsQueryHandler(UserManager<AppUser> userManager, IMemberModule members, IPermissionContextService access)
+    public GetAccountSettingsQueryHandler(UserManager<AppUser> userManager, IMemberModule members, IAccessContextService access)
     {
         _userManager = userManager;
         _members = members;

@@ -20,12 +20,12 @@ public sealed record GetKurinScoreQuery(Guid KurinKey, ScorePeriodRequest Period
 
 internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQuery, ServiceResult<KurinScoreDto>>
 {
-    private readonly ScorePermissionService _access;
+    private readonly ScoreAccessService _access;
     private readonly KurinScoreService _books;
     private readonly IIdentityModule _identity;
     private readonly IKurinModule _kurin;
 
-    public GetKurinScoreQueryHandler(ScorePermissionService access, KurinScoreService books, IIdentityModule resourceAccess, IKurinModule kurins)
+    public GetKurinScoreQueryHandler(ScoreAccessService access, KurinScoreService books, IIdentityModule resourceAccess, IKurinModule kurins)
     {
         _access = access;
         _books = books;
@@ -46,7 +46,7 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
             return ScoreErrors.NotFound<KurinScoreDto>("There is no such stage.");
         }
 
-        var rows = new List<ScoreGroupDto>();
+        var rows = new List<ScoreGroupRowDto>();
         var canScore = false;
         foreach (var (total, index) in book.Ledger.Groups(resolved.Period, book.GroupNames.Keys).Select((t, i) => (t, i)))
         {
@@ -77,7 +77,7 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
     }
 
     /// <summary>Everyone in the kurin now, and anyone who has left but earned something in the period.</summary>
-    private static List<ScoreMemberDto> Members(KurinScoreModel book, ScorePeriodModel period)
+    private static List<ScoreMemberRowDto> Members(KurinScoreModel book, ScorePeriodModel period)
     {
         var scored = book.Ledger.Members(period).ToDictionary(p => p.MembershipKey);
         return book.CurrentYouths()
@@ -89,14 +89,14 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
             {
                 var membership = book.Memberships[key];
                 var total = scored.GetValueOrDefault(key);
-                return new ScoreMemberDto
+                return new ScoreMemberRowDto
                 {
                     MembershipKey = key,
                     MemberKey = membership.MemberKey,
                     FullName = book.NameOfMembership(key),
                     Standing = membership.LeftAtUtc is null ? "Current" : "Left",
                     Total = total?.Total ?? 0,
-                    BySource = total?.BySource ?? new Dictionary<ScoreOrigin, int>()
+                    BySource = total?.BySource ?? new Dictionary<ScoreSource, int>()
                 };
             })
             .OrderByDescending(p => p.Total)

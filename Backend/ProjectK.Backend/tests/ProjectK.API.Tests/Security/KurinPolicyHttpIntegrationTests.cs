@@ -91,8 +91,8 @@ public class KurinPolicyHttpIntegrationTests
         Assert.Equal(HttpStatusCode.OK, after.StatusCode);
     }
 
-    private static KurinCapabilitiesModel PolicyOf(KurinCapability capability, PolicyAudience audience, CapabilityScope reach) =>
-        KurinCapabilitiesModel.FromMatrix(Matrix(capability, audience, reach));
+    private static KurinAccessPolicyModel PolicyOf(KurinCapability capability, PolicyAudience audience, CapabilityScope reach) =>
+        KurinAccessPolicyModel.FromMatrix(Matrix(capability, audience, reach));
 
     private static Dictionary<string, IReadOnlyDictionary<string, string?>> Matrix(
         KurinCapability capability, PolicyAudience audience, CapabilityScope reach) =>
@@ -123,12 +123,12 @@ public class KurinPolicyHttpIntegrationTests
         public async Task SaveAsync(KurinCapability capability, PolicyAudience audience, CapabilityScope reach)
         {
             using var scope = _app.Services.CreateScope();
-            var handler = new SetKurinCapabilitiesCommandHandler(
+            var handler = new SetKurinAccessPolicyCommandHandler(
                 scope.ServiceProvider.GetRequiredService<IUnitOfWork>(),
                 scope.ServiceProvider.GetRequiredService<IIdentityModule>(),
                 new Mock<IJournalModule>().Object);
             var result = await handler.Handle(
-                new SetKurinCapabilitiesCommand(Kurin.KurinKey, Matrix(capability, audience, reach)), CancellationToken.None);
+                new SetKurinAccessPolicyCommand(Kurin.KurinKey, Matrix(capability, audience, reach)), CancellationToken.None);
             Assert.Equal(ResultType.Success, result.Type);
         }
 
@@ -177,10 +177,10 @@ public class KurinPolicyHttpIntegrationTests
             builder.Services.AddSingleton(unitOfWork.Object);
             builder.Services.AddSingleton(mediator.Object);
             builder.Services.AddScoped<ICurrentUserContext, CurrentUserContextService>();
-            builder.Services.AddScoped<IResourcePermissionService, ResourcePermissionService>();
+            builder.Services.AddScoped<IResourceAccessService, ResourceAccessService>();
             builder.Services.AddScoped<ICurrentPermissionsService, CurrentPermissionsService>();
-            builder.Services.AddScoped<IKurinCapabilitiesService, KurinCapabilitiesService>();
-            builder.Services.AddSingleton<IPermissionChangeService, PermissionChangeService>();
+            builder.Services.AddScoped<IKurinAccessPolicyService, KurinAccessPolicyService>();
+            builder.Services.AddSingleton<IAccessChangeService, AccessChangeService>();
             builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
             builder.Services.AddScoped(typeof(Lazy<>), typeof(ProjectK.BusinessLogic.Shared.Services.LazyService<>));
             builder.Services.AddMemoryCache();

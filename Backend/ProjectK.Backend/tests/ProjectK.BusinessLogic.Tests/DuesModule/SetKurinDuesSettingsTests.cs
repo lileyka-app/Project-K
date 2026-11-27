@@ -28,9 +28,9 @@ public class SetKurinDuesSettingsTests
     [Fact]
     public async Task FirstChoice_IsStoredAsTheKurinsRow()
     {
-        KurinDuesSetup? created = null;
-        _settings.Setup(s => s.Create(It.IsAny<KurinDuesSetup>(), It.IsAny<CancellationToken>()))
-            .Callback<KurinDuesSetup, CancellationToken>((row, _) => created = row);
+        KurinDuesSettings? created = null;
+        _settings.Setup(s => s.Create(It.IsAny<KurinDuesSettings>(), It.IsAny<CancellationToken>()))
+            .Callback<KurinDuesSettings, CancellationToken>((row, _) => created = row);
 
         var result = await Handler().Handle(new SetKurinDuesSettingsCommand(Kurin, DuesChargeTiming.InArrears), default);
 
@@ -42,13 +42,13 @@ public class SetKurinDuesSettingsTests
     [Fact]
     public async Task ALaterChoice_RewritesTheSameRow()
     {
-        var row = new KurinDuesSetup { KurinKey = Kurin, ChargeTiming = DuesChargeTiming.InArrears };
+        var row = new KurinDuesSettings { KurinKey = Kurin, ChargeTiming = DuesChargeTiming.InArrears };
         _settings.Setup(s => s.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(row);
 
         await Handler().Handle(new SetKurinDuesSettingsCommand(Kurin, DuesChargeTiming.InAdvance), default);
 
         row.ChargeTiming.Should().Be(DuesChargeTiming.InAdvance);
-        _settings.Verify(s => s.Create(It.IsAny<KurinDuesSetup>(), It.IsAny<CancellationToken>()), Times.Never);
+        _settings.Verify(s => s.Create(It.IsAny<KurinDuesSettings>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

@@ -45,7 +45,7 @@ public class AgendaViewerDirectoryTests
         _offices.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
         var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberModel(Person, User, "Оксана", "Паливода", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));
         var leaderships = new Mock<ILeadershipRepository>();
         leaderships.Setup(l => l.GetActiveLeadershipKeysForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var unitOfWork = new Mock<IUnitOfWork>();

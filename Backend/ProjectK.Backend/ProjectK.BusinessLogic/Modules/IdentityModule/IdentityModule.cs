@@ -14,25 +14,25 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule;
 /// </remarks>
 internal sealed class IdentityModule : IIdentityModule
 {
-    private readonly Lazy<IPermissionChangeService> _changes;
+    private readonly Lazy<IAccessChangeService> _changes;
     private readonly Lazy<IAccountProvisioningService> _accounts;
     private readonly Lazy<ICurrentPermissionsService> _permissions;
-    private readonly Lazy<IKurinCapabilitiesService> _policies;
-    private readonly Lazy<IMemberFieldMaskService> _fields;
+    private readonly Lazy<IKurinAccessPolicyService> _policies;
+    private readonly Lazy<IMemberFieldAccessService> _fields;
     private readonly Lazy<IReauthenticationService> _reauthentication;
-    private readonly Lazy<IResourcePermissionService> _access;
+    private readonly Lazy<IResourceAccessService> _access;
     private readonly Lazy<IResourceScopeReadService> _scopes;
     private readonly Lazy<AccountNameService> _names;
     private readonly Lazy<MfaEnforcementService> _mfa;
 
     public IdentityModule(
-        Lazy<IPermissionChangeService> changes,
+        Lazy<IAccessChangeService> changes,
         Lazy<IAccountProvisioningService> accounts,
         Lazy<ICurrentPermissionsService> permissions,
-        Lazy<IKurinCapabilitiesService> policies,
-        Lazy<IMemberFieldMaskService> fields,
+        Lazy<IKurinAccessPolicyService> policies,
+        Lazy<IMemberFieldAccessService> fields,
         Lazy<IReauthenticationService> reauthentication,
-        Lazy<IResourcePermissionService> access,
+        Lazy<IResourceAccessService> access,
         Lazy<IResourceScopeReadService> scopes,
         Lazy<AccountNameService> names,
         Lazy<MfaEnforcementService> mfa)
@@ -70,7 +70,7 @@ internal sealed class IdentityModule : IIdentityModule
     public Task<ServiceResult<AccountProvisioningModel>> ProvisionAsync(AccountProvisioningRequestModel request, CancellationToken cancellationToken = default) =>
         _accounts.Value.ProvisionAsync(request, cancellationToken);
 
-    public Task<MemberAccountModel?> FindAsync(Guid userKey, CancellationToken cancellationToken = default) =>
+    public Task<AccountSnapshotModel?> FindAsync(Guid userKey, CancellationToken cancellationToken = default) =>
         _accounts.Value.FindAsync(userKey, cancellationToken);
 
     public Task<ServiceResult<AccountProvisioningModel>> ReissueAccountInvitationAsync(Guid userKey, string email, CancellationToken cancellationToken = default) =>
@@ -88,7 +88,7 @@ internal sealed class IdentityModule : IIdentityModule
     public Task<CapabilityScope> GetCapabilityScopeAsync(KurinCapability capability, CancellationToken cancellationToken = default) =>
         _permissions.Value.GetCapabilityScopeAsync(capability, cancellationToken);
 
-    public Task<KurinCapabilitiesModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
+    public Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         _policies.Value.GetAsync(kurinKey, cancellationToken);
 
     public void Invalidate() =>
@@ -103,16 +103,16 @@ internal sealed class IdentityModule : IIdentityModule
     public Task<string?> GetSecurityStampAsync(Guid userKey, CancellationToken cancellationToken = default) =>
         _reauthentication.Value.GetSecurityStampAsync(userKey, cancellationToken);
 
-    public Task<PermissionDecisionModel> CheckAccessAsync(ResourceType resourceType, ResourceAction action, Guid resourceKey, CancellationToken cancellationToken = default) =>
+    public Task<ResourceAccessDecisionModel> CheckAccessAsync(ResourceType resourceType, ResourceAction action, Guid resourceKey, CancellationToken cancellationToken = default) =>
         _access.Value.CheckAccessAsync(resourceType, action, resourceKey, cancellationToken);
 
-    public Task<PermissionDecisionModel> CheckAccessAsync(ResourceType resourceType, ResourceAction action, ResourceType scopeResourceType, Guid scopeResourceKey, CancellationToken cancellationToken = default) =>
+    public Task<ResourceAccessDecisionModel> CheckAccessAsync(ResourceType resourceType, ResourceAction action, ResourceType scopeResourceType, Guid scopeResourceKey, CancellationToken cancellationToken = default) =>
         _access.Value.CheckAccessAsync(resourceType, action, scopeResourceType, scopeResourceKey, cancellationToken);
 
-    public Task<PermissionDecisionModel> CheckCapabilityAsync(KurinCapability capability, ResourceType scopeResourceType, Guid scopeResourceKey, CancellationToken cancellationToken = default) =>
+    public Task<ResourceAccessDecisionModel> CheckCapabilityAsync(KurinCapability capability, ResourceType scopeResourceType, Guid scopeResourceKey, CancellationToken cancellationToken = default) =>
         _access.Value.CheckCapabilityAsync(capability, scopeResourceType, scopeResourceKey, cancellationToken);
 
-    public Task<PermissionDecisionModel> CheckSeniorYouthRecordAsync(ResourceType resourceType, ResourceAction action, Guid memberKey, bool ownerMayChange = false, CancellationToken cancellationToken = default, KurinCapability? capability = null) =>
+    public Task<ResourceAccessDecisionModel> CheckSeniorYouthRecordAsync(ResourceType resourceType, ResourceAction action, Guid memberKey, bool ownerMayChange = false, CancellationToken cancellationToken = default, KurinCapability? capability = null) =>
         _access.Value.CheckSeniorYouthRecordAsync(resourceType, action, memberKey, ownerMayChange, cancellationToken, capability);
 
     public Task<IReadOnlySet<KurinCapability>> ReachableCapabilitiesAsync(ResourceType scopeResourceType, Guid scopeResourceKey, CancellationToken cancellationToken = default) =>

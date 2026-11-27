@@ -45,7 +45,7 @@ public interface IKurinTagRepository : IBaseEntityRepository<KurinTag>
     void RemoveAssignment(MemberTag assignment);
 
     /// <summary>The kurin's switches, tracked; null when the kurin keeps the defaults.</summary>
-    Task<KurinTagSetup?> GetSettingsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<KurinTagSettings?> GetSettingsAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
-    void AddSettings(KurinTagSetup settings);
+    void AddSettings(KurinTagSettings settings);
 }

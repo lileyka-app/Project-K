@@ -33,10 +33,10 @@ public sealed class WebPushDispatchService
             return;
         }
 
-        var activeKurin = PushLinkRules.NeedsActiveKurin(notification)
+        var activeKurin = PushRouteRules.NeedsActiveKurin(notification)
             ? await _unitOfWork.Users.GetActiveKurinKeyAsync(notification.RecipientUserKey, cancellationToken)
             : null;
-        var payload = WebPushPayloadRules.Build(notification, PushLinkRules.For(notification, activeKurin));
+        var payload = WebPushPayloadRules.Build(notification, PushRouteRules.For(notification, activeKurin));
 
         var gone = 0;
         foreach (var device in devices)

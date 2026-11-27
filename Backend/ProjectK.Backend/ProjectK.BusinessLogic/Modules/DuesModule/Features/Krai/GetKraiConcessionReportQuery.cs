@@ -137,7 +137,7 @@ internal sealed class GetKraiConcessionReportQueryHandler
             _kurins[where.KurinKey] = (kurin.Kurin, kurin.People, kurin.Off + without.Total - with.Total);
         }
 
-        public KraiConcessionReportItemDto ToDto() => new()
+        public KraiConcessionReportRowDto ToDto() => new()
         {
             Key = Key,
             Name = Name ?? Key,

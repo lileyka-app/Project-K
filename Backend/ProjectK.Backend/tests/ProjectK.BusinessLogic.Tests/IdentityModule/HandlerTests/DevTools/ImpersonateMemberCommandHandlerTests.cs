@@ -56,9 +56,9 @@ public class ImpersonateMemberCommandHandlerTests
         return user;
     }
 
-    private MemberModel Person(AppUser? account, Guid ownKurin, params Guid[] standsIn)
+    private MemberSummaryModel Person(AppUser? account, Guid ownKurin, params Guid[] standsIn)
     {
-        var summary = new MemberModel(Guid.NewGuid(), account?.Id, "Марта", "Сова", "m@example.com", null);
+        var summary = new MemberSummaryModel(Guid.NewGuid(), account?.Id, "Марта", "Сова", "m@example.com", null);
         _members.Setup(d => d.FindAsync(summary.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(summary);
         if (account is not null)
         {
@@ -113,7 +113,7 @@ public class ImpersonateMemberCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldSayWhenThereIsNoSuchMember()
     {
-        _members.Setup(d => d.FindAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync((MemberModel?)null);
+        _members.Setup(d => d.FindAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync((MemberSummaryModel?)null);
 
         var result = await Handler().Handle(new ImpersonateMemberCommand(Guid.NewGuid()), CancellationToken.None);
 

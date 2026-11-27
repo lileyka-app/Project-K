@@ -29,7 +29,7 @@ internal sealed class GetGroupMentorsQueryHandler : IRequestHandler<GetGroupMent
         var assignments = await _unitOfWork.MentorAssignments.GetByGroupKeyAsync(request.GroupKey, cancellationToken);
         var activeAssignments = assignments.Where(a => a.RevokedAtUtc == null).ToList();
 
-        var mentorMembers = new List<MemberModel>();
+        var mentorMembers = new List<MemberSummaryModel>();
         foreach (var assignment in activeAssignments)
         {
             var member = await _members.FindByAccountAsync(assignment.MentorUserKey, cancellationToken);

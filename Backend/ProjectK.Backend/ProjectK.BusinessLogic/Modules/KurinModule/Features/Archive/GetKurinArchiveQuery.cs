@@ -54,7 +54,7 @@ internal sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArch
         var people = offices.Select(office => office.MemberKey).Concat(memberships.Select(membership => membership.MemberKey)).Distinct().ToList();
         var names = people.Count == 0
             ? new Dictionary<Guid, string>()
-            : MemberNameRules.ByMember(await _members.GetByKeysAsync(people, cancellationToken));
+            : MemberSummaryRules.ByMember(await _members.GetByKeysAsync(people, cancellationToken));
 
         return new ServiceResult<KurinArchiveDto>(
             ResultType.Success,

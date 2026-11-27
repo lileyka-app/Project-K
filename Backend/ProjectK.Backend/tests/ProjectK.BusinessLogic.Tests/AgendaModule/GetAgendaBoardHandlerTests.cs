@@ -53,7 +53,7 @@ public class GetAgendaBoardHandlerTests
         members.Setup(m => m.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         members.Setup(m => m.GetMembersInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
-        var access = new Mock<IAgendaPermissionService>();
+        var access = new Mock<IAgendaAccessService>();
         access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AgendaViewerContextModel(_kurinKey, Guid.NewGuid(), null, null, [], [], true, true));
 

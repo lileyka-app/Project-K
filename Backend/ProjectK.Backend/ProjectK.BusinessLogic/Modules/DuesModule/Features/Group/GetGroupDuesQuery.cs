@@ -26,7 +26,7 @@ public sealed record GetGroupDuesQuery(Guid GroupKey) : IRequest<ServiceResult<G
 /// </summary>
 internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery, ServiceResult<GroupDuesDto>>
 {
-    private readonly DuesPermissionService _access;
+    private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
     private readonly IDuesChargeService _accrual;
     private readonly IKurinModule _kurin;
@@ -34,11 +34,11 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
     private readonly IIdentityModule _identity;
     private readonly TimeProvider _time;
     private readonly IKraiModule _krai;
-    private readonly DuesRegisterService _rows;
+    private readonly DuesAccountRowService _rows;
     private readonly DuesReadService _reads;
 
     public GetGroupDuesQueryHandler(
-        DuesPermissionService access,
+        DuesAccessService access,
         IUnitOfWork dues,
         IDuesChargeService accrual,
         IKurinModule memberships,
@@ -46,7 +46,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
         IIdentityModule resourceAccess,
         TimeProvider time,
         IKraiModule krai,
-        DuesRegisterService rows, DuesReadService reads)
+        DuesAccountRowService rows, DuesReadService reads)
     {
         _access = access;
         _dues = dues;
@@ -85,7 +85,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
         var current = krai.QuarterOf(_time.GetUtcNow());
 
         var tags = await _rows.TagsAsync(kurinKey, cancellationToken);
-        var accountDtos = DuesRegisterService.Map(accounts, group.GroupKey, ledger, names, grants, current, tags);
+        var accountDtos = DuesAccountRowService.Map(accounts, group.GroupKey, ledger, names, grants, current, tags);
 
         var entryDtos = entries
             .Where(e => e.GroupKey == group.GroupKey)

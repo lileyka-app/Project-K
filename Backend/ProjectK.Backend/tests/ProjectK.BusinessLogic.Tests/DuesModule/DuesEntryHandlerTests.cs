@@ -56,13 +56,13 @@ public class DuesEntryHandlerTests
         _user.SetupGet(u => u.KurinKey).Returns(_kurin.KurinKey);
     }
 
-    private DuesPermissionService Access()
+    private DuesAccessService Access()
     {
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetByKeyAsync(_group.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_group);
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.Groups).Returns(groups.Object);
-        return new DuesPermissionService(uow.Object, _user.Object, Mock.Of<IDuesKurinService>());
+        return new DuesAccessService(uow.Object, _user.Object, Mock.Of<IDuesKurinService>());
     }
 
     private DuesEntryService Writer()

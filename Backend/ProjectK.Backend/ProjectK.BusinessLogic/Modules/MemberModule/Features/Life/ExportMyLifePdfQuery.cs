@@ -132,7 +132,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
         return names;
     }
 
-    private static LifeStoryItemModel MembershipRow(MembershipDto membership)
+    private static LifeStoryRowModel MembershipRow(MembershipDto membership)
     {
         var detail = new[]
         {
@@ -140,20 +140,20 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
             membership.Kind == MembershipKind.Staff ? "виховний склад" : null
         }.Where(part => part is not null);
 
-        return new LifeStoryItemModel(
+        return new LifeStoryRowModel(
             Period(DateOnly.FromDateTime(membership.JoinedAtUtc), membership.LeftAtUtc is { } left ? DateOnly.FromDateTime(left) : null, open: true),
             KurinName(membership),
             Join(detail));
     }
 
-    private List<LifeStoryItemModel> LevelRows(IEnumerable<PlastLevelHistoryDto> levels)
+    private List<LifeStoryRowModel> LevelRows(IEnumerable<PlastLevelHistoryDto> levels)
     {
         var counted = levels.Where(l => !l.AwaitsConfirmation).OrderBy(l => l.DateAchieved).ToList();
         var skob = PlastLevelCatalogRules.CarriedSkob(counted.Select(l => l.PlastLevel));
         return counted.Select(level => LevelRow(level, skob)).ToList();
     }
 
-    private LifeStoryItemModel LevelRow(PlastLevelHistoryDto level, PlastLevel? carriedSkob)
+    private LifeStoryRowModel LevelRow(PlastLevelHistoryDto level, PlastLevel? carriedSkob)
     {
         // The day of joining has no ступінь of its own to name; the card calls it the same.
         var title = level.PlastLevel == PlastLevel.Entry ? "Вступ до Пласту"
@@ -164,10 +164,10 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
             title = $"{title} {PlastLevelCatalogRules.CarriedSkobName(skob, level.IsPlastunka)}";
         }
 
-        return new LifeStoryItemModel(Day(level.DateAchieved), title, KurinUladRules.Label(PlastLadderRules.BranchOf(level.PlastLevel)));
+        return new LifeStoryRowModel(Day(level.DateAchieved), title, KurinUladRules.Label(PlastLadderRules.BranchOf(level.PlastLevel)));
     }
 
-    private static LifeStoryItemModel OfficeRow(
+    private static LifeStoryRowModel OfficeRow(
         OfficeDto office,
         IReadOnlyCollection<MembershipDto> memberships,
         IReadOnlyDictionary<Guid, IReadOnlyDictionary<OfficeRole, string>> roleNames)
@@ -177,31 +177,31 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
             : KurinReportRules.LeadershipRole(office.Role);
         var kurin = memberships.FirstOrDefault(m => m.KurinKey == office.KurinKey) is { } membership ? KurinName(membership) : null;
         var where = Join([kurin, office.GroupName is { } group ? $"гурток {group}" : null]);
-        return new LifeStoryItemModel(Period(office.StartDate, office.EndDate, open: true), role, where);
+        return new LifeStoryRowModel(Period(office.StartDate, office.EndDate, open: true), role, where);
     }
 
-    private LifeStoryItemModel AwardRow(MemberAwardDto award)
+    private LifeStoryRowModel AwardRow(MemberAwardDto award)
     {
         var title = KurinReportRules.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title);
         var line = award.Level is null ? "УСП/УПС" : "УПЮ";
-        return new LifeStoryItemModel(Day(DateOnly.FromDateTime(award.DateAcquired)), title, Join([line, award.Note]));
+        return new LifeStoryRowModel(Day(DateOnly.FromDateTime(award.DateAcquired)), title, Join([line, award.Note]));
     }
 
-    private LifeStoryItemModel ProbeRow(ProbeStatusDto probe)
+    private LifeStoryRowModel ProbeRow(ProbeProgressSummaryDto probe)
     {
         var title = _probesAndBadges.GetGroupedProbeById(probe.ProbeId)?.Title is { Length: > 0 } named ? named : probe.ProbeId;
         var at = probe.VerifiedAtUtc ?? probe.CompletedAtUtc;
-        return new LifeStoryItemModel(at is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title,
+        return new LifeStoryRowModel(at is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title,
             probe.Status == ProbeProgressStatus.Verified ? "підтверджено" : "підписано");
     }
 
-    private LifeStoryItemModel BadgeRow(BadgeStatusDto badge)
+    private LifeStoryRowModel BadgeRow(BadgeProgressSummaryDto badge)
     {
         var title = _probesAndBadges.GetBadgeById(badge.BadgeId)?.Title ?? badge.BadgeId;
-        return new LifeStoryItemModel(badge.ReviewedAtUtc is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title, null);
+        return new LifeStoryRowModel(badge.ReviewedAtUtc is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title, null);
     }
 
-    private static LifeStoryItemModel EntryRow(ProjectK.Common.Entities.MemberModule.MemberLifeEntry entry)
+    private static LifeStoryRowModel EntryRow(ProjectK.Common.Entities.MemberModule.MemberLifeEntry entry)
     {
         var what = entry.Kind == LifeEntryKind.Training ? TrainingName(entry.Course, entry.Title, entry.Number) : entry.Title ?? "-";
         var detail = Join([
@@ -209,7 +209,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
             entry.Commandant is { } commandant ? $"комендант: {commandant}" : null,
             entry.Role
         ]);
-        return new LifeStoryItemModel(Period(entry.StartDate, entry.EndDate, open: false), what, detail);
+        return new LifeStoryRowModel(Period(entry.StartDate, entry.EndDate, open: false), what, detail);
     }
 
     /// <summary>«12-й КВЗ», «ЛШ», or the name the person gave a course the list does not know.</summary>

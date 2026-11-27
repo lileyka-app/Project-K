@@ -25,7 +25,7 @@ public class CreateAgendaItemHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IKurinModule> _people = new();
-    private readonly Mock<IAgendaPermissionService> _access = new();
+    private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<IAgendaItemRepository> _agendaRepo = new();
@@ -72,7 +72,7 @@ public class CreateAgendaItemHandlerTests
         var group = new AgendaTargetRequest { TargetType = AgendaTargetType.Group, TargetKey = Guid.NewGuid() };
         _currentUser.Setup(c => c.UserId).Returns(Guid.NewGuid());
         _access.Setup(a => a.AuthorizeTargetAsync(group, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PermissionDecisionModel.Deny("Mentor has access only to assigned groups."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Mentor has access only to assigned groups."));
 
         var result = await _handler.Handle(CommandWith(kurinKey, group), default);
 
@@ -96,7 +96,7 @@ public class CreateAgendaItemHandlerTests
             .ReturnsAsync([KurinPeople.Of(memberKey, null, kurinKey, null, "Олесь", "Юнак", "o@x", null)]);
         _currentUser.Setup(c => c.UserId).Returns(Guid.NewGuid());
         _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PermissionDecisionModel.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         var command = new CreateAgendaItemCommand
         {
             KurinKey = kurinKey,
@@ -137,7 +137,7 @@ public class CreateAgendaItemHandlerTests
         var target = new AgendaTargetRequest { TargetType = AgendaTargetType.Group, TargetKey = Guid.NewGuid() };
         _currentUser.Setup(c => c.UserId).Returns(Guid.NewGuid());
         _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PermissionDecisionModel.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         var result = await _handler.Handle(CommandWith(kurinKey, target), default);
 

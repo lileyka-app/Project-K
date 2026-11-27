@@ -94,8 +94,8 @@ public class KurinTagRepository : BaseEntityRepository<KurinTag>, IKurinTagRepos
 
     public void RemoveAssignment(MemberTag assignment) => Context.MemberTags.Remove(assignment);
 
-    public Task<KurinTagSetup?> GetSettingsAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
+    public Task<KurinTagSettings?> GetSettingsAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         Context.KurinTagSettings.FirstOrDefaultAsync(s => s.KurinKey == kurinKey, cancellationToken);
 
-    public void AddSettings(KurinTagSetup settings) => Context.KurinTagSettings.Add(settings);
+    public void AddSettings(KurinTagSettings settings) => Context.KurinTagSettings.Add(settings);
 }

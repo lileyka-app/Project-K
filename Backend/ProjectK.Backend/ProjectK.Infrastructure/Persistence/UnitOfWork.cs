@@ -165,11 +165,11 @@ public class UnitOfWork : IUnitOfWork
                 added.State = EntityState.Detached;
             }
 
-            throw new DuplicateKeyException(exception);
+            throw new DuplicateRowException(exception);
         }
         catch (DbUpdateConcurrencyException exception)
         {
-            throw new ConcurrencyConflictException(exception);
+            throw new StaleRowException(exception);
         }
     }
 

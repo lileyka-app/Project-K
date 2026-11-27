@@ -18,7 +18,7 @@ namespace ProjectK.BusinessLogic.Tests.KurinModule.ReportTests;
 /// </summary>
 public sealed class KurinReportPartsTests
 {
-    private static KurinReportInputMemberModel Person(string first, string? middle, string last, params KurinReportPlastLevelModel[] levels) => new(
+    private static KurinReportSourceMemberModel Person(string first, string? middle, string last, params KurinReportPlastLevelModel[] levels) => new(
         Guid.NewGuid(), null, first, middle, last, "a@example.com", "+380500000000", new DateOnly(2010, 1, 1),
         null, null, null, PlastLevel.Entry, levels, [], [], []);
 
@@ -45,7 +45,7 @@ public sealed class KurinReportPartsTests
     {
         var groupKey = Guid.NewGuid();
         var names = new Dictionary<Guid, string> { [groupKey] = "Соколи" };
-        var groupRole = new KurinReportInputOfficeModel(LeadershipType.Group, null, groupKey, null, null, OfficeRole.Hurtkoviy, new DateOnly(2025, 9, 1), null);
+        var groupRole = new KurinReportSourceOfficeModel(LeadershipType.Group, null, groupKey, null, null, OfficeRole.Hurtkoviy, new DateOnly(2025, 9, 1), null);
         var kurinRole = groupRole with { Type = LeadershipType.Kurin, GroupKey = null };
 
         KurinReportRosterRules.LeadershipScopeName(groupRole, names).Should().Be("Соколи");

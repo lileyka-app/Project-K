@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 /// <summary>One occurrence of an event of the kurin, checked to be a day the series really falls on.</summary>
 /// <param name="OccurrenceKey">What answers to this occurrence are kept under: its start for a series, null for a one-off.</param>
 /// <param name="Zone">The kurin's zone, which the occurrence's day is named in.</param>
-internal sealed record EventOccurrenceModel(AgendaEventModel Event, DateTime StartUtc, DateTime? EndUtc, DateTime? OccurrenceKey, TimeZoneInfo Zone)
+internal sealed record EventOccurrenceModel(AgendaEventSummaryModel Event, DateTime StartUtc, DateTime? EndUtc, DateTime? OccurrenceKey, TimeZoneInfo Zone)
 {
     /// <summary>The event and the day it met on, in the kurin's zone: «Сходини · 06.10.2026».</summary>
     public string Label =>

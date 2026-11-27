@@ -51,7 +51,7 @@ public sealed record SaveProbeProjectCommand(
 internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbeProjectCommand, ServiceResult<ProbeProjectSavedDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesPermissionService _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly IPhotoService _photos;
     private readonly ICurrentMember _actors;
     private readonly IJournalModule _audit;
@@ -61,7 +61,7 @@ internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbe
 
     public SaveProbeProjectCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesPermissionService access,
+        IProbesAndBadgesAccessService access,
         IPhotoService photos,
         ICurrentMember actors,
         IJournalModule audit,

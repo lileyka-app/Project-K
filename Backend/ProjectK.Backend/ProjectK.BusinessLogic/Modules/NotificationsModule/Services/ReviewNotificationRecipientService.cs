@@ -86,7 +86,7 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
     private async Task AddKurinOfficeHoldersAsync(
         HashSet<Guid> reviewers,
         ReviewSubject subject,
-        KurinCapabilitiesModel policy,
+        KurinAccessPolicyModel policy,
         Guid kurinKey,
         Guid? groupKey,
         CancellationToken cancellationToken)
@@ -121,7 +121,7 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
     private async Task AddGroupOfficeHoldersAsync(
         HashSet<Guid> reviewers,
         ReviewSubject subject,
-        KurinCapabilitiesModel policy,
+        KurinAccessPolicyModel policy,
         Guid kurinKey,
         Guid? groupKey,
         CancellationToken cancellationToken)
@@ -161,7 +161,7 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
         reviewers.UnionWith(memberKeys.Where(memberToUser.ContainsKey).Select(memberKey => memberToUser[memberKey]));
     }
 
-    private static CapabilityScope ReachOf(ReviewSubject subject, KurinCapabilitiesModel policy, string role)
+    private static CapabilityScope ReachOf(ReviewSubject subject, KurinAccessPolicyModel policy, string role)
     {
         if (subject == ReviewSubject.Profile)
         {

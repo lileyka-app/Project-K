@@ -115,7 +115,7 @@ public static class Program
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials()
-                        .WithExposedHeaders(PermissionStaleHeaderMiddleware.HeaderName);
+                        .WithExposedHeaders(AccessStaleHeaderMiddleware.HeaderName);
                 }
             });
         });
@@ -262,7 +262,7 @@ public static class Program
 
         app.UseAuthentication();
 
-        app.UseMiddleware<PermissionStaleHeaderMiddleware>();
+        app.UseMiddleware<AccessStaleHeaderMiddleware>();
 
         // Geo-blocking runs before the rate limiter so blocked regions are rejected
         // without consuming limiter accounting.

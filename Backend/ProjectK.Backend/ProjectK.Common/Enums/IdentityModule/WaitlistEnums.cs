@@ -9,7 +9,7 @@ public enum OnboardingStatus
     Archived = 4
 }
 
-public enum WaitlistEntryOrigin
+public enum WaitlistEntrySource
 {
     /// <summary>Submitted through the public waitlist form.</summary>
     Application = 0,

@@ -39,7 +39,7 @@ internal sealed class PreviewRosterImportQueryHandler
             return KurinErrors.NotFound<RosterImportPreviewDto>();
         }
 
-        IReadOnlyList<SheetItemDto> rows;
+        IReadOnlyList<SheetRowDto> rows;
         try
         {
             rows = _reader.Read(request.Content, MaxRows + 1);
@@ -83,7 +83,7 @@ internal sealed class PreviewRosterImportQueryHandler
     /// The first thing actually written in a column, shown next to its heading. A heading alone
     /// is often not enough to tell a date of birth from a date of заприсяження; one real value is.
     /// </summary>
-    private static string? FirstValueIn(IReadOnlyList<SheetItemDto> rows, int index)
+    private static string? FirstValueIn(IReadOnlyList<SheetRowDto> rows, int index)
         => rows
             .Select(row => index < row.Cells.Count ? row.Cells[index] : null)
             .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));

@@ -26,14 +26,14 @@ internal sealed class UpdateDuesEntryCommandValidator : AbstractValidator<Update
 
 internal sealed class UpdateDuesEntryCommandHandler : IRequestHandler<UpdateDuesEntryCommand, ServiceResult<Unit>>
 {
-    private readonly DuesPermissionService _access;
+    private readonly DuesAccessService _access;
     private readonly DuesEntryService _writer;
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
     public UpdateDuesEntryCommandHandler(
-        DuesPermissionService access,
+        DuesAccessService access,
         DuesEntryService writer,
         IUnitOfWork dues,
         ICurrentUserContext currentUser,

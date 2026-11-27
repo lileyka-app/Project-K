@@ -5,8 +5,8 @@ using FluentAssertions;
 namespace ProjectK.Architecture.Tests;
 
 /// <summary>
-/// A module reaches another module only through <c>Common/Contracts/&lt;Other&gt;/</c>: its
-/// door (<c>I…Module</c>) for reads, an event for writes. Naming another module's handler, service,
+/// A module reaches another module only through <c>Common/Contracts/&lt;Other&gt;/</c>: an
+/// <c>I…Directory</c> for reads, an event for writes. Naming another module's handler, service,
 /// mapping or error catalogue is the shortcut that makes two modules one, so no type in
 /// <c>BusinessLogic.Modules.&lt;A&gt;</c> may depend on a type in <c>BusinessLogic.Modules.&lt;B&gt;</c>.
 /// <para>
@@ -134,7 +134,7 @@ public class ModuleBoundaryRules
         Baseline.HoldSubsetFile(
             crossings,
             "ModuleRepositories",
-            $"Modules that reach another module's repository; ask it through its door (I…Module) instead ({Boundaries}):");
+            $"Modules that reach another module's repository; ask it through its I…Directory instead ({Boundaries}):");
     }
 
     private static Type NavigatedType(Type type) =>

@@ -20,7 +20,7 @@ internal sealed class ResetUserMfaCommandHandler : IRequestHandler<ResetUserMfaC
     private readonly RefreshTokenInvalidationService _sessions;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IActivityLogService _activityLogger;
-    private readonly IPermissionContextService _access;
+    private readonly IAccessContextService _access;
     private readonly IKurinModule _kurin;
 
     public ResetUserMfaCommandHandler(
@@ -28,7 +28,7 @@ internal sealed class ResetUserMfaCommandHandler : IRequestHandler<ResetUserMfaC
         ICurrentUserContext currentUserContext,
         IActivityLogService activityLogger,
         RefreshTokenInvalidationService sessions,
-        IPermissionContextService access,
+        IAccessContextService access,
         IKurinModule memberships)
     {
         _userManager = userManager;

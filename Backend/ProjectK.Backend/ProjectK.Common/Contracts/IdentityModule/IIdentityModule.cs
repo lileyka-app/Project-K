@@ -11,7 +11,7 @@ namespace ProjectK.Common.Contracts.IdentityModule;
 /// </summary>
 public interface IIdentityModule
 {
-    Task<PermissionDecisionModel> CheckAccessAsync(
+    Task<ResourceAccessDecisionModel> CheckAccessAsync(
         ResourceType resourceType,
         ResourceAction action,
         Guid resourceKey,
@@ -25,7 +25,7 @@ public interface IIdentityModule
     /// <c>Member:Update</c>, which is how one permission came to cover thirteen operations.
     /// </para>
     /// </summary>
-    Task<PermissionDecisionModel> CheckAccessAsync(
+    Task<ResourceAccessDecisionModel> CheckAccessAsync(
         ResourceType resourceType,
         ResourceAction action,
         ResourceType scopeResourceType,
@@ -38,7 +38,7 @@ public interface IIdentityModule
     /// way a permission is. This is how a level is checked — a leveled capability shares its
     /// permission with the other levels, so the permission alone cannot tell them apart.
     /// </summary>
-    Task<PermissionDecisionModel> CheckCapabilityAsync(
+    Task<ResourceAccessDecisionModel> CheckCapabilityAsync(
         KurinCapability capability,
         ResourceType scopeResourceType,
         Guid scopeResourceKey,
@@ -53,7 +53,7 @@ public interface IIdentityModule
     /// by level — confirming an award of one level — <paramref name="capability"/> names it, and its
     /// reach counts rather than the widest of the permission it shares.
     /// </summary>
-    Task<PermissionDecisionModel> CheckSeniorYouthRecordAsync(
+    Task<ResourceAccessDecisionModel> CheckSeniorYouthRecordAsync(
         ResourceType resourceType,
         ResourceAction action,
         Guid memberKey,
@@ -102,7 +102,7 @@ public interface IIdentityModule
         CancellationToken cancellationToken = default);
 
     /// <summary>The kurin's policy; the defaults when it has set nothing or is not there.</summary>
-    Task<KurinCapabilitiesModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>Drops every cached policy, so a save is seen by the next request.</summary>
     void Invalidate();
@@ -129,7 +129,7 @@ public interface IIdentityModule
         CancellationToken cancellationToken = default);
 
     /// <summary>The account as it stands now, or <c>null</c> when there is none under this key.</summary>
-    Task<MemberAccountModel?> FindAsync(
+    Task<AccountSnapshotModel?> FindAsync(
         Guid userKey,
         CancellationToken cancellationToken = default);
 

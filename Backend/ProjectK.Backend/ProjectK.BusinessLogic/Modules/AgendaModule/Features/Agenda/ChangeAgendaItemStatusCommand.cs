@@ -23,7 +23,7 @@ internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Cha
 {
     private readonly IUnitOfWork _uow;
     private readonly IKurinModule _kurin;
-    private readonly IAgendaPermissionService _access;
+    private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly TimeProvider _time;
@@ -34,7 +34,7 @@ internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Cha
     public ChangeAgendaItemStatusCommandHandler(
         IUnitOfWork uow,
         IKurinModule memberships,
-        IAgendaPermissionService access,
+        IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
         TimeProvider time,
@@ -73,7 +73,7 @@ internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Cha
         // An item without targets has no parts; its author and the whole kurin move it as one.
         if (item.Assignments.Count == 0)
         {
-            if (!AgendaPermissionService.CanManage(item, viewer))
+            if (!AgendaAccessService.CanManage(item, viewer))
             {
                 return Forbidden();
             }

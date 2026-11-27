@@ -48,7 +48,7 @@ internal sealed class SetKurinTagSettingsCommandHandler : IRequestHandler<SetKur
         var stored = await _uow.KurinTags.GetSettingsAsync(request.KurinKey, cancellationToken);
         if (stored is null)
         {
-            stored = new KurinTagSetup { KurinKey = request.KurinKey };
+            stored = new KurinTagSettings { KurinKey = request.KurinKey };
             _uow.KurinTags.AddSettings(stored);
         }
 

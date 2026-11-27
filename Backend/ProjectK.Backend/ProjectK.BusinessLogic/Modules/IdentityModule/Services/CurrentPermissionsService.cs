@@ -28,17 +28,17 @@ internal interface ICurrentPermissionsService
 
 /// <summary>
 /// Scoped to the request: the roles and kurin come from the token, the policy from
-/// <see cref="IKurinCapabilitiesService"/>, and both are worked out on first use only.
+/// <see cref="IKurinAccessPolicyService"/>, and both are worked out on first use only.
 /// </summary>
 internal sealed class CurrentPermissionsService : ICurrentPermissionsService
 {
     private readonly ICurrentUserContext _currentUser;
-    private readonly IKurinCapabilitiesService _policies;
+    private readonly IKurinAccessPolicyService _policies;
 
-    private KurinCapabilitiesModel? _policy;
+    private KurinAccessPolicyModel? _policy;
     private IReadOnlyCollection<PermissionModel>? _permissions;
 
-    public CurrentPermissionsService(ICurrentUserContext currentUser, IKurinCapabilitiesService policies)
+    public CurrentPermissionsService(ICurrentUserContext currentUser, IKurinAccessPolicyService policies)
     {
         _currentUser = currentUser;
         _policies = policies;
@@ -65,7 +65,7 @@ internal sealed class CurrentPermissionsService : ICurrentPermissionsService
 
     private IReadOnlyCollection<string> Roles() => _currentUser.Roles ?? [];
 
-    private async Task<KurinCapabilitiesModel> PolicyAsync(CancellationToken cancellationToken)
+    private async Task<KurinAccessPolicyModel> PolicyAsync(CancellationToken cancellationToken)
     {
         if (_policy is not null)
         {
@@ -74,7 +74,7 @@ internal sealed class CurrentPermissionsService : ICurrentPermissionsService
 
         _policy = _currentUser.KurinKey is { } kurinKey
             ? await _policies.GetAsync(kurinKey, cancellationToken)
-            : KurinCapabilitiesModel.Default;
+            : KurinAccessPolicyModel.Default;
         return _policy;
     }
 }

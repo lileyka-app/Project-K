@@ -71,7 +71,7 @@ internal sealed class GetMyEventsQueryHandler : IRequestHandler<GetMyEventsQuery
         return new ServiceResult<IReadOnlyList<MyEventDto>>(ResultType.Success, rows.OrderBy(r => r.StartUtc).ThenBy(r => r.Title).ToList());
     }
 
-    private static MyEventDto ToDto(AgendaViewerItemModel item, MyKurinRefDto kurin, AgendaCategoryModel? category, AgendaViewerOccurrenceModel occurrence) => new()
+    private static MyEventDto ToDto(AgendaViewerItemModel item, MyKurinRefDto kurin, AgendaCategorySummaryModel? category, AgendaViewerOccurrenceModel occurrence) => new()
     {
         AgendaItemKey = item.AgendaItemKey,
         Kurin = kurin,

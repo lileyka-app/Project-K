@@ -49,7 +49,7 @@ internal sealed class KurinModule : IKurinModule
     public Task<IReadOnlyDictionary<Guid, string>> GetGroupNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         _kurins.Value.GetGroupNamesAsync(kurinKey, cancellationToken);
 
-    public Task<IReadOnlyDictionary<Guid, GroupModel>> GetGroupsAsync(IReadOnlyCollection<Guid> groupKeys, CancellationToken cancellationToken = default) =>
+    public Task<IReadOnlyDictionary<Guid, GroupSummaryModel>> GetGroupsAsync(IReadOnlyCollection<Guid> groupKeys, CancellationToken cancellationToken = default) =>
         _kurins.Value.GetGroupsAsync(groupKeys, cancellationToken);
 
     public Task<KurinTaskArchivePolicyModel?> GetTaskArchivePolicyAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
@@ -73,7 +73,7 @@ internal sealed class KurinModule : IKurinModule
     public Task<CapabilityScope> GetCarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         _tags.Value.GetCarrierScopeAsync(kurinKey, cancellationToken);
 
-    public Task<IReadOnlyList<KurinTagModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
+    public Task<IReadOnlyList<KurinTagSummaryModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         _tags.Value.GetTagsAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyList<Guid>> GetTagKeysOfMemberAsync(Guid kurinKey, Guid memberKey, CancellationToken cancellationToken = default) =>

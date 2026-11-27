@@ -27,7 +27,7 @@ public sealed record SetOccurrenceNotHeldCommand(Guid KurinKey, Guid AgendaItemK
 
 internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOccurrenceNotHeldCommand, ServiceResult<Unit>>
 {
-    private readonly ScorePermissionService _access;
+    private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly IAgendaModule _agenda;
     private readonly IKurinModule _kurin;
@@ -37,7 +37,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
     private readonly IJournalModule _audit;
 
     public SetOccurrenceNotHeldCommandHandler(
-        ScorePermissionService access,
+        ScoreAccessService access,
         IUnitOfWork score,
         IAgendaModule agenda,
         IKurinModule kurins,
@@ -110,7 +110,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
         {
             await _score.SaveChangesAsync(cancellationToken);
         }
-        catch (DuplicateKeyException)
+        catch (DuplicateRowException)
         {
             // Someone else said the same a moment earlier: what was asked for stands.
         }

@@ -79,11 +79,11 @@ internal sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery
     }
 
     /// <summary>The проба to show, with how far it has come and what is next in it.</summary>
-    private async Task<MyProbeDto?> ProbeAsync(Guid memberKey, IReadOnlyCollection<ProbeStatusDto> progresses, CancellationToken cancellationToken)
+    private async Task<MyProbeDto?> ProbeAsync(Guid memberKey, IReadOnlyCollection<ProbeProgressSummaryDto> progresses, CancellationToken cancellationToken)
     {
         var byId = progresses.ToDictionary(p => p.ProbeId);
         var line = await _line.ForMemberAsync(memberKey, cancellationToken);
-        var currentId = GrowthRules.CurrentProbeId(line.Select(p => p.Id), byId.Values.Select(p => (p.ProbeId, p.Status)));
+        var currentId = GrowthSummaryRules.CurrentProbeId(line.Select(p => p.Id), byId.Values.Select(p => (p.ProbeId, p.Status)));
         if (currentId is null || _probes.GetGroupedProbeById(currentId) is not { } probe)
         {
             return null;
@@ -106,7 +106,7 @@ internal sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery
         };
     }
 
-    private MyBadgesDto Badges(IReadOnlyCollection<BadgeStatusDto> progresses)
+    private MyBadgesDto Badges(IReadOnlyCollection<BadgeProgressSummaryDto> progresses)
     {
         var rows = progresses.Select(p =>
         {

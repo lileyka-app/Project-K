@@ -47,7 +47,7 @@ internal sealed class CancelMembershipTransferCommandHandler : IRequestHandler<C
         {
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (ConcurrencyConflictException)
+        catch (StaleRowException)
         {
             return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
         }

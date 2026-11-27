@@ -40,7 +40,7 @@ internal static class KurinMapping
             : new KurinCardSharingDto(settings.MinorsMayShare, settings.MinorFields, settings.MinorsMayLink);
 
     /// <summary>Every capability with each audience's reach, its default and whether the cell is locked.</summary>
-    public static KurinCapabilitiesDto ToDto(this KurinCapabilitiesModel policy)
+    public static KurinAccessPolicyDto ToDto(this KurinAccessPolicyModel policy)
     {
         var rows = KurinCapabilityRules.All
             .Select(descriptor => new KurinCapabilityDto(
@@ -49,7 +49,7 @@ internal static class KurinMapping
                 descriptor.YouthConfigurable,
                 descriptor.Reaches,
                 KurinCapabilityRules.Audiences
-                    .Select(audience => new CapabilityCellDto(
+                    .Select(audience => new AccessPolicyCellDto(
                         audience,
                         policy.Reach(descriptor.Key, audience),
                         descriptor.Defaults[audience],
@@ -57,7 +57,7 @@ internal static class KurinMapping
                     .ToList()))
             .ToList();
 
-        return new KurinCapabilitiesDto(KurinCapabilityRules.Audiences, rows);
+        return new KurinAccessPolicyDto(KurinCapabilityRules.Audiences, rows);
     }
 
     /// <summary>

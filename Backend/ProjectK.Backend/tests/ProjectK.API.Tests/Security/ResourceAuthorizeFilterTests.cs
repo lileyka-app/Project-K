@@ -21,7 +21,7 @@ public class ResourceAuthorizeFilterTests
         var resourceAccessService = new Mock<IIdentityModule>();
         resourceAccessService
             .Setup(service => service.CheckAccessAsync(ResourceType.Member, ResourceAction.Read, ResourceType.Member, memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PermissionDecisionModel.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         var filter = new ResourceAuthorizeFilter(
             true,
@@ -54,7 +54,7 @@ public class ResourceAuthorizeFilterTests
         var resourceAccessService = new Mock<IIdentityModule>();
         resourceAccessService
             .Setup(service => service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, ResourceType.Member, memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PermissionDecisionModel.Deny("Access denied."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Access denied."));
 
         var filter = new ResourceAuthorizeFilter(
             true,
@@ -85,7 +85,7 @@ public class ResourceAuthorizeFilterTests
         var resourceAccessService = new Mock<IIdentityModule>();
         resourceAccessService
             .Setup(service => service.CheckAccessAsync(ResourceType.Group, ResourceAction.Read, ResourceType.Group, groupKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PermissionDecisionModel.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         var filter = new ResourceAuthorizeFilter(
             false,

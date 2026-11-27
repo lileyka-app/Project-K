@@ -11,10 +11,10 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 internal sealed class DuesConcessionGrantService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly DuesPermissionService _access;
+    private readonly DuesAccessService _access;
     private readonly IKurinModule _kurin;
 
-    public DuesConcessionGrantService(IUnitOfWork unitOfWork, DuesPermissionService access, IKurinModule memberships)
+    public DuesConcessionGrantService(IUnitOfWork unitOfWork, DuesAccessService access, IKurinModule memberships)
     {
         _unitOfWork = unitOfWork;
         _access = access;

@@ -42,7 +42,7 @@ public class GetMyGroupsQueryTests
         ]);
         var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberModel(Person, User, "Оксана", "Паливода", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));
         members.Setup(m => m.GetLevelsAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         var scopes = ScopeFacts.Repository();

@@ -8,13 +8,13 @@ namespace ProjectK.BusinessLogic.Tests.KraiModule;
 
 public class KraiConcessionProfileTests
 {
-    private static KraiProfileJsonDto With(params KraiConcessionJsonDto[] concessions) =>
-        KraiProfileJsonRules.Normalize(new KraiProfileJsonDto { Dues = new KraiDuesJsonDto { Concessions = concessions } });
+    private static KraiProfileDocumentDto With(params KraiConcessionDocumentDto[] concessions) =>
+        KraiProfileJsonRules.Normalize(new KraiProfileDocumentDto { Dues = new KraiDuesDocumentDto { Concessions = concessions } });
 
     [Fact]
     public void Normalizing_TrimsAndLowersTheRule_AndDropsTheValueOfAnExemption()
     {
-        var document = With(new KraiConcessionJsonDto
+        var document = With(new KraiConcessionDocumentDto
         {
             Key = " free ",
             Name = " Звільнення ",
@@ -35,7 +35,7 @@ public class KraiConcessionProfileTests
     [Fact]
     public void AGoodRule_SurvivesTheRoundTrip()
     {
-        var document = With(new KraiConcessionJsonDto { Key = "sibling", Name = "Брат", Kind = "percent", Value = 20, AppliesTo = ["stanytsia"] });
+        var document = With(new KraiConcessionDocumentDto { Key = "sibling", Name = "Брат", Kind = "percent", Value = 20, AppliesTo = ["stanytsia"] });
 
         var json = KraiProfileJsonRules.Serialize(document);
 
@@ -47,9 +47,9 @@ public class KraiConcessionProfileTests
     public void BadRules_AreExplained()
     {
         var errors = KraiProfileJsonRules.Validate(With(
-            new KraiConcessionJsonDto { Key = "Bad Key", Name = "", Kind = "percent", Value = 0, AppliesTo = [] },
-            new KraiConcessionJsonDto { Key = "dup", Name = "Одна", Kind = "amount", Value = -5, AppliesTo = ["moon"] },
-            new KraiConcessionJsonDto { Key = "dup", Name = "Друга", Kind = "gift", AppliesTo = ["kurin"] }));
+            new KraiConcessionDocumentDto { Key = "Bad Key", Name = "", Kind = "percent", Value = 0, AppliesTo = [] },
+            new KraiConcessionDocumentDto { Key = "dup", Name = "Одна", Kind = "amount", Value = -5, AppliesTo = ["moon"] },
+            new KraiConcessionDocumentDto { Key = "dup", Name = "Друга", Kind = "gift", AppliesTo = ["kurin"] }));
 
         errors.Should().Contain(e => e.Contains("share the key 'dup'"));
         errors.Should().Contain(e => e.Contains("latin letters, digits and hyphens"));

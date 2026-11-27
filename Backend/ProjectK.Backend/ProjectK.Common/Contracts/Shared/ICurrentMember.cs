@@ -15,7 +15,7 @@ public interface ICurrentMember
     Guid? UserKey { get; }
 
     /// <summary>The person the account belongs to; null when nobody is signed in or no person stands behind the account.</summary>
-    Task<MemberModel?> FindAsync(CancellationToken cancellationToken = default);
+    Task<MemberSummaryModel?> FindAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Their member key. Null when no person stands behind the account — an administrator without a card.</summary>
     Task<Guid?> MemberKeyAsync(CancellationToken cancellationToken = default);

@@ -28,10 +28,10 @@ public interface IMemberModule
     /// <summary>Whether this address already belongs to someone. Guards registration.</summary>
     Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
 
-    Task<MemberModel?> FindAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<MemberSummaryModel?> FindAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>The person an account belongs to, or null when the account has no member yet.</summary>
-    Task<MemberModel?> FindByAccountAsync(Guid userKey, CancellationToken cancellationToken = default);
+    Task<MemberSummaryModel?> FindByAccountAsync(Guid userKey, CancellationToken cancellationToken = default);
 
     /// <summary>The account a member is linked to. Null when the member has none, or does not exist.</summary>
     Task<Guid?> FindAccountKeyAsync(Guid memberKey, CancellationToken cancellationToken = default);
@@ -68,7 +68,7 @@ public interface IMemberModule
     /// kurin's records still hold after they left it; who stands in a kurin now is the kurin's to say
     /// (<c>IMembershipDirectory.GetMembersInKurinAsync</c>).
     /// </summary>
-    Task<IReadOnlyCollection<MemberModel>> GetByKeysAsync(
+    Task<IReadOnlyCollection<MemberSummaryModel>> GetByKeysAsync(
         IReadOnlyCollection<Guid> memberKeys,
         CancellationToken cancellationToken = default);
 
@@ -104,7 +104,7 @@ public interface IMemberModule
     /// Every member in the instance. Exists for the migration preflight report, which has to reason
     /// about the whole table; nothing else should need it.
     /// </summary>
-    Task<IReadOnlyCollection<MemberModel>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<MemberSummaryModel>> GetAllAsync(CancellationToken cancellationToken = default);
     /// <summary>
     /// For a roster import: opens a member record and places the person. The new member's key; null
     /// when it could not be written. Runs the member module's own use case, so the rules of writing a

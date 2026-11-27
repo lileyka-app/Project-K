@@ -34,10 +34,10 @@ public class GetMembersHandlerTests
         _currentUserContextMock = new Mock<ICurrentUserContext>();
         _currentUserContextMock.Setup(c => c.IsInRole(It.IsAny<string>())).Returns(true); // Allow all by default for tests
 
-        _handler = new GetMembersQueryHandler(_uowMock.Object, FakeBlobReadLinks.Instance, FieldMasks.SeesEverything(), Mock.Of<IKurinTagVisibilityService>());
+        _handler = new GetMembersQueryHandler(_uowMock.Object, FakeBlobReadLinks.Instance, FieldAccess.SeesEverything(), Mock.Of<IKurinTagVisibilityService>());
     }
 
-    private static MemberListItemModel MakeItem(Guid groupKey, Guid kurinKey, string first, string last,
+    private static MemberListRowModel MakeItem(Guid groupKey, Guid kurinKey, string first, string last,
         string? blob = null, Guid? userKey = null, List<MemberListOfficeModel>? offices = null)
     {
         var memberKey = Guid.NewGuid();
@@ -74,7 +74,7 @@ public class GetMembersHandlerTests
     {
         var groupKey = Guid.NewGuid();
         var kurinKey = Guid.NewGuid();
-        var members = new List<MemberListItemModel>
+        var members = new List<MemberListRowModel>
         {
             MakeItem(groupKey, kurinKey, "A","One","a.png"),
             MakeItem(groupKey, kurinKey, "B","Two", null)
@@ -104,7 +104,7 @@ public class GetMembersHandlerTests
     public async Task Handle_KurinKeyOnly_ShouldReturnMembersFromKurin()
     {
         var kurinKey = Guid.NewGuid();
-        var members = new List<MemberListItemModel>
+        var members = new List<MemberListRowModel>
         {
             MakeItem(Guid.NewGuid(), kurinKey, "C", "Three"),
             MakeItem(Guid.NewGuid(), kurinKey, "D", "Four")
@@ -138,7 +138,7 @@ public class GetMembersHandlerTests
 
         _memberRepoMock
             .Setup(r => r.GetRosterRowsByKurinAsync(kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<MemberListItemModel> { member });
+            .ReturnsAsync(new List<MemberListRowModel> { member });
 
         var result = await _handler.Handle(new GetMembersQuery(Guid.Empty, kurinKey), CancellationToken.None);
 
@@ -166,7 +166,7 @@ public class GetMembersHandlerTests
         var groupKey = Guid.NewGuid();
         _memberRepoMock
             .Setup(r => r.GetRosterRowsByGroupAsync(groupKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<MemberListItemModel>());
+            .ReturnsAsync(new List<MemberListRowModel>());
 
         var result = await _handler.Handle(new GetMembersQuery(groupKey, Guid.Empty), CancellationToken.None);
 
@@ -195,7 +195,7 @@ public class GetMembersHandlerTests
     {
         var groupKey = Guid.NewGuid();
         var kurinKey = Guid.NewGuid();
-        var members = new List<MemberListItemModel>
+        var members = new List<MemberListRowModel>
         {
             MakeItem(groupKey, kurinKey, "X","One","pic1.jpg"),
             MakeItem(groupKey, kurinKey, "Y","Two","pic 2.png")
@@ -220,7 +220,7 @@ public class GetMembersHandlerTests
         var ownGroup = Guid.NewGuid();
         var otherGroup = Guid.NewGuid();
         var kurinKey = Guid.NewGuid();
-        MemberListItemModel Lived(MemberListItemModel row) => row with { Address = "Street 1", DateOfBirth = new DateOnly(2011, 3, 9) };
+        MemberListRowModel Lived(MemberListRowModel row) => row with { Address = "Street 1", DateOfBirth = new DateOnly(2011, 3, 9) };
         var mate = Lived(MakeItem(ownGroup, kurinKey, "Mate", "Own"));
         var stranger = Lived(MakeItem(otherGroup, kurinKey, "Stranger", "Other"));
         var self = Lived(MakeItem(otherGroup, kurinKey, "Self", "Me", userKey: viewer));
@@ -236,7 +236,7 @@ public class GetMembersHandlerTests
                 [MemberDataGroup.Birthday] = CapabilityScope.Kurin
             },
             [ownGroup]);
-        var handler = new GetMembersQueryHandler(_uowMock.Object, FakeBlobReadLinks.Instance, FieldMasks.Of(mask), Mock.Of<IKurinTagVisibilityService>());
+        var handler = new GetMembersQueryHandler(_uowMock.Object, FakeBlobReadLinks.Instance, FieldAccess.Of(mask), Mock.Of<IKurinTagVisibilityService>());
 
         var result = (await handler.Handle(new GetMembersQuery(Guid.Empty, kurinKey), CancellationToken.None)).Data!.ToList();
 

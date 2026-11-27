@@ -75,7 +75,7 @@ public class MemberBoundaryRules
         .GetType("ProjectK.BusinessLogic.Modules.IdentityModule.Services.ILoginResponseService", throwOnError: true)!;
 
     private static readonly Type ResourceAccess = typeof(ProjectK.BusinessLogic.DependencyInjection).Assembly
-        .GetType("ProjectK.BusinessLogic.Modules.IdentityModule.Services.IResourcePermissionService", throwOnError: true)!;
+        .GetType("ProjectK.BusinessLogic.Modules.IdentityModule.Services.IResourceAccessService", throwOnError: true)!;
 
     [Fact]
     public void Authorization_ShouldNotKnowAboutMember()

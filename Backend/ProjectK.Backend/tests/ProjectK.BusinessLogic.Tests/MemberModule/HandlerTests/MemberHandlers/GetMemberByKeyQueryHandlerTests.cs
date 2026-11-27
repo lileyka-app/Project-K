@@ -47,8 +47,8 @@ public class GetMemberByKeyHandlerTests
             .ReturnsAsync([]);
         _accessMock
             .Setup(a => a.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PermissionDecisionModel.Deny("test"));
-        _handler = Handler(FieldMasks.SeesEverything());
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("test"));
+        _handler = Handler(FieldAccess.SeesEverything());
     }
 
     [Fact]
@@ -168,7 +168,7 @@ public class GetMemberByKeyHandlerTests
             },
             [groupKey]);
 
-        var result = await Handler(FieldMasks.Of(mask)).Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
+        var result = await Handler(FieldAccess.Of(mask)).Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
 
         var card = result.Data!;
         card.Email.Should().Be(member.Email);
@@ -188,12 +188,12 @@ public class GetMemberByKeyHandlerTests
         var account = member.UserKey!.Value;
         _accessMock
             .Setup(a => a.FindAsync(account, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberAccountModel(account, member.Email, OnboardingStatus.PendingActivation));
+            .ReturnsAsync(new AccountSnapshotModel(account, member.Email, OnboardingStatus.PendingActivation));
 
         var denied = await _handler.Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
         _accessMock
             .Setup(a => a.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PermissionDecisionModel.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         var allowed = await _handler.Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
 
         denied.Data!.AccountStatus.Should().BeNull();
@@ -246,7 +246,7 @@ public class GetMemberByKeyHandlerTests
         var here = (await _membershipsMock.Object.GetActiveForMemberAsync(memberKey)).Single();
         var record = new MembershipDto(Guid.NewGuid(), here.KurinKey, 1, kurinBranch, null, here.GroupKey, null, MembershipKind.Youth, DateTime.UtcNow, null);
 
-        var result = await Handler(FieldMasks.SeesEverything(), record, new DateOnly(2026, 11, 17)).Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
+        var result = await Handler(FieldAccess.SeesEverything(), record, new DateOnly(2026, 11, 17)).Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
 
         result.Data!.Ulad.Should().Be(ulad);
         result.Data.IsAdult.Should().BeFalse("born in 2010");
@@ -258,7 +258,7 @@ public class GetMemberByKeyHandlerTests
         var (memberKey, _, member) = ArrangeCardOfSomeoneElse();
         member.DateOfBirth = new DateOnly(2000, 1, 1);
 
-        var result = await Handler(FieldMasks.SeesEverything(), null, new DateOnly(2026, 11, 17)).Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
+        var result = await Handler(FieldAccess.SeesEverything(), null, new DateOnly(2026, 11, 17)).Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
 
         result.Data!.IsAdult.Should().BeTrue();
     }
@@ -266,7 +266,7 @@ public class GetMemberByKeyHandlerTests
     private GetMemberByKeyQueryHandler Handler(IIdentityModule fieldAccess, MembershipDto? record = null, DateOnly? today = null) => new(
         FakeBlobReadLinks.Instance,
         _currentUserContextMock.Object,
-        IdentityDoor.Over(_accessMock.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldMaskService>(fieldAccess)),
+        IdentityDoor.Over(_accessMock.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldAccessService>(fieldAccess)),
         _kurinDataMock.Object,
         record is null ? KurinDirectories.MembershipsOf() : KurinDirectories.MembershipsOf(record),
         today is { } day ? new FixedClock(day) : TimeProvider.System);

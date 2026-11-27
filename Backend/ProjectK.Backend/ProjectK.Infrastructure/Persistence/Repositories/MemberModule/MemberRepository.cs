@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Models.MemberModule;
 using ProjectK.Infrastructure.Persistence;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.MemberModule;
 
@@ -84,8 +84,8 @@ public class MemberRepository : BaseEntityRepository<Member>, IMemberRepository
             .FirstOrDefaultAsync(cancellationToken);
 
     /// <summary>People as another module sees them: named and linked to their account, nothing more.</summary>
-    private static IQueryable<MemberModel> SummariesOf(IQueryable<Member> people)
-        => people.Select(m => new MemberModel(
+    private static IQueryable<MemberSummaryModel> SummariesOf(IQueryable<Member> people)
+        => people.Select(m => new MemberSummaryModel(
             m.MemberKey,
             m.UserKey,
             m.FirstName,
@@ -93,18 +93,18 @@ public class MemberRepository : BaseEntityRepository<Member>, IMemberRepository
             m.Email,
             m.ProfilePhotoBlobName));
 
-    public Task<MemberModel?> GetSummaryByKeyAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public Task<MemberSummaryModel?> GetSummaryByKeyAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => SummariesOf(Context.Members.Where(m => m.MemberKey == memberKey))
             .FirstOrDefaultAsync(cancellationToken);
 
-    public Task<MemberModel?> GetSummaryByUserKeyAsync(Guid userKey, CancellationToken cancellationToken = default)
+    public Task<MemberSummaryModel?> GetSummaryByUserKeyAsync(Guid userKey, CancellationToken cancellationToken = default)
         => SummariesOf(Context.Members.Where(m => m.UserKey == userKey))
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<IReadOnlyCollection<MemberModel>> GetAllSummariesAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyCollection<MemberSummaryModel>> GetAllSummariesAsync(CancellationToken cancellationToken = default)
         => await SummariesOf(Context.Members).ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyCollection<MemberModel>> GetSummariesByKeysAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyCollection<MemberSummaryModel>> GetSummariesByKeysAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default)
         => memberKeys.Count == 0
             ? []
             : await SummariesOf(Context.Members.Where(m => memberKeys.Contains(m.MemberKey))).ToListAsync(cancellationToken);

@@ -18,7 +18,7 @@ namespace ProjectK.Common.Models.MemberModule;
 /// <param name="BornOn">Their date of birth; null when it was never written down.</param>
 public sealed record CurrentMemberModel(
     Guid UserKey,
-    MemberModel Person,
+    MemberSummaryModel Person,
     IReadOnlyList<PlastLevel> Levels,
     IReadOnlyList<MembershipDto> Memberships,
     DateOnly? BornOn = null)
@@ -256,7 +256,7 @@ public sealed record MemberProfileWriteModel(
 /// own module and is read through its own use cases. Where the person stands is the kurin's to say
 /// (<c>IMembershipDirectory</c>), not the person's.
 /// </summary>
-public sealed record MemberModel(
+public sealed record MemberSummaryModel(
     Guid MemberKey,
     Guid? UserKey,
     string FirstName,

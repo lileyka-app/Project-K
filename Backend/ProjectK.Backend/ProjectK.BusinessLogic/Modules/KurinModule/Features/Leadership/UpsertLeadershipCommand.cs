@@ -140,7 +140,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
             // though none of them was seated or unseated.
             touchedHolders.UnionWith(existing.LeadershipHistories.Where(history => history.EndDate == null).Select(history => history.MemberKey));
         }
-        IReadOnlyCollection<MemberModel> holders = touchedHolders.Count == 0
+        IReadOnlyCollection<MemberSummaryModel> holders = touchedHolders.Count == 0
             ? []
             : await _members.GetByKeysAsync(touchedHolders, cancellationToken);
         await RecordAsync(existing, officeChanges, holders, cancellationToken);
@@ -168,7 +168,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
             : new ServiceResult<LeadershipDto>(ResultType.Success, response);
     }
 
-    private void MarkHolders(IReadOnlyCollection<MemberModel> holders)
+    private void MarkHolders(IReadOnlyCollection<MemberSummaryModel> holders)
     {
         foreach (var userKey in holders.Select(holder => holder.UserKey).OfType<Guid>().Distinct())
         {
@@ -183,7 +183,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
     private async Task RecordAsync(
         LeadershipEntity leadership,
         IReadOnlyList<OfficeChange> officeChanges,
-        IReadOnlyCollection<MemberModel> holders,
+        IReadOnlyCollection<MemberSummaryModel> holders,
         CancellationToken cancellationToken)
     {
         if (officeChanges.Count == 0)
@@ -191,7 +191,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
             return;
         }
 
-        var names = MemberNameRules.ByMember(holders);
+        var names = MemberSummaryRules.ByMember(holders);
         // The entry lands in the провід's kurin, or the acting one for a гурток's: name the role as that kurin does.
         var kurinKey = leadership.KurinKey ?? _currentUserContext.KurinKey;
         var kurin = kurinKey is { } key ? await _unitOfWork.Kurins.GetByKeyAsync(key, cancellationToken) : null;

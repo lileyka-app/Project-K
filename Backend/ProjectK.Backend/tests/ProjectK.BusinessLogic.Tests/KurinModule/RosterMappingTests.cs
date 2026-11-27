@@ -101,7 +101,7 @@ public class RosterMappingTests
     [Fact]
     public void ToLookupDto_FromARow_ShouldNameThePersonByTheirOffice()
     {
-        var row = new MemberLookupModel(Guid.NewGuid(), Guid.NewGuid(), "Ірина", "Петрівна", "Нова", "l.jpg",
+        var row = new MemberLookupRowModel(Guid.NewGuid(), Guid.NewGuid(), "Ірина", "Петрівна", "Нова", "l.jpg",
             new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi));
 
         var dto = row.ToLookupDto();
@@ -112,7 +112,7 @@ public class RosterMappingTests
         (row with { Office = null }).ToLookupDto().UserRole.Should().BeNull();
     }
 
-    private static MemberListItemModel Row(Guid kurinKey) => new()
+    private static MemberListRowModel Row(Guid kurinKey) => new()
     {
         MemberKey = Guid.NewGuid(),
         GroupKey = null,
@@ -142,7 +142,7 @@ public class RosterMappingTests
     [Fact]
     public void ToLookupDto_FromASummary_ShouldSignThePhoto()
     {
-        var summary = new MemberModel(Guid.NewGuid(), Guid.NewGuid(), "Ірина", "Нова", "i@example.com", "s.jpg");
+        var summary = new MemberSummaryModel(Guid.NewGuid(), Guid.NewGuid(), "Ірина", "Нова", "i@example.com", "s.jpg");
 
         var dto = summary.ToLookupDto(FakeBlobReadLinks.Instance);
 

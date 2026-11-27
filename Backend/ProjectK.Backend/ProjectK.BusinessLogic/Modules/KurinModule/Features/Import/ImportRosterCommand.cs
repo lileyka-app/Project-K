@@ -27,7 +27,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 /// </param>
 public sealed record ImportRosterCommand(
     Guid KurinKey,
-    IReadOnlyList<SheetItemDto> Rows,
+    IReadOnlyList<SheetRowDto> Rows,
     IReadOnlyList<RosterColumnMappingDto> Mapping,
     bool CreateMissingGroups,
     bool DryRun) : IRequest<ServiceResult<RosterImportReportDto>>, ITransactionalRequest;

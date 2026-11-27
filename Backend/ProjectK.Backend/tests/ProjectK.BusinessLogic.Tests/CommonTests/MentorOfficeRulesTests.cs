@@ -12,7 +12,7 @@ public class MentorOfficeRulesTests
     private static readonly OfficeModel Zvyazkovyi = new(LeadershipType.KV, OfficeRole.Zvyazkovyi);
     private static readonly OfficeModel Pysar = new(LeadershipType.Group, OfficeRole.Pysar);
 
-    private static MemberLookupModel Person(OfficeModel? office, Guid? memberKey = null) =>
+    private static MemberLookupRowModel Person(OfficeModel? office, Guid? memberKey = null) =>
         new(memberKey ?? Guid.NewGuid(), Guid.NewGuid(), "Ім'я", null, "Прізвище", null, office);
 
     [Fact]

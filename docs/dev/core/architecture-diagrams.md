@@ -82,7 +82,7 @@ sequenceDiagram
     M->>M: Serilog · forwarded headers · rate limiting
     M->>A: JWT перевірено, сесія — рядок у UserRefreshTokens
     A->>A: політика AuthorizationPolicies.*
-    A->>A: ResourceAuthorize → IResourcePermissionService (Own · OwnGroups · KurinWide)
+    A->>A: ResourceAuthorize → IResourceAccessService (Own · OwnGroups · KurinWide)
     A->>C: 403, якщо будь-який крок відмовив
     C->>P: _mediator.Send(команда)
     P->>P: RequestTiming → Validation (400 ValidationFailed) → Transaction

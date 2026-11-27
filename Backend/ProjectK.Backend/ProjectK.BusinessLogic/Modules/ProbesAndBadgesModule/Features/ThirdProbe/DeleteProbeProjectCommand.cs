@@ -23,7 +23,7 @@ public sealed record DeleteProbeProjectCommand(Guid MemberKey, string ProbeId, G
 internal sealed class DeleteProbeProjectCommandHandler : IRequestHandler<DeleteProbeProjectCommand, ServiceResult<ThirdProbeDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesPermissionService _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly IPhotoService _photos;
     private readonly IJournalModule _audit;
     private readonly IProbeCatalogService _probes;
@@ -32,7 +32,7 @@ internal sealed class DeleteProbeProjectCommandHandler : IRequestHandler<DeleteP
 
     public DeleteProbeProjectCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesPermissionService access,
+        IProbesAndBadgesAccessService access,
         IPhotoService photos,
         IJournalModule audit,
         IProbeCatalogService probes,

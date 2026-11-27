@@ -147,7 +147,7 @@ internal sealed class InviteKurinFounderCommandHandler
             IsPreparatoryKurin = request.KurinNumber is null,
             ClaimedKurinNameOrNumber = request.KurinNumber?.ToString(),
             FoundedKurinKey = kurin.KurinKey,
-            Source = WaitlistEntryOrigin.DirectAdd,
+            Source = WaitlistEntrySource.DirectAdd,
             VerificationStatus = WaitlistVerificationStatus.ApprovedForInvitation,
             RequestedAtUtc = now,
             ReviewedAtUtc = now,

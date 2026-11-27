@@ -24,7 +24,7 @@ internal sealed class GetPlanningSessionsQueryHandler : IRequestHandler<GetPlann
     {
         var entities = (await _uow.PlanningSessions.GetAllByKurinKeyAsync(request.kurinKey, cancellationToken)).ToList();
         var dtos = entities
-            .Select(entity => entity.ToDto(KurinPermissionRules.CanDeletePlanningSession(_currentUser, entity.CreatedByUserKey)))
+            .Select(entity => entity.ToDto(KurinAccessRules.CanDeletePlanningSession(_currentUser, entity.CreatedByUserKey)))
             .ToList();
 
         return new ServiceResult<IEnumerable<PlanningSessionDto>>(ResultType.Success, dtos);

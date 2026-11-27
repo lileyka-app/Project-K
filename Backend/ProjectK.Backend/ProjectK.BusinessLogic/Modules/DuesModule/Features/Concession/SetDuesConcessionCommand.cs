@@ -28,13 +28,13 @@ internal sealed class SetDuesConcessionCommandValidator : AbstractValidator<SetD
 
 internal sealed class SetDuesConcessionCommandHandler : IRequestHandler<SetDuesConcessionCommand, ServiceResult<Unit>>
 {
-    private readonly DuesPermissionService _access;
+    private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
     private readonly IKurinModule _kurin;
     private readonly ICurrentUserContext _currentUser;
 
     public SetDuesConcessionCommandHandler(
-        DuesPermissionService access,
+        DuesAccessService access,
         IUnitOfWork dues,
         IKurinModule memberships,
         ICurrentUserContext currentUser)

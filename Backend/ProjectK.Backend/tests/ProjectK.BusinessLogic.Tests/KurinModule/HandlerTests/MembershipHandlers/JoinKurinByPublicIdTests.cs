@@ -59,7 +59,7 @@ public class JoinKurinByPublicIdTests
             .ReturnsAsync(new MemberCardModel(_memberKey, Code, "Оксана", "Тестова", null));
         _members
             .Setup(d => d.FindAsync(_memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberModel(
+            .ReturnsAsync(new MemberSummaryModel(
                 _memberKey, Guid.NewGuid(), "Оксана", "Тестова", "o@example.com", null));
 
         _memberships.Setup(r => r.GetRecordsForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);

@@ -28,7 +28,7 @@ internal sealed class UpdateScoreEntryCommandValidator : AbstractValidator<Updat
 
 internal sealed class UpdateScoreEntryCommandHandler : IRequestHandler<UpdateScoreEntryCommand, ServiceResult<Unit>>
 {
-    private readonly ScorePermissionService _access;
+    private readonly ScoreAccessService _access;
     private readonly KurinScoreService _books;
     private readonly IUnitOfWork _score;
     private readonly IAgendaModule _agenda;
@@ -37,7 +37,7 @@ internal sealed class UpdateScoreEntryCommandHandler : IRequestHandler<UpdateSco
     private readonly IKraiModule _profiles;
     private readonly ScoreHistoryService _trail;
 
-    public UpdateScoreEntryCommandHandler(ScorePermissionService access, KurinScoreService books, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, ScoreHistoryService trail)
+    public UpdateScoreEntryCommandHandler(ScoreAccessService access, KurinScoreService books, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, ScoreHistoryService trail)
     {
         _access = access;
         _books = books;
@@ -83,7 +83,7 @@ internal sealed class UpdateScoreEntryCommandHandler : IRequestHandler<UpdateSco
         {
             await _score.SaveChangesAsync(cancellationToken);
         }
-        catch (DuplicateKeyException)
+        catch (DuplicateRowException)
         {
             return ScoreEntryRules.GivenMeanwhile<Unit>();
         }

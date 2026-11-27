@@ -36,7 +36,7 @@ public class SeniorDuesSeamTests
             .ReturnsAsync(new Kurin(1, Ulad.USP) { KurinKey = KurinKey });
         var tags = new Mock<IKurinTagRepository>();
         tags.Setup(t => t.GetSettingsAsync(KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(tagsOn is { } on ? new KurinTagSetup { KurinKey = KurinKey, Enabled = on } : null);
+            .ReturnsAsync(tagsOn is { } on ? new KurinTagSettings { KurinKey = KurinKey, Enabled = on } : null);
         tags.Setup(t => t.GetAssignmentsAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([new MemberTag { MemberKey = MemberKey, KurinTagKey = Tag }]);
         var unitOfWork = new Mock<IUnitOfWork>();
@@ -72,7 +72,7 @@ public class SeniorDuesSeamTests
         [new DuesCharge { KurinKey = KurinKey, MembershipKey = Membership.MembershipKey, Quarter = Now.Index, RateTagKey = Tag }],
         []);
 
-    private static async Task<DuesLabelsModel> Names()
+    private static async Task<DuesNamesModel> Names()
     {
         var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetInKurinAsync(KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([Membership]);
@@ -90,7 +90,7 @@ public class SeniorDuesSeamTests
         var ledger = Ledger();
         var lens = new DuesTagsModel([], new Dictionary<Guid, IReadOnlyCollection<Guid>> { [MemberKey] = [Tag] }, (_, _) => sees);
 
-        var row = DuesRegisterService.Map(ledger.Accounts(), null, ledger, await Names(), [], Now, lens).Single();
+        var row = DuesAccountRowService.Map(ledger.Accounts(), null, ledger, await Names(), [], Now, lens).Single();
 
         row.RateTagKey.Should().Be(sees ? Tag : null);
         row.TagKeys.Should().HaveCount(sees ? 1 : 0);
@@ -108,7 +108,7 @@ public class SeniorDuesSeamTests
             [new MembershipDto(Membership.MembershipKey, KurinKey, 1, Ulad.USP, null, null, null, MembershipKind.Youth, Membership.JoinedAtUtc, null)]);
         var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(userKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberModel(MemberKey, userKey, "Ірина", "Коваль", "i@example.org", null));
+            .ReturnsAsync(new MemberSummaryModel(MemberKey, userKey, "Ірина", "Коваль", "i@example.org", null));
         members.Setup(m => m.GetLevelsAsync(MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         var dues = new Mock<IUnitOfWork>();

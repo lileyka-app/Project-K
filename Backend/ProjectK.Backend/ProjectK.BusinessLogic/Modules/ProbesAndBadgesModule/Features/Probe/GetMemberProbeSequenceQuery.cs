@@ -8,10 +8,10 @@ using ProjectK.Common.Models.Shared;
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
 
 /// <summary>The probes a member walks, in order: their <see cref="ProbeSequenceRules"/>.</summary>
-public sealed record GetMemberProbeSequenceQuery(Guid MemberKey) : IRequest<ServiceResult<IReadOnlyList<ProbeDto>>>;
+public sealed record GetMemberProbeSequenceQuery(Guid MemberKey) : IRequest<ServiceResult<IReadOnlyList<ProbeSummaryDto>>>;
 
 internal sealed class GetMemberProbeSequenceQueryHandler
-    : IRequestHandler<GetMemberProbeSequenceQuery, ServiceResult<IReadOnlyList<ProbeDto>>>
+    : IRequestHandler<GetMemberProbeSequenceQuery, ServiceResult<IReadOnlyList<ProbeSummaryDto>>>
 {
     private readonly IMemberProbeSequenceService _line;
 
@@ -20,9 +20,9 @@ internal sealed class GetMemberProbeSequenceQueryHandler
         _line = line;
     }
 
-    public async Task<ServiceResult<IReadOnlyList<ProbeDto>>> Handle(GetMemberProbeSequenceQuery request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<IReadOnlyList<ProbeSummaryDto>>> Handle(GetMemberProbeSequenceQuery request, CancellationToken cancellationToken)
     {
-        return new ServiceResult<IReadOnlyList<ProbeDto>>(
+        return new ServiceResult<IReadOnlyList<ProbeSummaryDto>>(
             ResultType.Success,
             await _line.ForMemberAsync(request.MemberKey, cancellationToken));
     }

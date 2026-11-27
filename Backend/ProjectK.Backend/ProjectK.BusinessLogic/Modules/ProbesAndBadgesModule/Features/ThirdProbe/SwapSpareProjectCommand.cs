@@ -24,7 +24,7 @@ public sealed record SwapSpareProjectCommand(Guid MemberKey, string ProbeId, Gui
 internal sealed class SwapSpareProjectCommandHandler : IRequestHandler<SwapSpareProjectCommand, ServiceResult<ThirdProbeDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesPermissionService _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly IJournalModule _audit;
     private readonly IProbeCatalogService _probes;
     private readonly IThirdProbeService _reader;
@@ -32,7 +32,7 @@ internal sealed class SwapSpareProjectCommandHandler : IRequestHandler<SwapSpare
 
     public SwapSpareProjectCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesPermissionService access,
+        IProbesAndBadgesAccessService access,
         IJournalModule audit,
         IProbeCatalogService probes,
         IThirdProbeService reader, ProbeProjectWriteService writes)

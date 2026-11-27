@@ -5,7 +5,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Models;
 /// <summary>
 /// How far the current user may assign agenda items in one kurin, as the kurin's policy says: one
 /// reach per kind of target, and the гуртки an own-group reach covers. Answers the same question as
-/// <see cref="IAgendaPermissionService.AuthorizeTargetAsync"/> for many targets at once, without a read per target.
+/// <see cref="IAgendaAccessService.AuthorizeTargetAsync"/> for many targets at once, without a read per target.
 /// </summary>
 /// <param name="Kurin">The reach of <see cref="KurinCapability.AssignKurin"/>.</param>
 /// <param name="Groups">The reach of <see cref="KurinCapability.AssignGroups"/>.</param>
@@ -42,7 +42,7 @@ internal sealed record AgendaAssignScopeModel(
     /// <summary>Whether the провід of <paramref name="groupKey"/> may be a target; null for the КВ and the курінний провід.</summary>
     public bool ReachesProvid(Guid? groupKey) => Covers(Provid, groupKey, null);
 
-    // The same rule ResourcePermissionService applies to an own-group grant: one's own record, or a
+    // The same rule ResourceAccessService applies to an own-group grant: one's own record, or a
     // resource in a гурток one leads.
     private bool Covers(CapabilityScope reach, Guid? groupKey, Guid? memberUserKey) => reach switch
     {

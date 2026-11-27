@@ -60,33 +60,33 @@ internal sealed class ScoreFactService : IScoreFactService
         var progress = await _progress.GetFactsForKurinAsync(kurinKey, cancellationToken);
         foreach (var badge in progress.Badges)
         {
-            Add(facts, stays, badge.MemberKey, ScoreOrigin.Skill, 0, badge.ConfirmedAtUtc);
+            Add(facts, stays, badge.MemberKey, ScoreSource.Skill, 0, badge.ConfirmedAtUtc);
         }
 
         foreach (var point in progress.ProbePoints)
         {
-            Add(facts, stays, point.MemberKey, ScoreOrigin.ProbePoint, 0, point.SignedAtUtc);
+            Add(facts, stays, point.MemberKey, ScoreSource.ProbePoint, 0, point.SignedAtUtc);
         }
 
         foreach (var probe in progress.Probes)
         {
-            Add(facts, stays, probe.MemberKey, ScoreOrigin.Probe, 0, probe.ClosedAtUtc);
+            Add(facts, stays, probe.MemberKey, ScoreSource.Probe, 0, probe.ClosedAtUtc);
         }
 
         foreach (var warning in await _members.GetActiveWarningsInKurinAsync(kurinKey, now, cancellationToken))
         {
-            Add(facts, stays, warning.MemberKey, ScoreOrigin.Warning, (int)warning.Level, warning.IssuedAtUtc);
+            Add(facts, stays, warning.MemberKey, ScoreSource.Warning, (int)warning.Level, warning.IssuedAtUtc);
         }
 
         foreach (var quarter in await _dues.GetPaidQuartersAsync(kurinKey, cancellationToken))
         {
-            facts.Add(new ScoreFactModel(quarter.MembershipKey, ScoreOrigin.Dues, 0, quarter.LastDay));
+            facts.Add(new ScoreFactModel(quarter.MembershipKey, ScoreSource.Dues, 0, quarter.LastDay));
         }
 
         return facts;
     }
 
-    private static void Add(List<ScoreFactModel> facts, ILookup<Guid, KurinMembershipModel> stays, Guid memberKey, ScoreOrigin source, int variant, DateTime onUtc)
+    private static void Add(List<ScoreFactModel> facts, ILookup<Guid, KurinMembershipModel> stays, Guid memberKey, ScoreSource source, int variant, DateTime onUtc)
     {
         var day = DateOnly.FromDateTime(onUtc);
         var membership = stays[memberKey]

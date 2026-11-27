@@ -15,13 +15,13 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 /// </summary>
 internal sealed class ProbeProjectWriteService
 {
-    private readonly IProbesAndBadgesPermissionService _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IJournalModule _journal;
     private readonly IProbeCatalogService _probes;
 
     public ProbeProjectWriteService(
-        IProbesAndBadgesPermissionService access,
+        IProbesAndBadgesAccessService access,
         IUnitOfWork unitOfWork,
         IJournalModule journal,
         IProbeCatalogService probes)
@@ -37,7 +37,7 @@ internal sealed class ProbeProjectWriteService
         Guid memberKey,
         string probeId,
         CancellationToken cancellationToken,
-        Func<IProbesAndBadgesPermissionService, Task<bool>>? right = null)
+        Func<IProbesAndBadgesAccessService, Task<bool>>? right = null)
     {
         if (!await _access.IsProjectProbeAsync(memberKey, probeId, cancellationToken))
         {

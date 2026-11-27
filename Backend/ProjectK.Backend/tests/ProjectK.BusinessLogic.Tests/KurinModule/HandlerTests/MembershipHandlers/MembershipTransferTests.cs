@@ -79,7 +79,7 @@ public class MembershipTransferTests
         _requests.Setup(r => r.GetPendingFromAsync(_person, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid _, Guid from, CancellationToken _) => _asked.Where(r => r.FromKurinKey == from && r.Status == MembershipTransferStatus.Pending).ToList());
 
-        var summary = new MemberModel(_person, _account, "Назар", "Коваль", "n@x", null);
+        var summary = new MemberSummaryModel(_person, _account, "Назар", "Коваль", "n@x", null);
         _members.Setup(d => d.FindAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(summary);
         _members.Setup(d => d.GetLevelsAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _members.Setup(d => d.GetWaitingLevelsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
@@ -321,7 +321,7 @@ public class MembershipTransferTests
         StandsIn(_kurinA);
         var request = Asked(MembershipTransferKind.Move);
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new ConcurrencyConflictException(new Exception()));
+            .ThrowsAsync(new StaleRowException(new Exception()));
 
         var result = await Decide().Handle(new DecideMembershipTransferCommand(_kurinA, request.MembershipTransferKey, Approve: false), default);
 
@@ -665,7 +665,7 @@ public class MembershipTransferTests
         request.FromKurinKey = null;
         _user.SetupGet(u => u.UserId).Returns(_account);
         _members.Setup(d => d.FindByAccountAsync(_account, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberModel(_person, _account, "Назар", "Коваль", "n@x", null));
+            .ReturnsAsync(new MemberSummaryModel(_person, _account, "Назар", "Коваль", "n@x", null));
         return request;
     }
 

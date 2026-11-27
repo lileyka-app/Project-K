@@ -9,7 +9,7 @@ namespace ProjectK.API.Requests;
 /// </summary>
 public class ApplyRosterRequest
 {
-    public IReadOnlyList<SheetItemDto> Rows { get; set; } = [];
+    public IReadOnlyList<SheetRowDto> Rows { get; set; } = [];
 
     public IReadOnlyList<RosterColumnMappingDto> Mapping { get; set; } = [];
 

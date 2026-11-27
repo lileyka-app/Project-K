@@ -32,7 +32,7 @@ internal sealed class AgendaNameService
     }
 
     /// <summary>The names a page of <paramref name="items"/> labels its assignments and creators with.</summary>
-    public async Task<AgendaLabelsModel> LoadAsync(Guid kurinKey, IEnumerable<AgendaItem> items, CancellationToken cancellationToken)
+    public async Task<AgendaNamesModel> LoadAsync(Guid kurinKey, IEnumerable<AgendaItem> items, CancellationToken cancellationToken)
     {
         var groupNames = await _kurin.GetGroupNamesAsync(kurinKey, cancellationToken);
         var members = await _kurin.ReadMembersAsync(kurinKey, AgendaMemberSelectionRules.ToLabel(items), cancellationToken);
@@ -55,14 +55,14 @@ internal sealed class AgendaNameService
             .ToDictionary(c => c.AgendaCategoryKey);
         var memberGroups = members.GroupBy(m => m.MemberKey).ToDictionary(g => g.Key, g => g.First().GroupKey);
 
-        return new AgendaLabelsModel(groupNames, memberNames, creatorNames, targetLabels, categories, memberGroups);
+        return new AgendaNamesModel(groupNames, memberNames, creatorNames, targetLabels, categories, memberGroups);
     }
 
     /// <summary>
     /// The names <paramref name="targets"/> need for the kurin's journal, all at once: no гуртки for a task
     /// aimed at people, nobody for one aimed at the kurin.
     /// </summary>
-    public async Task<AgendaTargetLabelsModel> LoadAsync(
+    public async Task<AgendaTargetNamesModel> LoadAsync(
         Guid kurinKey,
         IEnumerable<(AgendaTargetType Type, Guid Key)> targets,
         CancellationToken cancellationToken)
@@ -79,7 +79,7 @@ internal sealed class AgendaNameService
         var memberKeys = list.Where(target => target.Type == AgendaTargetType.Member).Select(target => target.Key).Distinct().ToList();
         if (memberKeys.Count > 0)
         {
-            members = MemberNameRules.ByMember((
+            members = MemberSummaryRules.ByMember((
                 await _kurin.GetMembersInKurinAsync(kurinKey, new MemberSelectionModel(memberKeys, [], []), cancellationToken)).Select(person => person.Person));
         }
 
@@ -97,7 +97,7 @@ internal sealed class AgendaNameService
                 .ToDictionary(tag => tag.KurinTagKey, tag => AgendaNameRules.TagLabel(tag.Name));
         }
 
-        return new AgendaTargetLabelsModel(groups, members, leaderships, tags);
+        return new AgendaTargetNamesModel(groups, members, leaderships, tags);
     }
 
     /// <summary>

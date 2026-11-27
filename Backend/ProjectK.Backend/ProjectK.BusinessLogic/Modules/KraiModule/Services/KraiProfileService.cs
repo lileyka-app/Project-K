@@ -66,11 +66,11 @@ internal sealed class KraiProfileService
         return Resolve(krai, revision, Read(revision));
     }
 
-    private KraiProfileJsonDto Read(KraiProfileRevision? revision)
+    private KraiProfileDocumentDto Read(KraiProfileRevision? revision)
     {
         if (revision is null)
         {
-            return new KraiProfileJsonDto();
+            return new KraiProfileDocumentDto();
         }
 
         // A revision newer than this Lilejka understands is still read: fields it does not know
@@ -85,11 +85,11 @@ internal sealed class KraiProfileService
             // A broken profile must not take the kurins of its край down with it; they work on
             // the values in code until an admin saves a good one.
             _logger.LogError(exception, "Profile revision {Revision} of край {Krai} is not valid JSON; using the defaults.", revision.Revision, revision.KraiCode);
-            return new KraiProfileJsonDto();
+            return new KraiProfileDocumentDto();
         }
     }
 
-    private static KraiProfileDto Resolve(Krai krai, KraiProfileRevision? revision, KraiProfileJsonDto document)
+    private static KraiProfileDto Resolve(Krai krai, KraiProfileRevision? revision, KraiProfileDocumentDto document)
     {
         var catalog = document.Catalog;
         var locale = document.Locale;
@@ -115,7 +115,7 @@ internal sealed class KraiProfileService
     }
 
     // Only a rule this Lilejka can work out is offered; a broken one is left out, not guessed at.
-    private static IReadOnlyList<DuesConcessionRuleDto> Concessions(IReadOnlyList<KraiConcessionJsonDto>? concessions)
+    private static IReadOnlyList<DuesConcessionRuleDto> Concessions(IReadOnlyList<KraiConcessionDocumentDto>? concessions)
     {
         return (concessions ?? [])
             .Select(c => new DuesConcessionRuleDto(
@@ -140,7 +140,7 @@ internal sealed class KraiProfileService
 
     // The card as it was before profiles, with whatever the край changed over it. A mode or a
     // field this Lilejka does not know is left out rather than guessed at.
-    private static KraiCardFieldsSettingsDto CardFields(KraiCardFieldsJsonDto? document)
+    private static KraiCardFieldsSettingsDto CardFields(KraiCardFieldsDocumentDto? document)
     {
         var fields = KraiCardFieldRules.Configurable.ToDictionary(
             field => field.Key,

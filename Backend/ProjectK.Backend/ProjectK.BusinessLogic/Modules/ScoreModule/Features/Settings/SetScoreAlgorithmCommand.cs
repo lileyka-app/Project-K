@@ -24,13 +24,13 @@ internal sealed class SetScoreAlgorithmCommandValidator : AbstractValidator<SetS
 
 internal sealed class SetScoreAlgorithmCommandHandler : IRequestHandler<SetScoreAlgorithmCommand, ServiceResult<Unit>>
 {
-    private readonly ScorePermissionService _access;
+    private readonly ScoreAccessService _access;
     private readonly IUnitOfWork _score;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
     private readonly ScoreHistoryService _trail;
 
-    public SetScoreAlgorithmCommandHandler(ScorePermissionService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
+    public SetScoreAlgorithmCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
     {
         _access = access;
         _score = score;
@@ -50,7 +50,7 @@ internal sealed class SetScoreAlgorithmCommandHandler : IRequestHandler<SetScore
         var settings = await _score.KurinScoreSettings.GetForKurinAsync(request.KurinKey, cancellationToken);
         if (settings is null)
         {
-            settings = new KurinScoreSetup { KurinKey = request.KurinKey, CreatedDate = now };
+            settings = new KurinScoreSettings { KurinKey = request.KurinKey, CreatedDate = now };
             _score.KurinScoreSettings.Create(settings, cancellationToken);
         }
 

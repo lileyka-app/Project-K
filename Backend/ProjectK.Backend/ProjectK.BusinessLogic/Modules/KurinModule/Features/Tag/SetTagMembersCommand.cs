@@ -77,7 +77,7 @@ internal sealed class SetTagMembersCommandHandler : IRequestHandler<SetTagMember
         {
             await _uow.SaveChangesAsync(cancellationToken);
         }
-        catch (DuplicateKeyException)
+        catch (DuplicateRowException)
         {
             return KurinErrors.ChangedMeanwhile<KurinTagDto>();
         }

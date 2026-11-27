@@ -13,12 +13,12 @@ public sealed record DeleteDuesConcessionGrantCommand(Guid BoxKey, Guid GrantKey
 
 internal sealed class DeleteDuesConcessionGrantCommandHandler : IRequestHandler<DeleteDuesConcessionGrantCommand, ServiceResult<Unit>>
 {
-    private readonly DuesPermissionService _access;
+    private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
     private readonly IKurinModule _kurin;
     private readonly DuesConcessionGrantService _grants;
 
-    public DeleteDuesConcessionGrantCommandHandler(DuesPermissionService access, IUnitOfWork dues, IKurinModule memberships, DuesConcessionGrantService grants)
+    public DeleteDuesConcessionGrantCommandHandler(DuesAccessService access, IUnitOfWork dues, IKurinModule memberships, DuesConcessionGrantService grants)
     {
         _access = access;
         _dues = dues;

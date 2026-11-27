@@ -99,7 +99,7 @@ internal sealed class AnswerMyMembershipTransferCommandHandler : IRequestHandler
                 cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        catch (ConcurrencyConflictException)
+        catch (StaleRowException)
         {
             return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.RequestClosed, "The invitation was already answered, withdrawn or has lapsed.");
         }

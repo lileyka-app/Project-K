@@ -69,7 +69,7 @@ public class SubmitBadgeProgressHandlerTests
         var badges = ids.Select(id => new BadgeDto(id, id, "", "", "", "", null, "", "", "", [], [], "", [])).ToList();
         _kurinCatalogMock
             .Setup(x => x.ForAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KurinCatalogModel(badges));
+            .ReturnsAsync(new KurinCatalogViewModel(badges));
     }
 
     private Guid GivenMember(string badgeId, BadgeProgress? progress)

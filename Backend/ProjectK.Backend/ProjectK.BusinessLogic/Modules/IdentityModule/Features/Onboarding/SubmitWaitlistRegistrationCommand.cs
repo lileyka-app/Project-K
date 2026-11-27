@@ -176,7 +176,7 @@ internal sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler
         entry.IsPreparatoryKurin = request.IsPreparatoryKurin && !isSenior;
         entry.ClaimedUspNumber = request.UspNumber;
         entry.ClaimedUpsNumber = request.UpsNumber;
-        entry.Source = WaitlistEntryOrigin.Application;
+        entry.Source = WaitlistEntrySource.Application;
         entry.VerificationStatus = WaitlistVerificationStatus.Submitted;
         entry.VerificationChannel = null;
         entry.VerificationNote = null;

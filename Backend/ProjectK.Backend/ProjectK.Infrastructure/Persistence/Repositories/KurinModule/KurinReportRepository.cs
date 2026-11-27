@@ -17,7 +17,7 @@ public sealed class KurinReportRepository : IKurinReportRepository
         _context = context;
     }
 
-    public async Task<KurinReportInputModel?> LoadAsync(
+    public async Task<KurinReportSourceDataModel?> LoadAsync(
         Guid kurinKey,
         Guid? currentUserKey,
         CancellationToken cancellationToken = default)
@@ -89,11 +89,11 @@ public sealed class KurinReportRepository : IKurinReportRepository
         // (`LeadershipHistories` з `Leadership`), а звіт друкує їх словами, не
         // системними ролями — тож той запит рахував те саме вдруге, аби перекласти назад у
         // "KV.Vykhovnyk".
-        return new KurinReportInputModel(
+        return new KurinReportSourceDataModel(
             kurin,
             groups,
             mentorAssignments
-                .Select(assignment => new KurinReportInputMentorModel(assignment.MentorUserKey, assignment.GroupKey, assignment.RevokedAtUtc))
+                .Select(assignment => new KurinReportSourceMentorModel(assignment.MentorUserKey, assignment.GroupKey, assignment.RevokedAtUtc))
                 .ToList(),
             members.Select(member => ToSource(member, offices[member.MemberKey])).ToList(),
             (IReadOnlyDictionary<Guid, AppUser>)usersByKey,
@@ -108,7 +108,7 @@ public sealed class KurinReportRepository : IKurinReportRepository
                     membership.LeftAtUtc)));
     }
 
-    private static KurinReportInputMemberModel ToSource(Member member, IEnumerable<Office> offices) => new(
+    private static KurinReportSourceMemberModel ToSource(Member member, IEnumerable<Office> offices) => new(
         member.MemberKey,
         member.UserKey,
         member.FirstName,
@@ -126,13 +126,13 @@ public sealed class KurinReportRepository : IKurinReportRepository
             .Select(history => new KurinReportPlastLevelModel(history.PlastLevel, history.DateAchieved))
             .ToList(),
         member.MemberWarnings
-            .Select(warning => new KurinReportInputWarningModel(warning.Level, warning.IssuedAtUtc, warning.ExpiresAtUtc, warning.RevokedAtUtc))
+            .Select(warning => new KurinReportSourceWarningModel(warning.Level, warning.IssuedAtUtc, warning.ExpiresAtUtc, warning.RevokedAtUtc))
             .ToList(),
         member.MemberAwards
-            .Select(award => new KurinReportInputAwardModel(award.Level, award.CatalogId, award.DateAcquired, award.Note, award.Status))
+            .Select(award => new KurinReportSourceAwardModel(award.Level, award.CatalogId, award.DateAcquired, award.Note, award.Status))
             .ToList(),
         offices
-            .Select(history => new KurinReportInputOfficeModel(
+            .Select(history => new KurinReportSourceOfficeModel(
                 history.Leadership.Type,
                 history.Leadership.KurinKey,
                 history.Leadership.GroupKey,

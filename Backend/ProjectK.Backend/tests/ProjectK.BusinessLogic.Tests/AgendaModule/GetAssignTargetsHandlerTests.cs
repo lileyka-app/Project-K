@@ -28,7 +28,7 @@ public class GetAssignTargetsHandlerTests
 
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IKurinModule> _people = new();
-    private readonly Mock<IAgendaPermissionService> _access = new();
+    private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<IGroupRepository> _groupRepo = new();
     private readonly Mock<ILeadershipRepository> _leadershipRepo = new();
     private readonly Mock<IKurinTagRepository> _tagRepo = new();
@@ -81,7 +81,7 @@ public class GetAssignTargetsHandlerTests
         _uow.Setup(u => u.KurinTags).Returns(_tagRepo.Object);
         _tagRepo.Setup(r => r.GetForKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([_novices]);
         _people.Setup(t => t.GetTagsAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new ProjectK.Common.Models.KurinModule.KurinTagModel(_novices.KurinTagKey, _novices.Name, _novices.ColorHex)]);
+            .ReturnsAsync([new ProjectK.Common.Models.KurinModule.KurinTagSummaryModel(_novices.KurinTagKey, _novices.Name, _novices.ColorHex)]);
         TagsOn(true);
 
         _handler = new GetAssignTargetsQueryHandler(KurinDoor.Over(_people.Object, kurins: new KurinService(_uow.Object), offices: new OfficeService(_uow.Object)), _access.Object);

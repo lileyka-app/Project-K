@@ -55,10 +55,10 @@ public sealed class ScoreRuleHandlerTests
         var resourceAccess = new Mock<IIdentityModule>();
         resourceAccess
             .Setup(r => r.CheckAccessAsync(ResourceType.KurinScore, ResourceAction.Manage, Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PermissionDecisionModel.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         _handler = new SetScoreRuleCommandHandler(
-            new ScorePermissionService(user.Object, resourceAccess.Object),
+            new ScoreAccessService(user.Object, resourceAccess.Object),
             score.Object,
             user.Object,
             new FixedTimeProvider(new DateTimeOffset(2026, 10, 9, 12, 0, 0, TimeSpan.Zero)), new ScoreHistoryService(score.Object));
@@ -66,14 +66,14 @@ public sealed class ScoreRuleHandlerTests
 
     private ScoreRule Given(int points, DateOnly from)
     {
-        var rule = new ScoreRule { KurinKey = Kurin, Source = ScoreOrigin.Skill, Variant = 0, Points = points, FromDate = from };
+        var rule = new ScoreRule { KurinKey = Kurin, Source = ScoreSource.Skill, Variant = 0, Points = points, FromDate = from };
         _rules.Add(rule);
         return rule;
     }
 
     private Task<ServiceResult<MediatR.Unit>> Set(int points, DateOnly from) =>
         _handler.Handle(
-            new SetScoreRuleCommand(Kurin, new SetScoreRuleRequest { Source = ScoreOrigin.Skill, Variant = 0, Points = points, FromDate = from }),
+            new SetScoreRuleCommand(Kurin, new SetScoreRuleRequest { Source = ScoreSource.Skill, Variant = 0, Points = points, FromDate = from }),
             CancellationToken.None);
 
     [Fact]

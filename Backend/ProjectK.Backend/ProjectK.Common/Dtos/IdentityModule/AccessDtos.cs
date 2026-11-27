@@ -9,7 +9,7 @@ namespace ProjectK.Common.Dtos.IdentityModule;
 /// sign-in response carries, so a refresh can hand a changed office or policy to a session that
 /// is already open.
 /// </summary>
-public sealed class PermissionSetDto
+public sealed class AccessSnapshotDto
 {
     public bool IsAdmin { get; init; }
     public IReadOnlyCollection<string> Roles { get; init; } = [];
@@ -31,7 +31,7 @@ public sealed record KurinScopeOptionDto(
     MembershipKind Kind,
     IReadOnlyList<KurinNumberingDto> Branches);
 
-public class CheckEntityPermissionRequest
+public class CheckEntityAccessRequest
 {
     public string EntityType { get; set; }
     public string EntityKey { get; set; }

@@ -12,11 +12,11 @@ public sealed record GetKurinScoreSettingsQuery(Guid KurinKey) : IRequest<Servic
 
 internal sealed class GetKurinScoreSettingsQueryHandler : IRequestHandler<GetKurinScoreSettingsQuery, ServiceResult<KurinScoreSettingsDto>>
 {
-    private readonly ScorePermissionService _access;
+    private readonly ScoreAccessService _access;
     private readonly KurinScoreService _books;
     private readonly IAgendaModule _agenda;
 
-    public GetKurinScoreSettingsQueryHandler(ScorePermissionService access, KurinScoreService books, IAgendaModule agenda)
+    public GetKurinScoreSettingsQueryHandler(ScoreAccessService access, KurinScoreService books, IAgendaModule agenda)
     {
         _access = access;
         _books = books;

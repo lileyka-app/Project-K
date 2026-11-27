@@ -76,7 +76,7 @@ internal sealed class AgendaReadService
             .ToList();
     }
 
-    public async Task<IReadOnlyList<AgendaCategoryModel>> GetCategoriesAsync(
+    public async Task<IReadOnlyList<AgendaCategorySummaryModel>> GetCategoriesAsync(
         Guid kurinKey,
         bool includeArchived,
         CancellationToken cancellationToken = default)
@@ -84,12 +84,12 @@ internal sealed class AgendaReadService
             .Select(ToSummary)
             .ToList();
 
-    public async Task<AgendaCategoryModel?> FindCategoryAsync(Guid agendaCategoryKey, CancellationToken cancellationToken = default)
+    public async Task<AgendaCategorySummaryModel?> FindCategoryAsync(Guid agendaCategoryKey, CancellationToken cancellationToken = default)
         => await _uow.AgendaCategories.GetByKeyAsync(agendaCategoryKey, cancellationToken) is { } category
             ? ToSummary(category)
             : null;
 
-    public async Task<AgendaEventModel?> FindEventAsync(Guid agendaItemKey, CancellationToken cancellationToken = default)
+    public async Task<AgendaEventSummaryModel?> FindEventAsync(Guid agendaItemKey, CancellationToken cancellationToken = default)
         => await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(agendaItemKey, cancellationToken) is { Kind: AgendaItemKind.Event } item
             ? ToEvent(item)
             : null;
@@ -162,7 +162,7 @@ internal sealed class AgendaReadService
             Occurrences: occurrences);
     }
 
-    private static AgendaEventModel ToEvent(AgendaItem item) => new(
+    private static AgendaEventSummaryModel ToEvent(AgendaItem item) => new(
         AgendaItemKey: item.AgendaItemKey,
         KurinKey: item.KurinKey,
         Title: item.Title,
@@ -177,7 +177,7 @@ internal sealed class AgendaReadService
     private static HashSet<Guid> TargetsOf(AgendaItem item, AgendaTargetType type) =>
         item.Assignments.Where(a => a.TargetType == type).Select(a => a.TargetKey).ToHashSet();
 
-    private static AgendaCategoryModel ToSummary(AgendaCategory category) => new(
+    private static AgendaCategorySummaryModel ToSummary(AgendaCategory category) => new(
         AgendaCategoryKey: category.AgendaCategoryKey,
         KurinKey: category.KurinKey,
         Name: category.Name,

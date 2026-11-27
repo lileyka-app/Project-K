@@ -60,7 +60,7 @@ public sealed record BadgeProgressHistoryDto(
     string? Note);
 
 /// <summary>One вмілість, as far as a person has taken it.</summary>
-public sealed record BadgeStatusDto(
+public sealed record BadgeProgressSummaryDto(
     string BadgeId,
     BadgeProgressStatus Status,
     Guid KurinKey,

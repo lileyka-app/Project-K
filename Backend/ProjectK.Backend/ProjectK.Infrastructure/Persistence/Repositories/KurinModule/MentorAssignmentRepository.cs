@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Models.KurinModule;
 using ProjectK.Infrastructure.Persistence;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
@@ -56,7 +56,7 @@ public class MentorAssignmentRepository : BaseEntityRepository<MentorAssignment>
             select assignment)
             .AnyAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<MemberLookupModel>> GetActiveMentorsInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<MemberLookupRowModel>> GetActiveMentorsInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var mentors = await (from assignment in Context.MentorAssignments
                              join assigned in Context.Groups on assignment.GroupKey equals assigned.GroupKey
@@ -68,7 +68,7 @@ public class MentorAssignmentRepository : BaseEntityRepository<MentorAssignment>
             .ToListAsync(cancellationToken);
 
         return mentors
-            .Select(mentor => new MemberLookupModel(
+            .Select(mentor => new MemberLookupRowModel(
                 mentor.MemberKey,
                 mentor.UserKey,
                 mentor.FirstName,

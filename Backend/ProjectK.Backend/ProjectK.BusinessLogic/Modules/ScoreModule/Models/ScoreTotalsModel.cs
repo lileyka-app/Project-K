@@ -59,12 +59,12 @@ internal sealed class ScoreTotalsModel
         foreach (var mark in attendances.Where(a => !a.IsRemoved && _members.ContainsKey(a.MembershipKey)))
         {
             var points = AttendancePoints(mark.AgendaItemKey, eventCategories, byItem, byCategory);
-            Add(lines, mark.MembershipKey, ScoreOrigin.Attendance, points, DateOnly.FromDateTime(mark.OccurrenceStartUtc));
+            Add(lines, mark.MembershipKey, ScoreSource.Attendance, points, DateOnly.FromDateTime(mark.OccurrenceStartUtc));
         }
 
         foreach (var entry in standing.Where(e => e.MembershipKey.HasValue && _members.ContainsKey(e.MembershipKey.Value)))
         {
-            var source = entry.ScoreItemKey.HasValue ? ScoreOrigin.Item : ScoreOrigin.Free;
+            var source = entry.ScoreItemKey.HasValue ? ScoreSource.Item : ScoreSource.Free;
             Add(lines, entry.MembershipKey!.Value, source, entry.Points, entry.OccurredOn);
         }
 
@@ -141,7 +141,7 @@ internal sealed class ScoreTotalsModel
             .ToList();
     }
 
-    private void Add(List<ScorePointsModel> lines, Guid membershipKey, ScoreOrigin source, int points, DateOnly on)
+    private void Add(List<ScorePointsModel> lines, Guid membershipKey, ScoreSource source, int points, DateOnly on)
     {
         if (points != 0)
         {

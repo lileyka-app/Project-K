@@ -15,11 +15,11 @@ namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 internal static class ScopeFacts
 {
     /// <summary>Facts under which the account leads exactly these гуртки: offices, nothing else.</summary>
-    public static LedGroupGrantsModel Leading(IEnumerable<Guid> groupKeys) => new([.. groupKeys], [], null);
+    public static LedGroupSourcesRowModel Leading(IEnumerable<Guid> groupKeys) => new([.. groupKeys], [], null);
 
     /// <summary>Open memberships that make the person a senior, or none at all.</summary>
-    public static IReadOnlyList<MembershipUladModel> Standing(bool senior) =>
-        senior ? [new MembershipUladModel(MembershipKind.Staff, Ulad.USP)] : [];
+    public static IReadOnlyList<MembershipUladRowModel> Standing(bool senior) =>
+        senior ? [new MembershipUladRowModel(MembershipKind.Staff, Ulad.USP)] : [];
 
     /// <summary>The real reader, asking <paramref name="repository"/>.</summary>
     public static IResourceScopeReadService Reader(IResourceScopeRepository repository) =>

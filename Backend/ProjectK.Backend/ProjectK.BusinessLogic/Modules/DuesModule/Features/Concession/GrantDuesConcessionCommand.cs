@@ -38,7 +38,7 @@ internal sealed class GrantDuesConcessionCommandValidator : AbstractValidator<Gr
 
 internal sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantDuesConcessionCommand, ServiceResult<Guid>>
 {
-    private readonly DuesPermissionService _access;
+    private readonly DuesAccessService _access;
     private readonly IUnitOfWork _dues;
     private readonly IKurinModule _kurin;
     private readonly IKraiModule _profiles;
@@ -46,7 +46,7 @@ internal sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantD
     private readonly DuesConcessionGrantService _grants;
 
     public GrantDuesConcessionCommandHandler(
-        DuesPermissionService access,
+        DuesAccessService access,
         IUnitOfWork dues,
         IKurinModule memberships,
         IKraiModule profiles,

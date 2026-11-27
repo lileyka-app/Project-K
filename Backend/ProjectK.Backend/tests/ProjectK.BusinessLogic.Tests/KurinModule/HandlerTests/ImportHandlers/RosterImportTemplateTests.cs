@@ -52,7 +52,7 @@ public class RosterImportTemplateTests
     {
         _reader
             .Setup(r => r.Read(It.IsAny<Stream>(), It.IsAny<int>()))
-            .Returns([new SheetItemDto(1, [.. headings]), new SheetItemDto(2, [.. headings.Select(_ => "x")])]);
+            .Returns([new SheetRowDto(1, [.. headings]), new SheetRowDto(2, [.. headings.Select(_ => "x")])]);
 
         var result = await new PreviewRosterImportQueryHandler(_reader.Object, _kurinData.Object)
             .Handle(new PreviewRosterImportQuery(KurinKey, Stream.Null), CancellationToken.None);

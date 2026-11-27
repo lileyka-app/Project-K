@@ -61,6 +61,6 @@ public class ArchiveNotificationHandlersTests
         sent.Select(request => request.RecipientUserKey).Should().BeEquivalentTo([_otherZvyazkovyi, _kurinnyi]);
     }
 
-    private static MemberLookupModel Holder(Guid userKey, OfficeModel office) =>
+    private static MemberLookupRowModel Holder(Guid userKey, OfficeModel office) =>
         new(Guid.NewGuid(), userKey, "Ім'я", null, "Прізвище", null, office);
 }

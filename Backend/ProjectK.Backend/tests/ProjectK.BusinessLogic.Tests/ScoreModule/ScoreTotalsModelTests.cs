@@ -136,18 +136,18 @@ public class ScoreTotalsModelTests
         var person = Ledger().Members(October).Single();
 
         person.Total.Should().Be(4);
-        person.BySource.Should().BeEquivalentTo(new Dictionary<ScoreOrigin, int> { [ScoreOrigin.Item] = 1, [ScoreOrigin.Free] = 3 });
+        person.BySource.Should().BeEquivalentTo(new Dictionary<ScoreSource, int> { [ScoreSource.Item] = 1, [ScoreSource.Free] = 3 });
     }
 
     [Fact]
     public void AnAutomaticSource_IsWorthItsRuleOnTheDay()
     {
         var youth = Youth(Sokoly);
-        _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreOrigin.Skill, FromDate = new DateOnly(2026, 1, 1), Points = 2 });
-        _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreOrigin.Skill, FromDate = new DateOnly(2026, 10, 15), Points = 4 });
-        _facts.Add(new ScoreFactModel(youth, ScoreOrigin.Skill, 0, new DateOnly(2026, 10, 10)));
-        _facts.Add(new ScoreFactModel(youth, ScoreOrigin.Skill, 0, new DateOnly(2026, 10, 20)));
-        _facts.Add(new ScoreFactModel(youth, ScoreOrigin.Probe, 0, new DateOnly(2026, 10, 20)));
+        _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreSource.Skill, FromDate = new DateOnly(2026, 1, 1), Points = 2 });
+        _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreSource.Skill, FromDate = new DateOnly(2026, 10, 15), Points = 4 });
+        _facts.Add(new ScoreFactModel(youth, ScoreSource.Skill, 0, new DateOnly(2026, 10, 10)));
+        _facts.Add(new ScoreFactModel(youth, ScoreSource.Skill, 0, new DateOnly(2026, 10, 20)));
+        _facts.Add(new ScoreFactModel(youth, ScoreSource.Probe, 0, new DateOnly(2026, 10, 20)));
 
         Ledger().Members(October).Single().Total.Should().Be(6, "2 before the change, 4 after; a source with no rule is off");
     }
@@ -157,9 +157,9 @@ public class ScoreTotalsModelTests
     {
         var youth = Youth(Sokoly);
         Give(youth, 5, 2);
-        _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreOrigin.Warning, Variant = 1, FromDate = new DateOnly(2026, 1, 1), Points = -2 });
-        _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreOrigin.Warning, Variant = 2, FromDate = new DateOnly(2026, 1, 1), Points = -5 });
-        _facts.Add(new ScoreFactModel(youth, ScoreOrigin.Warning, 2, new DateOnly(2026, 10, 9)));
+        _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreSource.Warning, Variant = 1, FromDate = new DateOnly(2026, 1, 1), Points = -2 });
+        _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreSource.Warning, Variant = 2, FromDate = new DateOnly(2026, 1, 1), Points = -5 });
+        _facts.Add(new ScoreFactModel(youth, ScoreSource.Warning, 2, new DateOnly(2026, 10, 9)));
 
         Ledger().Members(October).Single().Total.Should().Be(0);
     }

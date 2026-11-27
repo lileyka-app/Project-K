@@ -34,14 +34,14 @@ internal static partial class KraiProfileJsonRules
     };
 
     /// <summary>Reads a stored document; throws <see cref="JsonException"/> when it is not one.</summary>
-    public static KraiProfileJsonDto Parse(string? json)
+    public static KraiProfileDocumentDto Parse(string? json)
     {
         return string.IsNullOrWhiteSpace(json)
-            ? new KraiProfileJsonDto()
-            : JsonSerializer.Deserialize<KraiProfileJsonDto>(json, ReadOptions) ?? new KraiProfileJsonDto();
+            ? new KraiProfileDocumentDto()
+            : JsonSerializer.Deserialize<KraiProfileDocumentDto>(json, ReadOptions) ?? new KraiProfileDocumentDto();
     }
 
-    public static string Serialize(KraiProfileJsonDto document)
+    public static string Serialize(KraiProfileDocumentDto document)
     {
         return JsonSerializer.Serialize(document, WriteOptions);
     }
@@ -50,32 +50,32 @@ internal static partial class KraiProfileJsonRules
     /// The document as it is saved: codes lower-cased, blanks and repeats dropped, empty lists
     /// left out so they keep meaning "not set".
     /// </summary>
-    public static KraiProfileJsonDto Normalize(KraiProfileJsonDto document)
+    public static KraiProfileDocumentDto Normalize(KraiProfileDocumentDto document)
     {
         var catalog = document.Catalog;
         var locale = document.Locale;
         var card = document.CardFields;
         var dues = document.Dues;
 
-        return new KraiProfileJsonDto
+        return new KraiProfileDocumentDto
         {
-            Catalog = catalog is null ? null : Empty(new KraiCatalogJsonDto
+            Catalog = catalog is null ? null : Empty(new KraiCatalogDocumentDto
             {
                 BadgeSources = List(catalog.BadgeSources?.Select(code => code?.Trim().ToLowerInvariant())),
                 HiddenBadges = List(catalog.HiddenBadges?.Select(id => id?.Trim()))
             }),
-            Locale = locale is null ? null : Empty(new KraiLocaleJsonDto
+            Locale = locale is null ? null : Empty(new KraiLocaleDocumentDto
             {
                 Currency = TextRules.TrimOrNull(locale.Currency)?.ToUpperInvariant(),
                 TimeZone = TextRules.TrimOrNull(locale.TimeZone),
                 NumberLocale = TextRules.TrimOrNull(locale.NumberLocale)
             }),
-            CardFields = card is null ? null : Empty(new KraiCardFieldsJsonDto
+            CardFields = card is null ? null : Empty(new KraiCardFieldsDocumentDto
             {
                 Fields = Modes(card.Fields),
                 Extra = Extra(card.Extra)
             }),
-            Dues = dues is null ? null : Empty(new KraiDuesJsonDto
+            Dues = dues is null ? null : Empty(new KraiDuesDocumentDto
             {
                 Upstream = TextRules.TrimOrNull(dues.Upstream)?.ToLowerInvariant(),
                 Concessions = Concessions(dues.Concessions)
@@ -87,7 +87,7 @@ internal static partial class KraiProfileJsonRules
     /// <summary>Whether <paramref name="code"/> can name a край: 2 to 8 lowercase latin letters.</summary>
     public static bool IsKraiCode(string code) => KraiCodePattern().IsMatch(code);
 
-    public static IReadOnlyList<string> Validate(KraiProfileJsonDto document)
+    public static IReadOnlyList<string> Validate(KraiProfileDocumentDto document)
     {
         var errors = new List<string>();
 
@@ -139,7 +139,7 @@ internal static partial class KraiProfileJsonRules
         return errors;
     }
 
-    private static IEnumerable<string> CardFieldErrors(KraiCardFieldsJsonDto card)
+    private static IEnumerable<string> CardFieldErrors(KraiCardFieldsDocumentDto card)
     {
         foreach (var (field, mode) in card.Fields ?? new Dictionary<string, string>())
         {
@@ -207,11 +207,11 @@ internal static partial class KraiProfileJsonRules
         return list is { Count: > 0 } ? list : null;
     }
 
-    private static IReadOnlyList<KraiConcessionJsonDto>? Concessions(IReadOnlyList<KraiConcessionJsonDto>? concessions)
+    private static IReadOnlyList<KraiConcessionDocumentDto>? Concessions(IReadOnlyList<KraiConcessionDocumentDto>? concessions)
     {
         var list = concessions?
             .Where(c => c is not null)
-            .Select(c => new KraiConcessionJsonDto
+            .Select(c => new KraiConcessionDocumentDto
             {
                 Key = c.Key?.Trim() ?? string.Empty,
                 Name = c.Name?.Trim() ?? string.Empty,
@@ -223,7 +223,7 @@ internal static partial class KraiProfileJsonRules
         return list is { Count: > 0 } ? list : null;
     }
 
-    private static IEnumerable<string> ConcessionErrors(IReadOnlyList<KraiConcessionJsonDto> concessions)
+    private static IEnumerable<string> ConcessionErrors(IReadOnlyList<KraiConcessionDocumentDto> concessions)
     {
         if (concessions.Count > MaxConcessions)
         {

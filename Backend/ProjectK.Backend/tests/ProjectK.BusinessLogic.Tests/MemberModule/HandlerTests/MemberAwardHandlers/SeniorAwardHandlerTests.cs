@@ -70,7 +70,7 @@ public class SeniorAwardHandlerTests
         _honours.Setup(h => h.GetById("usp-starshyi-plastun"))
             .Returns(new CatalogAwardDto("usp-starshyi-plastun", CatalogAwardKind.PlastLevel, "Старший пластун", "usp", "usp", 1, ""));
         _access.Setup(a => a.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PermissionDecisionModel.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         InKurin(Ulad.USP);
     }
 
@@ -82,7 +82,7 @@ public class SeniorAwardHandlerTests
 
     private void Refuse(KurinCapability capability) =>
         _access.Setup(a => a.CheckCapabilityAsync(capability, It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(PermissionDecisionModel.Deny("Refused by the test."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Refused by the test."));
 
     private UpsertMemberAwardCommandHandler Upsert() => new(
 _currentUser.Object, _events.Object, UnitOfWorks.WithScopes(_scope.Object, _kurinData), IdentityDoor.Over(_access.Object, scopes: ScopeFacts.Reader(_scope.Object)),
@@ -327,7 +327,7 @@ _currentUser.Object, _directory.Object, _access.Object,
         _stored.Add(new MemberAward { MemberKey = _member.MemberKey, CatalogId = "usp-hramota-podiaky" });
         _stored.Add(other);
         _directory.Setup(m => m.FindByAccountAsync(_ownerUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberModel(_member.MemberKey, _ownerUserKey, "Ірина", "Федорів", "i@example.com", null));
+            .ReturnsAsync(new MemberSummaryModel(_member.MemberKey, _ownerUserKey, "Ірина", "Федорів", "i@example.com", null));
         _awards.Setup(a => a.GetByMemberKeyAsync(_member.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(() => _stored.ToList());
         var pin = new ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.PinMyAwardCommandHandler(_kurinData.Object, new CurrentMemberService(_currentUser.Object, _directory.Object, Mock.Of<IKurinModule>()));
 

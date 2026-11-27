@@ -19,7 +19,7 @@ public class SetAgendaItemArchivedHandlerTests
     private readonly Guid _author = Guid.NewGuid();
     private readonly Mock<IAgendaItemRepository> _agenda = new();
     private readonly Mock<IUnitOfWork> _uow = new();
-    private readonly Mock<IAgendaPermissionService> _access = new();
+    private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly SetAgendaItemArchivedCommandHandler _handler;
     private readonly JournalRecorder _journal;

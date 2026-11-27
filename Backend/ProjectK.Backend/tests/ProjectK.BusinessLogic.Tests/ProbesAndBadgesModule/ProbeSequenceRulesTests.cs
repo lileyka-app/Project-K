@@ -14,7 +14,7 @@ public class ProbeSequenceRulesTests
 {
     private const string New = "upyu-2026";
 
-    private static readonly ProbeDto[] Catalog =
+    private static readonly ProbeSummaryDto[] Catalog =
     [
         Probe("probe-1", order: 1),
         Probe("probe-2", order: 2),
@@ -24,7 +24,7 @@ public class ProbeSequenceRulesTests
         Probe("probe-2-2026", order: 2, edition: New),
     ];
 
-    private static ProbeDto Probe(string id, int order, string? edition = null) =>
+    private static ProbeSummaryDto Probe(string id, int order, string? edition = null) =>
         new(id, id, PointsCount: 10, SectionsCount: 2, edition, order, "ua", "approved");
 
     private static string[] Line(string? groupEdition, params (string Id, ProbeProgressStatus Status)[] progress) =>

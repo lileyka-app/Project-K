@@ -102,7 +102,7 @@ public sealed record KurinArchiveDto(
     bool CanDelete);
 
 /// <summary>A former membership corrected: its kind and its dates.</summary>
-public sealed record ArchivedMembershipCorrectionRequest(MembershipKind Kind, DateOnly JoinedOn, DateOnly LeftOn);
+public sealed record CorrectArchivedMembershipRequest(MembershipKind Kind, DateOnly JoinedOn, DateOnly LeftOn);
 
 /// <summary>A former holding corrected: its role within the same провід, and its dates.</summary>
 public sealed record CorrectArchivedOfficeRequest(OfficeRole Role, DateOnly StartDate, DateOnly EndDate);

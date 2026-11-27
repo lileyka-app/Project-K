@@ -23,9 +23,9 @@ internal sealed class GetThirdProbersQueryHandler
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKurinModule _kurin;
     private readonly IMemberProbeSequenceService _line;
-    private readonly IProbesAndBadgesPermissionService _access;
+    private readonly IProbesAndBadgesAccessService _access;
 
-    public GetThirdProbersQueryHandler(IUnitOfWork unitOfWork, IKurinModule memberships, IMemberProbeSequenceService line, IProbesAndBadgesPermissionService access)
+    public GetThirdProbersQueryHandler(IUnitOfWork unitOfWork, IKurinModule memberships, IMemberProbeSequenceService line, IProbesAndBadgesAccessService access)
     {
         _unitOfWork = unitOfWork;
         _kurin = memberships;

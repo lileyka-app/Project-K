@@ -44,7 +44,7 @@ public class KurinDuesHandlerTests
         _user.SetupGet(u => u.KurinKey).Returns(Kurin);
     }
 
-    private DuesPermissionService Access() => new(_dues.Object, _user.Object, Mock.Of<IDuesKurinService>());
+    private DuesAccessService Access() => new(_dues.Object, _user.Object, Mock.Of<IDuesKurinService>());
 
     private IReadOnlyCollection<Guid> _collectorKurins = [Kurin];
 

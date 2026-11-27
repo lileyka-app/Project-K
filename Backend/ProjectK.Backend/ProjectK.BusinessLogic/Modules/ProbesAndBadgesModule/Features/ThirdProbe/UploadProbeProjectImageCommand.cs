@@ -25,14 +25,14 @@ internal sealed class UploadProbeProjectImageCommandHandler
     : IRequestHandler<UploadProbeProjectImageCommand, ServiceResult<ProbeProjectImageDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesPermissionService _access;
+    private readonly IProbesAndBadgesAccessService _access;
     private readonly IPhotoService _photos;
     private readonly IBlobReadLinkService _links;
     private readonly ProbeProjectWriteService _writes;
 
     public UploadProbeProjectImageCommandHandler(
         IUnitOfWork unitOfWork,
-        IProbesAndBadgesPermissionService access,
+        IProbesAndBadgesAccessService access,
         IPhotoService photos,
         IBlobReadLinkService links, ProbeProjectWriteService writes)
     {

@@ -53,7 +53,7 @@ internal sealed class DuesReadService
     }
 
     /// <summary>The names a kurin's dues are shown with, in one read each.</summary>
-    public async Task<DuesLabelsModel> NamesAsync(Guid kurinKey, CancellationToken cancellationToken)
+    public async Task<DuesNamesModel> NamesAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
         var inKurin = (await _kurin.GetInKurinAsync(kurinKey, cancellationToken)).ToDictionary(m => m.MembershipKey);
         var people = (await _kurin.GetMembersInKurinAsync(kurinKey, cancellationToken)).Select(p => p.Person).ToList();
@@ -67,10 +67,10 @@ internal sealed class DuesReadService
             : await _members.GetByKeysAsync(leftKeys, cancellationToken) ?? [];
         var named = people.Concat(left).ToList();
 
-        return new DuesLabelsModel(
+        return new DuesNamesModel(
             inKurin,
-            MemberNameRules.ByMember(named),
-            MemberNameRules.ByAccount(named),
+            MemberSummaryRules.ByMember(named),
+            MemberSummaryRules.ByAccount(named),
             named.Where(p => p.UserKey.HasValue).GroupBy(p => p.MemberKey).ToDictionary(g => g.Key, g => g.First().UserKey!.Value),
             people.OrderBy(p => p.FullName).Select(p => new DuesMemberDto { MemberKey = p.MemberKey, FullName = p.FullName }).ToList());
     }

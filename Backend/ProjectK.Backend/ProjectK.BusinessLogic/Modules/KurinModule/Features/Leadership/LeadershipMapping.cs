@@ -51,7 +51,7 @@ internal static class LeadershipMapping
     /// A person the member module handed back as a summary. The summary carries no middle name and no
     /// verification, so the picker shows neither.
     /// </summary>
-    public static MemberLookupDto ToLookupDto(this MemberModel member, IBlobReadLinkService links) => new()
+    public static MemberLookupDto ToLookupDto(this MemberSummaryModel member, IBlobReadLinkService links) => new()
     {
         MemberKey = member.MemberKey,
         UserKey = member.UserKey,
@@ -65,7 +65,7 @@ internal static class LeadershipMapping
     /// A person in a picker, named by the office the read found them in. The photo stays a blob name
     /// until the caller signs it (<c>MemberLookupPhotoRules</c>); verification is not read.
     /// </summary>
-    public static MemberLookupDto ToLookupDto(this MemberLookupModel row) => new()
+    public static MemberLookupDto ToLookupDto(this MemberLookupRowModel row) => new()
     {
         MemberKey = row.MemberKey,
         UserKey = row.UserKey,

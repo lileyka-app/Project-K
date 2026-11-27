@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 /// </summary>
 internal sealed class KurinScoreModel
 {
-    private readonly IReadOnlyDictionary<Guid, MemberModel> _byMember;
+    private readonly IReadOnlyDictionary<Guid, MemberSummaryModel> _byMember;
     private readonly IReadOnlyDictionary<Guid, string> _byAccount;
 
     internal KurinScoreModel(
@@ -25,7 +25,7 @@ internal sealed class KurinScoreModel
         ScoreAlgorithm algorithm,
         ScoreTotalsModel ledger,
         IReadOnlyDictionary<Guid, KurinMembershipModel> memberships,
-        IReadOnlyDictionary<Guid, MemberModel> byMember,
+        IReadOnlyDictionary<Guid, MemberSummaryModel> byMember,
         IReadOnlyDictionary<Guid, string> byAccount,
         IReadOnlyDictionary<Guid, string> groupNames,
         IReadOnlyList<ScoreRule> rules,
@@ -124,10 +124,10 @@ internal sealed class KurinScoreModel
 
     public string GroupName(Guid? groupKey) => groupKey is { } key ? GroupNames.GetValueOrDefault(key, "—") : "—";
 
-    public MemberModel? FindMember(Guid memberKey) => _byMember.GetValueOrDefault(memberKey);
+    public MemberSummaryModel? FindMember(Guid memberKey) => _byMember.GetValueOrDefault(memberKey);
 
     /// <summary>Everyone currently in the kurin's youth body, with the account they answer invitations from.</summary>
-    public IEnumerable<(KurinMembershipModel Membership, MemberModel Person)> CurrentYouths() =>
+    public IEnumerable<(KurinMembershipModel Membership, MemberSummaryModel Person)> CurrentYouths() =>
         Memberships.Values
             .Where(m => m.Kind == MembershipKind.Youth && m.LeftAtUtc is null)
             .Select(m => (m, _byMember.GetValueOrDefault(m.MemberKey)))

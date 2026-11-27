@@ -28,7 +28,7 @@ internal sealed class ArchiveService
     private readonly ICurrentUserContext _currentUser;
     private readonly IIdentityModule _identity;
     private readonly ICurrentMember _currentMember;
-    private readonly ArchiveDangerZoneService _zones;
+    private readonly ArchiveDangerZoneStoreService _zones;
     private readonly IJwtService _jwt;
     private readonly IJournalModule _audit;
     private readonly TimeProvider _time;
@@ -37,7 +37,7 @@ internal sealed class ArchiveService
         ICurrentUserContext currentUser,
         IIdentityModule identity,
         ICurrentMember currentMember,
-        ArchiveDangerZoneService zones,
+        ArchiveDangerZoneStoreService zones,
         IJwtService jwt,
         IJournalModule audit,
         TimeProvider time)

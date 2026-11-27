@@ -25,14 +25,14 @@ internal sealed class CreateDuesEntryCommandValidator : AbstractValidator<Create
 
 internal sealed class CreateDuesEntryCommandHandler : IRequestHandler<CreateDuesEntryCommand, ServiceResult<Guid>>
 {
-    private readonly DuesPermissionService _access;
+    private readonly DuesAccessService _access;
     private readonly DuesEntryService _writer;
     private readonly IUnitOfWork _dues;
     private readonly ICurrentUserContext _currentUser;
     private readonly TimeProvider _time;
 
     public CreateDuesEntryCommandHandler(
-        DuesPermissionService access,
+        DuesAccessService access,
         DuesEntryService writer,
         IUnitOfWork dues,
         ICurrentUserContext currentUser,

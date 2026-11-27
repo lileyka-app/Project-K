@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 internal interface IMemberProbeSequenceService
 {
     /// <summary>Empty when the member does not exist.</summary>
-    Task<IReadOnlyList<ProbeDto>> ForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ProbeSummaryDto>> ForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>Asked only for a probe the person has not started: one already under way may go on.</summary>
     Task<ProbeStart> CanStartAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default);
@@ -38,7 +38,7 @@ internal sealed class MemberProbeSequenceService : IMemberProbeSequenceService
         _kurin = memberships;
     }
 
-    public async Task<IReadOnlyList<ProbeDto>> ForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ProbeSummaryDto>> ForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default)
     {
         return (await ReadAsync(memberKey, cancellationToken))?.Line ?? [];
     }
@@ -101,7 +101,7 @@ internal sealed class MemberProbeSequenceService : IMemberProbeSequenceService
         return standings;
     }
 
-    private async Task<(IReadOnlyList<ProbeDto> Line, IReadOnlyDictionary<string, ProbeProgressStatus> Progress)?> ReadAsync(
+    private async Task<(IReadOnlyList<ProbeSummaryDto> Line, IReadOnlyDictionary<string, ProbeProgressStatus> Progress)?> ReadAsync(
         Guid memberKey,
         CancellationToken cancellationToken)
     {
