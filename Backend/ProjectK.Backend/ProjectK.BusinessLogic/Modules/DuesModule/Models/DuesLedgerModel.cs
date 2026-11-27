@@ -143,7 +143,7 @@ internal sealed class DuesLedgerModel
             .ToList();
     }
 
-    public GroupDuesBoxModel GroupBox(Guid groupKey, IReadOnlyList<DuesAccountModel>? accounts = null)
+    public GroupCashBoxModel GroupCashBox(Guid groupKey, IReadOnlyList<DuesAccountModel>? accounts = null)
     {
         accounts ??= Accounts();
         var entries = _entries.Where(e => e.GroupKey == groupKey).ToList();
@@ -154,14 +154,14 @@ internal sealed class DuesLedgerModel
             .Sum(a => a.Allocated.Up);
         var transfers = entries.Where(e => e.Kind == DuesEntryKind.TransferToKurin).ToList();
 
-        return new GroupDuesBoxModel(
+        return new GroupCashBoxModel(
             groupKey,
-            new DuesCashBoxModel(cash, card, allocatedUp - transfers.Sum(t => t.Amount)),
+            new CashBoxModel(cash, card, allocatedUp - transfers.Sum(t => t.Amount)),
             transfers.Where(t => t.ReceivedAtUtc is null).Sum(t => t.Amount));
     }
 
     /// <summary>The kurin's own box, fed by the transfers it has confirmed.</summary>
-    public KurinDuesBoxModel KurinBox(IReadOnlyList<DuesAccountModel>? accounts = null)
+    public KurinCashBoxModel KurinCashBox(IReadOnlyList<DuesAccountModel>? accounts = null)
     {
         accounts ??= Accounts();
 
@@ -203,7 +203,7 @@ internal sealed class DuesLedgerModel
         var toStanytsia = receivedForStanytsia - Sent(DuesEntryKind.TransferToStanytsia);
         var toKrai = receivedForKrai - Sent(DuesEntryKind.TransferToKrai);
         var ahead = accounts.Where(a => a.GroupKey is null).Sum(a => Math.Max(a.Balance, 0));
-        return new KurinDuesBoxModel(new DuesCashBoxModel(cash, card, toStanytsia + toKrai) { Ahead = ahead }, handovers, toStanytsia, toKrai);
+        return new KurinCashBoxModel(new CashBoxModel(cash, card, toStanytsia + toKrai) { Ahead = ahead }, handovers, toStanytsia, toKrai);
     }
 
     /// <summary>What the kurin's own box has handed on with one kind of transfer.</summary>

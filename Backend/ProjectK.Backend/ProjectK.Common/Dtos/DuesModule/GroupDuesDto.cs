@@ -31,7 +31,7 @@ public sealed record GroupDuesDto
     public required IReadOnlyList<DuesTagDto> Tags { get; init; }
     public required IReadOnlyList<DuesEntryDto> Entries { get; init; }
 
-    public required DuesBoxDto Box { get; init; }
+    public required CashBoxDto Box { get; init; }
     public required DuesHandoverDto Handover { get; init; }
 
     /// <summary>Everyone in the kurin, for "who collected" and the like.</summary>

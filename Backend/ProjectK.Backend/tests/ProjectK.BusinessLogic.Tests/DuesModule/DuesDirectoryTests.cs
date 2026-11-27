@@ -136,15 +136,15 @@ public class DuesDirectoryTests
     [Fact]
     public async Task AGroupBox_WithADebtOrMoneyInIt_IsNotSettled()
     {
-        (await Directory().GroupBoxSettledAsync(Kurin, Group)).Should().BeFalse();
+        (await Directory().IsGroupCashBoxSettledAsync(Kurin, Group)).Should().BeFalse();
 
         Pay(1200);
-        (await Directory().GroupBoxSettledAsync(Kurin, Group)).Should().BeFalse();
+        (await Directory().IsGroupCashBoxSettledAsync(Kurin, Group)).Should().BeFalse();
     }
 
     [Fact]
     public async Task AGroupBox_NobodyEverPaidInto_IsSettled()
     {
-        (await Directory().GroupBoxSettledAsync(Kurin, Guid.NewGuid())).Should().BeTrue();
+        (await Directory().IsGroupCashBoxSettledAsync(Kurin, Guid.NewGuid())).Should().BeTrue();
     }
 }

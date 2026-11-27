@@ -47,7 +47,7 @@ internal sealed class SetDuesConcessionCommandHandler : IRequestHandler<SetDuesC
 
     public async Task<ServiceResult<Unit>> Handle(SetDuesConcessionCommand request, CancellationToken cancellationToken)
     {
-        var (group, failure) = await _access.OpenBoxAsync<Unit>(request.BoxKey, cancellationToken);
+        var (group, failure) = await _access.OpenCashBoxAsync<Unit>(request.BoxKey, cancellationToken);
         if (group is null)
         {
             return failure!;

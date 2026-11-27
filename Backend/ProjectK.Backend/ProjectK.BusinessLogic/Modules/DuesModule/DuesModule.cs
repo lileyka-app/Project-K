@@ -27,8 +27,8 @@ internal sealed class DuesModule : IDuesModule
     public Task<bool> HasLedgerAsync(Guid kurinKey, IReadOnlyCollection<Guid> membershipKeys, CancellationToken cancellationToken = default) =>
         _reads.HasLedgerAsync(kurinKey, membershipKeys, cancellationToken);
 
-    public Task<bool> GroupBoxSettledAsync(Guid kurinKey, Guid groupKey, CancellationToken cancellationToken = default) =>
-        _reads.GroupBoxSettledAsync(kurinKey, groupKey, cancellationToken);
+    public Task<bool> IsGroupCashBoxSettledAsync(Guid kurinKey, Guid groupKey, CancellationToken cancellationToken = default) =>
+        _reads.IsGroupCashBoxSettledAsync(kurinKey, groupKey, cancellationToken);
 
     public Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default) =>
         _duties.GetDutiesAsync(viewer, cancellationToken);

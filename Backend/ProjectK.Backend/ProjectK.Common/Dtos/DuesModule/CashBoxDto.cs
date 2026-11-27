@@ -1,6 +1,6 @@
 namespace ProjectK.Common.Dtos.DuesModule;
 
-public sealed record DuesBoxDto
+public sealed record CashBoxDto
 {
     public required decimal Cash { get; init; }
     public required decimal Card { get; init; }

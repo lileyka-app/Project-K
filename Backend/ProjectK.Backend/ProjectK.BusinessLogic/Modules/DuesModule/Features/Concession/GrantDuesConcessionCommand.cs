@@ -62,7 +62,7 @@ internal sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantD
 
     public async Task<ServiceResult<Guid>> Handle(GrantDuesConcessionCommand request, CancellationToken cancellationToken)
     {
-        var (group, failure) = await _access.OpenBoxAsync<Guid>(request.BoxKey, cancellationToken);
+        var (group, failure) = await _access.OpenCashBoxAsync<Guid>(request.BoxKey, cancellationToken);
         if (group is null)
         {
             return failure!;

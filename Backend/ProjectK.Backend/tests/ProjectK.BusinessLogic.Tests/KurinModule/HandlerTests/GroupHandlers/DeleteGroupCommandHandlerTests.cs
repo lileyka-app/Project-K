@@ -39,7 +39,7 @@ public class DeleteGroupHandlerTests
         _leadershipRepositoryMock
             .Setup(r => r.CloseForGroupAsync(It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
-        _dues.Setup(d => d.GroupBoxSettledAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _dues.Setup(d => d.IsGroupCashBoxSettledAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _mentorRepositoryMock
             .Setup(r => r.GetByGroupKeyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
@@ -82,7 +82,7 @@ public class DeleteGroupHandlerTests
         var groupKey = Guid.NewGuid();
         var group = new Group("Alpha", Guid.NewGuid()) { GroupKey = groupKey };
         _groupRepositoryMock.Setup(r => r.GetByKeyAsync(groupKey, default)).ReturnsAsync(group);
-        _dues.Setup(d => d.GroupBoxSettledAsync(group.KurinKey, groupKey, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        _dues.Setup(d => d.IsGroupCashBoxSettledAsync(group.KurinKey, groupKey, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
         var result = await _handler.Handle(new DeleteGroupCommand(groupKey), default);
 

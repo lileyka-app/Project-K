@@ -1,7 +1,7 @@
 namespace ProjectK.Common.Models.DuesModule;
 
 /// <summary>What is in a box, and how much of it is the box's own to spend.</summary>
-public sealed record DuesCashBoxModel(decimal Cash, decimal Card, decimal ToForward)
+public sealed record CashBoxModel(decimal Cash, decimal Card, decimal ToForward)
 {
     public decimal Total => Cash + Card;
 

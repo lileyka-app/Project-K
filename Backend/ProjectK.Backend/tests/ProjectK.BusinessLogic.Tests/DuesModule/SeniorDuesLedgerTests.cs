@@ -100,7 +100,7 @@ public class SeniorDuesLedgerTests
         Entry(DuesEntryKind.Contribution, 1800, Person);
 
         Ledger().Accounts().Single().Balance.Should().Be(1350);
-        Ledger().KurinBox().Box.Ahead.Should().Be(1350);
+        Ledger().KurinCashBox().Box.Ahead.Should().Be(1350);
 
         Charge(Usp, Q2);
         var account = Ledger().Accounts().Single();
@@ -115,7 +115,7 @@ public class SeniorDuesLedgerTests
         Entry(DuesEntryKind.Contribution, 900, Person);
         Entry(DuesEntryKind.TransferToKrai, 250);
 
-        var box = Ledger().KurinBox();
+        var box = Ledger().KurinCashBox();
 
         box.Box.Total.Should().Be(650);
         box.ToKrai.Should().Be(350);

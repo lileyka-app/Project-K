@@ -39,7 +39,7 @@ internal sealed class DuesConcessionGrantService
         Guid grantKey,
         CancellationToken cancellationToken)
     {
-        var (group, failure) = await _access.OpenBoxAsync<Unit>(boxKey, cancellationToken);
+        var (group, failure) = await _access.OpenCashBoxAsync<Unit>(boxKey, cancellationToken);
         if (group is null)
         {
             return (null, failure);

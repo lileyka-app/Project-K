@@ -204,7 +204,7 @@ public class DuesLedgerTests
         Pay(100, method: DuesPaymentMethod.Card);
         Entry(DuesEntryKind.Expense, 20, GroupA, DuesPaymentMethod.Cash);
 
-        var box = Ledger().GroupBox(GroupA).Box;
+        var box = Ledger().GroupCashBox(GroupA).Box;
 
         box.Cash.Should().Be(180);
         box.Card.Should().Be(100);
@@ -219,7 +219,7 @@ public class DuesLedgerTests
         Pay(300);
         Entry(DuesEntryKind.Exchange, 200, GroupA, DuesPaymentMethod.Cash).CounterMethod = DuesPaymentMethod.Card;
 
-        var box = Ledger().GroupBox(GroupA).Box;
+        var box = Ledger().GroupCashBox(GroupA).Box;
 
         box.Cash.Should().Be(100);
         box.Card.Should().Be(200);
@@ -233,16 +233,16 @@ public class DuesLedgerTests
         Pay(300);
         var transfer = Entry(DuesEntryKind.TransferToKurin, 255, GroupA);
 
-        var groupBox = Ledger().GroupBox(GroupA);
+        var groupBox = Ledger().GroupCashBox(GroupA);
         groupBox.Box.Total.Should().Be(45);
         groupBox.Box.ToForward.Should().Be(0);
         groupBox.Box.Own.Should().Be(45);
         groupBox.InTransit.Should().Be(255);
-        Ledger().KurinBox().Box.Total.Should().Be(0);
+        Ledger().KurinCashBox().Box.Total.Should().Be(0);
 
         transfer.ReceivedAtUtc = DateTime.UtcNow;
 
-        var kurinBox = Ledger().KurinBox();
+        var kurinBox = Ledger().KurinCashBox();
         kurinBox.Box.Total.Should().Be(255);
         kurinBox.Box.ToForward.Should().Be(240);
         kurinBox.Box.Own.Should().Be(15);
@@ -256,7 +256,7 @@ public class DuesLedgerTests
         Pay(300);
         Entry(DuesEntryKind.TransferToKurin, 100, GroupA).ReceivedAtUtc = DateTime.UtcNow;
 
-        var kurinBox = Ledger().KurinBox();
+        var kurinBox = Ledger().KurinCashBox();
 
         kurinBox.Box.ToForward.Should().Be(100);
         kurinBox.Box.Own.Should().Be(0);
@@ -271,7 +271,7 @@ public class DuesLedgerTests
         Entry(DuesEntryKind.TransferToKurin, 255, GroupA).ReceivedAtUtc = DateTime.UtcNow;
         Entry(DuesEntryKind.TransferToStanytsia, 240, null, DuesPaymentMethod.Card);
 
-        var box = Ledger().KurinBox().Box;
+        var box = Ledger().KurinCashBox().Box;
 
         box.Cash.Should().Be(255);
         box.Card.Should().Be(-240);
@@ -318,7 +318,7 @@ public class DuesLedgerTests
         Pay(360);
         Entry(DuesEntryKind.TransferToKurin, 315, GroupA).ReceivedAtUtc = DateTime.UtcNow;
 
-        var before = Ledger().KurinBox();
+        var before = Ledger().KurinCashBox();
         before.ToStanytsia.Should().Be(240);
         before.ToKrai.Should().Be(60);
         before.Box.ToForward.Should().Be(300);
@@ -326,7 +326,7 @@ public class DuesLedgerTests
 
         Entry(DuesEntryKind.TransferToKrai, 60, null, DuesPaymentMethod.Card);
 
-        var after = Ledger().KurinBox();
+        var after = Ledger().KurinCashBox();
         after.ToStanytsia.Should().Be(240);
         after.ToKrai.Should().Be(0);
         after.Box.Card.Should().Be(-60);
@@ -341,7 +341,7 @@ public class DuesLedgerTests
         Pay(360);
         Entry(DuesEntryKind.TransferToKurin, 270, GroupA).ReceivedAtUtc = DateTime.UtcNow;
 
-        var box = Ledger().KurinBox();
+        var box = Ledger().KurinCashBox();
 
         box.ToStanytsia.Should().Be(240);
         box.ToKrai.Should().Be(30);

@@ -84,7 +84,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         var ledger = new DuesLedgerModel(rates, groupRates, concessions, charges, entries, grants);
         // Memberships the kurin no longer has are removed people; see GetGroupDuesQuery.
         var accounts = ledger.Accounts().Where(a => names.Memberships.ContainsKey(a.MembershipKey)).ToList();
-        var kurinBox = ledger.KurinBox(accounts);
+        var kurinBox = ledger.KurinCashBox(accounts);
         var krai = await _krai.ForKurinAsync(kurinKey, cancellationToken);
         var current = krai.QuarterOf(_time.GetUtcNow());
         var isSenior = await _shape.IsSeniorAsync(kurinKey, cancellationToken);
@@ -144,7 +144,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
             Years = DuesMapping.Years(DuesQuarterModel.FromIndex(first), current),
             // With tags off, everyone pays the rate for everyone: the tags' rates stand idle and are not shown.
             Rates = rates.Where(r => r.TagKey is null || tags.All.Count > 0).Select(r => r.ToDto()).ToList(),
-            Box = new DuesBoxDto
+            Box = new CashBoxDto
             {
                 Cash = kurinBox.Box.Cash,
                 Card = kurinBox.Box.Card,

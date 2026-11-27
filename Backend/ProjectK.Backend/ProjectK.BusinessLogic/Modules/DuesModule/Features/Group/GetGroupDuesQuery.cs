@@ -95,8 +95,8 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
             .Select(names.ToDto)
             .ToList();
 
-        var box = ledger.GroupBox(group.GroupKey, accounts);
-        var handover = ledger.KurinBox(accounts).Handovers.FirstOrDefault(h => h.GroupKey == group.GroupKey)
+        var box = ledger.GroupCashBox(group.GroupKey, accounts);
+        var handover = ledger.KurinCashBox(accounts).Handovers.FirstOrDefault(h => h.GroupKey == group.GroupKey)
             ?? new GroupHandoverModel(group.GroupKey, 0, 0, 0);
 
         var canKeep = await _resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Create, group.GroupKey, cancellationToken);
@@ -123,7 +123,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
             Accounts = accountDtos,
             Tags = tags.All,
             Entries = entryDtos,
-            Box = new DuesBoxDto
+            Box = new CashBoxDto
             {
                 Cash = box.Box.Cash,
                 Card = box.Box.Card,

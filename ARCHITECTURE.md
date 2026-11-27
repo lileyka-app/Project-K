@@ -321,7 +321,7 @@ BusinessLogic/Modules/<M>/
 | `DuesRate` | ставка | `GroupDuesRate`, `KurinDuesRate` | |
 | `DuesArticle` | стаття вкладки | | |
 | `DuesConcession` / `ConcessionGrant` | пільга / надана пільга | | |
-| `CashBox` | каса гуртка чи куреня | | `DuesBox`, `DuesCashBoxModel`, `GroupDuesBoxModel` |
+| `CashBox` | каса гуртка чи куреня | | |
 | `Handover` | передача вкладки вгору | | |
 | `Krai` / `KraiProfileDto` | край / профіль краю | | |
 | `Notification` | сповіщення | `AppNotification` | |

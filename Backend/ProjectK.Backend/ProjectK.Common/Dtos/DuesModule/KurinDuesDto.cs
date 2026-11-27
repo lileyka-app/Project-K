@@ -23,7 +23,7 @@ public sealed record KurinDuesDto
     public required IReadOnlyList<KurinDuesRateDto> Rates { get; init; }
 
     /// <summary><c>ToForward</c> here is what still has to go to the станиця and the край; <c>InTransit</c> — handed over by гуртки, not yet confirmed.</summary>
-    public required DuesBoxDto Box { get; init; }
+    public required CashBoxDto Box { get; init; }
 
     /// <summary>Of <c>Box.ToForward</c>, what is the станиця's.</summary>
     public required decimal ToStanytsia { get; init; }

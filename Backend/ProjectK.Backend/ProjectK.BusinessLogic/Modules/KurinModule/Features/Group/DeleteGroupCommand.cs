@@ -64,7 +64,7 @@ internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCom
         }
 
         // A dissolved гурток's box is no longer read anywhere: money left in it would be stuck.
-        if (!await _dues.GroupBoxSettledAsync(existing.KurinKey, existing.GroupKey, cancellationToken))
+        if (!await _dues.IsGroupCashBoxSettledAsync(existing.KurinKey, existing.GroupKey, cancellationToken))
         {
             return ServiceResult<Unit>.Failure(
                 ResultType.Conflict,

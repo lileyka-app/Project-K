@@ -35,7 +35,7 @@ public interface IDuesModule
     /// account of the гурток in debt. Only then may the гурток be dissolved — after that its box is
     /// no longer read.
     /// </summary>
-    Task<bool> GroupBoxSettledAsync(Guid kurinKey, Guid groupKey, CancellationToken cancellationToken = default);
+    Task<bool> IsGroupCashBoxSettledAsync(Guid kurinKey, Guid groupKey, CancellationToken cancellationToken = default);
 
     /// <summary>Money in the viewer's kurin waiting for them to acknowledge or verify; empty when nothing is theirs to do.</summary>
     Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default);

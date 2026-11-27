@@ -46,9 +46,6 @@ DecideMembershipRequestCommand
 DecideMembershipRequestCommandHandler
 DuesAccessService
 DuesAccountRowService
-DuesBoxDto
-DuesBoxModel
-DuesCashBoxModel
 DuesKurinShapeService
 DuesLedgerModel
 DuesLedgerService
@@ -69,7 +66,6 @@ GetMembershipRequestsQuery
 GetMembershipRequestsQueryHandler
 GetMyInvitationsQuery
 GetMyInvitationsQueryHandler
-GroupDuesBoxModel
 GroupSilhouetteReferenceReader
 GroupSummaryModel
 GrowthSummaryRules
@@ -127,7 +123,6 @@ KurinBranchRequestsController
 KurinBranchRules
 KurinBranchSetRules
 KurinCatalogViewModel
-KurinDuesBoxModel
 KurinDuesSettings
 KurinEmblemReferenceReader
 KurinFounderInvitationDto

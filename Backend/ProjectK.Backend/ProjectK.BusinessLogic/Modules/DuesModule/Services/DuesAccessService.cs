@@ -66,16 +66,16 @@ internal sealed class DuesAccessService
     /// The box a person's account is kept in: a гурток by its key, or — given the key of the kurin the
     /// caller acts in, when that kurin has no гуртки — the kurin's own box.
     /// </summary>
-    public async Task<(DuesBoxModel? Box, ServiceResult<T>? Failure)> OpenBoxAsync<T>(Guid boxKey, CancellationToken cancellationToken)
+    public async Task<(CashBoxKeyModel? Box, ServiceResult<T>? Failure)> OpenCashBoxAsync<T>(Guid boxKey, CancellationToken cancellationToken)
     {
         if (boxKey == _currentUser.KurinKey)
         {
             return await _shape.IsSeniorAsync(boxKey, cancellationToken)
-                ? (new DuesBoxModel(boxKey, null), null)
+                ? (new CashBoxKeyModel(boxKey, null), null)
                 : (null, DuesErrors.NoGroup<T>());
         }
 
         var (group, failure) = await OpenGroupAsync<T>(boxKey, cancellationToken);
-        return group is null ? (null, failure) : (new DuesBoxModel(group.KurinKey, group.GroupKey), null);
+        return group is null ? (null, failure) : (new CashBoxKeyModel(group.KurinKey, group.GroupKey), null);
     }
 }
