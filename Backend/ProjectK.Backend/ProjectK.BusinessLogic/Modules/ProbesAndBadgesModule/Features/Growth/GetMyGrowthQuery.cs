@@ -23,7 +23,7 @@ internal sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery
     private readonly MemberProgressService _progress;
     private readonly IProbeCatalogService _probes;
     private readonly IBadgeCatalogService _badges;
-    private readonly IMemberProbeLineService _line;
+    private readonly IMemberProbeSequenceService _line;
     private readonly TimeProvider _time;
 
     public GetMyGrowthQueryHandler(
@@ -31,7 +31,7 @@ internal sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery
         MemberProgressService progress,
         IProbeCatalogService probes,
         IBadgeCatalogService badges,
-        IMemberProbeLineService line,
+        IMemberProbeSequenceService line,
         TimeProvider time)
     {
         _me = me;

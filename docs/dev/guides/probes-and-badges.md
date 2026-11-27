@@ -91,7 +91,7 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 `ChooseProbeEdition` (`GroupProbeEdition:Update`, за замовчуванням лише Звʼязковий); зміна йде в
 Журнал дій як `Settings.GroupProbeEditionChanged`.
 
-Яку пробу людина бачить на якому місці, вирішує `ProbeLineRules` (`ProbesAndBadgesModule/Services`):
+Яку пробу людина бачить на якому місці, вирішує `ProbeSequenceRules` (`ProbesAndBadgesModule/Services`):
 
 - редакція людини — редакція її гуртка (`IGroupProbeEditions`), **якщо** вона не закрила пробу,
   далі за перше місце (`order ≥ 1`, тобто першу чи пізнішу), в іншій редакції. Тоді вона

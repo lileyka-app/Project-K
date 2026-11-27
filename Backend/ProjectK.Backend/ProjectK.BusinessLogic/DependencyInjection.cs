@@ -122,8 +122,8 @@ public static class DependencyInjection
         services.AddScoped<IKurinCatalogService, KurinCatalogService>();
 
         services.AddScoped<MemberProgressService>();
-        services.AddScoped<MemberProbeLineService>();
-        services.AddScoped<IMemberProbeLineService>(sp => sp.GetRequiredService<MemberProbeLineService>());
+        services.AddScoped<MemberProbeSequenceService>();
+        services.AddScoped<IMemberProbeSequenceService>(sp => sp.GetRequiredService<MemberProbeSequenceService>());
         services.AddScoped<IProbesAndBadgesAccessService, ProbesAndBadgesAccessService>();
         services.AddScoped<ThirdProbeFileService>();
         services.AddScoped<IThirdProbeService, ThirdProbeService>();

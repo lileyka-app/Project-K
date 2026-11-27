@@ -32,8 +32,6 @@ GetKraiNamesQuery
 GetKraiNamesQueryHandler
 GetKurinAccessPolicyQuery
 GetKurinAccessPolicyQueryHandler
-GetMemberProbeLineQuery
-GetMemberProbeLineQueryHandler
 GroupSilhouetteReferenceReader
 GroupSummaryModel
 GrowthSummaryRules
@@ -47,7 +45,6 @@ IKurinDirectory
 IKurinFounderWriter
 IKurinTagDirectory
 IMemberFieldAccess
-IMemberProbeLineService
 IMembershipDirectory
 IOfficeDirectory
 IPhotoReferenceReader
@@ -84,12 +81,10 @@ MemberFieldAccessService
 MemberListRowModel
 MemberLookupRowModel
 MemberPhotoReferenceReader
-MemberProbeLineService
 MemberSummaryModel
 MemberSummaryRules
 MembershipDirectoryExtensions
 MembershipUladRowModel
-ProbeLineRules
 ProbeProgressSummaryDto
 ProbeProjectImageReferenceReader
 ProbeSummaryDto

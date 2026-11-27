@@ -13,7 +13,7 @@ internal sealed class ProbesAndBadgesModule : IProbesAndBadgesModule
     private readonly MemberProgressService _progress;
     private readonly IProbeCatalogService _probes;
     private readonly IBadgeCatalogService _badges;
-    private readonly MemberProbeLineService _lines;
+    private readonly MemberProbeSequenceService _lines;
     private readonly ProgressCatalogService _catalog;
     private readonly BadgeDutyService _duties;
 
@@ -21,7 +21,7 @@ internal sealed class ProbesAndBadgesModule : IProbesAndBadgesModule
         MemberProgressService progress,
         IProbeCatalogService probes,
         IBadgeCatalogService badges,
-        MemberProbeLineService lines,
+        MemberProbeSequenceService lines,
         ProgressCatalogService catalog,
         BadgeDutyService duties)
     {

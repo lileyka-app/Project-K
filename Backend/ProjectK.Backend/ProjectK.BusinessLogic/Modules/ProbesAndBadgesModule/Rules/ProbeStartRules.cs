@@ -4,7 +4,7 @@ using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 
-/// <summary>What signing or moving a probe answers when <see cref="IMemberProbeLineService.CanStartAsync"/> says no.</summary>
+/// <summary>What signing or moving a probe answers when <see cref="IMemberProbeSequenceService.CanStartAsync"/> says no.</summary>
 internal static class ProbeStartRules
 {
     public static ServiceResult<T>? Of<T>(ProbeStart start) => start switch

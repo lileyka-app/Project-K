@@ -45,7 +45,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
     private readonly IKurinJournalRepository _journal;
     private readonly IProbeCatalogService _probesCatalogReader;
     private readonly IResourceAccessService _access;
-    private readonly IMemberProbeLineService _line;
+    private readonly IMemberProbeSequenceService _line;
 
     public UpdateProbeProgressStatusCommandHandler(
         IUnitOfWork unitOfWork,
@@ -54,7 +54,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
         IJournalModule audit,
         IProbeCatalogService probesCatalogReader,
         IResourceAccessService access,
-        IMemberProbeLineService line)
+        IMemberProbeSequenceService line)
     {
         _line = line;
         _unitOfWork = unitOfWork;

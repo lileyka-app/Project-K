@@ -10,7 +10,7 @@ namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 /// A person walks the edition their гурток chose, unless a closed probe past the first holds them
 /// to another — then an old first probe is never followed by a new second.
 /// </summary>
-public class ProbeLineTests
+public class ProbeSequenceRulesTests
 {
     private const string New = "upyu-2026";
 
@@ -28,7 +28,7 @@ public class ProbeLineTests
         new(id, id, PointsCount: 10, SectionsCount: 2, edition, order, "ua", "approved");
 
     private static string[] Line(string? groupEdition, params (string Id, ProbeProgressStatus Status)[] progress) =>
-        [.. ProbeLineRules.Of(Catalog, progress.ToDictionary(p => p.Id, p => p.Status), groupEdition).Select(p => p.Id)];
+        [.. ProbeSequenceRules.Of(Catalog, progress.ToDictionary(p => p.Id, p => p.Status), groupEdition).Select(p => p.Id)];
 
     [Fact]
     public void Of_WalksTheUnnamedEdition_WhenTheGroupChoseNone()
@@ -76,7 +76,7 @@ public class ProbeLineTests
             ["probe-2"] = ProbeProgressStatus.Completed,
         };
 
-        ProbeLineRules.HeldBy(Catalog, progress)!.Id.Should().Be("probe-2");
-        ProbeLineRules.HeldBy(Catalog, new Dictionary<string, ProbeProgressStatus>()).Should().BeNull();
+        ProbeSequenceRules.BoundBy(Catalog, progress)!.Id.Should().Be("probe-2");
+        ProbeSequenceRules.BoundBy(Catalog, new Dictionary<string, ProbeProgressStatus>()).Should().BeNull();
     }
 }

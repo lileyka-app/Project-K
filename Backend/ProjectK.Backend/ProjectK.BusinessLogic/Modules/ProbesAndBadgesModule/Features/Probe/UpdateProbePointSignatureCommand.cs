@@ -44,7 +44,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
     private readonly IJournalModule _audit;
     private readonly IKurinJournalRepository _journal;
     private readonly IProbeCatalogService _probes;
-    private readonly IMemberProbeLineService _line;
+    private readonly IMemberProbeSequenceService _line;
 
     public UpdateProbePointSignatureCommandHandler(
         IUnitOfWork unitOfWork,
@@ -52,7 +52,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
         ICurrentMember actors,
         IJournalModule audit,
         IProbeCatalogService probes,
-        IMemberProbeLineService line)
+        IMemberProbeSequenceService line)
     {
         _line = line;
         _unitOfWork = unitOfWork;

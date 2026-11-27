@@ -9,14 +9,14 @@ using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
-internal sealed class MemberProbeLineService : IMemberProbeLineService
+internal sealed class MemberProbeSequenceService : IMemberProbeSequenceService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IProbeCatalogService _catalog;
     private readonly IMembershipDirectory _memberships;
     private readonly IGroupProbeEditions _groupEditions;
 
-    public MemberProbeLineService(
+    public MemberProbeSequenceService(
         IUnitOfWork unitOfWork,
         IProbeCatalogService catalog,
         IMembershipDirectory memberships,
@@ -51,7 +51,7 @@ internal sealed class MemberProbeLineService : IMemberProbeLineService
             return ProbeStart.Allowed;
         }
 
-        return read.Progress.TryGetValue(read.Line[place - 1].Id, out var previous) && ProbeLineRules.IsClosed(previous)
+        return read.Progress.TryGetValue(read.Line[place - 1].Id, out var previous) && ProbeSequenceRules.IsClosed(previous)
             ? ProbeStart.Allowed
             : ProbeStart.WaitsForPrevious;
     }
@@ -72,7 +72,7 @@ internal sealed class MemberProbeLineService : IMemberProbeLineService
         foreach (var person in rows.GroupBy(row => row.MemberKey))
         {
             var statuses = Statuses(person);
-            if (ProbeLineRules.HeldBy(catalog, statuses) is { } held)
+            if (ProbeSequenceRules.BoundBy(catalog, statuses) is { } held)
             {
                 standings[person.Key] = new MemberProbeEditionModel(person.Key, held.Edition, held.Title, IsBound: true);
                 continue;
@@ -103,7 +103,7 @@ internal sealed class MemberProbeLineService : IMemberProbeLineService
         var progress = Statuses(await _unitOfWork.ProbeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken));
         var groupEdition = await _groupEditions.ForMemberAsync(memberKey, kurinKey, cancellationToken);
 
-        return (ProbeLineRules.Of(_catalog.GetProbeSummaries(), progress, groupEdition), progress);
+        return (ProbeSequenceRules.Of(_catalog.GetProbeSummaries(), progress, groupEdition), progress);
     }
 
     // One row per probe is the rule; should a duplicate slip in, the furthest status counts.

@@ -89,7 +89,7 @@ public class MemberProgressController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<ProbeSummaryDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetProbeLine(Guid memberKey)
     {
-        var response = await _mediator.Send(new GetMemberProbeLineQuery(memberKey));
+        var response = await _mediator.Send(new GetMemberProbeSequenceQuery(memberKey));
         return response.ToActionResult(this);
     }
 

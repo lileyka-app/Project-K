@@ -22,10 +22,10 @@ internal sealed class GetThirdProbersQueryHandler
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMembershipDirectory _memberships;
-    private readonly IMemberProbeLineService _line;
+    private readonly IMemberProbeSequenceService _line;
     private readonly IProbesAndBadgesAccessService _access;
 
-    public GetThirdProbersQueryHandler(IUnitOfWork unitOfWork, IMembershipDirectory memberships, IMemberProbeLineService line, IProbesAndBadgesAccessService access)
+    public GetThirdProbersQueryHandler(IUnitOfWork unitOfWork, IMembershipDirectory memberships, IMemberProbeSequenceService line, IProbesAndBadgesAccessService access)
     {
         _unitOfWork = unitOfWork;
         _memberships = memberships;

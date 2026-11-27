@@ -4,10 +4,10 @@ using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
 /// <summary>
-/// A person's <see cref="ProbeLineRules"/>, read from their progress, their гурток's edition and the
+/// A person's <see cref="ProbeSequenceRules"/>, read from their progress, their гурток's edition and the
 /// catalogue. The one place clients, the dashboard and the guards on signing take it from.
 /// </summary>
-internal interface IMemberProbeLineService
+internal interface IMemberProbeSequenceService
 {
     /// <summary>Empty when the member does not exist.</summary>
     Task<IReadOnlyList<ProbeSummaryDto>> ForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);

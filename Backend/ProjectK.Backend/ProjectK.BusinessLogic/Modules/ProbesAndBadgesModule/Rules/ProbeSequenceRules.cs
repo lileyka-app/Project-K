@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 /// moved about. A place their edition lacks still shows whatever they started there in another one.
 /// Clients get the line from <c>api/member/{memberKey}/probes/line</c> rather than working it out.
 /// </summary>
-internal static class ProbeLineRules
+internal static class ProbeSequenceRules
 {
     /// <param name="progress">The person's probes that have a progress row, by id.</param>
     /// <param name="groupEdition">The edition their гурток walks; null for the unnamed one.</param>
@@ -20,7 +20,7 @@ internal static class ProbeLineRules
         IReadOnlyDictionary<string, ProbeProgressStatus> progress,
         string? groupEdition)
     {
-        var edition = HeldBy(catalog, progress) is { } held
+        var edition = BoundBy(catalog, progress) is { } held
             ? held.Edition
             : catalog.Any(probe => probe.Edition == groupEdition) ? groupEdition : null;
 
@@ -38,7 +38,7 @@ internal static class ProbeLineRules
     /// The closed probe that holds a person to its edition: the furthest one past the first place.
     /// Null when nothing holds them and their гурток decides.
     /// </summary>
-    public static ProbeSummaryDto? HeldBy(
+    public static ProbeSummaryDto? BoundBy(
         IReadOnlyList<ProbeSummaryDto> catalog,
         IReadOnlyDictionary<string, ProbeProgressStatus> progress)
     {

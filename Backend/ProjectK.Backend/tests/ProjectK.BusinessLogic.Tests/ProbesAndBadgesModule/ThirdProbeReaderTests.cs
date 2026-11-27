@@ -27,7 +27,7 @@ public class ThirdProbeReaderTests
     private readonly Mock<IProbeProgressRepository> _progress = new();
     private readonly Mock<IBadgeProgressRepository> _badges = new();
     private readonly Mock<IProbesAndBadgesAccessService> _access = new();
-    private readonly Mock<IMemberProbeLineService> _line = new();
+    private readonly Mock<IMemberProbeSequenceService> _line = new();
     private readonly Mock<IBadgeCatalogService> _catalog = new();
     private readonly Mock<IBlobReadLinks> _links = new();
     private readonly Mock<IMemberModule> _members = new();

@@ -8,13 +8,13 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
 internal sealed class ProbesAndBadgesAccessService : IProbesAndBadgesAccessService
 {
-    private readonly IMemberProbeLineService _line;
+    private readonly IMemberProbeSequenceService _line;
     private readonly IMemberModule _members;
     private readonly ICurrentUserContext _currentUser;
     private readonly IResourceAccessService _access;
 
     public ProbesAndBadgesAccessService(
-        IMemberProbeLineService line,
+        IMemberProbeSequenceService line,
         IMemberModule members,
         ICurrentUserContext currentUser,
         IResourceAccessService access)

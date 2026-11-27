@@ -14,7 +14,7 @@ using ProjectK.Common.Models.ProbesAndBadgesModule;
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 
 /// <summary>A probe starts only in its turn, and a closed first probe holds a person to its edition.</summary>
-public class MemberProbeLineTests
+public class MemberProbeSequenceTests
 {
     private const string New = "upyu-2026";
 
@@ -22,9 +22,9 @@ public class MemberProbeLineTests
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly Mock<IProbeProgressRepository> _progress = new();
     private readonly Mock<IGroupProbeEditions> _groupEditions = new();
-    private readonly MemberProbeLineService _line;
+    private readonly MemberProbeSequenceService _line;
 
-    public MemberProbeLineTests()
+    public MemberProbeSequenceTests()
     {
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.Setup(x => x.ProbeProgresses).Returns(_progress.Object);
@@ -40,7 +40,7 @@ public class MemberProbeLineTests
         members.Setup(x => x.FindInYouthKurinAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(KurinPeople.In(_memberKey, _kurinKey));
         Given();
 
-        _line = new MemberProbeLineService(unitOfWork.Object, catalog.Object, members.Object, _groupEditions.Object);
+        _line = new MemberProbeSequenceService(unitOfWork.Object, catalog.Object, members.Object, _groupEditions.Object);
     }
 
     private static ProbeSummaryDto Probe(string id, int order, string? edition = null) =>
