@@ -130,13 +130,13 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<KurinMembershipsController, Guid>>(nameof(KurinMembershipsController.FormerMembers), "RequireUser");
         yield return Row<Action<KurinMembershipsController, Guid, Guid>>(nameof(KurinMembershipsController.Leave), AuthorizationPolicies.RequireKurinManagement);
         yield return Row<Action<KurinMembershipsController, Guid, Guid, MoveToGroupRequest>>(nameof(KurinMembershipsController.MoveToGroup), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid>>(nameof(KurinMembershipRequestsController.MembershipRequests), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid>>(nameof(KurinMembershipRequestsController.FormerStanding), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid>>(nameof(KurinMembershipRequestsController.WaitingMembershipRequests), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid, CreateMembershipRequestRequest>>(nameof(KurinMembershipRequestsController.CreateMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid, Guid>>(nameof(KurinMembershipRequestsController.ApproveMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid, Guid>>(nameof(KurinMembershipRequestsController.DeclineMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid, Guid>>(nameof(KurinMembershipRequestsController.CancelMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid>>(nameof(KurinMembershipTransfersController.MembershipRequests), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid>>(nameof(KurinMembershipTransfersController.FormerStanding), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid>>(nameof(KurinMembershipTransfersController.WaitingMembershipRequests), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid, CreateMembershipTransferRequest>>(nameof(KurinMembershipTransfersController.CreateMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid, Guid>>(nameof(KurinMembershipTransfersController.ApproveMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid, Guid>>(nameof(KurinMembershipTransfersController.DeclineMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid, Guid>>(nameof(KurinMembershipTransfersController.CancelMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
 
         // Dues: every action is resource-checked against the гурток; the policy is only "signed in".
         yield return Row<Action<GroupDuesController, Guid>>(nameof(GroupDuesController.Get), "RequireUser");
@@ -211,8 +211,8 @@ public class AuthorizationBaselineMatrixTests
         yield return Endpoint<MyCardController>(nameof(MyCardController.DisableCardLink), "RequireUser");
         yield return Endpoint<MyCardController>(nameof(MyCardController.GetCardCheckCode), "RequireUser");
         yield return Endpoint<MyCardController>(nameof(MyCardController.GetTransferCode), "RequireUser");
-        yield return Endpoint<MyInvitationsController>(nameof(MyInvitationsController.GetInvitations), "RequireUser");
-        yield return Endpoint<MyInvitationsController>(nameof(MyInvitationsController.AnswerInvitation), "RequireUser");
+        yield return Endpoint<MyMembershipTransfersController>(nameof(MyMembershipTransfersController.GetInvitations), "RequireUser");
+        yield return Endpoint<MyMembershipTransfersController>(nameof(MyMembershipTransfersController.AnswerInvitation), "RequireUser");
         yield return Row<Action<MyCalendarFeedController, CalendarFeedOptionsRequest>>(nameof(MyCalendarFeedController.UpdateCalendarFeed), "RequireUser");
         yield return Row<Action<MyCalendarFeedController>>(nameof(MyCalendarFeedController.DisableCalendarFeed), "RequireUser");
         yield return Row<Action<MemberController, Guid>>(nameof(MemberController.GetByKey), "RequireUser");

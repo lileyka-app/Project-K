@@ -25,7 +25,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<Member> Members { get; set; }
     public DbSet<Membership> Memberships { get; set; }
     public DbSet<MembershipGroupPeriod> MembershipGroupPeriods { get; set; }
-    public DbSet<MembershipRequest> MembershipRequests { get; set; }
+    public DbSet<MembershipTransfer> MembershipTransfers { get; set; }
     public DbSet<MemberCardShare> MemberCardShares { get; set; }
     public DbSet<MemberLifeEntry> MemberLifeEntries { get; set; }
     public DbSet<KurinCardSharing> KurinCardSharing { get; set; }

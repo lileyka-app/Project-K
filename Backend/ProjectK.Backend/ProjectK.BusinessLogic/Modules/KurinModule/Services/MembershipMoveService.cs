@@ -57,8 +57,8 @@ internal sealed class MembershipMoveService
         membership.LeftAtUtc = now;
 
         // A request answered in this same unit of work is still pending in the database, not here.
-        foreach (var asked in (await _unitOfWork.MembershipRequests.GetPendingFromAsync(membership.MemberKey, membership.KurinKey, cancellationToken))
-                     .Where(r => r.Status == MembershipRequestStatus.Pending))
+        foreach (var asked in (await _unitOfWork.MembershipTransfers.GetPendingFromAsync(membership.MemberKey, membership.KurinKey, cancellationToken))
+                     .Where(r => r.Status == MembershipTransferStatus.Pending))
         {
             asked.Lapse(now);
         }

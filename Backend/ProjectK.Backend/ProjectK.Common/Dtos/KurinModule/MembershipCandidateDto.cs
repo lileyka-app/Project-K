@@ -10,5 +10,5 @@ namespace ProjectK.Common.Dtos.KurinModule;
 public sealed record MembershipCandidateDto(
     MembershipCandidateMemberDto Member,
     bool AlreadyInThisKurin,
-    IReadOnlyList<MembershipRequestKurinDto> CurrentKurins,
-    MembershipAskOfferDto Offer);
+    IReadOnlyList<MembershipTransferKurinDto> CurrentKurins,
+    MembershipTransferOptionsDto Offer);

@@ -92,14 +92,14 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
     private readonly IMemberModule _members;
     private readonly IMemberModule _people;
     private readonly ISender _sender;
-    private readonly MembershipAskRoutingService _routing;
+    private readonly MembershipTransferOptionsService _routing;
 
     public ImportRosterCommandHandler(
         IUnitOfWork kurinData,
         IMemberModule members,
         IMemberModule people,
         ISender sender,
-        MembershipAskRoutingService routing)
+        MembershipTransferOptionsService routing)
     {
         _routing = routing;
         _kurinData = kurinData;

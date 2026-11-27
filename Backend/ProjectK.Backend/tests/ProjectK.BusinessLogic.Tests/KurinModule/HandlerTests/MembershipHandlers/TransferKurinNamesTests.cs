@@ -1,5 +1,5 @@
 using FluentAssertions;
-using ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
+using ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
@@ -32,6 +32,6 @@ public class TransferKurinNamesTests
 
         named.Number.Should().Be(5);
         named.Branches.Should().Equal(new KurinNumberingDto(Ulad.USP, 5));
-        MembershipRequestMapping.ToRequestKurinDto(null, Guid.NewGuid()).Branches.Should().BeEmpty();
+        MembershipTransferMapping.ToRequestKurinDto(null, Guid.NewGuid()).Branches.Should().BeEmpty();
     }
 }

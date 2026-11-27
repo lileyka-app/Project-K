@@ -63,7 +63,7 @@ public class ImportRosterHandlerTests
         _sender.Setup(s => s.Send(It.IsAny<JoinKurinCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ServiceResult<Guid>(ResultType.Created, Guid.NewGuid()));
 
-        _handler = new ImportRosterCommandHandler(_kurinData.Object, _members.Object, _people.Object, _sender.Object, new MembershipAskRoutingService(_kurinData.Object, _members.Object));
+        _handler = new ImportRosterCommandHandler(_kurinData.Object, _members.Object, _people.Object, _sender.Object, new MembershipTransferOptionsService(_kurinData.Object, _members.Object));
     }
 
     /// <summary>Прізвище, Ім'я, Дата народження, Ступінь, Дата ступеня, Гурток, Курінь, Пошта.</summary>

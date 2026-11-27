@@ -73,19 +73,9 @@ public class CommonRules
                 && type.Namespace != "ProjectK.API.Requests")
             .Select(type => type.FullName!);
 
-        Baseline.Hold(
+        Baseline.None(
             offenders,
-            RequestsThatAreDomainNouns,
             $"Dto and Request types away from Common/Dtos; what crosses the API is a …Dto or …Request in Common/Dtos/<Module>/ "
             + $"(API/Requests/ only when it carries an IFormFile), and nothing else takes those suffixes ({DtosAndRecords}):");
     }
-
-    /// <summary>
-    /// Tables whose subject is a request someone made — to join a kurin. The word
-    /// is the domain's, not the API's, so they stay; a new one is added here deliberately.
-    /// </summary>
-    private static readonly string[] RequestsThatAreDomainNouns =
-    [
-        "ProjectK.Common.Entities.KurinModule.MembershipRequest",
-    ];
 }

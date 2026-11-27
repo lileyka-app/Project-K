@@ -1,5 +1,5 @@
 using MediatR;
-using ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipRequest;
+using ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
@@ -21,9 +21,9 @@ internal sealed class FindMemberByPublicIdQueryHandler
 {
     private readonly IMemberModule _members;
     private readonly IUnitOfWork _kurinData;
-    private readonly MembershipAskRoutingService _routing;
+    private readonly MembershipTransferOptionsService _routing;
 
-    public FindMemberByPublicIdQueryHandler(IMemberModule members, IUnitOfWork kurinData, MembershipAskRoutingService routing)
+    public FindMemberByPublicIdQueryHandler(IMemberModule members, IUnitOfWork kurinData, MembershipTransferOptionsService routing)
     {
         _members = members;
         _kurinData = kurinData;
@@ -50,7 +50,7 @@ internal sealed class FindMemberByPublicIdQueryHandler
         }
 
         var standing = await _kurinData.Memberships.GetActiveForMemberAsync(card.MemberKey, cancellationToken);
-        var elsewhere = new List<MembershipRequestKurinDto>();
+        var elsewhere = new List<MembershipTransferKurinDto>();
         foreach (var membership in standing.Where(m => m.KurinKey != request.KurinKey))
         {
             var kurin = await _kurinData.Kurins.GetByKeyAsync(membership.KurinKey, cancellationToken);
@@ -63,6 +63,6 @@ internal sealed class FindMemberByPublicIdQueryHandler
                 card.ToCandidateDto(standing.Count),
                 standing.Any(m => m.KurinKey == request.KurinKey),
                 elsewhere,
-                await _routing.OfferAsync(card.MemberKey, request.KurinKey, cancellationToken)));
+                await _routing.GetOptionsAsync(card.MemberKey, request.KurinKey, cancellationToken)));
     }
 }

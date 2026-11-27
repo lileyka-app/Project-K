@@ -113,7 +113,7 @@ public static class DependencyInjection
 
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IReviewNotificationRecipientService, ReviewNotificationRecipientService>();
-        services.AddScoped<MembershipRequestNoticeService>();
+        services.AddScoped<MembershipTransferNoticeService>();
         services.AddScoped<INotificationsModule, Modules.NotificationsModule.NotificationsModule>();
 
         services.AddScoped<IBadgeCatalogService, BadgeCatalogService>();
@@ -189,7 +189,7 @@ public static class DependencyInjection
         services.AddScoped<IOfficeDirectory, OfficeService>();
         services.AddScoped<IKurinFounderWriter, KurinFounderService>();
         services.AddScoped<MembershipMoveService>();
-        services.AddScoped<MembershipAskRoutingService>();
+        services.AddScoped<MembershipTransferOptionsService>();
         services.AddScoped<ArchiveReachService>();
         services.AddSingleton<ArchiveDangerZoneStoreService>();
         services.AddScoped<ArchiveDangerZoneService>();

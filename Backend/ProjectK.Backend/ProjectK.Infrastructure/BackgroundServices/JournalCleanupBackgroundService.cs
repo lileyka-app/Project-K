@@ -152,7 +152,7 @@ public class JournalCleanupBackgroundService : BackgroundService
 
         // 9. Cleanup requests between kurins closed or lapsed more than 30 days ago
         var membershipRequestRetentionDate = now.AddDays(-ClosedMembershipRequestRetentionDays);
-        var deletedRequests = await dbContext.MembershipRequests
+        var deletedRequests = await dbContext.MembershipTransfers
             .Where(r =>
                 (r.DecidedAtUtc.HasValue && r.DecidedAtUtc < membershipRequestRetentionDate) ||
                 (!r.DecidedAtUtc.HasValue && r.ExpiresAtUtc < membershipRequestRetentionDate))

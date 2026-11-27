@@ -23,7 +23,7 @@ public interface IUnitOfWork
     IUladChangeRepository UladChanges { get; }
     IGroupRepository Groups { get; }
     IMembershipRepository Memberships { get; }
-    IMembershipRequestRepository MembershipRequests { get; }
+    IMembershipTransferRepository MembershipTransfers { get; }
     IMemberCardShareRepository MemberCardShares { get; }
     IKurinCardSharingRepository KurinCardSharing { get; }
     ILeadershipRepository Leaderships { get; }
