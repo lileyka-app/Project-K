@@ -38,18 +38,18 @@ internal sealed class CatalogState
     public IReadOnlyDictionary<string, ProbeModel> ProbesById { get; }
 
     /// <summary>The ступені and senior відзначення, ступені first.</summary>
-    public IReadOnlyList<CatalogHonourDto> Honours
+    public IReadOnlyList<CatalogAwardDto> Awards
     {
         get => _honours;
         init
         {
             _honours = value;
-            HonoursById = value.GroupBy(item => item.Id).ToDictionary(g => g.Key, g => g.First());
+            AwardsById = value.GroupBy(item => item.Id).ToDictionary(g => g.Key, g => g.First());
         }
     }
 
-    public IReadOnlyDictionary<string, CatalogHonourDto> HonoursById { get; private init; } =
-        new Dictionary<string, CatalogHonourDto>();
+    public IReadOnlyDictionary<string, CatalogAwardDto> AwardsById { get; private init; } =
+        new Dictionary<string, CatalogAwardDto>();
 
-    private readonly IReadOnlyList<CatalogHonourDto> _honours = [];
+    private readonly IReadOnlyList<CatalogAwardDto> _honours = [];
 }

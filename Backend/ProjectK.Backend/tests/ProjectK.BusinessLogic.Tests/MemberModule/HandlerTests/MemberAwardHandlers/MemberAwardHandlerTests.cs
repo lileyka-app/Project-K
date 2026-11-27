@@ -34,7 +34,7 @@ public class MemberAwardHandlerTests
     private readonly Mock<IMembershipRepository> _membershipsMock = new();
     private readonly Mock<IResourceAccessService> _access = new();
     private readonly Mock<IKurinRepository> _kurins = new();
-    private readonly Mock<IHonoursCatalogService> _honours = new();
+    private readonly Mock<IAwardsCatalogService> _honours = new();
 
     private readonly UpsertMemberAwardCommandHandler _upsertHandler;
     private readonly ReviewMemberAwardCommandHandler _reviewHandler;
@@ -59,9 +59,9 @@ public class MemberAwardHandlerTests
         _kurinDataMock.SetupGet(x => x.Memberships).Returns(_membershipsMock.Object);
         _kurinDataMock.SetupGet(x => x.Kurins).Returns(_kurins.Object);
         _honours.Setup(x => x.GetById("orden-sv-yuriia-bronza"))
-            .Returns(new CatalogHonourDto("orden-sv-yuriia-bronza", HonourKind.Award, "Орден святого Юрія в бронзі", "orden-sv-yuriia", "usp", 0, ""));
+            .Returns(new CatalogAwardDto("orden-sv-yuriia-bronza", CatalogAwardKind.Award, "Орден святого Юрія в бронзі", "orden-sv-yuriia", "usp", 0, ""));
         _honours.Setup(x => x.GetById("usp-starshyi-plastun"))
-            .Returns(new CatalogHonourDto("usp-starshyi-plastun", HonourKind.Degree, "Старший пластун", "usp", "usp", 1, ""));
+            .Returns(new CatalogAwardDto("usp-starshyi-plastun", CatalogAwardKind.PlastLevel, "Старший пластун", "usp", "usp", 1, ""));
         _membershipsMock
             .Setup(x => x.GetActiveForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);

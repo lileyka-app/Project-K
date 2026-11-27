@@ -8,9 +8,9 @@ namespace ProjectK.Common.Dtos.ProbesAndBadgesModule;
 /// </summary>
 /// <param name="Group">The catalogue's group: a ступінь's улад, or an award's ladder (<c>usp-vidznachennia</c>, <c>orden-sv-yuriia</c>…).</param>
 /// <param name="ImageUrl">The colour picture on the catalogue service; empty when it has none.</param>
-public sealed record CatalogHonourDto(
+public sealed record CatalogAwardDto(
     string Id,
-    HonourKind Kind,
+    CatalogAwardKind Kind,
     string Title,
     string Group,
     string Ulad,

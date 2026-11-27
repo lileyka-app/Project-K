@@ -13,12 +13,12 @@ namespace ProjectK.Infrastructure.Tests.Integrations.Catalog;
 /// </summary>
 public class PlastLevelDegreeRulesTests
 {
-    private static IReadOnlyDictionary<string, CatalogHonourDto> SeedDegrees()
+    private static IReadOnlyDictionary<string, CatalogAwardDto> SeedDegrees()
     {
         using var stream = typeof(CatalogSyncBackgroundService).Assembly.GetManifestResourceStream(CatalogSyncBackgroundService.SeedResourceName)!;
         using var buffer = new MemoryStream();
         stream.CopyTo(buffer);
-        return CatalogMapping.ToState(CatalogClient.Parse(buffer.ToArray()), "seed", null).HonoursById;
+        return CatalogMapping.ToState(CatalogClient.Parse(buffer.ToArray()), "seed", null).AwardsById;
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public class PlastLevelDegreeRulesTests
                 var id = PlastLevelCatalogRules.CatalogId(level, plastunka);
                 Assert.NotNull(id);
                 Assert.True(degrees.TryGetValue(id!, out var degree), $"{level} ({(plastunka ? "пластунка" : "пластун")}): {id} is not in the catalogue");
-                Assert.Equal(HonourKind.Degree, degree!.Kind);
+                Assert.Equal(CatalogAwardKind.PlastLevel, degree!.Kind);
             }
         }
 

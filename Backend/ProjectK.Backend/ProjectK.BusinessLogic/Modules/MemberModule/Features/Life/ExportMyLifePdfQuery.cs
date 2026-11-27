@@ -40,7 +40,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
     private readonly ISender _sender;
     private readonly IUnitOfWork _members;
     private readonly IKurinDirectory _kurins;
-    private readonly IHonoursCatalogService _honours;
+    private readonly IAwardsCatalogService _honours;
     private readonly IProbesAndBadgesModule _probesAndBadges;
     private readonly ILifeStoryPdfService _renderer;
     private readonly TimeProvider _time;
@@ -50,7 +50,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
         ISender sender,
         IUnitOfWork members,
         IKurinDirectory kurins,
-        IHonoursCatalogService honours,
+        IAwardsCatalogService honours,
         IProbesAndBadgesModule probesAndBadges,
         ILifeStoryPdfService renderer,
         TimeProvider time)

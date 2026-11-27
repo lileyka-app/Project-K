@@ -69,7 +69,7 @@ public sealed class KurinReportDataServiceTests
             _media.Object,
             _progress.Object,
             unitOfWork,
-            Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalogService>(),
+            Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IAwardsCatalogService>(),
             new KurinReportHeaderService(_currentUser.Object, new ConfigurationBuilder().Build()),
             new KurinReportTagService(unitOfWork, _tagVisibility.Object));
     }

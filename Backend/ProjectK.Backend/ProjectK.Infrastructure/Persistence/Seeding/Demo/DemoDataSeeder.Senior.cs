@@ -48,7 +48,7 @@ public partial class DemoDataSeeder
         var ordenLeadership = await EnsureLeadershipAsync(LeadershipType.Kurin, orden.KurinKey, null, new DateOnly(2025, 9, 1), cancellationToken);
         SeatOffice(ordenLeadership, ordenMembers[1].MemberKey, LeadershipRole.Pysar, new DateOnly(2025, 9, 1));
         await SeedOrdenCardsAsync(orden.KurinKey, ordenMembers, cancellationToken);
-        await SeedOrdenHonoursAsync(orden.KurinKey, ordenLeader, ordenMembers, cancellationToken);
+        await SeedOrdenAwardsAsync(orden.KurinKey, ordenLeader, ordenMembers, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
         await SeedSeniorDuesAsync(orden, ordenLeader, ordenMembers, ordenLeadership, cancellationToken);
 
@@ -196,7 +196,7 @@ public partial class DemoDataSeeder
     /// senior way, and the пластунки's ступені drawn as theirs. Runs on its own guard, so a stand seeded
     /// before senior відзначення existed gets them too.
     /// </summary>
-    private async Task SeedOrdenHonoursAsync(Guid kurinKey, Member leader, IReadOnlyList<Member> members, CancellationToken cancellationToken)
+    private async Task SeedOrdenAwardsAsync(Guid kurinKey, Member leader, IReadOnlyList<Member> members, CancellationToken cancellationToken)
     {
         if (await _dbContext.MemberAwards.AnyAsync(a => a.MemberKey == leader.MemberKey && a.CatalogId != null, cancellationToken))
         {

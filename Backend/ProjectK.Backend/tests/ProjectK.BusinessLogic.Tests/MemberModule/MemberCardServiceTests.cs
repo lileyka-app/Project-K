@@ -44,7 +44,7 @@ public class MemberCardServiceTests
     private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<ICardTokenService> _signer = new();
     private readonly Mock<IResourceScopeRepository> _scope = ScopeFacts.Repository();
-    private readonly Mock<IHonoursCatalogService> _honours = new();
+    private readonly Mock<IAwardsCatalogService> _honours = new();
     private readonly List<KurinCardSharing> _settings = [];
     private readonly List<Membership> _standing = [];
     private MemberCardShare? _share;
@@ -220,7 +220,7 @@ public class MemberCardServiceTests
             new ConfirmedAwardModel(MemberAwardLevel.Second, null, new DateTime(2019, 5, 1))
         ]);
         _honours.Setup(h => h.GetById("usp-hramota-zaslugy"))
-            .Returns(new CatalogHonourDto("usp-hramota-zaslugy", HonourKind.Award, "Грамота заслуги", "usp-vidznachennia", "usp", 0, "https://catalog.test/hramota.png"));
+            .Returns(new CatalogAwardDto("usp-hramota-zaslugy", CatalogAwardKind.Award, "Грамота заслуги", "usp-vidznachennia", "usp", 0, "https://catalog.test/hramota.png"));
     }
 
     /// <summary>The ступінь comes with the catalogue's picture of it, as the відзначення do.</summary>
@@ -229,7 +229,7 @@ public class MemberCardServiceTests
     {
         Born(18);
         _honours.Setup(h => h.GetById("upyu-uchasnyk"))
-            .Returns(new CatalogHonourDto("upyu-uchasnyk", HonourKind.Degree, "Пластун учасник", "upyu", "upyu", 2, "https://catalog.test/uchasnyk.svg"));
+            .Returns(new CatalogAwardDto("upyu-uchasnyk", CatalogAwardKind.PlastLevel, "Пластун учасник", "upyu", "upyu", 2, "https://catalog.test/uchasnyk.svg"));
 
         var card = await Cards().ReadAsync(_person, CardField.Level, null, default);
 
@@ -245,7 +245,7 @@ public class MemberCardServiceTests
         _members.Setup(m => m.GetCurrentPlastLevelAsync(_person, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new CurrentPlastLevelModel(PlastLevel.Starshoplastun, "upyu-skob", PlastLevel.Skob));
         _honours.Setup(h => h.GetById("upyu-skob"))
-            .Returns(new CatalogHonourDto("upyu-skob", HonourKind.Degree, "Пластун скоб", "upyu", "upyu", 4, "https://catalog.test/skob.svg"));
+            .Returns(new CatalogAwardDto("upyu-skob", CatalogAwardKind.PlastLevel, "Пластун скоб", "upyu", "upyu", 4, "https://catalog.test/skob.svg"));
 
         var card = await Cards().ReadAsync(_person, CardField.Level, null, default);
 

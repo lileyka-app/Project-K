@@ -47,7 +47,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
     private readonly IDomainEventPublisher _events;
     private readonly IMembershipRepository _memberships;
     private readonly IKurinRepository _kurins;
-    private readonly IHonoursCatalogService _honours;
+    private readonly IAwardsCatalogService _honours;
     private readonly IResourceAccessService _access;
     private readonly IJournalModule _audit;
     private readonly IResourceScopeReader _scope;
@@ -59,7 +59,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
         IUnitOfWork kurinData,
         IResourceAccessService access,
         IJournalModule audit,
-        IHonoursCatalogService honours,
+        IAwardsCatalogService honours,
         IResourceScopeReader scopeReader,
         TimeProvider time)
     {
@@ -220,7 +220,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
         CancellationToken cancellationToken)
     {
         var item = _honours.GetById(request.CatalogId!.Trim());
-        if (item is not { Kind: HonourKind.Award })
+        if (item is not { Kind: CatalogAwardKind.Award })
         {
             return ServiceResult<MemberAwardDto>.Failure(
                 ResultType.BadRequest, MemberErrors.UnknownSeniorAward, "The catalogue has no such senior відзначення.");
@@ -253,7 +253,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
             _unitOfWork.MemberAwards.Update(existingAward, cancellationToken);
 
             var changes = JournalChangeRules.Of(
-                ("award", HonourTitle(before.CatalogId), HonourTitle(existingAward.CatalogId)),
+                ("award", AwardTitle(before.CatalogId), AwardTitle(existingAward.CatalogId)),
                 ("dateAcquired", before.DateAcquired, existingAward.DateAcquired),
                 ("note", before.Note, existingAward.Note));
             if (changes.Count > 0)
@@ -281,7 +281,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
                 JournalActionRules.Award.Added,
                 existingAward,
                 JournalChangeRules.Added(
-                    ("award", HonourTitle(existingAward.CatalogId)),
+                    ("award", AwardTitle(existingAward.CatalogId)),
                     ("dateAcquired", existingAward.DateAcquired),
                     ("note", existingAward.Note)),
                 cancellationToken);
@@ -292,7 +292,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
     }
 
     /// <summary>The journal keeps the catalogue's name, not its id.</summary>
-    private string? HonourTitle(string? catalogId) =>
+    private string? AwardTitle(string? catalogId) =>
         catalogId is null ? null : _honours.GetById(catalogId)?.Title ?? catalogId;
 
     /// <summary>

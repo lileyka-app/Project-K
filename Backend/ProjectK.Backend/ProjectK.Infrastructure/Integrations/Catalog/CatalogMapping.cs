@@ -50,7 +50,7 @@ internal static class CatalogMapping
             .GroupBy(award => award.Level!.Value)
             .ToDictionary(group => group.Key, group => group.First().Images!);
 
-        var honours = Honours(document);
+        var honours = Awards(document);
 
         var metadata = new BadgesMetadataDto(
             ParserVersion: $"schema {document.SchemaVersion}, revision {document.Revision}",
@@ -62,7 +62,7 @@ internal static class CatalogMapping
             FixerMode: string.Empty,
             TotalBadges: badges.Count);
 
-        return new CatalogState(document.Revision, metadata, badges, probes, awardImages) { Honours = honours };
+        return new CatalogState(document.Revision, metadata, badges, probes, awardImages) { Awards = honours };
     }
 
     // Вишколи are not відзначення and are not recorded on the card.
@@ -74,14 +74,14 @@ internal static class CatalogMapping
     // The УПЮ відзначення stay out: they are recorded by level, with their pictures by level.
     private const string YouthAwardGroup = "upyu-vidznachennia";
 
-    private static List<CatalogHonourDto> Honours(CatalogDocument document)
+    private static List<CatalogAwardDto> Awards(CatalogDocument document)
     {
         var degrees = (document.PlastLevels ?? [])
             .OrderBy(degree => UladRank(degree.Ulad))
             .ThenBy(degree => degree.Order)
-            .Select(degree => new CatalogHonourDto(
+            .Select(degree => new CatalogAwardDto(
                 degree.Id,
-                HonourKind.Degree,
+                CatalogAwardKind.PlastLevel,
                 degree.Title,
                 degree.Ulad ?? string.Empty,
                 degree.Ulad ?? string.Empty,
@@ -90,9 +90,9 @@ internal static class CatalogMapping
 
         var awards = (document.Awards ?? [])
             .Where(award => award.Group != YouthAwardGroup && !TrainingGroups.Contains(award.Group) && !string.IsNullOrWhiteSpace(award.Title))
-            .Select((award, index) => new CatalogHonourDto(
+            .Select((award, index) => new CatalogAwardDto(
                 award.Id,
-                HonourKind.Award,
+                CatalogAwardKind.Award,
                 award.Title!,
                 award.Group,
                 award.Ulad ?? string.Empty,

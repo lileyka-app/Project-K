@@ -251,7 +251,7 @@ public static class DependencyInjection
         services.AddSingleton<IBadgesCatalogService>(sp => sp.GetRequiredService<CatalogStore>());
         services.AddSingleton<IProbesCatalogService>(sp => sp.GetRequiredService<CatalogStore>());
         services.AddSingleton<ICatalogKraiNameService>(sp => sp.GetRequiredService<CatalogStore>());
-        services.AddSingleton<IHonoursCatalogService>(sp => sp.GetRequiredService<CatalogStore>());
+        services.AddSingleton<IAwardsCatalogService>(sp => sp.GetRequiredService<CatalogStore>());
         services.AddHttpClient(CatalogClient.HttpClientName, client => client.Timeout = timeout);
         services.AddSingleton<CatalogClient>();
         services.AddSingleton<IAwardImagesCatalogService, CatalogAwardImages>();

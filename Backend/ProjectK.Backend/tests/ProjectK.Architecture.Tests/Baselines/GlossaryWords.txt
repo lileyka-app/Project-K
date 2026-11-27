@@ -33,7 +33,6 @@ CancelMembershipRequestCommandHandler
 CapabilityReach
 CapabilityReachExtensions
 CatalogDocument
-CatalogHonourDto
 CatalogStore
 CheckEntityAccessQuery
 CheckEntityAccessQueryHandler
@@ -67,8 +66,6 @@ DuesLedgerService
 DuesNamesModel
 DuesTagLensModel
 DuplicateRowException
-GetHonoursQuery
-GetHonoursQueryHandler
 GetKraiNamesQuery
 GetKraiNamesQueryHandler
 GetKurinAccessPolicyQuery
@@ -89,8 +86,6 @@ GroupDuesBoxModel
 GroupSilhouetteReferenceReader
 GroupSummaryModel
 GrowthSummaryRules
-HonourKind
-HonoursCatalogController
 IAccessChangeStore
 IAccessContextService
 IAccessSnapshotService
@@ -99,7 +94,6 @@ IAgendaRsvpService
 ICalendarFeedStore
 IDuesAccrualService
 IDuesKurinShapeService
-IHonoursCatalogService
 IInvitationRepository
 IKurinAccessPolicyReader
 IKurinBranchRequestRepository

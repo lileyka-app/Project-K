@@ -39,7 +39,7 @@ public class SeniorAwardHandlerTests
     private readonly Mock<IUnitOfWork> _kurinData = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IKurinRepository> _kurins = new();
-    private readonly Mock<IHonoursCatalogService> _honours = new();
+    private readonly Mock<IAwardsCatalogService> _honours = new();
     private readonly Mock<IMemberModule> _directory = new();
     private readonly Mock<IResourceAccessService> _access = new();
     private readonly Mock<IResourceScopeRepository> _scope = ScopeFacts.Repository();
@@ -66,9 +66,9 @@ public class SeniorAwardHandlerTests
         _memberships.Setup(m => m.GetActiveForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _directory.Setup(d => d.FindAccountKeyAsync(_member.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(_ownerUserKey);
         _honours.Setup(h => h.GetById("orden-sv-yuriia-bronza"))
-            .Returns(new CatalogHonourDto("orden-sv-yuriia-bronza", HonourKind.Award, "Орден святого Юрія в бронзі", "orden-sv-yuriia", "usp", 0, ""));
+            .Returns(new CatalogAwardDto("orden-sv-yuriia-bronza", CatalogAwardKind.Award, "Орден святого Юрія в бронзі", "orden-sv-yuriia", "usp", 0, ""));
         _honours.Setup(h => h.GetById("usp-starshyi-plastun"))
-            .Returns(new CatalogHonourDto("usp-starshyi-plastun", HonourKind.Degree, "Старший пластун", "usp", "usp", 1, ""));
+            .Returns(new CatalogAwardDto("usp-starshyi-plastun", CatalogAwardKind.PlastLevel, "Старший пластун", "usp", "usp", 1, ""));
         _access.Setup(a => a.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         InKurin(KurinBranch.USP);
@@ -244,7 +244,7 @@ _currentUser.Object, _directory.Object, _access.Object,
     public async Task TheJournal_NamesTheSeniorAwardByItsCatalogueTitle()
     {
         _honours.Setup(h => h.GetById("orden-sv-yuriia-sribla"))
-            .Returns(new CatalogHonourDto("orden-sv-yuriia-sribla", HonourKind.Award, "Орден святого Юрія в сріблі", "orden-sv-yuriia", "usp", 1, ""));
+            .Returns(new CatalogAwardDto("orden-sv-yuriia-sribla", CatalogAwardKind.Award, "Орден святого Юрія в сріблі", "orden-sv-yuriia", "usp", 1, ""));
         await Record("orden-sv-yuriia-bronza");
         _journal.Entries.Single().Changes.Should().Contain(new Common.Dtos.JournalModule.JournalChangeDto("award", null, "Орден святого Юрія в бронзі"));
 

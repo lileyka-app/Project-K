@@ -288,7 +288,7 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<BadgesCatalogController>>(nameof(BadgesCatalogController.GetMetadata), "RequireUser");
         yield return Row<Action<BadgesCatalogController, int>>(nameof(BadgesCatalogController.GetAll), "RequireUser");
         yield return Row<Action<BadgesCatalogController, string>>(nameof(BadgesCatalogController.GetById), "RequireUser");
-        yield return Row<Action<HonoursCatalogController>>(nameof(HonoursCatalogController.GetAll), "RequireUser");
+        yield return Row<Action<AwardsCatalogController>>(nameof(AwardsCatalogController.GetAll), "RequireUser");
         yield return Row<Action<MyAwardsController, PinMyAwardCommand>>(nameof(MyAwardsController.Pin), "RequireUser");
         yield return Row<Action<MyLifeController>>(nameof(MyLifeController.GetEntries), "RequireUser");
         yield return Row<Action<MyLifeController, SaveLifeEntryRequest>>(nameof(MyLifeController.AddEntry), "RequireUser");

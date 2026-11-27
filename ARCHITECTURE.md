@@ -197,7 +197,7 @@ BusinessLogic/Modules/<M>/
 | `IIdentityModule` | акаунти й права | двері Identity над гранями рушія (`IResourceAccessService`, `ICurrentPermissions`, `IResourceScopeReader`, `IKurinAccessPolicyReader`, `IMemberFieldAccess`, `IReauthentication`, `IAccountProvisioningService`, `IAccessChangeStore`); імена акаунтів одним читанням (`GetAccountNamesAsync`, для історії профілю краю); чи вимагає інстанс MFA від проводу (`IsPrivilegedMfaRequiredAsync`, для `PrivilegedMfaEnforcementMiddleware`) |
 | `IProbesAndBadgesModule` | проби й вмілості | як далеко людина зайшла, підписані точки проби; що в курені підтверджено й підписано (для точкування) |
 | `IProbesAndBadgesModule.GetMemberProbeEditionsAsync` | проби й вмілості | де в черзі проб стоїть кожен юнак (для налаштувань редакції) |
-| `IBadgesCatalogService`, `IProbesCatalogService`, `IHonoursCatalogService` | каталог | фіксовані довідники вмілостей, проб і відзначень |
+| `IBadgesCatalogService`, `IProbesCatalogService`, `IAwardsCatalogService` | каталог | фіксовані довідники вмілостей, проб і відзначень |
 | `IDuesModule` | вкладка | які квартали закриті без боргу (для точкування) |
 | `IKraiModule` | край | профіль краю чи куреня з усіма значеннями: вмілості, валюта, пояс, формат чисел, поля картки, вкладка (куди передають, пільги) |
 | `IKurinJournalRepository` | журнал | записи журналу дій за предметами (історія на картці проби й вмілості) і сторінка журналу з фільтрами; на `IUnitOfWork.KurinJournal`; читати його поза журналом можуть лише проби й вмілості (`JournalBoundaryRules`) |
@@ -293,13 +293,13 @@ BusinessLogic/Modules/<M>/
 
 | Код | Інтерфейс | Що це | Зараз ще |
 |---|---|---|---|
-| `PlastLevel` | ступінь | | `HonourKind.Degree` |
+| `PlastLevel` | ступінь | у JSON каталогу ще `"Degree"` (`CatalogAwardKind.PlastLevel`) | |
 | `Probe` | проба | `ProbeProgress`, `ProbePointDto` | |
 | `ProbeEdition` | редакція проб | місце людини в редакціях — `MemberProbeEditionModel` (`IsBound`) | |
 | `ThirdProbe` | третя проба | `ThirdProbeFile`, `ProbeProject` | |
 | `ProbeProjectReach` | охоплення проєкту (гурток, станиця, громада) | пластовий термін — лишається | |
 | `Badge` | вмілість | | |
-| `Award` | відзначення | каталог «ступені й відзначення» — `Catalog` | `Honour` (`HonourKind`, `IHonoursCatalogService`) |
+| `Award` | відзначення | каталог «ступені й відзначення» — `Catalog` | |
 | `Warning` | пересторога | | |
 | `Card` / `CardShare` | картка / посилання на картку | `CardSharing` — правило куреня для неповнолітніх | |
 | `LifeStory` / `LifeEntry` | пластовий життєпис / запис у ньому | | |
@@ -576,7 +576,7 @@ Angular 22, standalone-компоненти, signals (декораторів н�
 етапи, книжка КВ). Раніше це стосувалося й `Staging` та `Tailscale`, і стенд, який показували людям, губив усе
 введене при наступному запуску. Сідер — `DemoDataSeeder` у `Infrastructure/Persistence/Seeding/Demo/`, розкладений на
 partial-файли за тим, що вони засівають: `DemoDataSeeder.People.cs`, `.Leadership.cs`, `.Levels.cs`,
-`.Progress.cs`, `.Honours.cs`, `.Agenda.cs`, `.Planning.cs`, `.Dues.cs`, `.Score.cs`, `.Senior.cs`,
+`.Progress.cs`, `.Awards.cs`, `.Agenda.cs`, `.Planning.cs`, `.Dues.cs`, `.Score.cs`, `.Senior.cs`,
 `.SeniorDues.cs`, `.LifeStory.cs`, `.Journal.cs`, спільне — `.Helpers.cs`.
 
 **Дев-інструменти.** На `Development`, `E2E` і `Tailscale` в застосунку є `DevToolsController`

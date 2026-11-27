@@ -93,15 +93,15 @@ public class CatalogMappingTests
     [Fact]
     public void Honours_AreTheDegreesByUladThenOrder_ThenSeniorAwards_WithoutYouthAwardsOrTrainings()
     {
-        var items = Map().Honours;
+        var items = Map().Awards;
 
         Assert.Equal(["usp-starshyi-plastun", "ups-senior-pratsi", "upyu-prykhylnyk", "usp-hramota-zasluhy"], items.Select(i => i.Id));
         Assert.Equal(
-            [HonourKind.Degree, HonourKind.Degree, HonourKind.Degree, HonourKind.Award],
+            [CatalogAwardKind.PlastLevel, CatalogAwardKind.PlastLevel, CatalogAwardKind.PlastLevel, CatalogAwardKind.Award],
             items.Select(i => i.Kind));
-        Assert.Equal(new CatalogHonourDto("ups-senior-pratsi", HonourKind.Degree, "Пластун сеніор праці", "ups", "ups", 2,
-            "https://catalog.test/v1/images/sp.svg?v=1"), Map().HonoursById["ups-senior-pratsi"]);
-        Assert.False(Map().HonoursById.ContainsKey("lsh-absolvent"));
+        Assert.Equal(new CatalogAwardDto("ups-senior-pratsi", CatalogAwardKind.PlastLevel, "Пластун сеніор праці", "ups", "ups", 2,
+            "https://catalog.test/v1/images/sp.svg?v=1"), Map().AwardsById["ups-senior-pratsi"]);
+        Assert.False(Map().AwardsById.ContainsKey("lsh-absolvent"));
     }
 
     [Fact]

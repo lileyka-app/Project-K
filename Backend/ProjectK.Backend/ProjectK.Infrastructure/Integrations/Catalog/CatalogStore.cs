@@ -15,7 +15,7 @@ namespace ProjectK.Infrastructure.Integrations.Catalog;
 /// fetch, and the fetch arrives without the table. Each of the two rebuilds what readers see.
 /// </para>
 /// </summary>
-internal sealed class CatalogStore : IBadgesCatalogService, IProbesCatalogService, ICatalogKraiNameService, IHonoursCatalogService
+internal sealed class CatalogStore : IBadgesCatalogService, IProbesCatalogService, ICatalogKraiNameService, IAwardsCatalogService
 {
     private readonly object _gate = new();
     private CatalogState _fetched = CatalogState.Empty;
@@ -82,7 +82,7 @@ internal sealed class CatalogStore : IBadgesCatalogService, IProbesCatalogServic
 
         Volatile.Write(ref _state, new CatalogState(fetched.Revision, fetched.Metadata, badges, fetched.Probes, fetched.AwardImages)
         {
-            Honours = fetched.Honours
+            Awards = fetched.Awards
         });
         Interlocked.Increment(ref _version);
     }
@@ -97,7 +97,7 @@ internal sealed class CatalogStore : IBadgesCatalogService, IProbesCatalogServic
 
     ProbeModel? IProbesCatalogService.GetById(string id) => State.ProbesById.GetValueOrDefault(id);
 
-    IReadOnlyList<CatalogHonourDto> IHonoursCatalogService.GetAll() => State.Honours;
+    IReadOnlyList<CatalogAwardDto> IAwardsCatalogService.GetAll() => State.Awards;
 
-    CatalogHonourDto? IHonoursCatalogService.GetById(string id) => State.HonoursById.GetValueOrDefault(id);
+    CatalogAwardDto? IAwardsCatalogService.GetById(string id) => State.AwardsById.GetValueOrDefault(id);
 }

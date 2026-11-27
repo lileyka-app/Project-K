@@ -22,7 +22,7 @@ internal sealed class KurinReportDataService
     private readonly IBlobReadLinks _links;
     private readonly IKurinReportMediaService _media;
     private readonly IProbesAndBadgesModule _probesAndBadges;
-    private readonly IHonoursCatalogService _honours;
+    private readonly IAwardsCatalogService _honours;
     private readonly KurinReportHeaderService _header;
     private readonly KurinReportTagService _tags;
 
@@ -32,7 +32,7 @@ internal sealed class KurinReportDataService
         IKurinReportMediaService media,
         IProbesAndBadgesModule probesAndBadges,
         IUnitOfWork unitOfWork,
-        IHonoursCatalogService honours,
+        IAwardsCatalogService honours,
         KurinReportHeaderService header,
         KurinReportTagService tags)
     {
