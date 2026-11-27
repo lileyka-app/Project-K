@@ -53,18 +53,16 @@ internal sealed class GetAgendaBoardQueryHandler
     private readonly IAgendaAccessService _access;
     private readonly UserManager<AppUser> _userManager;
     private readonly AgendaNameService _names;
-    private readonly AgendaCreatorService _creators;
     private readonly AgendaRosterService _roster;
 
     public GetAgendaBoardQueryHandler(IUnitOfWork uow,
-        IKurinModule memberships, IAgendaAccessService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
+        IKurinModule memberships, IAgendaAccessService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaRosterService roster)
     {
         _uow = uow;
         _kurin = memberships;
         _access = access;
         _userManager = userManager;
         _names = names;
-        _creators = creators;
         _roster = roster;
     }
 
@@ -85,7 +83,7 @@ internal sealed class GetAgendaBoardQueryHandler
 
         var lookups = await _names.LoadAsync(request.KurinKey, items, cancellationToken);
         var roster = await _roster.LoadAsync(lookups.MemberGroups, items, cancellationToken);
-        var userNames = await _creators.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
+        var userNames = await _names.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
 
         var all = items
             .Select(item => (Item: item, Response: AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, userNames, lookups.TargetLabels, lookups.Categories, roster)))

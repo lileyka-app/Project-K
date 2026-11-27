@@ -12,7 +12,7 @@ internal static class AgendaCreatorRules
 {
     /// <summary>
     /// The members' names by the account they sign in with — the cheap first pass that
-    /// <c>AgendaCreatorService</c> fills in. An empty account key is never an author, so it is left out.
+    /// <c>AgendaNameService</c> fills in. An empty account key is never an author, so it is left out.
     /// </summary>
     public static IReadOnlyDictionary<Guid, string> FromMembers(IEnumerable<MemberSummaryModel> members)
         => MemberSummaryRules.ByAccount(members.Where(member => member.UserKey != Guid.Empty));

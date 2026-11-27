@@ -146,10 +146,7 @@ public static class DependencyInjection
         services.AddScoped<AgendaReadService>();
         services.AddScoped<AgendaViewerService>();
         services.AddScoped<AgendaRosterService>();
-        services.AddScoped<AgendaCreatorService>();
         services.AddScoped<AgendaNameService>();
-        services.AddScoped<AgendaTargetNameService>();
-        services.AddScoped<AgendaNotificationRecipientService>();
         services.AddScoped<IAgendaModule, Modules.AgendaModule.AgendaModule>();
     }
 

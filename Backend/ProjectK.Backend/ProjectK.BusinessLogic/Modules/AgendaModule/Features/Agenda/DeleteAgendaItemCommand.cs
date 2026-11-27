@@ -25,8 +25,8 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly IJournalModule _audit;
-    private readonly AgendaTargetNameService _targetNames;
-    private readonly AgendaNotificationRecipientService _recipients;
+    private readonly AgendaNameService _targetNames;
+    private readonly AgendaRosterService _roster;
 
     public DeleteAgendaItemCommandHandler(
         IUnitOfWork uow,
@@ -34,7 +34,7 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
         IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
-        IJournalModule audit, AgendaTargetNameService targetNames, AgendaNotificationRecipientService recipients)
+        IJournalModule audit, AgendaNameService targetNames, AgendaRosterService roster)
     {
         _uow = uow;
         _kurin = memberships;
@@ -43,7 +43,7 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
         _events = events;
         _audit = audit;
         _targetNames = targetNames;
-        _recipients = recipients;
+        _roster = roster;
     }
 
     public async Task<ServiceResult<Unit>> Handle(DeleteAgendaItemCommand request, CancellationToken cancellationToken)
@@ -67,7 +67,7 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
 
         // Resolve who was assigned before the row (and its assignments) are gone.
         var actorUserKey = viewer.ViewerUserKey ?? Guid.Empty;
-        var recipients = await _recipients.ResolveAsync(item, actorUserKey, cancellationToken);
+        var recipients = await _roster.RecipientsAsync(item, actorUserKey, cancellationToken);
         var title = item.Title;
         var kind = item.Kind;
         var kurinKey = item.KurinKey;

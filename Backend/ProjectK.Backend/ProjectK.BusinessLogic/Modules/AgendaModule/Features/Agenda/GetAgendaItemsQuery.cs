@@ -34,12 +34,11 @@ internal sealed class GetAgendaItemsQueryHandler
     private readonly TimeProvider _timeProvider;
     private readonly IKraiModule _profiles;
     private readonly AgendaNameService _names;
-    private readonly AgendaCreatorService _creators;
     private readonly AgendaRosterService _roster;
 
     public GetAgendaItemsQueryHandler(IUnitOfWork uow,
         IKurinModule memberships, IAgendaAccessService access, UserManager<AppUser> userManager, TimeProvider timeProvider,
-        IKraiModule profiles, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
+        IKraiModule profiles, AgendaNameService names, AgendaRosterService roster)
     {
         _uow = uow;
         _kurin = memberships;
@@ -48,7 +47,6 @@ internal sealed class GetAgendaItemsQueryHandler
         _timeProvider = timeProvider;
         _profiles = profiles;
         _names = names;
-        _creators = creators;
         _roster = roster;
     }
 
@@ -66,7 +64,7 @@ internal sealed class GetAgendaItemsQueryHandler
             includeKurinSchedules: request.IncludeKurinSchedules)).ToList();
 
         var lookups = await _names.LoadAsync(request.KurinKey, items, cancellationToken);
-        var creatorNames = await _creators.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
+        var creatorNames = await _names.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
         var roster = await _roster.LoadAsync(lookups.MemberGroups, items, cancellationToken);
 
         // Recurring items are expanded into one row per occurrence inside the query window; one-offs pass

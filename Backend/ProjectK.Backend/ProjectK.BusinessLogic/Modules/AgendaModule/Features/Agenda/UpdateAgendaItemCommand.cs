@@ -48,8 +48,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly IJournalModule _audit;
-    private readonly AgendaTargetNameService _targetNames;
-    private readonly AgendaNotificationRecipientService _recipients;
+    private readonly AgendaNameService _targetNames;
     private readonly AgendaRosterService _roster;
 
     public UpdateAgendaItemCommandHandler(
@@ -58,7 +57,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
         IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
-        IJournalModule audit, AgendaTargetNameService targetNames, AgendaNotificationRecipientService recipients, AgendaRosterService roster)
+        IJournalModule audit, AgendaNameService targetNames, AgendaRosterService roster)
     {
         _uow = uow;
         _kurin = memberships;
@@ -67,7 +66,6 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
         _events = events;
         _audit = audit;
         _targetNames = targetNames;
-        _recipients = recipients;
         _roster = roster;
     }
 
@@ -229,7 +227,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
 
     private async Task PublishChangedAsync(AgendaItem item, Guid actorUserKey, CancellationToken cancellationToken)
     {
-        var recipients = await _recipients.ResolveAsync(item, actorUserKey, cancellationToken);
+        var recipients = await _roster.RecipientsAsync(item, actorUserKey, cancellationToken);
 
         await _events.PublishAsync(
             new AgendaItemChanged(

@@ -25,10 +25,9 @@ internal sealed class GetAgendaItemQueryHandler : IRequestHandler<GetAgendaItemQ
     private readonly ICurrentUserContext _currentUser;
     private readonly UserManager<AppUser> _userManager;
     private readonly AgendaNameService _names;
-    private readonly AgendaCreatorService _creators;
     private readonly AgendaRosterService _roster;
 
-    public GetAgendaItemQueryHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaAccessService access, ICurrentUserContext currentUser, UserManager<AppUser> userManager, AgendaNameService names, AgendaCreatorService creators, AgendaRosterService roster)
+    public GetAgendaItemQueryHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaAccessService access, ICurrentUserContext currentUser, UserManager<AppUser> userManager, AgendaNameService names, AgendaRosterService roster)
     {
         _uow = uow;
         _kurin = memberships;
@@ -36,7 +35,6 @@ internal sealed class GetAgendaItemQueryHandler : IRequestHandler<GetAgendaItemQ
         _currentUser = currentUser;
         _userManager = userManager;
         _names = names;
-        _creators = creators;
         _roster = roster;
     }
 
@@ -57,7 +55,7 @@ internal sealed class GetAgendaItemQueryHandler : IRequestHandler<GetAgendaItemQ
 
         var lookups = await _names.LoadAsync(item.KurinKey, [item], cancellationToken);
         var roster = await _roster.LoadAsync(lookups.MemberGroups, [item], cancellationToken);
-        var userNames = await _creators.ResolveAsync(lookups.CreatorNames, [item], cancellationToken);
+        var userNames = await _names.ResolveAsync(lookups.CreatorNames, [item], cancellationToken);
 
         return new ServiceResult<AgendaItemDto>(ResultType.Success,
             AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, userNames, lookups.TargetLabels, lookups.Categories, roster));

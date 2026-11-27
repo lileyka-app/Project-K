@@ -58,7 +58,7 @@ public class GetAgendaBoardHandlerTests
             .ReturnsAsync(new AgendaViewerContextModel(_kurinKey, Guid.NewGuid(), null, null, [], [], true, true));
 
         var userManager = new Mock<UserManager<AppUser>>(Mock.Of<IUserStore<AppUser>>(), null!, null!, null!, null!, null!, null!, null!, null!);
-        _handler = new GetAgendaBoardQueryHandler(uow.Object, KurinDirectories.Reads(uow.Object, members.Object), access.Object, userManager.Object, new AgendaNameService(uow.Object, KurinDirectories.Reads(uow.Object, members.Object)), new AgendaCreatorService(userManager.Object), new AgendaRosterService(members.Object));
+        _handler = new GetAgendaBoardQueryHandler(uow.Object, KurinDirectories.Reads(uow.Object, members.Object), access.Object, userManager.Object, new AgendaNameService(uow.Object, KurinDirectories.Reads(uow.Object, members.Object), userManager.Object), new AgendaRosterService(members.Object));
     }
 
     private AgendaItem Add(string title, Guid group, AgendaItemStatus status = AgendaItemStatus.Todo, DateTime? due = null)

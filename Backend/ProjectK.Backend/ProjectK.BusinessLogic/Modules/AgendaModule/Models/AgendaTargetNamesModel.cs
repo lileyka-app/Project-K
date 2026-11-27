@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Models;
 
 /// <summary>
 /// The targets of a task or event named the way the calendar names them, for the kurin's journal;
-/// read by <c>AgendaTargetNameService</c>.
+/// read by <c>AgendaNameService</c>.
 /// </summary>
 internal sealed class AgendaTargetNamesModel
 {

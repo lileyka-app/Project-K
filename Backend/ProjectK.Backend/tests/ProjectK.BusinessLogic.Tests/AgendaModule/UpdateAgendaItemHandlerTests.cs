@@ -52,7 +52,7 @@ public class UpdateAgendaItemHandlerTests
         groups.Setup(g => g.GetAllAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(_groups);
         _uow.Setup(u => u.Groups).Returns(groups.Object);
         _journal = new JournalRecorder(_currentUser.Object);
-        _handler = new UpdateAgendaItemCommandHandler(_uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), _access.Object, _currentUser.Object, _events.Object, _journal.Audit, new AgendaTargetNameService(KurinDirectories.Reads(_uow.Object, _people.Object)), new AgendaNotificationRecipientService(KurinDirectories.Reads(_uow.Object, _people.Object)), new AgendaRosterService(KurinDirectories.Reads(_uow.Object, _people.Object)));
+        _handler = new UpdateAgendaItemCommandHandler(_uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), _access.Object, _currentUser.Object, _events.Object, _journal.Audit, new AgendaNameService(_uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), null!), new AgendaRosterService(KurinDirectories.Reads(_uow.Object, _people.Object)));
     }
 
     [Fact]

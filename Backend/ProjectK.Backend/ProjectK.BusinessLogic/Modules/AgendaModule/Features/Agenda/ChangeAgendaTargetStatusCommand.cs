@@ -31,7 +31,7 @@ internal sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<C
     private readonly TimeProvider _time;
     private readonly IJournalModule _audit;
     private readonly AgendaStatusService _statuses;
-    private readonly AgendaTargetNameService _targetNames;
+    private readonly AgendaNameService _targetNames;
     private readonly AgendaRosterService _roster;
 
     public ChangeAgendaTargetStatusCommandHandler(
@@ -42,7 +42,7 @@ internal sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<C
         IDomainEventPublisher events,
         TimeProvider time,
         IJournalModule audit,
-        AgendaStatusService statuses, AgendaTargetNameService targetNames, AgendaRosterService roster)
+        AgendaStatusService statuses, AgendaNameService targetNames, AgendaRosterService roster)
     {
         _uow = uow;
         _kurin = memberships;

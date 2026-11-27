@@ -47,8 +47,8 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
     private readonly ICurrentUserContext _currentUser;
     private readonly IDomainEventPublisher _events;
     private readonly IJournalModule _audit;
-    private readonly AgendaTargetNameService _targetNames;
-    private readonly AgendaNotificationRecipientService _recipients;
+    private readonly AgendaNameService _targetNames;
+    private readonly AgendaRosterService _roster;
 
     public CreateAgendaItemCommandHandler(
         IUnitOfWork uow,
@@ -56,7 +56,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
         IAgendaAccessService access,
         ICurrentUserContext currentUser,
         IDomainEventPublisher events,
-        IJournalModule audit, AgendaTargetNameService targetNames, AgendaNotificationRecipientService recipients)
+        IJournalModule audit, AgendaNameService targetNames, AgendaRosterService roster)
     {
         _uow = uow;
         _kurin = memberships;
@@ -65,7 +65,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
         _events = events;
         _audit = audit;
         _targetNames = targetNames;
-        _recipients = recipients;
+        _roster = roster;
     }
 
     public async Task<ServiceResult<Guid>> Handle(CreateAgendaItemCommand request, CancellationToken cancellationToken)
@@ -138,7 +138,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
 
     private async Task PublishAssignedAsync(AgendaItem item, Guid actorUserKey, CancellationToken cancellationToken)
     {
-        var recipients = await _recipients.ResolveAsync(item, actorUserKey, cancellationToken);
+        var recipients = await _roster.RecipientsAsync(item, actorUserKey, cancellationToken);
 
         await _events.PublishAsync(
             new AgendaItemAssigned(

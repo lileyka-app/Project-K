@@ -76,7 +76,7 @@ public class ChangeAgendaTargetStatusHandlerTests
         _journal = new JournalRecorder(_currentUser.Object).Knows(_youth, _kurinKey, _groupKey, "Марта", "Мельник");
         var events = Mock.Of<IDomainEventPublisher>();
         _handler = new ChangeAgendaTargetStatusCommandHandler(
-            _uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), _access.Object, _currentUser.Object, events, TimeProvider.System, _journal.Audit, new AgendaStatusService(_uow.Object, _journal.Audit, events), new AgendaTargetNameService(KurinDirectories.Reads(_uow.Object, _people.Object)), new AgendaRosterService(KurinDirectories.Reads(_uow.Object, _people.Object)));
+            _uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), _access.Object, _currentUser.Object, events, TimeProvider.System, _journal.Audit, new AgendaStatusService(_uow.Object, _journal.Audit, events), new AgendaNameService(_uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), null!), new AgendaRosterService(KurinDirectories.Reads(_uow.Object, _people.Object)));
     }
 
     [Fact]
