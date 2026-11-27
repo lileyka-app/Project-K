@@ -52,7 +52,7 @@ public interface IAgendaModule
         CancellationToken cancellationToken = default);
 
     /// <summary>Everyone's answer to one occurrence of an event (null key for a one-off), by account.</summary>
-    Task<IReadOnlyDictionary<Guid, AgendaRsvpStatus>> GetAnswersAsync(
+    Task<IReadOnlyDictionary<Guid, AgendaResponseStatus>> GetAnswersAsync(
         Guid agendaItemKey,
         DateTime? occurrenceKey,
         CancellationToken cancellationToken = default);

@@ -35,7 +35,7 @@ internal sealed class AgendaModule : IAgendaModule
     public Task<AgendaEventOccurrenceModel?> FindOccurrenceAsync(Guid kurinKey, Guid agendaItemKey, DateTime occurrenceStartUtc, TimeZoneInfo zone, CancellationToken cancellationToken = default) =>
         _reads.FindOccurrenceAsync(kurinKey, agendaItemKey, occurrenceStartUtc, zone, cancellationToken);
 
-    public Task<IReadOnlyDictionary<Guid, AgendaRsvpStatus>> GetAnswersAsync(Guid agendaItemKey, DateTime? occurrenceKey, CancellationToken cancellationToken = default) =>
+    public Task<IReadOnlyDictionary<Guid, AgendaResponseStatus>> GetAnswersAsync(Guid agendaItemKey, DateTime? occurrenceKey, CancellationToken cancellationToken = default) =>
         _reads.GetAnswersAsync(agendaItemKey, occurrenceKey, cancellationToken);
 
     public Task<IReadOnlyDictionary<Guid, Guid?>> GetCategoryKeysAsync(IReadOnlyCollection<Guid> agendaItemKeys, CancellationToken cancellationToken = default) =>

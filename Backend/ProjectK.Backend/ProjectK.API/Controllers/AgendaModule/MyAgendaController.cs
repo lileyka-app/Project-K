@@ -42,7 +42,7 @@ public class MyAgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetEventResponse(Guid agendaItemKey, [FromBody] SetMyEventResponseRequest request)
     {
-        var result = await _mediator.Send(new SetMyEventResponseCommand(agendaItemKey, request.OccurrenceStartUtc, request.Status ?? AgendaRsvpStatus.Going));
+        var result = await _mediator.Send(new SetMyEventResponseCommand(agendaItemKey, request.OccurrenceStartUtc, request.Status ?? AgendaResponseStatus.Going));
         return result.ToActionResult(this);
     }
 

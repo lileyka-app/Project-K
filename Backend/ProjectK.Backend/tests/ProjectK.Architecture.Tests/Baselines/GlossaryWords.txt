@@ -13,11 +13,6 @@ AgendaAssignReachModel
 AgendaCategorySummaryModel
 AgendaEventSummaryModel
 AgendaNamesModel
-AgendaRsvpDto
-AgendaRsvpOutcome
-AgendaRsvpRules
-AgendaRsvpService
-AgendaRsvpStatus
 AgendaTargetNamesModel
 AnswerInvitationRequest
 AnswerMyInvitationCommand
@@ -90,7 +85,6 @@ IAccessChangeStore
 IAccessContextService
 IAccessSnapshotService
 IAgendaAccessService
-IAgendaRsvpService
 ICalendarFeedStore
 IDuesAccrualService
 IDuesKurinShapeService

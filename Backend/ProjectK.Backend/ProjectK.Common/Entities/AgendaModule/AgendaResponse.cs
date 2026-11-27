@@ -22,7 +22,7 @@ public class AgendaResponse : Entity
     /// </summary>
     public DateTime? OccurrenceStartUtc { get; set; }
 
-    public AgendaRsvpStatus Status { get; set; }
+    public AgendaResponseStatus Status { get; set; }
     public DateTime RespondedAtUtc { get; set; } = DateTime.UtcNow;
 
     public AgendaItem AgendaItem { get; set; } = null!;

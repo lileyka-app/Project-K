@@ -11,10 +11,10 @@ public sealed record AgendaResponsesDto
     public required DateTime? OccurrenceStartUtc { get; init; }
     public required int? Capacity { get; init; }
     public required bool WaitlistEnabled { get; init; }
-    public required AgendaRsvpStatus? MyStatus { get; init; }
+    public required AgendaResponseStatus? MyStatus { get; init; }
     public required int GoingConfirmedCount { get; init; }
     public required int GoingWaitlistCount { get; init; }
     public required int NotGoingCount { get; init; }
     public required int MaybeCount { get; init; }
-    public required List<AgendaRsvpDto> Responses { get; init; }
+    public required List<AgendaResponseDto> Responses { get; init; }
 }

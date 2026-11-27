@@ -18,5 +18,5 @@ public sealed record MyEventDto
     public required string? CategoryColorHex { get; init; }
     public required string? CategoryIcon { get; init; }
     public required bool RsvpRequired { get; init; }
-    public required AgendaRsvpStatus? MyResponse { get; init; }
+    public required AgendaResponseStatus? MyResponse { get; init; }
 }

@@ -139,7 +139,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IAgendaAccessService, AgendaAccessService>();
         services.AddScoped<AgendaStatusService>();
-        services.AddScoped<IAgendaRsvpService, AgendaRsvpService>();
+        services.AddScoped<IAgendaResponseService, AgendaResponseService>();
         services.AddScoped<AgendaReadService>();
         services.AddScoped<AgendaViewerService>();
         services.AddScoped<AgendaRosterService>();

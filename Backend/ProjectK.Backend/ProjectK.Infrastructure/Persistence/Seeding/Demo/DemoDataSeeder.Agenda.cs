@@ -251,18 +251,18 @@ public partial class DemoDataSeeder
         foreach (var person in people)
         {
             var roll = _random.NextDouble();
-            AgendaRsvpStatus status;
+            AgendaResponseStatus status;
             if (roll < going)
             {
-                status = AgendaRsvpStatus.Going;
+                status = AgendaResponseStatus.Going;
             }
             else if (roll < going + maybe)
             {
-                status = AgendaRsvpStatus.Maybe;
+                status = AgendaResponseStatus.Maybe;
             }
             else if (roll < going + maybe + notGoing)
             {
-                status = AgendaRsvpStatus.NotGoing;
+                status = AgendaResponseStatus.NotGoing;
             }
             else
             {

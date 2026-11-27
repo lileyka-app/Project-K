@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// Refused on an event they could not see from that kurin's calendar — the one visibility rule for
 /// both. <paramref name="OccurrenceStartUtc"/> is null for a one-off event.
 /// </summary>
-public sealed record SetMyEventResponseCommand(Guid AgendaItemKey, DateTime? OccurrenceStartUtc, AgendaRsvpStatus Status) : IRequest<ServiceResult<Unit>>;
+public sealed record SetMyEventResponseCommand(Guid AgendaItemKey, DateTime? OccurrenceStartUtc, AgendaResponseStatus Status) : IRequest<ServiceResult<Unit>>;
 
 internal sealed class SetMyEventResponseCommandValidator : AbstractValidator<SetMyEventResponseCommand>
 {
@@ -30,9 +30,9 @@ internal sealed class SetMyEventResponseCommandHandler : IRequestHandler<SetMyEv
     private readonly AgendaViewerService _scopes;
     private readonly IUnitOfWork _unitOfWork;
     private readonly TimeProvider _time;
-    private readonly IAgendaRsvpService _rsvps;
+    private readonly IAgendaResponseService _rsvps;
 
-    public SetMyEventResponseCommandHandler(AgendaViewerService scopes, IUnitOfWork unitOfWork, TimeProvider time, IAgendaRsvpService rsvps)
+    public SetMyEventResponseCommandHandler(AgendaViewerService scopes, IUnitOfWork unitOfWork, TimeProvider time, IAgendaResponseService rsvps)
     {
         _scopes = scopes;
         _unitOfWork = unitOfWork;
@@ -48,11 +48,11 @@ internal sealed class SetMyEventResponseCommandHandler : IRequestHandler<SetMyEv
 
         switch (outcome)
         {
-            case AgendaRsvpOutcome.NoSuchEvent:
+            case AgendaResponseOutcome.NoSuchEvent:
                 return ServiceResult<Unit>.Failure(ResultType.NotFound, AgendaErrors.AgendaNotFound, "There is no such event.");
-            case AgendaRsvpOutcome.NotVisible:
+            case AgendaResponseOutcome.NotVisible:
                 return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaNotVisible, "You cannot respond to this event.");
-            case AgendaRsvpOutcome.NoSuchOccurrence:
+            case AgendaResponseOutcome.NoSuchOccurrence:
                 return ServiceResult<Unit>.Failure(ResultType.BadRequest, AgendaErrors.AgendaNotOccurrence, "The event has no occurrence starting at that time.");
         }
 

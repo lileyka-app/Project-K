@@ -13,7 +13,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 /// not give that.
 /// </para>
 /// </summary>
-internal interface IAgendaRsvpService
+internal interface IAgendaResponseService
 {
     /// <summary>
     /// The person's answer to one occurrence of an event of any kurin they stand in. Checks what the
@@ -21,11 +21,11 @@ internal interface IAgendaRsvpService
     /// (<paramref name="viewers"/> holds how each of their kurins sees them) and that the series has an
     /// occurrence starting at <paramref name="occurrenceStartUtc"/> (null for a one-off).
     /// </summary>
-    Task<AgendaRsvpOutcome> AnswerAsync(
+    Task<AgendaResponseOutcome> AnswerAsync(
         IReadOnlyCollection<AgendaViewerContextModel> viewers,
         Guid agendaItemKey,
         DateTime? occurrenceStartUtc,
-        AgendaRsvpStatus status,
+        AgendaResponseStatus status,
         DateTime nowUtc,
         CancellationToken cancellationToken);
 
@@ -34,7 +34,7 @@ internal interface IAgendaRsvpService
         Guid agendaItemKey,
         Guid userKey,
         DateTime? occurrenceKey,
-        AgendaRsvpStatus status,
+        AgendaResponseStatus status,
         DateTime nowUtc,
         CancellationToken cancellationToken);
 }

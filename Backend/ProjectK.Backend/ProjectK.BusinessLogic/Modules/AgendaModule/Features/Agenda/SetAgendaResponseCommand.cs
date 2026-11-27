@@ -19,7 +19,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// The caller's RSVP to one occurrence of an event (йду/не йду/можливо). Upserts one row per
 /// (event, occurrence, user); <paramref name="OccurrenceStartUtc"/> is null for a one-off event.
 /// </summary>
-public sealed record SetAgendaResponseCommand(Guid AgendaItemKey, DateTime? OccurrenceStartUtc, AgendaRsvpStatus Status)
+public sealed record SetAgendaResponseCommand(Guid AgendaItemKey, DateTime? OccurrenceStartUtc, AgendaResponseStatus Status)
     : IRequest<ServiceResult<AgendaResponsesDto>>;
 
 internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgendaResponseCommand, ServiceResult<AgendaResponsesDto>>
@@ -29,9 +29,9 @@ internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgend
     private readonly IAgendaAccessService _access;
     private readonly ICurrentUserContext _currentUser;
     private readonly IKraiModule _profiles;
-    private readonly IAgendaRsvpService _rsvps;
+    private readonly IAgendaResponseService _rsvps;
 
-    public SetAgendaResponseCommandHandler(IUnitOfWork uow, IMembershipDirectory memberships, IAgendaAccessService access, ICurrentUserContext currentUser, IKraiModule profiles, IAgendaRsvpService rsvps)
+    public SetAgendaResponseCommandHandler(IUnitOfWork uow, IMembershipDirectory memberships, IAgendaAccessService access, ICurrentUserContext currentUser, IKraiModule profiles, IAgendaResponseService rsvps)
     {
         _uow = uow;
         _memberships = memberships;
@@ -94,7 +94,7 @@ internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgend
             waitlistEnabled = category?.WaitlistEnabled ?? false;
         }
 
-        var picture = AgendaRsvpRules.Project(item.AgendaItemKey, occurrenceKey, responses, capacity, waitlistEnabled, names, userKey);
+        var picture = AgendaResponseRules.Project(item.AgendaItemKey, occurrenceKey, responses, capacity, waitlistEnabled, names, userKey);
         return new ServiceResult<AgendaResponsesDto>(ResultType.Success, picture);
     }
 }

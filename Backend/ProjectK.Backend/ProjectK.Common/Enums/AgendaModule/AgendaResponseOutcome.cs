@@ -1,7 +1,7 @@
 namespace ProjectK.Common.Enums.AgendaModule;
 
 /// <summary>How an answer to an event came out. Not stored.</summary>
-public enum AgendaRsvpOutcome
+public enum AgendaResponseOutcome
 {
     /// <summary>The answer is staged; the caller saves it.</summary>
     Staged,

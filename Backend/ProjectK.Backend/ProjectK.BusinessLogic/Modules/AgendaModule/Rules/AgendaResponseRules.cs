@@ -9,7 +9,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 /// «Going» answers are ranked by time and the first <c>capacity</c> are confirmed, the rest waitlisted
 /// (only when the category has a capacity and the waitlist is enabled). NotGoing/Maybe are never waitlisted.
 /// </summary>
-internal static class AgendaRsvpRules
+internal static class AgendaResponseRules
 {
     public static AgendaResponsesDto Project(
         Guid agendaItemKey,
@@ -21,7 +21,7 @@ internal static class AgendaRsvpRules
         Guid? myUserKey)
     {
         var going = responses
-            .Where(r => r.Status == AgendaRsvpStatus.Going)
+            .Where(r => r.Status == AgendaResponseStatus.Going)
             .OrderBy(r => r.RespondedAtUtc)
             .ToList();
 
@@ -31,14 +31,14 @@ internal static class AgendaRsvpRules
         var confirmedCount = useWaitlist ? Math.Min(going.Count, capacity!.Value) : going.Count;
         var waitlistCount = going.Count - confirmedCount;
 
-        var dtos = new List<AgendaRsvpDto>(responses.Count);
+        var dtos = new List<AgendaResponseDto>(responses.Count);
         for (var i = 0; i < going.Count; i++)
         {
             var r = going[i];
             dtos.Add(ToDto(r, nameByUserKey, isWaitlisted: useWaitlist && i >= capacity!.Value));
         }
 
-        foreach (var r in responses.Where(r => r.Status != AgendaRsvpStatus.Going).OrderBy(r => r.RespondedAtUtc))
+        foreach (var r in responses.Where(r => r.Status != AgendaResponseStatus.Going).OrderBy(r => r.RespondedAtUtc))
         {
             dtos.Add(ToDto(r, nameByUserKey, isWaitlisted: false));
         }
@@ -54,13 +54,13 @@ internal static class AgendaRsvpRules
                 : null,
             GoingConfirmedCount = confirmedCount,
             GoingWaitlistCount = waitlistCount,
-            NotGoingCount = responses.Count(r => r.Status == AgendaRsvpStatus.NotGoing),
-            MaybeCount = responses.Count(r => r.Status == AgendaRsvpStatus.Maybe),
+            NotGoingCount = responses.Count(r => r.Status == AgendaResponseStatus.NotGoing),
+            MaybeCount = responses.Count(r => r.Status == AgendaResponseStatus.Maybe),
             Responses = dtos
         };
     }
 
-    private static AgendaRsvpDto ToDto(AgendaResponse r, IReadOnlyDictionary<Guid, string> names, bool isWaitlisted) => new()
+    private static AgendaResponseDto ToDto(AgendaResponse r, IReadOnlyDictionary<Guid, string> names, bool isWaitlisted) => new()
     {
         UserKey = r.UserKey,
         DisplayName = names.TryGetValue(r.UserKey, out var name) ? name : "—",

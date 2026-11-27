@@ -114,7 +114,7 @@ public partial class DemoDataSeeder
         if (DateOnly.FromDateTime(camp.StartUtc!.Value) >= since && camp.StartUtc < _now)
         {
             _dbContext.ScoreAttendanceRates.Add(new ScoreAttendanceRate { KurinKey = kurinKey, AgendaItemKey = camp.AgendaItemKey, Points = 15, SetByUserKey = judge });
-            var going = camp.Responses.Where(r => r.Status == AgendaRsvpStatus.Going).Select(r => r.UserKey).ToHashSet();
+            var going = camp.Responses.Where(r => r.Status == AgendaResponseStatus.Going).Select(r => r.UserKey).ToHashSet();
             foreach (var memberKey in youth.Where(p => going.Contains(p.UserKey)).Select(p => p.Key))
             {
                 _dbContext.ScoreAttendances.Add(new ScoreAttendance

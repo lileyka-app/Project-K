@@ -81,7 +81,7 @@ internal sealed class GetAgendaResponsesQueryHandler : IRequestHandler<GetAgenda
             waitlistEnabled = category?.WaitlistEnabled ?? false;
         }
 
-        var picture = AgendaRsvpRules.Project(item.AgendaItemKey, occurrenceKey, responses, capacity, waitlistEnabled, names, _currentUser.UserId);
+        var picture = AgendaResponseRules.Project(item.AgendaItemKey, occurrenceKey, responses, capacity, waitlistEnabled, names, _currentUser.UserId);
         return new ServiceResult<AgendaResponsesDto>(ResultType.Success, picture);
     }
 }

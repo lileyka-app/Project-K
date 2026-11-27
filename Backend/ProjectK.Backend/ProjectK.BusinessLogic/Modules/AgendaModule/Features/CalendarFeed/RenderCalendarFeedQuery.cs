@@ -245,7 +245,7 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
             : occurrence.StartUtc.AddMinutes(category?.DefaultDurationMinutes ?? DefaultDurationMinutes);
     }
 
-    private string Describe(AgendaViewerItemModel item, Guid kurinKey, AgendaRsvpStatus? answer, string? kurinLine)
+    private string Describe(AgendaViewerItemModel item, Guid kurinKey, AgendaResponseStatus? answer, string? kurinLine)
     {
         var lines = new List<string>();
         if (!string.IsNullOrWhiteSpace(item.Description))
@@ -265,10 +265,10 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
         return string.Join('\n', lines);
     }
 
-    private static string AnswerLabel(AgendaRsvpStatus status) => status switch
+    private static string AnswerLabel(AgendaResponseStatus status) => status switch
     {
-        AgendaRsvpStatus.Going => "Іду",
-        AgendaRsvpStatus.Maybe => "Можливо",
+        AgendaResponseStatus.Going => "Іду",
+        AgendaResponseStatus.Maybe => "Можливо",
         _ => "Не йду"
     };
 

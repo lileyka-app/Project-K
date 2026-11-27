@@ -9,48 +9,48 @@ using ProjectK.Common.Rules.AgendaModule;
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
 /// <inheritdoc />
-internal sealed class AgendaRsvpService : IAgendaRsvpService
+internal sealed class AgendaResponseService : IAgendaResponseService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IKraiModule _profiles;
 
-    public AgendaRsvpService(IUnitOfWork unitOfWork, IKraiModule profiles)
+    public AgendaResponseService(IUnitOfWork unitOfWork, IKraiModule profiles)
     {
         _unitOfWork = unitOfWork;
         _profiles = profiles;
     }
 
-    public async Task<AgendaRsvpOutcome> AnswerAsync(
+    public async Task<AgendaResponseOutcome> AnswerAsync(
         IReadOnlyCollection<AgendaViewerContextModel> viewers,
         Guid agendaItemKey,
         DateTime? occurrenceStartUtc,
-        AgendaRsvpStatus status,
+        AgendaResponseStatus status,
         DateTime nowUtc,
         CancellationToken cancellationToken)
     {
         var item = await _unitOfWork.AgendaItems.GetByKeyWithAssignmentsAsync(agendaItemKey, cancellationToken);
         if (item is null || item.Kind != AgendaItemKind.Event)
         {
-            return AgendaRsvpOutcome.NoSuchEvent;
+            return AgendaResponseOutcome.NoSuchEvent;
         }
 
         var viewer = viewers.FirstOrDefault(v => v.KurinKey == item.KurinKey);
         if (viewer?.ViewerUserKey is not { } userKey || !AgendaVisibilityRules.IsVisible(item, viewer.ToScope()))
         {
-            return AgendaRsvpOutcome.NotVisible;
+            return AgendaResponseOutcome.NotVisible;
         }
 
         var zone = await _profiles.ForKurinAsync(item.KurinKey, cancellationToken);
         if (!AgendaOccurrenceRules.TryResolveKey(item, occurrenceStartUtc, zone, out var occurrenceKey))
         {
-            return AgendaRsvpOutcome.NoSuchOccurrence;
+            return AgendaResponseOutcome.NoSuchOccurrence;
         }
 
         await UpsertAsync(item.AgendaItemKey, userKey, occurrenceKey, status, nowUtc, cancellationToken);
-        return AgendaRsvpOutcome.Staged;
+        return AgendaResponseOutcome.Staged;
     }
 
-    public async Task UpsertAsync(Guid agendaItemKey, Guid userKey, DateTime? occurrenceKey, AgendaRsvpStatus status, DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task UpsertAsync(Guid agendaItemKey, Guid userKey, DateTime? occurrenceKey, AgendaResponseStatus status, DateTime nowUtc, CancellationToken cancellationToken)
     {
         var existing = await _unitOfWork.AgendaResponses.GetForItemAndUserAsync(agendaItemKey, userKey, occurrenceKey, cancellationToken);
         if (existing is null)

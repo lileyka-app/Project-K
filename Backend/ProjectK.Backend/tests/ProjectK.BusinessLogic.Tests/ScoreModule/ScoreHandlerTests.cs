@@ -208,7 +208,7 @@ public class ScoreHandlerTests
     public async Task TheSheet_SaysWhoAnswered_WhoWasAimedAt_AndWhoIsMine()
     {
         var oksanaUser = _people.Single(p => p.Person.FirstName == "Оксана").UserKey!.Value;
-        _responses.Add(new AgendaResponse { AgendaItemKey = Skhodyny, UserKey = oksanaUser, Status = AgendaRsvpStatus.Going });
+        _responses.Add(new AgendaResponse { AgendaItemKey = Skhodyny, UserKey = oksanaUser, Status = AgendaResponseStatus.Going });
 
         var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiModule>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
             .Handle(new GetAttendanceSheetQuery(Kurin, Skhodyny, Start), CancellationToken.None);
@@ -216,8 +216,8 @@ public class ScoreHandlerTests
         result.Type.Should().Be(ResultType.Success);
         var oksana = result.Data!.People.Single(p => p.MembershipKey == _oksana);
         var taras = result.Data.People.Single(p => p.MembershipKey == _taras);
-        oksana.Should().BeEquivalentTo(new { Rsvp = AgendaRsvpStatus.Going, IsAssigned = true, CanScore = true });
-        taras.Should().BeEquivalentTo(new { Rsvp = (AgendaRsvpStatus?)null, IsAssigned = false, CanScore = false });
+        oksana.Should().BeEquivalentTo(new { Rsvp = AgendaResponseStatus.Going, IsAssigned = true, CanScore = true });
+        taras.Should().BeEquivalentTo(new { Rsvp = (AgendaResponseStatus?)null, IsAssigned = false, CanScore = false });
     }
 
     /// <summary>

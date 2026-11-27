@@ -10,7 +10,7 @@ public sealed record SheetMemberDto
     public required Guid? GroupKey { get; init; }
     public required string GroupName { get; init; }
     /// <summary>The person's answer to the invitation, if they gave one.</summary>
-    public required AgendaRsvpStatus? Rsvp { get; init; }
+    public required AgendaResponseStatus? Rsvp { get; init; }
     /// <summary>Whether the event was aimed at them — at the kurin, their гурток or them by name.</summary>
     public required bool IsAssigned { get; init; }
     public required AttendanceMarkDto? Attendance { get; init; }

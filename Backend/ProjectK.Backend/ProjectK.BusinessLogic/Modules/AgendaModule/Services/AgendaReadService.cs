@@ -58,7 +58,7 @@ internal sealed class AgendaReadService
 
         // The person's answers for the whole window in one read, then matched per occurrence: a
         // series' answers are keyed by occurrence start, a one-off's by null.
-        var answers = new Dictionary<(Guid, DateTime?), AgendaRsvpStatus>();
+        var answers = new Dictionary<(Guid, DateTime?), AgendaResponseStatus>();
         if (window.WithAnswers && viewer.ViewerUserKey is { } userKey)
         {
             var eventKeys = items.Where(item => item.Kind == AgendaItemKind.Event).Select(item => item.AgendaItemKey).ToList();
@@ -72,7 +72,7 @@ internal sealed class AgendaReadService
                     .Select(occurrence =>
                     {
                         var key = AgendaOccurrenceRules.KeyOf(item, occurrence.StartUtc);
-                        AgendaRsvpStatus? answer = answers.TryGetValue((item.AgendaItemKey, key), out var status) ? status : null;
+                        AgendaResponseStatus? answer = answers.TryGetValue((item.AgendaItemKey, key), out var status) ? status : null;
                         return new AgendaViewerOccurrenceModel(occurrence.StartUtc, occurrence.EndUtc, key, answer);
                     })
                     .ToList()
@@ -123,7 +123,7 @@ internal sealed class AgendaReadService
         return new AgendaEventOccurrenceModel(ToEvent(item), wanted, endUtc, AgendaOccurrenceRules.KeyOf(item, wanted));
     }
 
-    public async Task<IReadOnlyDictionary<Guid, AgendaRsvpStatus>> GetAnswersAsync(
+    public async Task<IReadOnlyDictionary<Guid, AgendaResponseStatus>> GetAnswersAsync(
         Guid agendaItemKey,
         DateTime? occurrenceKey,
         CancellationToken cancellationToken = default)
