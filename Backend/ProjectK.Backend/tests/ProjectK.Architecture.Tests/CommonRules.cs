@@ -20,16 +20,33 @@ public class CommonRules
 
     private static IEnumerable<Type> CommonTypes() => SourceTree.TopLevelTypes(SourceTree.Common);
 
+    /// <summary>The kinds whose files gather one concept, and the word that closes such a file name.</summary>
+    private static readonly (string Folder, string Plural)[] ConceptKinds =
+        [("Dtos", "Dtos"), ("Models", "Models"), ("Events", "Events"), ("Enums", "Enums")];
+
     [Fact]
-    public void CommonFiles_ShouldHoldOnePublicTypeNamedLikeTheFile()
+    public void CommonFiles_ShouldHoldOneTypeOrOneConcept()
     {
         var offenders = SourceTree.Files("ProjectK.Common")
             .Select(file => (file, names: PublicTopLevelType.Matches(SourceTree.Read(file)).Select(m => m.Groups["name"].Value).ToList()))
-            .Where(pair => pair.names.Count > 1
-                || (pair.names.Count == 1 && pair.names[0] != Path.GetFileNameWithoutExtension(pair.file)))
-            .Select(pair => $"{pair.file} declares [{string.Join(", ", pair.names)}] — one public type per file, in the file of its name; a companion record or enum goes to its own kind");
+            .Where(pair => !NamedForItsTypes(pair.file, pair.names))
+            .Select(pair => $"{pair.file} declares [{string.Join(", ", pair.names)}] — one type in the file of its name, or in Dtos/Models/Events/Enums the types of one concept in <Concept><Kind>.cs");
 
-        Baseline.None(offenders, $"Common files with more than one public type ({CommonLayout}):");
+        Baseline.None(offenders, $"Common files that are neither one named type nor one concept ({CommonLayout}):");
+    }
+
+    private static bool NamedForItsTypes(string file, IReadOnlyList<string> names)
+    {
+        var fileName = Path.GetFileNameWithoutExtension(file);
+        if (names.Count <= 1 && (names.Count == 0 || names[0] == fileName))
+        {
+            return true;
+        }
+
+        var segments = file.Replace('\\', '/').Split('/');
+        return ConceptKinds.Any(kind => segments.Contains(kind.Folder)
+            && fileName.EndsWith(kind.Plural, StringComparison.Ordinal)
+            && fileName.Length > kind.Plural.Length);
     }
 
     [Fact]

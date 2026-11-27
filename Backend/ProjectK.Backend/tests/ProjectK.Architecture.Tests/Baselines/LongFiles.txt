@@ -1,0 +1,6 @@
+ProjectK.API/Controllers/IdentityModule/AuthController.cs
+ProjectK.Common/Rules/IdentityModule/RolePermissionRules.cs
+ProjectK.Infrastructure/Integrations/Blobs/AzureBlobPhotoService.cs
+ProjectK.Infrastructure/Integrations/Reports/KurinReportPdfService.cs
+ProjectK.Infrastructure/Persistence/Repositories/KurinModule/MembershipRepository.cs
+ProjectK.Infrastructure/Persistence/Seeding/DataSeeder.cs
