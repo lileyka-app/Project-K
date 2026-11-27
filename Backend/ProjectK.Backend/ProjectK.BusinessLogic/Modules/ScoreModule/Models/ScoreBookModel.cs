@@ -125,7 +125,7 @@ internal sealed class ScoreBookModel
 
     public string GroupName(Guid? groupKey) => groupKey is { } key ? GroupNames.GetValueOrDefault(key, "—") : "—";
 
-    public MemberSummaryModel? Person(Guid memberKey) => _byMember.GetValueOrDefault(memberKey);
+    public MemberSummaryModel? FindMember(Guid memberKey) => _byMember.GetValueOrDefault(memberKey);
 
     /// <summary>Everyone currently in the kurin's youth body, with the account they answer invitations from.</summary>
     public IEnumerable<(KurinMembershipModel Membership, MemberSummaryModel Person)> CurrentYouths() =>

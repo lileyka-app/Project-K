@@ -29,7 +29,7 @@ internal sealed class AgendaNotificationRecipientService
     {
         // This runs on every agenda write: only the people the targets reach are read, and the
         // whole kurin only when the kurin itself is a target.
-        var members = await _memberships.ReadPeopleAsync(item.KurinKey, AgendaPeopleRules.ToNotify(item), cancellationToken);
+        var members = await _memberships.ReadMembersAsync(item.KurinKey, AgendaMemberSelectionRules.ToNotify(item), cancellationToken);
         var recipients = new HashSet<Guid>();
 
         foreach (var assignment in item.Assignments)
@@ -57,9 +57,9 @@ internal sealed class AgendaNotificationRecipientService
 
                 case AgendaTargetType.Tag:
                     var carriers = (await _tags.GetCarriersAsync([assignment.TargetKey], cancellationToken))[assignment.TargetKey];
-                    IReadOnlyCollection<KurinPersonModel> carrierAccounts = carriers.Count == 0
+                    IReadOnlyCollection<KurinMemberModel> carrierAccounts = carriers.Count == 0
                         ? []
-                        : await _memberships.GetPeopleInKurinAsync(item.KurinKey, new MemberSelectionModel(carriers.ToList(), [], []), cancellationToken);
+                        : await _memberships.GetMembersInKurinAsync(item.KurinKey, new MemberSelectionModel(carriers.ToList(), [], []), cancellationToken);
                     foreach (var carrier in carrierAccounts)
                     {
                         AddIfLinked(recipients, carrier.UserKey);

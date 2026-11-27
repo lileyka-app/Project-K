@@ -4,9 +4,9 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Infrastructure.Persistence;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
+using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
 
@@ -110,7 +110,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
         Guid resourceKey,
         CancellationToken cancellationToken = default)
     {
-        if (await PersonOfAsync(resourceType, resourceKey, cancellationToken) is not { } memberKey)
+        if (await MemberOfAsync(resourceType, resourceKey, cancellationToken) is not { } memberKey)
         {
             return [];
         }
@@ -123,12 +123,12 @@ public class ResourceScopeRepository : IResourceScopeRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<Guid?> GetPersonAccountKeyAsync(
+    public async Task<Guid?> GetMemberAccountKeyAsync(
         ResourceType resourceType,
         Guid resourceKey,
         CancellationToken cancellationToken = default)
     {
-        if (await PersonOfAsync(resourceType, resourceKey, cancellationToken) is not { } memberKey)
+        if (await MemberOfAsync(resourceType, resourceKey, cancellationToken) is not { } memberKey)
         {
             return null;
         }
@@ -142,7 +142,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
     }
 
     /// <summary>The person a resource is about: a person and their data, or the owner of a progress record.</summary>
-    private async Task<Guid?> PersonOfAsync(ResourceType resourceType, Guid resourceKey, CancellationToken cancellationToken)
+    private async Task<Guid?> MemberOfAsync(ResourceType resourceType, Guid resourceKey, CancellationToken cancellationToken)
     {
         return resourceType switch
         {

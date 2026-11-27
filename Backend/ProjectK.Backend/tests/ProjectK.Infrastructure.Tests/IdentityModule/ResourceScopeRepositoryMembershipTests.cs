@@ -130,10 +130,10 @@ public class ResourceScopeRepositoryMembershipTests
 
         var reader = new ResourceScopeRepository(context);
 
-        Assert.Equal(userKey, await reader.GetPersonAccountKeyAsync(ResourceType.Member, memberKey));
-        Assert.Equal(userKey, await reader.GetPersonAccountKeyAsync(ResourceType.MemberContacts, memberKey));
-        Assert.Null(await reader.GetPersonAccountKeyAsync(ResourceType.Member, Guid.NewGuid()));
-        Assert.Null(await reader.GetPersonAccountKeyAsync(ResourceType.Kurin, memberKey));
+        Assert.Equal(userKey, await reader.GetMemberAccountKeyAsync(ResourceType.Member, memberKey));
+        Assert.Equal(userKey, await reader.GetMemberAccountKeyAsync(ResourceType.MemberContacts, memberKey));
+        Assert.Null(await reader.GetMemberAccountKeyAsync(ResourceType.Member, Guid.NewGuid()));
+        Assert.Null(await reader.GetMemberAccountKeyAsync(ResourceType.Kurin, memberKey));
     }
 
     [Fact]

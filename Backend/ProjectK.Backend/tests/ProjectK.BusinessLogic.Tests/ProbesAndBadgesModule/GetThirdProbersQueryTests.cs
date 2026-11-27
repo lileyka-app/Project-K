@@ -27,10 +27,10 @@ public class GetThirdProbersQueryTests
     private readonly Mock<IMemberProbeLineService> _line = new();
     private readonly Mock<IProbesAndBadgesAccessService> _access = new();
     private readonly Guid _kurinKey = Guid.NewGuid();
-    private readonly KurinPersonModel _withFile;
-    private readonly KurinPersonModel _justClosed;
-    private readonly KurinPersonModel _stillOnSecond;
-    private readonly KurinPersonModel _notMine;
+    private readonly KurinMemberModel _withFile;
+    private readonly KurinMemberModel _justClosed;
+    private readonly KurinMemberModel _stillOnSecond;
+    private readonly KurinMemberModel _notMine;
 
     public GetThirdProbersQueryTests()
     {
@@ -43,7 +43,7 @@ public class GetThirdProbersQueryTests
         _unitOfWork.SetupGet(u => u.ProbeProjects).Returns(_projects.Object);
         _unitOfWork.SetupGet(u => u.ProbeProgresses).Returns(_progress.Object);
         _unitOfWork.SetupGet(u => u.BadgeProgresses).Returns(_badges.Object);
-        _members.Setup(m => m.GetPeopleInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(everyone);
+        _members.Setup(m => m.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(everyone);
         _line.Setup(l => l.ForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             new ProbeSummaryDto("probe-2", "Друга", 10, 2, null, 2, "", ""),
@@ -79,7 +79,7 @@ public class GetThirdProbersQueryTests
         ]);
     }
 
-    private KurinPersonModel Person(string first, string last) => KurinPeople.Of(Guid.NewGuid(), null, _kurinKey, null, first, last, "x@example.com", null);
+    private KurinMemberModel Person(string first, string last) => KurinPeople.Of(Guid.NewGuid(), null, _kurinKey, null, first, last, "x@example.com", null);
 
     [Fact]
     public async Task ListsTheThirdProbersTheCallerMaySign_WithStagesAndCounts()

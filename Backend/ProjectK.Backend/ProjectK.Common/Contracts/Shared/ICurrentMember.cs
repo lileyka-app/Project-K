@@ -21,7 +21,7 @@ public interface ICurrentMember
     Task<Guid?> MemberKeyAsync(CancellationToken cancellationToken = default);
 
     /// <summary>The person with their ступені and the memberships they hold now, for whatever the dashboard asks; null as above.</summary>
-    Task<CurrentPersonModel?> ReadPersonAsync(CancellationToken cancellationToken = default);
+    Task<CurrentMemberModel?> ReadMemberAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The actor's key, the name a person will read in the trail, and the office that authorised

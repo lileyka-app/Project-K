@@ -7,12 +7,12 @@ namespace ProjectK.Common.Extensions;
 public static class MembershipDirectoryExtensions
 {
     /// <summary>One read either way: the selection, or the whole kurin when the selection is null.</summary>
-    public static Task<IReadOnlyCollection<KurinPersonModel>> ReadPeopleAsync(
+    public static Task<IReadOnlyCollection<KurinMemberModel>> ReadMembersAsync(
         this IMembershipDirectory memberships,
         Guid kurinKey,
         MemberSelectionModel? selection,
         CancellationToken cancellationToken)
         => selection is null
-            ? memberships.GetPeopleInKurinAsync(kurinKey, cancellationToken)
-            : memberships.GetPeopleInKurinAsync(kurinKey, selection, cancellationToken);
+            ? memberships.GetMembersInKurinAsync(kurinKey, cancellationToken)
+            : memberships.GetMembersInKurinAsync(kurinKey, selection, cancellationToken);
 }

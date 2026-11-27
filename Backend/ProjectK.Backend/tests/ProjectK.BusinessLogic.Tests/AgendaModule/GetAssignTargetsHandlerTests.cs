@@ -56,7 +56,7 @@ public class GetAssignTargetsHandlerTests
             new("Gurtok 1", _kurinKey) { GroupKey = _g1 },
             new("Gurtok 2", _kurinKey) { GroupKey = _g2 }
         };
-        var members = new List<KurinPersonModel>
+        var members = new List<KurinMemberModel>
         {
             KurinPeople.Of(_inG1, null, _kurinKey, _g1, "A", "One", "a@example.com", null),
             KurinPeople.Of(_inG2, null, _kurinKey, _g2, "B", "Two", "b@example.com", null),
@@ -68,7 +68,7 @@ public class GetAssignTargetsHandlerTests
         _uow.Setup(u => u.Groups).Returns(_groupRepo.Object);
         _uow.Setup(u => u.Leaderships).Returns(_leadershipRepo.Object);
         _groupRepo.Setup(r => r.GetAllAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(groups);
-        _people.Setup(r => r.GetPeopleInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(members);
+        _people.Setup(r => r.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(members);
         _leadershipRepo.Setup(r => r.GetLeadershipRefsForKurinAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {

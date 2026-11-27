@@ -29,8 +29,8 @@ public class DuesNamesTests
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync([Staying, Left]);
-        memberships.Setup(m => m.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new KurinPersonModel(Person(Staying.MemberKey, "Остап", "Бондаренко"), Kurin, null)]);
+        memberships.Setup(m => m.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new KurinMemberModel(Person(Staying.MemberKey, "Остап", "Бондаренко"), Kurin, null)]);
         return new DuesNameService(memberships.Object, _members.Object).LoadAsync(Kurin, CancellationToken.None);
     }
 
@@ -59,7 +59,7 @@ public class DuesNamesTests
 
         var names = await Load();
 
-        names.People.Select(p => p.MemberKey).Should().Equal(Staying.MemberKey);
+        names.Members.Select(p => p.MemberKey).Should().Equal(Staying.MemberKey);
     }
 
     [Fact]

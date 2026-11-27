@@ -90,7 +90,7 @@ internal sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<C
         var roster = await _roster.LoadAsync(item.KurinKey, [item], cancellationToken);
         if (request.MemberKey is { } memberKey)
         {
-            if (!roster.PeopleIn(assignment).Contains(memberKey))
+            if (!roster.MembersIn(assignment).Contains(memberKey))
             {
                 return ServiceResult<Unit>.Failure(ResultType.BadRequest, AgendaErrors.AgendaNotInTarget, "That person is not in this target.");
             }

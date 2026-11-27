@@ -59,6 +59,6 @@ public sealed record KurinDuesDto
     /// <summary>The kurin's own operations — not the гуртки's.</summary>
     public required IReadOnlyList<DuesEntryDto> Entries { get; init; }
 
-    public required IReadOnlyList<DuesPersonDto> People { get; init; }
+    public required IReadOnlyList<DuesMemberDto> People { get; init; }
     public required KurinDuesViewerDto Viewer { get; init; }
 }

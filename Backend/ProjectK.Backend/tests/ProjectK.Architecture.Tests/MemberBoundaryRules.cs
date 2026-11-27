@@ -145,7 +145,7 @@ public class MemberBoundaryRules
         "ProjectK.Common.Dtos.MemberModule.MemberDossierDto",
         "ProjectK.Common.Dtos.MemberModule.MemberDto",
         "ProjectK.Common.Dtos.MemberModule.PublicCardKurinDto",
-        "ProjectK.Common.Models.MemberModule.CurrentPersonModel",
+        "ProjectK.Common.Models.MemberModule.CurrentMemberModel",
         "ProjectK.Common.Rules.MemberModule.SeniorStandingRules",
     ];
 

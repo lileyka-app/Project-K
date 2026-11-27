@@ -17,9 +17,9 @@ public partial class DemoDataSeeder
     private void SeedDues(
         Guid kurinKey,
         IReadOnlyDictionary<string, Group> groups,
-        IReadOnlyList<Person> youth,
-        IReadOnlyDictionary<Guid, Person> mentors,
-        Person zvyazkovyi,
+        IReadOnlyList<DemoMember> youth,
+        IReadOnlyDictionary<Guid, DemoMember> mentors,
+        DemoMember zvyazkovyi,
         IReadOnlyDictionary<Guid, Guid> memberships)
     {
         var today = DateOnly.FromDateTime(_now);
@@ -215,10 +215,10 @@ public partial class DemoDataSeeder
         DuesPaymentMethod method,
         decimal amount,
         DateOnly occurredOn,
-        Person author,
+        DemoMember author,
         string? note,
         DateOnly today,
-        Person verifier,
+        DemoMember verifier,
         bool received = false)
     {
         var createdAt = ToUtc(occurredOn.ToDateTime(TimeOnly.MinValue), 19);

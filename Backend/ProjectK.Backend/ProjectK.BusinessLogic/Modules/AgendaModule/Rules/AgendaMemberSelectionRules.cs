@@ -10,7 +10,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 /// for everyone. The calendar and the board are the most visited pages, and both used to load the
 /// whole kurin to put a name on a few assignments; a write did the same to find who to notify.
 /// </summary>
-internal static class AgendaPeopleRules
+internal static class AgendaMemberSelectionRules
 {
     /// <summary>
     /// The people the items name: member targets, everyone in a гурток done «кожному окремо» (their

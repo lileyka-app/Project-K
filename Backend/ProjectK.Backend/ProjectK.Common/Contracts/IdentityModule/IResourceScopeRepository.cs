@@ -38,7 +38,7 @@ public interface IResourceScopeRepository
     /// null for anything else or a person without an account. Asked without a kurin: a person's
     /// own record is theirs whether or not they stand in any kurin today.
     /// </summary>
-    Task<Guid?> GetPersonAccountKeyAsync(
+    Task<Guid?> GetMemberAccountKeyAsync(
         ResourceType resourceType,
         Guid resourceKey,
         CancellationToken cancellationToken = default);

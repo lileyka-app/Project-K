@@ -33,7 +33,7 @@ internal sealed class GetMyTransferCodeQueryHandler : IRequestHandler<GetMyTrans
 
     public async Task<ServiceResult<CardCodeDto>> Handle(GetMyTransferCodeQuery request, CancellationToken cancellationToken)
     {
-        var me = await _me.ReadPersonAsync(cancellationToken);
+        var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
             return MemberErrors.NoMember<CardCodeDto>();

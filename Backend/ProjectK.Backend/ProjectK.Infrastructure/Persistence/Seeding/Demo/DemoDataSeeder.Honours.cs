@@ -15,7 +15,7 @@ namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 /// <summary>Відзначення and перестороги, and the policy that keeps their senior levels with the Зв'язковий.</summary>
 public partial class DemoDataSeeder
 {
-    private void SeedAwards(IReadOnlyList<Person> youth, IReadOnlyDictionary<Guid, Person> mentors, Person zvyazkovyi, Guid kurinKey)
+    private void SeedAwards(IReadOnlyList<DemoMember> youth, IReadOnlyDictionary<Guid, DemoMember> mentors, DemoMember zvyazkovyi, Guid kurinKey)
     {
         var senior = youth.Where(p => p.Level is PlastLevel.Skob or PlastLevel.Rozviduvach).ToList();
         if (senior.Count == 0)
@@ -82,7 +82,7 @@ public partial class DemoDataSeeder
         AddAwardEntries(pendingAward, pending, pendingMentor, VykhovnykRole, reviewer: null);
     }
 
-    private void SeedWarnings(IReadOnlyList<Person> youth, IReadOnlyDictionary<Guid, Person> mentors, Person zvyazkovyi, Guid kurinKey)
+    private void SeedWarnings(IReadOnlyList<DemoMember> youth, IReadOnlyDictionary<Guid, DemoMember> mentors, DemoMember zvyazkovyi, Guid kurinKey)
     {
         if (youth.Count < 6)
         {
@@ -138,7 +138,7 @@ public partial class DemoDataSeeder
     /// пересторога and confirms the third and fourth відзначення. The settings page shows these cells
     /// as changed, and the journal has the change that made them so.
     /// </summary>
-    private void SeedAccessPolicy(Kurin kurin, Person zvyazkovyi)
+    private void SeedAccessPolicy(Kurin kurin, DemoMember zvyazkovyi)
     {
         (KurinCapability Capability, PolicyAudience Audience)[] narrowed =
         [

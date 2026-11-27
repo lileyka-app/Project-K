@@ -7,7 +7,7 @@ namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 /// <summary>Ступені reached at believable dates, and the profile check the провід has done on them.</summary>
 public partial class DemoDataSeeder
 {
-    private void SeedPlastLevels(IEnumerable<Person> youth, IEnumerable<Person> staff, Guid kurinKey)
+    private void SeedPlastLevels(IEnumerable<DemoMember> youth, IEnumerable<DemoMember> staff, Guid kurinKey)
     {
         foreach (var person in youth)
         {
@@ -84,7 +84,7 @@ public partial class DemoDataSeeder
         }
     }
 
-    private void SeedProfileVerification(IEnumerable<Person> youth, Person zvyazkovyi)
+    private void SeedProfileVerification(IEnumerable<DemoMember> youth, DemoMember zvyazkovyi)
     {
         foreach (var member in youth.Select(person => person.Member))
         {

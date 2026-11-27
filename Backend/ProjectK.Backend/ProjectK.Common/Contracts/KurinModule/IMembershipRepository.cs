@@ -20,33 +20,33 @@ public interface IMembershipRepository : IBaseEntityRepository<Membership>
     /// The people standing in a kurin now, each placed by their membership there: the membership
     /// joined with the person behind it in one query.
     /// </summary>
-    Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<KurinMemberModel>> GetMembersInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The same, narrowed to the members, гуртки and accounts the selection names; still one query.
     /// </summary>
-    Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(Guid kurinKey, MemberSelectionModel selection, CancellationToken cancellationToken = default);
+    Task<IReadOnlyCollection<KurinMemberModel>> GetMembersInKurinAsync(Guid kurinKey, MemberSelectionModel selection, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// A person placed by the open membership they joined most recently, in one query; null when
     /// they have none or do not exist.
     /// </summary>
-    Task<KurinPersonModel?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<KurinMemberModel?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>The same for the person behind an account.</summary>
-    Task<KurinPersonModel?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default);
+    Task<KurinMemberModel?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// A person placed by the open membership in an УПЮ kurin they joined most recently, or, standing in
     /// none, by the one they joined most recently at all; in one query. Null when they stand nowhere.
     /// </summary>
-    Task<KurinPersonModel?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
+    Task<KurinMemberModel?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The person behind an account, placed by their open membership in this kurin, in one query; null
     /// when they do not stand in it.
     /// </summary>
-    Task<KurinPersonModel?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default);
+    Task<KurinMemberModel?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The kurin's people who have an account, each with the first office they hold in this kurin

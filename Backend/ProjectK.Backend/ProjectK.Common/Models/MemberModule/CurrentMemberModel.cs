@@ -12,7 +12,7 @@ namespace ProjectK.Common.Models.MemberModule;
 /// <param name="Levels">The ступені that count: one awaiting the Звʼязковий's confirmation is not among them.</param>
 /// <param name="Memberships">The memberships they hold now.</param>
 /// <param name="BornOn">Their date of birth; null when it was never written down.</param>
-public sealed record CurrentPersonModel(
+public sealed record CurrentMemberModel(
     Guid UserKey,
     MemberSummaryModel Person,
     IReadOnlyList<PlastLevel> Levels,

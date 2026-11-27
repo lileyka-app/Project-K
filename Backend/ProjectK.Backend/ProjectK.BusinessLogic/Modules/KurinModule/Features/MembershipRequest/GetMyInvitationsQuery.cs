@@ -37,7 +37,7 @@ internal sealed class GetMyInvitationsQueryHandler
             return new ServiceResult<IReadOnlyList<MembershipInvitationDto>>(ResultType.Success, []);
         }
 
-        var open = await _unitOfWork.MembershipRequests.GetOpenForPersonAsync(me.MemberKey, _time.GetUtcNow().UtcDateTime, cancellationToken);
+        var open = await _unitOfWork.MembershipRequests.GetOpenForMemberAsync(me.MemberKey, _time.GetUtcNow().UtcDateTime, cancellationToken);
         var result = new List<MembershipInvitationDto>(open.Count);
         foreach (var invitation in open)
         {

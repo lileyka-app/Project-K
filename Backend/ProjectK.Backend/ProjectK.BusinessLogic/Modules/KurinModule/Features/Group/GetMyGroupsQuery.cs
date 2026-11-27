@@ -45,7 +45,7 @@ internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery
 
     public async Task<ServiceResult<IReadOnlyList<MyGroupDto>>> Handle(GetMyGroupsQuery request, CancellationToken cancellationToken)
     {
-        var me = await _me.ReadPersonAsync(cancellationToken);
+        var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
             return KurinErrors.NoMember<IReadOnlyList<MyGroupDto>>();

@@ -108,7 +108,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
         };
 
         var profile = box.Profile;
-        var fullName = PersonRules.Full(profile.FirstName, profile.MiddleName, profile.LastName);
+        var fullName = NameRules.Full(profile.FirstName, profile.MiddleName, profile.LastName);
         var now = _time.GetUtcNow();
         var story = new LifeStoryDataModel(fullName, now.UtcDateTime, sections.Where(s => s.Rows.Count > 0).ToList());
 

@@ -37,10 +37,10 @@ public class DeleteAgendaItemHandlerTests
     public DeleteAgendaItemHandlerTests()
     {
         _uow.Setup(u => u.AgendaItems).Returns(_agendaRepo.Object);
-        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPersonModel>());
-        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPersonModel>());
+        _people.Setup(r => r.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<KurinMemberModel>());
+        _people.Setup(r => r.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<KurinMemberModel>());
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
         _journal = new JournalRecorder(_currentUser.Object);
         _handler = new DeleteAgendaItemCommandHandler(_uow.Object, _people.Object, new OfficeService(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, _events.Object, _journal.Audit, new AgendaTargetNameService(_people.Object, new OfficeService(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object)), new AgendaNotificationRecipientService(_people.Object, new OfficeService(_uow.Object), KurinDirectories.TagsOver(_uow.Object)));

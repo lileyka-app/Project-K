@@ -55,12 +55,12 @@ public class ChangeAgendaTargetStatusHandlerTests
         _uow.Setup(u => u.AgendaItems).Returns(_agendaRepo.Object);
         _agendaRepo.Setup(r => r.GetByKeyWithAssignmentsAsync(_item.AgendaItemKey, It.IsAny<CancellationToken>())).ReturnsAsync(_item);
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
-        _people.Setup(d => d.GetPeopleInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(
+        _people.Setup(d => d.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             KurinPeople.Of(_hurtkovyi, _hurtkovyiUser, _kurinKey, _groupKey, "Богдан", "Гончар", "b@x", null),
             KurinPeople.Of(_youth, Guid.NewGuid(), _kurinKey, _groupKey, "Марта", "Мельник", "m@x", null)
         ]);
-        _people.Setup(d => d.GetPeopleInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync(
+        _people.Setup(d => d.GetMembersInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             KurinPeople.Of(_hurtkovyi, _hurtkovyiUser, _kurinKey, _groupKey, "Богдан", "Гончар", "b@x", null),
             KurinPeople.Of(_youth, Guid.NewGuid(), _kurinKey, _groupKey, "Марта", "Мельник", "m@x", null)

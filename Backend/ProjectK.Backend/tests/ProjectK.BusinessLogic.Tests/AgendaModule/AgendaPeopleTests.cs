@@ -41,7 +41,7 @@ public sealed class AgendaPeopleTests
         var shared = Target(AgendaTargetType.Group, groupShared);
         shared.StatusChangedByUserKey = mover;
 
-        var selection = AgendaPeopleRules.ToLabel([
+        var selection = AgendaMemberSelectionRules.ToLabel([
             Item(author, Target(AgendaTargetType.Member, member), shared, Target(AgendaTargetType.Group, groupPerMember, AgendaCompletionMode.PerMember))
         ]);
 
@@ -54,7 +54,7 @@ public sealed class AgendaPeopleTests
     [Fact]
     public void ToLabel_NeedsEveryone_WhenTheWholeKurinIsDoneEachOnTheirOwn()
     {
-        var selection = AgendaPeopleRules.ToLabel([Item(Guid.NewGuid(), Target(AgendaTargetType.Kurin, Kurin, AgendaCompletionMode.PerMember))]);
+        var selection = AgendaMemberSelectionRules.ToLabel([Item(Guid.NewGuid(), Target(AgendaTargetType.Kurin, Kurin, AgendaCompletionMode.PerMember))]);
 
         selection.Should().BeNull();
     }
@@ -64,7 +64,7 @@ public sealed class AgendaPeopleTests
     {
         var author = Guid.NewGuid();
 
-        var selection = AgendaPeopleRules.ToLabel([Item(author, Target(AgendaTargetType.Kurin, Kurin))]);
+        var selection = AgendaMemberSelectionRules.ToLabel([Item(author, Target(AgendaTargetType.Kurin, Kurin))]);
 
         selection.Should().NotBeNull();
         selection!.MemberKeys.Should().BeEmpty();
@@ -78,8 +78,8 @@ public sealed class AgendaPeopleTests
         var member = Guid.NewGuid();
         var group = Guid.NewGuid();
 
-        var some = AgendaPeopleRules.ToNotify(Item(Guid.NewGuid(), Target(AgendaTargetType.Member, member), Target(AgendaTargetType.Group, group)));
-        var everyone = AgendaPeopleRules.ToNotify(Item(Guid.NewGuid(), Target(AgendaTargetType.Group, group), Target(AgendaTargetType.Kurin, Kurin)));
+        var some = AgendaMemberSelectionRules.ToNotify(Item(Guid.NewGuid(), Target(AgendaTargetType.Member, member), Target(AgendaTargetType.Group, group)));
+        var everyone = AgendaMemberSelectionRules.ToNotify(Item(Guid.NewGuid(), Target(AgendaTargetType.Group, group), Target(AgendaTargetType.Kurin, Kurin)));
 
         some.Should().NotBeNull();
         some!.MemberKeys.Should().Equal(member);
@@ -92,15 +92,15 @@ public sealed class AgendaPeopleTests
     public async Task ReadAsync_AsksForTheSelection_AndForTheKurinOnlyWithoutOne()
     {
         var directory = new Mock<IMembershipDirectory>();
-        directory.Setup(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        directory.Setup(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        directory.Setup(d => d.GetMembersInKurinAsync(Kurin, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        directory.Setup(d => d.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var selection = new MemberSelectionModel([Guid.NewGuid()], [], []);
 
-        await directory.Object.ReadPeopleAsync(Kurin, selection, CancellationToken.None);
-        directory.Verify(d => d.GetPeopleInKurinAsync(Kurin, selection, It.IsAny<CancellationToken>()), Times.Once);
-        directory.Verify(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>()), Times.Never);
+        await directory.Object.ReadMembersAsync(Kurin, selection, CancellationToken.None);
+        directory.Verify(d => d.GetMembersInKurinAsync(Kurin, selection, It.IsAny<CancellationToken>()), Times.Once);
+        directory.Verify(d => d.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>()), Times.Never);
 
-        await directory.Object.ReadPeopleAsync(Kurin, null, CancellationToken.None);
-        directory.Verify(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>()), Times.Once);
+        await directory.Object.ReadMembersAsync(Kurin, null, CancellationToken.None);
+        directory.Verify(d => d.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>()), Times.Once);
     }
 }

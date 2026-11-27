@@ -14,7 +14,7 @@ public sealed record KurinScoreDto
     public required bool HasGroups { get; init; }
 
     /// <summary>Each person's points, best first; filled only where the kurin has no гуртки.</summary>
-    public required IReadOnlyList<ScorePersonRowDto> People { get; init; }
+    public required IReadOnlyList<ScoreMemberRowDto> People { get; init; }
 
     public required KurinScoreViewerDto Viewer { get; init; }
 }

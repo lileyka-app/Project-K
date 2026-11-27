@@ -167,7 +167,7 @@ public class ProgressTrailTests
         journal.Entries.Add(Entry(waiting.BadgeProgressKey, AuditActionRules.Badge.Submitted, null, "Submitted", 0, "прошу"));
 
         var members = new Mock<IMembershipDirectory>();
-        members.Setup(x => x.GetPeopleInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(
+        members.Setup(x => x.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             KurinPeople.Of(_memberKey, null, _kurinKey, null, "Олесь", "Юнак", "", null),
             KurinPeople.Of(otherMember, null, _kurinKey, null, "Петро", "Юнак", "", null)

@@ -39,10 +39,10 @@ public class UpdateAgendaItemHandlerTests
     public UpdateAgendaItemHandlerTests()
     {
         _uow.Setup(u => u.AgendaItems).Returns(_agendaRepo.Object);
-        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPersonModel>());
-        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPersonModel>());
+        _people.Setup(r => r.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<KurinMemberModel>());
+        _people.Setup(r => r.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<KurinMemberModel>());
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
         _access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AgendaViewerContextModel(_kurinKey, Guid.NewGuid(), null, null, Array.Empty<Guid>(), Array.Empty<Guid>(), true, true));

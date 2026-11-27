@@ -66,7 +66,7 @@ public interface IMemberModule
     /// <summary>
     /// These people, in one read, whether or not they still stand in any kurin. For naming someone a
     /// kurin's records still hold after they left it; who stands in a kurin now is the kurin's to say
-    /// (<c>IMembershipDirectory.GetPeopleInKurinAsync</c>).
+    /// (<c>IMembershipDirectory.GetMembersInKurinAsync</c>).
     /// </summary>
     Task<IReadOnlyCollection<MemberSummaryModel>> GetByKeysAsync(
         IReadOnlyCollection<Guid> memberKeys,

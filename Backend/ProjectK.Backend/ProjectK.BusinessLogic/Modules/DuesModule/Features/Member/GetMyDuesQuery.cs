@@ -37,7 +37,7 @@ internal sealed class GetMyDuesQueryHandler : IRequestHandler<GetMyDuesQuery, Se
 
     public async Task<ServiceResult<IReadOnlyList<MyDuesDto>>> Handle(GetMyDuesQuery request, CancellationToken cancellationToken)
     {
-        var me = await _me.ReadPersonAsync(cancellationToken);
+        var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
             return DuesErrors.NoMember<IReadOnlyList<MyDuesDto>>();

@@ -36,10 +36,10 @@ public class CreateAgendaItemHandlerTests
     public CreateAgendaItemHandlerTests()
     {
         _uow.Setup(u => u.AgendaItems).Returns(_agendaRepo.Object);
-        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPersonModel>());
-        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPersonModel>());
+        _people.Setup(r => r.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<KurinMemberModel>());
+        _people.Setup(r => r.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<KurinMemberModel>());
         _uow.Setup(u => u.Groups).Returns(Mock.Of<IGroupRepository>());
         _access.Setup(a => a.CanAuthorAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _journal = new JournalRecorder(_currentUser.Object);
@@ -92,7 +92,7 @@ public class CreateAgendaItemHandlerTests
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetAllAsync(kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([group]);
         _uow.Setup(u => u.Groups).Returns(groups.Object);
-        _people.Setup(r => r.GetPeopleInKurinAsync(kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
+        _people.Setup(r => r.GetMembersInKurinAsync(kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([KurinPeople.Of(memberKey, null, kurinKey, null, "Олесь", "Юнак", "o@x", null)]);
         _currentUser.Setup(c => c.UserId).Returns(Guid.NewGuid());
         _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetRequest>(), It.IsAny<CancellationToken>()))

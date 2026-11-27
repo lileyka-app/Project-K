@@ -37,8 +37,8 @@ public class GetAgendaResponsesHandlerTests
         _uow.Setup(u => u.AgendaCategories).Returns(_categories.Object);
         _currentUser.Setup(c => c.UserId).Returns(_userKey);
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
-        _people.Setup(m => m.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinPersonModel>());
-        _people.Setup(m => m.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinPersonModel>());
+        _people.Setup(m => m.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinMemberModel>());
+        _people.Setup(m => m.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinMemberModel>());
         _responses.Setup(r => r.GetForItemAsync(It.IsAny<Guid>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<AgendaResponse>());
         _handler = new GetAgendaResponsesQueryHandler(_uow.Object, _people.Object, _access.Object, _currentUser.Object, Mock.Of<IKraiModule>());
     }

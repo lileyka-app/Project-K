@@ -98,7 +98,7 @@ internal sealed class SubmitKurinBranchRequestCommandHandler
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var requester = await _userManager.FindByIdAsync(userKey.ToString());
-        var requesterName = requester is null ? null : PersonRules.FirstLast(requester.FirstName, requester.LastName);
+        var requesterName = requester is null ? null : NameRules.FirstLast(requester.FirstName, requester.LastName);
         var current = KurinBranchRules.DescribeSenior(kurin.Numbering);
         await _events.PublishAsync(
             new KurinBranchRequestSubmitted(

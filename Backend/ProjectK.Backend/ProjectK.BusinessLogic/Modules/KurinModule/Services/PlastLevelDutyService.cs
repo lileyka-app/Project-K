@@ -31,7 +31,7 @@ internal sealed class PlastLevelDutyService
             return [];
         }
 
-        var people = (await _memberships.GetPeopleInKurinAsync(viewer.KurinKey, cancellationToken))
+        var people = (await _memberships.GetMembersInKurinAsync(viewer.KurinKey, cancellationToken))
             .Where(person => person.MemberKey != viewer.Agenda.ViewerMemberKey
                 && (person.UserKey is null || person.UserKey != viewer.Agenda.ViewerUserKey))
             .GroupBy(person => person.MemberKey)

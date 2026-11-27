@@ -15,5 +15,5 @@ public sealed record MemberCardModel(
     string LastName,
     string? ProfilePhotoBlobName)
 {
-    public string FullName => PersonRules.FirstLast(FirstName, LastName);
+    public string FullName => NameRules.FirstLast(FirstName, LastName);
 }

@@ -17,7 +17,7 @@ public partial class DemoDataSeeder
         "Показав на сходинах", "Здав на таборі", "Перевірив на мандрівці", "Підтверджено на вишколі", null!
     };
 
-    private void SeedProgress(IReadOnlyList<Person> youth, IReadOnlyDictionary<Guid, Person> mentors, Person zvyazkovyi, Guid kurinKey)
+    private void SeedProgress(IReadOnlyList<DemoMember> youth, IReadOnlyDictionary<Guid, DemoMember> mentors, DemoMember zvyazkovyi, Guid kurinKey)
     {
         var probes = _catalog.GetCatalogProbes();
         var badgeIds = _catalog.GetBadgeIds();
@@ -42,7 +42,7 @@ public partial class DemoDataSeeder
         }
     }
 
-    private void SeedProbesFor(Person person, IReadOnlyList<CatalogProbeModel> probes, Person mentor, Person zvyazkovyi, Guid kurinKey)
+    private void SeedProbesFor(DemoMember person, IReadOnlyList<CatalogProbeModel> probes, DemoMember mentor, DemoMember zvyazkovyi, Guid kurinKey)
     {
         switch (person.Level)
         {
@@ -92,13 +92,13 @@ public partial class DemoDataSeeder
     /// <paramref name="window"/> replaces «the last year and a half up to a few days ago».
     /// </summary>
     private void SignPoints(
-        Person person,
+        DemoMember person,
         CatalogProbeModel probe,
         double fraction,
-        Person mentor,
+        DemoMember mentor,
         Guid kurinKey,
         ProbeProgressStatus status,
-        Person? verifier,
+        DemoMember? verifier,
         (DateTime From, DateTime To)? window = null)
     {
         var total = probe.PointIds.Count;
@@ -174,9 +174,9 @@ public partial class DemoDataSeeder
     }
 
     private void SeedBadgesFor(
-        Person person,
+        DemoMember person,
         IReadOnlyList<string> badgeIds,
-        Person mentor,
+        DemoMember mentor,
         Guid kurinKey,
         bool awaitingReview,
         bool refused,
@@ -276,7 +276,7 @@ public partial class DemoDataSeeder
         }
     }
 
-    private void AddSubmittedEntry(BadgeProgress progress, Person person, DateTime submittedAt, string? note = null) =>
+    private void AddSubmittedEntry(BadgeProgress progress, DemoMember person, DateTime submittedAt, string? note = null) =>
         AddJournalEntry(
             person, progress.KurinKey, AuditArea.Badge, AuditActionRules.Badge.Submitted, progress.BadgeProgressKey, _catalog.GetBadgeTitle(progress.BadgeId),
             null, BadgeProgressStatus.Submitted, person, SystemRoleRules.Member, submittedAt, note);

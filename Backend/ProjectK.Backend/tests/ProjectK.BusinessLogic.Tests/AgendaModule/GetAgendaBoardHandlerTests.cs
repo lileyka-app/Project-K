@@ -50,8 +50,8 @@ public class GetAgendaBoardHandlerTests
         uow.SetupGet(u => u.AgendaCategories).Returns(categories.Object);
 
         var members = new Mock<IMembershipDirectory>();
-        members.Setup(m => m.GetPeopleInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        members.Setup(m => m.GetPeopleInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        members.Setup(m => m.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        members.Setup(m => m.GetMembersInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         var access = new Mock<IAgendaAccessService>();
         access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))

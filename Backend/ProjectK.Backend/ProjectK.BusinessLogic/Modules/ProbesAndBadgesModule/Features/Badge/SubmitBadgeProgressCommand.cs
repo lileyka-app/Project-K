@@ -77,7 +77,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
         // being theirs, and a new one is turned away as not offered rather than as nobody's.
         var member = await _memberships.FindInYouthKurinAsync(request.MemberKey, cancellationToken)
             ?? (await _members.FindAsync(request.MemberKey, cancellationToken) is { } person
-                ? new KurinPersonModel(person, Guid.Empty, null)
+                ? new KurinMemberModel(person, Guid.Empty, null)
                 : null);
         if (member is null)
         {
@@ -167,7 +167,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
     }
 
     private async Task PublishSubmittedAsync(
-        KurinPersonModel member,
+        KurinMemberModel member,
         BadgeProgress progress,
         CancellationToken cancellationToken)
     {

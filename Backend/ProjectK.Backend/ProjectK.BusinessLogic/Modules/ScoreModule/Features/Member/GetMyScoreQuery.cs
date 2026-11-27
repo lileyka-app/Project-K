@@ -36,7 +36,7 @@ internal sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, 
 
     public async Task<ServiceResult<IReadOnlyList<MyScoreDto>>> Handle(GetMyScoreQuery request, CancellationToken cancellationToken)
     {
-        var me = await _me.ReadPersonAsync(cancellationToken);
+        var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
             return ScoreErrors.NoMember<IReadOnlyList<MyScoreDto>>();
@@ -60,7 +60,7 @@ internal sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, 
             var groupKey = membership.GroupKey!.Value;
             var table = book.Ledger.Groups(resolved.Period, book.GroupNames.Keys);
             var place = table.ToList().FindIndex(t => t.GroupKey == groupKey);
-            var mine = book.Ledger.People(resolved.Period).FirstOrDefault(p => p.MembershipKey == membership.MembershipKey);
+            var mine = book.Ledger.Members(resolved.Period).FirstOrDefault(p => p.MembershipKey == membership.MembershipKey);
 
             rows.Add(new MyScoreDto
             {

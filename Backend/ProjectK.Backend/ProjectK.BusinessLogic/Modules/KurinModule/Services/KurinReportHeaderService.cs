@@ -34,7 +34,7 @@ internal sealed class KurinReportHeaderService
     {
         if (_currentUser.UserId is Guid userKey && usersByKey.TryGetValue(userKey, out var user))
         {
-            var fullName = PersonRules.FirstLast(user.FirstName, user.LastName);
+            var fullName = NameRules.FirstLast(user.FirstName, user.LastName);
             return string.IsNullOrWhiteSpace(fullName) ? user.Email ?? user.UserName ?? user.Id.ToString() : fullName;
         }
 

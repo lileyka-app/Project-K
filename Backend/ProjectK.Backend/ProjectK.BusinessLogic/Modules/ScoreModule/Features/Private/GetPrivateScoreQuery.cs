@@ -44,11 +44,11 @@ internal sealed class GetPrivateScoreQueryHandler : IRequestHandler<GetPrivateSc
         var entries = (await _score.PrivateScoreEntries.GetForKurinAsync(request.KurinKey, cancellationToken))
             .Where(e => resolved.Period.Contains(e.OccurredOn))
             .ToList();
-        var publicTotals = book.Ledger.People(resolved.Period).ToDictionary(p => p.MembershipKey, p => p.Total);
+        var publicTotals = book.Ledger.Members(resolved.Period).ToDictionary(p => p.MembershipKey, p => p.Total);
         var byPerson = entries.ToLookup(e => e.MembershipKey);
 
         var people = book.CurrentYouths()
-            .Select(y => new PrivateScorePersonDto
+            .Select(y => new PrivateScoreMemberDto
             {
                 MembershipKey = y.Membership.MembershipKey,
                 MemberKey = y.Membership.MemberKey,

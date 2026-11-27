@@ -26,7 +26,7 @@ internal sealed class BadgeDutyService
             return [];
         }
 
-        var people = (await _memberships.GetPeopleInKurinAsync(viewer.KurinKey, cancellationToken))
+        var people = (await _memberships.GetMembersInKurinAsync(viewer.KurinKey, cancellationToken))
             .Where(p => rights.ForGroup(ResourceType.BadgeProgress, ResourceAction.Update, p.GroupKey))
             .Select(p => p.MemberKey)
             .ToList();

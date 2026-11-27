@@ -1,7 +1,7 @@
 namespace ProjectK.Common.Dtos.ScoreModule;
 
 /// <summary>One youth as the КВ sees them: the public points as the ground, the private ones on top.</summary>
-public sealed record PrivateScorePersonDto
+public sealed record PrivateScoreMemberDto
 {
     public required Guid MembershipKey { get; init; }
     public required Guid MemberKey { get; init; }

@@ -25,7 +25,7 @@ internal sealed class AgendaRosterService
     public async Task<AgendaRosterModel> LoadAsync(Guid kurinKey, IEnumerable<AgendaItem> items, CancellationToken cancellationToken)
     {
         var list = items as IReadOnlyCollection<AgendaItem> ?? items.ToList();
-        var members = await _memberships.ReadPeopleAsync(kurinKey, AgendaPeopleRules.ToLabel(list), cancellationToken);
+        var members = await _memberships.ReadMembersAsync(kurinKey, AgendaMemberSelectionRules.ToLabel(list), cancellationToken);
         return await LoadAsync(members.GroupBy(m => m.MemberKey).ToDictionary(g => g.Key, g => g.First().GroupKey), list, cancellationToken);
     }
 

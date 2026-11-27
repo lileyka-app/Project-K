@@ -80,7 +80,7 @@ internal sealed class ReauthenticationService : IReauthentication
 
     private static string? NameOf(AppUser user)
     {
-        var name = PersonRules.FirstLast(user.FirstName, user.LastName);
+        var name = NameRules.FirstLast(user.FirstName, user.LastName);
         return name.Length > 0 ? name : null;
     }
 }

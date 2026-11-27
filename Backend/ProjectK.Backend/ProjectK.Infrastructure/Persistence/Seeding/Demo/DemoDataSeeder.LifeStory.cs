@@ -22,8 +22,8 @@ public partial class DemoDataSeeder
         Guid youthKurinKey,
         Group vedmedi,
         Leadership youthKurinLeadership,
-        Person mentor,
-        Person zvyazkovyi,
+        DemoMember mentor,
+        DemoMember zvyazkovyi,
         CancellationToken cancellationToken)
     {
         var storozhi = await _dbContext.Kurins.FirstAsync(k => k.NamedAfter == "Сторожі Горган", cancellationToken);
@@ -35,7 +35,7 @@ public partial class DemoDataSeeder
         var member = await DataSeeder.EnsureMemberAsync(
             _dbContext,
             _userManager,
-            new DataSeeder.SeededPerson(LifeStoryEmail, "Андрій", "Тарасович", "Козак", youthKurinKey, vedmedi.GroupKey, NextPhone(), new DateOnly(2004, 5, 14), MembershipKind.Youth, joined),
+            new DataSeeder.SeededMember(LifeStoryEmail, "Андрій", "Тарасович", "Козак", youthKurinKey, vedmedi.GroupKey, NextPhone(), new DateOnly(2004, 5, 14), MembershipKind.Youth, joined),
             cancellationToken);
 
         var youth = await _dbContext.Memberships.FirstAsync(ms => ms.MemberKey == member.MemberKey && ms.KurinKey == youthKurinKey, cancellationToken);
@@ -66,7 +66,7 @@ public partial class DemoDataSeeder
 
         // His youth ended in 2022: each probe closes before the ступінь it leads to, and every вмілість
         // falls inside his years in kurin 1, not «a few days ago» like a current youth's.
-        var person = new Person(member, vedmedi.GroupKey, joined, 22) { Level = PlastLevel.Skob };
+        var person = new DemoMember(member, vedmedi.GroupKey, joined, 22) { Level = PlastLevel.Skob };
         var probes = _catalog.GetCatalogProbes();
         if (probes.Count > 0)
         {

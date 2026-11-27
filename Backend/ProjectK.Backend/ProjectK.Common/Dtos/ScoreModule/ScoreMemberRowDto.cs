@@ -2,7 +2,7 @@ using ProjectK.Common.Enums.ScoreModule;
 
 namespace ProjectK.Common.Dtos.ScoreModule;
 
-public sealed record ScorePersonRowDto
+public sealed record ScoreMemberRowDto
 {
     public required Guid MembershipKey { get; init; }
     public required Guid MemberKey { get; init; }

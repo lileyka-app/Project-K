@@ -70,7 +70,7 @@ internal sealed class GetAgendaResponsesQueryHandler : IRequestHandler<GetAgenda
         }
 
         var responses = await _uow.AgendaResponses.GetForItemAsync(item.AgendaItemKey, occurrenceKey, cancellationToken);
-        var names = AgendaCreatorRules.FromMembers((await _memberships.GetPeopleInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
+        var names = AgendaCreatorRules.FromMembers((await _memberships.GetMembersInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
 
         int? capacity = null;
         var waitlistEnabled = false;

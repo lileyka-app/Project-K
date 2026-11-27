@@ -64,7 +64,7 @@ public class GetMyDutiesQueryTests
     private readonly List<DismissedDuty> _dismissed = [];
     private readonly List<DuesEntry> _duesEntries = [];
     private int _submittedBadges;
-    private readonly List<KurinPersonModel> _people = [];
+    private readonly List<KurinMemberModel> _people = [];
     private readonly List<WaitingLevelModel> _waitingLevels = [];
 
     public GetMyDutiesQueryTests()
@@ -116,7 +116,7 @@ public class GetMyDutiesQueryTests
         var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new MemberSummaryModel(Person, User, "Тарас", "Чупринка", "t@x", null));
-        memberships.Setup(m => m.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
+        memberships.Setup(m => m.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
         members.Setup(m => m.GetWaitingLevelsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> keys, CancellationToken _) => _waitingLevels.Where(l => keys.Contains(l.MemberKey)).ToList());
         var offices = new Mock<IOfficeDirectory>();

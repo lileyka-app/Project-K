@@ -4,10 +4,10 @@ using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AuditModule;
 using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Rules.AuditModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.AuditModule;
 using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.AuditModule;
 
@@ -77,7 +77,7 @@ public class KurinAuditTests
 
         // Two entries, one lookup of each: the actor and the subject are worked out once a request.
         journal.People.Verify(x => x.FindByAccountAsync(_actorUserKey, It.IsAny<CancellationToken>()), Times.Once);
-        journal.Placements.Verify(x => x.GetPeopleInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()), Times.Once);
+        journal.Placements.Verify(x => x.GetMembersInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

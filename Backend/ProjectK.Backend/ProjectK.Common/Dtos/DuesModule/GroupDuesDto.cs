@@ -35,7 +35,7 @@ public sealed record GroupDuesDto
     public required DuesHandoverDto Handover { get; init; }
 
     /// <summary>Everyone in the kurin, for "who collected" and the like.</summary>
-    public required IReadOnlyList<DuesPersonDto> People { get; init; }
+    public required IReadOnlyList<DuesMemberDto> People { get; init; }
 
     public required DuesViewerDto Viewer { get; init; }
 }

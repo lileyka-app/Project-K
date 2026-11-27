@@ -151,7 +151,7 @@ public static class AgendaCompletionRules
             return assignment.Status;
         }
 
-        var people = roster.PeopleIn(assignment);
+        var people = roster.MembersIn(assignment);
         if (people.Count == 0)
         {
             return AgendaItemStatus.Todo;

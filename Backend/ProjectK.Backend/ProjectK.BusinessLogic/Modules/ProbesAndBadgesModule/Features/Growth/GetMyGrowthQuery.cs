@@ -44,7 +44,7 @@ internal sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery
 
     public async Task<ServiceResult<MyGrowthDto>> Handle(GetMyGrowthQuery request, CancellationToken cancellationToken)
     {
-        var me = await _me.ReadPersonAsync(cancellationToken);
+        var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
             return ProbesAndBadgesErrors.NoMember<MyGrowthDto>();

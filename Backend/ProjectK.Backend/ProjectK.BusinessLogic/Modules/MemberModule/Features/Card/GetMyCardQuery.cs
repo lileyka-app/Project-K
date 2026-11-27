@@ -24,7 +24,7 @@ internal sealed class GetMyCardQueryHandler : IRequestHandler<GetMyCardQuery, Se
 
     public async Task<ServiceResult<MyCardDto>> Handle(GetMyCardQuery request, CancellationToken cancellationToken)
     {
-        var me = await _me.ReadPersonAsync(cancellationToken);
+        var me = await _me.ReadMemberAsync(cancellationToken);
         return me is null
             ? MemberErrors.NoMember<MyCardDto>()
             : new ServiceResult<MyCardDto>(ResultType.Success, await _cards.MineAsync(me.Person.MemberKey, cancellationToken));

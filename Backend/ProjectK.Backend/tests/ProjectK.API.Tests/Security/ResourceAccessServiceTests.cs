@@ -561,7 +561,7 @@ public class ResourceAccessServiceTests
         public void Owner(ResourceType resourceType, Guid resourceKey, Guid accountKey)
         {
             ScopeReader
-                .Setup(x => x.GetPersonAccountKeyAsync(resourceType, resourceKey, It.IsAny<CancellationToken>()))
+                .Setup(x => x.GetMemberAccountKeyAsync(resourceType, resourceKey, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(accountKey);
         }
 

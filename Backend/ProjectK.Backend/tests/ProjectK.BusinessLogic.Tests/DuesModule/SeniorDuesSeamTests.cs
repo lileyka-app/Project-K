@@ -77,7 +77,7 @@ public class SeniorDuesSeamTests
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(m => m.GetInKurinAsync(KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([Membership]);
         var members = new Mock<IMemberModule>();
-        memberships.Setup(m => m.GetPeopleInKurinAsync(KurinKey, It.IsAny<CancellationToken>()))
+        memberships.Setup(m => m.GetMembersInKurinAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([KurinPeople.Of(MemberKey, Guid.NewGuid(), Guid.Empty, null, "Ірина", "Коваль", "i@example.org", null)]);
         return await new DuesNameService(memberships.Object, members.Object).LoadAsync(KurinKey, CancellationToken.None);
     }

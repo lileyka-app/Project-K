@@ -141,7 +141,7 @@ internal sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQue
                 Received = handover.Received,
                 Outstanding = handover.Outstanding
             },
-            People = names.People,
+            People = names.Members,
             Viewer = new DuesViewerDto { CanKeep = canKeep.IsAllowed, CanVerify = canVerify.IsAllowed, CanSetKurinRates = canSetKurinRates.IsAllowed }
         });
     }

@@ -48,7 +48,7 @@ internal sealed class CurrentMemberService : ICurrentMember
             ? (await FindAsync(cancellationToken))?.MemberKey
             : null;
 
-    public async Task<CurrentPersonModel?> ReadPersonAsync(CancellationToken cancellationToken = default)
+    public async Task<CurrentMemberModel?> ReadMemberAsync(CancellationToken cancellationToken = default)
     {
         if (UserKey is not { } userKey || await FindAsync(cancellationToken) is not { } person)
         {
@@ -61,7 +61,7 @@ internal sealed class CurrentMemberService : ICurrentMember
             .ToList();
         var born = await _members.GetDateOfBirthAsync(person.MemberKey, cancellationToken);
 
-        return new CurrentPersonModel(userKey, person, levels, memberships, born);
+        return new CurrentMemberModel(userKey, person, levels, memberships, born);
     }
 
     /// <inheritdoc />

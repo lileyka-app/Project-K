@@ -42,7 +42,7 @@ internal sealed class RosterRow
     /// <summary>Dates of other ступені the file happened to carry.</summary>
     public Dictionary<PlastLevel, DateOnly> LevelDates { get; } = [];
 
-    public string DisplayName => PersonRules.SurnameFirst(LastName, FirstName);
+    public string DisplayName => NameRules.SurnameFirst(LastName, FirstName);
 
     /// <summary>
     /// Why this row cannot be imported, or null when it can. The required set is IMPORT-01's:

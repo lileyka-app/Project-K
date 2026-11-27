@@ -303,7 +303,7 @@ public class KurinPolicyEnforcementTests
         var inGroup = Guid.NewGuid();
         var inOtherGroup = Guid.NewGuid();
         var members = new Mock<IMembershipDirectory>();
-        members.Setup(x => x.GetPeopleInKurinAsync(_access.KurinKey, It.IsAny<CancellationToken>()))
+        members.Setup(x => x.GetMembersInKurinAsync(_access.KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
                 KurinPeople.Of(inGroup, null, _access.KurinKey, _access.GroupKey, "Ivan", "Led", "", null),

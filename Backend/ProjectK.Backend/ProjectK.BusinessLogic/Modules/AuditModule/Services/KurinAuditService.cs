@@ -90,10 +90,10 @@ internal sealed class KurinAuditService
             return known;
         }
 
-        KurinPersonModel? standing = null;
+        KurinMemberModel? standing = null;
         if (kurinKey is { } inKurin)
         {
-            var found = await _memberships.GetPeopleInKurinAsync(inKurin, new MemberSelectionModel([memberKey], [], []), cancellationToken);
+            var found = await _memberships.GetMembersInKurinAsync(inKurin, new MemberSelectionModel([memberKey], [], []), cancellationToken);
             standing = found.FirstOrDefault(member => member.MemberKey == memberKey);
         }
 

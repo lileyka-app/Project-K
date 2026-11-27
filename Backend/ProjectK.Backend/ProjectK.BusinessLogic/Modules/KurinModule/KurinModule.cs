@@ -109,22 +109,22 @@ internal sealed class KurinModule : IKurinModule
     public Task<IReadOnlyCollection<Guid>> GetCurrentKurinKeysForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
         _memberships.GetCurrentKurinKeysForMemberAsync(memberKey, cancellationToken);
 
-    public Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _memberships.GetPeopleInKurinAsync(kurinKey, cancellationToken);
+    public Task<IReadOnlyCollection<KurinMemberModel>> GetMembersInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
+        _memberships.GetMembersInKurinAsync(kurinKey, cancellationToken);
 
-    public Task<IReadOnlyCollection<KurinPersonModel>> GetPeopleInKurinAsync(Guid kurinKey, MemberSelectionModel selection, CancellationToken cancellationToken = default) =>
-        _memberships.GetPeopleInKurinAsync(kurinKey, selection, cancellationToken);
+    public Task<IReadOnlyCollection<KurinMemberModel>> GetMembersInKurinAsync(Guid kurinKey, MemberSelectionModel selection, CancellationToken cancellationToken = default) =>
+        _memberships.GetMembersInKurinAsync(kurinKey, selection, cancellationToken);
 
-    public Task<KurinPersonModel?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
+    public Task<KurinMemberModel?> FindInLatestKurinAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
         _memberships.FindInLatestKurinAsync(memberKey, cancellationToken);
 
-    public Task<KurinPersonModel?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
+    public Task<KurinMemberModel?> FindInYouthKurinAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
         _memberships.FindInYouthKurinAsync(memberKey, cancellationToken);
 
-    public Task<KurinPersonModel?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default) =>
+    public Task<KurinMemberModel?> FindInLatestKurinByAccountAsync(Guid userKey, CancellationToken cancellationToken = default) =>
         _memberships.FindInLatestKurinByAccountAsync(userKey, cancellationToken);
 
-    public Task<KurinPersonModel?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default) =>
+    public Task<KurinMemberModel?> FindInKurinByAccountAsync(Guid userKey, Guid kurinKey, CancellationToken cancellationToken = default) =>
         _memberships.FindInKurinByAccountAsync(userKey, kurinKey, cancellationToken);
 
     public Task<IReadOnlyCollection<Guid>> GetKurinKeysForAccountAsync(Guid userKey, CancellationToken cancellationToken = default) =>

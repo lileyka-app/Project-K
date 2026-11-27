@@ -96,7 +96,7 @@ public sealed class ResourceAccessPartsTests
     {
         var guard = new SeniorYouthRecordService(ScopeFacts.Reader(_reader.Object), Scopes());
         _reader.Setup(r => r.GetOpenMembershipBranchesAsync(ResourceType.Member, _resourceKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
-        _reader.Setup(r => r.GetPersonAccountKeyAsync(ResourceType.Member, _resourceKey, It.IsAny<CancellationToken>())).ReturnsAsync(_userKey);
+        _reader.Setup(r => r.GetMemberAccountKeyAsync(ResourceType.Member, _resourceKey, It.IsAny<CancellationToken>())).ReturnsAsync(_userKey);
 
         (await guard.RefusalAsync(ResourceType.Member, AccessScope.Own, ResourceType.Member, _resourceKey, ownerMayChange: true, default))
             .Should().BeNull();

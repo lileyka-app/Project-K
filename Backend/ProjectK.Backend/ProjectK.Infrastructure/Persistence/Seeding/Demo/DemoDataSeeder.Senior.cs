@@ -290,7 +290,7 @@ public partial class DemoDataSeeder
         var member = await DataSeeder.EnsureMemberAsync(
             _dbContext,
             _userManager,
-            new DataSeeder.SeededPerson(email, firstName, null, lastName, kurinKey, null, NextPhone(), new DateOnly(birthYear, 5, 12), MembershipKind.Staff, _now.AddYears(-6)),
+            new DataSeeder.SeededMember(email, firstName, null, lastName, kurinKey, null, NextPhone(), new DateOnly(birthYear, 5, 12), MembershipKind.Staff, _now.AddYears(-6)),
             cancellationToken);
 
         var kv = await EnsureLeadershipAsync(LeadershipType.KV, kurinKey, null, new DateOnly(2023, 9, 1), cancellationToken);
@@ -303,7 +303,7 @@ public partial class DemoDataSeeder
         return await DataSeeder.EnsureMemberAsync(
             _dbContext,
             _userManager,
-            new DataSeeder.SeededPerson(email, firstName, null, lastName, kurinKey, null, NextPhone(), new DateOnly(birthYear, 2, 3), MembershipKind.Youth, _now.AddYears(-4)),
+            new DataSeeder.SeededMember(email, firstName, null, lastName, kurinKey, null, NextPhone(), new DateOnly(birthYear, 2, 3), MembershipKind.Youth, _now.AddYears(-4)),
             cancellationToken);
     }
 }

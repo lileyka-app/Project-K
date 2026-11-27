@@ -19,9 +19,9 @@ public partial class DemoDataSeeder
     private void SeedScore(
         Guid kurinKey,
         IReadOnlyDictionary<string, Group> groups,
-        IReadOnlyList<Person> youth,
-        IReadOnlyDictionary<Guid, Person> mentors,
-        Person zvyazkovyi,
+        IReadOnlyList<DemoMember> youth,
+        IReadOnlyDictionary<Guid, DemoMember> mentors,
+        DemoMember zvyazkovyi,
         IReadOnlyDictionary<Guid, Guid> memberships)
     {
         var today = DateOnly.FromDateTime(_now);

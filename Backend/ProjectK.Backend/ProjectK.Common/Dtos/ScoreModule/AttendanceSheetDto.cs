@@ -18,7 +18,7 @@ public sealed record AttendanceSheetDto
     public required int AttendancePoints { get; init; }
     /// <summary>Whether the event has a rate of its own, over its group's.</summary>
     public required bool HasOwnRate { get; init; }
-    public required IReadOnlyList<SheetPersonDto> People { get; init; }
+    public required IReadOnlyList<SheetMemberDto> People { get; init; }
     public required IReadOnlyList<SheetGroupDto> Groups { get; init; }
     public required IReadOnlyList<ScoreItemDto> Items { get; init; }
     public required bool CanManage { get; init; }

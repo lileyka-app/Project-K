@@ -17,12 +17,12 @@ namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 /// </summary>
 internal sealed class JournalRecorder : IKurinAuditRepository
 {
-    private readonly List<KurinPersonModel> _people = [];
+    private readonly List<KurinMemberModel> _people = [];
     private readonly Mock<IUnitOfWork> _reader = new();
 
     public JournalRecorder(ICurrentUserContext user, CurrentMemberService? actors = null)
     {
-        Placements.Setup(x => x.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
+        Placements.Setup(x => x.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid kurinKey, MemberSelectionModel selection, CancellationToken _) =>
                 _people.Where(p => p.KurinKey == kurinKey && selection.MemberKeys.Contains(p.MemberKey)).ToList());
         Placements.Setup(x => x.FindInLatestKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))

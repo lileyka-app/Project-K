@@ -89,14 +89,14 @@ internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistr
 
         // A senior kurin has no гуртки, so nobody in it is a виховник: one sheet of its члени.
         var sheets = KurinBranchSetRules.IsSenior(kurin.Branch)
-            ? new List<SheetTableModel> { People("Члени", chosen, people, tagNames), Tally(kurin.Branch, people) }
+            ? new List<SheetTableModel> { Members("Члени", chosen, people, tagNames), Tally(kurin.Branch, people) }
             : new List<SheetTableModel>
             {
-                People("Юнаки", chosen, youth, tagNames),
+                Members("Юнаки", chosen, youth, tagNames),
                 // The виховник's own гурток column is dropped: it says where they are placed, which
                 // for a виховник is usually nowhere. What is wanted is where they are закріплені,
                 // and that column is forced in whether or not the screen had it turned on.
-                People("Впорядники", Staffwise(chosen), staff, tagNames),
+                Members("Впорядники", Staffwise(chosen), staff, tagNames),
                 Tally(kurin.Branch, youth)
             };
 
@@ -109,7 +109,7 @@ internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistr
     }
 
     /// <summary>One sheet of people, in the columns asked for, name first.</summary>
-    private static SheetTableModel People(
+    private static SheetTableModel Members(
         string name,
         IReadOnlyList<string> columnIds,
         IReadOnlyList<MemberDto> people,
@@ -168,5 +168,5 @@ internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistr
     }
 
     private static string FullName(MemberDto member)
-        => PersonRules.SurnameFirst(member.LastName, member.FirstName, member.MiddleName);
+        => NameRules.SurnameFirst(member.LastName, member.FirstName, member.MiddleName);
 }

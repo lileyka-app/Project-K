@@ -51,9 +51,9 @@ public partial class DemoDataSeeder
         return leadership;
     }
 
-    private static Dictionary<LeadershipRole, Person> SeatOffices(Leadership leadership, IReadOnlyList<Person> people, LeadershipRole[] offices, DateOnly since)
+    private static Dictionary<LeadershipRole, DemoMember> SeatOffices(Leadership leadership, IReadOnlyList<DemoMember> people, LeadershipRole[] offices, DateOnly since)
     {
-        var holders = new Dictionary<LeadershipRole, Person>();
+        var holders = new Dictionary<LeadershipRole, DemoMember>();
         for (var i = 0; i < people.Count && i < offices.Length; i++)
         {
             SeatOffice(leadership, people[i].Key, offices[i], since);

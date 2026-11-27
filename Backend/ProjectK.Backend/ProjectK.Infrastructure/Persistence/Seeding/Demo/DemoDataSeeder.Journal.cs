@@ -21,7 +21,7 @@ public partial class DemoDataSeeder
     /// demo's history reads as if the people in it had done it through the app.
     /// </summary>
     private void AddJournalEntry(
-        Person subject,
+        DemoMember subject,
         Guid kurinKey,
         AuditArea area,
         string action,
@@ -29,7 +29,7 @@ public partial class DemoDataSeeder
         string label,
         Enum? fromStatus,
         Enum toStatus,
-        Person actor,
+        DemoMember actor,
         string actorRole,
         DateTime occurredAtUtc,
         string? note) =>
@@ -39,14 +39,14 @@ public partial class DemoDataSeeder
 
     /// <summary>The journal entry a handler writes for one change of a member's record.</summary>
     private void AddJournalEntry(
-        Person subject,
+        DemoMember subject,
         Guid kurinKey,
         AuditArea area,
         string action,
         Guid subjectKey,
         string label,
         IReadOnlyList<AuditChangeDto> changes,
-        Person actor,
+        DemoMember actor,
         string actorRole,
         DateTime occurredAtUtc,
         string? note = null)
@@ -70,7 +70,7 @@ public partial class DemoDataSeeder
         });
     }
 
-    private void AddAwardEntries(MemberAward award, Person subject, Person submitter, string submitterRole, Person? reviewer)
+    private void AddAwardEntries(MemberAward award, DemoMember subject, DemoMember submitter, string submitterRole, DemoMember? reviewer)
     {
         var label = KurinReportRules.AwardLevel(award.Level!.Value);
         AddJournalEntry(
@@ -91,7 +91,7 @@ public partial class DemoDataSeeder
         }
     }
 
-    private void AddWarningEntries(MemberWarning warning, Person subject, Person issuer, string issuerRole, Person? revoker)
+    private void AddWarningEntries(MemberWarning warning, DemoMember subject, DemoMember issuer, string issuerRole, DemoMember? revoker)
     {
         var label = KurinReportRules.WarningLevel(warning.Level);
         AddJournalEntry(

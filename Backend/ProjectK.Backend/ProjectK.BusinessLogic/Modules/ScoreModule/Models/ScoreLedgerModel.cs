@@ -96,11 +96,11 @@ internal sealed class ScoreLedgerModel
     /// Each youth's points in the period, by source. With <paramref name="groupKey"/>, only what was
     /// earned in that гурток — what its page shows, including someone who has since moved on.
     /// </summary>
-    public IReadOnlyList<ScorePersonTotalModel> People(ScorePeriodModel period, Guid? groupKey = null) =>
+    public IReadOnlyList<ScoreMemberTotalModel> Members(ScorePeriodModel period, Guid? groupKey = null) =>
         Lines(period)
             .Where(l => groupKey is null || l.GroupKey == groupKey)
             .GroupBy(l => l.MembershipKey)
-            .Select(g => new ScorePersonTotalModel(
+            .Select(g => new ScoreMemberTotalModel(
                 g.Key,
                 g.Sum(l => l.Points),
                 g.GroupBy(l => l.Source).ToDictionary(s => s.Key, s => s.Sum(l => l.Points))))

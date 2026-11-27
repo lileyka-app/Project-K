@@ -56,7 +56,7 @@ public class ScoreHandlerTests
     private readonly List<AuditModel> _journal = [];
     private readonly Mock<IAuditModule> _audit = new();
     private readonly List<KurinMembershipModel> _memberships = [];
-    private readonly List<KurinPersonModel> _people = [];
+    private readonly List<KurinMemberModel> _people = [];
     // People who stand in no kurin any more: the directory reads them only by key.
     private readonly List<MemberSummaryModel> _gone = [];
     private readonly List<AgendaResponse> _responses = [];
@@ -179,7 +179,7 @@ public class ScoreHandlerTests
     {
         var directory = new Mock<IMembershipDirectory>();
         directory.Setup(d => d.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
-        directory.Setup(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
+        directory.Setup(d => d.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
         return directory.Object;
     }
 

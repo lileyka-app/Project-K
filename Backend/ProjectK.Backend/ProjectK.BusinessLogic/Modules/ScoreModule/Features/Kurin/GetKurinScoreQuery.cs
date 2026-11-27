@@ -68,7 +68,7 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
             Periods = book.Periods(),
             Groups = rows,
             HasGroups = hasGroups,
-            People = hasGroups ? [] : People(book, resolved.Period),
+            People = hasGroups ? [] : Members(book, resolved.Period),
             Viewer = new KurinScoreViewerDto
             {
                 CanScore = canScore,
@@ -78,9 +78,9 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
     }
 
     /// <summary>Everyone in the kurin now, and anyone who has left but earned something in the period.</summary>
-    private static List<ScorePersonRowDto> People(ScoreBookModel book, ScorePeriodModel period)
+    private static List<ScoreMemberRowDto> Members(ScoreBookModel book, ScorePeriodModel period)
     {
-        var scored = book.Ledger.People(period).ToDictionary(p => p.MembershipKey);
+        var scored = book.Ledger.Members(period).ToDictionary(p => p.MembershipKey);
         return book.CurrentYouths()
             .Select(y => y.Membership.MembershipKey)
             .Concat(scored.Keys)
@@ -90,7 +90,7 @@ internal sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQ
             {
                 var membership = book.Memberships[key];
                 var total = scored.GetValueOrDefault(key);
-                return new ScorePersonRowDto
+                return new ScoreMemberRowDto
                 {
                     MembershipKey = key,
                     MemberKey = membership.MemberKey,

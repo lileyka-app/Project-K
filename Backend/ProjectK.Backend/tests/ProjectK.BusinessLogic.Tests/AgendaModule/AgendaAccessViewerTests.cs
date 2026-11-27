@@ -65,7 +65,7 @@ public class AgendaAccessViewerTests
         viewer.VisibilityGroupKeys.Should().BeEmpty();
     }
 
-    private KurinPersonModel Placed(Guid kurinKey, Guid groupKey) =>
+    private KurinMemberModel Placed(Guid kurinKey, Guid groupKey) =>
         new(new MemberSummaryModel(_memberKey, _userKey, "Ім'я", "Прізвище", "p@example.com", null), kurinKey, groupKey);
 
     private AgendaAccessService Access()

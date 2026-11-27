@@ -171,7 +171,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
                 .ThenByDescending(e => e.CreatedDate)
                 .Select(names.ToDto)
                 .ToList(),
-            People = names.People,
+            People = names.Members,
             Viewer = new KurinDuesViewerDto { CanKeep = canKeep.IsAllowed, CanVerify = canVerify.IsAllowed, CanSetRates = canSetRates.IsAllowed }
         });
     }

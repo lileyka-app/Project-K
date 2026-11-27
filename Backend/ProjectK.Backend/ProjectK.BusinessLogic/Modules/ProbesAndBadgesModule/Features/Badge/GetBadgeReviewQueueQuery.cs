@@ -64,7 +64,7 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
             allowedGroupKeys = await _scopeReader.GetLedGroupKeysAsync(_currentUserContext.UserId.Value, request.KurinKey, cancellationToken);
         }
 
-        var membersInKurin = await _memberships.GetPeopleInKurinAsync(request.KurinKey, cancellationToken);
+        var membersInKurin = await _memberships.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
         var membersDict = membersInKurin.ToDictionary(m => m.MemberKey);
 
         var filteredMembers = allowedGroupKeys != null

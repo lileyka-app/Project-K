@@ -5,7 +5,7 @@ namespace ProjectK.Common.Rules.Shared;
 /// screen keeps its own: lists and pickers show <see cref="FirstLast"/>, documents that carry the
 /// по батькові show <see cref="Full"/>, and registers sorted by surname show <see cref="SurnameFirst"/>.
 /// </summary>
-public static class PersonRules
+public static class NameRules
 {
     /// <summary>
     /// "First Last" with the outer whitespace trimmed, so a missing part leaves no stray space.

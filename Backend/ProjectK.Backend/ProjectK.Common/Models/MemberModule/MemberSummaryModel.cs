@@ -17,5 +17,5 @@ public sealed record MemberSummaryModel(
     string? ProfilePhotoBlobName)
 {
     /// <summary>The person's name as it is shown, empty when neither part is set.</summary>
-    public string FullName => PersonRules.FirstLast(FirstName, LastName);
+    public string FullName => NameRules.FirstLast(FirstName, LastName);
 }

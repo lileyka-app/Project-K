@@ -37,7 +37,7 @@ internal sealed class AgendaCreatorService
                 continue;
             }
 
-            var fullName = PersonRules.FirstLast(user.FirstName, user.LastName);
+            var fullName = NameRules.FirstLast(user.FirstName, user.LastName);
             names[key] = string.IsNullOrWhiteSpace(fullName) ? (user.Email ?? "—") : fullName;
         }
 

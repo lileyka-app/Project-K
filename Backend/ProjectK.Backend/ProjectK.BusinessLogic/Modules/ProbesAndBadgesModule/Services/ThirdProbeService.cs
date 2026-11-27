@@ -82,7 +82,7 @@ internal sealed class ThirdProbeService : IThirdProbeService
         {
             zvyazkovi.AddRange((await _unitOfWork.Leaderships.GetOfficeHoldersAsync(membership.KurinKey, LeadershipType.KV, cancellationToken))
                 .Where(holder => holder.Office == zvyazkovyi && holder.MemberKey != memberKey)
-                .Select(holder => PersonRules.FirstLast(holder.FirstName, holder.LastName)));
+                .Select(holder => NameRules.FirstLast(holder.FirstName, holder.LastName)));
 
             foreach (var assignment in (await _unitOfWork.MentorAssignments.GetByKurinKeyAsync(membership.KurinKey, cancellationToken))
                          .Where(assignment => assignment.RevokedAtUtc is null))

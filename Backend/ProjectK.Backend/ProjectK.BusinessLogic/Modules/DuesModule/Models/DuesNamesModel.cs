@@ -21,20 +21,20 @@ internal sealed class DuesNamesModel
         IReadOnlyDictionary<Guid, string> byMember,
         IReadOnlyDictionary<Guid, string> byAccount,
         IReadOnlyDictionary<Guid, Guid> accountOfMember,
-        IReadOnlyList<DuesPersonDto> people)
+        IReadOnlyList<DuesMemberDto> people)
     {
         _memberships = memberships;
         _byMember = byMember;
         _byAccount = byAccount;
         _accountOfMember = accountOfMember;
-        People = people;
+        Members = people;
     }
 
     /// <summary>What a personal account in the kurin's own box is called where a гурток's name would stand.</summary>
     public const string KurinBox = "Каса куреня";
 
     /// <summary>Everyone in the kurin, for pickers.</summary>
-    public IReadOnlyList<DuesPersonDto> People { get; }
+    public IReadOnlyList<DuesMemberDto> Members { get; }
 
     public IReadOnlyDictionary<Guid, KurinMembershipModel> Memberships => _memberships;
 

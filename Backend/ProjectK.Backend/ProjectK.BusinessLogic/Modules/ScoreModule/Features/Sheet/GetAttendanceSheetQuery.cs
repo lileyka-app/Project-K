@@ -96,7 +96,7 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
         var showsTagsOf = tagCarriers.Count > 0 ? await _tags.ShowsTagsOfAsync(request.KurinKey, cancellationToken) : (_, _) => false;
 
         var people = book.CurrentYouths()
-            .Select(y => new SheetPersonDto
+            .Select(y => new SheetMemberDto
             {
                 MembershipKey = y.Membership.MembershipKey,
                 MemberKey = y.Membership.MemberKey,

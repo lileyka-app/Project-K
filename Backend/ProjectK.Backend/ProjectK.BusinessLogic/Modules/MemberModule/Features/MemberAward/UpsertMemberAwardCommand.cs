@@ -333,7 +333,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
             new MemberAwardSubmitted(
                 award.MemberAwardKey,
                 member.MemberKey,
-                PersonRules.FirstLast(member.FirstName, member.LastName),
+                NameRules.FirstLast(member.FirstName, member.LastName),
                 kurinKey,
                 groupKey,
                 _currentUserContext.UserId),

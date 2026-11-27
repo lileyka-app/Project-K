@@ -38,7 +38,7 @@ internal sealed class ResourceScopeService
             return false;
         }
 
-        return await _scopeRepository.GetPersonAccountKeyAsync(resourceType, resourceKey, cancellationToken) == userKey;
+        return await _scopeRepository.GetMemberAccountKeyAsync(resourceType, resourceKey, cancellationToken) == userKey;
     }
 
     /// <summary>

@@ -100,7 +100,7 @@ internal sealed class KurinReportDataService
                     .ThenBy(member => member.FirstName)
                     .Select(member => new KurinReportGroupMemberModel(
                         member.MemberKey,
-                        PersonRules.Full(member.FirstName, member.MiddleName, member.LastName),
+                        NameRules.Full(member.FirstName, member.MiddleName, member.LastName),
                         member.Email,
                         member.PhoneNumber,
                         KurinReportRosterRules.LatestLevelOf(member)))
@@ -158,7 +158,7 @@ internal sealed class KurinReportDataService
             KurinReportRosterRules.GroupOf(source, member.MemberKey) is Guid groupKey && groupNamesByKey.TryGetValue(groupKey, out var groupName)
                 ? groupName
                 : null,
-            PersonRules.Full(member.FirstName, member.MiddleName, member.LastName),
+            NameRules.Full(member.FirstName, member.MiddleName, member.LastName),
             KurinReportRosterRules.Initials(member),
             member.Email,
             member.PhoneNumber,

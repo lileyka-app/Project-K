@@ -12,12 +12,12 @@ using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Options.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Infrastructure.BackgroundServices;
 using ProjectK.Infrastructure.Integrations.Catalog;
 using ProjectK.Infrastructure.Persistence;
-using ProjectK.Common.Extensions;
 
 namespace ProjectK.Infrastructure.Persistence.Seeding;
 
@@ -477,7 +477,7 @@ public static class DataSeeder
     /// виховник who runs their гурток: the kind of membership, when it began, and the details a
     /// картка shows that fixtures never needed.
     /// </summary>
-    internal sealed record SeededPerson(
+    internal sealed record SeededMember(
         string Email,
         string FirstName,
         string? MiddleName,
@@ -510,14 +510,14 @@ public static class DataSeeder
         return EnsureMemberAsync(
             dbContext,
             userManager,
-            new SeededPerson(email, firstName, null, lastName, kurinKey, groupKey, phoneNumber, dateOfBirth),
+            new SeededMember(email, firstName, null, lastName, kurinKey, groupKey, phoneNumber, dateOfBirth),
             cancellationToken);
     }
 
     internal static async Task<Member> EnsureMemberAsync(
         AppDbContext dbContext,
         UserManager<AppUser> userManager,
-        SeededPerson person,
+        SeededMember person,
         CancellationToken cancellationToken = default)
     {
         var user = await EnsureUser(userManager, person.Email, person.FirstName, person.LastName, UserRole.Member, SeededPassword);

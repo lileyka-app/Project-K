@@ -30,7 +30,7 @@ public sealed class AgendaRosterModel
     public Guid? GroupOf(Guid memberKey) => _memberGroups.GetValueOrDefault(memberKey);
 
     /// <summary>The member keys a target stands for; a member target is that one person.</summary>
-    public IReadOnlyCollection<Guid> PeopleIn(AgendaAssignment assignment) => assignment.TargetType switch
+    public IReadOnlyCollection<Guid> MembersIn(AgendaAssignment assignment) => assignment.TargetType switch
     {
         AgendaTargetType.Member => [assignment.TargetKey],
         AgendaTargetType.Group => _memberGroups.Where(m => m.Value == assignment.TargetKey).Select(m => m.Key).ToList(),

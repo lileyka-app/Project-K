@@ -52,7 +52,7 @@ internal sealed class GetAssignTargetsQueryHandler
         }
 
         var groupNames = await _kurins.GetGroupNamesAsync(request.KurinKey, cancellationToken);
-        var members = await _memberships.GetPeopleInKurinAsync(request.KurinKey, cancellationToken);
+        var members = await _memberships.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
 
         var leaderships = await _offices.GetLeadershipsInKurinAsync(request.KurinKey, cancellationToken);
         var groupLeaderships = leaderships
@@ -62,7 +62,7 @@ internal sealed class GetAssignTargetsQueryHandler
 
         // People in no гурток are picked one by one: the КВ's under the КВ, everyone else on their own.
         // In a senior kurin, with no гуртки at all, that is the whole kurin.
-        AgendaMemberTargetDto Person(KurinPersonModel m) => new()
+        AgendaMemberTargetDto Person(KurinMemberModel m) => new()
         {
             MemberKey = m.MemberKey,
             FullName = m.Person.FullName,

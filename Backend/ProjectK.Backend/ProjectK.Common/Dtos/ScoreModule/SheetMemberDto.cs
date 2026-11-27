@@ -2,7 +2,7 @@ using ProjectK.Common.Enums.AgendaModule;
 
 namespace ProjectK.Common.Dtos.ScoreModule;
 
-public sealed record SheetPersonDto
+public sealed record SheetMemberDto
 {
     public required Guid MembershipKey { get; init; }
     public required Guid MemberKey { get; init; }

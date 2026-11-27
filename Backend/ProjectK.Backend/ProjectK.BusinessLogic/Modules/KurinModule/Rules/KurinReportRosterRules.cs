@@ -138,12 +138,12 @@ internal static class KurinReportRosterRules
             {
                 if (memberByUserKey.TryGetValue(assignment.MentorUserKey, out var member))
                 {
-                    return PersonRules.Full(member.FirstName, member.MiddleName, member.LastName);
+                    return NameRules.Full(member.FirstName, member.MiddleName, member.LastName);
                 }
 
                 if (usersByKey.TryGetValue(assignment.MentorUserKey, out var user))
                 {
-                    return PersonRules.FirstLast(user.FirstName, user.LastName);
+                    return NameRules.FirstLast(user.FirstName, user.LastName);
                 }
 
                 return assignment.MentorUserKey.ToString();

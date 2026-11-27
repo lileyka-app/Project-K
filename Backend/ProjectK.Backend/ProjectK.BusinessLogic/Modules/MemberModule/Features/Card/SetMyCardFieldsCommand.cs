@@ -27,7 +27,7 @@ internal sealed class SetMyCardFieldsCommandHandler : IRequestHandler<SetMyCardF
 
     public async Task<ServiceResult<MyCardDto>> Handle(SetMyCardFieldsCommand request, CancellationToken cancellationToken)
     {
-        var me = await _me.ReadPersonAsync(cancellationToken);
+        var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
             return MemberErrors.NoMember<MyCardDto>();

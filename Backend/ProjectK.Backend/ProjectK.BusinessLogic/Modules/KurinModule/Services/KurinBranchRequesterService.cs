@@ -18,6 +18,6 @@ internal sealed class KurinBranchRequesterService
     /// <summary>The requester's name; null when the account is gone.</summary>
     public async Task<string?> NameOfAsync(KurinBranchRequest request)
         => await _users.FindByIdAsync(request.RequestedByUserKey.ToString()) is { } user
-            ? PersonRules.FirstLast(user.FirstName, user.LastName)
+            ? NameRules.FirstLast(user.FirstName, user.LastName)
             : null;
 }

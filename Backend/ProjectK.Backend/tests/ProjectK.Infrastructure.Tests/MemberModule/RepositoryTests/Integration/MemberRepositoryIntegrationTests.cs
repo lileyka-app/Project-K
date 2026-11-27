@@ -3,10 +3,10 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
+using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Common.Models.KurinModule;
 using InfraUnitOfWork = ProjectK.Infrastructure.Persistence.UnitOfWork;
 
 namespace ProjectK.Infrastructure.Tests.MemberModule.RepositoryTests.Integration;
@@ -84,7 +84,7 @@ public class MemberRepositoryIntegrationTests
         Placed(uow, BuildMember(group2, kurin, "B1", "L3"), kurin.KurinKey, group2.GroupKey);
         await uow.SaveChangesAsync();
 
-        var group1Members = (await uow.Memberships.GetPeopleInKurinAsync(kurin.KurinKey, new MemberSelectionModel([], [group1.GroupKey], []))).ToList();
+        var group1Members = (await uow.Memberships.GetMembersInKurinAsync(kurin.KurinKey, new MemberSelectionModel([], [group1.GroupKey], []))).ToList();
 
         Assert.Equal(2, group1Members.Count);
         Assert.All(group1Members, m => Assert.Contains(context.Memberships, ms => ms.MemberKey == m.MemberKey && ms.GroupKey == group1.GroupKey));
@@ -115,7 +115,7 @@ public class MemberRepositoryIntegrationTests
         Placed(uow, BuildMember(g2a, kurin2, "M3", "L3"), kurin2.KurinKey, g2a.GroupKey);
         await uow.SaveChangesAsync();
 
-        var kurin1Members = (await uow.Memberships.GetPeopleInKurinAsync(kurin1.KurinKey)).ToList();
+        var kurin1Members = (await uow.Memberships.GetMembersInKurinAsync(kurin1.KurinKey)).ToList();
 
         Assert.Equal(2, kurin1Members.Count);
         Assert.All(kurin1Members, m => Assert.Contains(context.Memberships, ms => ms.MemberKey == m.MemberKey && ms.KurinKey == kurin1.KurinKey));

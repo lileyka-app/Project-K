@@ -21,7 +21,7 @@ internal sealed class DuesNameService
     public async Task<DuesNamesModel> LoadAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
         var inKurin = (await _memberships.GetInKurinAsync(kurinKey, cancellationToken)).ToDictionary(m => m.MembershipKey);
-        var people = (await _memberships.GetPeopleInKurinAsync(kurinKey, cancellationToken)).Select(p => p.Person).ToList();
+        var people = (await _memberships.GetMembersInKurinAsync(kurinKey, cancellationToken)).Select(p => p.Person).ToList();
 
         // The kurin's people are those who stand in it now, but its dues still hold everyone who left
         // or moved on with a debt; read those by key, or their rows in «вибулі з боргом» say «—».
@@ -37,6 +37,6 @@ internal sealed class DuesNameService
             MemberSummaryRules.ByMember(named),
             MemberSummaryRules.ByAccount(named),
             named.Where(p => p.UserKey.HasValue).GroupBy(p => p.MemberKey).ToDictionary(g => g.Key, g => g.First().UserKey!.Value),
-            people.OrderBy(p => p.FullName).Select(p => new DuesPersonDto { MemberKey = p.MemberKey, FullName = p.FullName }).ToList());
+            people.OrderBy(p => p.FullName).Select(p => new DuesMemberDto { MemberKey = p.MemberKey, FullName = p.FullName }).ToList());
     }
 }

@@ -7,8 +7,8 @@ using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 
@@ -80,8 +80,8 @@ public partial class DemoDataSeeder
             SetByUserKey = leader.UserKey
         });
 
-        var keeper = new Person(treasurer, null, _now.AddYears(-4), 31);
-        var verifier = new Person(leader, null, _now.AddYears(-6), 47);
+        var keeper = new DemoMember(treasurer, null, _now.AddYears(-4), 31);
+        var verifier = new DemoMember(leader, null, _now.AddYears(-6), 47);
         void Pay(int member, decimal amount, DuesQuarterModel quarter, DuesPaymentMethod method, string? note = null) =>
             AddDuesEntry(orden.KurinKey, null, memberships[members[member].MemberKey], DuesEntryKind.Contribution, method,
                 amount, PaymentDay(quarter, today), keeper, note, today, verifier);

@@ -55,7 +55,7 @@ public partial class DemoDataSeeder : IDemoDataSeeder
     }
 
     /// <summary>One seeded person, kept in memory for the passes that reference each other.</summary>
-    private sealed record Person(Member Member, Guid? GroupKey, DateTime JoinedAtUtc, int Age)
+    private sealed record DemoMember(Member Member, Guid? GroupKey, DateTime JoinedAtUtc, int Age)
     {
         public Guid Key => Member.MemberKey;
         public Guid UserKey => Member.UserKey!.Value;
@@ -99,7 +99,7 @@ public partial class DemoDataSeeder : IDemoDataSeeder
         var kurinOfficeHolders = SeatOffices(kurinLeadership, vedmediYouth, KurinOffices, new DateOnly(2025, 9, 1));
 
         // 4. One Впорядник per гурток: a КВ office plus the mentor assignment that scopes their access.
-        var mentors = new Dictionary<Guid, Person>();
+        var mentors = new Dictionary<Guid, DemoMember>();
         foreach (var (group, sinceYears) in new[] { (sokoly, 3), (levy, 1), (vedmedi, 4) })
         {
             var mentor = await CreateStaffAsync(kurinKey, birthYear: _random.Next(1994, 2002), joinedYearsAgo: sinceYears, cancellationToken);
@@ -126,7 +126,7 @@ public partial class DemoDataSeeder : IDemoDataSeeder
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         var youth = sokolyYouth.Concat(levyYouth).Concat(vedmediYouth).ToList();
-        var staff = new List<Person> { zvyazkovyi, instructor };
+        var staff = new List<DemoMember> { zvyazkovyi, instructor };
         staff.AddRange(mentors.Values);
 
         SeedPlastLevels(youth, staff, kurinKey);

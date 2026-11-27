@@ -98,7 +98,7 @@ public class ScoreLedgerTests
         Mark(youth, Event(Tabir), 10);
         Mark(youth, Event(null), 12);
 
-        Ledger().People(October).Single().Total.Should().Be(6, "сходини 1 + табір 5; an event with no group is worth nothing");
+        Ledger().Members(October).Single().Total.Should().Be(6, "сходини 1 + табір 5; an event with no group is worth nothing");
     }
 
     // Fixing a rate is meant to fix the past: the points are worked out when read, not kept on the mark.
@@ -111,7 +111,7 @@ public class ScoreLedgerTests
 
         _rates.Add(new ScoreAttendanceRate { KurinKey = Kurin, AgendaItemKey = vatra, Points = 3 });
 
-        Ledger().People(October).Single().Total.Should().Be(3);
+        Ledger().Members(October).Single().Total.Should().Be(3);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public class ScoreLedgerTests
         Mark(youth, Event(Skhodyny), 3);
         _marks[0].RemovedAtUtc = DateTime.UtcNow;
 
-        Ledger().People(October).Should().BeEmpty();
+        Ledger().Members(October).Should().BeEmpty();
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public class ScoreLedgerTests
         Give(youth, 3, 5);
         Give(youth, 10, 6).DeletedAtUtc = DateTime.UtcNow;
 
-        var person = Ledger().People(October).Single();
+        var person = Ledger().Members(October).Single();
 
         person.Total.Should().Be(4);
         person.BySource.Should().BeEquivalentTo(new Dictionary<ScoreSource, int> { [ScoreSource.Item] = 1, [ScoreSource.Free] = 3 });
@@ -149,7 +149,7 @@ public class ScoreLedgerTests
         _facts.Add(new ScoreFactModel(youth, ScoreSource.Skill, 0, new DateOnly(2026, 10, 20)));
         _facts.Add(new ScoreFactModel(youth, ScoreSource.Probe, 0, new DateOnly(2026, 10, 20)));
 
-        Ledger().People(October).Single().Total.Should().Be(6, "2 before the change, 4 after; a source with no rule is off");
+        Ledger().Members(October).Single().Total.Should().Be(6, "2 before the change, 4 after; a source with no rule is off");
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public class ScoreLedgerTests
         _rules.Add(new ScoreRule { KurinKey = Kurin, Source = ScoreSource.Warning, Variant = 2, FromDate = new DateOnly(2026, 1, 1), Points = -5 });
         _facts.Add(new ScoreFactModel(youth, ScoreSource.Warning, 2, new DateOnly(2026, 10, 9)));
 
-        Ledger().People(October).Single().Total.Should().Be(0);
+        Ledger().Members(October).Single().Total.Should().Be(0);
     }
 
     [Fact]
@@ -171,7 +171,7 @@ public class ScoreLedgerTests
         Give(youth, 4, 15);
         _entries.Add(new ScoreEntry { KurinKey = Kurin, MembershipKey = youth, Points = 7, OccurredOn = new DateOnly(2026, 9, 30) });
 
-        Ledger().People(October).Single().Total.Should().Be(4);
+        Ledger().Members(October).Single().Total.Should().Be(4);
     }
 
     // A point stays with the гурток it was earned in; the person carries all of theirs.
@@ -185,9 +185,9 @@ public class ScoreLedgerTests
 
         var ledger = Ledger();
 
-        ledger.People(October).Single().Total.Should().Be(8);
-        ledger.People(October, Sokoly).Single().Total.Should().Be(3);
-        ledger.People(October, Levy).Single().Total.Should().Be(5);
+        ledger.Members(October).Single().Total.Should().Be(8);
+        ledger.Members(October, Sokoly).Single().Total.Should().Be(3);
+        ledger.Members(October, Levy).Single().Total.Should().Be(5);
         ledger.GroupOn(youth, new DateOnly(2026, 10, 15)).Should().Be(Sokoly);
         ledger.GroupOn(youth, new DateOnly(2026, 10, 16)).Should().Be(Levy, "the day of the move belongs to the new гурток");
     }
@@ -277,7 +277,7 @@ public class ScoreLedgerTests
         Mark(stranger, Event(Skhodyny), 3);
         _entries.Add(new ScoreEntry { KurinKey = Kurin, MembershipKey = stranger, Points = 9, OccurredOn = new DateOnly(2026, 10, 3) });
 
-        Ledger().People(October).Should().BeEmpty();
+        Ledger().Members(October).Should().BeEmpty();
     }
 
     [Fact]
@@ -288,7 +288,7 @@ public class ScoreLedgerTests
 
         var ledger = Ledger();
 
-        ledger.People(October).Single().Total.Should().Be(4);
+        ledger.Members(October).Single().Total.Should().Be(4);
         ledger.Groups(October, [Sokoly]).Single().YouthPoints.Should().Be(0);
     }
 }

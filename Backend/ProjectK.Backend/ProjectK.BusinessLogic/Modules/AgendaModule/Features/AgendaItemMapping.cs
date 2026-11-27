@@ -122,8 +122,8 @@ internal static class AgendaItemMapping
 
         // Who carries a tag is shown only as far as the viewer may see tags; the target's own state is not.
         var people = assignment.TargetType == AgendaTargetType.Tag
-            ? roster.PeopleIn(assignment).Where(person => viewer.SeesTagCarrier(person, roster.GroupOf(person))).ToList()
-            : roster.PeopleIn(assignment);
+            ? roster.MembersIn(assignment).Where(person => viewer.SeesTagCarrier(person, roster.GroupOf(person))).ToList()
+            : roster.MembersIn(assignment);
         var parts = AgendaCompletionRules.PartsByMember(assignment);
         dto.PeopleCount = people.Count;
         dto.DoneCount = people.Count(person => parts.TryGetValue(person, out var part) && part.Status == AgendaItemStatus.Done);

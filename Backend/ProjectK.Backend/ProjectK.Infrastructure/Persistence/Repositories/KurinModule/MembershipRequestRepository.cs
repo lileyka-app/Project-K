@@ -27,7 +27,7 @@ public class MembershipRequestRepository : BaseEntityRepository<MembershipReques
             .Where(r => r.MemberKey == memberKey && r.ToKurinKey == toKurinKey && r.Status == MembershipRequestStatus.Pending)
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<MembershipRequest>> GetOpenForPersonAsync(Guid memberKey, DateTime nowUtc, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<MembershipRequest>> GetOpenForMemberAsync(Guid memberKey, DateTime nowUtc, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
             .Where(r => r.MemberKey == memberKey && r.FromKurinKey == null && r.Status == MembershipRequestStatus.Pending && r.ExpiresAtUtc > nowUtc)

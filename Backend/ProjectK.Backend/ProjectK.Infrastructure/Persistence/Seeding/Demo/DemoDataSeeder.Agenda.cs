@@ -12,10 +12,10 @@ public partial class DemoDataSeeder
         Guid kurinKey,
         IReadOnlyDictionary<string, Group> groups,
         IReadOnlyDictionary<string, Leadership> leaderships,
-        IReadOnlyList<Person> youth,
-        IReadOnlyDictionary<Guid, Person> mentors,
-        Person zvyazkovyi,
-        IReadOnlyDictionary<LeadershipRole, Person> kurinOffices)
+        IReadOnlyList<DemoMember> youth,
+        IReadOnlyDictionary<Guid, DemoMember> mentors,
+        DemoMember zvyazkovyi,
+        IReadOnlyDictionary<LeadershipRole, DemoMember> kurinOffices)
     {
         // The seven closed colours the category manager offers (BRANDBOOK §2).
         var skhodyny = Category(kurinKey, "Сходини", "#2F855A", "pi pi-users", rsvp: false, duration: 120, reminder: 60);
@@ -140,7 +140,7 @@ public partial class DemoDataSeeder
         string title,
         string? description,
         AgendaCategory category,
-        Person author,
+        DemoMember author,
         DayOfWeek day,
         int hour,
         int minutes,
@@ -172,7 +172,7 @@ public partial class DemoDataSeeder
         string title,
         string? description,
         AgendaCategory category,
-        Person author,
+        DemoMember author,
         DateTime firstDay,
         DateTime lastDay,
         params AgendaAssignment[] targets)
@@ -199,7 +199,7 @@ public partial class DemoDataSeeder
         string title,
         string? description,
         AgendaCategory category,
-        Person author,
+        DemoMember author,
         DateTime day,
         int hour,
         int minutes,
@@ -226,7 +226,7 @@ public partial class DemoDataSeeder
         string title,
         string? description,
         AgendaItemStatus status,
-        Person author,
+        DemoMember author,
         DateTime? due,
         params AgendaAssignment[] targets)
     {
@@ -246,7 +246,7 @@ public partial class DemoDataSeeder
         });
     }
 
-    private void Respond(AgendaItem item, IReadOnlyList<Person> people, double going, double maybe, double notGoing, int daysAgoMin, int daysAgoMax)
+    private void Respond(AgendaItem item, IReadOnlyList<DemoMember> people, double going, double maybe, double notGoing, int daysAgoMin, int daysAgoMax)
     {
         foreach (var person in people)
         {

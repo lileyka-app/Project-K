@@ -207,7 +207,7 @@ internal sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberC
         _events.PublishAsync(
             new MemberProfileWentStale(
                 member.MemberKey,
-                PersonRules.FirstLast(member.FirstName, member.LastName),
+                NameRules.FirstLast(member.FirstName, member.LastName),
                 _currentUserContext.UserId),
             cancellationToken);
 

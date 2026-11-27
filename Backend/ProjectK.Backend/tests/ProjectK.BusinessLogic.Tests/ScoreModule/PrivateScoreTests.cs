@@ -38,7 +38,7 @@ public class PrivateScoreTests
     private readonly List<PrivateScoreEntry> _entries = [];
     private readonly List<ScoreEntry> _publicEntries = [];
     private readonly List<KurinMembershipModel> _memberships = [];
-    private readonly List<KurinPersonModel> _people = [];
+    private readonly List<KurinMemberModel> _people = [];
     private readonly Mock<IUnitOfWork> _score = new();
     private readonly Mock<IResourceAccessService> _resourceAccess = new();
     private readonly Guid _oksana;
@@ -112,7 +112,7 @@ public class PrivateScoreTests
         var memberships = new Mock<IMembershipDirectory>();
         memberships.Setup(d => d.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
         var members = new Mock<IMemberModule>();
-        memberships.Setup(m => m.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
+        memberships.Setup(m => m.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.SetupGet(u => u.Groups).Returns(Mock.Of<IGroupRepository>(g =>
             g.GetAllAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult<IEnumerable<Group>>(new[] { new Group("Соколи", Kurin, null) { GroupKey = Sokoly } })));
@@ -181,6 +181,6 @@ public class PrivateScoreTests
 
         var book = await Books().OpenAsync(Kurin, CancellationToken.None);
 
-        book.Ledger.People(new ScorePeriodModel(new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31))).Should().BeEmpty();
+        book.Ledger.Members(new ScorePeriodModel(new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31))).Should().BeEmpty();
     }
 }

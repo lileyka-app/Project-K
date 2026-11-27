@@ -63,20 +63,20 @@ public partial class DemoDataSeeder
         "67", "68", "96", "97", "98", "50", "66", "95", "99", "63", "73", "93"
     };
 
-    private async Task<Person> CreateStaffAsync(Guid kurinKey, int birthYear, int joinedYearsAgo, CancellationToken cancellationToken)
+    private async Task<DemoMember> CreateStaffAsync(Guid kurinKey, int birthYear, int joinedYearsAgo, CancellationToken cancellationToken)
     {
         var dateOfBirth = new DateOnly(birthYear, _random.Next(1, 13), _random.Next(1, 28));
         var joined = _now.AddYears(-joinedYearsAgo).AddDays(-_random.Next(0, 120));
         var member = await DataSeeder.EnsureMemberAsync(
             _dbContext,
             _userManager,
-            NextPerson(kurinKey, null, dateOfBirth, MembershipKind.Staff, joined, school: null),
+            NextMember(kurinKey, null, dateOfBirth, MembershipKind.Staff, joined, school: null),
             cancellationToken);
 
-        return new Person(member, null, joined, AgeOf(dateOfBirth));
+        return new DemoMember(member, null, joined, AgeOf(dateOfBirth));
     }
 
-    private async Task<List<Person>> CreateYouthAsync(
+    private async Task<List<DemoMember>> CreateYouthAsync(
         Guid kurinKey,
         Guid groupKey,
         int count,
@@ -86,7 +86,7 @@ public partial class DemoDataSeeder
         int maxYearsInPlast,
         CancellationToken cancellationToken)
     {
-        var people = new List<Person>(count);
+        var people = new List<DemoMember>(count);
         for (var i = 0; i < count; i++)
         {
             var age = _random.Next(minAge, maxAge + 1);
@@ -97,10 +97,10 @@ public partial class DemoDataSeeder
             var member = await DataSeeder.EnsureMemberAsync(
                 _dbContext,
                 _userManager,
-                NextPerson(kurinKey, groupKey, dateOfBirth, MembershipKind.Youth, joined, Pick(Schools)),
+                NextMember(kurinKey, groupKey, dateOfBirth, MembershipKind.Youth, joined, Pick(Schools)),
                 cancellationToken);
 
-            people.Add(new Person(member, groupKey, joined, age));
+            people.Add(new DemoMember(member, groupKey, joined, age));
         }
 
         return people;
@@ -117,8 +117,8 @@ public partial class DemoDataSeeder
         Group sokoly,
         Leadership kurinLeadership,
         Leadership kvLeadership,
-        Person instructor,
-        IReadOnlyList<Person> vedmediYouth,
+        DemoMember instructor,
+        IReadOnlyList<DemoMember> vedmediYouth,
         CancellationToken cancellationToken)
     {
         var berkuty = await DataSeeder.EnsureGroupAsync(_dbContext, "Беркути", kurinKey, cancellationToken);
@@ -190,7 +190,7 @@ public partial class DemoDataSeeder
         var member = await DataSeeder.EnsureMemberAsync(
             _dbContext,
             _userManager,
-            NextPerson(kurinKey, groupKey, dateOfBirth, MembershipKind.Youth, joined, Pick(Schools)),
+            NextMember(kurinKey, groupKey, dateOfBirth, MembershipKind.Youth, joined, Pick(Schools)),
             cancellationToken);
 
         var left = _now.AddMonths(-leftMonthsAgo);
@@ -221,7 +221,7 @@ public partial class DemoDataSeeder
         return member;
     }
 
-    private DataSeeder.SeededPerson NextPerson(
+    private DataSeeder.SeededMember NextMember(
         Guid kurinKey,
         Guid? groupKey,
         DateOnly dateOfBirth,
@@ -233,7 +233,7 @@ public partial class DemoDataSeeder
         var lastName = _lastNames[(_personIndex + _personIndex / _lastNames.Length) % _lastNames.Length];
         _personIndex++;
 
-        return new DataSeeder.SeededPerson(
+        return new DataSeeder.SeededMember(
             $"demo{_emailIndex++}@projectk.com",
             firstName,
             Pick(MiddleNames),

@@ -12,7 +12,7 @@ public sealed record GroupScoreDto
     public required ScorePeriodsDto Periods { get; init; }
     public required ScoreGroupRowDto Standing { get; init; }
     public required int GroupCount { get; init; }
-    public required IReadOnlyList<ScorePersonRowDto> People { get; init; }
+    public required IReadOnlyList<ScoreMemberRowDto> People { get; init; }
     public required IReadOnlyList<ScoreEntryDto> Entries { get; init; }
     public required IReadOnlyList<ScoreItemDto> Items { get; init; }
     public required bool CanScore { get; init; }

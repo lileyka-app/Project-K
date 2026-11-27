@@ -5,7 +5,7 @@ namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 /// <summary>Camp planning: the sessions and when each participant is busy.</summary>
 public partial class DemoDataSeeder
 {
-    private void SeedPlanning(Guid kurinKey, IReadOnlyList<Person> youth, IReadOnlyDictionary<Guid, Person> mentors, Person zvyazkovyi)
+    private void SeedPlanning(Guid kurinKey, IReadOnlyList<DemoMember> youth, IReadOnlyDictionary<Guid, DemoMember> mentors, DemoMember zvyazkovyi)
     {
         var year = _now.Year;
 
@@ -58,7 +58,7 @@ public partial class DemoDataSeeder
         _dbContext.PlanningSessions.Add(alps);
     }
 
-    private static PlanningParticipant Participant(Person person, double weight, (DateTime Start, DateTime End) busy)
+    private static PlanningParticipant Participant(DemoMember person, double weight, (DateTime Start, DateTime End) busy)
     {
         var participant = new PlanningParticipant
         {

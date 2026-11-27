@@ -35,7 +35,7 @@ internal sealed class GetThirdProbersQueryHandler
 
     public async Task<ServiceResult<IReadOnlyList<ThirdProberStatusDto>>> Handle(GetThirdProbersQuery request, CancellationToken cancellationToken)
     {
-        var people = await _memberships.GetPeopleInKurinAsync(request.KurinKey, cancellationToken);
+        var people = await _memberships.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
         var keys = people.Select(person => person.MemberKey).ToList();
         var files = (await _unitOfWork.ProbeProjects.GetFilesForMembersAsync(keys, cancellationToken))
             .GroupBy(file => (file.MemberKey, file.ProbeId))

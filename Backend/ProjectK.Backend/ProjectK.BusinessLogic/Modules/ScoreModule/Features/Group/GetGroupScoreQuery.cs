@@ -63,7 +63,7 @@ internal sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQ
         var place = table.Select((t, i) => (t.GroupKey, i)).First(x => x.GroupKey == group.GroupKey).i + 1;
         var canScore = await _access.MayScoreAsync(group.KurinKey, group.GroupKey, ResourceAction.Create, cancellationToken);
 
-        var scored = book.Ledger.People(resolved.Period, group.GroupKey).ToDictionary(p => p.MembershipKey);
+        var scored = book.Ledger.Members(resolved.Period, group.GroupKey).ToDictionary(p => p.MembershipKey);
         var listed = book.CurrentYouths()
             .Where(y => y.Membership.GroupKey == group.GroupKey)
             .Select(y => y.Membership.MembershipKey)
@@ -75,7 +75,7 @@ internal sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQ
             {
                 var membership = book.Memberships[key];
                 var total = scored.GetValueOrDefault(key);
-                return new ScorePersonRowDto
+                return new ScoreMemberRowDto
                 {
                     MembershipKey = key,
                     MemberKey = membership.MemberKey,

@@ -30,7 +30,7 @@ internal sealed class GetMyCardCheckCodeQueryHandler : IRequestHandler<GetMyCard
 
     public async Task<ServiceResult<CardCodeDto>> Handle(GetMyCardCheckCodeQuery request, CancellationToken cancellationToken)
     {
-        var me = await _me.ReadPersonAsync(cancellationToken);
+        var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
             return MemberErrors.NoMember<CardCodeDto>();

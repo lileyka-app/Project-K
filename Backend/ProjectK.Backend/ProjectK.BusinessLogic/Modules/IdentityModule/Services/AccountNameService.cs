@@ -24,6 +24,6 @@ internal sealed class AccountNameService
         var wanted = userKeys.ToHashSet();
         return (await _unitOfWork.Users.GetAllAsync(cancellationToken))
             .Where(user => wanted.Contains(user.Id))
-            .ToDictionary(user => user.Id, user => PersonRules.FirstLast(user.FirstName, user.LastName) is { Length: > 0 } name ? name : user.Email ?? string.Empty);
+            .ToDictionary(user => user.Id, user => NameRules.FirstLast(user.FirstName, user.LastName) is { Length: > 0 } name ? name : user.Email ?? string.Empty);
     }
 }

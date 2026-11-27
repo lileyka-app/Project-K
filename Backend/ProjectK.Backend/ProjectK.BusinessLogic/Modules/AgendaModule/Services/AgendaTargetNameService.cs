@@ -45,7 +45,7 @@ internal sealed class AgendaTargetNameService
         if (memberKeys.Count > 0)
         {
             members = MemberSummaryRules.ByMember((
-                await _memberships.GetPeopleInKurinAsync(kurinKey, new MemberSelectionModel(memberKeys, [], []), cancellationToken)).Select(person => person.Person));
+                await _memberships.GetMembersInKurinAsync(kurinKey, new MemberSelectionModel(memberKeys, [], []), cancellationToken)).Select(person => person.Person));
         }
 
         IReadOnlyDictionary<Guid, string> leaderships = new Dictionary<Guid, string>();

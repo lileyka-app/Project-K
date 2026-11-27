@@ -13,7 +13,6 @@ AgendaAssignReachModel
 AgendaCategorySummaryModel
 AgendaEventSummaryModel
 AgendaNamesModel
-AgendaPeopleRules
 AgendaRsvpDto
 AgendaRsvpOutcome
 AgendaRsvpRules
@@ -68,7 +67,6 @@ CreatePrivateScoreEntryCommand
 CreatePrivateScoreEntryCommandHandler
 CreatePrivateScoreEntryCommandValidator
 CurrentDegreeModel
-CurrentPersonModel
 DecideMembershipRequestCommand
 DecideMembershipRequestCommandHandler
 DeletePrivateScoreEntryCommand
@@ -84,7 +82,6 @@ DuesKurinShapeService
 DuesLedgerModel
 DuesLedgerService
 DuesNamesModel
-DuesPersonDto
 DuesTagLensModel
 DuplicateRowException
 GetHonoursQuery
@@ -182,7 +179,6 @@ KurinDuesSettings
 KurinEmblemReferenceReader
 KurinFounderInvitationDto
 KurinMembershipRequestsController
-KurinPersonModel
 KurinReportLeadershipHistoryModel
 KurinReportSourceAwardModel
 KurinReportSourceDataModel
@@ -237,7 +233,6 @@ MembershipRequested
 MembershipRequestedEventHandler
 MembershipRequestsDto
 MyInvitationsController
-PersonRules
 PlastLevelDegreeRules
 PrivateScoreController
 PrivateScoreCriterion
@@ -250,7 +245,7 @@ PrivateScoreEntryConfiguration
 PrivateScoreEntryDto
 PrivateScoreEntryRepository
 PrivateScoreEntryRules
-PrivateScorePersonDto
+PrivateScoreMemberDto
 ProbeEditionHoldModel
 ProbeLineRules
 ProbeProgressAuditEventDto
@@ -286,8 +281,7 @@ ScoreBookService
 ScoreGroupRowDto
 ScoreLedgerModel
 ScoreLineModel
-ScorePersonRowDto
-ScorePersonTotalModel
+ScoreMemberRowDto
 ScoreSource
 ScoreTrailEvent
 ScoreTrailEventConfiguration
@@ -298,7 +292,6 @@ SeniorYouthRecordService
 SetKurinAccessPolicyCommand
 SetKurinAccessPolicyCommandHandler
 SetKurinAccessPolicyRequest
-SheetPersonDto
 SheetRowDto
 StaleRowException
 SubmitKurinBranchRequest

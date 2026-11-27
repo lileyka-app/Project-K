@@ -31,7 +31,7 @@ internal sealed class AgendaNameService
     public async Task<AgendaNamesModel> LoadAsync(Guid kurinKey, IEnumerable<AgendaItem> items, CancellationToken cancellationToken)
     {
         var groupNames = await _kurins.GetGroupNamesAsync(kurinKey, cancellationToken);
-        var members = await _memberships.ReadPeopleAsync(kurinKey, AgendaPeopleRules.ToLabel(items), cancellationToken);
+        var members = await _memberships.ReadMembersAsync(kurinKey, AgendaMemberSelectionRules.ToLabel(items), cancellationToken);
 
         var memberNames = members.ToDictionary(m => m.MemberKey, m => m.Person.FullName);
 
