@@ -1,3 +1,4 @@
+using MediatR;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
@@ -6,20 +7,26 @@ using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Models.ProbesAndBadgesModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
-/// <inheritdoc />
+/// <summary>
+/// What the member module answers through its door: people found by key, account, e-mail or card code,
+/// their ступені, відзначення and перестороги, and the people a roster import creates and invites.
+/// </summary>
 internal sealed class MemberDirectoryService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IBlobReadLinkService _links;
+    private readonly ISender _sender;
 
-    public MemberDirectoryService(IUnitOfWork unitOfWork, IBlobReadLinkService links)
+    public MemberDirectoryService(IUnitOfWork unitOfWork, IBlobReadLinkService links, ISender sender)
     {
         _unitOfWork = unitOfWork;
         _links = links;
+        _sender = sender;
     }
 
     public Task<bool> ExistsAsync(Guid memberKey, CancellationToken cancellationToken = default)
@@ -115,4 +122,30 @@ internal sealed class MemberDirectoryService
 
     public Task<IReadOnlyCollection<MemberSummaryModel>> GetAllAsync(CancellationToken cancellationToken = default)
         => _unitOfWork.Members.GetAllSummariesAsync(cancellationToken);
+
+    public async Task<Guid?> CreateImportedAsync(ImportedMemberModel person, CancellationToken cancellationToken = default)
+    {
+        var result = await _sender.Send(new UpsertMemberProfileCommand
+        {
+            MemberKey = Guid.Empty,
+            KurinKey = person.KurinKey,
+            GroupKey = person.GroupKey,
+            FirstName = person.FirstName,
+            MiddleName = person.MiddleName,
+            LastName = person.LastName,
+            Email = person.Email,
+            PhoneNumber = person.PhoneNumber,
+            DateOfBirth = person.DateOfBirth,
+            Address = person.Address,
+            School = person.School,
+            PlastLevelHistories = person.PlastLevelHistories.ToList()
+        }, cancellationToken);
+
+        return result.Type == ResultType.Success && result.Data is not null
+            ? result.Data.MemberKey
+            : null;
+    }
+
+    public Task<ServiceResult<MemberAccountInvitationModel>> InviteImportedAsync(Guid memberKey, CancellationToken cancellationToken = default)
+        => _sender.Send(new ProvisionMemberAccountCommand(memberKey), cancellationToken);
 }

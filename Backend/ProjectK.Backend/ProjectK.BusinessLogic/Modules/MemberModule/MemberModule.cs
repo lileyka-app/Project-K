@@ -8,16 +8,14 @@ using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule;
 
-/// <summary>The member module's door: forwards to its directory and roster-import services.</summary>
+/// <summary>The member module's door: forwards to its directory service.</summary>
 internal sealed class MemberModule : IMemberModule
 {
     private readonly MemberDirectoryService _directory;
-    private readonly MemberImportService _imports;
 
-    public MemberModule(MemberDirectoryService directory, MemberImportService imports)
+    public MemberModule(MemberDirectoryService directory)
     {
         _directory = directory;
-        _imports = imports;
     }
 
     public Task<bool> ExistsAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
@@ -72,8 +70,8 @@ internal sealed class MemberModule : IMemberModule
         _directory.GetAllAsync(cancellationToken);
 
     public Task<Guid?> CreateImportedAsync(ImportedMemberModel person, CancellationToken cancellationToken = default) =>
-        _imports.CreateImportedAsync(person, cancellationToken);
+        _directory.CreateImportedAsync(person, cancellationToken);
 
     public Task<ServiceResult<MemberAccountInvitationModel>> InviteImportedAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
-        _imports.InviteImportedAsync(memberKey, cancellationToken);
+        _directory.InviteImportedAsync(memberKey, cancellationToken);
 }

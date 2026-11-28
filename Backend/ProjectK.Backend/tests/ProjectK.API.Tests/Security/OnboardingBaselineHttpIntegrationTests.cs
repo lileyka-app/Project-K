@@ -290,7 +290,6 @@ public class OnboardingBaselineHttpIntegrationTests
             builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
             builder.Services.AddScoped<IDomainEventPublisher, DomainEventPublisherService>();
             builder.Services.AddScoped<MemberDirectoryService>();
-            builder.Services.AddScoped<MemberImportService>();
             builder.Services.AddScoped<IMemberModule, ProjectK.BusinessLogic.Modules.MemberModule.MemberModule>();
             builder.Services.AddScoped<IMembershipService, MembershipService>();
             builder.Services.AddScoped<IKurinFounderService, KurinFounderService>();

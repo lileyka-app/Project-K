@@ -195,7 +195,6 @@ public static class DependencyInjection
     private static void AddMemberModule(this IServiceCollection services)
     {
         services.AddScoped<MemberDirectoryService>();
-        services.AddScoped<MemberImportService>();
         services.AddScoped<IMemberModule, Modules.MemberModule.MemberModule>();
         services.AddScoped<ICurrentMember, CurrentMemberService>();
         services.AddScoped<IMemberProfileVerificationService, MemberProfileVerificationService>();
