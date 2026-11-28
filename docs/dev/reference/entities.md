@@ -7,7 +7,7 @@ sidebar:
 
 Перелік доменних сутностей (`ProjectK.Common/Entities/<Module>/`), згрупований за модулями: один
 тип — один файл, спільний базовий клас — `Entities/Shared/Entity` (`CreatedDate`, `UpdatedDate`).
-Відображення кожної сутності на таблицю — окремий клас `<Entity>Configuration` в
+Відображення кожної сутності на таблицю — окремий клас `<Entity>Configuration`; класи одного поняття лежать в одному файлі `<Поняття>Configurations.cs` у
 `ProjectK.Infrastructure/Persistence/Configurations/<Module>/`. Межі модулів і те, хто в кого може
 питати, описано в [Архітектурі](/dev/core/architecture/).
 

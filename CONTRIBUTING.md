@@ -99,7 +99,7 @@ flowchart TB
 | Коди помилок | `Modules/<M>/<M>Errors.cs` | PascalCase-константи |
 | Спільне для всіх модулів (кеш, публікація подій) | `BusinessLogic/Shared/` | `Services/`, `Rules/`, `Models/` — як у модуля |
 | Конвеєр MediatR | `BusinessLogic/Behaviors/` | `…Behavior` |
-| Таблиця | `Common/Entities/<M>/`, конфіг — `Infrastructure/Persistence/Configurations/<M>/` | `<Entity>`, `<Entity>Configuration` |
+| Таблиця | `Common/Entities/<M>/`, конфіг — `Infrastructure/Persistence/Configurations/<M>/<Поняття>Configurations.cs` | `<Entity>`, `<Entity>Configuration` |
 | Перелічення | `Common/Enums/<M>/` | сам іменник |
 | Те, що бачить клієнт | `Common/Dtos/<M>/<Поняття>Dtos.cs`, разом із тілами запитів про це поняття | `…Dto`, `…Request`; record з конструктором |
 | Значення, що перетинає шар чи модуль: рядок із репозиторію, відповідь `I<M>Module`, збережений JSON-документ | `Common/Models/<M>/` | `…Model` |
@@ -221,7 +221,7 @@ Common/
     Entities/<M>/   Enums/<M>/   Dtos/<M>/   Models/<M>/   Contracts/<M>/   Events/<M>/   Rules/<M>/   Options/<M>/
 
 Infrastructure/Persistence/
-    Configurations/<M>/  <Entity>Configuration.cs
+    Configurations/<M>/  <Поняття>Configurations.cs (класи <Entity>Configuration)
     Repositories/<M>/    <Entity>Repository.cs
 ```
 
@@ -316,6 +316,8 @@ Moq). Клас дверей зветься як тека модуля, тож п
   файлів, названих поняттям зі словника й видом у множині: `Dtos/KurinModule/MembershipDtos.cs`,
   `Events/AgendaModule/AgendaEvents.cs`. У файлі — лише типи свого виду про це поняття, разом із тілами
   запитів (`…Request`) до нього. Тип, що сам собі поняття або великий, лишається у файлі свого імені.
+- **EF-конфігурації — так само, файл на поняття**: `Configurations/KurinModule/MembershipConfigurations.cs`
+  тримає `Membership…Configuration` усіх таблиць членства.
 - **Сутність, контракт, правило, опції — по типу на файл**: вони центральні, їх шукають за іменем.
 - **Запит — один файл** (розділ нижче): запит — одиниця сценарію, і файли вже звичайного розміру.
 - **Внутрішній `I…Service` лежить у файлі своєї єдиної реалізації**, над нею. Окремий файл з одним
