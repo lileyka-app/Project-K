@@ -1,4 +1,5 @@
 using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Enums.MemberModule;
 
 namespace ProjectK.Common.Events.MemberModule;
 
@@ -29,3 +30,11 @@ public sealed record MemberPlaced(
 /// who that is.
 /// </summary>
 public sealed record MembersRemoved(IReadOnlyCollection<Guid> MemberKeys) : IDomainEvent;
+
+/// <summary>A пересторога was written against a member.</summary>
+public sealed record MemberWarningAssigned(
+    Guid MemberWarningKey,
+    Guid MemberKey,
+    Guid MemberUserKey,
+    MemberWarningLevel Level,
+    Guid? ActorUserKey) : IDomainEvent;

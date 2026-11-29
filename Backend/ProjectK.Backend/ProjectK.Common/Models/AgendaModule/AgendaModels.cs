@@ -108,3 +108,17 @@ public sealed record AgendaWindowModel(
     AgendaItemKind? Kind,
     bool IncludeKurinSchedules = false,
     bool WithAnswers = false);
+
+/// <summary>A group of events of the kurin, as other modules name and colour it.</summary>
+public sealed record AgendaCategorySummaryModel(
+    Guid AgendaCategoryKey,
+    Guid KurinKey,
+    string Name,
+    string ColorHex,
+    string? Icon,
+    bool RsvpRequired,
+    bool IsKurinSchedule,
+    int? DefaultDurationMinutes);
+
+/// <summary>What the calendar link answers: a file, or nothing for a token that was never issued.</summary>
+public sealed record CalendarFeedFileModel(string Content);

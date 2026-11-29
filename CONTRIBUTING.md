@@ -315,7 +315,9 @@ Moq). Клас дверей зветься як тека модуля, тож п
 - **Дані в Common — файл на поняття.** `Dtos/`, `Models/`, `Events/`, `Enums/` модуля складаються з
   файлів, названих поняттям зі словника й видом у множині: `Dtos/KurinModule/MembershipDtos.cs`,
   `Events/AgendaModule/AgendaEvents.cs`. У файлі — лише типи свого виду про це поняття, разом із тілами
-  запитів (`…Request`) до нього. Тип, що сам собі поняття або великий, лишається у файлі свого імені.
+  запитів (`…Request`) до нього. Малий тип, що сам собі поняття, іде в загальний файл модуля
+  (`Enums/MemberModule/MemberEnums.cs`); великий чи центральний (`ServiceResult`, `ResultType`, `PlastLevel`)
+  лишається у файлі свого імені.
 - **Репозиторії — файл на поняття, і контракти, і реалізації**: `Contracts/ScoreModule/ScoreRepositories.cs`
   тримає всі `I…Repository` точкування, `Repositories/ScoreModule/ScoreRepositories.cs` — їхні класи. Великий
   репозиторій (`ResourceScopeRepository`, `KurinArchiveRepository`, `MembershipRepository`) лишається у

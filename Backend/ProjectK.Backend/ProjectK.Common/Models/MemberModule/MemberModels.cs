@@ -267,3 +267,9 @@ public sealed record MemberSummaryModel(
     /// <summary>The person's name as it is shown, empty when neither part is set.</summary>
     public string FullName => NameRules.FirstLast(FirstName, LastName);
 }
+
+/// <summary>
+/// One confirmed відзначення and when it was earned: an УПЮ one by <see cref="Level"/>, a senior one
+/// by <see cref="CatalogId"/>.
+/// </summary>
+public sealed record ConfirmedAwardModel(MemberAwardLevel? Level, string? CatalogId, DateTime DateAcquired);

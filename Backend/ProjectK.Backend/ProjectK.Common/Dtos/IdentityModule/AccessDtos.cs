@@ -47,3 +47,6 @@ public sealed class SetKurinScopeRequest
 {
     public Guid? KurinKey { get; set; }
 }
+
+/// <summary>Body of <c>PUT api/settings/{key}</c>.</summary>
+public record UpdateSettingRequest(string Value);

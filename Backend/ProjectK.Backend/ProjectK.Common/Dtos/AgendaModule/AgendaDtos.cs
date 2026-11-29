@@ -93,3 +93,39 @@ public sealed record MyTaskDto
 
 /// <summary>Body for the board status move.</summary>
 public sealed record ChangeAgendaStatusRequest([property: JsonRequired] AgendaItemStatus Status);
+
+/// <summary>An event group as the picker and management page see it.</summary>
+public sealed record AgendaCategoryDto
+{
+    public required Guid AgendaCategoryKey { get; init; }
+    public required Guid KurinKey { get; init; }
+    public required string Name { get; init; }
+    public required string ColorHex { get; init; }
+    public required string? Icon { get; init; }
+    public required int? Capacity { get; init; }
+    public required bool WaitlistEnabled { get; init; }
+    public required string? DefaultDescription { get; init; }
+    public required bool RsvpRequired { get; init; }
+    public required int? DefaultDurationMinutes { get; init; }
+    public required int? ReminderLeadMinutes { get; init; }
+    public required bool IsArchived { get; init; }
+    public required bool IsKurinSchedule { get; init; }
+}
+
+/// <summary>One occurrence of an event ahead, from any of the person's kurins.</summary>
+public sealed record MyEventDto
+{
+    public required Guid AgendaItemKey { get; init; }
+    public required MyKurinRefDto Kurin { get; init; }
+    public required string Title { get; init; }
+    public required DateTime StartUtc { get; init; }
+    public required DateTime? EndUtc { get; init; }
+    public required bool IsAllDay { get; init; }
+    public required bool IsRecurring { get; init; }
+    public required string? Location { get; init; }
+    public required string? CategoryName { get; init; }
+    public required string? CategoryColorHex { get; init; }
+    public required string? CategoryIcon { get; init; }
+    public required bool RsvpRequired { get; init; }
+    public required AgendaResponseStatus? MyResponse { get; init; }
+}
