@@ -222,7 +222,7 @@ Common/
 
 Infrastructure/Persistence/
     Configurations/<M>/  <Поняття>Configurations.cs (класи <Entity>Configuration)
-    Repositories/<M>/    <Entity>Repository.cs
+    Repositories/<M>/    <Поняття>Repositories.cs (класи <Entity>Repository)
 ```
 
 Інших тек у модулі не буває: `Reports/`, `Solvers/`, `Commands/`, `Queries/`, `Handlers/`, теки-дієслова
@@ -316,9 +316,14 @@ Moq). Клас дверей зветься як тека модуля, тож п
   файлів, названих поняттям зі словника й видом у множині: `Dtos/KurinModule/MembershipDtos.cs`,
   `Events/AgendaModule/AgendaEvents.cs`. У файлі — лише типи свого виду про це поняття, разом із тілами
   запитів (`…Request`) до нього. Тип, що сам собі поняття або великий, лишається у файлі свого імені.
+- **Репозиторії — файл на поняття, і контракти, і реалізації**: `Contracts/ScoreModule/ScoreRepositories.cs`
+  тримає всі `I…Repository` точкування, `Repositories/ScoreModule/ScoreRepositories.cs` — їхні класи. Великий
+  репозиторій (`ResourceScopeRepository`, `KurinArchiveRepository`, `MembershipRepository`) лишається у
+  файлі свого імені.
 - **EF-конфігурації — так само, файл на поняття**: `Configurations/KurinModule/MembershipConfigurations.cs`
   тримає `Membership…Configuration` усіх таблиць членства.
-- **Сутність, контракт, правило, опції — по типу на файл**: вони центральні, їх шукають за іменем.
+- **Сутність, двері модуля, контракт зовнішньої системи, правило, опції — по типу на файл**: вони
+  центральні, їх шукають за іменем.
 - **Запит — один файл** (розділ нижче): запит — одиниця сценарію, і файли вже звичайного розміру.
 - **Внутрішній `I…Service` лежить у файлі своєї єдиної реалізації**, над нею. Окремий файл з одним
   інтерфейсом не потрібен, щоб його мокати.

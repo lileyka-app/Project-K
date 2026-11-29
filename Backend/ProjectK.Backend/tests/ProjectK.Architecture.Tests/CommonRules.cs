@@ -22,7 +22,7 @@ public class CommonRules
 
     /// <summary>The kinds whose files gather one concept, and the word that closes such a file name.</summary>
     private static readonly (string Folder, string Plural)[] ConceptKinds =
-        [("Dtos", "Dtos"), ("Models", "Models"), ("Events", "Events"), ("Enums", "Enums")];
+        [("Dtos", "Dtos"), ("Models", "Models"), ("Events", "Events"), ("Enums", "Enums"), ("Contracts", "Repositories")];
 
     [Fact]
     public void CommonFiles_ShouldHoldOneTypeOrOneConcept()
@@ -30,7 +30,7 @@ public class CommonRules
         var offenders = SourceTree.Files("ProjectK.Common")
             .Select(file => (file, names: PublicTopLevelType.Matches(SourceTree.Read(file)).Select(m => m.Groups["name"].Value).ToList()))
             .Where(pair => !NamedForItsTypes(pair.file, pair.names))
-            .Select(pair => $"{pair.file} declares [{string.Join(", ", pair.names)}] — one type in the file of its name, or in Dtos/Models/Events/Enums the types of one concept in <Concept><Kind>.cs");
+            .Select(pair => $"{pair.file} declares [{string.Join(", ", pair.names)}] — one type in the file of its name, or in Dtos/Models/Events/Enums (and repository contracts) the types of one concept in <Concept><Kind>.cs");
 
         Baseline.None(offenders, $"Common files that are neither one named type nor one concept ({CommonLayout}):");
     }
