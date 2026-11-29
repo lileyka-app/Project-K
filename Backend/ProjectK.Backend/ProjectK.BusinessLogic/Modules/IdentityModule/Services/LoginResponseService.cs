@@ -16,20 +16,20 @@ internal sealed class LoginResponseService : ILoginResponseService
     private readonly IJwtService _jwtService;
     private readonly IMemberModule _members;
     private readonly ISessionService _refreshTokens;
-    private readonly IAccessSnapshotService _snapshots;
+    private readonly IPermissionService _permissions;
 
     public LoginResponseService(
         IAccessContextService access,
         IJwtService jwtService,
         IMemberModule members,
         ISessionService refreshTokens,
-        IAccessSnapshotService snapshots)
+        IPermissionService permissions)
     {
         _access = access;
         _jwtService = jwtService;
         _members = members;
         _refreshTokens = refreshTokens;
-        _snapshots = snapshots;
+        _permissions = permissions;
     }
 
     public async Task<LoginUserDto> CreateAsync(AppUser user, CancellationToken cancellationToken)
@@ -50,7 +50,7 @@ internal sealed class LoginResponseService : ILoginResponseService
 
         var member = await _members.FindByAccountAsync(user.Id, cancellationToken);
 
-        var snapshot = await _snapshots.CreateAsync(access, cancellationToken);
+        var snapshot = await _permissions.CreateSnapshotAsync(access, cancellationToken);
 
         return new LoginUserDto
         {

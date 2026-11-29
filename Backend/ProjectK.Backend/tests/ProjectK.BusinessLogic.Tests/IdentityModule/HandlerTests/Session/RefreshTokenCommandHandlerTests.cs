@@ -34,7 +34,7 @@ public class RefreshTokenCommandHandlerTests
 
     private RefreshTokenCommandHandler HandlerFor(IAccessContextService access) => new(
         _userManagerMock.Object, _jwtServiceMock.Object, _refreshTokensMock.Object,
-        access, new AccessSnapshotService(new PermissionService(new FixedKurinAccessPolicyProvider())));
+        access, new PermissionService(new FixedKurinAccessPolicyProvider()));
 
     [Fact]
     public async Task Handle_ShouldCarryTheAccess_OfAnOfficeAssignedSinceTheLastToken()
@@ -70,7 +70,7 @@ public class RefreshTokenCommandHandlerTests
         var kurinKey = Guid.NewGuid();
         var user = CreateUser(kurinKey);
         var access = FakeAccessContext.With(SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy));
-        var snapshots = new AccessSnapshotService(new PermissionService(new FixedKurinAccessPolicyProvider()));
+        var snapshots = new PermissionService(new FixedKurinAccessPolicyProvider());
         var members = new Mock<IMemberModule>();
         var login = new LoginResponseService(access, _jwtServiceMock.Object, members.Object, _refreshTokensMock.Object, snapshots);
         GivenActiveSession("session", user);

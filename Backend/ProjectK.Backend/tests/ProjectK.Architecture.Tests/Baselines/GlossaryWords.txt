@@ -3,7 +3,6 @@ AccessContextModel
 AccessContextService
 AccessPolicyCellDto
 AccessSnapshotDto
-AccessSnapshotService
 AccessStaleHeaderMiddleware
 AccessTokenClaimRules
 AccountSnapshotModel
@@ -30,7 +29,6 @@ GroupSummaryModel
 GrowthSummaryRules
 IAccessChangeService
 IAccessContextService
-IAccessSnapshotService
 IAgendaAccessService
 IKurinAccessPolicyService
 IMemberFieldAccessService

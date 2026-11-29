@@ -34,7 +34,6 @@ internal static class IdentityDoor
             Own(reauthentication, fallback),
             Own(access, fallback),
             Own(scopes, fallback),
-            new Lazy<AccountNameService>(() => throw new InvalidOperationException("This test gave the door no account names.")),
             new Lazy<MfaEnforcementService>(() => throw new InvalidOperationException("This test gave the door no MFA policy.")));
     }
 

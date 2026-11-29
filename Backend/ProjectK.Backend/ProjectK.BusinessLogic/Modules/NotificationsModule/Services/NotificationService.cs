@@ -3,6 +3,9 @@ using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Entities.NotificationsModule;
+using ProjectK.Common.Enums.KurinModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 
@@ -14,13 +17,16 @@ internal interface INotificationService
     Task<int> GetUnreadCountAsync(CancellationToken cancellationToken = default);
     Task<AppNotificationDto?> MarkAsReadAsync(Guid notificationKey, CancellationToken cancellationToken = default);
     Task<int> MarkAllAsReadAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>The accounts of the kurin's Звʼязкові: a request between kurins goes to them and nobody else.</summary>
+    Task<IReadOnlyCollection<Guid>> ZvyazkoviAsync(Guid kurinKey, CancellationToken cancellationToken);
+
+    /// <summary>The kurin as a notice names it.</summary>
+    Task<string> KurinNameAsync(Guid kurinKey, CancellationToken cancellationToken);
 }
 
 internal sealed class NotificationService : INotificationService
 {
-    private const int DefaultTake = 50;
-    private const int MaxTake = 100;
-
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IPushQueueService _pushQueue;
@@ -34,6 +40,9 @@ internal sealed class NotificationService : INotificationService
         _currentUserContext = currentUserContext;
         _pushQueue = pushQueue;
     }
+
+    private const int DefaultTake = 50;
+    private const int MaxTake = 100;
 
     public async Task<AppNotificationDto?> NotifyAsync(NotificationRequest request, CancellationToken cancellationToken = default)
     {
@@ -226,5 +235,23 @@ internal sealed class NotificationService : INotificationService
         return trimmed.Length <= maxLength
             ? trimmed
             : trimmed[..maxLength];
+    }
+
+    /// <summary>The accounts of the kurin's Звʼязкові.</summary>
+    public async Task<IReadOnlyCollection<Guid>> ZvyazkoviAsync(Guid kurinKey, CancellationToken cancellationToken)
+    {
+        var office = new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+        return (await _unitOfWork.Leaderships.GetOfficeHoldersAsync(kurinKey, LeadershipType.KV, cancellationToken))
+            .Where(holder => holder.UserKey.HasValue && holder.Office == office)
+            .Select(holder => holder.UserKey!.Value)
+            .Distinct()
+            .ToList();
+    }
+
+    /// <summary>The kurin as a notice names it.</summary>
+    public async Task<string> KurinNameAsync(Guid kurinKey, CancellationToken cancellationToken)
+    {
+        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
+        return kurin is null ? "інший курінь" : KurinUladRules.InText(kurin);
     }
 }

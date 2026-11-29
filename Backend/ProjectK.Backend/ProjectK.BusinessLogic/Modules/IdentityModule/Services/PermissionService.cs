@@ -1,4 +1,5 @@
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 
@@ -20,6 +21,12 @@ internal interface IPermissionService
         IEnumerable<string> roles,
         Guid? kurinKey,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// What the clients are told about <paramref name="access"/>: roles, kurin and kurin-aware permissions.
+    /// Sign-in and refresh both answer through here, so the two never disagree about a person's permissions.
+    /// </summary>
+    Task<AccessSnapshotDto> CreateSnapshotAsync(AccessContextModel access, CancellationToken cancellationToken = default);
 }
 
 /// <inheritdoc />
@@ -42,5 +49,21 @@ internal sealed class PermissionService : IPermissionService
             : KurinAccessPolicyModel.Default;
 
         return RolePermissionRules.Resolve(roles, policy);
+    }
+
+
+
+    public async Task<AccessSnapshotDto> CreateSnapshotAsync(AccessContextModel access, CancellationToken cancellationToken = default)
+    {
+        // The kurin's own policy, so the client hides exactly what the server would refuse.
+        var permissions = await ResolveAsync(access.Roles, access.KurinKey, cancellationToken);
+
+        return new AccessSnapshotDto
+        {
+            IsAdmin = access.IsAdmin,
+            Roles = [.. access.Roles],
+            Permissions = permissions.Select(permission => permission.ToClaimValue()).ToArray(),
+            KurinKey = access.KurinKey?.ToString()
+        };
     }
 }

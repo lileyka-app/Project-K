@@ -73,7 +73,6 @@ public static class DependencyInjection
         services.AddScoped<IKurinAccessPolicyService, KurinAccessPolicyService>();
         services.AddScoped<IResourceScopeReadService, ResourceScopeReadService>();
         services.AddScoped<IPermissionService, PermissionService>();
-        services.AddScoped<IAccessSnapshotService, AccessSnapshotService>();
         services.AddSingleton<IAccessChangeService, AccessChangeService>();
         services.AddScoped<ICurrentPermissionsService, CurrentPermissionsService>();
         services.AddScoped<IMemberFieldAccessService, MemberFieldAccessService>();
@@ -88,7 +87,6 @@ public static class DependencyInjection
                 sp.GetRequiredService<ResourceAccessService>(),
                 sp.GetRequiredService<ILogger<ResourceAccessInstrumentationService>>()));
         services.AddScoped<DemoSeatService>();
-        services.AddScoped<AccountNameService>();
         services.AddScoped<IIdentityModule, Modules.IdentityModule.IdentityModule>();
 
         services.AddSingleton<IBackendCacheService, MemoryBackendCacheService>();
@@ -113,7 +111,6 @@ public static class DependencyInjection
 
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IReviewNotificationRecipientService, ReviewNotificationRecipientService>();
-        services.AddScoped<MembershipTransferNoticeService>();
         services.AddScoped<INotificationsModule, Modules.NotificationsModule.NotificationsModule>();
 
         services.AddScoped<IBadgeCatalogService, BadgeCatalogService>();

@@ -15,18 +15,16 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 internal sealed class MembershipTransferOpenedEventHandler : INotificationHandler<DomainEventNotification<MembershipTransferOpened>>
 {
     private readonly INotificationService _notifications;
-    private readonly MembershipTransferNoticeService _notices;
 
-    public MembershipTransferOpenedEventHandler(INotificationService notifications, MembershipTransferNoticeService notices)
+    public MembershipTransferOpenedEventHandler(INotificationService notifications)
     {
         _notifications = notifications;
-        _notices = notices;
     }
 
     public async Task Handle(DomainEventNotification<MembershipTransferOpened> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
-        var asking = await _notices.KurinAsync(raised.ToKurinKey, cancellationToken);
+        var asking = await _notifications.KurinNameAsync(raised.ToKurinKey, cancellationToken);
         if (raised.FromKurinKey is not { } fromKurinKey)
         {
             if (raised.MemberUserKey is { } person)
@@ -54,7 +52,7 @@ internal sealed class MembershipTransferOpenedEventHandler : INotificationHandle
             : $"{asking} просить прийняти ще й до себе: {raised.MemberName}.";
 
         await _notifications.NotifyManyAsync(
-            (await _notices.ZvyazkoviAsync(fromKurinKey, cancellationToken))
+            (await _notifications.ZvyazkoviAsync(fromKurinKey, cancellationToken))
             .Select(userKey => new NotificationRequest
             {
                 RecipientUserKey = userKey,

@@ -27,20 +27,20 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
     private readonly IJwtService _jwtService;
     private readonly ISessionService _refreshTokens;
     private readonly IAccessContextService _access;
-    private readonly IAccessSnapshotService _snapshots;
+    private readonly IPermissionService _permissions;
 
     public RefreshTokenCommandHandler(
         UserManager<AppUser> userManager,
         IJwtService jwtService,
         ISessionService refreshTokens,
         IAccessContextService access,
-        IAccessSnapshotService snapshots)
+        IPermissionService permissions)
     {
         _userManager = userManager;
         _jwtService = jwtService;
         _refreshTokens = refreshTokens;
         _access = access;
-        _snapshots = snapshots;
+        _permissions = permissions;
     }
 
     public async Task<ServiceResult<RefreshTokenResponseDto>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
@@ -83,7 +83,7 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
             RefreshToken = _jwtService.GenerateRefreshToken(),
             // In the body as well as the token, so an open session learns of the change without
             // signing in again.
-            Access = await _snapshots.CreateAsync(access, cancellationToken)
+            Access = await _permissions.CreateSnapshotAsync(access, cancellationToken)
         };
 
         await _refreshTokens.IssueAsync(user.Id, jwt.RefreshToken.Token, jwt.RefreshToken.Expires, cancellationToken);

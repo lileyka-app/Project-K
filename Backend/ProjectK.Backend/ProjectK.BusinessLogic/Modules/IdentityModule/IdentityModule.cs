@@ -22,7 +22,6 @@ internal sealed class IdentityModule : IIdentityModule
     private readonly Lazy<IReauthenticationService> _reauthentication;
     private readonly Lazy<IResourceAccessService> _access;
     private readonly Lazy<IResourceScopeReadService> _scopes;
-    private readonly Lazy<AccountNameService> _names;
     private readonly Lazy<MfaEnforcementService> _mfa;
 
     public IdentityModule(
@@ -34,7 +33,6 @@ internal sealed class IdentityModule : IIdentityModule
         Lazy<IReauthenticationService> reauthentication,
         Lazy<IResourceAccessService> access,
         Lazy<IResourceScopeReadService> scopes,
-        Lazy<AccountNameService> names,
         Lazy<MfaEnforcementService> mfa)
     {
         _changes = changes;
@@ -45,12 +43,11 @@ internal sealed class IdentityModule : IIdentityModule
         _reauthentication = reauthentication;
         _access = access;
         _scopes = scopes;
-        _names = names;
         _mfa = mfa;
     }
 
     public Task<IReadOnlyDictionary<Guid, string>> GetAccountNamesAsync(IReadOnlyCollection<Guid> userKeys, CancellationToken cancellationToken = default) =>
-        _names.Value.GetNamesAsync(userKeys, cancellationToken);
+        _accounts.Value.GetNamesAsync(userKeys, cancellationToken);
 
     public Task<bool> IsPrivilegedMfaRequiredAsync(CancellationToken cancellationToken = default) =>
         _mfa.Value.IsPrivilegedMfaRequiredAsync(cancellationToken);

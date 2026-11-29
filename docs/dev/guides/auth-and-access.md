@@ -31,7 +31,7 @@ sidebar:
   призупинення — обривають усі сесії ще до відповіді (`RefreshTokenInvalidationService`), а подія
   `AccountSessionsEnded` вимикає й посилання на календар.
   Рефреш наново читає діловодства з бази й поруч із токенами віддає
-  `access` — `{ isAdmin, roles, permissions, kurinKey }` (`IAccessSnapshotService`, те саме, що й при
+  `access` — `{ isAdmin, roles, permissions, kurinKey }` (`IPermissionService.CreateSnapshotAsync`, те саме, що й при
   вході), тож нові права доходять без перезаходу.
 - `POST /kurin-scope` — вибір активного куреня; токен доступу несе ролі саме для нього.
   `GET /kurin-scope/options` — з яких куренів можна обирати (усі активні членства).
@@ -85,7 +85,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
   а `AccessContextService` визначає, в якому курені людина стоїть і які діловодства тримає.
 - Рішення приймає `ResourceAccessService` — одна точка на весь бекенд. Чи досягає дозвіл ресурсу
   (весь курінь, свої гуртки, свій запис), рахує `ResourceScopeService`; «своє ніхто не підписує» —
-  `SignOffRules`; закритий юнацький запис старшого — `SeniorYouthRecordService`.
+  `SignOffRules`; закритий юнацький запис старшого — теж `ResourceScopeService`.
 - Активне закріплення впорядника за гуртком (`MentorAssignment`) трактується як діловодство впорядника
   в КВ. Правило сказано раз — `MentorOfficeRules`; `LeadershipRepository` віддає лише тих, хто сидить
   в офісі, а впорядника до них додає воно.

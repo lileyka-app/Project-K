@@ -384,7 +384,7 @@ Moq). Клас дверей зветься як тека модуля, тож п
 модуль, тому живуть поруч, а не в дверях `IMemberModule`.
 
 **Рушій прав** в `IdentityModule` (`PermissionService`, `AccessContextService`,
-`AccessSnapshotService`, `CurrentPermissionsService`) — не права модуля, а сам механізм. Він живе в
+`CurrentPermissionsService`) — не права модуля, а сам механізм. Він живе в
 `Services/` модуля, а назовні його питання (доступ, дозволи, гуртки, маска полів) відповідають двері
 `IIdentityModule`.
 

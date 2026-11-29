@@ -64,7 +64,7 @@ public class LoginUserCommandHandlerTests
         _uowMock = new Mock<IUnitOfWork>();
 
         _refreshTokensMock = new Mock<ISessionService>();
-        _loginResponseService = new LoginResponseService(_accessMock.Object, _jwtServiceMock.Object, _memberDirectoryMock.Object, _refreshTokensMock.Object, new AccessSnapshotService(new PermissionService(new FixedKurinAccessPolicyProvider())));
+        _loginResponseService = new LoginResponseService(_accessMock.Object, _jwtServiceMock.Object, _memberDirectoryMock.Object, _refreshTokensMock.Object, new PermissionService(new FixedKurinAccessPolicyProvider()));
         _handler = CreateHandler(_configurationMock.Object, Environments.Development);
     }
 
