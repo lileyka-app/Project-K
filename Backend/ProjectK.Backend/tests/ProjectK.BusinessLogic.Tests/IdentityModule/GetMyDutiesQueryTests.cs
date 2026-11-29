@@ -135,7 +135,7 @@ public class GetMyDutiesQueryTests
             DuesReads.Over(_dues.Object, time: _time),
             new DuesDutyService(_dues.Object, kurins));
         var kurinDoor = KurinDoor.Over(memberships.Object, duties: new PlastLevelDutyService(KurinDoor.Face<IMembershipService>(memberships.Object), members.Object));
-        var progress = new BusinessLogic.Modules.ProbesAndBadgesModule.ProbesAndBadgesModule(null!, null!, null!, null!, null!, new BadgeDutyService(memberships.Object, new MemberProgressService(_unitOfWork.Object)));
+        var progress = new BusinessLogic.Modules.ProbesAndBadgesModule.ProbesAndBadgesModule(null!, null!, null!, null!, new BadgeDutyService(memberships.Object, new MemberProgressService(_unitOfWork.Object)));
 
         return new GetMyDutiesQueryHandler(Agendas.Door(Agendas.Reads(_unitOfWork.Object, memberships.Object), memberships.Object, scopes), dues, score, kurinDoor, progress, permissions.Object, _unitOfWork.Object, _user.Object);
     }

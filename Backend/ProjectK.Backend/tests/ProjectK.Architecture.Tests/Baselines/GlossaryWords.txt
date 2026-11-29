@@ -80,7 +80,6 @@ ScoreAccessService
 ScoreGroupRowDto
 ScoreMemberRowDto
 ScoreSource
-SeniorYouthRecordService
 SetKurinAccessPolicyCommand
 SetKurinAccessPolicyCommandHandler
 SetKurinAccessPolicyRequest

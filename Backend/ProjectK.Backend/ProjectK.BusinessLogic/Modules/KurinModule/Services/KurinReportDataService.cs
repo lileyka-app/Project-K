@@ -1,7 +1,10 @@
+using Microsoft.Extensions.Configuration;
+using ProjectK.BusinessLogic.Modules.KurinModule.Models;
 using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.ProbesAndBadgesModule;
@@ -13,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// <summary>
 /// Gathers the звіт куреня: the kurin, its гуртки and each person with their way, progress and roles,
 /// split into кадра and youth. Who stands where comes from <see cref="KurinReportRosterRules"/>, the
-/// header from <see cref="KurinReportHeaderService"/>, the tags from <see cref="KurinReportTagService"/>.
+/// header — when, by whom, the release — and the tags the reader may see.
 /// </summary>
 internal sealed class KurinReportDataService
 {
@@ -23,8 +26,9 @@ internal sealed class KurinReportDataService
     private readonly IKurinReportMediaService _media;
     private readonly IProbesAndBadgesModule _probesAndBadges;
     private readonly IAwardsCatalogService _honours;
-    private readonly KurinReportHeaderService _header;
-    private readonly KurinReportTagService _tags;
+    private readonly IConfiguration _configuration;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IKurinTagVisibilityService _tags;
 
     public KurinReportDataService(
         ICurrentUserContext currentUser,
@@ -33,8 +37,8 @@ internal sealed class KurinReportDataService
         IProbesAndBadgesModule probesAndBadges,
         IUnitOfWork unitOfWork,
         IAwardsCatalogService honours,
-        KurinReportHeaderService header,
-        KurinReportTagService tags)
+        IConfiguration configuration,
+        IKurinTagVisibilityService tags)
     {
         _honours = honours;
         _source = unitOfWork.KurinReports;
@@ -42,7 +46,8 @@ internal sealed class KurinReportDataService
         _links = links;
         _media = media;
         _probesAndBadges = probesAndBadges;
-        _header = header;
+        _configuration = configuration;
+        _unitOfWork = unitOfWork;
         _tags = tags;
     }
 
@@ -65,7 +70,7 @@ internal sealed class KurinReportDataService
             .GroupBy(member => member.UserKey!.Value)
             .ToDictionary(group => group.Key, group => group.First());
         var mentoredGroupsByUserKey = KurinReportRosterRules.MentoredGroupsByUser(mentorAssignments, groupNamesByKey);
-        var tags = await _tags.ReadAsync(kurinKey, source, cancellationToken);
+        var tags = await ReadTagsAsync(kurinKey, source, cancellationToken);
 
         // A senior kurin's own names for its roles, as its screens show them: its Писар is its «Скриптор» here too.
         var roleNames = KurinRoleRules.Read(kurin.RoleNames);
@@ -123,7 +128,7 @@ internal sealed class KurinReportDataService
             .ToArray();
 
         return new KurinReportDataModel(
-            _header.Read(usersByKey),
+            ReadHeader(usersByKey),
             new KurinReportKurinModel(
                 kurin.KurinKey,
                 kurin.Number,
@@ -240,5 +245,76 @@ internal sealed class KurinReportDataService
                     item.EndDate))
                 .ToArray(),
             tagNames);
+    }
+
+    /// <summary>The header for a report made now by the current user, named from <paramref name="usersByKey"/>.</summary>
+    public KurinReportHeaderModel ReadHeader(IReadOnlyDictionary<Guid, AppUser> usersByKey)
+        => new(
+            DateTime.UtcNow,
+            ResolveCurrentUserName(usersByKey),
+            ResolveCurrentUserEmail(usersByKey),
+            ResolveReleaseInfo("Version"),
+            // Not through ResolveReleaseInfo: its "unknown" fallback would print as a code name.
+            ReleaseDisplayRules.CodeName(_configuration["ReleaseInfo:Codename"] ?? _configuration["ReleaseInfo:CodeName"]));
+
+    private string ResolveCurrentUserName(IReadOnlyDictionary<Guid, AppUser> usersByKey)
+    {
+        if (_currentUser.UserId is Guid userKey && usersByKey.TryGetValue(userKey, out var user))
+        {
+            var fullName = NameRules.FirstLast(user.FirstName, user.LastName);
+            return string.IsNullOrWhiteSpace(fullName) ? user.Email ?? user.UserName ?? user.Id.ToString() : fullName;
+        }
+
+        return "Unknown user";
+    }
+
+    private string? ResolveCurrentUserEmail(IReadOnlyDictionary<Guid, AppUser> usersByKey)
+    {
+        return _currentUser.UserId is Guid userKey && usersByKey.TryGetValue(userKey, out var user)
+            ? user.Email
+            : null;
+    }
+
+    private string ResolveReleaseInfo(params string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            var value = _configuration[$"ReleaseInfo:{key}"];
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                return value;
+            }
+        }
+
+        return "unknown";
+    }
+
+    /// <summary>The tags of the people in <paramref name="source"/>, read only when the reader sees some.</summary>
+    public async Task<KurinReportTagsModel> ReadTagsAsync(Guid kurinKey, KurinReportSourceDataModel source, CancellationToken cancellationToken)
+    {
+        var showsTagsOf = await _tags.ShowsTagsOfAsync(kurinKey, cancellationToken);
+        var tagsShown = source.Members.Any(member => showsTagsOf(member.UserKey, KurinReportRosterRules.GroupOf(source, member.MemberKey)));
+        var tagNamesByMember = tagsShown ? await TagNamesByMemberAsync(kurinKey, cancellationToken) : new Dictionary<Guid, IReadOnlyList<string>>();
+
+        return new KurinReportTagsModel(
+            tagsShown,
+            member => showsTagsOf(member.UserKey, KurinReportRosterRules.GroupOf(source, member.MemberKey))
+                ? tagNamesByMember.GetValueOrDefault(member.MemberKey) ?? []
+                : []);
+    }
+
+    // Every person's tags in the kurin by name, in one read of the tags and one of who carries them.
+    private async Task<Dictionary<Guid, IReadOnlyList<string>>> TagNamesByMemberAsync(Guid kurinKey, CancellationToken cancellationToken)
+    {
+        var names = (await _unitOfWork.KurinTags.GetForKurinAsync(kurinKey, cancellationToken))
+            .ToDictionary(tag => tag.KurinTagKey, tag => tag.Name);
+        return (await _unitOfWork.KurinTags.GetAssignmentsAsync(kurinKey, cancellationToken))
+            .Where(assignment => names.ContainsKey(assignment.KurinTagKey))
+            .GroupBy(assignment => assignment.MemberKey)
+            .ToDictionary(
+                group => group.Key,
+                group => (IReadOnlyList<string>)group.Select(assignment => names[assignment.KurinTagKey])
+                    .Order(StringComparer.CurrentCulture)
+                    .ToArray());
     }
 }

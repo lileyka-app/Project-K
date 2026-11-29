@@ -70,8 +70,8 @@ public sealed class KurinReportDataServiceTests
             _progress.Object,
             unitOfWork,
             Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IAwardsCatalogService>(),
-            new KurinReportHeaderService(_currentUser.Object, new ConfigurationBuilder().Build()),
-            new KurinReportTagService(unitOfWork, _tagVisibility.Object));
+            new ConfigurationBuilder().Build(),
+            _tagVisibility.Object);
     }
 
     private void TagsOn(bool enabled, Func<Guid?, Guid?, bool>? shows = null)

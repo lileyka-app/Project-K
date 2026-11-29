@@ -109,8 +109,6 @@ public static class DependencyInjection
         services.AddKurinModule();
         services.AddScoped<RefreshTokenInvalidationService>();
 
-        services.AddScoped<KurinReportHeaderService>();
-        services.AddScoped<KurinReportTagService>();
         services.AddScoped<KurinReportDataService>();
 
         services.AddScoped<INotificationService, NotificationService>();
@@ -120,7 +118,6 @@ public static class DependencyInjection
 
         services.AddScoped<IBadgeCatalogService, BadgeCatalogService>();
         services.AddScoped<IProbeCatalogService, ProbeCatalogService>();
-        services.AddScoped<ProgressCatalogService>();
         services.AddScoped<IKurinCatalogService, KurinCatalogService>();
 
         services.AddScoped<MemberProgressService>();

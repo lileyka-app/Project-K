@@ -78,7 +78,7 @@ internal interface IResourceAccessService
 /// the widest matching permission, checked against the resource's kurin/group/owner by
 /// <see cref="ResourceScopeService"/>). On top come two refusals: nobody signs off their own work
 /// (<see cref="SignOffRules"/>), and a senior's youth record is guarded by
-/// <see cref="SeniorYouthRecordService"/>. Role names are never inspected here beyond the
+/// <see cref="ResourceScopeService.RefusalAsync"/>. Role names are never inspected here beyond the
 /// system-admin bypass.
 /// </summary>
 /// <remarks>
@@ -92,7 +92,6 @@ internal sealed class ResourceAccessService : IResourceAccessService
     private readonly ICurrentUserContext _currentUserContext;
     private readonly ICurrentPermissionsService _permissions;
     private readonly ResourceScopeService _scopes;
-    private readonly SeniorYouthRecordService _seniorYouthRecord;
 
     public ResourceAccessService(
         IUnitOfWork unitOfWork,
@@ -105,7 +104,7 @@ internal sealed class ResourceAccessService : IResourceAccessService
         _currentUserContext = currentUserContext;
         _permissions = permissions;
         _scopes = new ResourceScopeService(_scopeRepository, _scopeReader, currentUserContext, cache);
-        _seniorYouthRecord = new SeniorYouthRecordService(_scopeReader, _scopes);
+
     }
 
     public Task<ResourceAccessDecisionModel> CheckAccessAsync(
@@ -139,9 +138,9 @@ internal sealed class ResourceAccessService : IResourceAccessService
         }
 
         var decision = await _scopes.CheckAsync(grantedScope.Value, scopeResourceType, scopeResourceKey, cancellationToken);
-        if (decision.IsAllowed && SeniorYouthRecordService.ChangesYouthRecord(resourceType, action))
+        if (decision.IsAllowed && ResourceScopeService.ChangesYouthRecord(resourceType, action))
         {
-            return await _seniorYouthRecord.RefusalAsync(resourceType, grantedScope.Value, scopeResourceType, scopeResourceKey, ownerMayChange: false, cancellationToken)
+            return await _scopes.RefusalAsync(resourceType, grantedScope.Value, scopeResourceType, scopeResourceKey, ownerMayChange: false, cancellationToken)
                    ?? decision;
         }
 
@@ -182,9 +181,9 @@ internal sealed class ResourceAccessService : IResourceAccessService
 
         var decision = await _scopes.CheckAsync(grantedScope.Value, scopeResourceType, scopeResourceKey, cancellationToken);
         var descriptor = KurinCapabilityRules.All.First(candidate => candidate.Key == capability);
-        if (decision.IsAllowed && SeniorYouthRecordService.ChangesYouthRecord(descriptor.Resource, descriptor.Action))
+        if (decision.IsAllowed && ResourceScopeService.ChangesYouthRecord(descriptor.Resource, descriptor.Action))
         {
-            return await _seniorYouthRecord.RefusalAsync(descriptor.Resource, grantedScope.Value, scopeResourceType, scopeResourceKey, ownerMayChange: false, cancellationToken)
+            return await _scopes.RefusalAsync(descriptor.Resource, grantedScope.Value, scopeResourceType, scopeResourceKey, ownerMayChange: false, cancellationToken)
                    ?? decision;
         }
 
@@ -208,7 +207,7 @@ internal sealed class ResourceAccessService : IResourceAccessService
         var grantedScope = capability is { } named
             ? (await _permissions.GetCapabilityScopeAsync(named, cancellationToken)).ToScope()
             : await _permissions.WidestScopeAsync(resourceType, action, cancellationToken);
-        return await _seniorYouthRecord.RefusalAsync(resourceType, grantedScope ?? Scope.Own, ResourceType.Member, memberKey, ownerMayChange, cancellationToken)
+        return await _scopes.RefusalAsync(resourceType, grantedScope ?? Scope.Own, ResourceType.Member, memberKey, ownerMayChange, cancellationToken)
                ?? ResourceAccessDecisionModel.Allow("Not a senior's youth record, or a change it allows.");
     }
 
@@ -249,7 +248,7 @@ internal sealed class ResourceAccessService : IResourceAccessService
             }
 
             var grantedScope = (await _permissions.GetCapabilityScopeAsync(descriptor.Key, cancellationToken)).ToScope();
-            var seniorRefuses = senior && SeniorYouthRecordService.ChangesYouthRecord(descriptor.Resource, descriptor.Action)
+            var seniorRefuses = senior && ResourceScopeService.ChangesYouthRecord(descriptor.Resource, descriptor.Action)
                 && (descriptor.Resource == ResourceType.ProbeProgress || isOwn || grantedScope != Scope.KurinWide);
             if (grantedScope is not null && !seniorRefuses
                 && (await _scopes.EvaluateAsync(grantedScope.Value, scope, currentKurinKey, cancellationToken)).IsAllowed)

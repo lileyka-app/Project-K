@@ -76,17 +76,22 @@ public sealed class KurinReportPartsTests
             [userKey] = new() { Id = userKey, FirstName = "Олена", LastName = "Пчілка", Email = "o@example.com" }
         };
 
-        var header = new KurinReportHeaderService(user.Object, new ConfigurationBuilder().Build()).Read(users);
+        var header = Header(user.Object, new ConfigurationBuilder().Build()).ReadHeader(users);
 
         header.GeneratedByName.Should().Be("Олена Пчілка");
         header.GeneratedByEmail.Should().Be("o@example.com");
         header.BackendVersion.Should().Be("unknown");
 
-        var stranger = new KurinReportHeaderService(Mock.Of<ICurrentUserContext>(), new ConfigurationBuilder()
+        var stranger = Header(Mock.Of<ICurrentUserContext>(), new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["ReleaseInfo:Version"] = "v1.3" })
-            .Build()).Read(users);
+            .Build()).ReadHeader(users);
         stranger.GeneratedByName.Should().Be("Unknown user");
         stranger.GeneratedByEmail.Should().BeNull();
         stranger.BackendVersion.Should().Be("v1.3");
     }
+
+
+
+    private static KurinReportDataService Header(ICurrentUserContext user, Microsoft.Extensions.Configuration.IConfiguration configuration) =>
+        new(user, null!, null!, null!, Mock.Of<ProjectK.Common.Contracts.Shared.IUnitOfWork>(), null!, configuration, null!);
 }

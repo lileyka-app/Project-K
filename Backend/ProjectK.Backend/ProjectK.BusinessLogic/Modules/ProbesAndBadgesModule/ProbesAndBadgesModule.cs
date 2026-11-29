@@ -14,7 +14,6 @@ internal sealed class ProbesAndBadgesModule : IProbesAndBadgesModule
     private readonly IProbeCatalogService _probes;
     private readonly IBadgeCatalogService _badges;
     private readonly MemberProbeSequenceService _lines;
-    private readonly ProgressCatalogService _catalog;
     private readonly BadgeDutyService _duties;
 
     public ProbesAndBadgesModule(
@@ -22,14 +21,12 @@ internal sealed class ProbesAndBadgesModule : IProbesAndBadgesModule
         IProbeCatalogService probes,
         IBadgeCatalogService badges,
         MemberProbeSequenceService lines,
-        ProgressCatalogService catalog,
         BadgeDutyService duties)
     {
         _progress = progress;
         _probes = probes;
         _badges = badges;
         _lines = lines;
-        _catalog = catalog;
         _duties = duties;
     }
 
@@ -64,11 +61,11 @@ internal sealed class ProbesAndBadgesModule : IProbesAndBadgesModule
     public Task<IReadOnlyDictionary<Guid, MemberProbeEditionModel>> GetMemberProbeEditionsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default) =>
         _lines.GetMemberProbeEditionsAsync(memberKeys, cancellationToken);
 
-    public IReadOnlyList<CatalogProbeModel> GetCatalogProbes() => _catalog.GetCatalogProbes();
+    public IReadOnlyList<CatalogProbeModel> GetCatalogProbes() => _probes.GetCatalogProbes();
 
-    public IReadOnlyList<string> GetBadgeIds() => _catalog.GetBadgeIds();
+    public IReadOnlyList<string> GetBadgeIds() => _probes.GetBadgeIds();
 
-    public string GetBadgeTitle(string badgeId) => _catalog.GetBadgeTitle(badgeId);
+    public string GetBadgeTitle(string badgeId) => _probes.GetBadgeTitle(badgeId);
 
     public Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default) =>
         _duties.GetDutiesAsync(viewer, cancellationToken);

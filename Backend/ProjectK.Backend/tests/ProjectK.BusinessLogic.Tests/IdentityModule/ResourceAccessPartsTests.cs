@@ -76,7 +76,7 @@ public sealed class ResourceAccessPartsTests
     [Fact]
     public async Task SeniorGuard_LetsANonSeniorThrough_AndKeepsASeniorsProbesAnArchive()
     {
-        var guard = new SeniorYouthRecordService(ScopeFacts.Reader(_reader.Object), Scopes());
+        var guard = Scopes();
         _reader.Setup(r => r.GetOpenMembershipUladsAsync(ResourceType.Member, _resourceKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(false));
 
         (await guard.RefusalAsync(ResourceType.ProbeProgress, Scope.KurinWide, ResourceType.Member, _resourceKey, ownerMayChange: false, default))
@@ -94,7 +94,7 @@ public sealed class ResourceAccessPartsTests
     [Fact]
     public async Task SeniorGuard_LetsTheOwnerChangeWhatTheyMay_AndNothingElse()
     {
-        var guard = new SeniorYouthRecordService(ScopeFacts.Reader(_reader.Object), Scopes());
+        var guard = Scopes();
         _reader.Setup(r => r.GetOpenMembershipUladsAsync(ResourceType.Member, _resourceKey, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Standing(true));
         _reader.Setup(r => r.GetMemberAccountKeyAsync(ResourceType.Member, _resourceKey, It.IsAny<CancellationToken>())).ReturnsAsync(_userKey);
 
@@ -102,7 +102,7 @@ public sealed class ResourceAccessPartsTests
             .Should().BeNull();
         (await guard.RefusalAsync(ResourceType.BadgeProgress, Scope.KurinWide, ResourceType.Member, _resourceKey, ownerMayChange: false, default))!
             .IsAllowed.Should().BeFalse();
-        SeniorYouthRecordService.ChangesYouthRecord(ResourceType.BadgeProgress, ResourceAction.Read).Should().BeFalse();
-        SeniorYouthRecordService.ChangesYouthRecord(ResourceType.ProbeProgress, ResourceAction.Update).Should().BeTrue();
+        ResourceScopeService.ChangesYouthRecord(ResourceType.BadgeProgress, ResourceAction.Read).Should().BeFalse();
+        ResourceScopeService.ChangesYouthRecord(ResourceType.ProbeProgress, ResourceAction.Update).Should().BeTrue();
     }
 }
