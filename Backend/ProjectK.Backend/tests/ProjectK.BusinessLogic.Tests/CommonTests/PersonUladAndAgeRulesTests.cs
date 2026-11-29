@@ -21,14 +21,14 @@ public class PersonUladAndAgeRulesTests
     [InlineData(2015, 6, 1, false)]
     public void IsAdult_CountsEighteenYearsToTheDay(int year, int month, int day, bool adult)
     {
-        AdulthoodRules.IsAdult(new DateOnly(year, month, day), Today).Should().Be(adult);
+        SeniorStandingRules.IsAdult(new DateOnly(year, month, day), Today).Should().Be(adult);
     }
 
     [Fact]
     public void IsAdult_WithoutADate_IsAMinor()
     {
-        AdulthoodRules.IsAdult(null, Today).Should().BeFalse();
-        AdulthoodRules.IsAdult(default(DateOnly), Today).Should().BeFalse();
+        SeniorStandingRules.IsAdult(null, Today).Should().BeFalse();
+        SeniorStandingRules.IsAdult(default(DateOnly), Today).Should().BeFalse();
     }
 
     [Fact]

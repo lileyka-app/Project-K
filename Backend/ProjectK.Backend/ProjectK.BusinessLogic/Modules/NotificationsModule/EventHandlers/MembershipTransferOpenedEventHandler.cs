@@ -40,7 +40,7 @@ internal sealed class MembershipTransferOpenedEventHandler : INotificationHandle
                     Body = $"{asking} запрошує тебе до себе.",
                     EntityType = "MembershipRequest",
                     EntityKey = raised.MembershipRequestKey,
-                    Route = MembershipTransferNoticeRules.PersonRoute,
+                    Route = NotificationRules.PersonRoute,
                     ActorUserKey = raised.ActorUserKey,
                     DeduplicationKey = $"membership-request:{raised.MembershipRequestKey}"
                 }, cancellationToken);
@@ -64,7 +64,7 @@ internal sealed class MembershipTransferOpenedEventHandler : INotificationHandle
                 Body = body,
                 EntityType = "MembershipRequest",
                 EntityKey = raised.MembershipRequestKey,
-                Route = MembershipTransferNoticeRules.Route,
+                Route = NotificationRules.Route,
                 ActorUserKey = raised.ActorUserKey,
                 DeduplicationKey = $"membership-request:{raised.MembershipRequestKey}"
             }),

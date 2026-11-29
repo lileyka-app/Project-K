@@ -70,7 +70,7 @@ internal sealed class UpdateKvBookEntryCommandHandler : IRequestHandler<UpdateKv
         KvBookEntryRules.Apply(entry, request.Request);
         entry.UpdatedDate = now;
         _score.KvBookEntries.Update(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreHistoryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreHistoryRules.Updated, KvBookEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreEntryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreEntryRules.Updated, KvBookEntryRules.Snapshot(entry), _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

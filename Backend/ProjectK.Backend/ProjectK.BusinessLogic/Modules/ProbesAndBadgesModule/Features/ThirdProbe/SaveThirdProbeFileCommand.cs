@@ -158,7 +158,7 @@ internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThi
         }
 
         // The résumé carries no pictures: there is nowhere to upload them to.
-        if (ProbeProjectMarkdownRules.ImageKeys(input.Resume) is not { Count: 0 })
+        if (ProbeProjectWriteRules.ImageKeys(input.Resume) is not { Count: 0 })
         {
             return (ProbesAndBadgesErrors.ForeignImage, "The résumé holds text only.");
         }

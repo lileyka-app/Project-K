@@ -68,7 +68,7 @@ public sealed class BlobReadLinkService : IBlobReadLinkService
         };
 
         var signed = blob.GenerateSasUri(sas);
-        var address = BlobPublicUrlRules.Build(_options.PublicBaseUrl, blobName, blob.Uri.GetLeftPart(UriPartial.Path))!;
+        var address = BlobRules.Build(_options.PublicBaseUrl, blobName, blob.Uri.GetLeftPart(UriPartial.Path))!;
         return $"{address}{signed.Query}";
     }
 }

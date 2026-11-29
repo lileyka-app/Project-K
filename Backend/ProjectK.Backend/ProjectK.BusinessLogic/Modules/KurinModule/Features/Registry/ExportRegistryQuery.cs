@@ -88,7 +88,7 @@ internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistr
         var staff = people.Where(member => member.IsStaff).ToList();
 
         // A senior kurin has no гуртки, so nobody in it is a виховник: one sheet of its члени.
-        var sheets = KurinUladSetRules.IsSenior(kurin.Branch)
+        var sheets = KurinUladRules.IsSenior(kurin.Branch)
             ? new List<SheetTableModel> { Members("Члени", chosen, people, tagNames), Tally(kurin.Branch, people) }
             : new List<SheetTableModel>
             {
@@ -144,7 +144,7 @@ internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistr
     {
         var rows = new List<IReadOnlyList<SheetCellModel>>();
 
-        foreach (var level in PlastLadderRules.TallyFor(branch))
+        foreach (var level in PlastLevelRules.TallyFor(branch))
         {
             rows.Add([
                 SheetCellModel.Of(RegistryColumnRules.HeaderFor($"level:{level}")),
@@ -155,7 +155,7 @@ internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistr
         // Everyone whose ступінь is outside this branch's ladder, or who has none recorded at
         // all. Without it the column would not add up to the roster, and a missing ступінь is
         // exactly the thing a провід is looking for in this table.
-        var counted = PlastLadderRules.TallyFor(branch).ToHashSet();
+        var counted = PlastLevelRules.TallyFor(branch).ToHashSet();
         var rest = youth.Count(member => member.LatestPlastLevel is null || !counted.Contains(member.LatestPlastLevel.Value));
         if (rest > 0)
         {

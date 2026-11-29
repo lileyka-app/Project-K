@@ -71,8 +71,8 @@ internal sealed class UpsertKvBookCriterionCommandHandler : IRequestHandler<Upse
         criterion.Name = request.Request.Name.Trim();
         criterion.IsArchived = request.Request.IsArchived;
         criterion.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreHistoryRules.PrivateCriterion, criterion.PrivateScoreCriterionKey,
-            request.CriterionKey is null ? ScoreHistoryRules.Created : ScoreHistoryRules.Updated, new { criterion.Name, criterion.IsArchived }, _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreEntryRules.PrivateCriterion, criterion.PrivateScoreCriterionKey,
+            request.CriterionKey is null ? ScoreEntryRules.Created : ScoreEntryRules.Updated, new { criterion.Name, criterion.IsArchived }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Guid>(request.CriterionKey is null ? ResultType.Created : ResultType.Success, criterion.PrivateScoreCriterionKey);

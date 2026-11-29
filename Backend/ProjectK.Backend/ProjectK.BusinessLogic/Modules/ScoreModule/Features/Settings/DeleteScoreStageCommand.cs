@@ -43,7 +43,7 @@ internal sealed class DeleteScoreStageCommandHandler : IRequestHandler<DeleteSco
 
         var now = _time.GetUtcNow().UtcDateTime;
         _score.ScoreStages.Delete(stage, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreHistoryRules.Stage, stage.ScoreStageKey, ScoreHistoryRules.Deleted,
+        _trail.Record(request.KurinKey, ScoreEntryRules.Stage, stage.ScoreStageKey, ScoreEntryRules.Deleted,
             new { stage.Name, stage.FromDate, stage.ToDate }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

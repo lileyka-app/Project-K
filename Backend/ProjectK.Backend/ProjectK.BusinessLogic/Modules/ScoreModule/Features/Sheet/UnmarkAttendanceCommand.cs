@@ -59,7 +59,7 @@ internal sealed class UnmarkAttendanceCommandHandler : IRequestHandler<UnmarkAtt
         mark.RemovedByUserKey = _currentUser.UserId;
         mark.UpdatedDate = now;
         _score.ScoreAttendances.Update(mark, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreHistoryRules.Attendance, mark.ScoreAttendanceKey, ScoreHistoryRules.Deleted,
+        _trail.Record(request.KurinKey, ScoreEntryRules.Attendance, mark.ScoreAttendanceKey, ScoreEntryRules.Deleted,
             MarkAttendanceCommandHandler.Snapshot(mark), _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

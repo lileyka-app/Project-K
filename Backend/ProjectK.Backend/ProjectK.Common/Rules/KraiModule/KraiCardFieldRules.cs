@@ -1,5 +1,16 @@
+using System.Text.Json;
+using ProjectK.Common.Rules.Shared;
+
 namespace ProjectK.Common.Rules.KraiModule;
 
+/// <summary>
+/// <para>
+/// How a kurin's hidden card fields are kept in one column.
+/// </para>
+/// <para>
+/// How a member's values of their край's own card fields are kept in one column.
+/// </para>
+/// </summary>
 public static class KraiCardFieldRules
 {
     public const string Required = "required";
@@ -42,4 +53,39 @@ public static class KraiCardFieldRules
 
     public static readonly IReadOnlyList<string> Modes = [Required, Optional, Hidden];
     public static readonly IReadOnlyList<string> Types = [Text, Date];
+
+    /// <inheritdoc cref="JsonListRules.ReadStrings"/>
+    public static IReadOnlyList<string> ReadHidden(string? json) => JsonListRules.ReadStrings(json);
+
+    public static string? WriteHidden(IEnumerable<string> keys)
+    {
+        var list = keys.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        return list.Count == 0 ? null : JsonSerializer.Serialize(list);
+    }
+
+    public static Dictionary<string, string> ReadExtras(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return new Dictionary<string, string>(StringComparer.Ordinal);
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<Dictionary<string, string>>(json) is { } values
+                ? new Dictionary<string, string>(values, StringComparer.Ordinal)
+                : new Dictionary<string, string>(StringComparer.Ordinal);
+        }
+        catch (JsonException)
+        {
+            return new Dictionary<string, string>(StringComparer.Ordinal);
+        }
+    }
+
+    public static string? WriteExtras(IReadOnlyDictionary<string, string> values)
+    {
+        return values.Count == 0
+            ? null
+            : JsonSerializer.Serialize(values.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToDictionary(pair => pair.Key, pair => pair.Value));
+    }
 }

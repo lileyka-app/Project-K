@@ -604,7 +604,7 @@ public class ProbeProjectHandlerTests
         var first = Guid.NewGuid();
         var second = Guid.NewGuid();
 
-        ProbeProjectMarkdownRules.ImageKeys($"a ![x](project-image:{first})", $"[link](https://plast.org.ua) ![](project-image:{second})")
+        ProbeProjectWriteRules.ImageKeys($"a ![x](project-image:{first})", $"[link](https://plast.org.ua) ![](project-image:{second})")
             .Should().Equal(first, second);
     }
 }

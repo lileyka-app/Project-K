@@ -7,6 +7,15 @@ namespace ProjectK.Common.Rules.KurinModule;
 /// <summary>
 /// How a гілка and a senior kurin's numbers read in a letter or a notification. The web mirrors it in
 /// <c>kurin-label.function.ts</c>.
+/// <para>
+/// Which гілки a kurin may hold together. A УПЮ kurin is УПЮ alone; a senior kurin is УСП, УПС or
+/// both. Nothing mixes юнацтво with the older гілки: that would be two kurins, not one.
+/// </para>
+/// <para>
+/// A person stands in one УСП or УПС kurin at most, as in Пласт. Alongside it they may be a впорядник
+/// of an УПЮ kurin, or still a юнак there while moving up; another senior kurin takes them only by
+/// «перевести».
+/// </para>
 /// </summary>
 public static class KurinUladRules
 {
@@ -19,7 +28,7 @@ public static class KurinUladRules
 
     /// <summary>«5-й курінь УСП · 20-й курінь УПС».</summary>
     public static string DescribeSenior(IEnumerable<KurinNumberingDto> branches)
-        => string.Join(" · ", KurinUladSetRules.Ordered(branches, b => b.Branch)
+        => string.Join(" · ", KurinUladRules.Ordered(branches, b => b.Branch)
             .Select(b => b.Number is int number ? $"{number}-й курінь {Label(b.Branch)}" : $"курінь {Label(b.Branch)}"));
 
     /// <summary>
@@ -35,7 +44,7 @@ public static class KurinUladRules
     /// <inheritdoc cref="InText(ProjectK.Common.Entities.KurinModule.Kurin)"/>
     public static string InText(IReadOnlyCollection<KurinNumberingDto> branches)
     {
-        var senior = branches.Where(b => KurinUladSetRules.IsSenior(b.Branch)).ToList();
+        var senior = branches.Where(b => KurinUladRules.IsSenior(b.Branch)).ToList();
         if (senior.Count > 0)
         {
             return DescribeSenior(senior);
@@ -46,4 +55,31 @@ public static class KurinUladRules
 
     /// <summary>The kurin's number in a downloaded file's name, or <c>pidhotovchyi</c> for a підготовчий курінь.</summary>
     public static string InFileName(int? number) => number?.ToString(CultureInfo.CurrentCulture) ?? "pidhotovchyi";
+
+    /// <summary>The order гілки are listed and shown in; the first one a kurin holds is its main гілка.</summary>
+    private static readonly Ulad[] Order = [Ulad.UPYu, Ulad.USP, Ulad.UPS];
+
+    public const string InvalidCode = "InvalidKurinBranches";
+    public const string InvalidMessage = "A kurin is either УПЮ alone, or УСП, УПС or both, each named once.";
+
+    public static bool IsSenior(Ulad branch) => branch is Ulad.USP or Ulad.UPS;
+
+    public static bool IsValid(IReadOnlyCollection<Ulad> branches)
+    {
+        if (branches.Count == 0 || branches.Distinct().Count() != branches.Count)
+        {
+            return false;
+        }
+
+        return branches.All(IsSenior) || (branches.Count == 1 && branches.Single() == Ulad.UPYu);
+    }
+
+    /// <summary>The items in the order their гілки are shown.</summary>
+    public static IEnumerable<T> Ordered<T>(IEnumerable<T> items, Func<T, Ulad> branchOf)
+        => items.OrderBy(item => Array.IndexOf(Order, branchOf(item)));
+
+    /// <summary>Whether joining a kurin of <paramref name="toBranch"/> would put the person in a second senior kurin.</summary>
+    /// <param name="otherOpenBranches">The main гілки of the kurins they stand in now, the joined one left out.</param>
+    public static bool WouldStandInTwo(Ulad toBranch, IEnumerable<Ulad> otherOpenBranches)
+        => KurinUladRules.IsSenior(toBranch) && otherOpenBranches.Any(KurinUladRules.IsSenior);
 }

@@ -44,7 +44,7 @@ internal sealed class UploadKurinEmblemCommandHandler : IRequestHandler<UploadKu
             return KurinErrors.NotFound<KurinDto>();
         }
 
-        if (!KurinUladSetRules.IsSenior(kurin.Branch))
+        if (!KurinUladRules.IsSenior(kurin.Branch))
         {
             return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.EmblemForSeniorKurins, "A УПЮ kurin keeps its number plate.");
         }

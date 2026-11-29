@@ -64,7 +64,7 @@ internal sealed class UpsertGroupCommandHandler : IRequestHandler<UpsertGroupCom
             }
 
             // A senior kurin has no гуртки at all: its people are told apart by tags.
-            if (KurinUladSetRules.IsSenior(kurin.Branch))
+            if (KurinUladRules.IsSenior(kurin.Branch))
             {
                 return ServiceResult<GroupDto>.Failure(ResultType.BadRequest, KurinErrors.NoGroupsInSeniorKurin, "A УСП or УПС kurin has no гуртки.");
             }

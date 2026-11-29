@@ -77,7 +77,7 @@ internal sealed class UpdateScoreEntryCommandHandler : IRequestHandler<UpdateSco
         ScoreEntryRules.Apply(entry, request.Request, book);
         entry.UpdatedDate = now;
         _score.ScoreEntries.Update(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreHistoryRules.Entry, entry.ScoreEntryKey, ScoreHistoryRules.Updated, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreEntryRules.Entry, entry.ScoreEntryKey, ScoreEntryRules.Updated, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
 
         try
         {

@@ -118,7 +118,7 @@ internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand
         var standsIn = (await _unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
             .Where(m => m.LeftAtUtc is null)
             .Select(m => m.Branch);
-        if (SeniorMembershipRules.WouldStandInTwo(kurin.Branch, standsIn))
+        if (KurinUladRules.WouldStandInTwo(kurin.Branch, standsIn))
         {
             return ServiceResult<Guid>.Failure(
                 ResultType.Conflict, KurinErrors.SecondSeniorKurin, "They already stand in a senior kurin.");

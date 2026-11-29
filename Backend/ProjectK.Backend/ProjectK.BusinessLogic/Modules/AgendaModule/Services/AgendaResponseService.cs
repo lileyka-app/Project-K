@@ -34,7 +34,7 @@ internal interface IAgendaResponseService
         DateTime nowUtc,
         CancellationToken cancellationToken);
 
-    /// <summary>Stages the answer under an occurrence key already resolved (<c>AgendaOccurrenceRules</c>).</summary>
+    /// <summary>Stages the answer under an occurrence key already resolved (<c>AgendaRecurrenceRules</c>).</summary>
     Task UpsertAsync(
         Guid agendaItemKey,
         Guid userKey,
@@ -77,7 +77,7 @@ internal sealed class AgendaResponseService : IAgendaResponseService
         }
 
         var zone = await _profiles.ForKurinAsync(item.KurinKey, cancellationToken);
-        if (!AgendaOccurrenceRules.TryResolveKey(item, occurrenceStartUtc, zone, out var occurrenceKey))
+        if (!AgendaRecurrenceRules.TryResolveKey(item, occurrenceStartUtc, zone, out var occurrenceKey))
         {
             return AgendaResponseOutcome.NoSuchOccurrence;
         }

@@ -119,7 +119,7 @@ internal sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMe
     private async Task<bool> ActsInSeniorKurinAsync(CancellationToken cancellationToken)
     {
         var kurin = _currentUser.KurinKey is { } kurinKey ? await _kurins.GetByKeyAsync(kurinKey, cancellationToken) : null;
-        return kurin is not null && KurinUladSetRules.IsSenior(kurin.Branch);
+        return kurin is not null && KurinUladRules.IsSenior(kurin.Branch);
     }
 
     private async Task<bool> MayWithdrawAsync(Common.Entities.MemberModule.MemberAward award, CancellationToken cancellationToken)

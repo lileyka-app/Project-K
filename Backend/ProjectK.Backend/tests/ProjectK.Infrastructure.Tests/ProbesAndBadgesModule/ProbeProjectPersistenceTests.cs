@@ -31,9 +31,9 @@ public class ProbeProjectPersistenceTests
     [Fact]
     public void TheCleanupSweepsTheProjectFolder()
     {
-        Assert.Contains(BlobUploadFolderRules.ProbeProjectImages, BlobUploadFolderRules.ScenarioFolders);
-        Assert.StartsWith(BlobUploadFolderRules.ProbeProjectImages, BlobUploadContextModel.ProbeProjectImage.Folder);
-        Assert.Contains(BlobUploadFolderRules.ThirdProbeCertificates, BlobUploadFolderRules.ScenarioFolders);
+        Assert.Contains(BlobRules.ProbeProjectImages, BlobRules.ScenarioFolders);
+        Assert.StartsWith(BlobRules.ProbeProjectImages, BlobUploadContextModel.ProbeProjectImage.Folder);
+        Assert.Contains(BlobRules.ThirdProbeCertificates, BlobRules.ScenarioFolders);
     }
 
     [Fact]

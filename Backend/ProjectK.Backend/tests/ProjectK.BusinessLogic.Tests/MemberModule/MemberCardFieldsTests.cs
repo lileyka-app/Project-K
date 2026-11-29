@@ -94,7 +94,7 @@ public class MemberCardFieldsTests
             Existing("""{"visaType":"D","oldField":"kept"}"""));
 
         outcome.Error.Should().BeNull();
-        MemberCardExtraRules.Read(outcome.CardExtras).Should().Equal(new Dictionary<string, string>
+        KraiCardFieldRules.ReadExtras(outcome.CardExtras).Should().Equal(new Dictionary<string, string>
         {
             ["oldField"] = "kept",
             ["visaType"] = "D",
@@ -118,7 +118,7 @@ public class MemberCardFieldsTests
             Write(new() { ["visaUntil"] = "" }),
             Existing("""{"visaType":"D","visaUntil":"2027-06-30"}"""));
 
-        MemberCardExtraRules.Read(outcome.CardExtras).Should().Equal(new Dictionary<string, string> { ["visaType"] = "D" });
+        KraiCardFieldRules.ReadExtras(outcome.CardExtras).Should().Equal(new Dictionary<string, string> { ["visaType"] = "D" });
     }
 
     [Fact]

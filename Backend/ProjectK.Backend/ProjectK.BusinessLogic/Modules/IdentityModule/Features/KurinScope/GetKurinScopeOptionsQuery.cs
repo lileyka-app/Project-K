@@ -39,7 +39,7 @@ internal sealed class GetKurinScopeOptionsQueryHandler
                 .OrderBy(m => m.KurinNumber)
                 .Select(m => new KurinScopeOptionDto(
                     m.KurinKey, m.KurinNumber, m.Branch, m.KurinNamedAfter, m.Kind,
-                    [.. KurinUladSetRules.Ordered(m.Numbering, n => n.Branch)]))
+                    [.. KurinUladRules.Ordered(m.Numbering, n => n.Branch)]))
         ];
 
         return new ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>(ResultType.Success, options);

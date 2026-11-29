@@ -31,7 +31,7 @@ public static class KurinRoleRules
     /// Whether this kurin may rename its roles. Senior kurins for now; the one place to open it to
     /// УПЮ later.
     /// </summary>
-    public static bool IsAvailableFor(Ulad branch) => KurinUladSetRules.IsSenior(branch);
+    public static bool IsAvailableFor(Ulad branch) => KurinUladRules.IsSenior(branch);
 
     /// <summary>A role as the kurin names it: its own name where it gave one.</summary>
     public static string Label(OfficeRole role, IReadOnlyDictionary<OfficeRole, string> kurinNames) =>

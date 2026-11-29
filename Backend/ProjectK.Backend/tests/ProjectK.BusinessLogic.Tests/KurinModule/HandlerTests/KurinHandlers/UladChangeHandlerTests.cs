@@ -96,11 +96,11 @@ public class UladChangeHandlerTests
     [Fact]
     public void BranchSet_ShouldNotMixYouthWithTheOlderBranches()
     {
-        KurinUladSetRules.IsValid([Ulad.UPYu]).Should().BeTrue();
-        KurinUladSetRules.IsValid([Ulad.USP, Ulad.UPS]).Should().BeTrue();
-        KurinUladSetRules.IsValid([Ulad.UPYu, Ulad.USP]).Should().BeFalse();
-        KurinUladSetRules.IsValid([Ulad.USP, Ulad.USP]).Should().BeFalse();
-        KurinUladSetRules.IsValid([]).Should().BeFalse();
+        KurinUladRules.IsValid([Ulad.UPYu]).Should().BeTrue();
+        KurinUladRules.IsValid([Ulad.USP, Ulad.UPS]).Should().BeTrue();
+        KurinUladRules.IsValid([Ulad.UPYu, Ulad.USP]).Should().BeFalse();
+        KurinUladRules.IsValid([Ulad.USP, Ulad.USP]).Should().BeFalse();
+        KurinUladRules.IsValid([]).Should().BeFalse();
     }
 
     [Fact]

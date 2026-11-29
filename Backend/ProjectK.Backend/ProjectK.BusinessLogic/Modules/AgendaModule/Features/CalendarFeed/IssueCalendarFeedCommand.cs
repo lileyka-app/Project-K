@@ -35,8 +35,8 @@ internal sealed class IssueCalendarFeedCommandHandler : IRequestHandler<IssueCal
             return AgendaErrors.SignInRequired<IssuedCalendarFeedDto>();
         }
 
-        var token = SecretHashRules.NewToken();
-        await _feeds.IssueAsync(userKey, SecretHashRules.Sha256Hex(token), request.IncludeSchedules, request.IncludeTasks, cancellationToken);
+        var token = SecretRules.NewToken();
+        await _feeds.IssueAsync(userKey, SecretRules.Sha256Hex(token), request.IncludeSchedules, request.IncludeTasks, cancellationToken);
 
         _activityLogger.LogAudit(
             action: "Account.CalendarFeedIssued",

@@ -65,12 +65,12 @@ public class CalendarFeedTests
     private readonly Mock<ICalendarFeedService> _feeds = new();
     private readonly Mock<IKurinModule> _offices = new();
     private readonly List<AgendaItem> _items = [];
-    private CalendarFeed _feed = new() { UserId = User, TokenHash = SecretHashRules.Sha256Hex(Token) };
+    private CalendarFeed _feed = new() { UserId = User, TokenHash = SecretRules.Sha256Hex(Token) };
     private OnboardingStatus _status = OnboardingStatus.Active;
 
     public CalendarFeedTests()
     {
-        _feeds.Setup(f => f.FindByTokenHashAsync(SecretHashRules.Sha256Hex(Token), It.IsAny<CancellationToken>())).ReturnsAsync(() => _feed);
+        _feeds.Setup(f => f.FindByTokenHashAsync(SecretRules.Sha256Hex(Token), It.IsAny<CancellationToken>())).ReturnsAsync(() => _feed);
         _offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([]);
     }
 
@@ -188,7 +188,7 @@ public class CalendarFeedTests
 
         Summaries(await Render()).Should().BeEmpty();
 
-        _feed = new CalendarFeed { UserId = User, TokenHash = SecretHashRules.Sha256Hex(Token), IncludeSchedules = true };
+        _feed = new CalendarFeed { UserId = User, TokenHash = SecretRules.Sha256Hex(Token), IncludeSchedules = true };
         Summaries(await Render()).Should().Equal("Кельти · Сходини");
     }
 
@@ -214,7 +214,7 @@ public class CalendarFeedTests
         _feed = new CalendarFeed
         {
             UserId = User,
-            TokenHash = SecretHashRules.Sha256Hex(Token),
+            TokenHash = SecretRules.Sha256Hex(Token),
             RevokedAtUtc = Now.UtcDateTime.AddDays(-2),
             RevokedReason = CalendarFeedRevokeReason.SecurityChange
         };
@@ -244,7 +244,7 @@ public class CalendarFeedTests
         await handler.Handle(new DomainEventNotification<AccountSessionsEnded>(new AccountSessionsEnded(User, SessionEndReason.SecurityChange)), CancellationToken.None);
 
         notifications.Verify(n => n.NotifyAsync(
-            It.Is<NotificationRequest>(r => r.RecipientUserKey == User && r.Type == AppNotificationType.CalendarFeedRevoked && r.Route == CalendarFeedRules.SettingsRoute),
+            It.Is<NotificationRequest>(r => r.RecipientUserKey == User && r.Type == AppNotificationType.CalendarFeedRevoked && r.Route == AgendaLinkRules.SettingsRoute),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 

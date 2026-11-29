@@ -99,7 +99,7 @@ public class DuesEntryHandlerTests
         entry.KurinKey.Should().Be(_kurin.KurinKey);
         entry.Note.Should().Be("Q2");
         entry.CreatedByUserKey.Should().Be(Actor);
-        entry.History.Should().ContainSingle(e => e.Action == DuesEntryHistoryRules.Created && e.ActorUserKey == Actor);
+        entry.History.Should().ContainSingle(e => e.Action == DuesEntryRules.Created && e.ActorUserKey == Actor);
         entry.History.Single().Snapshot.Should().Contain("300");
     }
 
@@ -134,7 +134,7 @@ public class DuesEntryHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         _entries.Single().Amount.Should().Be(150);
-        _entries.Single().History.Select(e => e.Action).Should().Equal(DuesEntryHistoryRules.Created, DuesEntryHistoryRules.Updated);
+        _entries.Single().History.Select(e => e.Action).Should().Equal(DuesEntryRules.Created, DuesEntryRules.Updated);
     }
 
     [Fact]
@@ -209,7 +209,7 @@ public class DuesEntryHandlerTests
         entry.IsDeleted.Should().BeTrue();
         entry.DeletedByUserKey.Should().Be(Actor);
         entry.History.Select(e => e.Action).Should().Equal(
-            DuesEntryHistoryRules.Created, DuesEntryHistoryRules.Verified, DuesEntryHistoryRules.Unverified, DuesEntryHistoryRules.Deleted);
+            DuesEntryRules.Created, DuesEntryRules.Verified, DuesEntryRules.Unverified, DuesEntryRules.Deleted);
     }
 
     [Fact]

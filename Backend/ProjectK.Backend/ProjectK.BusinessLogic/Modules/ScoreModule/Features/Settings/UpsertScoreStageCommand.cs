@@ -72,7 +72,7 @@ internal sealed class UpsertScoreStageCommandHandler : IRequestHandler<UpsertSco
         stage.FromDate = request.Request.FromDate;
         stage.ToDate = request.Request.ToDate;
         stage.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreHistoryRules.Stage, stage.ScoreStageKey, request.ScoreStageKey is null ? ScoreHistoryRules.Created : ScoreHistoryRules.Updated,
+        _trail.Record(request.KurinKey, ScoreEntryRules.Stage, stage.ScoreStageKey, request.ScoreStageKey is null ? ScoreEntryRules.Created : ScoreEntryRules.Updated,
             new { stage.Name, stage.FromDate, stage.ToDate }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

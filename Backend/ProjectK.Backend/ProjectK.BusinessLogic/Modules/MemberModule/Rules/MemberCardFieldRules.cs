@@ -36,10 +36,10 @@ internal static class MemberCardFieldRules
             return new Outcome(existing?.CardExtras, error);
         }
 
-        var values = MemberCardExtraRules.Read(existing?.CardExtras);
+        var values = KraiCardFieldRules.ReadExtras(existing?.CardExtras);
         error = MergeExtras(card, request, values, hiddenFromWriter.Contains(MemberDataGroup.Extras));
         return error is null
-            ? new Outcome(MemberCardExtraRules.Write(values), null)
+            ? new Outcome(KraiCardFieldRules.WriteExtras(values), null)
             : new Outcome(existing?.CardExtras, error);
     }
 

@@ -54,16 +54,16 @@ public class Kurin : Entity
 
     /// <summary>The kurin's гілки and numbers, in the order they are shown.</summary>
     public IReadOnlyList<KurinNumberingDto> Numbering
-        => [.. KurinUladSetRules.Ordered(Branches, row => row.Branch).Select(row => new KurinNumberingDto(row.Branch, row.Number))];
+        => [.. KurinUladRules.Ordered(Branches, row => row.Branch).Select(row => new KurinNumberingDto(row.Branch, row.Number))];
 
     /// <summary>
-    /// Replaces the kurin's гілки. The caller checks the set with <see cref="KurinUladSetRules.IsValid"/>
+    /// Replaces the kurin's гілки. The caller checks the set with <see cref="KurinUladRules.IsValid"/>
     /// and the numbers against the край; this keeps <see cref="Branch"/> and <see cref="Number"/>
     /// pointing at the first гілка.
     /// </summary>
     public void SetUlads(IReadOnlyCollection<KurinNumberingDto> branches)
     {
-        var wanted = KurinUladSetRules.Ordered(branches, b => b.Branch).ToList();
+        var wanted = KurinUladRules.Ordered(branches, b => b.Branch).ToList();
         if (wanted.Count == 0)
         {
             throw new ArgumentException("A kurin belongs to at least one гілка.", nameof(branches));
@@ -138,7 +138,7 @@ public class Kurin : Entity
     public string? EmblemBlobName { get; set; }
 
     /// <summary>Точкування as the kurin has it now: on in УПЮ and off in the older гілки unless the kurin chose.</summary>
-    public bool IsScoreEnabled => ScoreEnabled ?? !KurinUladSetRules.IsSenior(Branch);
+    public bool IsScoreEnabled => ScoreEnabled ?? !KurinUladRules.IsSenior(Branch);
 
     /// <summary>Days a done task stays on the board before it moves to the archive by itself; null keeps it there.</summary>
     public int? TaskAutoArchiveAfterDays { get; set; } = 30;

@@ -33,11 +33,11 @@ internal sealed class AgendaItemRemovedEventHandler
                 RecipientUserKey = userKey,
                 Type = AppNotificationType.AgendaItemDeleted,
                 Severity = AppNotificationSeverity.Warn,
-                Title = $"{AgendaNotificationRules.KindWord(raised.Kind)} видалено",
+                Title = $"{NotificationRules.KindWord(raised.Kind)} видалено",
                 Body = raised.Title,
                 EntityType = "AgendaItem",
                 EntityKey = raised.AgendaItemKey,
-                Route = AgendaNotificationRules.RouteFor(raised.Kind, raised.KurinKey),
+                Route = NotificationRules.RouteFor(raised.Kind, raised.KurinKey),
                 ActorUserKey = raised.ActorUserKey,
                 DeduplicationKey = $"agenda-deleted:{raised.AgendaItemKey}:{userKey}"
             }),

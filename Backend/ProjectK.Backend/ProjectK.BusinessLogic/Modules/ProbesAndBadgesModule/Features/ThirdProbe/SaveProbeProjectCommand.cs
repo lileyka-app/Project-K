@@ -92,7 +92,7 @@ internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbe
             return ProbeProjectWriteRules.Refuse<ProbeProjectSavedDto>(invalid.Code, invalid.Message);
         }
 
-        var imageKeys = ProbeProjectMarkdownRules.ImageKeys(input.Description!, input.Goal!, input.Plan!, input.Results!);
+        var imageKeys = ProbeProjectWriteRules.ImageKeys(input.Description!, input.Goal!, input.Plan!, input.Results!);
         if (imageKeys is null)
         {
             return ForeignImage();

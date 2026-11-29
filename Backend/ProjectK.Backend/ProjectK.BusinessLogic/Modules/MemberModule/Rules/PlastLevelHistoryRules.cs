@@ -40,7 +40,7 @@ internal static class PlastLevelHistoryRules
     /// провід's entries and every юнацький ступінь count at once.
     /// </summary>
     public static bool WaitsForConfirmation(PlastLevel level, bool enteredByThemselves, bool youthBefore) =>
-        enteredByThemselves && youthBefore && PlastLadderRules.BranchOf(level) != Ulad.UPYu;
+        enteredByThemselves && youthBefore && PlastLevelRules.BranchOf(level) != Ulad.UPYu;
 
     /// <summary>
     /// Makes <paramref name="plastLevelHistory"/> what the form sent: rows it left out are removed, rows

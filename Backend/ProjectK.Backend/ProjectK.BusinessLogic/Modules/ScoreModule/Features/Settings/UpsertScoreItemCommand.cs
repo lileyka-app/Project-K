@@ -73,7 +73,7 @@ internal sealed class UpsertScoreItemCommandHandler : IRequestHandler<UpsertScor
         item.Points = request.Request.Points;
         item.IsArchived = request.Request.IsArchived;
         item.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreHistoryRules.Item, item.ScoreItemKey, request.ScoreItemKey is null ? ScoreHistoryRules.Created : ScoreHistoryRules.Updated,
+        _trail.Record(request.KurinKey, ScoreEntryRules.Item, item.ScoreItemKey, request.ScoreItemKey is null ? ScoreEntryRules.Created : ScoreEntryRules.Updated,
             new { item.Name, item.Points, item.IsArchived }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

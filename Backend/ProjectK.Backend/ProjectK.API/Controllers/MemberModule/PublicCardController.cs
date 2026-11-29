@@ -5,15 +5,15 @@ using Microsoft.AspNetCore.RateLimiting;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.Shared;
 using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.API.Controllers.MemberModule;
 
 /// <summary>
 /// Shared member cards as anyone sees them, signed in or not: the one behind a «перевірити» QR and
 /// the one behind a permanent link. The token in the path is the whole of the access, so the request
-/// log masks it (<see cref="SecretPathRules.PublicCardPrefix"/>), and nothing is cached.
+/// log masks it (<see cref="SecretRules.PublicCardPrefix"/>), and nothing is cached.
 /// </summary>
 [ApiController]
 public class PublicCardController : ControllerBase
@@ -26,7 +26,7 @@ public class PublicCardController : ControllerBase
     }
 
     [AllowAnonymous]
-    [HttpGet(SecretPathRules.PublicCardPrefix + "check/{token}")]
+    [HttpGet(SecretRules.PublicCardPrefix + "check/{token}")]
     [EnableRateLimiting("PublicCardLimit")]
     [ProducesResponseType(typeof(PublicCardDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -34,7 +34,7 @@ public class PublicCardController : ControllerBase
         Answer(await _mediator.Send(new ReadCheckedCardQuery(token), cancellationToken));
 
     [AllowAnonymous]
-    [HttpGet(SecretPathRules.PublicCardPrefix + "link/{token}")]
+    [HttpGet(SecretRules.PublicCardPrefix + "link/{token}")]
     [EnableRateLimiting("PublicCardLimit")]
     [ProducesResponseType(typeof(PublicCardDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

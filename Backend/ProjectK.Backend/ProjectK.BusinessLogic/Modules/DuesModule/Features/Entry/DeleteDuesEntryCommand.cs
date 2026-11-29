@@ -40,7 +40,7 @@ internal sealed class DeleteDuesEntryCommandHandler : IRequestHandler<DeleteDues
             return DuesErrors.NoEntry<Unit>();
         }
 
-        if (DuesEntryLockRules.Check(entry) is { } locked)
+        if (DuesEntryRules.Check(entry) is { } locked)
         {
             return locked;
         }
@@ -48,7 +48,7 @@ internal sealed class DeleteDuesEntryCommandHandler : IRequestHandler<DeleteDues
         var now = _time.GetUtcNow().UtcDateTime;
         entry.DeletedAtUtc = now;
         entry.DeletedByUserKey = _currentUser.UserId;
-        DuesEntryHistoryRules.Record(entry, DuesEntryHistoryRules.Deleted, _currentUser.UserId, now);
+        DuesEntryRules.Record(entry, DuesEntryRules.Deleted, _currentUser.UserId, now);
         await _dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

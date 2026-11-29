@@ -5,7 +5,7 @@ namespace ProjectK.Common.Rules.Shared;
 
 /// <summary>
 /// A person's улад — УПЮ, УСП or УПС — worked out, never stored. Their confirmed ступені decide, and a
-/// senior one outweighs the kurin (<see cref="PlastLadderRules.PersonalUlad"/>); without one, the
+/// senior one outweighs the kurin (<see cref="PlastLevelRules.PersonalUlad"/>); without one, the
 /// гілка of the membership they are looked at in. The ступені are the member module's, the гілка the
 /// kurin's, so the rule lives between them. A ступінь that awaits the Звʼязковий is not passed in:
 /// it does not count. Clients render youth or senior by this answer and do not work it out again.
@@ -17,7 +17,7 @@ public static class UladRules
     /// ступені that count; УПЮ when they have none and stand nowhere.
     /// </summary>
     public static Ulad Of(IEnumerable<PlastLevel> countingLevels, Ulad? membershipBranch) =>
-        PlastLadderRules.PersonalUlad(countingLevels, membershipBranch);
+        PlastLevelRules.PersonalUlad(countingLevels, membershipBranch);
 
     /// <summary>
     /// The улад across every kurin the person stands in. A current membership in an УПЮ kurin keeps the

@@ -107,7 +107,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
             .GroupBy(t => (t.TargetType, t.TargetKey))
             .ToDictionary(
                 g => g.Key,
-                g => AgendaTargetModeRules.For(g.First(), request.Kind, currentModes.TryGetValue(g.Key, out var current) ? current : null));
+                g => AgendaMemberSelectionRules.For(g.First(), request.Kind, currentModes.TryGetValue(g.Key, out var current) ? current : null));
         var reshaped = item.Assignments.FirstOrDefault(a =>
             requestedModes.TryGetValue((a.TargetType, a.TargetKey), out var mode)
             && mode != a.CompletionMode

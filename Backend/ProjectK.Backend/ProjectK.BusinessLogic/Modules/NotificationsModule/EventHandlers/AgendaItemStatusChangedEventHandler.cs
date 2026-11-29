@@ -36,7 +36,7 @@ internal sealed class AgendaItemStatusChangedEventHandler
                 Body = raised.Title,
                 EntityType = "AgendaItem",
                 EntityKey = raised.AgendaItemKey,
-                Route = AgendaNotificationRules.RouteFor(raised.Kind, raised.KurinKey),
+                Route = NotificationRules.RouteFor(raised.Kind, raised.KurinKey),
                 ActorUserKey = raised.ActorUserKey,
                 DeduplicationKey = $"agenda-status:{raised.AgendaItemKey}"
             },

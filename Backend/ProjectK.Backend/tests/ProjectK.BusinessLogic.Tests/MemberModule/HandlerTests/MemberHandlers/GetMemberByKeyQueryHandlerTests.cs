@@ -217,7 +217,7 @@ public class GetMemberByKeyHandlerTests
             PublicId = "PL-1",
             Address = "Street 1",
             MotherPhone = "+380501112233",
-            CardExtras = MemberCardExtraRules.Write(new Dictionary<string, string> { ["visa"] = "D" })
+            CardExtras = KraiCardFieldRules.WriteExtras(new Dictionary<string, string> { ["visa"] = "D" })
         };
 
         _membershipsMock

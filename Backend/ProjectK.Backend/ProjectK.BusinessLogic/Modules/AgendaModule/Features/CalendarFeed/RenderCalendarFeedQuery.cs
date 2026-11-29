@@ -84,7 +84,7 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
             return NotFound();
         }
 
-        var feed = await _feeds.FindByTokenHashAsync(SecretHashRules.Sha256Hex(request.Token), cancellationToken);
+        var feed = await _feeds.FindByTokenHashAsync(SecretRules.Sha256Hex(request.Token), cancellationToken);
         if (feed is null)
         {
             return NotFound();
@@ -283,7 +283,7 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
         var description =
             $"Посилання, за яким цей календар брав події з Лілейки, вимкнено: {ReasonText(reason)}. Нові події сюди більше не приходять.\n\n" +
             $"Створи нове посилання в Лілейці (Налаштування → Календар у Google, Apple, Outlook), додай його в календар, а цю підписку видали.\n\n" +
-            $"{_siteUrl}{CalendarFeedRules.SettingsRoute}";
+            $"{_siteUrl}{AgendaLinkRules.SettingsRoute}";
 
         for (var day = first; day <= last; day = day.AddDays(7))
         {

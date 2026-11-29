@@ -17,7 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Models;
 /// before it offers a button, and refused by the server whatever the screen says.
 /// </param>
 /// <param name="AlongsideAllowed">
-/// «Прийняти ще й до нас» is possible: never into a second senior kurin (<c>SeniorMembershipRules</c>).
+/// «Прийняти ще й до нас» is possible: never into a second senior kurin (<c>KurinUladRules</c>).
 /// </param>
 internal sealed record MembershipTransferOptionsModel(
     bool ToSenior,

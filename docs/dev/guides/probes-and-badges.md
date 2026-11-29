@@ -196,7 +196,7 @@ PNG/JPEG/WebP); декодер бере лише картинку до 40 Мп (
 Файли живуть, поки їх називає рядок: `ProbeProjectImage` для зображень, колонка
 `CampCertificateBlobName` для посвідки. Збереження тексту видаляє зображення, яких він більше не
 показує; видалення проєкту чи заміна посвідки — їхні блоби. Теки `probe-project-images` і
-`third-probe-certificates` входять у `BlobUploadFolderRules.ScenarioFolders`, а
+`third-probe-certificates` входять у `BlobRules.ScenarioFolders`, а
 `ProbeProjectImageReferenceService` віддає `OrphanPhotoCleanupBackgroundService` усі блоби з рядків, тож
 завантажене й покинуте прибирається само. Видалення людини прибирає її третю пробу через
 `ProgressCleanupEventHandler`. Журнал дій: `Probe.Project*`, `Probe.ProjectsSwapped`,

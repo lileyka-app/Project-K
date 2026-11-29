@@ -22,7 +22,7 @@ internal static class ProfileMapping
     /// <summary>The fields a kurin may hide, in the profile's order, each marked as it stands in <paramref name="hiddenJson"/>.</summary>
     public static IReadOnlyList<KurinCardFieldDto> ToCardFieldDtos(this KraiCardFieldsSettingsDto card, string? hiddenJson)
     {
-        var hidden = KurinHiddenCardFieldRules.Read(hiddenJson);
+        var hidden = KraiCardFieldRules.ReadHidden(hiddenJson);
         return card.Hideable().Select(field => new KurinCardFieldDto(field.Key, field.Label, hidden.Contains(field.Key))).ToList();
     }
 }

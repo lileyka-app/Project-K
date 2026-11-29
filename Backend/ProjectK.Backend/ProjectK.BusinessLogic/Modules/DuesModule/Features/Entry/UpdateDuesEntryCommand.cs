@@ -60,7 +60,7 @@ internal sealed class UpdateDuesEntryCommandHandler : IRequestHandler<UpdateDues
             return DuesErrors.NoEntry<Unit>();
         }
 
-        if (DuesEntryLockRules.Check(entry) is { } locked)
+        if (DuesEntryRules.Check(entry) is { } locked)
         {
             return locked;
         }
@@ -71,7 +71,7 @@ internal sealed class UpdateDuesEntryCommandHandler : IRequestHandler<UpdateDues
         }
 
         DuesEntryService.Apply(entry, request.Request);
-        DuesEntryHistoryRules.Record(entry, DuesEntryHistoryRules.Updated, _currentUser.UserId, _time.GetUtcNow().UtcDateTime);
+        DuesEntryRules.Record(entry, DuesEntryRules.Updated, _currentUser.UserId, _time.GetUtcNow().UtcDateTime);
         await _dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

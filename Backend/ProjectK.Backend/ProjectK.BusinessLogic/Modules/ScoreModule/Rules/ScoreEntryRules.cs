@@ -12,7 +12,13 @@ using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 
-/// <summary>The checks a new and an edited entry share, with the book open.</summary>
+/// <summary>
+/// The checks a new and an edited entry share, with the book open.
+/// <para>
+/// The words a score trail event is stored with: what changed (<c>Subject</c>) and how
+/// (<c>Action</c>). Saved in the database as they are, so a value never changes.
+/// </para>
+/// </summary>
 internal static class ScoreEntryRules
 {
     /// <summary>
@@ -150,4 +156,18 @@ internal static class ScoreEntryRules
         e.DeletedAtUtc,
         e.DeletedByUserKey
     };
+
+    public const string Created = "Created";
+    public const string Updated = "Updated";
+    public const string Deleted = "Deleted";
+
+    public const string Attendance = "Attendance";
+    public const string Entry = "Entry";
+    public const string Rule = "Rule";
+    public const string AttendanceRate = "AttendanceRate";
+    public const string Item = "Item";
+    public const string Stage = "Stage";
+    public const string Settings = "Settings";
+    public const string PrivateEntry = "PrivateEntry";
+    public const string PrivateCriterion = "PrivateCriterion";
 }

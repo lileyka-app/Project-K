@@ -70,7 +70,7 @@ internal sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<Set
             if (rate is not null)
             {
                 _score.ScoreAttendanceRates.Delete(rate, cancellationToken);
-                _trail.Record(request.KurinKey, ScoreHistoryRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreHistoryRules.Deleted,
+                _trail.Record(request.KurinKey, ScoreEntryRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreEntryRules.Deleted,
                     new { rate.AgendaCategoryKey, rate.AgendaItemKey, rate.Points }, _currentUser.UserId, now);
                 await _score.SaveChangesAsync(cancellationToken);
             }
@@ -87,7 +87,7 @@ internal sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<Set
         rate.Points = r.Points.Value;
         rate.SetByUserKey = _currentUser.UserId;
         rate.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreHistoryRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreHistoryRules.Updated,
+        _trail.Record(request.KurinKey, ScoreEntryRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreEntryRules.Updated,
             new { rate.AgendaCategoryKey, rate.AgendaItemKey, rate.Points }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);

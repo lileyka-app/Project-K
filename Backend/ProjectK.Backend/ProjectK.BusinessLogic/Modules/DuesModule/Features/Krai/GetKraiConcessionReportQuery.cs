@@ -151,7 +151,7 @@ internal sealed class GetKraiConcessionReportQueryHandler
                 Total = _stanytsia + _krai + _kurin + _group
             },
             Kurins = _kurins
-                .OrderBy(k => KurinUladSetRules.IsSenior(k.Value.Kurin.Branch))
+                .OrderBy(k => KurinUladRules.IsSenior(k.Value.Kurin.Branch))
                 .ThenBy(k => k.Value.Kurin.Number ?? int.MaxValue)
                 .Select(k => new KraiConcessionReportKurinDto
                 {

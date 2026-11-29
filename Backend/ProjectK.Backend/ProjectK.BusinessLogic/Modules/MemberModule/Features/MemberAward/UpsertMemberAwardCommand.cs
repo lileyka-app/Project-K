@@ -94,7 +94,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
 
         // Each улад its own відзначення: levels 1–4 in an УПЮ kurin, the catalogue's in a senior one.
         var kurin = await _kurins.GetByKeyAsync(actingKurinKey, cancellationToken);
-        var inSeniorKurin = kurin is not null && KurinUladSetRules.IsSenior(kurin.Branch);
+        var inSeniorKurin = kurin is not null && KurinUladRules.IsSenior(kurin.Branch);
         if (request.CatalogId is not null)
         {
             // A senior kurin's провід records its people's; anywhere else a senior person keeps their own.
@@ -111,7 +111,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
                     ResultType.BadRequest, MemberErrors.SeniorAwardOutsideSeniorKurin, "A senior відзначення is recorded in a УСП or УПС kurin, or by a senior person on their own card.");
             }
 
-            return AdulthoodRules.IsAdult(member.DateOfBirth, DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime))
+            return SeniorStandingRules.IsAdult(member.DateOfBirth, DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime))
                 ? await UpsertSeniorAsync(request, member, actingKurinKey, existingAward, cancellationToken)
                 : ServiceResult<MemberAwardDto>.Failure(
                     ResultType.Forbidden, MemberErrors.OwnSeniorAwardNeedsAdult, "A senior відзначення on one's own card outside a senior kurin is recorded by an adult.");
@@ -300,7 +300,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
     private async Task<bool> IsSeniorAsync(MemberEntity member, CancellationToken cancellationToken)
     {
         var levels = PlastLevelHistoryRules.CountingLevels(member.PlastLevelHistory, member.LatestPlastLevel);
-        return PlastLadderRules.Highest(levels) is { } current && PlastLadderRules.BranchOf(current) != Ulad.UPYu
+        return PlastLevelRules.Highest(levels) is { } current && PlastLevelRules.BranchOf(current) != Ulad.UPYu
                || await _identity.StandsInSeniorKurinAsync(ResourceType.Member, member.MemberKey, cancellationToken);
     }
 

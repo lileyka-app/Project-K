@@ -142,7 +142,7 @@ internal sealed class MembershipMoveService
     {
         var memberUserKey = (await _members.FindAsync(memberKey, cancellationToken))?.UserKey;
         var toKurin = await _unitOfWork.Kurins.GetByKeyAsync(toKurinKey, cancellationToken);
-        var toSenior = toKurin is not null && KurinUladSetRules.IsSenior(toKurin.Branch);
+        var toSenior = toKurin is not null && KurinUladRules.IsSenior(toKurin.Branch);
 
         var open = (await _unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
             .Where(m => m.LeftAtUtc is null && m.KurinKey != toKurinKey)
@@ -150,7 +150,7 @@ internal sealed class MembershipMoveService
 
         var route = Route(toSenior, memberUserKey.HasValue, open) with
         {
-            AlongsideAllowed = toKurin is null || !SeniorMembershipRules.WouldStandInTwo(toKurin.Branch, open.Select(m => m.Branch))
+            AlongsideAllowed = toKurin is null || !KurinUladRules.WouldStandInTwo(toKurin.Branch, open.Select(m => m.Branch))
         };
         if (!toSenior)
         {
@@ -181,14 +181,14 @@ internal sealed class MembershipMoveService
                 : new MembershipTransferOptionsModel(toSenior, JoinsAtOnce: true, PersonAnswers: false, TransferAllowed: false, []);
         }
 
-        var sameLine = open.Where(m => KurinUladSetRules.IsSenior(m.Branch) == toSenior).Select(m => m.KurinKey).Distinct().ToList();
+        var sameLine = open.Where(m => KurinUladRules.IsSenior(m.Branch) == toSenior).Select(m => m.KurinKey).Distinct().ToList();
         if (sameLine.Count > 0)
         {
             return new MembershipTransferOptionsModel(toSenior, JoinsAtOnce: false, PersonAnswers: false, TransferAllowed: true, sameLine);
         }
 
         var youthIn = open
-            .Where(m => !KurinUladSetRules.IsSenior(m.Branch) && m.Kind == MembershipKind.Youth)
+            .Where(m => !KurinUladRules.IsSenior(m.Branch) && m.Kind == MembershipKind.Youth)
             .Select(m => m.KurinKey).Distinct().ToList();
         if (toSenior && youthIn.Count > 0)
         {

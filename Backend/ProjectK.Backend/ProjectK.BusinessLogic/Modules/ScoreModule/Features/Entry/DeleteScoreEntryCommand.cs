@@ -55,7 +55,7 @@ internal sealed class DeleteScoreEntryCommandHandler : IRequestHandler<DeleteSco
         entry.DeletedByUserKey = _currentUser.UserId;
         entry.UpdatedDate = now;
         _score.ScoreEntries.Update(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreHistoryRules.Entry, entry.ScoreEntryKey, ScoreHistoryRules.Deleted, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreEntryRules.Entry, entry.ScoreEntryKey, ScoreEntryRules.Deleted, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

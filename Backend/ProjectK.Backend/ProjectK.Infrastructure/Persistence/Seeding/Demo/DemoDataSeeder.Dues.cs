@@ -255,7 +255,7 @@ public partial class DemoDataSeeder
         _dbContext.DuesEntries.Add(entry);
     }
 
-    /// <summary>The same event <c>DuesEntryHistoryRules</c> writes, which this layer cannot reach.</summary>
+    /// <summary>The same event <c>DuesEntryRules</c> writes, which this layer cannot reach.</summary>
     private static void RecordDues(DuesEntry entry, string action, Guid? actorUserKey, DateTime atUtc)
     {
         entry.UpdatedDate = atUtc;

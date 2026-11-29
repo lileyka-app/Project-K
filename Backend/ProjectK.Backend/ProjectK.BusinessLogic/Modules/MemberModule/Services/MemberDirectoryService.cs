@@ -60,20 +60,20 @@ internal sealed class MemberDirectoryService
     {
         var member = await _unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
         var counted = member?.PlastLevelHistory.Where(h => !h.AwaitsConfirmation).ToList() ?? [];
-        if (PlastLadderRules.Highest(counted.Select(h => h.PlastLevel)) is not { } highest)
+        if (PlastLevelRules.Highest(counted.Select(h => h.PlastLevel)) is not { } highest)
         {
             return null;
         }
 
         var entry = counted.First(h => h.PlastLevel == highest);
         if (highest == PlastLevel.Starshoplastun
-            && PlastLevelCatalogRules.CarriedSkob(counted.Select(h => h.PlastLevel)) is { } skob)
+            && PlastLevelRules.CarriedSkob(counted.Select(h => h.PlastLevel)) is { } skob)
         {
             var skobEntry = counted.First(h => h.PlastLevel == skob);
-            return new CurrentPlastLevelModel(highest, PlastLevelCatalogRules.CatalogId(skob, skobEntry.IsPlastunka), skob);
+            return new CurrentPlastLevelModel(highest, PlastLevelRules.CatalogId(skob, skobEntry.IsPlastunka), skob);
         }
 
-        return new CurrentPlastLevelModel(highest, PlastLevelCatalogRules.CatalogId(highest, entry.IsPlastunka));
+        return new CurrentPlastLevelModel(highest, PlastLevelRules.CatalogId(highest, entry.IsPlastunka));
     }
 
     public Task<IReadOnlyCollection<WaitingLevelModel>> GetWaitingLevelsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default)

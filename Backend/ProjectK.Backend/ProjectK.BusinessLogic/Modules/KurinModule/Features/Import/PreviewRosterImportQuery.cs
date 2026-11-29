@@ -64,7 +64,7 @@ internal sealed class PreviewRosterImportQueryHandler
         var columns = header.Cells
             .Select((text, index) =>
             {
-                var (field, level) = RosterHeaderRules.Guess(text);
+                var (field, level) = RosterImportRules.Guess(text);
                 return new RosterImportColumnDto(
                     index,
                     text,

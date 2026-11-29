@@ -81,12 +81,12 @@ public class KurinDuesHandlerTests
         result.Type.Should().Be(ResultType.Success);
         transfer.ReceivedAtUtc.Should().Be(_time.GetUtcNow().UtcDateTime);
         transfer.ReceivedByUserKey.Should().Be(Actor);
-        transfer.History.Select(e => e.Action).Should().Equal(DuesEntryHistoryRules.Received);
+        transfer.History.Select(e => e.Action).Should().Equal(DuesEntryRules.Received);
 
         await handler.Handle(new SetDuesTransferReceivedCommand(Kurin, transfer.DuesEntryKey, false), CancellationToken.None);
 
         transfer.ReceivedAtUtc.Should().BeNull();
-        transfer.History.Select(e => e.Action).Should().Equal(DuesEntryHistoryRules.Received, DuesEntryHistoryRules.Unreceived);
+        transfer.History.Select(e => e.Action).Should().Equal(DuesEntryRules.Received, DuesEntryRules.Unreceived);
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public class KurinDuesHandlerTests
         entry.GroupKey.Should().BeNull();
         entry.KurinKey.Should().Be(Kurin);
         delete.Type.Should().Be(ResultType.Conflict);
-        entry.History.Select(e => e.Action).Should().Equal(DuesEntryHistoryRules.Created, DuesEntryHistoryRules.Verified);
+        entry.History.Select(e => e.Action).Should().Equal(DuesEntryRules.Created, DuesEntryRules.Verified);
     }
 
     [Theory]

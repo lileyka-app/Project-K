@@ -73,7 +73,7 @@ internal sealed class CreateScoreEntryCommandHandler : IRequestHandler<CreateSco
         };
         ScoreEntryRules.Apply(entry, request.Request, book);
         _score.ScoreEntries.Create(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreHistoryRules.Entry, entry.ScoreEntryKey, ScoreHistoryRules.Created, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreEntryRules.Entry, entry.ScoreEntryKey, ScoreEntryRules.Created, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
 
         try
         {

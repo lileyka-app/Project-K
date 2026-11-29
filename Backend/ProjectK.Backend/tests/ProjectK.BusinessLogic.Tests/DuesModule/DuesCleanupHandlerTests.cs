@@ -87,6 +87,6 @@ public class DuesCleanupHandlerTests
         grants.Verify(r => r.DeleteForMembershipsAsync(It.Is<IReadOnlyCollection<Guid>>(k => k.Contains(membershipKey)), It.IsAny<CancellationToken>()), Times.Once);
         entries.Verify(r => r.Delete(It.IsAny<DuesEntry>(), It.IsAny<CancellationToken>()), Times.Never, "money is marked, never removed");
         payment.DeletedAtUtc.Should().Be(Now);
-        payment.History.Should().ContainSingle(e => e.Action == DuesEntryHistoryRules.Deleted && e.ActorUserKey == null);
+        payment.History.Should().ContainSingle(e => e.Action == DuesEntryRules.Deleted && e.ActorUserKey == null);
     }
 }

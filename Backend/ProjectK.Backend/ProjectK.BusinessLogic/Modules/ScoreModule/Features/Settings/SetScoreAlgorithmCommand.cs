@@ -57,7 +57,7 @@ internal sealed class SetScoreAlgorithmCommandHandler : IRequestHandler<SetScore
         settings.Algorithm = request.Request.Algorithm;
         settings.SetByUserKey = _currentUser.UserId;
         settings.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreHistoryRules.Settings, settings.KurinScoreSettingsKey, ScoreHistoryRules.Updated, new { settings.Algorithm }, _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreEntryRules.Settings, settings.KurinScoreSettingsKey, ScoreEntryRules.Updated, new { settings.Algorithm }, _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

@@ -54,7 +54,7 @@ internal sealed class CreateKurinDuesEntryCommandHandler : IRequestHandler<Creat
         var now = _time.GetUtcNow().UtcDateTime;
         var entry = new DuesEntry { KurinKey = request.KurinKey, GroupKey = null, CreatedByUserKey = _currentUser.UserId, CreatedDate = now };
         DuesEntryService.Apply(entry, request.Request);
-        DuesEntryHistoryRules.Record(entry, DuesEntryHistoryRules.Created, _currentUser.UserId, now);
+        DuesEntryRules.Record(entry, DuesEntryRules.Created, _currentUser.UserId, now);
 
         _dues.DuesEntries.Create(entry, cancellationToken);
         await _dues.SaveChangesAsync(cancellationToken);

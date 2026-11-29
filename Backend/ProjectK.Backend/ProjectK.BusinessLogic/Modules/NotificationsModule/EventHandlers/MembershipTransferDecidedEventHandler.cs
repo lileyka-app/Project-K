@@ -51,7 +51,7 @@ internal sealed class MembershipTransferDecidedEventHandler : INotificationHandl
                         : $"{from} відхилив запит: {raised.MemberName} лишається там.",
                 EntityType = "MembershipRequest",
                 EntityKey = raised.MembershipRequestKey,
-                Route = MembershipTransferNoticeRules.Route,
+                Route = NotificationRules.Route,
                 ActorUserKey = raised.ActorUserKey,
                 DeduplicationKey = $"membership-request-decided:{raised.MembershipRequestKey}"
             })

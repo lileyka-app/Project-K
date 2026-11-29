@@ -140,5 +140,5 @@ internal sealed class ReportProblemCommandHandler
         !string.IsNullOrWhiteSpace(url)
         && Uri.TryCreate(url, UriKind.Absolute, out var uri)
         && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
-        && uri.AbsolutePath.Contains($"/{BlobUploadFolderRules.FeedbackScreenshots}/", StringComparison.Ordinal);
+        && uri.AbsolutePath.Contains($"/{BlobRules.FeedbackScreenshots}/", StringComparison.Ordinal);
 }

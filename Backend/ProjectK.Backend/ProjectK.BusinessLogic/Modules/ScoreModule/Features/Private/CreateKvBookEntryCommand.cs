@@ -59,7 +59,7 @@ internal sealed class CreateKvBookEntryCommandHandler : IRequestHandler<CreateKv
         var entry = new KvBookEntry { KurinKey = request.KurinKey, MembershipKey = request.Request.MembershipKey, CreatedByUserKey = _currentUser.UserId, CreatedDate = now, UpdatedDate = now };
         KvBookEntryRules.Apply(entry, request.Request);
         _score.KvBookEntries.Create(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreHistoryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreHistoryRules.Created, KvBookEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        _trail.Record(request.KurinKey, ScoreEntryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreEntryRules.Created, KvBookEntryRules.Snapshot(entry), _currentUser.UserId, now);
 
         await _score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Guid>(ResultType.Created, entry.PrivateScoreEntryKey);

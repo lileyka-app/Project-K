@@ -33,11 +33,11 @@ internal sealed class AgendaItemAssignedEventHandler
                 RecipientUserKey = userKey,
                 Type = AppNotificationType.AgendaItemAssigned,
                 Severity = AppNotificationSeverity.Info,
-                Title = $"{AgendaNotificationRules.KindWord(raised.Kind)} призначено вам",
+                Title = $"{NotificationRules.KindWord(raised.Kind)} призначено вам",
                 Body = raised.Title,
                 EntityType = "AgendaItem",
                 EntityKey = raised.AgendaItemKey,
-                Route = AgendaNotificationRules.RouteFor(raised.Kind, raised.KurinKey),
+                Route = NotificationRules.RouteFor(raised.Kind, raised.KurinKey),
                 ActorUserKey = raised.ActorUserKey,
                 DeduplicationKey = $"agenda-assigned:{raised.AgendaItemKey}:{userKey}"
             }),

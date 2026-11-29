@@ -67,7 +67,7 @@ internal sealed class AgendaReadService
                 ? AgendaRecurrenceRules.Expand(item, window.FromUtc, window.ToUtc, window.Zone)
                     .Select(occurrence =>
                     {
-                        var key = AgendaOccurrenceRules.KeyOf(item, occurrence.StartUtc);
+                        var key = AgendaRecurrenceRules.KeyOf(item, occurrence.StartUtc);
                         AgendaResponseStatus? answer = answers.TryGetValue((item.AgendaItemKey, key), out var status) ? status : null;
                         return new AgendaViewerOccurrenceModel(occurrence.StartUtc, occurrence.EndUtc, key, answer);
                     })
@@ -116,7 +116,7 @@ internal sealed class AgendaReadService
         }
 
         DateTime? endUtc = occurrence.EndUtc is { } end ? DateTime.SpecifyKind(end, DateTimeKind.Utc) : null;
-        return new AgendaEventOccurrenceModel(ToEvent(item), wanted, endUtc, AgendaOccurrenceRules.KeyOf(item, wanted));
+        return new AgendaEventOccurrenceModel(ToEvent(item), wanted, endUtc, AgendaRecurrenceRules.KeyOf(item, wanted));
     }
 
     public async Task<IReadOnlyDictionary<Guid, AgendaResponseStatus>> GetAnswersAsync(

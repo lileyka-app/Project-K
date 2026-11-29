@@ -309,7 +309,7 @@ public class ScoreHandlerTests
         result.Type.Should().Be(ResultType.Success);
         result.Data!.Single().Outcome.Should().Be("Marked");
         _marks.Should().ContainSingle().Which.Should().BeEquivalentTo(new { MembershipKey = _oksana, AgendaItemKey = Skhodyny, OccurrenceStartUtc = Start, MarkedByUserKey = (Guid?)Actor });
-        _trail.Should().ContainSingle(t => t.Subject == ScoreHistoryRules.Attendance && t.Action == ScoreHistoryRules.Created);
+        _trail.Should().ContainSingle(t => t.Subject == ScoreEntryRules.Attendance && t.Action == ScoreEntryRules.Created);
         _score.Verify(s => s.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once());
     }
 

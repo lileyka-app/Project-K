@@ -50,7 +50,7 @@ internal sealed class KraiProfileService
         }
 
         // The край's profile is shared and cached; what the kurin leaves off its card is its own.
-        var hidden = KurinHiddenCardFieldRules.Read(kurin.HiddenCardFields);
+        var hidden = KraiCardFieldRules.ReadHidden(kurin.HiddenCardFields);
         return hidden.Count == 0 ? profile : profile with { CardFields = profile.CardFields.HidingFor(hidden) };
     }
 

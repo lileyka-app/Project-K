@@ -80,8 +80,8 @@ public sealed record MembershipDto(
     /// </summary>
     public MembershipDto InLineOf(IEnumerable<PlastLevel> levels)
     {
-        var line = PlastLadderRules.Highest(levels) is { } top ? PlastLadderRules.BranchOf(top) : Ulad.UPYu;
-        if (line == Branch || !KurinUladSetRules.IsSenior(line) || !KurinUladSetRules.IsSenior(Branch))
+        var line = PlastLevelRules.Highest(levels) is { } top ? PlastLevelRules.BranchOf(top) : Ulad.UPYu;
+        if (line == Branch || !KurinUladRules.IsSenior(line) || !KurinUladRules.IsSenior(Branch))
         {
             return this;
         }

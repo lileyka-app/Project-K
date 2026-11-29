@@ -1,3 +1,4 @@
+using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
@@ -13,6 +14,9 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 /// Who is where in the звіт куреня: which гурток a person is in, who counts as кадра, how the youth
 /// spread over the ladder, and the names the report puts on a person, a гурток's виховники and a role.
 /// Each answer is the one the реєстр gives for the same people.
+/// <para>
+/// How the звіт куреня names a проба, from the catalogue's entry.
+/// </para>
 /// </summary>
 internal static class KurinReportRosterRules
 {
@@ -106,7 +110,7 @@ internal static class KurinReportRosterRules
         Ulad branch,
         IReadOnlyList<KurinReportMemberModel> youth)
     {
-        var ladder = PlastLadderRules.TallyFor(branch);
+        var ladder = PlastLevelRules.TallyFor(branch);
         var rows = ladder
             .Select(level => new KurinReportLevelCountModel(
                 PlastLevelRules.Of(level),
@@ -177,4 +181,8 @@ internal static class KurinReportRosterRules
             ? groupNamesByKey.GetValueOrDefault(groupKey)
             : null;
     }
+
+    /// <summary>The проба's title, or its id when the catalogue has none.</summary>
+    public static string ProbeTitle(string probeId, GroupedProbeDto? probe)
+        => string.IsNullOrWhiteSpace(probe?.Title) ? probeId : probe.Title;
 }

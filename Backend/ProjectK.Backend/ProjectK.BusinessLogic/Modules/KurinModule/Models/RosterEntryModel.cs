@@ -106,11 +106,11 @@ internal sealed class RosterEntryModel
             LastName = Of(RosterField.LastName),
             FirstName = Of(RosterField.FirstName),
             MiddleName = Of(RosterField.MiddleName),
-            DateOfBirth = RosterValueRules.Date(Of(RosterField.DateOfBirth)),
-            Level = RosterValueRules.Level(Of(RosterField.PlastLevel)),
-            LevelDate = RosterValueRules.Date(Of(RosterField.PlastLevelDate)),
+            DateOfBirth = RosterImportRules.Date(Of(RosterField.DateOfBirth)),
+            Level = RosterImportRules.Level(Of(RosterField.PlastLevel)),
+            LevelDate = RosterImportRules.Date(Of(RosterField.PlastLevelDate)),
             GroupName = Of(RosterField.GroupName),
-            KurinNumber = RosterValueRules.KurinNumber(Of(RosterField.KurinNumber)),
+            KurinNumber = RosterImportRules.KurinNumber(Of(RosterField.KurinNumber)),
             // A number that is not one (or not one the file says plainly) is left out, not the row.
             PhoneNumber = PhoneNumberRules.NormalizeLegacy(Of(RosterField.PhoneNumber)) is { Length: > 0 } phone ? phone : null,
             Email = Of(RosterField.Email),
@@ -120,7 +120,7 @@ internal sealed class RosterEntryModel
 
         foreach (var column in mapping.Where(c => c.Field == RosterField.LevelDate && c.Level.HasValue))
         {
-            if (RosterValueRules.Date(At(column.Index)) is { } date)
+            if (RosterImportRules.Date(At(column.Index)) is { } date)
             {
                 parsed.LevelDates[column.Level!.Value] = date;
             }

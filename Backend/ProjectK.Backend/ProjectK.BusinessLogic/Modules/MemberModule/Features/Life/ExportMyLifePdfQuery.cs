@@ -149,7 +149,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
     private List<LifeStoryRowModel> LevelRows(IEnumerable<PlastLevelHistoryDto> levels)
     {
         var counted = levels.Where(l => !l.AwaitsConfirmation).OrderBy(l => l.DateAchieved).ToList();
-        var skob = PlastLevelCatalogRules.CarriedSkob(counted.Select(l => l.PlastLevel));
+        var skob = PlastLevelRules.CarriedSkob(counted.Select(l => l.PlastLevel));
         return counted.Select(level => LevelRow(level, skob)).ToList();
     }
 
@@ -161,10 +161,10 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
             : PlastLevelRules.Of(level.PlastLevel);
         if (level.PlastLevel == PlastLevel.Starshoplastun && carriedSkob is { } skob)
         {
-            title = $"{title} {PlastLevelCatalogRules.CarriedSkobName(skob, level.IsPlastunka)}";
+            title = $"{title} {PlastLevelRules.CarriedSkobName(skob, level.IsPlastunka)}";
         }
 
-        return new LifeStoryRowModel(Day(level.DateAchieved), title, KurinUladRules.Label(PlastLadderRules.BranchOf(level.PlastLevel)));
+        return new LifeStoryRowModel(Day(level.DateAchieved), title, KurinUladRules.Label(PlastLevelRules.BranchOf(level.PlastLevel)));
     }
 
     private static LifeStoryRowModel OfficeRow(
@@ -231,7 +231,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
     /// <summary>A senior kurin by its name and гілки, an УПЮ one by its number and patron.</summary>
     private static string KurinName(MembershipDto membership)
     {
-        if (KurinUladSetRules.IsSenior(membership.Branch))
+        if (KurinUladRules.IsSenior(membership.Branch))
         {
             var branches = KurinUladRules.DescribeSenior(membership.Numbering);
             return membership.KurinNamedAfter is { } name ? $"«{name}» · {branches}" : branches;

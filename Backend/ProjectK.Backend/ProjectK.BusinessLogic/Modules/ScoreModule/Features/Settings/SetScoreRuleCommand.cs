@@ -102,7 +102,7 @@ internal sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleC
         rule.Points = r.Points;
         rule.SetByUserKey = _currentUser.UserId;
         rule.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreHistoryRules.Rule, rule.ScoreRuleKey, ScoreHistoryRules.Updated,
+        _trail.Record(request.KurinKey, ScoreEntryRules.Rule, rule.ScoreRuleKey, ScoreEntryRules.Updated,
             new { rule.Source, rule.Variant, rule.FromDate, rule.Points }, _currentUser.UserId, now);
 
         await DropRulesThatChangeNothingAsync(request.KurinKey, history, rule, now, cancellationToken);
@@ -135,7 +135,7 @@ internal sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleC
             {
                 var redundant = key == changed.ScoreRuleKey ? changed : (await _score.ScoreRules.GetByKeyAsync(key, cancellationToken))!;
                 _score.ScoreRules.Delete(redundant, cancellationToken);
-                _trail.Record(kurinKey, ScoreHistoryRules.Rule, key, ScoreHistoryRules.Deleted,
+                _trail.Record(kurinKey, ScoreEntryRules.Rule, key, ScoreEntryRules.Deleted,
                     new { redundant.Source, redundant.Variant, FromDate = fromDate, Points = points, Reason = "SameRateAsBefore" }, _currentUser.UserId, now);
                 continue;
             }

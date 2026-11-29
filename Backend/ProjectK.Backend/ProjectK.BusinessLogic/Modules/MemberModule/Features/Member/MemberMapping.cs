@@ -39,7 +39,7 @@ internal static class MemberMapping
         FatherFirstName = member.FatherFirstName,
         FatherLastName = member.FatherLastName,
         FatherPhone = member.FatherPhone,
-        CardExtras = MemberCardExtraRules.Read(member.CardExtras),
+        CardExtras = KraiCardFieldRules.ReadExtras(member.CardExtras),
         LatestPlastLevel = LatestLevel(member.PlastLevelHistory, member.LatestPlastLevel),
         PlastLevelHistories = member.PlastLevelHistory.Select(ToDto).ToList(),
         LeadershipHistories = offices.ToList(),
@@ -59,7 +59,7 @@ internal static class MemberMapping
         PlastLevel = history.PlastLevel,
         DateAchieved = history.DateAchieved,
         IsPlastunka = history.IsPlastunka,
-        CatalogId = PlastLevelCatalogRules.CatalogId(history.PlastLevel, history.IsPlastunka),
+        CatalogId = PlastLevelRules.CatalogId(history.PlastLevel, history.IsPlastunka),
         AwaitsConfirmation = history.AwaitsConfirmation
     };
 

@@ -16,26 +16,26 @@ public class PlastLadderRulesTests
     [InlineData(PlastLevel.Senior, Ulad.UPS)]
     [InlineData(PlastLevel.SeniorKerivnytstva, Ulad.UPS)]
     public void EveryStupin_BelongsToOneBranch(PlastLevel level, Ulad branch) =>
-        PlastLadderRules.BranchOf(level).Should().Be(branch);
+        PlastLevelRules.BranchOf(level).Should().Be(branch);
 
     // Prykhylnyk is 10 by number and second on the ladder: the ladder wins.
     [Fact]
     public void Highest_GoesByTheLadder_NotTheNumber()
     {
-        PlastLadderRules.Highest([PlastLevel.Prykhylnyk, PlastLevel.Uchasnyk]).Should().Be(PlastLevel.Uchasnyk);
-        PlastLadderRules.Highest([PlastLevel.Entry, PlastLevel.Senior, PlastLevel.Skob]).Should().Be(PlastLevel.Senior);
-        PlastLadderRules.Highest([]).Should().BeNull();
+        PlastLevelRules.Highest([PlastLevel.Prykhylnyk, PlastLevel.Uchasnyk]).Should().Be(PlastLevel.Uchasnyk);
+        PlastLevelRules.Highest([PlastLevel.Entry, PlastLevel.Senior, PlastLevel.Skob]).Should().Be(PlastLevel.Senior);
+        PlastLevelRules.Highest([]).Should().BeNull();
     }
 
     [Fact]
     public void AVporiadnykWithASeniorStupin_IsNotAYouth_EvenInAYouthKurin() =>
-        PlastLadderRules.PersonalUlad([PlastLevel.Skob, PlastLevel.Starshoplastun], Ulad.UPYu).Should().Be(Ulad.USP);
+        PlastLevelRules.PersonalUlad([PlastLevel.Skob, PlastLevel.Starshoplastun], Ulad.UPYu).Should().Be(Ulad.USP);
 
     [Fact]
     public void WithoutASeniorStupin_TheKurinDecides()
     {
-        PlastLadderRules.PersonalUlad([PlastLevel.Skob], Ulad.UPYu).Should().Be(Ulad.UPYu);
-        PlastLadderRules.PersonalUlad([], Ulad.USP).Should().Be(Ulad.USP);
-        PlastLadderRules.PersonalUlad([], null).Should().Be(Ulad.UPYu);
+        PlastLevelRules.PersonalUlad([PlastLevel.Skob], Ulad.UPYu).Should().Be(Ulad.UPYu);
+        PlastLevelRules.PersonalUlad([], Ulad.USP).Should().Be(Ulad.USP);
+        PlastLevelRules.PersonalUlad([], null).Should().Be(Ulad.UPYu);
     }
 }

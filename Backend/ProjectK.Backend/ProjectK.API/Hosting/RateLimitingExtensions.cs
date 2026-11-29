@@ -147,7 +147,7 @@ public static class RateLimitingExtensions
     private static string? CalendarFeedPartition(HttpContext httpContext)
     {
         var path = httpContext.Request.Path.Value;
-        return SecretPathRules.IsSecret(path) ? "calendar-feed:" + SecretHashRules.Sha256Hex(path!)[..32] : null;
+        return SecretRules.IsSecret(path) ? "calendar-feed:" + SecretRules.Sha256Hex(path!)[..32] : null;
     }
 
     private static RateLimitPartition<string>? TryGetBypassPartition(HttpContext httpContext, IConfiguration configuration)
@@ -155,7 +155,7 @@ public static class RateLimitingExtensions
         var bypassKey = configuration["RateLimitBypassKey"];
         if (!string.IsNullOrEmpty(bypassKey) &&
             httpContext.Request.Headers.TryGetValue("X-RateLimit-Bypass", out var providedKey) &&
-            SecretComparisonRules.Matches(providedKey.ToString(), bypassKey))
+            SecretRules.Matches(providedKey.ToString(), bypassKey))
         {
             return RateLimitPartition.GetNoLimiter("Bypass");
         }

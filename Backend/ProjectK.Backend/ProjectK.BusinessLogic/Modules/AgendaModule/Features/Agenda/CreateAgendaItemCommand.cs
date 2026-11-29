@@ -111,7 +111,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
             RecurrenceCount = request.RecurrenceCount,
             CreatedByUserKey = actorUserKey.Value,
             Assignments = request.Targets
-                .Select(t => new AgendaAssignment { TargetType = t.TargetType, TargetKey = t.TargetKey, CompletionMode = AgendaTargetModeRules.For(t, request.Kind) })
+                .Select(t => new AgendaAssignment { TargetType = t.TargetType, TargetKey = t.TargetKey, CompletionMode = AgendaMemberSelectionRules.For(t, request.Kind) })
                 .ToList()
         };
 

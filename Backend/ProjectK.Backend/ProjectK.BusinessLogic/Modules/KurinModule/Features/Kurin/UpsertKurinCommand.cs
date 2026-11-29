@@ -210,7 +210,7 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
         }
 
         // A senior kurin's numbers are the administrators' to hand out: it asks through a request.
-        if (existing is not null && KurinUladSetRules.IsSenior(existing.Branch))
+        if (existing is not null && KurinUladRules.IsSenior(existing.Branch))
         {
             return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.SeniorNumberByRequest, "A senior kurin changes its numbers by request to an administrator.");
         }

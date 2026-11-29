@@ -1,12 +1,24 @@
+using System.Text.Json;
 using FluentValidation;
+using MediatR;
 using ProjectK.Common.Dtos.DuesModule;
+using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
+using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 
 /// <summary>
 /// What any operation has to satisfy before it reaches a box. Shared by create and update, and by
 /// the гурток's box and the kurin's, so none of them can drift apart.
+/// <para>
+/// Why a гурток's operation can no longer be changed or deleted, if it cannot.
+/// </para>
+/// <para>
+/// Writes the trail an operation leaves: one event per change, with the operation as it stands
+/// afterwards. Static on purpose — it has no dependencies, and every dues handler calls it.
+/// </para>
 /// </summary>
 internal static class DuesEntryRules
 {
@@ -60,5 +72,59 @@ internal static class DuesEntryRules
         validator.RuleFor(r => r.CounterMethod).Null()
             .When(r => r.Kind != DuesEntryKind.Exchange);
         validator.RuleFor(r => r.Note).MaximumLength(500);
+    }
+
+    public static ServiceResult<Unit>? Check(DuesEntry entry)
+    {
+        if (entry.IsVerified)
+        {
+            return DuesErrors.Locked<Unit>("впорядник");
+        }
+
+        // The kurin counted this money as received; changing it here would quietly change the kurin's box.
+        if (entry.ReceivedAtUtc.HasValue)
+        {
+            return ServiceResult<Unit>.Failure(ResultType.Conflict, DuesErrors.TransferReceived,
+                "The kurin treasurer has received this transfer. They have to take the confirmation back first.");
+        }
+
+        return null;
+    }
+
+    public const string Created = "Created";
+    public const string Updated = "Updated";
+    public const string Deleted = "Deleted";
+    public const string Verified = "Verified";
+    public const string Unverified = "Unverified";
+    public const string Received = "Received";
+    public const string Unreceived = "Unreceived";
+
+    public static void Record(DuesEntry entry, string action, Guid? actorUserKey, DateTime nowUtc)
+    {
+        entry.UpdatedDate = nowUtc;
+        entry.History.Add(new DuesEntryHistory
+        {
+            DuesEntryKey = entry.DuesEntryKey,
+            Action = action,
+            ActorUserKey = actorUserKey,
+            OccurredAtUtc = nowUtc,
+            Snapshot = JsonSerializer.Serialize(new
+            {
+                entry.Kind,
+                entry.Method,
+                entry.CounterMethod,
+                entry.Amount,
+                entry.OccurredOn,
+                entry.MembershipKey,
+                entry.CollectedByMemberKey,
+                entry.Note,
+                entry.VerifiedAtUtc,
+                entry.VerifiedByUserKey,
+                entry.ReceivedAtUtc,
+                entry.ReceivedByUserKey,
+                entry.DeletedAtUtc,
+                entry.DeletedByUserKey
+            })
+        });
     }
 }

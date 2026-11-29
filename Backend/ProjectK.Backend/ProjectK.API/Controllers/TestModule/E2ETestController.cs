@@ -147,7 +147,7 @@ public sealed class E2ETestController : ControllerBase
         }
 
         if (!Request.Headers.TryGetValue(ResetTokenHeader, out var providedToken)
-            || !SecretComparisonRules.Matches(providedToken.ToString(), expectedToken))
+            || !SecretRules.Matches(providedToken.ToString(), expectedToken))
         {
             return this.Failure(ResultType.Unauthorized, "InvalidResetToken", "Invalid E2E reset token.");
         }

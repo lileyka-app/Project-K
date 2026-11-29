@@ -70,7 +70,7 @@ internal sealed class MemberCardService
     {
         var today = DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime);
         var born = await _members.GetDateOfBirthAsync(memberKey, cancellationToken);
-        if (AdulthoodRules.IsAdult(born, today))
+        if (SeniorStandingRules.IsAdult(born, today))
         {
             return new CardAllowanceDto(MayShare: true, IsAdult: true, CardField.All, MayLink: true);
         }

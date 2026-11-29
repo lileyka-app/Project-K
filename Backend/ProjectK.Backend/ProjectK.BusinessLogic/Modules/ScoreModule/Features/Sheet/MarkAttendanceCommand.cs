@@ -146,7 +146,7 @@ internal sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttenda
                 UpdatedDate = now
             };
             _score.ScoreAttendances.Create(mark, cancellationToken);
-            _trail.Record(request.KurinKey, ScoreHistoryRules.Attendance, mark.ScoreAttendanceKey, ScoreHistoryRules.Created, Snapshot(mark), _currentUser.UserId, now);
+            _trail.Record(request.KurinKey, ScoreEntryRules.Attendance, mark.ScoreAttendanceKey, ScoreEntryRules.Created, Snapshot(mark), _currentUser.UserId, now);
             results.Add(new MarkAttendanceResultDto { MembershipKey = membershipKey, Outcome = "Marked", MarkedByName = null });
         }
 

@@ -67,7 +67,7 @@ internal sealed class KurinService : IKurinService
 
     public async Task<bool> HasGroupsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken) is not { } kurin
-            || !KurinUladSetRules.IsSenior(kurin.Branch);
+            || !KurinUladRules.IsSenior(kurin.Branch);
 
     public async Task<bool> IsScoreEnabledAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => (await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken))?.IsScoreEnabled ?? true;

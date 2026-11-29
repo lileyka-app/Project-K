@@ -75,7 +75,7 @@ internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKe
             : (await _kurin.GetForMemberAsync(member.MemberKey, cancellationToken))
                 .FirstOrDefault(m => m.IsCurrent && m.KurinKey == here.KurinKey)?.Branch;
         memberResponse.Ulad = UladRules.Of(PlastLevelHistoryRules.CountingLevels(member.PlastLevelHistory, member.LatestPlastLevel), branchHere);
-        memberResponse.IsAdult = AdulthoodRules.IsAdult(member.DateOfBirth, DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime));
+        memberResponse.IsAdult = SeniorStandingRules.IsAdult(member.DateOfBirth, DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime));
 
         // Assignments are kept per account, so a person without one runs no гурток.
         if (here is not null && member.UserKey.HasValue)

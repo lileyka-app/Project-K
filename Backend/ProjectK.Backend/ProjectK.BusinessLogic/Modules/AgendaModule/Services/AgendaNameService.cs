@@ -38,7 +38,7 @@ internal sealed class AgendaNameService
         var members = await _kurin.ReadMembersAsync(kurinKey, AgendaMemberSelectionRules.ToLabel(items), cancellationToken);
         var memberNames = members.ToDictionary(m => m.MemberKey, m => m.Person.FullName);
         // Creators are app users; resolve their display name through the linked member record.
-        var creatorNames = AgendaCreatorRules.FromMembers(members.Select(m => m.Person));
+        var creatorNames = AgendaNameRules.FromMembers(members.Select(m => m.Person));
         var leadershipRefs = await _kurin.GetLeadershipsInKurinAsync(kurinKey, cancellationToken);
 
         // Проводи and tags are named by the kurin, not by a person or a гурток; one table labels both.
@@ -110,7 +110,7 @@ internal sealed class AgendaNameService
         CancellationToken cancellationToken)
     {
         var names = new Dictionary<Guid, string>(fromMembers);
-        foreach (var key in AgendaCreatorRules.AccountsNamedBy(items).Where(key => !names.ContainsKey(key)))
+        foreach (var key in AgendaNameRules.AccountsNamedBy(items).Where(key => !names.ContainsKey(key)))
         {
             cancellationToken.ThrowIfCancellationRequested();
             var user = await _userManager.FindByIdAsync(key.ToString());

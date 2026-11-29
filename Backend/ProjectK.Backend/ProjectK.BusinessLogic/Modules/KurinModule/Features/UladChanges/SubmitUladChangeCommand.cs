@@ -60,7 +60,7 @@ internal sealed class SubmitUladChangeCommandHandler
         }
 
         // A УПЮ kurin has one number it sets in its own settings; гілки change only for the older ones.
-        if (!KurinUladSetRules.IsSenior(kurin.Branch))
+        if (!KurinUladRules.IsSenior(kurin.Branch))
         {
             return ServiceResult<UladChangeDto>.Failure(ResultType.BadRequest, KurinErrors.NotSeniorKurin, "Only a УСП or УПС kurin changes its гілки by request.");
         }
@@ -122,7 +122,7 @@ internal sealed class SubmitUladChangeCommandHandler
         var branches = wanted.WantedUlads;
         if (branches.Count == 0)
         {
-            return ServiceResult<UladChangeDto>.Failure(ResultType.BadRequest, KurinUladSetRules.InvalidCode, "A senior kurin keeps at least one гілка.");
+            return ServiceResult<UladChangeDto>.Failure(ResultType.BadRequest, KurinUladRules.InvalidCode, "A senior kurin keeps at least one гілка.");
         }
 
         if (branches.Any(b => !_numbers.IsAllowed(b.Number!.Value)))

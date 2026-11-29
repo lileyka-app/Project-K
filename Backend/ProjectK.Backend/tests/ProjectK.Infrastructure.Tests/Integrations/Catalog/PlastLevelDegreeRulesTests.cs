@@ -30,14 +30,14 @@ public class PlastLevelDegreeRulesTests
         {
             foreach (var plastunka in new[] { false, true })
             {
-                var id = PlastLevelCatalogRules.CatalogId(level, plastunka);
+                var id = PlastLevelRules.CatalogId(level, plastunka);
                 Assert.NotNull(id);
                 Assert.True(degrees.TryGetValue(id!, out var degree), $"{level} ({(plastunka ? "пластунка" : "пластун")}): {id} is not in the catalogue");
                 Assert.Equal(CatalogAwardKind.PlastLevel, degree!.Kind);
             }
         }
 
-        Assert.Null(PlastLevelCatalogRules.CatalogId(PlastLevel.Entry, false));
-        Assert.Equal("usp-starsha-plastunka", PlastLevelCatalogRules.CatalogId(PlastLevel.Starshoplastun, true));
+        Assert.Null(PlastLevelRules.CatalogId(PlastLevel.Entry, false));
+        Assert.Equal("usp-starsha-plastunka", PlastLevelRules.CatalogId(PlastLevel.Starshoplastun, true));
     }
 }

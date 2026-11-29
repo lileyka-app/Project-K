@@ -192,7 +192,7 @@ public sealed class ActivityLogService : IActivityLogService
         var userId = httpContext.User.GetUserKeyValue();
 
         var ip = ipOverride ?? httpContext.Connection.RemoteIpAddress?.ToString();
-        var path = SecretPathRules.Mask(httpContext.Request?.Path.Value);
+        var path = SecretRules.Mask(httpContext.Request?.Path.Value);
         var method = httpContext.Request?.Method;
         var userAgent = httpContext.Request?.Headers["User-Agent"].ToString();
         var traceId = Activity.Current?.TraceId.ToString() ?? httpContext.TraceIdentifier;

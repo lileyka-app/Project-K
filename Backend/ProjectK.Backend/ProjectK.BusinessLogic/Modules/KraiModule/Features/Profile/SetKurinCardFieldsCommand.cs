@@ -47,7 +47,7 @@ internal sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKuri
 
         var hideable = profile.CardFields.Hideable().Select(field => field.Key).ToHashSet(StringComparer.Ordinal);
         var hiddenBefore = kurin.HiddenCardFields;
-        kurin.HiddenCardFields = KurinHiddenCardFieldRules.Write(request.Hidden.Where(hideable.Contains));
+        kurin.HiddenCardFields = KraiCardFieldRules.WriteHidden(request.Hidden.Where(hideable.Contains));
         _unitOfWork.Kurins.Update(kurin, cancellationToken);
 
         // One change for the whole list: a card field's key can be the very name the journal
@@ -72,7 +72,7 @@ internal sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKuri
     /// <summary>The hidden fields by the names the settings page shows, in its order; a key no longer offered is named by itself.</summary>
     private static string HiddenLabels(KraiCardFieldsSettingsDto card, string? hiddenJson)
     {
-        var hidden = KurinHiddenCardFieldRules.Read(hiddenJson);
+        var hidden = KraiCardFieldRules.ReadHidden(hiddenJson);
         var offered = card.Hideable();
         var labels = offered.Where(field => hidden.Contains(field.Key)).Select(field => field.Label)
             .Concat(hidden.Where(key => offered.All(field => field.Key != key)).Order(StringComparer.Ordinal));

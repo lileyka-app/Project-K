@@ -42,7 +42,7 @@ public class Member : Entity, IParentContactsModel
 
     /// <summary>
     /// Values of the card fields a край adds, as a JSON object by field key; see
-    /// <c>MemberCardExtraRules</c>. Kept when the край drops a field, so bringing it back loses nothing.
+    /// <c>KraiCardFieldRules</c>. Kept when the край drops a field, so bringing it back loses nothing.
     /// </summary>
     public string? CardExtras { get; set; }
     public string? ProfilePhotoBlobName { get; set; }

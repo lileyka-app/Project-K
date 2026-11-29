@@ -74,7 +74,7 @@ internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgend
         }
 
         var zone = await _profiles.ForKurinAsync(item.KurinKey, cancellationToken);
-        if (!AgendaOccurrenceRules.TryResolveKey(item, request.OccurrenceStartUtc, zone, out var occurrenceKey))
+        if (!AgendaRecurrenceRules.TryResolveKey(item, request.OccurrenceStartUtc, zone, out var occurrenceKey))
         {
             return ServiceResult<AgendaResponsesDto>.Failure(ResultType.BadRequest, AgendaErrors.AgendaNotOccurrence, "The event has no occurrence starting at that time.");
         }
@@ -83,7 +83,7 @@ internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgend
         await _uow.SaveChangesAsync(cancellationToken);
 
         var responses = await _uow.AgendaResponses.GetForItemAsync(item.AgendaItemKey, occurrenceKey, cancellationToken);
-        var names = AgendaCreatorRules.FromMembers((await _kurin.GetMembersInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
+        var names = AgendaNameRules.FromMembers((await _kurin.GetMembersInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
 
         int? capacity = null;
         var waitlistEnabled = false;

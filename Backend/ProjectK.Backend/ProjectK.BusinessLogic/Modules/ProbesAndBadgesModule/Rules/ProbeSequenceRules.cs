@@ -1,5 +1,8 @@
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
+using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 
@@ -10,6 +13,9 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 /// they finish that one, so an old first probe is never followed by a new second whose points were
 /// moved about. A place their edition lacks still shows whatever they started there in another one.
 /// Clients get the line from <c>api/member/{memberKey}/probes/line</c> rather than working it out.
+/// <para>
+/// What signing or moving a probe answers when <see cref="IMemberProbeSequenceService.CanStartAsync"/> says no.
+/// </para>
 /// </summary>
 internal static class ProbeSequenceRules
 {
@@ -50,4 +56,13 @@ internal static class ProbeSequenceRules
 
     public static bool IsClosed(ProbeProgressStatus status) =>
         status is ProbeProgressStatus.Completed or ProbeProgressStatus.Verified;
+
+    public static ServiceResult<T>? Of<T>(ProbeStart start) => start switch
+    {
+        ProbeStart.NotInSequence => ServiceResult<T>.Failure(
+            ResultType.Conflict, ProbesAndBadgesErrors.ProbeNotInLine, "This probe is not one the member walks: it belongs to another edition of the programme."),
+        ProbeStart.WaitsForPrevious => ServiceResult<T>.Failure(
+            ResultType.Conflict, ProbesAndBadgesErrors.ProbeWaitsForPrevious, "This probe opens once the one before it is closed."),
+        _ => null
+    };
 }

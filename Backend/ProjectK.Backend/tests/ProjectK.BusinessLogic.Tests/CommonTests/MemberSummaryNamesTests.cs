@@ -52,6 +52,6 @@ public class MemberSummaryNamesTests
         var people = new[] { Person(Guid.NewGuid(), Guid.Empty, "Оксана", "Петренко") };
 
         MemberSummaryRules.ByAccount(people).Should().ContainKey(Guid.Empty);
-        AgendaCreatorRules.FromMembers(people).Should().BeEmpty();
+        AgendaNameRules.FromMembers(people).Should().BeEmpty();
     }
 }

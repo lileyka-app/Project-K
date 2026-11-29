@@ -43,7 +43,7 @@ internal sealed class IssueMyCardLinkCommandHandler : IRequestHandler<IssueMyCar
         }
 
         var share = await _cards.ShareOfAsync(memberKey, cancellationToken);
-        share.LinkToken = SecretHashRules.NewToken(18);
+        share.LinkToken = SecretRules.NewToken(18);
         share.LinkIssuedAtUtc = _time.GetUtcNow().UtcDateTime;
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return new ServiceResult<MyCardDto>(ResultType.Success, await _cards.MineAsync(memberKey, cancellationToken));

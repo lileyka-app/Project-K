@@ -61,8 +61,8 @@ public sealed class KurinReportPartsTests
             new ProbeSectionDto("s1", "Б", "Section", [new ProbePointDto("a", ""), new ProbePointDto("b", "Вузли")])
         ]);
 
-        KurinReportProgressRules.ProbeTitle("p1", null).Should().Be("p1");
-        KurinReportProgressRules.ProbeTitle("p1", probe).Should().Be("Перша проба");
+        KurinReportRosterRules.ProbeTitle("p1", null).Should().Be("p1");
+        KurinReportRosterRules.ProbeTitle("p1", probe).Should().Be("Перша проба");
     }
 
     [Fact]
