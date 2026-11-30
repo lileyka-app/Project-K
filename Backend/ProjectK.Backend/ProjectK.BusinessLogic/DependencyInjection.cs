@@ -121,6 +121,7 @@ public static class DependencyInjection
         services.AddScoped<MemberProbeSequenceService>();
         services.AddScoped<IMemberProbeSequenceService>(sp => sp.GetRequiredService<MemberProbeSequenceService>());
         services.AddScoped<IProbesAndBadgesAccessService, ProbesAndBadgesAccessService>();
+        services.AddScoped<ProbeProjectWriteService>();
         services.AddScoped<IThirdProbeService, ThirdProbeService>();
         services.AddScoped<IGroupProbeEditionService, GroupProbeEditionService>();
         services.AddScoped<BadgeDutyService>();
