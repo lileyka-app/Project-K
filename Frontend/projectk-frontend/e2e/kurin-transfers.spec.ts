@@ -36,6 +36,9 @@ test.describe.configure({ timeout: 90_000 });
 // outlasts the default 7.5 s.
 const firstPaint = 20_000;
 
+/** A юнацький ступінь and a senior one: the person is no longer a юнак, so a senior kurin may ask for them. */
+const seniorLevels = ['Uchasnyk', 'Starshoplastun'];
+
 const modeTab = (page: Page, name: RegExp) =>
   page.getByRole('navigation', { name: 'Режими реєстру' }).getByRole('link', { name });
 
@@ -115,7 +118,7 @@ test.describe('Moving people between kurins', () => {
 
     const dialog = confirmation(page, 'Перевести людину?');
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(`${person.fullName}: з вашого куреня до`);
+    await expect(dialog).toContainText(`${person.fullName}: з твого куреня до`);
     await dialog.getByRole('button', { name: 'Перевести' }).click();
     await expect(row).toContainText('Підтверджено');
 
@@ -140,7 +143,7 @@ test.describe('Moving people between kurins', () => {
   test('a senior kurin asking reads by its гілка, not as the УПЮ kurin of the same number', async ({ page, request }, testInfo) => {
     const suffix = scenarioSuffix(testInfo);
     const home = await freshKurin(request, suffix, 'youth');
-    const person = await personIn(request, home, suffix, 'senior');
+    const person = await personIn(request, home, suffix, 'senior', { levels: seniorLevels });
     const senior = await seniorKurin(request);
     const asked = await askFor(request, senior, person, 'AlsoJoin');
 
@@ -159,7 +162,7 @@ test.describe('Youth and senior kurins', () => {
   test('a senior kurin invites a впорядник of a youth kurin, only alongside, and the person answers themself', async ({ page, request, browser }, testInfo) => {
     const suffix = scenarioSuffix(testInfo);
     const home = await freshKurin(request, suffix, 'staff');
-    const person = await personIn(request, home, suffix, 'staff', { dateOfBirth: '1995-01-01' });
+    const person = await personIn(request, home, suffix, 'staff', { dateOfBirth: '1995-01-01', levels: seniorLevels });
     await asStaffIn(request, home, person);
     const senior = await createSeniorKurin(request, suffix, 'User@12345');
     const asking = { kurinKey: senior.kurinKey, zvyazkovyi: senior.founder };
@@ -196,7 +199,7 @@ test.describe('Youth and senior kurins', () => {
   test('a senior kurin never takes a юнак from a youth kurin, and asks the youth kurin to take them in alongside', async ({ request }, testInfo) => {
     const suffix = scenarioSuffix(testInfo);
     const home = await freshKurin(request, suffix, 'junak');
-    const person = await personIn(request, home, suffix, 'junak');
+    const person = await personIn(request, home, suffix, 'junak', { levels: seniorLevels });
     const senior = await createSeniorKurin(request, suffix, 'User@12345');
     const asking = { kurinKey: senior.kurinKey, zvyazkovyi: senior.founder };
 
