@@ -101,7 +101,7 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 - розпочата, але не закрита проба іншої редакції на місці, яке редакція людини має, з черги
   зникає. Підписи лишаються в журналі, а повернення гуртка до попередньої редакції повертає й пробу.
 
-`IMemberProbeLine` читає чергу людини: для клієнтів (`GET api/member/{memberKey}/probes/line`), для
+`IMemberProbeSequenceService` читає чергу людини: для клієнтів (`GET api/member/{memberKey}/probes/line`), для
 дашборда (`GetMyGrowthQuery`) і для сторожі черговості. Підпис першої точки чи зміна статусу ще не
 розпочатої проби відхиляються з 409: `ProbeNotInLine` — проба з іншої редакції;
 `ProbeWaitsForPrevious` — попередня проба в черзі не закрита. Розпочата проба йде далі без перевірки.
@@ -125,7 +125,7 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 Третя проба («Скобиний Лет», вимоги 2023) не має точок: її складають проєкти, табір, вмілості й
 пластове резюме, і Лілейка показує її як окрему вкладку за шаблоном файлу третьопробника. Проба, що
 її має, — та, що стоїть на третьому місці черги людини (`ProbeProjectRules.ProbeOrder`,
-`order == 3` у `IMemberProbeLine`), не прошитий id; рядки тримають `ProbeId` тієї проби, тож зміна
+`order == 3` у `IMemberProbeSequenceService`), не прошитий id; рядки тримають `ProbeId` тієї проби, тож зміна
 редакції не переносить їх на чужу пробу.
 
 - **Файл** (`ThirdProbeFile`, один на людину й пробу): ментори окремими полями (звʼязковий,
@@ -162,8 +162,8 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 (PUT), `third-probe/camp/certificate` (POST/DELETE), `projects` (POST), `projects/{key}`
 (PUT/DELETE), `projects/{spare}/swap/{main}`, `projects/{key}/approval|completion` (PUT/DELETE),
 `projects/{key}/images`. Читання — `ProbeProgress:Read` на людину; писати може сама людина й той,
-хто має `SignProbe` (`IProbesAndBadgesAccess`). Кожен запис відповідає всією вкладкою
-(`IThirdProbeReader`), тож клієнти не складають її з частин.
+хто має `SignProbe` (`IProbesAndBadgesAccessService`). Кожен запис відповідає всією вкладкою
+(`IThirdProbeService`), тож клієнти не складають її з частин.
 
 ### Для інструменту референта
 

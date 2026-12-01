@@ -104,27 +104,27 @@ sequenceDiagram
 
 Чотири проєкти з односторонніми залежностями. `BusinessLogic` та `Infrastructure` не знають одне
 про одного: інтерфейс живе в `Common`, реалізація — в `Infrastructure`. Модулі не читають таблиць
-одне одного, а питають через контракти в `Common/Contracts/<Module>/`, і ці контракти лише
-відповідають — значеннями з `Common/Records`, а не сутностями; змінити щось у чужому модулі можна
-подією, яку той модуль обробить сам, а коли потрібні одна транзакція й відповідь одразу — його
-контрактом запису `I…Writer`. Сутність чужого модуля тримають ключем, а не навігацією.
+одне одного, а питають через двері `I<Module>Module` у `Common/Contracts/<Module>/`, і двері лише
+відповідають — значеннями (`…Model`, `…Dto`), а не сутностями; змінити щось у чужому модулі можна
+подією, яку той модуль обробить сам, а коли потрібні одна транзакція й відповідь одразу — методом
+його дверей. Сутність чужого модуля тримають ключем, а не навігацією.
 `ProjectK.Architecture.Tests` читає IL і валить збірку, якщо хтось перетнув межу. `Common` розкладений
-спершу за видом, потім за модулем: `Entities/`, `Contracts/`, `Dtos/`, `Records/`, `Events/`, `Enums/`,
-`Rules/`, `Options/`.
+спершу за видом, потім за модулем: `Entities/`, `Contracts/`, `Dtos/`, `Models/`, `Events/`, `Enums/`,
+`Rules/`, `Options/`, `Extensions/`, `Exceptions/`.
 
 ```mermaid
 flowchart TB
     subgraph API["ProjectK.API"]
         direction LR
-        CTRL["Controllers по модулях<br/>Auth · Users · Kurin · Member · Agenda · Archive · Roster<br/>ProbesAndBadges · Infrastructure · Dues · Score · Krai · Me · Audit"]
-        POL["Authorization · Filters<br/>AuthorizationPolicies · ResourceAuthorize"]
-        DI["Program.cs · Hosting · Middleware<br/>Cookies · прогрів після старту"]
+        CTRL["Controllers по модулях<br/>Identity · Kurin · Member · Agenda · Dues · Score<br/>ProbesAndBadges · Krai · Journal · Notifications"]
+        POL["Security · Filters<br/>AuthorizationPolicies · ResourceAuthorize · Cookies"]
+        DI["Program.cs · Hosting · Middleware<br/>Requests · прогрів після старту"]
     end
 
     subgraph BL["ProjectK.BusinessLogic"]
         direction LR
         MODS["Modules/*/Features/*<br/>команда чи запит з валідатором і хендлером<br/>Mapping області · ToDto · ApplyTo"]
-        SVCS["Services · Events · каталоги помилок<br/>рушій прав IdentityModule · Access модулів"]
+        SVCS["Services · Rules · Models · EventHandlers<br/>двері &lt;M&gt;Module · каталог &lt;M&gt;Errors · рушій прав IdentityModule"]
         BEH["Behaviors<br/>час · валідація · транзакція"]
     end
 
@@ -133,13 +133,13 @@ flowchart TB
         ENT["Entities<br/>Member · Membership · Kurin · Group · AgendaItem …"]
         IFACE["Contracts<br/>IUnitOfWork · IEmailService · IPhotoService …"]
         CONTRACTS["Двері модулів<br/>IMemberModule · IKurinModule · IAgendaModule · IDuesModule · IScoreModule<br/>IProbesAndBadgesModule · IKraiModule · IJournalModule · INotificationsModule · IIdentityModule<br/>про запит: ICurrentMember · ICurrentUserContext"]
-        KINDS["Dtos · Records · Events<br/>Enums · Rules · Options"]
+        KINDS["Dtos · Models · Events<br/>Enums · Rules · Options · Extensions"]
     end
 
     subgraph INFRA["ProjectK.Infrastructure"]
         direction LR
-        DBC["DbContext · Persistence<br/>конфігурації й інтерсептори<br/>репозиторії · UnitOfWork · Stores · міграції"]
-        SVC["Services<br/>Email · Blobs · Reports · Feedback · Jwt · Catalog"]
+        DBC["DbContext · Persistence<br/>конфігурації й інтерсептори<br/>репозиторії · UnitOfWork · міграції"]
+        SVC["Integrations<br/>Email · Blobs · Reports · Feedback · Jwt · Catalog"]
         BG["BackgroundServices<br/>аудит · перестороги · осиротілі фото · архів задач<br/>каталог · телеметрія · сповіщення · демо-скидання"]
     end
 
