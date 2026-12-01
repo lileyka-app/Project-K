@@ -111,9 +111,7 @@ public sealed partial class DataSeeder(IServiceProvider services)
         {
             services.GetService<ILoggerFactory>()
                 ?.CreateLogger(nameof(DataSeeder))
-                .LogInformation(
-                    "An administrator is already configured; the seeded {Email} account is not created.",
-                    SeededAdministratorEmail);
+                .LogInformation("An administrator is already configured; the seeded administrator account is not created.");
             return;
         }
 
