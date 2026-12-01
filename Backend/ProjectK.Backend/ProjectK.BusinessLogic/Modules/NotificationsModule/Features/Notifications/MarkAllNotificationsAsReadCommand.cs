@@ -1,37 +1,25 @@
-using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 
 public sealed record MarkAllNotificationsAsReadCommand : IRequest<ServiceResult<int>>;
 
-public sealed class MarkAllNotificationsAsReadCommandHandler
+internal sealed class MarkAllNotificationsAsReadCommandHandler(
+    INotificationService notificationService,
+    ICurrentUserContext currentUserContext)
     : IRequestHandler<MarkAllNotificationsAsReadCommand, ServiceResult<int>>
 {
-    private readonly INotificationService _notificationService;
-    private readonly ICurrentUserContext _currentUserContext;
-
-    public MarkAllNotificationsAsReadCommandHandler(
-        INotificationService notificationService,
-        ICurrentUserContext currentUserContext)
-    {
-        _notificationService = notificationService;
-        _currentUserContext = currentUserContext;
-    }
-
     public async Task<ServiceResult<int>> Handle(
         MarkAllNotificationsAsReadCommand request,
         CancellationToken cancellationToken)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
-            return ServiceResult<int>.Failure(ResultType.Unauthorized, NotificationsErrors.Unauthorized, "No one is signed in.");
+            return ServiceResult.Unauthorized(NotificationsErrors.Unauthorized, "No one is signed in.");
         }
 
-        var count = await _notificationService.MarkAllAsReadAsync(cancellationToken);
-        return new ServiceResult<int>(ResultType.Success, count);
+        var count = await notificationService.MarkAllAsReadAsync(cancellationToken);
+        return count;
     }
 }

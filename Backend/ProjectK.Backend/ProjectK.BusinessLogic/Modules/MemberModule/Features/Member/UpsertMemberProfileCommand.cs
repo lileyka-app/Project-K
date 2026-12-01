@@ -1,19 +1,14 @@
-using MediatR;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
@@ -26,7 +21,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// The member's own data — who they are and where they are placed. Carries no photo and no
 /// account: those are separate use cases, so this one owns exactly the member row.
 /// </summary>
-public sealed class UpsertMemberProfileCommand : IRequest<ServiceResult<MemberProfileWriteResult>>, IHasParentContacts
+public sealed class UpsertMemberProfileCommand : IRequest<ServiceResult<MemberProfileWriteModel>>, IParentContactsModel
 {
     public Guid MemberKey { get; set; }
     public Guid? KurinKey { get; set; }
@@ -58,51 +53,42 @@ public sealed class UpsertMemberProfileCommand : IRequest<ServiceResult<MemberPr
     public bool ApplyCardFields { get; set; }
 }
 
-public sealed class UpsertMemberProfileCommandHandler
-    : IRequestHandler<UpsertMemberProfileCommand, ServiceResult<MemberProfileWriteResult>>
+internal sealed class UpsertMemberProfileCommandHandler
+    : IRequestHandler<UpsertMemberProfileCommand, ServiceResult<MemberProfileWriteModel>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
     // Placement is the kurin's to record, so writing a member still means asking the kurin
     // which гурток is meant and telling it where the person now stands.
     private readonly IUnitOfWork _kurinData;
     private readonly IMembershipRepository _memberships;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IAccountProvisioningService _accounts;
-    private readonly IKraiProfileDirectory _profiles;
-    private readonly IMemberFieldAccess _fieldAccess;
-    private readonly IKurinAudit _audit;
-    private readonly IResourceAccessService _access;
+    private readonly IIdentityModule _identity;
+    private readonly IKraiModule _profiles;
+    private readonly IJournalModule _audit;
 
     public UpsertMemberProfileCommandHandler(
-        IMemberUnitOfWork unitOfWork,
         IUnitOfWork kurinData,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
-        IAccountProvisioningService accounts,
-        IKraiProfileDirectory profiles,
-        IMemberFieldAccess fieldAccess,
-        IKurinAudit audit,
-        IResourceAccessService access)
+        IIdentityModule accounts,
+        IKraiModule profiles,
+        IJournalModule audit)
     {
-        _access = access;
-        _fieldAccess = fieldAccess;
         _audit = audit;
-        _accounts = accounts;
+        _identity = accounts;
         _profiles = profiles;
-        _unitOfWork = unitOfWork;
         _kurinData = kurinData;
         _memberships = kurinData.Memberships;
         _currentUserContext = currentUserContext;
         _events = events;
     }
 
-    public async Task<ServiceResult<MemberProfileWriteResult>> Handle(
+    public async Task<ServiceResult<MemberProfileWriteModel>> Handle(
         UpsertMemberProfileCommand request,
         CancellationToken cancellationToken)
     {
-        var existing = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
-        var before = existing is null ? null : MemberTrail.Of(existing);
+        var existing = await _kurinData.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
+        var before = existing is null ? null : MemberJournalRules.Of(existing);
 
         // Where they already stand. The record does not say any more, so it is read from the
         // membership — and it is what the request is measured against. Someone in two kurins is
@@ -125,7 +111,7 @@ public sealed class UpsertMemberProfileCommandHandler
 
         var hiddenFromWriter = existing is null
             ? new HashSet<MemberDataGroup>()
-            : (await _fieldAccess.ForViewerAsync(cancellationToken)).HiddenFrom(existing.UserKey, current?.GroupKey);
+            : (await _identity.ForViewerAsync(cancellationToken)).HiddenFrom(existing.UserKey, current?.GroupKey);
         if (existing is not null)
         {
             HiddenDataOnWriteRules.KeepStored(hiddenFromWriter, request, existing);
@@ -133,7 +119,7 @@ public sealed class UpsertMemberProfileCommandHandler
 
         if (string.IsNullOrWhiteSpace(request.Email))
         {
-            return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.BadRequest, MemberErrors.EmailRequired, "An email is required.");
+            return ServiceResult.BadRequest(MemberErrors.EmailRequired, "An email is required.");
         }
 
         GroupEntity? group = null;
@@ -144,7 +130,7 @@ public sealed class UpsertMemberProfileCommandHandler
 
         if (group == null && (!request.KurinKey.HasValue || request.KurinKey.Value == Guid.Empty))
         {
-            return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.NotFound, MemberErrors.KurinNotFound, "There is no group or kurin to place the member in.");
+            return ServiceResult.NotFound(MemberErrors.KurinNotFound, "There is no group or kurin to place the member in.");
         }
 
         // Where they are to stand once this is written.
@@ -157,7 +143,7 @@ public sealed class UpsertMemberProfileCommandHandler
             var card = MemberCardFieldRules.Apply(profile.CardFields, request, existing, hiddenFromWriter);
             if (card.Error is not null)
             {
-                return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.BadRequest, MemberErrors.CardFieldRequired, card.Error);
+                return ServiceResult.BadRequest(MemberErrors.CardFieldRequired, card.Error);
             }
 
             cardExtras = card.CardExtras;
@@ -173,7 +159,7 @@ public sealed class UpsertMemberProfileCommandHandler
 
         if (!MemberProfileWriteRules.TryNormalizePhones(request, existing))
         {
-            return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.BadRequest, PhoneNumberRules.ErrorCode, PhoneNumberRules.InvalidMessage);
+            return ServiceResult.BadRequest(PhoneNumberRules.ErrorCode, PhoneNumberRules.InvalidMessage);
         }
 
         var wasProfileVerifiedCurrent =
@@ -204,7 +190,7 @@ public sealed class UpsertMemberProfileCommandHandler
 
             existing.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(existing.PlastLevelHistory);
 
-            _unitOfWork.Members.Create(existing, cancellationToken);
+            _kurinData.Members.Create(existing, cancellationToken);
             isCreated = true;
         }
         else
@@ -216,9 +202,9 @@ public sealed class UpsertMemberProfileCommandHandler
             // marked the profile stale over ступені it never wrote.
             if (CanEditPlastLevels(existing)
                 && PlastLevelHistoryRules.Differs(request.PlastLevelHistories, existing.PlastLevelHistory)
-                && await _access.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, existing.MemberKey, ownerMayChange: true, cancellationToken) is { IsAllowed: false } senior)
+                && await _identity.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, existing.MemberKey, ownerMayChange: true, cancellationToken) is { IsAllowed: false } senior)
             {
-                return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
+                return ServiceResult.Forbidden(MemberErrors.SeniorYouthRecord, senior.Reason);
             }
 
             var shouldMarkProfileStale = wasProfileVerifiedCurrent
@@ -235,8 +221,7 @@ public sealed class UpsertMemberProfileCommandHandler
 
                 if ((emailChanged || phoneChanged) && !CanEditRestrictedFields() && !IsCurrentUserOwner(existing))
                 {
-                    return ServiceResult<MemberProfileWriteResult>.Failure(
-                        ResultType.BadRequest,
+                    return ServiceResult.BadRequest(
                         MemberErrors.ContactInfoLinked,
                         "Cannot change email or phone number for a member linked to an active user account. The user must update this via their account settings.");
                 }
@@ -247,15 +232,14 @@ public sealed class UpsertMemberProfileCommandHandler
                     // member by it. An account nobody has claimed yet follows the record — its letter
                     // went to the old address, which is usually the very mistake being fixed. One in
                     // use belongs to its owner, and only an admin may move it for them.
-                    var account = await _accounts.FindAsync(existing.UserKey.Value, cancellationToken);
+                    var account = await _identity.FindAsync(existing.UserKey.Value, cancellationToken);
                     accountEmailToFollow = account is not null
                         && (account.Status == OnboardingStatus.PendingActivation || IsAdmin());
 
                     if (accountEmailToFollow
-                        && await _accounts.CheckAvailabilityAsync(request.Email, cancellationToken) != AccountAvailability.Available)
+                        && await _identity.CheckAvailabilityAsync(request.Email, cancellationToken) != AccountAvailability.Available)
                     {
-                        return ServiceResult<MemberProfileWriteResult>.Failure(
-                            ResultType.Conflict,
+                        return ServiceResult.Conflict(
                             MemberErrors.EmailTaken,
                             "This email is already used by another account or registration.");
                     }
@@ -295,10 +279,10 @@ public sealed class UpsertMemberProfileCommandHandler
                 existing.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(existing.PlastLevelHistory);
             }
 
-            _unitOfWork.Members.Update(existing, cancellationToken);
+            _kurinData.Members.Update(existing, cancellationToken);
         }
 
-        if (MemberTrail.RecordOf(existing, before, kurinKey, _currentUserContext.KurinKey) is { } record)
+        if (MemberJournalRules.RecordOf(existing, before, kurinKey, _currentUserContext.KurinKey) is { } record)
         {
             await _audit.RecordAsync(record, cancellationToken);
         }
@@ -314,21 +298,19 @@ public sealed class UpsertMemberProfileCommandHandler
                 cancellationToken);
         }
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await _kurinData.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<MemberProfileWriteResult>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The member could not be saved.");
+            return ServiceResult.InternalServerError(MemberErrors.MemberNotSaved, "The member could not be saved.");
         }
 
-        return new ServiceResult<MemberProfileWriteResult>(
-            ResultType.Success,
-            new MemberProfileWriteResult(
+        return new MemberProfileWriteModel(
                 existing.MemberKey,
                 isCreated,
                 wasProfileVerifiedCurrent,
                 previousPhotoBlobName,
                 accountEmailToFollow,
-                groupKey));
+                groupKey);
     }
 
     private bool CanEditRestrictedFields() => _currentUserContext.IsLeadership();
@@ -340,7 +322,7 @@ public sealed class UpsertMemberProfileCommandHandler
         IEnumerable<Guid> standingKurinKeys,
         CancellationToken cancellationToken)
     {
-        var branches = new List<KurinBranch>();
+        var branches = new List<Ulad>();
         foreach (var kurinKey in standingKurinKeys.Distinct())
         {
             if (await _kurinData.Kurins.GetByKeyAsync(kurinKey, cancellationToken) is { } kurin)
@@ -350,7 +332,7 @@ public sealed class UpsertMemberProfileCommandHandler
         }
 
         var counting = PlastLevelHistoryRules.CountingLevels(member.PlastLevelHistory, member.LatestPlastLevel);
-        return UladRules.Of(counting, branches) == KurinBranch.UPYu;
+        return UladRules.Of(counting, branches) == Ulad.UPYu;
     }
 
     private bool IsAdmin() => _currentUserContext.IsAdmin();

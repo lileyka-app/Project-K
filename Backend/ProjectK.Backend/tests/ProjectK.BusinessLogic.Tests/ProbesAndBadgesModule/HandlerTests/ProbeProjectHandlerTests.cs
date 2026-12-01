@@ -1,20 +1,13 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
-using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Models;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
@@ -30,11 +23,11 @@ public class ProbeProjectHandlerTests
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IProbeProjectRepository> _projects = new();
     private readonly Mock<IBadgeProgressRepository> _badges = new();
-    private readonly Mock<IProbesAndBadgesAccess> _access = new();
-    private readonly Mock<IBlobReadLinks> _links = new();
+    private readonly Mock<IProbesAndBadgesAccessService> _access = new();
+    private readonly Mock<IBlobReadLinkService> _links = new();
     private readonly Mock<IPhotoService> _photos = new();
-    private readonly Mock<IProbesCatalogReader> _probes = new();
-    private readonly Mock<IThirdProbeReader> _reader = new();
+    private readonly Mock<IProbeCatalogService> _probes = new();
+    private readonly Mock<IThirdProbeService> _reader = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly JournalRecorder _journal;
     private readonly Guid _memberKey = Guid.NewGuid();
@@ -53,7 +46,7 @@ public class ProbeProjectHandlerTests
         _links.Setup(l => l.For(It.IsAny<string?>())).Returns<string?>(name => $"https://blob/{name}?sig");
         _user.SetupGet(u => u.UserId).Returns(Guid.NewGuid());
         _user.SetupGet(u => u.KurinKey).Returns(Guid.NewGuid());
-        _journal = new JournalRecorder(_user.Object, new CurrentMember(_user.Object, new Mock<IMemberDirectory>().Object, Mock.Of<IMembershipDirectory>()));
+        _journal = new JournalRecorder(_user.Object, new CurrentMemberService(_user.Object, new Mock<IMemberModule>().Object, Mock.Of<IKurinModule>()));
         _reader.Setup(r => r.ReadAsync(_memberKey, ProbeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ThirdProbeDto(true, true, true, true, null, [], [], null!));
         _projects.Setup(r => r.GetForMemberProbeAsync(_memberKey, ProbeId, It.IsAny<CancellationToken>())).ReturnsAsync(() => _stored.ToList());
@@ -65,18 +58,20 @@ public class ProbeProjectHandlerTests
     }
 
     private SaveProbeProjectCommandHandler SaveHandler() => new(
-        _unitOfWork.Object, _access.Object, _photos.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object);
+        _unitOfWork.Object, _photos.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
-    private UploadProbeProjectImageCommandHandler UploadHandler() => new(_unitOfWork.Object, _access.Object, _photos.Object, _links.Object);
+    private ProbeProjectWriteService Writes() => new(_access.Object, _unitOfWork.Object, _journal.Audit, _probes.Object);
+
+    private UploadProbeProjectImageCommandHandler UploadHandler() => new(_unitOfWork.Object, _photos.Object, _links.Object, Writes());
 
     private SignThirdProbeCommandHandler SignHandler() => new(
-        _unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object);
+        _unitOfWork.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
     private SaveThirdProbeFileCommandHandler FileHandler() => new(
-        _unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, new ThirdProbeFileWriter(_unitOfWork.Object));
+        _unitOfWork.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
     private UploadCampCertificateCommandHandler CertificateHandler() => new(
-        _unitOfWork.Object, _access.Object, _photos.Object, _journal.Audit, _probes.Object, _reader.Object, new ThirdProbeFileWriter(_unitOfWork.Object));
+        _unitOfWork.Object, _photos.Object, _reader.Object, Writes());
 
     private ProbeProject Given(bool isSpare = false, bool isShared = false, int images = 0, string title = "Похід")
     {
@@ -89,12 +84,12 @@ public class ProbeProjectHandlerTests
         return project;
     }
 
-    private static ProbeProjectInput Input(string goal = "", string plan = "", string results = "", bool shared = false, string title = "Похід") =>
+    private static SaveProbeProjectCommand.ProbeProjectInput Input(string goal = "", string plan = "", string results = "", bool shared = false, string title = "Похід") =>
         new(title, ProbeProjectArea.Nature, [ProbeProjectReach.GroupOrKurin, ProbeProjectReach.Stanytsia], shared, shared ? "Олег, Марта" : null,
             new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 3), "Чорногора", "Олена Коваль", "+380501112233",
             "Що це за проєкт і моя роль", goal, plan, results);
 
-    private SaveProbeProjectCommand Save(Guid? key, ProbeProjectInput input) => new(_memberKey, ProbeId, key, input);
+    private SaveProbeProjectCommand Save(Guid? key, SaveProbeProjectCommand.ProbeProjectInput input) => new(_memberKey, ProbeId, key, input);
 
     [Fact]
     public async Task Save_ShouldAddAProject_AsAMainOne_AndJournalIt()
@@ -107,7 +102,7 @@ public class ProbeProjectHandlerTests
         project.Reach.Should().Be(ProbeProjectReach.GroupOrKurin | ProbeProjectReach.Stanytsia);
         project.CommandantName.Should().Be("Олена Коваль");
         result.Data!.ProjectKey.Should().Be(project.ProbeProjectKey);
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionNames.Probe.ProjectAdded);
+        _journal.Entries.Should().ContainSingle(e => e.Action == JournalActionRules.Probe.ProjectAdded);
     }
 
     [Fact]
@@ -212,7 +207,7 @@ public class ProbeProjectHandlerTests
             CancellationToken.None);
 
         result.ErrorCode.Should().Be("ImageTooLarge");
-        _photos.Verify(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<BlobUploadContext>(), It.IsAny<CancellationToken>()), Times.Never);
+        _photos.Verify(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<BlobUploadContextModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -230,8 +225,8 @@ public class ProbeProjectHandlerTests
     public async Task Upload_ShouldStoreThePicture_InTheProjectFolder()
     {
         var project = Given();
-        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContext.ProbeProjectImage, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("probe-project-images/new.jpg", "ignored", 3));
+        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContextModel.ProbeProjectImage, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PhotoUploadModel("probe-project-images/new.jpg", "ignored", 3));
 
         var result = await UploadHandler().Handle(
             new UploadProbeProjectImageCommand(_memberKey, ProbeId, project.ProbeProjectKey, [1, 2, 3], "a.png"), CancellationToken.None);
@@ -245,7 +240,7 @@ public class ProbeProjectHandlerTests
     {
         var project = Given(images: 2);
         var spare = Given(isSpare: true);
-        var handler = new DeleteProbeProjectCommandHandler(_unitOfWork.Object, _access.Object, _photos.Object, _journal.Audit, _probes.Object, _reader.Object);
+        var handler = new DeleteProbeProjectCommandHandler(_unitOfWork.Object, _photos.Object, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
         var result = await handler.Handle(new DeleteProbeProjectCommand(_memberKey, ProbeId, project.ProbeProjectKey), CancellationToken.None);
 
@@ -253,7 +248,7 @@ public class ProbeProjectHandlerTests
         _projects.Verify(r => r.Delete(project, It.IsAny<CancellationToken>()), Times.Once);
         _photos.Verify(p => p.DeletePhotoAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
         spare.IsSpare.Should().BeFalse();
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionNames.Probe.ProjectRemoved);
+        _journal.Entries.Should().ContainSingle(e => e.Action == JournalActionRules.Probe.ProjectRemoved);
     }
 
     [Fact]
@@ -263,7 +258,7 @@ public class ProbeProjectHandlerTests
         Given(isShared: true);
         var project = Given();
         var spare = Given(isSpare: true, isShared: true);
-        var handler = new DeleteProbeProjectCommandHandler(_unitOfWork.Object, _access.Object, _photos.Object, _journal.Audit, _probes.Object, _reader.Object);
+        var handler = new DeleteProbeProjectCommandHandler(_unitOfWork.Object, _photos.Object, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
         var result = await handler.Handle(new DeleteProbeProjectCommand(_memberKey, ProbeId, project.ProbeProjectKey), CancellationToken.None);
 
@@ -276,13 +271,13 @@ public class ProbeProjectHandlerTests
     {
         var main = Given(title: "Шпаківні");
         var spare = Given(isSpare: true, title: "Ватра");
-        var handler = new SwapSpareProjectCommandHandler(_unitOfWork.Object, _access.Object, _journal.Audit, _probes.Object, _reader.Object);
+        var handler = new SwapSpareProjectCommandHandler(_unitOfWork.Object, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
         var result = await handler.Handle(new SwapSpareProjectCommand(_memberKey, ProbeId, spare.ProbeProjectKey, main.ProbeProjectKey), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
         (main.IsSpare, spare.IsSpare).Should().Be((true, false));
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionNames.Probe.ProjectsSwapped);
+        _journal.Entries.Should().ContainSingle(e => e.Action == JournalActionRules.Probe.ProjectsSwapped);
     }
 
     [Fact]
@@ -292,7 +287,7 @@ public class ProbeProjectHandlerTests
         Given(isShared: true);
         var main = Given();
         var spare = Given(isSpare: true, isShared: true);
-        var handler = new SwapSpareProjectCommandHandler(_unitOfWork.Object, _access.Object, _journal.Audit, _probes.Object, _reader.Object);
+        var handler = new SwapSpareProjectCommandHandler(_unitOfWork.Object, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
         var result = await handler.Handle(new SwapSpareProjectCommand(_memberKey, ProbeId, spare.ProbeProjectKey, main.ProbeProjectKey), CancellationToken.None);
 
@@ -306,12 +301,12 @@ public class ProbeProjectHandlerTests
         var project = Given();
 
         await SignHandler().Handle(
-            new SignThirdProbeCommand(_memberKey, ProbeId, ThirdProbeSignPart.ProjectCompletion, true, project.ProbeProjectKey, "Взірцево"),
+            new SignThirdProbeCommand(_memberKey, ProbeId, SignThirdProbeCommand.ThirdProbeSignPart.ProjectCompletion, true, project.ProbeProjectKey, "Взірцево"),
             CancellationToken.None);
 
         project.CompletedAtUtc.Should().NotBeNull();
         project.CommandantComment.Should().Be("Взірцево");
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionNames.Probe.ProjectCompleted);
+        _journal.Entries.Should().ContainSingle(e => e.Action == JournalActionRules.Probe.ProjectCompleted);
     }
 
     [Fact]
@@ -322,7 +317,7 @@ public class ProbeProjectHandlerTests
         _access.Setup(a => a.CanUnsignAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
         var result = await SignHandler().Handle(
-            new SignThirdProbeCommand(_memberKey, ProbeId, ThirdProbeSignPart.ProjectApproval, false, project.ProbeProjectKey), CancellationToken.None);
+            new SignThirdProbeCommand(_memberKey, ProbeId, SignThirdProbeCommand.ThirdProbeSignPart.ProjectApproval, false, project.ProbeProjectKey), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Forbidden);
         project.ApprovedAtUtc.Should().NotBeNull();
@@ -332,7 +327,7 @@ public class ProbeProjectHandlerTests
     public async Task Sign_ShouldNotConfirmAReflectionWithNoDate()
     {
         var result = await SignHandler().Handle(
-            new SignThirdProbeCommand(_memberKey, ProbeId, ThirdProbeSignPart.Reflection, true), CancellationToken.None);
+            new SignThirdProbeCommand(_memberKey, ProbeId, SignThirdProbeCommand.ThirdProbeSignPart.Reflection, true), CancellationToken.None);
 
         result.ErrorCode.Should().Be("NothingToConfirm");
     }
@@ -404,7 +399,7 @@ public class ProbeProjectHandlerTests
             new UploadProbeProjectImageCommand(_memberKey, ProbeId, project.ProbeProjectKey, new byte[100], "a.png"), CancellationToken.None);
 
         result.ErrorCode.Should().Be("StorageFull");
-        _photos.Verify(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<BlobUploadContext>(), It.IsAny<CancellationToken>()), Times.Never);
+        _photos.Verify(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), It.IsAny<BlobUploadContextModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -413,8 +408,8 @@ public class ProbeProjectHandlerTests
         var project = Given();
         _projects.Setup(r => r.GetStoredBytesAsync(_memberKey, ProbeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ProbeProjectRules.MaxStoredBytes - 10);
-        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContext.ProbeProjectImage, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("probe-project-images/big.jpg", "ignored", 100));
+        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContextModel.ProbeProjectImage, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PhotoUploadModel("probe-project-images/big.jpg", "ignored", 100));
 
         var result = await UploadHandler().Handle(
             new UploadProbeProjectImageCommand(_memberKey, ProbeId, project.ProbeProjectKey, new byte[100], "a.png"), CancellationToken.None);
@@ -430,8 +425,8 @@ public class ProbeProjectHandlerTests
         var project = Given();
         _projects.Setup(r => r.GetStoredBytesAsync(_memberKey, ProbeId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ProbeProjectRules.MaxStoredBytes - 50);
-        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContext.ProbeProjectImage, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("probe-project-images/small.jpg", "ignored", 40));
+        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "a.png", BlobUploadContextModel.ProbeProjectImage, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PhotoUploadModel("probe-project-images/small.jpg", "ignored", 40));
 
         var result = await UploadHandler().Handle(
             new UploadProbeProjectImageCommand(_memberKey, ProbeId, project.ProbeProjectKey, new byte[1000], "a.png"), CancellationToken.None);
@@ -475,25 +470,25 @@ public class ProbeProjectHandlerTests
     [Fact]
     public async Task Stages_ShouldBeSetByWhoeverMaySign_AndJournaled()
     {
-        var handler = new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, new ThirdProbeFileWriter(_unitOfWork.Object));
-        var stages = new ThirdProbeStagesInput(new DateOnly(2025, 9, 1), new DateOnly(2025, 9, 20), new DateOnly(2025, 10, 1), new DateOnly(2025, 11, 1), null, null, null, null, null);
+        var handler = new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes());
+        var stages = new SetThirdProbeStagesCommand.ThirdProbeStagesInput(new DateOnly(2025, 9, 1), new DateOnly(2025, 9, 20), new DateOnly(2025, 10, 1), new DateOnly(2025, 11, 1), null, null, null, null, null);
 
         var result = await handler.Handle(new SetThirdProbeStagesCommand(_memberKey, ProbeId, stages), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
         _file!.ApplicationSubmittedOn.Should().Be(new DateOnly(2025, 10, 1));
         _file.OpenedOn.Should().Be(new DateOnly(2025, 11, 1));
-        _journal.Entries.Should().ContainSingle(e => e.Action == AuditActionNames.Probe.StagesChanged);
+        _journal.Entries.Should().ContainSingle(e => e.Action == JournalActionRules.Probe.StagesChanged);
     }
 
     private static DateOnly? Day(string? day) => day is null ? null : DateOnly.Parse(day);
 
-    private static ThirdProbeStagesInput Closing(
+    private static SetThirdProbeStagesCommand.ThirdProbeStagesInput Closing(
         string? recommended = null, string? submitted = null, string? named = null, string? frozen = null, string? archived = null) =>
         new(null, null, null, new DateOnly(2026, 1, 1), Day(recommended), Day(submitted), Day(named), Day(frozen), Day(archived));
 
-    private Task<ServiceResult<ThirdProbeDto>> SetStages(ThirdProbeStagesInput stages) =>
-        new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, new ThirdProbeFileWriter(_unitOfWork.Object))
+    private Task<ServiceResult<ThirdProbeDto>> SetStages(SetThirdProbeStagesCommand.ThirdProbeStagesInput stages) =>
+        new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes())
             .Handle(new SetThirdProbeStagesCommand(_memberKey, ProbeId, stages), CancellationToken.None);
 
     /// <summary>The край's closing path: recommended by the старшина, submitted for closing, named.</summary>
@@ -537,7 +532,7 @@ public class ProbeProjectHandlerTests
     [InlineData(null, "2026-03-01")] // frozen, never opened
     public async Task Stages_ShouldRefuseAProbeThatWasNeverOpened(string? recommended, string? frozen)
     {
-        var result = await SetStages(new ThirdProbeStagesInput(null, null, null, null, Day(recommended), null, null, Day(frozen), null));
+        var result = await SetStages(new SetThirdProbeStagesCommand.ThirdProbeStagesInput(null, null, null, null, Day(recommended), null, null, Day(frozen), null));
 
         result.ErrorCode.Should().Be("StagesOutOfOrder");
     }
@@ -546,21 +541,21 @@ public class ProbeProjectHandlerTests
     public async Task Stages_ShouldBeForbidden_ToTheYouthThemself()
     {
         _access.Setup(a => a.CanSignAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(false);
-        var handler = new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _access.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, new ThirdProbeFileWriter(_unitOfWork.Object));
+        var handler = new SetThirdProbeStagesCommandHandler(_unitOfWork.Object, _journal.Actors, _journal.Audit, _probes.Object, _reader.Object, Writes());
 
         var result = await handler.Handle(
-            new SetThirdProbeStagesCommand(_memberKey, ProbeId, new ThirdProbeStagesInput(null, null, null, null, null, null, null, null, null)), CancellationToken.None);
+            new SetThirdProbeStagesCommand(_memberKey, ProbeId, new SetThirdProbeStagesCommand.ThirdProbeStagesInput(null, null, null, null, null, null, null, null, null)), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Forbidden);
     }
 
-    private static ThirdProbeFileInput FileInput(DateOnly? reflectionOn = null) =>
+    private static SaveThirdProbeFileCommand.ThirdProbeFileInput FileInput(DateOnly? reflectionOn = null) =>
         new(null, null, null, reflectionOn, null, null, null, null, null, null, "");
 
     [Fact]
     public async Task Certificate_ShouldRefuseAFileThatIsNotAPictureOrAPdf()
     {
-        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), BlobUploadContext.ThirdProbeCertificatePdf, It.IsAny<CancellationToken>()))
+        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), It.IsAny<string>(), BlobUploadContextModel.ThirdProbeCertificatePdf, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("not a PDF"));
 
         var result = await CertificateHandler().Handle(
@@ -574,8 +569,8 @@ public class ProbeProjectHandlerTests
     public async Task Certificate_ShouldReplaceThePreviousOne_AndDeleteItsFile()
     {
         _file = new ThirdProbeFile { MemberKey = _memberKey, ProbeId = ProbeId, CampCertificateBlobName = "third-probe-certificates/old.jpg" };
-        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "posvidka.pdf", BlobUploadContext.ThirdProbeCertificatePdf, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("third-probe-certificates/new.pdf", "ignored"));
+        _photos.Setup(p => p.UploadPhotoAsync(It.IsAny<byte[]>(), "posvidka.pdf", BlobUploadContextModel.ThirdProbeCertificatePdf, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PhotoUploadModel("third-probe-certificates/new.pdf", "ignored"));
 
         var result = await CertificateHandler().Handle(
             new UploadCampCertificateCommand(_memberKey, ProbeId, [37, 80, 68, 70, 45, 49], "posvidka.pdf", IsPdf: true), CancellationToken.None);
@@ -602,7 +597,7 @@ public class ProbeProjectHandlerTests
         var first = Guid.NewGuid();
         var second = Guid.NewGuid();
 
-        ProbeProjectMarkdownRules.ImageKeys($"a ![x](project-image:{first})", $"[link](https://plast.org.ua) ![](project-image:{second})")
+        ProbeProjectWriteRules.ImageKeys($"a ![x](project-image:{first})", $"[link](https://plast.org.ua) ![](project-image:{second})")
             .Should().Equal(first, second);
     }
 }

@@ -1,21 +1,16 @@
-using MediatR;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
-public sealed class UpsertMemberCommand : IRequest<ServiceResult<MemberDto>>, IHasParentContacts
+public sealed class UpsertMemberCommand : IRequest<ServiceResult<MemberDto>>, IParentContactsModel
 {
     public Guid MemberKey { get; set; }
     public Guid? UserKey { get; set; }
@@ -54,64 +49,45 @@ public sealed class UpsertMemberCommand : IRequest<ServiceResult<MemberDto>>, IH
 /// photo and the account. This handler only decides the order and reports the outcome; every
 /// rule about a member's data lives in the use case that owns it.
 /// </summary>
-public sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberCommand, ServiceResult<MemberDto>>
+internal sealed class UpsertMemberCommandHandler(
+    IMediator mediator,
+    IUnitOfWork unitOfWork,
+    IBlobReadLinkService links,
+    IIdentityModule accountProvisioning,
+    ICurrentUserContext currentUserContext,
+    IDomainEventPublisher events,
+    IKurinModule offices)
+    : IRequestHandler<UpsertMemberCommand, ServiceResult<MemberDto>>
 {
-    private readonly IMediator _mediator;
-    private readonly IMemberUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
-    private readonly IAccountProvisioningService _accountProvisioning;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IDomainEventPublisher _events;
-    private readonly IMemberFieldAccess _fieldAccess;
-    private readonly IOfficeDirectory _offices;
-
-    public UpsertMemberCommandHandler(
-        IMediator mediator,
-        IMemberUnitOfWork unitOfWork,
-        IBlobReadLinks links,
-        IAccountProvisioningService accountProvisioning,
-        ICurrentUserContext currentUserContext,
-        IDomainEventPublisher events,
-        IMemberFieldAccess fieldAccess,
-        IOfficeDirectory offices)
-    {
-        _offices = offices;
-        _fieldAccess = fieldAccess;
-        _mediator = mediator;
-        _unitOfWork = unitOfWork;
-        _links = links;
-        _accountProvisioning = accountProvisioning;
-        _currentUserContext = currentUserContext;
-        _events = events;
-    }
+    private readonly IKurinModule _kurin = offices;
 
     public async Task<ServiceResult<MemberDto>> Handle(
         UpsertMemberCommand request,
         CancellationToken cancellationToken)
     {
-        var accountLink = await _unitOfWork.Members.GetAccountLinkAsync(request.MemberKey, cancellationToken);
+        var accountLink = await unitOfWork.Members.GetAccountLinkAsync(request.MemberKey, cancellationToken);
 
         // Only leadership hands out accounts, and never twice. Both are settled before anything
         // is written: a member created here and then refused an account would be a half-result
         // nobody asked for.
         var provisionAccount = request.CreateUserAccount
-            && (accountLink is null || _currentUserContext.IsLeadership());
+            && (accountLink is null || currentUserContext.IsLeadership());
 
         if (provisionAccount)
         {
             if (accountLink?.UserKey is not null)
             {
-                return ServiceResult<MemberDto>.Failure(ResultType.Conflict, MemberErrors.AccountAlreadyLinked, "This member already has an account.");
+                return ServiceResult.Conflict(MemberErrors.AccountAlreadyLinked, "This member already has an account.");
             }
 
-            var availability = await _accountProvisioning.CheckAvailabilityAsync(request.Email, cancellationToken);
+            var availability = await accountProvisioning.CheckAvailabilityAsync(request.Email, cancellationToken);
             if (availability != AccountAvailability.Available)
             {
-                return ServiceResult<MemberDto>.Failure(ResultType.Conflict, MemberErrors.AccountEmailTaken, "This email is already used by another account or registration.");
+                return ServiceResult.Conflict(MemberErrors.AccountEmailTaken, "This email is already used by another account or registration.");
             }
         }
 
-        var profile = await _mediator.Send(request.ToProfileCommand(), cancellationToken);
+        var profile = await mediator.Send(request.ToProfileCommand(), cancellationToken);
         if (profile.Type != ResultType.Success || profile.Data is null)
         {
             return Propagate(profile);
@@ -119,7 +95,7 @@ public sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberCom
 
         if (request.BlobContent is not null || request.RemoveProfilePhoto)
         {
-            var photo = await _mediator.Send(
+            var photo = await mediator.Send(
                 new SetMemberPhotoCommand(
                     profile.Data.MemberKey,
                     request.BlobContent,
@@ -137,7 +113,7 @@ public sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberCom
 
         if (profile.Data.AccountEmailToFollow)
         {
-            var moved = await _mediator.Send(
+            var moved = await mediator.Send(
                 new MoveMemberAccountEmailCommand(profile.Data.MemberKey),
                 cancellationToken);
 
@@ -154,7 +130,7 @@ public sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberCom
 
         if (provisionAccount)
         {
-            var account = await _mediator.Send(
+            var account = await mediator.Send(
                 new ProvisionMemberAccountCommand(profile.Data.MemberKey),
                 cancellationToken);
 
@@ -166,10 +142,10 @@ public sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberCom
             invitationSent = account.Data.Sent;
         }
 
-        var member = await _unitOfWork.Members.GetByKeyAsync(profile.Data.MemberKey, cancellationToken);
+        var member = await unitOfWork.Members.GetByKeyAsync(profile.Data.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<MemberDto>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The saved member could not be read back.");
+            return ServiceResult.InternalServerError(MemberErrors.MemberNotSaved, "The saved member could not be read back.");
         }
 
         if (!profile.Data.IsCreated
@@ -180,9 +156,9 @@ public sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberCom
         }
 
         // The writer is answered like any reader: what they may not see stays kept, and unsaid.
-        var offices = await _offices.GetHeldByMemberAsync(member.MemberKey, cancellationToken);
-        var response = member.ToDto(_links, offices)
-            .MaskFor(await _fieldAccess.ForViewerAsync(cancellationToken), profile.Data.GroupKey);
+        var offices = await _kurin.GetHeldByMemberAsync(member.MemberKey, cancellationToken);
+        var response = member.ToDto(links, offices)
+            .MaskFor(await accountProvisioning.ForViewerAsync(cancellationToken), profile.Data.GroupKey);
         response.InvitationSent = invitationSent;
 
         return profile.Data.IsCreated
@@ -203,11 +179,11 @@ public sealed class UpsertMemberCommandHandler : IRequestHandler<UpsertMemberCom
     private Task PublishProfileWentStaleAsync(
         MemberEntity member,
         CancellationToken cancellationToken) =>
-        _events.PublishAsync(
+        events.PublishAsync(
             new MemberProfileWentStale(
                 member.MemberKey,
-                PersonNames.FirstLast(member.FirstName, member.LastName),
-                _currentUserContext.UserId),
+                NameRules.FirstLast(member.FirstName, member.LastName),
+                currentUserContext.UserId),
             cancellationToken);
 
 }

@@ -13,9 +13,9 @@ public static class SourceTree
     public static readonly string BackendRoot = FindBackendRoot();
 
     public static readonly Assembly Common = typeof(ProjectK.Common.Entities.MemberModule.Member).Assembly;
-    public static readonly Assembly Infrastructure = typeof(ProjectK.Infrastructure.DbContexts.AppDbContext).Assembly;
+    public static readonly Assembly Infrastructure = typeof(ProjectK.Infrastructure.Persistence.AppDbContext).Assembly;
     public static readonly Assembly BusinessLogic = typeof(ProjectK.BusinessLogic.DependencyInjection).Assembly;
-    public static readonly Assembly Api = typeof(ProjectK.API.ServiceCollectionExtensions).Assembly;
+    public static readonly Assembly Api = typeof(ProjectK.API.Hosting.ServiceCollectionExtensions).Assembly;
 
     public static readonly Assembly[] All = [Common, Infrastructure, BusinessLogic, Api];
 
@@ -91,6 +91,9 @@ public static class SourceTree
         var tick = type.Name.IndexOf('`', StringComparison.Ordinal);
         return tick < 0 ? type.Name : type.Name[..tick];
     }
+
+    /// <summary>The full name without the generic arity — the line a baseline file holds.</summary>
+    public static string SourceNameWithNamespace(Type type) => $"{type.Namespace}.{SourceName(type)}";
 
     public static bool IsStatic(Type type) => type.IsClass && type.IsAbstract && type.IsSealed;
 

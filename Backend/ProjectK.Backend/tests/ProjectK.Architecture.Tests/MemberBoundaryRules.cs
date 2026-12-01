@@ -1,6 +1,5 @@
-using System.Text.RegularExpressions;
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
@@ -33,8 +32,8 @@ public class MemberBoundaryRules
 {
     /// <summary>
     /// Everyone outside the member's own module who still reads member data directly. Emptied by
-    /// MM-03: every one of them now asks <c>IMemberDirectory</c>. It stays empty — MM-06 removes the
-    /// last way back in by taking <c>Members</c> off <c>IUnitOfWork</c>.
+    /// MM-03: every one of them now asks <c>IMemberDirectory</c>. It stays empty: <c>Members</c> sits on the
+    /// one <c>IUnitOfWork</c>, and this rule is what keeps every other module off it.
     /// </summary>
     private static readonly string[] ReachesMemberDataDirectly = [];
 
@@ -69,13 +68,20 @@ public class MemberBoundaryRules
             "the member module's boundary may shrink but never grow — update the baseline in the same commit");
     }
 
+    /// <summary>Internal to the identity module, so looked up by name rather than written as <c>typeof</c>.</summary>
+    private static readonly Type LoginResponses = typeof(ProjectK.BusinessLogic.DependencyInjection).Assembly
+        .GetType("ProjectK.BusinessLogic.Modules.IdentityModule.Services.ILoginResponseService", throwOnError: true)!;
+
+    private static readonly Type ResourceAccess = typeof(ProjectK.BusinessLogic.DependencyInjection).Assembly
+        .GetType("ProjectK.BusinessLogic.Modules.IdentityModule.Services.IResourceAccessService", throwOnError: true)!;
+
     [Fact]
     public void Authorization_ShouldNotKnowAboutMember()
     {
         var rule = Types()
-            .That().ImplementInterface(typeof(IResourceAccessService))
+            .That().ImplementInterface(ResourceAccess)
             .Or().ImplementInterface(typeof(IResourceScopeRepository))
-            .Or().ImplementInterface(typeof(ILoginResponseService))
+            .Or().ImplementInterface(LoginResponses)
             .Should().NotDependOnAny(typeof(Member), typeof(IMemberRepository));
 
         ProjectKArchitecture.Violations(rule).Should().BeSubsetOf(
@@ -108,11 +114,11 @@ public class MemberBoundaryRules
     }
 
     private static readonly Regex MemberSide = new(
-        @"^ProjectK\.(Common\.\w+|BusinessLogic\.Modules|Infrastructure\.Repositories|Infrastructure\.Persistence\.Configurations|API\.Controllers)\.MemberModule(\.|$)",
+        @"^ProjectK\.(Common\.\w+|BusinessLogic\.Modules|Infrastructure\.Persistence\.Repositories|Infrastructure\.Persistence\.Configurations|API\.Controllers)\.MemberModule(\.|$)",
         RegexOptions.CultureInvariant);
 
     private static readonly Regex KurinSide = new(
-        @"^ProjectK\.(Common\.\w+|BusinessLogic\.Modules|Infrastructure\.Repositories|Infrastructure\.Persistence\.Configurations|API\.Controllers)\.KurinModule(\.|$)",
+        @"^ProjectK\.(Common\.\w+|BusinessLogic\.Modules|Infrastructure\.Persistence\.Repositories|Infrastructure\.Persistence\.Configurations|API\.Controllers)\.KurinModule(\.|$)",
         RegexOptions.CultureInvariant);
 
     /// <summary>
@@ -133,15 +139,15 @@ public class MemberBoundaryRules
         "ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward.UpsertMemberAwardCommandHandler",
         "ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning.AssignMemberWarningCommandHandler",
         "ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning.CancelMemberWarningCommandHandler",
-        "ProjectK.BusinessLogic.Modules.MemberModule.Services.CurrentMember",
+        "ProjectK.BusinessLogic.Modules.MemberModule.Services.CurrentMemberService",
         "ProjectK.BusinessLogic.Modules.MemberModule.Services.MemberCardService",
         "ProjectK.BusinessLogic.Modules.MemberModule.Services.MemberProfileVerificationService",
-        "ProjectK.BusinessLogic.Modules.MemberModule.Services.MemberProfileWriteRules",
-        "ProjectK.Common.Dtos.MemberModule.LeadershipHistoryDto",
+        "ProjectK.BusinessLogic.Modules.MemberModule.Rules.MemberProfileWriteRules",
+        "ProjectK.Common.Dtos.MemberModule.OfficeDto",
         "ProjectK.Common.Dtos.MemberModule.MemberDossierDto",
         "ProjectK.Common.Dtos.MemberModule.MemberDto",
         "ProjectK.Common.Dtos.MemberModule.PublicCardKurinDto",
-        "ProjectK.Common.Records.MemberModule.CurrentPerson",
+        "ProjectK.Common.Models.MemberModule.CurrentMemberModel",
         "ProjectK.Common.Rules.MemberModule.SeniorStandingRules",
     ];
 
@@ -178,7 +184,7 @@ public class MemberBoundaryRules
     {
         var rule = Types()
             .That().ResideInNamespaceMatching(@"ProjectK\.BusinessLogic\.Modules\.(KurinModule|MemberModule|ProbesAndBadgesModule)(\..*)?")
-            .Should().NotDependOnAny(typeof(INotificationService));
+            .Should().NotDependOnAny(typeof(INotificationsModule));
 
         ProjectKArchitecture.Violations(rule).Should().BeEmpty(
             "a module states that something happened and lets whoever cares react; "

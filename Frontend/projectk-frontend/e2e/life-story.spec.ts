@@ -58,6 +58,7 @@ test.describe('Свій пластовий життєпис', () => {
 
     await trainings.getByRole('button', { name: /12-й КВЗ/ }).click();
     await page.getByRole('button', { name: 'Видалити' }).click();
+    await page.getByRole('alertdialog').filter({ hasText: 'Видалити запис?' }).getByRole('button', { name: 'Видалити' }).click();
     await expect(trainings.getByRole('button', { name: /12-й КВЗ/ })).toHaveCount(0);
   });
 

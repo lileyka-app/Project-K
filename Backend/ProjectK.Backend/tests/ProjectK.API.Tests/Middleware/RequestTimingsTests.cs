@@ -1,5 +1,4 @@
 using FluentAssertions;
-using Microsoft.AspNetCore.Http;
 using ProjectK.API.Middleware;
 
 namespace ProjectK.API.Tests.Middleware;
@@ -18,32 +17,32 @@ public class RequestTimingsTests
     [Fact]
     public void Snapshot_IsEmpty_WithoutRequests()
     {
-        var snapshot = new RequestTimings(_clock).Snapshot();
+        var snapshot = new RequestTimingService(_clock).Snapshot();
 
-        snapshot.Should().Be(new RequestTimingSnapshot(15, 0, null, null));
+        snapshot.Should().Be(new RequestTimingModel(15, 0, null, null));
     }
 
     [Fact]
     public void Snapshot_TakesTheMedianAndThe95th()
     {
-        var timings = new RequestTimings(_clock);
+        var timings = new RequestTimingService(_clock);
         foreach (var ms in Enumerable.Range(1, 100))
         {
             timings.Record(ms);
         }
 
-        timings.Snapshot().Should().Be(new RequestTimingSnapshot(15, 100, 50, 95));
+        timings.Snapshot().Should().Be(new RequestTimingModel(15, 100, 50, 95));
     }
 
     [Fact]
     public void Snapshot_ForgetsRequestsOlderThanTheWindow()
     {
-        var timings = new RequestTimings(_clock);
+        var timings = new RequestTimingService(_clock);
         timings.Record(900);
         _clock.Now += TimeSpan.FromMinutes(16);
         timings.Record(20);
 
-        timings.Snapshot().Should().Be(new RequestTimingSnapshot(15, 1, 20, 20));
+        timings.Snapshot().Should().Be(new RequestTimingModel(15, 1, 20, 20));
     }
 
     [Theory]

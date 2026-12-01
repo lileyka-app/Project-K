@@ -1,8 +1,5 @@
 using System.Reflection;
 using FluentValidation;
-using MediatR;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Behaviors;
 
@@ -13,25 +10,18 @@ namespace ProjectK.BusinessLogic.Behaviors;
 /// result-to-HTTP mapping as the rest of the app instead of surfacing as exceptions.
 /// A request with no registered validator passes straight through.
 /// </summary>
-public sealed class ValidationBehavior<TRequest, TResponse>
+public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
 {
     private const string ValidationErrorCode = "ValidationFailed";
-
-    private readonly IEnumerable<IValidator<TRequest>> _validators;
-
-    public ValidationBehavior(IEnumerable<IValidator<TRequest>> validators)
-    {
-        _validators = validators;
-    }
 
     public async Task<TResponse> Handle(
         TRequest request,
         RequestHandlerDelegate<TResponse> next,
         CancellationToken cancellationToken)
     {
-        if (!_validators.Any())
+        if (!validators.Any())
         {
             return await next(cancellationToken);
         }
@@ -40,7 +30,7 @@ public sealed class ValidationBehavior<TRequest, TResponse>
 
         // Run all validators for this request type in parallel, then collect every failure.
         var results = await Task.WhenAll(
-            _validators.Select(validator => validator.ValidateAsync(context, cancellationToken)));
+            validators.Select(validator => validator.ValidateAsync(context, cancellationToken)));
 
         var failures = results
             .SelectMany(result => result.Errors)

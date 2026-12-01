@@ -1,23 +1,16 @@
-using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.KraiModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.KraiModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Onboarding;
 
@@ -30,13 +23,13 @@ public class InviteKurinFounderHandlerTests
     private readonly Mock<IAccountProvisioningService> _provisioning = new();
     private readonly Mock<IEmailService> _email = new();
     private readonly Mock<ICurrentUserContext> _admin = new();
-    private readonly Mock<IBackendCache> _cache = new();
+    private readonly Mock<IBackendCacheService> _cache = new();
     private readonly Guid _adminKey = Guid.NewGuid();
     private readonly Guid _accountKey = Guid.NewGuid();
     private readonly InviteKurinFounderCommandHandler _handler;
     private Kurin? _openedKurin;
     private WaitlistEntry? _entry;
-    private AccountProvisioningRequest? _provisioned;
+    private AccountProvisioningRequestModel? _provisioned;
 
     public InviteKurinFounderHandlerTests()
     {
@@ -56,10 +49,10 @@ public class InviteKurinFounderHandlerTests
             .Setup(x => x.CheckAvailabilityAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(AccountAvailability.Available);
         _provisioning
-            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()))
-            .Callback<AccountProvisioningRequest, CancellationToken>((request, _) => _provisioned = request)
-            .ReturnsAsync(new ServiceResult<AccountProvisioningResult>(
-                ResultType.Success, new AccountProvisioningResult(_accountKey, Guid.NewGuid(), "token")));
+            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()))
+            .Callback<AccountProvisioningRequestModel, CancellationToken>((request, _) => _provisioned = request)
+            .ReturnsAsync(new ServiceResult<AccountProvisioningModel>(
+                ResultType.Success, new AccountProvisioningModel(_accountKey, Guid.NewGuid(), "token")));
 
         _handler = new InviteKurinFounderCommandHandler(
             _unitOfWork.Object,
@@ -92,7 +85,7 @@ public class InviteKurinFounderHandlerTests
         _entry.Email.Should().Be("founder@example.com");
         _entry.FirstName.Should().Be("Ореста");
         _entry.PhoneNumber.Should().Be("+380501234567");
-        result.Data.Should().Be(new KurinFounderInvitationDto(_openedKurin.KurinKey, _accountKey, "founder@example.com", InvitationSent: true));
+        result.Data.Should().Be(new KurinFounderAccountInvitationDto(_openedKurin.KurinKey, _accountKey, "founder@example.com", InvitationSent: true));
     }
 
     [Fact]
@@ -102,7 +95,7 @@ public class InviteKurinFounderHandlerTests
 
         _provisioned!.WaitlistEntryKey.Should().Be(_entry!.WaitlistEntryKey);
         _provisioned.Email.Should().Be("founder@example.com");
-        _email.Verify(x => x.SendInvitationEmailAsync("founder@example.com", "token", It.IsAny<CancellationToken>()), Times.Once);
+        _email.Verify(x => x.SendAccountInvitationEmailAsync("founder@example.com", "token", It.IsAny<CancellationToken>()), Times.Once);
         // The admin's cached list of kurins must show the one just opened.
         _cache.Verify(x => x.Invalidate(BackendCacheRules.KurinReads), Times.Once);
     }
@@ -140,7 +133,7 @@ public class InviteKurinFounderHandlerTests
         result.Type.Should().Be(ResultType.Conflict);
         result.ErrorCode.Should().Be("KurinNumberTaken");
         _openedKurin.Should().BeNull();
-        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -167,29 +160,29 @@ public class InviteKurinFounderHandlerTests
         result.Type.Should().Be(ResultType.Conflict);
         result.ErrorCode.Should().Be(errorCode);
         _openedKurin.Should().BeNull();
-        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+        _provisioning.Verify(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
     public async Task Handle_PassesOnARefusedAccount_WithoutSaving()
     {
         _provisioning
-            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequest>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ServiceResult<AccountProvisioningResult>.Failure(ResultType.BadRequest, "UserNotCreated", "Invalid email."));
+            .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ServiceResult<AccountProvisioningModel>.Failure(ResultType.BadRequest, "UserNotCreated", "Invalid email."));
 
         var result = await _handler.Handle(Command(), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.BadRequest);
         result.ErrorCode.Should().Be("UserNotCreated");
         _unitOfWork.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
-        _email.Verify(x => x.SendInvitationEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        _email.Verify(x => x.SendAccountInvitationEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
     public async Task Handle_ReportsALetterThatDidNotGo_InsteadOfFailing()
     {
         _email
-            .Setup(x => x.SendInvitationEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(x => x.SendAccountInvitationEmailAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("provider down"));
 
         var result = await _handler.Handle(Command(), CancellationToken.None);

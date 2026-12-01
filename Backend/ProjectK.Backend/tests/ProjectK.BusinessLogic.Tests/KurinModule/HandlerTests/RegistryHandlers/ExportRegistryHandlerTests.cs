@@ -1,18 +1,10 @@
-using FluentAssertions;
 using MediatR;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.RegistryHandlers;
 
@@ -25,23 +17,23 @@ public class ExportRegistryHandlerTests
     private readonly Mock<ISender> _sender = new();
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IKurinRepository> _kurins = new();
-    private readonly Mock<ISpreadsheetWriter> _writer = new();
+    private readonly Mock<ISpreadsheetWriteService> _writer = new();
     private readonly Mock<IKurinTagRepository> _tags = new();
     private readonly ExportRegistryQueryHandler _handler;
 
     private readonly Guid _kurinKey = Guid.NewGuid();
-    private IReadOnlyList<SheetTable> _written = [];
+    private IReadOnlyList<SheetTableModel> _written = [];
 
     public ExportRegistryHandlerTests()
     {
         _uow.Setup(u => u.Kurins).Returns(_kurins.Object);
         _uow.Setup(u => u.KurinTags).Returns(_tags.Object);
         _tags.Setup(t => t.GetForKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        KurinOfBranch(KurinBranch.UPYu);
+        KurinOfBranch(Ulad.UPYu);
 
         _writer
-            .Setup(w => w.Write(It.IsAny<IReadOnlyList<SheetTable>>()))
-            .Callback<IReadOnlyList<SheetTable>>(sheets => _written = sheets)
+            .Setup(w => w.Write(It.IsAny<IReadOnlyList<SheetTableModel>>()))
+            .Callback<IReadOnlyList<SheetTableModel>>(sheets => _written = sheets)
             .Returns([1, 2, 3]);
 
         _handler = new ExportRegistryQueryHandler(
@@ -51,7 +43,7 @@ public class ExportRegistryHandlerTests
             TimeProvider.System);
     }
 
-    private void KurinOfBranch(KurinBranch branch)
+    private void KurinOfBranch(Ulad branch)
         => _kurins
             .Setup(k => k.GetByKeyAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Kurin(3, branch) { KurinKey = _kurinKey });
@@ -84,7 +76,7 @@ public class ExportRegistryHandlerTests
             .Setup(s => s.Send(It.Is<GetMembersQuery>(q => q.KurinKey == _kurinKey && q.GroupKey == Guid.Empty), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ServiceResult<IEnumerable<MemberDto>>(ResultType.Success, people));
 
-    private Task<ServiceResult<RegistryFile>> Export(params string[] columnIds)
+    private Task<ServiceResult<RegistryFileModel>> Export(params string[] columnIds)
         => _handler.Handle(new ExportRegistryQuery(_kurinKey, columnIds), CancellationToken.None);
 
     private Dictionary<string, int?> Tally()
@@ -193,7 +185,7 @@ public class ExportRegistryHandlerTests
     [Fact]
     public async Task Tally_ShouldFollowTheKurinsBranch()
     {
-        KurinOfBranch(KurinBranch.UPS);
+        KurinOfBranch(Ulad.UPS);
         RosterIs(Person("Сеньйор", PlastLevel.SeniorPratsi));
 
         await Export();
@@ -211,7 +203,7 @@ public class ExportRegistryHandlerTests
     [Fact]
     public async Task ShouldWriteOneSheetOfMembers_ForASeniorKurin()
     {
-        KurinOfBranch(KurinBranch.USP);
+        KurinOfBranch(Ulad.USP);
         RosterIs(Person("Скоб", PlastLevel.Starshoplastun));
 
         await Export();

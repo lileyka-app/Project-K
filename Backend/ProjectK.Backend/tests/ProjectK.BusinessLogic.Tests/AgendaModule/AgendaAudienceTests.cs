@@ -1,9 +1,9 @@
-using FluentAssertions;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Features;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -26,14 +26,14 @@ public class AgendaAudienceTests
         Assignments = [new AgendaAssignment { TargetType = AgendaTargetType.Group, TargetKey = group }]
     };
 
-    private static AgendaItemDto Response(AgendaItem item, AgendaViewerContext viewer) =>
+    private static AgendaItemDto Response(AgendaItem item, AgendaViewerContextModel viewer) =>
         AgendaItemMapping.Create(item, viewer, "Весь курінь",
             new Dictionary<Guid, string> { [Sokoly] = "Соколи", [Kelty] = "Кельти" },
             new Dictionary<Guid, string>(), new Dictionary<Guid, string>(), new Dictionary<Guid, string>(),
             new Dictionary<Guid, AgendaCategory> { [Skhodyny.AgendaCategoryKey] = Skhodyny },
-            AgendaRoster.Empty);
+            AgendaRosterModel.Empty);
 
-    private static AgendaViewerContext YouthOfSokoly() => new(Kurin, Guid.NewGuid(), Guid.NewGuid(), Sokoly, [Sokoly], [], false, false);
+    private static AgendaViewerContextModel YouthOfSokoly() => new(Kurin, Guid.NewGuid(), Guid.NewGuid(), Sokoly, [Sokoly], [], false, false);
 
     [Fact]
     public void AnotherGurtoksSkhodyny_AreOnTheSchedule_ReadOnly()
@@ -66,7 +66,7 @@ public class AgendaAudienceTests
     [Fact]
     public void SkhodynyOfAGurtokTheViewerLeads_AreAssigned()
     {
-        var mentorOfKelty = new AgendaViewerContext(Kurin, Guid.NewGuid(), Guid.NewGuid(), Sokoly, [Sokoly, Kelty], [], false, true, [Kelty]);
+        var mentorOfKelty = new AgendaViewerContextModel(Kurin, Guid.NewGuid(), Guid.NewGuid(), Sokoly, [Sokoly, Kelty], [], false, true, [Kelty]);
 
         Response(Event(Kelty), mentorOfKelty).Audience.Should().Be(AgendaAudience.Assigned);
     }
@@ -83,7 +83,7 @@ public class AgendaAudienceTests
     [Fact]
     public void AnotherGurtoksSkhodyny_ForAWholeKurinViewerWhoDidNotRaiseThem_AreOnTheSchedule()
     {
-        var zvyazkovyi = new AgendaViewerContext(Kurin, Guid.NewGuid(), Guid.NewGuid(), null, [], [], true, true);
+        var zvyazkovyi = new AgendaViewerContextModel(Kurin, Guid.NewGuid(), Guid.NewGuid(), null, [], [], true, true);
 
         Response(Event(Kelty), zvyazkovyi).Audience.Should().Be(AgendaAudience.Schedule);
     }
@@ -91,7 +91,7 @@ public class AgendaAudienceTests
     [Fact]
     public void AGroupEventOutsideTheSchedule_IsAssigned_ForAWholeKurinViewer()
     {
-        var zvyazkovyi = new AgendaViewerContext(Kurin, Guid.NewGuid(), Guid.NewGuid(), null, [], [], true, true);
+        var zvyazkovyi = new AgendaViewerContextModel(Kurin, Guid.NewGuid(), Guid.NewGuid(), null, [], [], true, true);
         var item = Event(Kelty);
         item.AgendaCategoryKey = null;
 

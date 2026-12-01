@@ -1,13 +1,7 @@
-using MediatR;
-using Microsoft.AspNetCore.Mvc;
-using Moq;
 using ProjectK.API.Controllers.KurinModule;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Dtos.KurinModule.Requests;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.ControllerTests;
 
@@ -166,6 +160,6 @@ public class KurinControllerTests
     }
 
     private static KurinDto Kurin(Guid key, int? number, bool profileVerificationEnabled = false) => new(
-        key, number, KurinBranch.UPYu, [], "ua", null, null, null, null, 0, profileVerificationEnabled, true,
+        key, number, Ulad.UPYu, [], "ua", null, null, null, null, 0, profileVerificationEnabled, true,
         new Dictionary<string, string>(), null, false);
 }

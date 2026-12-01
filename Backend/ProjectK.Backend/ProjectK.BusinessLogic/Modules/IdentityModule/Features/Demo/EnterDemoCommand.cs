@@ -1,17 +1,10 @@
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Hosting;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Demo;
 
@@ -22,7 +15,14 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Demo;
 /// </summary>
 public sealed record EnterDemoCommand(DemoSeat Seat) : IRequest<ServiceResult<LoginUserDto>>;
 
-public sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand, ServiceResult<LoginUserDto>>
+internal sealed class EnterDemoCommandHandler(
+    IHostEnvironment environment,
+    UserManager<AppUser> userManager,
+    IUnitOfWork unitOfWork,
+    DemoSeatService seats,
+    ILoginResponseService loginResponseService,
+    IActivityLogService activityLogger)
+    : IRequestHandler<EnterDemoCommand, ServiceResult<LoginUserDto>>
 {
     /// <summary>The only environment where a password-less sign-in is a feature rather than a hole.</summary>
     public const string Environment = "Demo";
@@ -30,45 +30,19 @@ public sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand, 
     /// <summary>The demo kurin is the one the seeder numbers first.</summary>
     private const int DemoKurinNumber = 1;
 
-    private readonly IHostEnvironment _environment;
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
-    private readonly IMembershipDirectory _memberships;
-    private readonly ILoginResponseService _loginResponseService;
-    private readonly IActivityLogger _activityLogger;
-
-    public EnterDemoCommandHandler(
-        IHostEnvironment environment,
-        UserManager<AppUser> userManager,
-        IUnitOfWork unitOfWork,
-        IMemberDirectory members,
-        IMembershipDirectory memberships,
-        ILoginResponseService loginResponseService,
-        IActivityLogger activityLogger)
-    {
-        _environment = environment;
-        _userManager = userManager;
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _memberships = memberships;
-        _loginResponseService = loginResponseService;
-        _activityLogger = activityLogger;
-    }
-
     public async Task<ServiceResult<LoginUserDto>> Handle(EnterDemoCommand request, CancellationToken cancellationToken)
     {
         // The controller is absent outside Demo; this is the second line, for a host built without
         // that provider.
-        if (!string.Equals(_environment.EnvironmentName, Environment, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(environment.EnvironmentName, Environment, StringComparison.OrdinalIgnoreCase))
         {
-            return ServiceResult<LoginUserDto>.Failure(ResultType.NotFound, IdentityErrors.NotDemo, "There is no demo here.");
+            return ServiceResult.NotFound(IdentityErrors.NotDemo, "There is no demo here.");
         }
 
-        var kurin = await _unitOfWork.Kurins.GetByNumberAsync(Krai.Ukraine, DemoKurinNumber, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByNumberAsync(Krai.Ukraine, DemoKurinNumber, cancellationToken);
         if (kurin is null)
         {
-            return ServiceResult<LoginUserDto>.Failure(ResultType.NotFound, IdentityErrors.NoDemoKurin, "The demo kurin is not seeded.");
+            return ServiceResult.NotFound(IdentityErrors.NoDemoKurin, "The demo kurin is not seeded.");
         }
 
         var role = request.Seat switch
@@ -79,23 +53,22 @@ public sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand, 
             _ => throw new ArgumentOutOfRangeException(nameof(request))
         };
 
-        var locator = new DemoSeatReader(_userManager, _unitOfWork, _members, _memberships);
-        var account = await locator.FindAsync(role, kurin.KurinKey, excludeAccountKey: null, cancellationToken);
+        var account = await seats.FindAsync(role, kurin.KurinKey, excludeAccountKey: null, cancellationToken);
         if (account is null)
         {
-            return ServiceResult<LoginUserDto>.Failure(ResultType.NotFound, IdentityErrors.NoAccountForSeat, $"Nobody in the demo kurin holds {request.Seat}.");
+            return ServiceResult.NotFound(IdentityErrors.NoAccountForSeat, $"Nobody in the demo kurin holds {request.Seat}.");
         }
 
         account.ActiveKurinKey = kurin.KurinKey;
-        await _userManager.UpdateAsync(account);
+        await userManager.UpdateAsync(account);
 
-        var login = await _loginResponseService.CreateAsync(account, cancellationToken);
+        var login = await loginResponseService.CreateAsync(account, cancellationToken);
 
-        _activityLogger.LogAudit(
+        activityLogger.LogAudit(
             action: "Demo.Enter",
             targetUserId: account.Id,
             reason: $"Demo seat {request.Seat} in kurin {kurin.KurinKey}.");
 
-        return new ServiceResult<LoginUserDto>(ResultType.Success, login);
+        return login;
     }
 }

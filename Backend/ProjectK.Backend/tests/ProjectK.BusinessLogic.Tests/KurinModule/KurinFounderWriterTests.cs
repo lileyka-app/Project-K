@@ -1,13 +1,9 @@
-using FluentAssertions;
 using MediatR;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Leadership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule;
 
@@ -19,11 +15,11 @@ namespace ProjectK.BusinessLogic.Tests.KurinModule;
 public class KurinFounderWriterTests
 {
     private readonly Mock<ISender> _sender = new();
-    private readonly KurinFounderWriter _writer;
+    private readonly KurinFounderService _writer;
 
     public KurinFounderWriterTests()
     {
-        _writer = new KurinFounderWriter(_sender.Object);
+        _writer = new KurinFounderService(_sender.Object);
     }
 
     [Fact]
@@ -64,7 +60,7 @@ public class KurinFounderWriterTests
         seated.SeatedBySystem.Should().BeTrue(
             "the activating user is anonymous, so nothing else can authorize the assignment");
         seated.EntityKey.Should().Be(kurinKey);
-        seated.LeadershipHistoryMembers.Should().ContainSingle(history =>
-            history.Role == LeadershipRole.Zvyazkovyi.ToString() && history.Member.MemberKey == memberKey);
+        seated.OfficeMembers.Should().ContainSingle(history =>
+            history.Role == OfficeRole.Zvyazkovyi.ToString() && history.Member.MemberKey == memberKey);
     }
 }

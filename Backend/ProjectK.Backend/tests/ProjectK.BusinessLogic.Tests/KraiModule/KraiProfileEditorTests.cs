@@ -1,13 +1,11 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
+using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.KraiModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.KraiModule;
 
@@ -15,10 +13,10 @@ public class KraiProfileEditorTests
 {
     private readonly Mock<IKraiRepository> _krais = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IBackendCache> _cache = new();
+    private readonly Mock<IBackendCacheService> _cache = new();
     private readonly Guid _admin = Guid.NewGuid();
     private readonly List<KraiProfileRevision> _added = [];
-    private readonly KraiProfileWriter _editor;
+    private readonly KraiProfileRevisionService _editor;
 
     public KraiProfileEditorTests()
     {
@@ -28,7 +26,7 @@ public class KraiProfileEditorTests
         _krais.Setup(r => r.AddProfileRevision(It.IsAny<KraiProfileRevision>())).Callback<KraiProfileRevision>(_added.Add);
         _unitOfWork.Setup(u => u.Krais).Returns(_krais.Object);
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
-        _editor = new KraiProfileWriter(_unitOfWork.Object, user.Object, _cache.Object);
+        _editor = new KraiProfileRevisionService(_unitOfWork.Object, user.Object, _cache.Object);
     }
 
     private void Latest(int revision, string json = "{}")
@@ -38,19 +36,19 @@ public class KraiProfileEditorTests
         _krais.Setup(r => r.GetProfileRevisionAsync("cz", revision, It.IsAny<CancellationToken>())).ReturnsAsync(latest);
     }
 
-    private static KraiProfileDocument Sources(params string[] codes) =>
-        new() { Catalog = new KraiCatalogDocument { BadgeSources = codes } };
+    private static KraiProfileDocumentDto Sources(params string[] codes) =>
+        new() { Catalog = new KraiCatalogDocumentDto { BadgeSources = codes } };
 
     [Fact]
     public async Task Saving_AddsTheNextRevision_Normalized()
     {
         Latest(1);
 
-        var result = await _editor.SaveAsync(" CZ ", 1, new KraiProfileDocument
+        var result = await _editor.SaveAsync(" CZ ", 1, new KraiProfileDocumentDto
         {
-            Catalog = new KraiCatalogDocument { BadgeSources = [" CZ ", "ua", "cz", ""], HiddenBadges = [] },
-            Locale = new KraiLocaleDocument { Currency = "czk" },
-            Dues = new KraiDuesDocument { Upstream = " Krai " }
+            Catalog = new KraiCatalogDocumentDto { BadgeSources = [" CZ ", "ua", "cz", ""], HiddenBadges = [] },
+            Locale = new KraiLocaleDocumentDto { Currency = "czk" },
+            Dues = new KraiDuesDocumentDto { Upstream = " Krai " }
         }, " перше налаштування ", default);
 
         result.Type.Should().Be(ResultType.Success);

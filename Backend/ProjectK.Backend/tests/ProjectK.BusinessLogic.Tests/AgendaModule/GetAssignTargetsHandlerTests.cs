@@ -1,38 +1,26 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Models;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
 public class GetAssignTargetsHandlerTests
 {
-    private const CapabilityReach K = CapabilityReach.Kurin;
-    private const CapabilityReach G = CapabilityReach.OwnGroup;
-    private const CapabilityReach N = CapabilityReach.None;
+    private const CapabilityScope K = CapabilityScope.Kurin;
+    private const CapabilityScope G = CapabilityScope.OwnGroup;
+    private const CapabilityScope N = CapabilityScope.None;
 
     private readonly Mock<IUnitOfWork> _uow = new();
-    private readonly Mock<IMembershipDirectory> _people = new();
-    private readonly Mock<IAgendaAccess> _access = new();
+    private readonly Mock<IKurinModule> _people = new();
+    private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<IGroupRepository> _groupRepo = new();
     private readonly Mock<ILeadershipRepository> _leadershipRepo = new();
     private readonly Mock<IKurinTagRepository> _tagRepo = new();
-    private readonly Mock<IKurinTagDirectory> _tags = new();
     private readonly KurinTag _novices;
     private readonly GetAssignTargetsQueryHandler _handler;
 
@@ -56,7 +44,7 @@ public class GetAssignTargetsHandlerTests
             new("Gurtok 1", _kurinKey) { GroupKey = _g1 },
             new("Gurtok 2", _kurinKey) { GroupKey = _g2 }
         };
-        var members = new List<KurinPerson>
+        var members = new List<KurinMemberModel>
         {
             KurinPeople.Of(_inG1, null, _kurinKey, _g1, "A", "One", "a@example.com", null),
             KurinPeople.Of(_inG2, null, _kurinKey, _g2, "B", "Two", "b@example.com", null),
@@ -68,36 +56,36 @@ public class GetAssignTargetsHandlerTests
         _uow.Setup(u => u.Groups).Returns(_groupRepo.Object);
         _uow.Setup(u => u.Leaderships).Returns(_leadershipRepo.Object);
         _groupRepo.Setup(r => r.GetAllAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(groups);
-        _people.Setup(r => r.GetPeopleInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(members);
+        _people.Setup(r => r.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(members);
         _leadershipRepo.Setup(r => r.GetLeadershipRefsForKurinAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
-                new LeadershipRef(_kv, LeadershipType.KV, null),
-                new LeadershipRef(_g1Provid, LeadershipType.Group, _g1),
-                new LeadershipRef(_g2Provid, LeadershipType.Group, _g2)
+                new LeadershipRefModel(_kv, LeadershipType.KV, null),
+                new LeadershipRefModel(_g1Provid, LeadershipType.Group, _g1),
+                new LeadershipRefModel(_g2Provid, LeadershipType.Group, _g2)
             });
 
         _leadershipRepo.Setup(r => r.GetActiveMemberKeysForLeadershipAsync(_kv, It.IsAny<CancellationToken>())).ReturnsAsync([_kvStaff]);
         _novices = new KurinTag { KurinKey = _kurinKey, Name = "Новики", ColorHex = "#2F855A" };
         _uow.Setup(u => u.KurinTags).Returns(_tagRepo.Object);
         _tagRepo.Setup(r => r.GetForKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([_novices]);
-        _tags.Setup(t => t.GetTagsAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new ProjectK.Common.Records.KurinModule.KurinTagSummary(_novices.KurinTagKey, _novices.Name, _novices.ColorHex)]);
+        _people.Setup(t => t.GetTagsAsync(_kurinKey, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new ProjectK.Common.Models.KurinModule.KurinTagSummaryModel(_novices.KurinTagKey, _novices.Name, _novices.ColorHex)]);
         TagsOn(true);
 
-        _handler = new GetAssignTargetsQueryHandler(_people.Object, _access.Object, _tags.Object, KurinDirectories.Over(_uow.Object), new OfficeDirectory(_uow.Object));
+        _handler = new GetAssignTargetsQueryHandler(KurinDoor.Over(_people.Object, kurins: new KurinService(_uow.Object), offices: new OfficeService(_uow.Object)), _access.Object);
     }
 
-    private void Reach(CapabilityReach kurin, CapabilityReach groups, CapabilityReach members, CapabilityReach provid, params Guid[] led) =>
-        _access.Setup(a => a.GetAssignReachAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaAssignReach(kurin, groups, members, provid, led.ToHashSet(), _viewerUserKey));
+    private void Reach(CapabilityScope kurin, CapabilityScope groups, CapabilityScope members, CapabilityScope provid, params Guid[] led) =>
+        _access.Setup(a => a.GetAssignScopeAsync(_kurinKey, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AgendaAssignScopeModel(kurin, groups, members, provid, led.ToHashSet(), _viewerUserKey));
 
-    private void TagReach(CapabilityReach tags) =>
-        _access.Setup(a => a.GetAssignReachAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaAssignReach(N, N, N, N, new HashSet<Guid>(), _viewerUserKey, tags));
+    private void TagReach(CapabilityScope tags) =>
+        _access.Setup(a => a.GetAssignScopeAsync(_kurinKey, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AgendaAssignScopeModel(N, N, N, N, new HashSet<Guid>(), _viewerUserKey, tags));
 
     private void TagsOn(bool enabled) =>
-        _tags.Setup(v => v.IsEnabledAsync(_kurinKey, It.IsAny<CancellationToken>()))
+        _people.Setup(v => v.IsEnabledAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(enabled);
 
     /// <summary>

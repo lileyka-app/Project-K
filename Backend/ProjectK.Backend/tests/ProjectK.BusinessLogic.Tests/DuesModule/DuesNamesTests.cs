@@ -1,11 +1,7 @@
-using FluentAssertions;
-using Moq;
+using ProjectK.BusinessLogic.Modules.DuesModule.Models;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -15,25 +11,25 @@ public class DuesNamesTests
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Group = Guid.NewGuid();
 
-    private static readonly KurinMembershipRecord Staying =
+    private static readonly KurinMembershipModel Staying =
         new(Guid.NewGuid(), Guid.NewGuid(), Group, MembershipKind.Youth, new DateTime(2025, 9, 1), null);
 
-    private static readonly KurinMembershipRecord Left =
+    private static readonly KurinMembershipModel Left =
         new(Guid.NewGuid(), Guid.NewGuid(), Group, MembershipKind.Youth, new DateTime(2024, 9, 1), new DateTime(2026, 6, 1));
 
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
 
-    private Task<DuesNames> Load()
+    private Task<DuesNamesModel> Load()
     {
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
             .ReturnsAsync([Staying, Left]);
-        memberships.Setup(m => m.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new KurinPerson(Person(Staying.MemberKey, "Остап", "Бондаренко"), Kurin, null)]);
-        return DuesNames.LoadAsync(memberships.Object, _members.Object, Kurin, CancellationToken.None);
+        memberships.Setup(m => m.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new KurinMemberModel(Person(Staying.MemberKey, "Остап", "Бондаренко"), Kurin, null)]);
+        return DuesReads.Over(Mock.Of<IUnitOfWork>(), memberships.Object, _members.Object).NamesAsync(Kurin, CancellationToken.None);
     }
 
-    private static MemberSummary Person(Guid memberKey, string first, string last) =>
+    private static MemberSummaryModel Person(Guid memberKey, string first, string last) =>
         new(memberKey, Guid.NewGuid(), first, last, $"{memberKey}@example.org", null);
 
     [Fact]
@@ -58,7 +54,7 @@ public class DuesNamesTests
 
         var names = await Load();
 
-        names.People.Select(p => p.MemberKey).Should().Equal(Staying.MemberKey);
+        names.Members.Select(p => p.MemberKey).Should().Equal(Staying.MemberKey);
     }
 
     [Fact]

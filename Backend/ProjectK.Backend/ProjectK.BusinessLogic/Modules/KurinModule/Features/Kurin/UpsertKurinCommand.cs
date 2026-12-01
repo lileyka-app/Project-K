@@ -1,18 +1,15 @@
-using MediatR;
 using Microsoft.Extensions.Options;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
 
@@ -59,20 +56,20 @@ public sealed class UpsertKurinCommand : IRequest<ServiceResult<KurinDto>>
     }
 }
 
-public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCommand, ServiceResult<KurinDto>>
+internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCommand, ServiceResult<KurinDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinks _links;
-    private readonly IBackendCache _cache;
+    private readonly IBlobReadLinkService _links;
+    private readonly IBackendCacheService _cache;
     private readonly KurinNumberOptions _numbers;
     private readonly KraiOptions _krai;
-    private readonly IKurinAudit _audit;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IJournalModule _audit;
+    private readonly IMembershipService _memberships;
 
     /// <summary>What the kurin's journal calls these settings.</summary>
     public const string Label = "Дані куреня";
 
-    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinks links, IBackendCache cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IKurinAudit audit, IMembershipDirectory memberships)
+    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IJournalModule audit, IMembershipService memberships)
     {
         _unitOfWork = unitOfWork;
         _links = links;
@@ -101,7 +98,7 @@ public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinComma
         var kraiCode = existing?.KraiCode ?? TextRules.TrimOrNull(request.KraiCode) ?? _krai.Default;
         if (existing is null && !await _unitOfWork.Krais.ExistsAsync(kraiCode, cancellationToken))
         {
-            return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.UnknownKrai, $"There is no край '{kraiCode}'.");
+            return ServiceResult.BadRequest(KurinErrors.UnknownKrai, $"There is no край '{kraiCode}'.");
         }
 
         // A number is checked only when it changes: a kurin keeps the one it already has, so the
@@ -126,18 +123,18 @@ public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinComma
 
             // A УПЮ kurin keeps the usual names: an empty map from a client that sends the whole
             // record is no change, and only an actual name is refused.
-            if (request.RoleNames is { } refusedNames && !KurinRoleNames.IsAvailableFor(existing.Branch)
+            if (request.RoleNames is { } refusedNames && !KurinRoleRules.IsAvailableFor(existing.Branch)
                 && refusedNames.Values.Any(name => !string.IsNullOrWhiteSpace(name)))
             {
-                return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinRoleNames.NotAvailableCode, "This kurin keeps the usual role names.");
+                return ServiceResult.BadRequest(KurinRoleRules.NotAvailableCode, "This kurin keeps the usual role names.");
             }
 
-            if (request.RoleNames is { } roleNames && KurinRoleNames.IsAvailableFor(existing.Branch))
+            if (request.RoleNames is { } roleNames && KurinRoleRules.IsAvailableFor(existing.Branch))
             {
-                var stored = KurinRoleNames.Normalize(roleNames, out var valid);
+                var stored = KurinRoleRules.Normalize(roleNames, out var valid);
                 if (!valid)
                 {
-                    return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinRoleNames.InvalidCode, $"A role name is one of the kurin's roles and up to {KurinRoleNames.MaxLength} characters.");
+                    return ServiceResult.BadRequest(KurinRoleRules.InvalidCode, $"A role name is one of the kurin's roles and up to {KurinRoleRules.MaxLength} characters.");
                 }
 
                 existing.RoleNames = stored;
@@ -145,11 +142,11 @@ public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinComma
 
             _unitOfWork.Kurins.Update(existing, cancellationToken);
 
-            var recorded = AuditChangeRules.Of(before.Zip(Snapshot(existing), (was, now) => (was.Field, was.Value, now.Value)).ToArray());
+            var recorded = JournalChangeRules.Of(before.Zip(Snapshot(existing), (was, now) => (was.Field, was.Value, now.Value)).ToArray());
             if (recorded.Count > 0)
             {
                 await _audit.RecordAsync(
-                    new AuditRecord(AuditArea.Settings, AuditActionNames.Settings.KurinChanged, existing.KurinKey, Label, Changes: recorded, KurinKey: existing.KurinKey),
+                    new KurinJournalEntryModel(JournalArea.Settings, JournalActionRules.Settings.KurinChanged, existing.KurinKey, Label, Changes: recorded, KurinKey: existing.KurinKey),
                     cancellationToken);
             }
         }
@@ -158,7 +155,7 @@ public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinComma
 
         if (changes <= 0)
         {
-            return ServiceResult<KurinDto>.Failure(ResultType.InternalServerError, KurinErrors.KurinSaveFailed, "The kurin was not saved.");
+            return ServiceResult.InternalServerError(KurinErrors.KurinSaveFailed, "The kurin was not saved.");
         }
 
         var kurinResponse = existing.ToDto(_links, await _memberships.CountCurrentInKurinAsync(existing.KurinKey, cancellationToken));
@@ -178,22 +175,22 @@ public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinComma
     {
         if (stanytsia?.Length > 120)
         {
-            return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.StanytsiaTooLong, "Stanytsia must be 120 characters or fewer.");
+            return ServiceResult.BadRequest(KurinErrors.StanytsiaTooLong, "Stanytsia must be 120 characters or fewer.");
         }
 
         if (regionOrCountry?.Length > 120)
         {
-            return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.RegionOrCountryTooLong, "Region must be 120 characters or fewer.");
+            return ServiceResult.BadRequest(KurinErrors.RegionOrCountryTooLong, "Region must be 120 characters or fewer.");
         }
 
         if (namedAfter?.Length > 200)
         {
-            return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.NamedAfterTooLong, "Named after must be 200 characters or fewer.");
+            return ServiceResult.BadRequest(KurinErrors.NamedAfterTooLong, "Named after must be 200 characters or fewer.");
         }
 
         if (description?.Length > 4000)
         {
-            return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.DescriptionTooLong, "Description must be 4000 characters or fewer.");
+            return ServiceResult.BadRequest(KurinErrors.DescriptionTooLong, "Description must be 4000 characters or fewer.");
         }
 
         return null;
@@ -208,9 +205,9 @@ public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinComma
         }
 
         // A senior kurin's numbers are the administrators' to hand out: it asks through a request.
-        if (existing is not null && KurinBranchSetRules.IsSenior(existing.Branch))
+        if (existing is not null && KurinUladRules.IsSenior(existing.Branch))
         {
-            return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.SeniorNumberByRequest, "A senior kurin changes its numbers by request to an administrator.");
+            return ServiceResult.BadRequest(KurinErrors.SeniorNumberByRequest, "A senior kurin changes its numbers by request to an administrator.");
         }
 
         if (requestedNumber is not int number)
@@ -220,13 +217,10 @@ public sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinComma
 
         if (!_numbers.IsAllowed(number))
         {
-            return ServiceResult<KurinDto>.Failure(
-                ResultType.BadRequest,
-                KurinErrors.KurinNumberOutOfRange,
-                _numbers.OutOfRangeMessage);
+            return ServiceResult.BadRequest(KurinErrors.KurinNumberOutOfRange, _numbers.OutOfRangeMessage);
         }
 
-        var existingByNumber = await _unitOfWork.Kurins.GetByNumberAsync(kraiCode, number, cancellationToken, existing?.Branch ?? KurinBranch.UPYu);
+        var existingByNumber = await _unitOfWork.Kurins.GetByNumberAsync(kraiCode, number, cancellationToken, existing?.Branch ?? Ulad.UPYu);
         if (existingByNumber is not null)
         {
             return existing is null

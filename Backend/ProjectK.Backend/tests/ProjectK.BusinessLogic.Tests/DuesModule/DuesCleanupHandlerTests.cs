@@ -1,13 +1,9 @@
-using FluentAssertions;
-using Moq;
-using ProjectK.BusinessLogic.Modules.DuesModule.Events;
+using ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
-using ProjectK.BusinessLogic.Modules.KurinModule.Events;
-using ProjectK.BusinessLogic.Services.Events;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
+using ProjectK.BusinessLogic.Modules.KurinModule.EventHandlers;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Events.KurinModule;
@@ -72,7 +68,7 @@ public class DuesCleanupHandlerTests
         entries
             .Setup(r => r.GetForMembershipsAsync(It.Is<IReadOnlyCollection<Guid>>(k => k.Contains(membershipKey)), It.IsAny<CancellationToken>()))
             .ReturnsAsync([payment]);
-        var dues = new Mock<IDuesUnitOfWork>();
+        var dues = new Mock<IUnitOfWork>();
         dues.SetupGet(d => d.DuesCharges).Returns(charges.Object);
         dues.SetupGet(d => d.DuesConcessions).Returns(concessions.Object);
         dues.SetupGet(d => d.DuesConcessionGrants).Returns(grants.Object);
@@ -86,6 +82,6 @@ public class DuesCleanupHandlerTests
         grants.Verify(r => r.DeleteForMembershipsAsync(It.Is<IReadOnlyCollection<Guid>>(k => k.Contains(membershipKey)), It.IsAny<CancellationToken>()), Times.Once);
         entries.Verify(r => r.Delete(It.IsAny<DuesEntry>(), It.IsAny<CancellationToken>()), Times.Never, "money is marked, never removed");
         payment.DeletedAtUtc.Should().Be(Now);
-        payment.Events.Should().ContainSingle(e => e.Action == DuesEntryTrail.Deleted && e.ActorUserKey == null);
+        payment.History.Should().ContainSingle(e => e.Action == DuesEntryRules.Deleted && e.ActorUserKey == null);
     }
 }

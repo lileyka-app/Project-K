@@ -1,30 +1,21 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberWarningHandlers;
 
 public class MemberWarningHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _unitOfWorkMock;
+    private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IMemberRepository> _memberRepositoryMock;
     private readonly Mock<IMemberWarningRepository> _memberWarningRepositoryMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
     private readonly Mock<IDomainEventPublisher> _eventsMock;
-    private readonly Mock<IResourceAccessService> _access = new();
+    private readonly Mock<IIdentityModule> _access = new();
 
     private readonly AssignMemberWarningCommandHandler _assignHandler;
     private readonly FixedTimeProvider _clock;
@@ -34,7 +25,7 @@ public class MemberWarningHandlerTests
 
     public MemberWarningHandlerTests()
     {
-        _unitOfWorkMock = new Mock<IMemberUnitOfWork>();
+        _unitOfWorkMock = new Mock<IUnitOfWork>();
         _memberRepositoryMock = new Mock<IMemberRepository>();
         _memberWarningRepositoryMock = new Mock<IMemberWarningRepository>();
         _currentUserContextMock = new Mock<ICurrentUserContext>();
@@ -50,9 +41,9 @@ public class MemberWarningHandlerTests
 
         // A впорядник by default: every level is his to give, someone else's is not his to cancel.
         _access.Setup(x => x.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         _access.Setup(x => x.CheckCapabilityAsync(KurinCapability.CancelWarning, It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("Not his to cancel."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Not his to cancel."));
 
         _assignHandler = new AssignMemberWarningCommandHandler(
             _unitOfWorkMock.Object,
@@ -98,15 +89,15 @@ public class MemberWarningHandlerTests
         _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Warning);
-        entry.Action.Should().Be(AuditActionNames.Warning.Given);
+        entry.Area.Should().Be(JournalArea.Warning);
+        entry.Action.Should().Be(JournalActionRules.Warning.Given);
         entry.ActorUserKey.Should().Be(userKey);
         entry.SubjectKey.Should().Be(created.MemberWarningKey);
         entry.SubjectMemberKey.Should().Be(memberKey);
         entry.SubjectLabel.Should().Be("1-а пересторога");
         entry.Changes.Should().Equal(
-            new AuditChange("level", null, "Level1"),
-            new AuditChange("expiresAtUtc", null, AuditChangeRules.Format(created.ExpiresAtUtc)));
+            new JournalChangeDto("level", null, "Level1"),
+            new JournalChangeDto("expiresAtUtc", null, JournalChangeRules.Format(created.ExpiresAtUtc)));
     }
 
     [Fact]
@@ -289,7 +280,7 @@ public class MemberWarningHandlerTests
         _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Warning.Cancelled);
+        entry.Action.Should().Be(JournalActionRules.Warning.Cancelled);
         entry.SubjectKey.Should().Be(warningKey);
         entry.Changes.Select(change => change.Field).Should().Equal("level", "issuedAtUtc", "expiresAtUtc");
         entry.Changes.Should().OnlyContain(change => change.To == null);

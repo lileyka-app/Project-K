@@ -1,5 +1,6 @@
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using CatalogProbe = ProjectK.Common.Dtos.ProbesAndBadgesModule.Probe;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
+using CatalogProbe = ProjectK.Common.Models.ProbesAndBadgesModule.ProbeModel;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 
@@ -20,5 +21,5 @@ internal static class CatalogMapping
         Title: probe.Title,
         PointsCount: probe.Points.Count,
         SectionsCount: probe.Sections?.Count ?? 0,
-        Sections: probe.Sections ?? Array.Empty<ProbeSection>());
+        Sections: probe.Sections ?? Array.Empty<ProbeSectionDto>());
 }

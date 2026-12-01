@@ -1,57 +1,42 @@
-using MediatR;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Growth;
 
 /// <summary>The person's проба and вмілості, for the dashboard; empty for anyone outside the youth programme.</summary>
 public sealed record GetMyGrowthQuery : IRequest<ServiceResult<MyGrowthDto>>;
 
-public sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery, ServiceResult<MyGrowthDto>>
+internal sealed class GetMyGrowthQueryHandler(
+    ICurrentMember me,
+    MemberProgressService progress,
+    IProbeCatalogService probes,
+    IBadgeCatalogService badges,
+    IMemberProbeSequenceService line,
+    TimeProvider time)
+    : IRequestHandler<GetMyGrowthQuery, ServiceResult<MyGrowthDto>>
 {
     private const int NextPointsShown = 3;
     private const int ConfirmedShown = 6;
 
-    private readonly ICurrentMember _me;
-    private readonly IMemberProgressDirectory _progress;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IBadgesCatalogReader _badges;
-    private readonly IMemberProbeLine _line;
-    private readonly TimeProvider _time;
-
-    public GetMyGrowthQueryHandler(
-        ICurrentMember me,
-        IMemberProgressDirectory progress,
-        IProbesCatalogReader probes,
-        IBadgesCatalogReader badges,
-        IMemberProbeLine line,
-        TimeProvider time)
-    {
-        _me = me;
-        _progress = progress;
-        _probes = probes;
-        _badges = badges;
-        _line = line;
-        _time = time;
-    }
+    private readonly ICurrentMember _me = me;
+    private readonly MemberProgressService _progress = progress;
+    private readonly IMemberProbeSequenceService _line = line;
 
     public async Task<ServiceResult<MyGrowthDto>> Handle(GetMyGrowthQuery request, CancellationToken cancellationToken)
     {
-        var me = await _me.ReadPersonAsync(cancellationToken);
+        var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
-            return ProbesAndBadgesErrors.NoMember<MyGrowthDto>();
+            return ProbesAndBadgesErrors.NoMember();
         }
 
-        var isAdult = me.IsAdultOn(DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime));
+        var isAdult = me.IsAdultOn(DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime));
         if (!me.HasYouthProgram)
         {
-            return new ServiceResult<MyGrowthDto>(ResultType.Success, new MyGrowthDto
+            return new MyGrowthDto
             {
                 MemberKey = me.Person.MemberKey,
                 HasYouthProgram = false,
@@ -59,13 +44,13 @@ public sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery, 
                 IsAdult = isAdult,
                 Probe = null,
                 Badges = new MyBadgesDto { OnReview = [], InWork = [], Confirmed = [], ConfirmedCount = 0 }
-            });
+            };
         }
 
         var memberKey = me.Person.MemberKey;
         var progress = await _progress.GetForMemberAsync(memberKey, cancellationToken);
 
-        return new ServiceResult<MyGrowthDto>(ResultType.Success, new MyGrowthDto
+        return new MyGrowthDto
         {
             MemberKey = memberKey,
             HasYouthProgram = true,
@@ -73,16 +58,16 @@ public sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery, 
             IsAdult = isAdult,
             Probe = await ProbeAsync(memberKey, progress.Probes, cancellationToken),
             Badges = Badges(progress.Badges)
-        });
+        };
     }
 
     /// <summary>The проба to show, with how far it has come and what is next in it.</summary>
-    private async Task<MyProbeDto?> ProbeAsync(Guid memberKey, IReadOnlyCollection<ProbeProgressRecord> progresses, CancellationToken cancellationToken)
+    private async Task<MyProbeDto?> ProbeAsync(Guid memberKey, IReadOnlyCollection<ProbeProgressSummaryDto> progresses, CancellationToken cancellationToken)
     {
         var byId = progresses.ToDictionary(p => p.ProbeId);
         var line = await _line.ForMemberAsync(memberKey, cancellationToken);
         var currentId = GrowthSummaryRules.CurrentProbeId(line.Select(p => p.Id), byId.Values.Select(p => (p.ProbeId, p.Status)));
-        if (currentId is null || _probes.GetGroupedProbeById(currentId) is not { } probe)
+        if (currentId is null || probes.GetGroupedProbeById(currentId) is not { } probe)
         {
             return null;
         }
@@ -104,11 +89,11 @@ public sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery, 
         };
     }
 
-    private MyBadgesDto Badges(IReadOnlyCollection<BadgeProgressRecord> progresses)
+    private MyBadgesDto Badges(IReadOnlyCollection<BadgeProgressSummaryDto> progresses)
     {
         var rows = progresses.Select(p =>
         {
-            var badge = _badges.GetBadgeById(p.BadgeId);
+            var badge = badges.GetBadgeById(p.BadgeId);
             return new MyBadgeDto
             {
                 BadgeId = p.BadgeId,

@@ -1,13 +1,12 @@
-using Moq;
-using ProjectK.BusinessLogic.Modules.DuesModule.Events;
+using ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
-using ProjectK.BusinessLogic.Services.Events;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -20,8 +19,8 @@ public class DuesLeavingQuarterHandlerTests
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Group = Guid.NewGuid();
     private static readonly Guid Youth = Guid.NewGuid();
-    private static readonly DuesQuarter Q3 = new(2026, 3);
-    private static readonly DuesQuarter Q4 = new(2026, 4);
+    private static readonly DuesQuarterModel Q3 = new(2026, 3);
+    private static readonly DuesQuarterModel Q4 = new(2026, 4);
 
     // No край profile: Europe/Kyiv. 2 October 2026 is in the fourth quarter.
     private static readonly DateTime LeftAt = new(2026, 10, 2, 9, 0, 0, DateTimeKind.Utc);
@@ -41,7 +40,7 @@ public class DuesLeavingQuarterHandlerTests
         IReadOnlyList<DuesEntry> entries = _entries;
         _charges.Setup(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(charges);
 
-        var dues = new Mock<IDuesUnitOfWork>();
+        var dues = new Mock<IUnitOfWork>();
         dues.SetupGet(d => d.KurinDuesRates).Returns(Mock.Of<IKurinDuesRateRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(kurinRates)));
         dues.SetupGet(d => d.GroupDuesRates).Returns(Mock.Of<IGroupDuesRateRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(groupRates)));
         dues.SetupGet(d => d.DuesConcessions).Returns(Mock.Of<IDuesConcessionRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(concessions)));
@@ -49,7 +48,7 @@ public class DuesLeavingQuarterHandlerTests
         dues.SetupGet(d => d.DuesEntries).Returns(Mock.Of<IDuesEntryRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(entries)));
         dues.SetupGet(d => d.DuesCharges).Returns(_charges.Object);
 
-        return new DuesLeavingQuarterEventHandler(dues.Object, new DuesLedgerReader(dues.Object, Mock.Of<IDuesAccrual>()), Mock.Of<IKraiProfileDirectory>());
+        return new DuesLeavingQuarterEventHandler(dues.Object, DuesReads.Over(dues.Object), Mock.Of<IKraiModule>());
     }
 
     private void Pay(decimal amount) => _entries.Add(new DuesEntry

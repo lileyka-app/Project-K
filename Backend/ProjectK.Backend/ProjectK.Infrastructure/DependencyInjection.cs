@@ -1,12 +1,11 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -20,34 +19,31 @@ using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Common.Options.ProbesAndBadgesModule;
 using ProjectK.Common.Options.Shared;
 using ProjectK.Infrastructure.BackgroundServices;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Logging;
+using ProjectK.Infrastructure.Integrations.Blobs;
+using ProjectK.Infrastructure.Integrations.Cards;
+using ProjectK.Infrastructure.Integrations.Catalog;
+using ProjectK.Infrastructure.Integrations.Email;
+using ProjectK.Infrastructure.Integrations.Feedback;
+using ProjectK.Infrastructure.Integrations.GeoIP;
+using ProjectK.Infrastructure.Integrations.Jwt;
+using ProjectK.Infrastructure.Integrations.Logging;
+using ProjectK.Infrastructure.Integrations.Qr;
+using ProjectK.Infrastructure.Integrations.Reports;
+using ProjectK.Infrastructure.Integrations.Spreadsheets;
+using ProjectK.Infrastructure.Integrations.Telemetry;
+using ProjectK.Infrastructure.Integrations.WebPush;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.AuditModule;
-using ProjectK.Infrastructure.Repositories.IdentityModule;
-using ProjectK.Infrastructure.Repositories.KurinModule;
-using ProjectK.Infrastructure.Seeding;
-using ProjectK.Infrastructure.Seeding.Demo;
-using ProjectK.Infrastructure.Services.Blobs;
-using ProjectK.Infrastructure.Services.Cards;
-using ProjectK.Infrastructure.Services.Catalog;
-using ProjectK.Infrastructure.Services.Email;
-using ProjectK.Infrastructure.Services.Feedback;
-using ProjectK.Infrastructure.Services.GeoIP;
-using ProjectK.Infrastructure.Services.Jwt;
-using ProjectK.Infrastructure.Services.Qr;
-using ProjectK.Infrastructure.Services.Reports;
-using ProjectK.Infrastructure.Services.Spreadsheets;
-using ProjectK.Infrastructure.Services.Telemetry;
-using ProjectK.Infrastructure.Services.WebPush;
-using ProjectK.Infrastructure.Stores;
+using ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
+using ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
+using ProjectK.Infrastructure.Persistence.Repositories.JournalModule;
+using ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
+using ProjectK.Infrastructure.Persistence.Seeding;
+using ProjectK.Infrastructure.Persistence.Seeding.Demo;
 using Resend;
 
 namespace ProjectK.Infrastructure;
 
-/// <summary>
-/// Registers this project's own services, so the API does not have to know about them.
-/// </summary>
+/// <summary>Registers this project's own services, so the API does not have to know about them.</summary>
 public static class DependencyInjection
 {
     /// <summary>
@@ -68,37 +64,31 @@ public static class DependencyInjection
 
         // Data access. Repositories are reached only through IUnitOfWork, which owns their lifetime
         // and shares the request DbContext, so they are deliberately not registered individually.
-        services.AddScoped<UnitOfWork.UnitOfWork>();
-        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork.UnitOfWork>());
-        // The member module's facade is the same instance, so its writes still commit with the rest
-        // of the request. What it buys is that no one else can reach the member table at all.
-        services.AddScoped<IMemberUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork.UnitOfWork>());
-        // The same for money: only the dues module can reach its tables.
-        services.AddScoped<IDuesUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork.UnitOfWork>());
-        services.AddScoped<IScoreUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork.UnitOfWork>());
-        // The journal writes on the request context and is saved by whoever saves the request.
-        services.AddScoped<IAuditUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork.UnitOfWork>());
+        services.AddScoped<UnitOfWork>();
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<UnitOfWork>());
 
         services.AddScoped<IJwtService, JwtService>();
-        services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
-        services.AddScoped<ICalendarFeedStore, CalendarFeedStore>();
+        services.AddScoped<ISessionService, SessionService>();
+        services.AddScoped<ICalendarFeedService, CalendarFeedService>();
         services.AddSingleton<IQrCodeService, QrCodeService>();
-        services.AddSingleton<ICardTokenSigner, CardTokenSigner>();
+        services.AddSingleton<ICardTokenService, CardTokenService>();
 
-        services.AddHostedService<AuditCleanupBackgroundService>();
+        services.AddHostedService<JournalCleanupBackgroundService>();
         services.AddHostedService<MemberWarningExpiryBackgroundService>();
         services.AddHostedService<AgendaArchiveBackgroundService>();
         services.AddHostedService<DemoResetBackgroundService>();
 
-        services.AddScoped<IKurinReportMedia, KurinReportMediaService>();
-        services.AddSingleton<IKurinReportPdfRenderer, KurinReportPdfRenderer>();
-        services.AddSingleton<ILifeStoryPdfRenderer, LifeStoryPdfRenderer>();
-        services.AddSingleton<ISpreadsheetWriter, ClosedXmlSpreadsheetWriter>();
-        services.AddSingleton<ISpreadsheetReader, ClosedXmlSpreadsheetReader>();
+        services.AddScoped<IKurinReportMediaService, KurinReportMediaService>();
+        services.AddSingleton<IKurinReportPdfService, KurinReportPdfService>();
+        services.AddSingleton<ILifeStoryPdfService, LifeStoryPdfService>();
+        services.AddSingleton<ISpreadsheetWriteService, SpreadsheetWriteService>();
+        services.AddSingleton<ISpreadsheetReadService, SpreadsheetReadService>();
 
         services.AddScoped<IGeoIPService, GeoIPService>();
         services.AddScoped<IDemoDataSeeder, DemoDataSeeder>();
-        services.AddSingleton<IActivityLogger, ActivityLogger>();
+        services.AddScoped<DataSeeder>();
+        services.AddScoped<E2eFixtureSeeder>();
+        services.AddSingleton<IActivityLogService, ActivityLogService>();
 
         AddCatalog(services, configuration);
         AddEmail(services, configuration);
@@ -149,25 +139,25 @@ public static class DependencyInjection
             ContainerName = configuration[$"{BlobStorageOptions.SectionName}:ContainerName"] ?? "photos",
             PublicBaseUrl = configuration[$"{BlobStorageOptions.SectionName}:PublicBaseUrl"]
         };
-        services.AddScoped<MemberPhotoReferenceReader>();
-        services.AddScoped<GroupSilhouetteReferenceReader>();
-        services.AddScoped<KurinEmblemReferenceReader>();
-        services.AddScoped<ProbeProjectImageReferenceReader>();
-        services.AddScoped<IPhotoReferenceReader>(sp =>
+        services.AddScoped<MemberPhotoReferenceService>();
+        services.AddScoped<GroupSilhouetteReferenceService>();
+        services.AddScoped<KurinEmblemReferenceService>();
+        services.AddScoped<ProbeProjectImageReferenceService>();
+        services.AddScoped<IPhotoReferenceService>(sp =>
         {
-            var providers = new IPhotoReferenceReader[]
+            var providers = new IPhotoReferenceService[]
             {
-                sp.GetRequiredService<MemberPhotoReferenceReader>(),
-                sp.GetRequiredService<GroupSilhouetteReferenceReader>(),
-                sp.GetRequiredService<KurinEmblemReferenceReader>(),
-                sp.GetRequiredService<ProbeProjectImageReferenceReader>()
+                sp.GetRequiredService<MemberPhotoReferenceService>(),
+                sp.GetRequiredService<GroupSilhouetteReferenceService>(),
+                sp.GetRequiredService<KurinEmblemReferenceService>(),
+                sp.GetRequiredService<ProbeProjectImageReferenceService>()
             };
 
-            return new CompositePhotoReferenceReader(providers);
+            return new CompositePhotoReferenceService(providers);
         });
 
         services.AddSingleton(blobOptions);
-        services.AddSingleton<IBlobReadLinks, SignedBlobReadLinks>();
+        services.AddSingleton<IBlobReadLinkService, BlobReadLinkService>();
 
         services.Configure<OrphanCleanupOptions>(configuration.GetSection(OrphanCleanupOptions.SectionName));
 
@@ -176,7 +166,7 @@ public static class DependencyInjection
             var opts = sp.GetRequiredService<BlobStorageOptions>();
             return new AzureBlobPhotoService(
                 opts,
-                sp.GetRequiredService<IBlobReadLinks>(),
+                sp.GetRequiredService<IBlobReadLinkService>(),
                 sp.GetRequiredService<ILogger<AzureBlobPhotoService>>());
         });
 
@@ -190,7 +180,7 @@ public static class DependencyInjection
     private static void AddTelemetry(IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<TelemetryOptions>(configuration.GetSection(TelemetryOptions.SectionName));
-        services.AddSingleton<TelemetryCounters>();
+        services.AddSingleton<TelemetryCounterService>();
 
         var options = configuration.GetSection(TelemetryOptions.SectionName).Get<TelemetryOptions>() ?? new TelemetryOptions();
         if (!options.IsEnabled)
@@ -198,7 +188,7 @@ public static class DependencyInjection
             return;
         }
 
-        services.AddScoped<TelemetryCollector>();
+        services.AddScoped<TelemetryReadService>();
         services.AddHttpClient(TelemetryBackgroundService.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(Math.Max(1, options.TimeoutSeconds)));
         services.AddHostedService<TelemetryBackgroundService>();
     }
@@ -213,11 +203,11 @@ public static class DependencyInjection
 
         if (string.IsNullOrWhiteSpace(configuration[$"{FeedbackOptions.SectionName}:GitHub:Token"]))
         {
-            services.AddScoped<IProblemReporter, LogProblemReporter>();
+            services.AddScoped<IProblemReportService, LogProblemReportService>();
             return;
         }
 
-        services.AddHttpClient<IProblemReporter, GitHubProblemReporter>();
+        services.AddHttpClient<IProblemReportService, GitHubProblemReportService>();
     }
 
     /// <summary>
@@ -235,14 +225,14 @@ public static class DependencyInjection
         };
         if (!configured.IsConfigured)
         {
-            services.AddSingleton<IPushQueue, DisabledPushQueue>();
+            services.AddSingleton<IPushQueueService, DisabledPushQueueService>();
             return;
         }
 
-        services.AddSingleton<ChannelPushQueue>();
-        services.AddSingleton<IPushQueue>(sp => sp.GetRequiredService<ChannelPushQueue>());
-        services.AddHttpClient<WebPushSender>(client => client.Timeout = TimeSpan.FromSeconds(15));
-        services.AddScoped<WebPushDispatcher>();
+        services.AddSingleton<ChannelPushQueueService>();
+        services.AddSingleton<IPushQueueService>(sp => sp.GetRequiredService<ChannelPushQueueService>());
+        services.AddHttpClient<WebPushSendService>(client => client.Timeout = TimeSpan.FromSeconds(15));
+        services.AddScoped<WebPushDispatchService>();
         services.AddHostedService<WebPushBackgroundService>();
     }
 
@@ -255,14 +245,14 @@ public static class DependencyInjection
         services.Configure<CatalogOptions>(configuration.GetSection(CatalogOptions.SectionName));
         var timeout = TimeSpan.FromSeconds(Math.Max(1, configuration.GetValue<int?>($"{CatalogOptions.SectionName}:TimeoutSeconds") ?? 30));
 
-        services.AddSingleton<CatalogStore>();
-        services.AddSingleton<IBadgesCatalog>(sp => sp.GetRequiredService<CatalogStore>());
-        services.AddSingleton<IProbesCatalog>(sp => sp.GetRequiredService<CatalogStore>());
-        services.AddSingleton<ICatalogKraiNames>(sp => sp.GetRequiredService<CatalogStore>());
-        services.AddSingleton<IHonoursCatalog>(sp => sp.GetRequiredService<CatalogStore>());
-        services.AddHttpClient(CatalogClient.HttpClientName, client => client.Timeout = timeout);
-        services.AddSingleton<CatalogClient>();
-        services.AddSingleton<IAwardImagesCatalog, CatalogAwardImages>();
+        services.AddSingleton<CatalogService>();
+        services.AddSingleton<IBadgesCatalogService>(sp => sp.GetRequiredService<CatalogService>());
+        services.AddSingleton<IProbesCatalogService>(sp => sp.GetRequiredService<CatalogService>());
+        services.AddSingleton<ICatalogKraiNameService>(sp => sp.GetRequiredService<CatalogService>());
+        services.AddSingleton<IAwardsCatalogService>(sp => sp.GetRequiredService<CatalogService>());
+        services.AddHttpClient(CatalogDownloadService.HttpClientName, client => client.Timeout = timeout);
+        services.AddSingleton<CatalogDownloadService>();
+        services.AddSingleton<IAwardImagesCatalogService, AwardImagesCatalogService>();
         services.AddHostedService<CatalogSyncBackgroundService>();
     }
 

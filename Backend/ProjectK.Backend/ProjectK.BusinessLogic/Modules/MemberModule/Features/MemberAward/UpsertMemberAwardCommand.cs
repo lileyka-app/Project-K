@@ -1,24 +1,18 @@
 using FluentValidation;
-using MediatR;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
@@ -39,39 +33,35 @@ public sealed class UpsertMemberAwardCommand : IRequest<ServiceResult<MemberAwar
     public string? Note { get; set; }
 }
 
-public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemberAwardCommand, ServiceResult<MemberAwardDto>>
+internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemberAwardCommand, ServiceResult<MemberAwardDto>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly IMembershipRepository _memberships;
     private readonly IKurinRepository _kurins;
-    private readonly IHonoursCatalog _honours;
-    private readonly IResourceAccessService _access;
-    private readonly IKurinAudit _audit;
-    private readonly IResourceScopeReader _scope;
+    private readonly IAwardsCatalogService _honours;
+    private readonly IIdentityModule _identity;
+    private readonly IJournalModule _audit;
     private readonly TimeProvider _time;
 
     public UpsertMemberAwardCommandHandler(
-        IMemberUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         IUnitOfWork kurinData,
-        IResourceAccessService access,
-        IKurinAudit audit,
-        IHonoursCatalog honours,
-        IResourceScopeReader scopeReader,
+        IIdentityModule access,
+        IJournalModule audit,
+        IAwardsCatalogService honours,
         TimeProvider time)
     {
-        _scope = scopeReader;
         _time = time;
         _kurins = kurinData.Kurins;
         _honours = honours;
-        _unitOfWork = unitOfWork;
+        _unitOfWork = kurinData;
         _currentUserContext = currentUserContext;
         _events = events;
         _memberships = kurinData.Memberships;
-        _access = access;
+        _identity = access;
         _audit = audit;
     }
 
@@ -80,7 +70,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
         var member = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<MemberAwardDto>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member.");
         }
 
         // Where the award happened: the kurin the провід is acting in. Reaching this person at
@@ -97,7 +87,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
 
         // Each улад its own відзначення: levels 1–4 in an УПЮ kurin, the catalogue's in a senior one.
         var kurin = await _kurins.GetByKeyAsync(actingKurinKey, cancellationToken);
-        var inSeniorKurin = kurin is not null && KurinBranchSetRules.IsSenior(kurin.Branch);
+        var inSeniorKurin = kurin is not null && KurinUladRules.IsSenior(kurin.Branch);
         if (request.CatalogId is not null)
         {
             // A senior kurin's провід records its people's; anywhere else a senior person keeps their own.
@@ -110,11 +100,11 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
             var ownsCard = member.UserKey is { } account && account == _currentUserContext.UserId;
             if (!ownsCard || !await IsSeniorAsync(member, cancellationToken))
             {
-                return ServiceResult<MemberAwardDto>.Failure(
-                    ResultType.BadRequest, MemberErrors.SeniorAwardOutsideSeniorKurin, "A senior відзначення is recorded in a УСП or УПС kurin, or by a senior person on their own card.");
+                return ServiceResult.BadRequest(
+                    MemberErrors.SeniorAwardOutsideSeniorKurin, "A senior відзначення is recorded in a УСП or УПС kurin, or by a senior person on their own card.");
             }
 
-            return AdulthoodRules.IsAdult(member.DateOfBirth, DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime))
+            return SeniorStandingRules.IsAdult(member.DateOfBirth, DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime))
                 ? await UpsertSeniorAsync(request, member, actingKurinKey, existingAward, cancellationToken)
                 : ServiceResult<MemberAwardDto>.Failure(
                     ResultType.Forbidden, MemberErrors.OwnSeniorAwardNeedsAdult, "A senior відзначення on one's own card outside a senior kurin is recorded by an adult.");
@@ -122,14 +112,14 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
 
         if (inSeniorKurin || existingAward?.CatalogId is not null)
         {
-            return ServiceResult<MemberAwardDto>.Failure(
-                ResultType.BadRequest, MemberErrors.YouthAwardInSeniorKurin, "An УПЮ відзначення is recorded in an УПЮ kurin.");
+            return ServiceResult.BadRequest(
+                MemberErrors.YouthAwardInSeniorKurin, "An УПЮ відзначення is recorded in an УПЮ kurin.");
         }
 
         var action = existingAward is null ? ResourceAction.Create : ResourceAction.Update;
-        if (await _access.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, action, request.MemberKey, cancellationToken: cancellationToken) is { IsAllowed: false } senior)
+        if (await _identity.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, action, request.MemberKey, cancellationToken: cancellationToken) is { IsAllowed: false } senior)
         {
-            return ServiceResult<MemberAwardDto>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
+            return ServiceResult.Forbidden(MemberErrors.SeniorYouthRecord, senior.Reason);
         }
 
         if (existingAward != null && existingAward.MemberKey == request.MemberKey)
@@ -137,10 +127,9 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
             // An edit sends the award back for review, so editing a confirmed one un-confirms it:
             // the same bar as removing it.
             if (existingAward.Status == BadgeProgressStatus.Confirmed
-                && !(await _access.CheckCapabilityAsync(KurinCapability.RemoveAward, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
+                && !(await _identity.CheckCapabilityAsync(KurinCapability.RemoveAward, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
             {
-                return ServiceResult<MemberAwardDto>.Failure(
-                    ResultType.Forbidden,
+                return ServiceResult.Forbidden(
                     MemberErrors.ConfirmedAwardEditNotAllowed,
                     "Only those the kurin lets remove awards may change a confirmed award.");
             }
@@ -160,14 +149,14 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
 
             _unitOfWork.MemberAwards.Update(existingAward, cancellationToken);
 
-            var changes = AuditChangeRules.Of(
+            var changes = JournalChangeRules.Of(
                 ("level", before.Level, existingAward.Level),
                 ("dateAcquired", before.DateAcquired, existingAward.DateAcquired),
                 ("note", before.Note, existingAward.Note),
                 ("status", before.Status, existingAward.Status));
             if (changes.Count > 0)
             {
-                await RecordAsync(AuditActionNames.Award.Changed, existingAward, changes, cancellationToken);
+                await RecordAsync(JournalActionRules.Award.Changed, existingAward, changes, cancellationToken);
             }
         }
         else
@@ -189,9 +178,9 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
             existingAward = newAward;
 
             await RecordAsync(
-                AuditActionNames.Award.Added,
+                JournalActionRules.Award.Added,
                 newAward,
-                AuditChangeRules.Added(
+                JournalChangeRules.Added(
                     ("level", newAward.Level),
                     ("dateAcquired", newAward.DateAcquired),
                     ("note", newAward.Note),
@@ -204,7 +193,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
         await PublishAwardSubmittedAsync(member, existingAward, actingKurinKey, groupKey, cancellationToken);
 
         var response = existingAward.ToDto();
-        return new ServiceResult<MemberAwardDto>(ResultType.Success, response);
+        return response;
     }
 
     /// <summary>
@@ -220,10 +209,10 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
         CancellationToken cancellationToken)
     {
         var item = _honours.GetById(request.CatalogId!.Trim());
-        if (item is not { Kind: HonourKind.Award })
+        if (item is not { Kind: CatalogAwardKind.Award })
         {
-            return ServiceResult<MemberAwardDto>.Failure(
-                ResultType.BadRequest, MemberErrors.UnknownSeniorAward, "The catalogue has no such senior відзначення.");
+            return ServiceResult.BadRequest(
+                MemberErrors.UnknownSeniorAward, "The catalogue has no such senior відзначення.");
         }
 
         var now = DateTime.UtcNow;
@@ -232,15 +221,14 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
         {
             if (existingAward.CatalogId is null)
             {
-                return ServiceResult<MemberAwardDto>.Failure(
-                    ResultType.BadRequest, MemberErrors.SeniorAwardOutsideSeniorKurin, "An УПЮ відзначення stays one.");
+                return ServiceResult.BadRequest(
+                    MemberErrors.SeniorAwardOutsideSeniorKurin, "An УПЮ відзначення stays one.");
             }
 
             var owner = member.UserKey is { } account && account == userKey;
-            if (!owner && !(await _access.CheckCapabilityAsync(KurinCapability.RemoveAward, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
+            if (!owner && !(await _identity.CheckCapabilityAsync(KurinCapability.RemoveAward, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
             {
-                return ServiceResult<MemberAwardDto>.Failure(
-                    ResultType.Forbidden,
+                return ServiceResult.Forbidden(
                     MemberErrors.ConfirmedAwardEditNotAllowed,
                     "Only the person or those the kurin lets remove awards may change a senior відзначення.");
             }
@@ -252,13 +240,13 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
             existingAward.UpdatedDate = now;
             _unitOfWork.MemberAwards.Update(existingAward, cancellationToken);
 
-            var changes = AuditChangeRules.Of(
-                ("award", HonourTitle(before.CatalogId), HonourTitle(existingAward.CatalogId)),
+            var changes = JournalChangeRules.Of(
+                ("award", AwardTitle(before.CatalogId), AwardTitle(existingAward.CatalogId)),
                 ("dateAcquired", before.DateAcquired, existingAward.DateAcquired),
                 ("note", before.Note, existingAward.Note));
             if (changes.Count > 0)
             {
-                await RecordAsync(AuditActionNames.Award.Changed, existingAward, changes, cancellationToken);
+                await RecordAsync(JournalActionRules.Award.Changed, existingAward, changes, cancellationToken);
             }
         }
         else
@@ -278,21 +266,21 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
             _unitOfWork.MemberAwards.Create(existingAward, cancellationToken);
 
             await RecordAsync(
-                AuditActionNames.Award.Added,
+                JournalActionRules.Award.Added,
                 existingAward,
-                AuditChangeRules.Added(
-                    ("award", HonourTitle(existingAward.CatalogId)),
+                JournalChangeRules.Added(
+                    ("award", AwardTitle(existingAward.CatalogId)),
                     ("dateAcquired", existingAward.DateAcquired),
                     ("note", existingAward.Note)),
                 cancellationToken);
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<MemberAwardDto>(ResultType.Success, existingAward.ToDto());
+        return existingAward.ToDto();
     }
 
     /// <summary>The journal keeps the catalogue's name, not its id.</summary>
-    private string? HonourTitle(string? catalogId) =>
+    private string? AwardTitle(string? catalogId) =>
         catalogId is null ? null : _honours.GetById(catalogId)?.Title ?? catalogId;
 
     /// <summary>
@@ -303,21 +291,21 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
     private async Task<bool> IsSeniorAsync(MemberEntity member, CancellationToken cancellationToken)
     {
         var levels = PlastLevelHistoryRules.CountingLevels(member.PlastLevelHistory, member.LatestPlastLevel);
-        return PlastLadderRules.Highest(levels) is { } current && PlastLadderRules.BranchOf(current) != KurinBranch.UPYu
-               || await _scope.StandsInSeniorKurinAsync(ResourceType.Member, member.MemberKey, cancellationToken);
+        return PlastLevelRules.Highest(levels) is { } current && PlastLevelRules.BranchOf(current) != Ulad.UPYu
+               || await _identity.StandsInSeniorKurinAsync(ResourceType.Member, member.MemberKey, cancellationToken);
     }
 
     private Task RecordAsync(
         string action,
         ProjectK.Common.Entities.MemberModule.MemberAward award,
-        IReadOnlyList<AuditChange> changes,
+        IReadOnlyList<JournalChangeDto> changes,
         CancellationToken cancellationToken) =>
         _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Award,
+            new KurinJournalEntryModel(
+                JournalArea.Award,
                 action,
                 award.MemberAwardKey,
-                KurinReportNames.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title),
+                KurinReportRules.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title),
                 award.MemberKey,
                 changes),
             cancellationToken);
@@ -333,7 +321,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
             new MemberAwardSubmitted(
                 award.MemberAwardKey,
                 member.MemberKey,
-                PersonNames.FirstLast(member.FirstName, member.LastName),
+                NameRules.FirstLast(member.FirstName, member.LastName),
                 kurinKey,
                 groupKey,
                 _currentUserContext.UserId),
@@ -347,7 +335,7 @@ public sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMemb
 /// stored <see cref="DateTime.MinValue"/> — the card then read «0001». It was found by sending
 /// the field under the wrong name, which is exactly how a client would meet it.
 /// </summary>
-public sealed class UpsertMemberAwardCommandValidator : AbstractValidator<UpsertMemberAwardCommand>
+internal sealed class UpsertMemberAwardCommandValidator : AbstractValidator<UpsertMemberAwardCommand>
 {
     /// <summary>
     /// A little slack so a провід in a zone ahead of UTC can record today's відзначення today.

@@ -1,13 +1,10 @@
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
-
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule;
 
 /// <summary>
 /// The codes a проба, вмілість, catalogue or third-probe request fails with. The clients word them
 /// themselves (<c>REFUSALS</c>, <c>FILE_REFUSALS</c> on the web, the probe sheets on the phone).
 /// </summary>
-public static class ProbesAndBadgesErrors
+internal static class ProbesAndBadgesErrors
 {
     public const string Unauthorized = "Unauthorized";
     public const string KurinNotFound = "KurinNotFound";
@@ -68,8 +65,6 @@ public static class ProbesAndBadgesErrors
     public const string TooManyShared = "TooManyShared";
     public const string ImageTooLarge = "ImageTooLarge";
     public const string InvalidImageContent = "InvalidImageContent";
-    /// <summary>An upload came without a file, or with an empty one.</summary>
-    public const string MissingFile = "MissingFile";
 
     public const string CertificateTooLarge = "CertificateTooLarge";
     public const string InvalidCertificate = "InvalidCertificate";
@@ -84,6 +79,6 @@ public static class ProbesAndBadgesErrors
     /// <summary>The account stands behind no member record, so there is no «me» to read.</summary>
     public const string NotAMember = "NotAMember";
 
-    public static ServiceResult<T> NoMember<T>() =>
-        ServiceResult<T>.Failure(ResultType.Forbidden, NotAMember, "The account has no member record.");
+    public static ServiceResult.Failure NoMember() =>
+        ServiceResult.Forbidden(NotAMember, "The account has no member record.");
 }

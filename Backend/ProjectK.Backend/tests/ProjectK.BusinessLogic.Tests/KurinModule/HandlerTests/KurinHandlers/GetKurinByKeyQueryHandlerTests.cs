@@ -1,20 +1,13 @@
-using FluentAssertions;
 using Microsoft.Extensions.Caching.Memory;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.BusinessLogic.Shared.Services;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.KurinHandlers;
 
 public class GetKurinByKeyHandlerTests
 {
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly Mock<IKurinRepository> _kurinRepositoryMock;
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IMembershipRepository> _membershipRepositoryMock = new();
@@ -35,11 +28,11 @@ public class GetKurinByKeyHandlerTests
             .ReturnsAsync(0);
         _unitOfWorkMock.Setup(uow => uow.Memberships).Returns(_membershipRepositoryMock.Object);
 
-        _handler = new GetKurinByKeyQueryHandler(_unitOfWorkMock.Object, _links, CreateCache(), new MembershipDirectory(_unitOfWorkMock.Object));
+        _handler = new GetKurinByKeyQueryHandler(_unitOfWorkMock.Object, _links, CreateCache(), new MembershipService(_unitOfWorkMock.Object));
     }
 
-    private static IBackendCache CreateCache() =>
-        new MemoryBackendCache(new MemoryCache(new MemoryCacheOptions()), Microsoft.Extensions.Logging.Abstractions.NullLogger<MemoryBackendCache>.Instance);
+    private static IBackendCacheService CreateCache() =>
+        new MemoryBackendCacheService(new MemoryCache(new MemoryCacheOptions()), Microsoft.Extensions.Logging.Abstractions.NullLogger<MemoryBackendCacheService>.Instance);
 
     [Fact]
     public async Task Handle_WhenKurinExists_ShouldReturnSuccessWithMappedResponse()

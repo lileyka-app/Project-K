@@ -33,7 +33,7 @@ flowchart TB
         DUES["DuesModule"]
         SCORE["ScoreModule"]
         KRAI["KraiModule"]
-        AUDIT["AuditModule"]
+        AUDIT["JournalModule"]
         HTTP --> IDENTITY & KURIN & MEMBER & AGENDA & PB
         HTTP --> NOTIF & DUES & SCORE & KRAI & AUDIT
     end
@@ -84,7 +84,7 @@ sequenceDiagram
     A->>A: політика AuthorizationPolicies.*
     A->>A: ResourceAuthorize → IResourceAccessService (Own · OwnGroups · KurinWide)
     A->>C: 403, якщо будь-який крок відмовив
-    C->>P: _mediator.Send(команда)
+    C->>P: mediator.Send(команда)
     P->>P: RequestTiming → Validation (400 ValidationFailed) → Transaction
     P->>H: команда пройшла валідацію
     H->>R: читання й зміни через фасади UoW і контракти модулів
@@ -96,7 +96,7 @@ sequenceDiagram
     C-->>B: ToActionResult → JSON, 204 для Unit, або { error, message }
 ```
 
-Контролер не приймає рішень: усе, що він робить, — `_mediator.Send(...)` і переклад
+Контролер не приймає рішень: усе, що він робить, — `mediator.Send(...)` і переклад
 `ServiceResult<T>` у HTTP в одному місці, `ServiceResultExtensions.ToActionResult`. Код помилки
 хендлер бере з каталогу свого модуля (`<Module>Errors`).
 
@@ -104,27 +104,27 @@ sequenceDiagram
 
 Чотири проєкти з односторонніми залежностями. `BusinessLogic` та `Infrastructure` не знають одне
 про одного: інтерфейс живе в `Common`, реалізація — в `Infrastructure`. Модулі не читають таблиць
-одне одного, а питають через контракти в `Common/Contracts/<Module>/`, і ці контракти лише
-відповідають — значеннями з `Common/Records`, а не сутностями; змінити щось у чужому модулі можна
-подією, яку той модуль обробить сам, а коли потрібні одна транзакція й відповідь одразу — його
-контрактом запису `I…Writer`. Сутність чужого модуля тримають ключем, а не навігацією.
+одне одного, а питають через двері `I<Module>Module` у `Common/Contracts/<Module>/`, і двері лише
+відповідають — значеннями (`…Model`, `…Dto`), а не сутностями; змінити щось у чужому модулі можна
+подією, яку той модуль обробить сам, а коли потрібні одна транзакція й відповідь одразу — методом
+його дверей. Сутність чужого модуля тримають ключем, а не навігацією.
 `ProjectK.Architecture.Tests` читає IL і валить збірку, якщо хтось перетнув межу. `Common` розкладений
-спершу за видом, потім за модулем: `Entities/`, `Contracts/`, `Dtos/`, `Records/`, `Events/`, `Enums/`,
-`Rules/`, `Options/`.
+спершу за видом, потім за модулем: `Entities/`, `Contracts/`, `Dtos/`, `Models/`, `Events/`, `Enums/`,
+`Rules/`, `Options/`, `Extensions/`, `Exceptions/`.
 
 ```mermaid
 flowchart TB
     subgraph API["ProjectK.API"]
         direction LR
-        CTRL["Controllers по модулях<br/>Auth · Users · Kurin · Member · Agenda · Archive · Roster<br/>ProbesAndBadges · Infrastructure · Dues · Score · Krai · Me · Audit"]
-        POL["Authorization · Filters<br/>AuthorizationPolicies · ResourceAuthorize"]
-        DI["Program.cs · Hosting · Middleware<br/>Cookies · прогрів після старту"]
+        CTRL["Controllers по модулях<br/>Identity · Kurin · Member · Agenda · Dues · Score<br/>ProbesAndBadges · Krai · Journal · Notifications"]
+        POL["Security · Filters<br/>AuthorizationPolicies · ResourceAuthorize · Cookies"]
+        DI["Program.cs · Hosting · Middleware<br/>Requests · прогрів після старту"]
     end
 
     subgraph BL["ProjectK.BusinessLogic"]
         direction LR
         MODS["Modules/*/Features/*<br/>команда чи запит з валідатором і хендлером<br/>Mapping області · ToDto · ApplyTo"]
-        SVCS["Services · Events · каталоги помилок<br/>рушій прав IdentityModule · Access модулів"]
+        SVCS["Services · Rules · Models · EventHandlers<br/>двері &lt;M&gt;Module · каталог &lt;M&gt;Errors · рушій прав IdentityModule"]
         BEH["Behaviors<br/>час · валідація · транзакція"]
     end
 
@@ -132,14 +132,14 @@ flowchart TB
         direction LR
         ENT["Entities<br/>Member · Membership · Kurin · Group · AgendaItem …"]
         IFACE["Contracts<br/>IUnitOfWork · IEmailService · IPhotoService …"]
-        CONTRACTS["Контракти між модулями<br/>IMemberDirectory · ICurrentMember · IMembershipDirectory<br/>IOfficeDirectory · IMemberProgressDirectory · IAgendaDirectory · IAgendaViewerDirectory<br/>IKurinDirectory · IKurinTagDirectory · IDuesDirectory · IKraiProfileDirectory · IDutySource<br/>запис: IMemberImportWriter · IKurinFounderWriter · IAgendaRsvpWriter"]
-        KINDS["Dtos · Records · Events<br/>Enums · Rules · Options"]
+        CONTRACTS["Двері модулів<br/>IMemberModule · IKurinModule · IAgendaModule · IDuesModule · IScoreModule<br/>IProbesAndBadgesModule · IKraiModule · IJournalModule · INotificationsModule · IIdentityModule<br/>про запит: ICurrentMember · ICurrentUserContext"]
+        KINDS["Dtos · Models · Events<br/>Enums · Rules · Options · Extensions"]
     end
 
     subgraph INFRA["ProjectK.Infrastructure"]
         direction LR
-        DBC["DbContext · Persistence<br/>конфігурації й інтерсептори<br/>репозиторії · UnitOfWork · Stores · міграції"]
-        SVC["Services<br/>Email · Blobs · Reports · Feedback · Jwt · Catalog"]
+        DBC["DbContext · Persistence<br/>конфігурації й інтерсептори<br/>репозиторії · UnitOfWork · міграції"]
+        SVC["Integrations<br/>Email · Blobs · Reports · Feedback · Jwt · Catalog"]
         BG["BackgroundServices<br/>аудит · перестороги · осиротілі фото · архів задач<br/>каталог · телеметрія · сповіщення · демо-скидання"]
     end
 
@@ -173,7 +173,7 @@ flowchart LR
         direction TB
         ME["MockEmailService<br/>лист іде в лог"]
         AZU["Azurite<br/>UseDevelopmentStorage=true"]
-        LOGR["LogProblemReporter<br/>звіт іде в лог"]
+        LOGR["LogProblemReportService<br/>звіт іде в лог"]
         FILE["Файл і консоль"]
         SEED["Демо-курінь і акаунти<br/>DevToolsController"]
     end
@@ -191,7 +191,7 @@ flowchart LR
         direction TB
         RE["ResendEmailService<br/>Email:Provider = Resend"]
         AZ["Azure Blob Storage<br/>ConnectionStrings:BlobStorage"]
-        GHR["GitHubProblemReporter<br/>Feedback:GitHub:Token"]
+        GHR["GitHubProblemReportService<br/>Feedback:GitHub:Token"]
         AI["Application Insights<br/>Telegram-сінк для алертів"]
         NOSEED["Без демо-даних<br/>без DevToolsController"]
     end

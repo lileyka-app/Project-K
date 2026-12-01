@@ -20,19 +20,19 @@ public class Kurin : Entity
     }
 
     /// <summary>A kurin of one гілка — УПЮ unless said otherwise.</summary>
-    public Kurin(int? kurinNumber, KurinBranch inBranch = KurinBranch.UPYu)
+    public Kurin(int? kurinNumber, Ulad inBranch = Ulad.UPYu)
     {
-        SetBranches([new KurinNumbering(inBranch, kurinNumber)]);
+        SetUlads([new KurinNumberingDto(inBranch, kurinNumber)]);
     }
 
     /// <summary>
     /// A kurin of several гілки — a senior one in УСП and УПС. A factory rather than a constructor, so
     /// that <c>new Kurin(null)</c> keeps meaning a підготовчий курінь.
     /// </summary>
-    public static Kurin InBranches(IReadOnlyCollection<KurinNumbering> numbering)
+    public static Kurin InUlads(IReadOnlyCollection<KurinNumberingDto> numbering)
     {
         var kurin = new Kurin();
-        kurin.SetBranches(numbering);
+        kurin.SetUlads(numbering);
         return kurin;
     }
 
@@ -41,29 +41,29 @@ public class Kurin : Entity
     /// <summary>
     /// The kurin's number in its main гілка (<see cref="Branch"/>). Null for a підготовчий курінь,
     /// which has not been given one yet; its plaque renders empty until a number is set.
-    /// A mirror of the first row of <see cref="Branches"/>, written only by <see cref="SetBranches"/>,
+    /// A mirror of the first row of <see cref="Branches"/>, written only by <see cref="SetUlads"/>,
     /// so that everything that names a kurin by one number keeps reading one column.
     /// </summary>
     public int? Number { get; private set; }
 
     /// <summary>
     /// Every гілка the kurin belongs to with its number there — the source of truth for numbering.
-    /// Load it before <see cref="SetBranches"/> or <see cref="SetNumber"/>, which rewrite it.
+    /// Load it before <see cref="SetUlads"/> or <see cref="SetNumber"/>, which rewrite it.
     /// </summary>
-    public ICollection<KurinBranchNumber> Branches { get; private set; } = new List<KurinBranchNumber>();
+    public ICollection<UladNumber> Branches { get; private set; } = new List<UladNumber>();
 
     /// <summary>The kurin's гілки and numbers, in the order they are shown.</summary>
-    public IReadOnlyList<KurinNumbering> Numbering
-        => [.. KurinBranchSetRules.Ordered(Branches, row => row.Branch).Select(row => new KurinNumbering(row.Branch, row.Number))];
+    public IReadOnlyList<KurinNumberingDto> Numbering
+        => [.. KurinUladRules.Ordered(Branches, row => row.Branch).Select(row => new KurinNumberingDto(row.Branch, row.Number))];
 
     /// <summary>
-    /// Replaces the kurin's гілки. The caller checks the set with <see cref="KurinBranchSetRules.IsValid"/>
+    /// Replaces the kurin's гілки. The caller checks the set with <see cref="KurinUladRules.IsValid"/>
     /// and the numbers against the край; this keeps <see cref="Branch"/> and <see cref="Number"/>
     /// pointing at the first гілка.
     /// </summary>
-    public void SetBranches(IReadOnlyCollection<KurinNumbering> branches)
+    public void SetUlads(IReadOnlyCollection<KurinNumberingDto> branches)
     {
-        var wanted = KurinBranchSetRules.Ordered(branches, b => b.Branch).ToList();
+        var wanted = KurinUladRules.Ordered(branches, b => b.Branch).ToList();
         if (wanted.Count == 0)
         {
             throw new ArgumentException("A kurin belongs to at least one гілка.", nameof(branches));
@@ -79,7 +79,7 @@ public class Kurin : Entity
             var row = Branches.FirstOrDefault(r => r.Branch == numbering.Branch);
             if (row is null)
             {
-                Branches.Add(new KurinBranchNumber { Branch = numbering.Branch, Number = numbering.Number, KraiCode = _kraiCode });
+                Branches.Add(new UladNumber { Branch = numbering.Branch, Number = numbering.Number, KraiCode = _kraiCode });
             }
             else
             {
@@ -93,7 +93,7 @@ public class Kurin : Entity
 
     /// <summary>Gives the main гілка a new number; the other гілки keep theirs.</summary>
     public void SetNumber(int? number)
-        => SetBranches([.. Numbering.Select(n => n.Branch == Branch ? n with { Number = number } : n)]);
+        => SetUlads([.. Numbering.Select(n => n.Branch == Branch ? n with { Number = number } : n)]);
 
     private string _kraiCode = Krai.Ukraine;
 
@@ -119,7 +119,7 @@ public class Kurin : Entity
     public string? Description { get; set; }
 
     /// <summary>The kurin's main гілка: the first of <see cref="Branches"/>, mirrored like <see cref="Number"/>.</summary>
-    public KurinBranch Branch { get; private set; } = KurinBranch.UPYu;
+    public Ulad Branch { get; private set; } = Ulad.UPYu;
     public bool ProfileVerificationEnabled { get; set; }
 
     /// <summary>
@@ -138,7 +138,7 @@ public class Kurin : Entity
     public string? EmblemBlobName { get; set; }
 
     /// <summary>Точкування as the kurin has it now: on in УПЮ and off in the older гілки unless the kurin chose.</summary>
-    public bool IsScoreEnabled => ScoreEnabled ?? !KurinBranchSetRules.IsSenior(Branch);
+    public bool IsScoreEnabled => ScoreEnabled ?? !KurinUladRules.IsSenior(Branch);
 
     /// <summary>Days a done task stays on the board before it moves to the archive by itself; null keeps it there.</summary>
     public int? TaskAutoArchiveAfterDays { get; set; } = 30;

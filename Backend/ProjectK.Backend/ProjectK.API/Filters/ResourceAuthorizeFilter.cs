@@ -1,41 +1,19 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.API.Filters;
 
-public sealed class ResourceAuthorizeFilter : IAsyncActionFilter
+public sealed class ResourceAuthorizeFilter(
+    bool useStaticResourceType,
+    ResourceType staticResourceType,
+    string resourceTypeSelector,
+    ResourceAction action,
+    string resourceKeySelector,
+    bool useScopeOverride,
+    ResourceType scopeResourceType,
+    IIdentityModule resourceAccessService)
+    : IAsyncActionFilter
 {
-    private readonly bool _useStaticResourceType;
-    private readonly ResourceType _staticResourceType;
-    private readonly string _resourceTypeSelector;
-    private readonly ResourceAction _action;
-    private readonly string _resourceKeySelector;
-    private readonly bool _useScopeOverride;
-    private readonly ResourceType _scopeResourceType;
-    private readonly IResourceAccessService _resourceAccessService;
-
-    public ResourceAuthorizeFilter(
-        bool useStaticResourceType,
-        ResourceType staticResourceType,
-        string resourceTypeSelector,
-        ResourceAction action,
-        string resourceKeySelector,
-        bool useScopeOverride,
-        ResourceType scopeResourceType,
-        IResourceAccessService resourceAccessService)
-    {
-        _useStaticResourceType = useStaticResourceType;
-        _staticResourceType = staticResourceType;
-        _resourceTypeSelector = resourceTypeSelector;
-        _action = action;
-        _resourceKeySelector = resourceKeySelector;
-        _useScopeOverride = useScopeOverride;
-        _scopeResourceType = scopeResourceType;
-        _resourceAccessService = resourceAccessService;
-    }
-
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
         if (context.HttpContext.User.Identity?.IsAuthenticated != true)
@@ -50,16 +28,16 @@ public sealed class ResourceAuthorizeFilter : IAsyncActionFilter
             return;
         }
 
-        if (!TryResolveGuid(context, _resourceKeySelector, out var resourceKey, out var resourceKeyError))
+        if (!TryResolveGuid(context, resourceKeySelector, out var resourceKey, out var resourceKeyError))
         {
             context.Result = new BadRequestObjectResult(new { error = "InvalidResourceKey", message = resourceKeyError });
             return;
         }
 
-        var decision = await _resourceAccessService.CheckAccessAsync(
+        var decision = await resourceAccessService.CheckAccessAsync(
             resourceType,
-            _action,
-            _useScopeOverride ? _scopeResourceType : resourceType,
+            action,
+            useScopeOverride ? scopeResourceType : resourceType,
             resourceKey,
             context.HttpContext.RequestAborted);
 
@@ -81,21 +59,21 @@ public sealed class ResourceAuthorizeFilter : IAsyncActionFilter
         out ResourceType resourceType,
         out string error)
     {
-        if (_useStaticResourceType)
+        if (useStaticResourceType)
         {
-            resourceType = _staticResourceType;
+            resourceType = staticResourceType;
             error = string.Empty;
             return true;
         }
 
-        if (string.IsNullOrWhiteSpace(_resourceTypeSelector))
+        if (string.IsNullOrWhiteSpace(resourceTypeSelector))
         {
             resourceType = default;
             error = "Resource type selector is not configured.";
             return false;
         }
 
-        if (!TryResolveString(context, _resourceTypeSelector, out var rawType, out error))
+        if (!TryResolveString(context, resourceTypeSelector, out var rawType, out error))
         {
             resourceType = default;
             return false;
@@ -289,7 +267,6 @@ public sealed class ResourceAuthorizeFilter : IAsyncActionFilter
         out object? value,
         out string error)
     {
-
         var argumentPath = selector.StartsWith("arg:", StringComparison.OrdinalIgnoreCase)
             ? selector["arg:".Length..]
             : selector;

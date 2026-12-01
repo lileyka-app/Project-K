@@ -1,0 +1,16 @@
+using ProjectK.BusinessLogic.Shared.Models;
+
+namespace ProjectK.BusinessLogic.Shared.Services;
+
+/// <summary>
+/// Delivers events in the same process, synchronously, while the publisher's request is still
+/// running. That is deliberate for now: it keeps behaviour identical to the direct calls it
+/// replaced. When delivery has to survive the process, only this class changes — it writes to an
+/// outbox instead, and the handlers become broker subscribers.
+/// </summary>
+public sealed class DomainEventPublisherService(IPublisher publisher) : IDomainEventPublisher
+{
+    public Task PublishAsync<TEvent>(TEvent domainEvent, CancellationToken cancellationToken = default)
+        where TEvent : IDomainEvent
+        => publisher.Publish(new DomainEventNotification<TEvent>(domainEvent), cancellationToken);
+}

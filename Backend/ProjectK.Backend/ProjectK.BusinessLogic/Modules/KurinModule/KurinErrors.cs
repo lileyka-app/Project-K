@@ -1,6 +1,3 @@
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
-
 namespace ProjectK.BusinessLogic.Modules.KurinModule;
 
 /// <summary>
@@ -9,7 +6,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule;
 /// client picks its wording by them, so a code is a contract: rename one only together with the
 /// clients.
 /// </summary>
-public static class KurinErrors
+internal static class KurinErrors
 {
     public const string KurinNotFound = "KurinNotFound";
     public const string KurinKeyRequired = "KurinKeyRequired";
@@ -124,9 +121,6 @@ public static class KurinErrors
     public const string MentorAlreadyAssigned = "MentorAlreadyAssigned";
     public const string MentorAssignmentNotFound = "MentorAssignmentNotFound";
 
-    /// <summary>The roster upload carried no file.</summary>
-    public const string NoFile = "NoFile";
-
     public const string EmptyFile = "EmptyFile";
     public const string UnreadableFile = "UnreadableFile";
 
@@ -149,9 +143,9 @@ public static class KurinErrors
     public static ServiceResult<T> GroupMissing<T>() =>
         ServiceResult<T>.Failure(ResultType.NotFound, GroupNotFound, "Group was not found.");
 
-    public static ServiceResult<T> ChangedMeanwhile<T>() =>
-        ServiceResult<T>.Failure(ResultType.Conflict, TagsChangedMeanwhile, "The tags were changed by someone else at the same time.");
+    public static ServiceResult.Failure ChangedMeanwhile() =>
+        ServiceResult.Conflict(TagsChangedMeanwhile, "The tags were changed by someone else at the same time.");
 
-    public static ServiceResult<T> NoMember<T>() =>
-        ServiceResult<T>.Failure(ResultType.Forbidden, NotAMember, "The account has no member record.");
+    public static ServiceResult.Failure NoMember() =>
+        ServiceResult.Forbidden(NotAMember, "The account has no member record.");
 }

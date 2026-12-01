@@ -1,6 +1,6 @@
 using System.Security.Claims;
-using ProjectK.BusinessLogic.Modules.IdentityModule;
-using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
+using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Middleware;
@@ -10,32 +10,28 @@ namespace ProjectK.API.Middleware;
 /// policy demands one. Answered from the access token's <c>amr</c> claim: it used to look the
 /// account up on every such request for one bit, and the token already knows.
 /// </summary>
-public class PrivilegedMfaEnforcementMiddleware
+public class PrivilegedMfaEnforcementMiddleware(RequestDelegate next)
 {
-    private readonly RequestDelegate _next;
+    /// <summary>A privileged account without a second factor tried to change something.</summary>
+    private const string PrivilegedMfaRequired = "PrivilegedMfaRequired";
 
-    public PrivilegedMfaEnforcementMiddleware(RequestDelegate next)
-    {
-        _next = next;
-    }
-
-    public async Task InvokeAsync(HttpContext context, IMfaEnforcementReader mfaEnforcementReader)
+    public async Task InvokeAsync(HttpContext context, IIdentityModule identity)
     {
         if (!RequiresMfaEnforcement(context))
         {
-            await _next(context);
+            await next(context);
             return;
         }
 
-        if (!await mfaEnforcementReader.IsPrivilegedMfaRequiredAsync(context.RequestAborted))
+        if (!await identity.IsPrivilegedMfaRequiredAsync(context.RequestAborted))
         {
-            await _next(context);
+            await next(context);
             return;
         }
 
         if (context.User.HasSecondFactor())
         {
-            await _next(context);
+            await next(context);
             return;
         }
 
@@ -43,7 +39,7 @@ public class PrivilegedMfaEnforcementMiddleware
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         await context.Response.WriteAsJsonAsync(new
         {
-            error = IdentityErrors.PrivilegedMfaRequired,
+            error = PrivilegedMfaRequired,
             message = "MFA is required for privileged accounts."
         }, context.RequestAborted);
     }

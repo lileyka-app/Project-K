@@ -1,13 +1,8 @@
 using Microsoft.AspNetCore.Identity;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.SavedAccount;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.SavedAccount;
 
@@ -17,9 +12,9 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.SavedAccount;
 /// </summary>
 public class SavedAccountHandlerTests
 {
-    private readonly Mock<IRefreshTokenStore> _store = new();
-    private readonly Dictionary<string, UserRefreshToken> _sessions = new(StringComparer.Ordinal);
-    private readonly SavedSessionList _saved;
+    private readonly Mock<ISessionService> _store = new();
+    private readonly Dictionary<string, Common.Entities.IdentityModule.Session> _sessions = new(StringComparer.Ordinal);
+    private readonly SavedSessionService _saved;
 
     public SavedAccountHandlerTests()
     {
@@ -27,7 +22,7 @@ public class SavedAccountHandlerTests
             .ReturnsAsync((string token, CancellationToken _) => _sessions.GetValueOrDefault(token));
         _store.Setup(s => s.RevokeAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string token, CancellationToken _) => _sessions.Remove(token));
-        _saved = new SavedSessionList(_store.Object);
+        _saved = new SavedSessionService(_store.Object);
     }
 
     [Fact]
@@ -52,7 +47,7 @@ public class SavedAccountHandlerTests
     public async Task Tidy_ShouldKeepTheNewestSessionPerAccount_AndCapTheList()
     {
         var tokens = new List<string>();
-        for (var i = 0; i < SavedSessionList.MaxAccounts + 2; i++)
+        for (var i = 0; i < SavedSessionService.MaxAccounts + 2; i++)
         {
             tokens.Add(GivenSession($"account-{i}", Guid.NewGuid()));
         }
@@ -62,7 +57,7 @@ public class SavedAccountHandlerTests
 
         var kept = await _saved.TidyAsync(tokens, Guid.NewGuid(), CancellationToken.None);
 
-        Assert.Equal(SavedSessionList.MaxAccounts, kept.Count);
+        Assert.Equal(SavedSessionService.MaxAccounts, kept.Count);
         Assert.Equal("repeat-new", kept[^1].Token);
         Assert.Equal(kept.Count, kept.Select(s => s.UserKey).Distinct().Count());
         // Everything left out is ended.
@@ -132,10 +127,10 @@ public class SavedAccountHandlerTests
             {
                 UserKey = user.Id,
                 Email = user.Email!,
-                Tokens = new JwtResponse
+                Tokens = new JwtResponseDto
                 {
                     AccessToken = "access",
-                    RefreshToken = new ProjectK.Common.Dtos.IdentityModule.RefreshToken { Token = "issued", Expires = DateTime.UtcNow.AddDays(7) }
+                    RefreshToken = new ProjectK.Common.Dtos.IdentityModule.RefreshTokenDto { Token = "issued", Expires = DateTime.UtcNow.AddDays(7) }
                 }
             });
 
@@ -144,7 +139,7 @@ public class SavedAccountHandlerTests
 
     private string GivenSession(string token, Guid userId)
     {
-        _sessions[token] = new UserRefreshToken { Token = token, UserId = userId, ExpiresAtUtc = DateTime.UtcNow.AddDays(7) };
+        _sessions[token] = new Common.Entities.IdentityModule.Session { Token = token, UserId = userId, ExpiresAtUtc = DateTime.UtcNow.AddDays(7) };
         return token;
     }
 }

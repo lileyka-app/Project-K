@@ -1,13 +1,9 @@
-using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Contracts.JournalModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 
@@ -18,40 +14,33 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 /// </summary>
 public sealed record DeleteKurinTagCommand(Guid KurinKey, Guid KurinTagKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class DeleteKurinTagCommandHandler : IRequestHandler<DeleteKurinTagCommand, ServiceResult<Unit>>
+internal sealed class DeleteKurinTagCommandHandler(
+    IUnitOfWork uow,
+    IJournalModule audit,
+    IDomainEventPublisher events)
+    : IRequestHandler<DeleteKurinTagCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinAudit _audit;
-    private readonly IDomainEventPublisher _events;
-
-    public DeleteKurinTagCommandHandler(IUnitOfWork uow, IKurinAudit audit, IDomainEventPublisher events)
-    {
-        _uow = uow;
-        _audit = audit;
-        _events = events;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(DeleteKurinTagCommand request, CancellationToken cancellationToken)
     {
-        var tag = await _uow.KurinTags.GetWithMembersAsync(request.KurinTagKey, cancellationToken);
+        var tag = await uow.KurinTags.GetWithMembersAsync(request.KurinTagKey, cancellationToken);
         if (tag is null || tag.KurinKey != request.KurinKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.TagNotFound, "Tag was not found in this kurin.");
+            return ServiceResult.NotFound(KurinErrors.TagNotFound, "Tag was not found in this kurin.");
         }
 
-        await _audit.RecordAsync(
-            new AuditRecord(AuditArea.Tag, AuditActionNames.Tag.Deleted, tag.KurinTagKey, tag.Name,
-                Changes: AuditChangeRules.Removed(("name", tag.Name), ("carriedBy", tag.Members.Count)),
+        await audit.RecordAsync(
+            new KurinJournalEntryModel(JournalArea.Tag, JournalActionRules.Tag.Deleted, tag.KurinTagKey, tag.Name,
+                Changes: JournalChangeRules.Removed(("name", tag.Name), ("carriedBy", tag.Members.Count)),
                 KurinKey: request.KurinKey),
             cancellationToken);
 
         // Events and tasks aimed at the tag name it by key alone; the agenda drops them on this unit of work.
-        await _events.PublishAsync(new KurinTagRemoved(request.KurinKey, tag.KurinTagKey), cancellationToken);
-        _uow.KurinTags.Delete(tag, cancellationToken);
-        await _uow.SaveChangesAsync(cancellationToken);
+        await events.PublishAsync(new KurinTagRemoved(request.KurinKey, tag.KurinTagKey), cancellationToken);
+        uow.KurinTags.Delete(tag, cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
-        await _events.PublishAsync(new KurinTagDeleted(request.KurinKey, tag.KurinTagKey), cancellationToken);
+        await events.PublishAsync(new KurinTagDeleted(request.KurinKey, tag.KurinTagKey), cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

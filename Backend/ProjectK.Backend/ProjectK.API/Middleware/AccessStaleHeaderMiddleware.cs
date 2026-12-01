@@ -1,5 +1,6 @@
 using System.Globalization;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Middleware;
@@ -10,22 +11,15 @@ namespace ProjectK.API.Middleware;
 /// instead of when the token runs out. The request itself is served as usual: every decision is
 /// made from the database anyway, the header only brings the client's menu and buttons up to date.
 /// </summary>
-public sealed class AccessStaleHeaderMiddleware
+public sealed class AccessStaleHeaderMiddleware(RequestDelegate next)
 {
     public const string HeaderName = "X-Access-Stale";
 
-    private readonly RequestDelegate _next;
-
-    public AccessStaleHeaderMiddleware(RequestDelegate next)
-    {
-        _next = next;
-    }
-
-    public async Task InvokeAsync(HttpContext context, IAccessChangeStore signal)
+    public async Task InvokeAsync(HttpContext context, IIdentityModule signal)
     {
         if (context.User.GetUserKey() is { } userKey && IssuedAt(context) is { } issuedAt)
         {
-            var kurinKey = Guid.TryParse(context.User.FindFirst(AccessTokenClaimNames.KurinKey)?.Value, out var kurin)
+            var kurinKey = Guid.TryParse(context.User.FindFirst(AccessTokenClaimRules.KurinKey)?.Value, out var kurin)
                 ? kurin
                 : (Guid?)null;
 
@@ -36,12 +30,12 @@ public sealed class AccessStaleHeaderMiddleware
             }
         }
 
-        await _next(context);
+        await next(context);
     }
 
     // A token minted before the claim existed says nothing here; it runs out on its own.
     private static DateTimeOffset? IssuedAt(HttpContext context) =>
-        long.TryParse(context.User.FindFirst(AccessTokenClaimNames.IssuedAt)?.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seconds)
+        long.TryParse(context.User.FindFirst(AccessTokenClaimRules.IssuedAt)?.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seconds)
             ? DateTimeOffset.FromUnixTimeSeconds(seconds)
             : null;
 }

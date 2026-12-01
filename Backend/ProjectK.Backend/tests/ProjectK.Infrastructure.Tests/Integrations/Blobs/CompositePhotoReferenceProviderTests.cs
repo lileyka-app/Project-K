@@ -1,0 +1,37 @@
+using ProjectK.Infrastructure.Integrations.Blobs;
+
+namespace ProjectK.Infrastructure.Tests.Integrations.Blobs;
+
+public class CompositePhotoReferenceProviderTests
+{
+    [Fact]
+    public async Task GetAllReferencedBlobNamesAsync_ShouldMergeDistinctReferences()
+    {
+        // Arrange
+        var provider = new CompositePhotoReferenceService(
+        [
+            new StaticPhotoReferenceProvider("member-photos/2026/05/27/a.jpg", "photos/legacy.jpg"),
+            new StaticPhotoReferenceProvider("member-photos/2026/05/27/a.jpg", "group-silhouettes/2026/05/27/b.png")
+        ]);
+
+        // Act
+        var result = await provider.GetAllReferencedBlobNamesAsync(CancellationToken.None);
+
+        // Assert
+        Assert.Equal(
+            [
+                "member-photos/2026/05/27/a.jpg",
+                "photos/legacy.jpg",
+                "group-silhouettes/2026/05/27/b.png"
+            ],
+            result);
+    }
+
+    private sealed class StaticPhotoReferenceProvider(params string[] references) : IPhotoReferenceService
+    {
+        private readonly IReadOnlyCollection<string> _references = references;
+
+        public Task<IReadOnlyCollection<string>> GetAllReferencedBlobNamesAsync(CancellationToken cancellationToken)
+            => Task.FromResult(_references);
+    }
+}

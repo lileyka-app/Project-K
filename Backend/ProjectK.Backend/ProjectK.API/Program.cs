@@ -7,14 +7,11 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using ProjectK.API.Authorization;
 using ProjectK.API.Hosting;
 using ProjectK.API.Middleware;
-using ProjectK.API.Serialization;
-using ProjectK.API.Swagger;
 using ProjectK.Common.Options.Shared;
-using ProjectK.Infrastructure.Logging;
-using ProjectK.Infrastructure.Logging.TelegramDevAlerts;
+using ProjectK.Infrastructure.Integrations.Logging;
+using ProjectK.Infrastructure.Integrations.Logging.TelegramDevAlerts;
 using QuestPDF.Infrastructure;
 using Serilog;
 using Serilog.Enrichers.Sensitive;
@@ -129,7 +126,7 @@ public static class Program
         builder.Services.AddLileykaRateLimiting(builder.Configuration);
 
         builder.Services.AddMemoryCache();
-        builder.Services.AddSingleton<RequestTimings>();
+        builder.Services.AddSingleton<RequestTimingService>();
         builder.Services.AddHttpClient();
         builder.Services.AddControllers()
             .ConfigureApplicationPartManager(manager =>
@@ -278,7 +275,7 @@ public static class Program
 
         app.MapControllers();
 
-        app.MapGet("/health", (IConfiguration config, RequestTimings timings) => Results.Ok(new
+        app.MapGet("/health", (IConfiguration config, RequestTimingService timings) => Results.Ok(new
         {
             status = "ready",
             version = config[ReleaseStampRules.VersionKey] ?? ReleaseStampRules.Unknown,

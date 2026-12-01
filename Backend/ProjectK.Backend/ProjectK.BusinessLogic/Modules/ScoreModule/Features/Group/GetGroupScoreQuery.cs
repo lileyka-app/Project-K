@@ -1,13 +1,8 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ScoreModule;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Group;
 
@@ -15,22 +10,15 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Group;
 /// One гурток's page: its youths' points by source for a period, with those who have since moved on
 /// but earned something while here, and everything given by hand.
 /// </summary>
-public sealed record GetGroupScoreQuery(Guid GroupKey, ScorePeriodQuery Period) : IRequest<ServiceResult<GroupScoreDto>>;
+public sealed record GetGroupScoreQuery(Guid GroupKey, ScorePeriodRequest Period) : IRequest<ServiceResult<GroupScoreDto>>;
 
-public sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQuery, ServiceResult<GroupScoreDto>>
+internal sealed class GetGroupScoreQueryHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<GetGroupScoreQuery, ServiceResult<GroupScoreDto>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public GetGroupScoreQueryHandler(ScoreAccess access, ScoreBookReader books, IUnitOfWork unitOfWork)
-    {
-        _access = access;
-        _books = books;
-        _unitOfWork = unitOfWork;
-    }
-
-    private static string StandingOf(KurinMembershipRecord membership, Guid groupKey)
+    private static string StandingOf(KurinMembershipModel membership, Guid groupKey)
     {
         if (membership.LeftAtUtc is not null)
         {
@@ -42,18 +30,18 @@ public sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQue
 
     public async Task<ServiceResult<GroupScoreDto>> Handle(GetGroupScoreQuery request, CancellationToken cancellationToken)
     {
-        var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
+        var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
         if (group is null)
         {
             return ScoreErrors.NotFound<GroupScoreDto>("There is no such гурток.");
         }
 
-        if (_access.Refuse<GroupScoreDto>(group.KurinKey) is { } refused)
+        if (access.Refuse<GroupScoreDto>(group.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        var book = await _books.OpenAsync(group.KurinKey, cancellationToken);
+        var book = await books.OpenAsync(group.KurinKey, cancellationToken);
         if (book.ResolvePeriod(request.Period) is not { } resolved)
         {
             return ScoreErrors.NotFound<GroupScoreDto>("There is no such stage.");
@@ -61,9 +49,9 @@ public sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQue
 
         var table = book.Ledger.Groups(resolved.Period, book.GroupNames.Keys);
         var place = table.Select((t, i) => (t.GroupKey, i)).First(x => x.GroupKey == group.GroupKey).i + 1;
-        var canScore = await _access.MayScoreAsync(group.KurinKey, group.GroupKey, ResourceAction.Create, cancellationToken);
+        var canScore = await access.MayScoreAsync(group.KurinKey, group.GroupKey, ResourceAction.Create, cancellationToken);
 
-        var scored = book.Ledger.People(resolved.Period, group.GroupKey).ToDictionary(p => p.MembershipKey);
+        var scored = book.Ledger.Members(resolved.Period, group.GroupKey).ToDictionary(p => p.MembershipKey);
         var listed = book.CurrentYouths()
             .Where(y => y.Membership.GroupKey == group.GroupKey)
             .Select(y => y.Membership.MembershipKey)
@@ -75,7 +63,7 @@ public sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQue
             {
                 var membership = book.Memberships[key];
                 var total = scored.GetValueOrDefault(key);
-                return new ScorePersonRowDto
+                return new ScoreMemberRowDto
                 {
                     MembershipKey = key,
                     MemberKey = membership.MemberKey,
@@ -98,7 +86,7 @@ public sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQue
             .Select(e => e.ToDto(book))
             .ToList();
 
-        return new ServiceResult<GroupScoreDto>(ResultType.Success, new GroupScoreDto
+        return new GroupScoreDto
         {
             GroupKey = group.GroupKey,
             KurinKey = group.KurinKey,
@@ -112,6 +100,6 @@ public sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQue
             Entries = entries,
             Items = book.Items.Where(i => !i.IsArchived).Select(i => i.ToDto()).ToList(),
             CanScore = canScore
-        });
+        };
     }
 }

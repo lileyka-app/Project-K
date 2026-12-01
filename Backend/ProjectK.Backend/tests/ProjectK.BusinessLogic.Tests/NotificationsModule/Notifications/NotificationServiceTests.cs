@@ -1,8 +1,5 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Entities.NotificationsModule;
 using ProjectK.Common.Enums.NotificationsModule;
@@ -14,7 +11,7 @@ public class NotificationServiceTests
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IAppNotificationRepository> _notificationRepositoryMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
-    private readonly Mock<IPushQueue> _pushQueueMock;
+    private readonly Mock<IPushQueueService> _pushQueueMock;
     private readonly NotificationService _service;
 
     private readonly Guid _currentUserKey = Guid.NewGuid();
@@ -24,7 +21,7 @@ public class NotificationServiceTests
         _unitOfWorkMock = new Mock<IUnitOfWork>();
         _notificationRepositoryMock = new Mock<IAppNotificationRepository>();
         _currentUserContextMock = new Mock<ICurrentUserContext>();
-        _pushQueueMock = new Mock<IPushQueue>();
+        _pushQueueMock = new Mock<IPushQueueService>();
 
         _unitOfWorkMock.SetupGet(x => x.AppNotifications).Returns(_notificationRepositoryMock.Object);
         _unitOfWorkMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
@@ -210,7 +207,7 @@ public class NotificationServiceTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(notifications);
 
-        var result = await _service.GetInboxAsync(new NotificationQuery
+        var result = await _service.GetInboxAsync(new NotificationListRequest
         {
             UnreadOnly = true,
             Take = 25

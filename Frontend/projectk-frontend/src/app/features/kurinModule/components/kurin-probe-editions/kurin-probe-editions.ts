@@ -23,9 +23,9 @@ export interface MemberOutcome {
 }
 
 /**
- * Проба кожного гуртка — частина налаштувань куреня, а не сторінки гуртка. Розділ видно,
+ * Проба гуртків: усі гуртки в налаштуваннях куреня або один на сторінці гуртка. Розділ видно,
  * лише коли каталог пропонує краю куреня більше однієї редакції: інакше обирати нема з чого.
- * Зберігається спільною кнопкою сторінки налаштувань, як і решта розділів.
+ * Зберігає той, хто його показує: спільна кнопка налаштувань чи кнопка на сторінці гуртка.
  */
 @Component({
   selector: 'app-kurin-probe-editions',
@@ -37,7 +37,12 @@ export interface MemberOutcome {
 export class KurinProbeEditionsComponent implements OnInit {
   private readonly groups = inject(GroupService);
 
-  readonly kurinKey = input.required<string>();
+  /** Усі гуртки куреня — для налаштувань куреня. */
+  readonly kurinKey = input<string | null>(null);
+  /** Лише цей гурток — для сторінки гуртка; без права обирати розділ не показується. */
+  readonly groupKey = input<string | null>(null);
+
+  protected readonly single = computed(() => this.groupKey() !== null);
 
   protected readonly state = signal<KurinProbeEditionsDto | null>(null);
   protected readonly failed = signal(false);
@@ -108,14 +113,19 @@ export class KurinProbeEditionsComponent implements OnInit {
   }
 
   private load(): Observable<void> {
-    return this.groups.getKurinProbeEditions(this.kurinKey()).pipe(
+    const groupKey = this.groupKey();
+    const source = groupKey
+      ? this.groups.getGroupProbeEditions(groupKey)
+      : this.groups.getKurinProbeEditions(this.kurinKey() ?? '');
+    return source.pipe(
       tap({
         next: state => {
           this.state.set(state);
           this.chosen.set({});
           this.failed.set(false);
         },
-        error: () => this.failed.set(true)
+        // На сторінці гуртка відмова означає «не твоє обирати»: розділ просто не показується.
+        error: () => groupKey ? this.state.set(null) : this.failed.set(true)
       }),
       map(() => undefined)
     );

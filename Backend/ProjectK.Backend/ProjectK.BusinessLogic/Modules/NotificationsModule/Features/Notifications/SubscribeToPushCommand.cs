@@ -1,11 +1,7 @@
 using FluentValidation;
-using MediatR;
 using Microsoft.Extensions.Options;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.NotificationsModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 
@@ -16,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notificati
 public sealed record SubscribeToPushCommand(string Endpoint, string P256dh, string Auth, string? UserAgent)
     : IRequest<ServiceResult<Unit>>;
 
-public sealed class SubscribeToPushCommandHandler
+internal sealed class SubscribeToPushCommandHandler
     : IRequestHandler<SubscribeToPushCommand, ServiceResult<Unit>>
 {
     private const int MaxUserAgentLength = 300;
@@ -39,12 +35,12 @@ public sealed class SubscribeToPushCommandHandler
     {
         if (!_currentUserContext.UserId.HasValue)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Unauthorized, NotificationsErrors.Unauthorized, "No one is signed in.");
+            return ServiceResult.Unauthorized(NotificationsErrors.Unauthorized, "No one is signed in.");
         }
 
         if (!_options.IsConfigured)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, NotificationsErrors.PushNotConfigured, "This server does not send push notifications.");
+            return ServiceResult.BadRequest(NotificationsErrors.PushNotConfigured, "This server does not send push notifications.");
         }
 
         var userKey = _currentUserContext.UserId.Value;
@@ -79,7 +75,7 @@ public sealed class SubscribeToPushCommandHandler
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }
 
@@ -87,7 +83,7 @@ public sealed class SubscribeToPushCommandHandler
 /// The server will POST to the endpoint later, so it must be a real push service: https on one of
 /// the hosts browsers use, never an address of the caller's choosing.
 /// </summary>
-public sealed class SubscribeToPushCommandValidator : AbstractValidator<SubscribeToPushCommand>
+internal sealed class SubscribeToPushCommandValidator : AbstractValidator<SubscribeToPushCommand>
 {
     public const int MaxEndpointLength = 800;
 

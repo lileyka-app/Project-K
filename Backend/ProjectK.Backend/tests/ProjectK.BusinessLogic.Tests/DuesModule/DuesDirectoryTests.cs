@@ -1,12 +1,9 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -16,9 +13,9 @@ public class DuesDirectoryTests
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Group = Guid.NewGuid();
     private static readonly Guid Youth = Guid.NewGuid();
-    private static readonly DuesQuarter Q1 = new(2026, 1);
-    private static readonly DuesQuarter Q2 = new(2026, 2);
-    private static readonly DuesQuarter Q3 = new(2026, 3);
+    private static readonly DuesQuarterModel Q1 = new(2026, 1);
+    private static readonly DuesQuarterModel Q2 = new(2026, 2);
+    private static readonly DuesQuarterModel Q3 = new(2026, 3);
 
     // Now is the fourth quarter: Q1–Q3 are over.
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 10, 7, 12, 0, 0, TimeSpan.Zero));
@@ -27,17 +24,17 @@ public class DuesDirectoryTests
     // A senior kurin keeps the account in its own box, with no гурток.
     private Guid? _group = Group;
 
-    private DuesDirectory Directory()
+    private DuesReadService Directory()
     {
         IReadOnlyList<KurinDuesRate> kurinRates = [new KurinDuesRate { KurinKey = Kurin, FromQuarter = Q1.Index, StanytsiaFull = 240, StanytsiaReduced = 180, KurinShare = 15 }];
         IReadOnlyList<GroupDuesRate> groupRates = [new GroupDuesRate { KurinKey = Kurin, GroupKey = Group, FromQuarter = Q1.Index, GroupShare = 45 }];
         IReadOnlyList<DuesConcession> concessions = [];
-        IReadOnlyList<DuesCharge> charges = new[] { Q1, Q2, Q3, new DuesQuarter(2026, 4) }
+        IReadOnlyList<DuesCharge> charges = new[] { Q1, Q2, Q3, new DuesQuarterModel(2026, 4) }
             .Select(q => new DuesCharge { KurinKey = Kurin, GroupKey = _group, MembershipKey = Youth, Quarter = q.Index })
             .ToList();
         IReadOnlyList<DuesEntry> entries = _entries;
 
-        var dues = new Mock<IDuesUnitOfWork>();
+        var dues = new Mock<IUnitOfWork>();
         dues.SetupGet(d => d.KurinDuesRates).Returns(Mock.Of<IKurinDuesRateRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(kurinRates)));
         dues.SetupGet(d => d.GroupDuesRates).Returns(Mock.Of<IGroupDuesRateRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(groupRates)));
         dues.SetupGet(d => d.DuesConcessions).Returns(Mock.Of<IDuesConcessionRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(concessions)));
@@ -45,13 +42,18 @@ public class DuesDirectoryTests
         dues.SetupGet(d => d.DuesEntries).Returns(Mock.Of<IDuesEntryRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(entries)));
         IReadOnlyList<DuesConcessionGrant> grants = [];
         dues.SetupGet(d => d.DuesConcessionGrants).Returns(Mock.Of<IDuesConcessionGrantRepository>(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(grants)));
-        return new DuesDirectory(new DuesLedgerReader(dues.Object, Mock.Of<IDuesAccrual>()), _time, Mock.Of<IKraiProfileDirectory>());
+        return DuesReads.Over(dues.Object, time: _time);
     }
 
     private void Pay(decimal amount) => _entries.Add(new DuesEntry
     {
-        KurinKey = Kurin, GroupKey = _group, MembershipKey = Youth, Kind = DuesEntryKind.Contribution,
-        Method = DuesPaymentMethod.Cash, Amount = amount, OccurredOn = new DateOnly(2026, 2, 1)
+        KurinKey = Kurin,
+        GroupKey = _group,
+        MembershipKey = Youth,
+        Kind = DuesEntryKind.Contribution,
+        Method = DuesPaymentMethod.Cash,
+        Amount = amount,
+        OccurredOn = new DateOnly(2026, 2, 1)
     });
 
     [Fact]
@@ -130,15 +132,15 @@ public class DuesDirectoryTests
     [Fact]
     public async Task AGroupBox_WithADebtOrMoneyInIt_IsNotSettled()
     {
-        (await Directory().GroupBoxSettledAsync(Kurin, Group)).Should().BeFalse();
+        (await Directory().IsGroupCashBoxSettledAsync(Kurin, Group)).Should().BeFalse();
 
         Pay(1200);
-        (await Directory().GroupBoxSettledAsync(Kurin, Group)).Should().BeFalse();
+        (await Directory().IsGroupCashBoxSettledAsync(Kurin, Group)).Should().BeFalse();
     }
 
     [Fact]
     public async Task AGroupBox_NobodyEverPaidInto_IsSettled()
     {
-        (await Directory().GroupBoxSettledAsync(Kurin, Guid.NewGuid())).Should().BeTrue();
+        (await Directory().IsGroupCashBoxSettledAsync(Kurin, Guid.NewGuid())).Should().BeTrue();
     }
 }

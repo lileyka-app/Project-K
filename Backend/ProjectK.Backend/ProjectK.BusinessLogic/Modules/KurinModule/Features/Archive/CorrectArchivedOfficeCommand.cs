@@ -1,16 +1,12 @@
 using FluentValidation;
-using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
@@ -23,11 +19,11 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 public sealed record CorrectArchivedOfficeCommand(
     Guid KurinKey,
     Guid HistoryKey,
-    LeadershipRole Role,
+    OfficeRole Role,
     DateOnly StartDate,
     DateOnly EndDate) : IRequest<ServiceResult<Unit>>;
 
-public sealed class CorrectArchivedOfficeCommandValidator : AbstractValidator<CorrectArchivedOfficeCommand>
+internal sealed class CorrectArchivedOfficeCommandValidator : AbstractValidator<CorrectArchivedOfficeCommand>
 {
     public CorrectArchivedOfficeCommandValidator(TimeProvider time)
     {
@@ -38,76 +34,69 @@ public sealed class CorrectArchivedOfficeCommandValidator : AbstractValidator<Co
     }
 }
 
-public sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<CorrectArchivedOfficeCommand, ServiceResult<Unit>>
+internal sealed class CorrectArchivedOfficeCommandHandler(
+    IUnitOfWork unitOfWork,
+    ArchiveService archive,
+    IJournalModule audit)
+    : IRequestHandler<CorrectArchivedOfficeCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveReach _reach;
-    private readonly IKurinAudit _audit;
-
-    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveReach reach, IKurinAudit audit)
-    {
-        _unitOfWork = unitOfWork;
-        _reach = reach;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(CorrectArchivedOfficeCommand request, CancellationToken cancellationToken)
     {
-        if (await _reach.ResolveAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
+        if (await archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
         }
 
-        var office = await _unitOfWork.Archive.FindOfficeAsync(request.KurinKey, request.HistoryKey, cancellationToken);
+        var office = await unitOfWork.Archive.FindOfficeAsync(request.KurinKey, request.HistoryKey, cancellationToken);
         if (office is null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such holding in this kurin.");
+            return ServiceResult.NotFound(KurinErrors.ArchiveRecordNotFound, "No such holding in this kurin.");
         }
 
         if (office.EndDate is null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.ArchiveRecordCurrent, "A current holding is changed on the провід.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveRecordCurrent, "A current holding is changed on the провід.");
         }
 
         if (reach.IsOwn(office.MemberKey))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOwnRecord, "Nobody corrects their own record.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOwnRecord, "Nobody corrects their own record.");
         }
 
         if (!reach.Reaches([office.GroupKey]))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The holding is outside your гуртки.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "The holding is outside your гуртки.");
         }
 
         if (!LeadershipOfficeRules.Grouping[office.Type].Contains(request.Role))
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, KurinErrors.ArchiveInvalidRole, "The role does not belong to this провід.");
+            return ServiceResult.BadRequest(KurinErrors.ArchiveInvalidRole, "The role does not belong to this провід.");
         }
 
-        var kurinNames = await _unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken);
-        var changes = AuditChangeRules.Of(
-            ("role", KurinRoleNames.Label(office.Role, kurinNames), KurinRoleNames.Label(request.Role, kurinNames)),
+        var kurinNames = await unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken);
+        var changes = JournalChangeRules.Of(
+            ("role", KurinRoleRules.Label(office.Role, kurinNames), KurinRoleRules.Label(request.Role, kurinNames)),
             ("startDate", office.StartDate, request.StartDate),
             ("endDate", office.EndDate, request.EndDate));
         if (changes.Count == 0)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
-        await _unitOfWork.Archive.CorrectOfficeAsync(office.HistoryKey, request.Role, request.StartDate, request.EndDate, cancellationToken);
+        await unitOfWork.Archive.CorrectOfficeAsync(office.HistoryKey, request.Role, request.StartDate, request.EndDate, cancellationToken);
 
-        await _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Office,
-                AuditActionNames.Office.Corrected,
+        await audit.RecordAsync(
+            new KurinJournalEntryModel(
+                JournalArea.Office,
+                JournalActionRules.Office.Corrected,
                 office.HistoryKey,
-                office.GroupName is { } correctedGroup ? $"{KurinRoleNames.Label(request.Role, kurinNames)} · {correctedGroup}" : KurinRoleNames.Label(request.Role, kurinNames),
+                office.GroupName is { } correctedGroup ? $"{KurinRoleRules.Label(request.Role, kurinNames)} · {correctedGroup}" : KurinRoleRules.Label(request.Role, kurinNames),
                 office.MemberKey,
                 changes,
                 KurinKey: request.KurinKey),
             cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

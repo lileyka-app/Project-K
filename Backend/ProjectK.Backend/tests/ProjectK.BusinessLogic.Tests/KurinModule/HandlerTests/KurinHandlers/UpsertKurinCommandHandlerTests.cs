@@ -1,33 +1,26 @@
-using FluentAssertions;
 using Microsoft.Extensions.Options;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Dtos.JournalModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.KurinHandlers;
 
 public class UpsertKurinHandlerTests
 {
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly Mock<IKurinRepository> _kurinRepositoryMock;
     private readonly Mock<IKraiRepository> _kraiRepositoryMock;
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
-    private readonly Mock<IBackendCache> _cacheMock;
+    private readonly Mock<IBackendCacheService> _cacheMock;
     private readonly UpsertKurinCommandHandler _handler;
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
 
@@ -37,7 +30,7 @@ public class UpsertKurinHandlerTests
 
         _kurinRepositoryMock = new Mock<IKurinRepository>();
         _unitOfWorkMock = new Mock<IUnitOfWork>();
-        _cacheMock = new Mock<IBackendCache>();
+        _cacheMock = new Mock<IBackendCacheService>();
 
         _kraiRepositoryMock = new Mock<IKraiRepository>();
         _kraiRepositoryMock.Setup(r => r.ExistsAsync(It.IsIn("ua", "cz"), It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -45,7 +38,7 @@ public class UpsertKurinHandlerTests
         _unitOfWorkMock.Setup(uow => uow.Kurins).Returns(_kurinRepositoryMock.Object);
         _unitOfWorkMock.Setup(uow => uow.Krais).Returns(_kraiRepositoryMock.Object);
 
-        _handler = new UpsertKurinCommandHandler(_unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions()), Options.Create(new KraiOptions()), _journal.Audit, Mock.Of<IMembershipDirectory>());
+        _handler = new UpsertKurinCommandHandler(_unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions()), Options.Create(new KraiOptions()), _journal.Audit, Mock.Of<IMembershipService>());
     }
 
     [Fact]
@@ -160,7 +153,7 @@ public class UpsertKurinHandlerTests
             ScoreEnabled = (bool?)true,
             KurinKey = kurinKey,
             KraiCode = "cz",
-            Branch = KurinBranch.UPYu,
+            Branch = Ulad.UPYu,
             EmblemBlobName = "kurin-emblems/old.png",
             RoleNames = "{\"Pysar\":\"Скриптор\"}",
             AccessPolicy = "{\"policy\":1}",
@@ -277,7 +270,7 @@ public class UpsertKurinHandlerTests
     public async Task Handle_WhenTheRangeIsRaised_ShouldAcceptTheHigherNumber()
     {
         var handler = new UpsertKurinCommandHandler(
-            _unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions { MaxNumber = 350 }), Options.Create(new KraiOptions()), _journal.Audit, Mock.Of<IMembershipDirectory>());
+            _unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions { MaxNumber = 350 }), Options.Create(new KraiOptions()), _journal.Audit, Mock.Of<IMembershipService>());
         _unitOfWorkMock.Setup(u => u.SaveChangesAsync(default)).ReturnsAsync(1);
 
         var result = await handler.Handle(new UpsertKurinCommand(300), default);
@@ -301,10 +294,10 @@ public class UpsertKurinHandlerTests
         testKurin.Stanytsia.Should().Be("Lviv");
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Settings);
-        entry.Action.Should().Be(AuditActionNames.Settings.KurinChanged);
+        entry.Area.Should().Be(JournalArea.Settings);
+        entry.Action.Should().Be(JournalActionRules.Settings.KurinChanged);
         entry.KurinKey.Should().Be(kurinKey);
-        entry.Changes.Should().Equal(new AuditChange("stanytsia", null, "Lviv"));
+        entry.Changes.Should().Equal(new JournalChangeDto("stanytsia", null, "Lviv"));
     }
 
     [Fact]
@@ -319,14 +312,14 @@ public class UpsertKurinHandlerTests
         await _handler.Handle(new UpsertKurinCommand(kurinKey, 48, profileVerificationEnabled: true), default);
 
         _journal.Entries.Should().ContainSingle().Which.Changes.Should().Equal(
-            new AuditChange("number", "47", "48"),
-            new AuditChange("profileVerificationEnabled", "false", "true"));
+            new JournalChangeDto("number", "47", "48"),
+            new JournalChangeDto("profileVerificationEnabled", "false", "true"));
     }
 
     [Fact]
     public async Task Handle_ShouldRenameASeniorKurinsRoles_ButKeepTheUsualNamesInUpyu()
     {
-        var senior = new Kurin(5, KurinBranch.USP);
+        var senior = new Kurin(5, Ulad.USP);
         var youth = new Kurin(47);
         _kurinRepositoryMock.Setup(r => r.GetByKeyAsync(senior.KurinKey, default)).ReturnsAsync(senior);
         _kurinRepositoryMock.Setup(r => r.GetByKeyAsync(youth.KurinKey, default)).ReturnsAsync(youth);
@@ -338,8 +331,8 @@ public class UpsertKurinHandlerTests
         var unknown = await _handler.Handle(new UpsertKurinCommand(senior.KurinKey, 5) { RoleNames = new Dictionary<string, string?> { ["Hurtkoviy"] = "Ватажок" } }, default);
 
         renamed.Data!.RoleNames.Should().Equal(new Dictionary<string, string> { ["Pysar"] = "Скриптор" });
-        refused.ErrorCode.Should().Be(KurinRoleNames.NotAvailableCode);
-        unknown.ErrorCode.Should().Be(KurinRoleNames.InvalidCode);
+        refused.ErrorCode.Should().Be(KurinRoleRules.NotAvailableCode);
+        unknown.ErrorCode.Should().Be(KurinRoleRules.InvalidCode);
         youth.RoleNames.Should().BeNull();
 
         var wholeRecord = await _handler.Handle(new UpsertKurinCommand(youth.KurinKey, 47, "Lviv") { RoleNames = new Dictionary<string, string?>() }, default);
@@ -416,7 +409,7 @@ public class UpsertKurinHandlerTests
             .Callback<Kurin, CancellationToken>((k, _) => savedKurin = k);
         _unitOfWorkMock.Setup(u => u.SaveChangesAsync(default)).ReturnsAsync(1);
         var handler = new UpsertKurinCommandHandler(
-            _unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions()), Options.Create(new KraiOptions { Default = "cz" }), _journal.Audit, Mock.Of<IMembershipDirectory>());
+            _unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions()), Options.Create(new KraiOptions { Default = "cz" }), _journal.Audit, Mock.Of<IMembershipService>());
 
         var result = await handler.Handle(new UpsertKurinCommand(12), default);
 

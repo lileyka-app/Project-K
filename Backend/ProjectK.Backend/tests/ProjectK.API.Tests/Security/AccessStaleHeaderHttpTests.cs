@@ -1,32 +1,25 @@
 using System.Net.Http.Headers;
-using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using Moq;
 using ProjectK.API.Middleware;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Leadership;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Dtos.KurinModule.Requests;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Rules.IdentityModule;
-using ProjectK.Infrastructure.Services.Jwt;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Infrastructure.Integrations.Jwt;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -88,7 +81,7 @@ public class AccessStaleHeaderHttpTests
     }
 
     /// <summary>Seats the member behind <paramref name="memberUserKey"/> as курінний, through the real handler.</summary>
-    private static async Task SeatAsync(IAccessChangeStore signal, Guid memberUserKey)
+    private static async Task SeatAsync(IIdentityModule signal, Guid memberUserKey)
     {
         var memberKey = Guid.NewGuid();
         var kurinKey = Guid.NewGuid();
@@ -103,23 +96,23 @@ public class AccessStaleHeaderHttpTests
 
 
         var assigner = new Mock<ICurrentUserContext>();
-        assigner.SetupGet(c => c.Roles).Returns([SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
+        assigner.SetupGet(c => c.Roles).Returns([SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi)]);
 
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberSummary(memberKey, memberUserKey, "A", "B", "a@example.com", null)]);
+            .ReturnsAsync([new MemberSummaryModel(memberKey, memberUserKey, "A", "B", "a@example.com", null)]);
 
         var handler = new UpsertLeadershipCommandHandler(
-            unitOfWork.Object, assigner.Object, members.Object, new Mock<IBackendCache>().Object, signal, new Mock<IKurinAudit>().Object);
+            unitOfWork.Object, assigner.Object, members.Object, new Mock<IBackendCacheService>().Object, signal, new Mock<IJournalModule>().Object);
         var request = new UpsertLeadershipRequest
         {
             Type = "kurin",
             EntityKey = kurinKey,
             LeadershipHistories =
             [
-                new LeadershipHistoryMemberDto
+                new OfficeMemberDto
                 {
-                    Role = LeadershipRole.Kurinnuy.ToString(),
+                    Role = OfficeRole.Kurinnuy.ToString(),
                     Member = new MemberLookupDto { MemberKey = memberKey, FirstName = "A", LastName = "B" }
                 }
             ]
@@ -131,10 +124,10 @@ public class AccessStaleHeaderHttpTests
 
     private static string MintedAMinuteAgo(Guid userKey, Guid? kurinKey = null) =>
         Jwt(new StoppedClock(DateTimeOffset.UtcNow.AddMinutes(-1))).GenerateAccessToken(
-            userKey.ToString(), "u@example.com", [SystemRoleNames.Member], kurinKey?.ToString(), hasSecondFactor: false);
+            userKey.ToString(), "u@example.com", [SystemRoleRules.Member], kurinKey?.ToString(), hasSecondFactor: false);
 
     private static string MintedNow(Guid userKey) =>
-        Jwt(TimeProvider.System).GenerateAccessToken(userKey.ToString(), "u@example.com", [SystemRoleNames.Member], null, hasSecondFactor: false);
+        Jwt(TimeProvider.System).GenerateAccessToken(userKey.ToString(), "u@example.com", [SystemRoleRules.Member], null, hasSecondFactor: false);
 
     private static JwtService Jwt(TimeProvider clock) => new(Configuration(), clock);
 
@@ -164,7 +157,7 @@ public class AccessStaleHeaderHttpTests
             _client = app.GetTestClient();
         }
 
-        public IAccessChangeStore Signal => _app.Services.GetRequiredService<IAccessChangeStore>();
+        public IIdentityModule Signal => _app.Services.GetRequiredService<IIdentityModule>();
 
         public static async Task<StaleHost> StartAsync()
         {
@@ -172,7 +165,9 @@ public class AccessStaleHeaderHttpTests
             builder.WebHost.UseTestServer();
             builder.Configuration.AddConfiguration(Configuration());
             builder.Services.AddSingleton(TimeProvider.System);
-            builder.Services.AddSingleton<IAccessChangeStore, AccessChangeStore>();
+            builder.Services.AddSingleton<IAccessChangeService, AccessChangeService>();
+            builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
+            builder.Services.AddScoped(typeof(Lazy<>), typeof(ProjectK.BusinessLogic.Shared.Services.LazyService<>));
 
             builder.Services
                 .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

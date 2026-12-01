@@ -1,0 +1,103 @@
+using Microsoft.AspNetCore.Identity;
+using ProjectK.Common.Dtos.IdentityModule;
+using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Entities.IdentityModule;
+using ProjectK.Common.Extensions;
+using ProjectK.Common.Rules.IdentityModule;
+
+namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
+
+public sealed class GetAllUsersQuery : IRequest<ServiceResult<IEnumerable<UserDto>>>
+{
+}
+
+internal sealed class GetAllUsersQueryHandler(
+    UserManager<AppUser> userManager,
+    IUnitOfWork unitOfWork,
+    IKurinModule memberships)
+    : IRequestHandler<GetAllUsersQuery, ServiceResult<IEnumerable<UserDto>>>
+{
+    public async Task<ServiceResult<IEnumerable<UserDto>>> Handle(GetAllUsersQuery request, CancellationToken cancellationToken)
+    {
+        var users = await unitOfWork.Users.GetAllAsync(cancellationToken);
+
+        // Where each account stands is read from membership in one go. The row shows a single
+        // kurin because that is the shape of the list; someone standing in two is shown in the
+        // one they joined most recently.
+        var standing = await memberships.GetCurrentForAccountsAsync(
+            users.Select(user => user.Id).ToList(),
+            cancellationToken);
+
+        var kraiOf = (await unitOfWork.Kurins.GetAllAsync(cancellationToken))
+            .ToDictionary(kurin => kurin.KurinKey, kurin => kurin.KraiCode);
+
+        List<UserDto> result = [];
+        foreach (var user in users)
+        {
+            var isAdmin = await userManager.IsInRoleAsync(user, SystemRoleRules.Admin);
+            var here = standing.TryGetValue(user.Id, out var current) ? current.FirstOrDefault() : null;
+            UserDto userDto = new()
+            {
+                UserId = user.Id,
+                KurinKey = here?.KurinKey,
+                KurinNumber = here?.KurinNumber,
+                KurinBranch = here?.Branch,
+                KurinBranches = here is null ? null : here.KurinBranches ?? [new KurinNumberingDto(here.Branch, here.KurinNumber)],
+                KurinNamedAfter = here?.KurinNamedAfter,
+                KurinKraiCode = here is not null && kraiOf.TryGetValue(here.KurinKey, out var krai) ? krai : null,
+                Email = user.Email!,
+                // Admin panel manages the system role only; offices are shown elsewhere.
+                Role = isAdmin ? SystemRoleRules.Admin : SystemRoleRules.Member,
+                TwoFactorEnabled = user.TwoFactorEnabled,
+                IsSuspended = !user.CanSignIn(),
+                FirstName = user.FirstName,
+                LastName = user.LastName
+            };
+            result.Add(userDto);
+        }
+        return result;
+    }
+}
+
+public sealed record GetUserQuery(Guid UserKey) : IRequest<ServiceResult<UserDto>>;
+
+internal sealed class GetUserQueryHandler(
+    UserManager<AppUser> userManager,
+    IKurinModule memberships)
+    : IRequestHandler<GetUserQuery, ServiceResult<UserDto>>
+{
+    public async Task<ServiceResult<UserDto>> Handle(GetUserQuery request, CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByIdAsync(request.UserKey.ToString());
+        if (user == null)
+        {
+            return ServiceResult.NotFound(IdentityErrors.UserNotFound, "User not found.");
+        }
+
+        // The kurin comes from membership; the account record's own copy is a snapshot from the
+        // day it was opened and is not kept up to date.
+        var here = (await memberships.GetCurrentForAccountAsync(user.Id, cancellationToken)).FirstOrDefault();
+
+        // Only the system role is shown here; offices belong to a kurin and are asked for per kurin.
+        var isAdmin = await userManager.IsInRoleAsync(user, SystemRoleRules.Admin);
+
+        var userDto = new UserDto
+        {
+            UserId = user.Id,
+            KurinKey = here?.KurinKey,
+            KurinNumber = here?.KurinNumber,
+            KurinBranch = null,
+            KurinBranches = null,
+            KurinNamedAfter = null,
+            KurinKraiCode = null,
+            Email = user.Email!,
+            Role = isAdmin ? SystemRoleRules.Admin : SystemRoleRules.Member,
+            TwoFactorEnabled = user.TwoFactorEnabled,
+            IsSuspended = !user.CanSignIn(),
+            FirstName = user.FirstName,
+            LastName = user.LastName
+        };
+
+        return userDto;
+    }
+}

@@ -5,7 +5,9 @@
     @for (group of editions.groups; track group.groupKey) {
       <article class="editions__group" [class.editions__group--changed]="isChanged(group)">
         <header class="editions__head">
-          <h3 class="editions__name">{{ group.name }}</h3>
+          @if (!single()) {
+            <h3 class="editions__name">{{ group.name }}</h3>
+          }
           @if (group.canChange) {
             <p-select
               [inputId]="'probe-edition-' + group.groupKey"

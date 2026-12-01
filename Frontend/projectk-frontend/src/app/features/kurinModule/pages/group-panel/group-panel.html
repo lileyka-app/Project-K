@@ -85,6 +85,24 @@
         <app-member-list [type]="'group'" [typeKey]="groupKey"
             [addLabel]="canManageMembers ? 'Додати учасника' : null" (add)="onMemberCreate()" />
     </section>
+
+    @for (key of [groupKey]; track key) {
+        <!-- Hidden, not removed: the component has to load to know whether there is a choice and whether it is yours. -->
+        <section class="kurin-tile" [hidden]="!probeEdition.offersChoice()">
+            <div class="lil-tile-head">
+                <div>
+                    <h2>Проба гуртка</h2>
+                </div>
+                <div class="lil-tile-head__actions">
+                    @if (probeEdition.pendingCount()) {
+                        <p-button label="Зберегти" icon="pi pi-save" [loading]="probeEditionSaving"
+                            (onClick)="saveProbeEdition(probeEdition)" />
+                    }
+                </div>
+            </div>
+            <app-kurin-probe-editions #probeEdition [groupKey]="key" />
+        </section>
+    }
 </div>
 
 <app-image-crop-dialog

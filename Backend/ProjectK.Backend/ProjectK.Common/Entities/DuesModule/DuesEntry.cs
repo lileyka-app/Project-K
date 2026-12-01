@@ -8,7 +8,7 @@ namespace ProjectK.Common.Entities.DuesModule;
 /// <para>
 /// Once a впорядник marks it verified it is locked: it is not edited or deleted until the mark is
 /// taken off, and a mistake in a verified entry is put right with a <see cref="DuesEntryKind.Correction"/>.
-/// Nothing is ever hard-deleted — money needs a trail, kept in <see cref="Events"/>.
+/// Nothing is ever hard-deleted — money needs a trail, kept in <see cref="History"/>.
 /// </para>
 /// </summary>
 public class DuesEntry : Entity
@@ -48,7 +48,7 @@ public class DuesEntry : Entity
     public DateTime? DeletedAtUtc { get; set; }
     public Guid? DeletedByUserKey { get; set; }
 
-    public ICollection<DuesEntryEvent> Events { get; set; } = [];
+    public ICollection<DuesEntryHistory> History { get; set; } = [];
 
     public bool IsVerified => VerifiedAtUtc.HasValue;
     public bool IsDeleted => DeletedAtUtc.HasValue;

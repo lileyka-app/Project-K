@@ -1,5 +1,3 @@
-using FluentAssertions;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.CommonTests;
@@ -10,10 +8,10 @@ public class CarriedSkobRulesTests
     [Fact]
     public void TheHetmanskiySkob_LeadsThePlainOne_AndNoSkobIsNone()
     {
-        PlastLevelDegreeRules.CarriedSkob([PlastLevel.Skob, PlastLevel.HetmanskiySkob, PlastLevel.Starshoplastun])
+        PlastLevelRules.CarriedSkob([PlastLevel.Skob, PlastLevel.HetmanskiySkob, PlastLevel.Starshoplastun])
             .Should().Be(PlastLevel.HetmanskiySkob);
-        PlastLevelDegreeRules.CarriedSkob([PlastLevel.Skob, PlastLevel.Starshoplastun]).Should().Be(PlastLevel.Skob);
-        PlastLevelDegreeRules.CarriedSkob([PlastLevel.Rozviduvach, PlastLevel.Starshoplastun]).Should().BeNull();
+        PlastLevelRules.CarriedSkob([PlastLevel.Skob, PlastLevel.Starshoplastun]).Should().Be(PlastLevel.Skob);
+        PlastLevelRules.CarriedSkob([PlastLevel.Rozviduvach, PlastLevel.Starshoplastun]).Should().BeNull();
     }
 
     [Theory]
@@ -22,14 +20,14 @@ public class CarriedSkobRulesTests
     [InlineData(PlastLevel.HetmanskiySkob, false, "гетьманський скоб")]
     [InlineData(PlastLevel.HetmanskiySkob, true, "гетьманська вірлиця")]
     public void TheCarriedSkob_ReadsForAPlastunOrAPlastunka(PlastLevel skob, bool isPlastunka, string name) =>
-        PlastLevelDegreeRules.CarriedSkobName(skob, isPlastunka).Should().Be(name);
+        PlastLevelRules.CarriedSkobName(skob, isPlastunka).Should().Be(name);
 
     [Fact]
     public void TheShortName_JoinsTheSkob_OnlyToAStarshyiPlastun()
     {
-        PlastLevelNames.Of(PlastLevel.Starshoplastun, PlastLevel.Skob).Should().Be("ст. пл. скоб");
-        PlastLevelNames.Of(PlastLevel.Starshoplastun, PlastLevel.HetmanskiySkob).Should().Be("ст. пл. гетьм. скоб");
-        PlastLevelNames.Of(PlastLevel.Starshoplastun, null).Should().Be("ст. пл.");
-        PlastLevelNames.Of(PlastLevel.Senior, PlastLevel.Skob).Should().Be("пл. сен.");
+        PlastLevelRules.Of(PlastLevel.Starshoplastun, PlastLevel.Skob).Should().Be("ст. пл. скоб");
+        PlastLevelRules.Of(PlastLevel.Starshoplastun, PlastLevel.HetmanskiySkob).Should().Be("ст. пл. гетьм. скоб");
+        PlastLevelRules.Of(PlastLevel.Starshoplastun, null).Should().Be("ст. пл.");
+        PlastLevelRules.Of(PlastLevel.Senior, PlastLevel.Skob).Should().Be("пл. сен.");
     }
 }

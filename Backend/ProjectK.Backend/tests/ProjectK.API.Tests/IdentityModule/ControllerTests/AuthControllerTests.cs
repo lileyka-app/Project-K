@@ -1,18 +1,8 @@
-using System.Security.Claims;
-using MediatR;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Moq;
 using ProjectK.API.Controllers.IdentityModule;
-using ProjectK.API.Tests.TestHelpers;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Access;
-using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Session;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Dtos.IdentityModule.Requests;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.API.Tests.Controllers;
 
@@ -39,9 +29,9 @@ public class AuthControllerTests
     {
         // The route takes no password any more: the founder chooses one on activation.
         var command = new InviteKurinFounderCommand("founder@example.com", "Kurin", "Founder", null, 1, null);
-        var invitation = new KurinFounderInvitationDto(Guid.NewGuid(), Guid.NewGuid(), command.Email, InvitationSent: true);
+        var invitation = new KurinFounderAccountInvitationDto(Guid.NewGuid(), Guid.NewGuid(), command.Email, InvitationSent: true);
         _mediatorMock.Setup(m => m.Send(command, default))
-            .ReturnsAsync(new ServiceResult<KurinFounderInvitationDto>(ResultType.Created, invitation));
+            .ReturnsAsync(new ServiceResult<KurinFounderAccountInvitationDto>(ResultType.Created, invitation));
 
         var result = await _controller.RegisterKurin(command);
 
@@ -55,10 +45,10 @@ public class AuthControllerTests
         // Arrange
         var request = new LoginUserRequest { Email = "test@test.com", Password = "pass" };
 
-        var tokens = new JwtResponse
+        var tokens = new JwtResponseDto
         {
             AccessToken = "AccessToken",
-            RefreshToken = new RefreshToken
+            RefreshToken = new RefreshTokenDto
             {
                 Token = "RefreshToken",
                 Expires = DateTime.UtcNow.AddDays(7),
@@ -91,10 +81,10 @@ public class AuthControllerTests
         // Arrange
         _controller.Request.Scheme = "https";
         var request = new LoginUserRequest { Email = "test@test.com", Password = "pass" };
-        var tokens = new JwtResponse
+        var tokens = new JwtResponseDto
         {
             AccessToken = "AccessToken",
-            RefreshToken = new RefreshToken
+            RefreshToken = new RefreshTokenDto
             {
                 Token = "RefreshToken",
                 Expires = DateTime.UtcNow.AddDays(7),
@@ -154,7 +144,7 @@ public class AuthControllerTests
         // Arrange
         _controller.Request.Headers.Cookie = "refreshToken=invalid-token";
         _mediatorMock.Setup(m => m.Send(It.IsAny<RefreshTokenCommand>(), default))
-            .ReturnsAsync(new ServiceResult<RefreshTokenResponse>(ResultType.Unauthorized));
+            .ReturnsAsync(new ServiceResult<RefreshTokenResponseDto>(ResultType.Unauthorized));
 
         // Act
         var result = await _controller.Refresh();
@@ -172,10 +162,10 @@ public class AuthControllerTests
     {
         // Arrange
         _controller.Request.Headers.Cookie = "refreshToken=stale-token; refreshToken=valid-token";
-        var refreshedJwt = new RefreshTokenResponse
+        var refreshedJwt = new RefreshTokenResponseDto
         {
             AccessToken = "new-access-token",
-            RefreshToken = new RefreshToken
+            RefreshToken = new RefreshTokenDto
             {
                 Token = "new-refresh-token",
                 Expires = DateTime.UtcNow.AddDays(7),
@@ -186,11 +176,11 @@ public class AuthControllerTests
         _mediatorMock.Setup(m => m.Send(
                 It.Is<RefreshTokenCommand>(c => c.RefreshToken == "stale-token"),
                 default))
-            .ReturnsAsync(new ServiceResult<RefreshTokenResponse>(ResultType.Unauthorized));
+            .ReturnsAsync(new ServiceResult<RefreshTokenResponseDto>(ResultType.Unauthorized));
         _mediatorMock.Setup(m => m.Send(
                 It.Is<RefreshTokenCommand>(c => c.RefreshToken == "valid-token"),
                 default))
-            .ReturnsAsync(new ServiceResult<RefreshTokenResponse>(ResultType.Success, refreshedJwt));
+            .ReturnsAsync(new ServiceResult<RefreshTokenResponseDto>(ResultType.Success, refreshedJwt));
 
         // Act
         var result = await _controller.Refresh();
@@ -233,147 +223,6 @@ public class AuthControllerTests
                 && q.EntityKey == request.EntityKey
                 && q.ActiveKurinKey == null),
             default), Times.Once);
-    }
-
-    [Fact]
-    public async Task GetMfaSetup_ShouldSendQueryForCurrentUser()
-    {
-        // Arrange
-        var userKey = Guid.NewGuid();
-        SetCurrentUser(userKey);
-        var setup = new MfaSetupResponseDto("shared-key", "otpauth://totp/Project-K:user@example.com", "qr-base64");
-
-        _mediatorMock.Setup(m => m.Send(It.IsAny<GetMfaSetupQuery>(), default))
-            .ReturnsAsync(new ServiceResult<MfaSetupResponseDto>(ResultType.Success, setup));
-
-        // Act
-        var result = await _controller.GetMfaSetup();
-
-        // Assert
-        var okResult = Assert.IsType<OkObjectResult>(result);
-        Assert.Equal(setup, okResult.Value);
-        _mediatorMock.Verify(m => m.Send(
-            It.Is<GetMfaSetupQuery>(q => q.UserKey == userKey),
-            default), Times.Once);
-    }
-
-    [Fact]
-    public async Task EnableMfa_ShouldSendCommandForCurrentUser()
-    {
-        // Arrange
-        var userKey = Guid.NewGuid();
-        SetCurrentUser(userKey);
-        var request = new MfaVerifyRequest("123 456");
-        var response = new MfaEnableResponseDto(true, new[] { "code-1", "code-2" });
-
-        _mediatorMock.Setup(m => m.Send(It.IsAny<EnableMfaCommand>(), default))
-            .ReturnsAsync(new ServiceResult<MfaEnableResponseDto>(ResultType.Success, response));
-
-        // Act
-        var result = await _controller.EnableMfa(request);
-
-        // Assert
-        var okResult = Assert.IsType<OkObjectResult>(result);
-        Assert.Equal(response, okResult.Value);
-        _mediatorMock.Verify(m => m.Send(
-            It.Is<EnableMfaCommand>(cmd => cmd.UserKey == userKey && cmd.Code == request.Code),
-            default), Times.Once);
-    }
-
-    [Fact]
-    public async Task EnableMfa_ShouldSetTheRefreshCookie_ForTheSessionThatReplacesTheEndedOnes()
-    {
-        // Arrange
-        SetCurrentUser(Guid.NewGuid());
-        var tokens = new JwtResponse
-        {
-            AccessToken = "fresh-access",
-            RefreshToken = new RefreshToken { Token = "fresh-refresh", Expires = DateTime.UtcNow.AddDays(7) }
-        };
-        _mediatorMock.Setup(m => m.Send(It.IsAny<EnableMfaCommand>(), default))
-            .ReturnsAsync(new ServiceResult<MfaEnableResponseDto>(ResultType.Success, new MfaEnableResponseDto(true, [], tokens)));
-
-        // Act
-        var result = await _controller.EnableMfa(new MfaVerifyRequest("123456"));
-
-        // Assert
-        Assert.IsType<OkObjectResult>(result);
-        Assert.Contains("fresh-refresh", _controller.Response.Headers["Set-Cookie"].ToString());
-    }
-
-    [Fact]
-    public async Task RotateMfaRecoveryCodes_ShouldSendCommandForCurrentUser()
-    {
-        // Arrange
-        var userKey = Guid.NewGuid();
-        SetCurrentUser(userKey);
-        var request = new MfaRecoveryCodesRequest("current-password");
-        var response = new MfaRecoveryCodesResponseDto(new[] { "code-1" });
-
-        _mediatorMock.Setup(m => m.Send(It.IsAny<GenerateMfaRecoveryCodesCommand>(), default))
-            .ReturnsAsync(new ServiceResult<MfaRecoveryCodesResponseDto>(ResultType.Success, response));
-
-        // Act
-        var result = await _controller.RotateMfaRecoveryCodes(request);
-
-        // Assert
-        var okResult = Assert.IsType<OkObjectResult>(result);
-        Assert.Equal(response, okResult.Value);
-        _mediatorMock.Verify(m => m.Send(
-            It.Is<GenerateMfaRecoveryCodesCommand>(cmd =>
-                cmd.UserKey == userKey && cmd.CurrentPassword == request.CurrentPassword),
-            default), Times.Once);
-    }
-
-    [Fact]
-    public async Task VerifyMfaLogin_ShouldSetCookie_WhenVerificationReturnsTokens()
-    {
-        // Arrange
-        var request = new MfaLoginRequest("user@example.com", "123456", true);
-        var tokens = new JwtResponse
-        {
-            AccessToken = "AccessToken",
-            RefreshToken = new RefreshToken
-            {
-                Token = "MfaRefreshToken",
-                Expires = DateTime.UtcNow.AddDays(7),
-                Created = DateTime.UtcNow
-            }
-        };
-        var response = Logins.Empty with { Email = request.Email, Tokens = tokens };
-
-        _mediatorMock.Setup(m => m.Send(It.IsAny<VerifyMfaLoginCommand>(), default))
-            .ReturnsAsync(new ServiceResult<LoginUserDto>(ResultType.Success, response));
-
-        // Act
-        var result = await _controller.VerifyMfaLogin(request);
-
-        // Assert
-        Assert.IsType<OkObjectResult>(result);
-        Assert.Contains("refreshToken=MfaRefreshToken", _controller.Response.Headers["Set-Cookie"].ToString());
-        _mediatorMock.Verify(m => m.Send(
-            It.Is<VerifyMfaLoginCommand>(cmd =>
-                cmd.Email == request.Email &&
-                cmd.Code == request.Code &&
-                cmd.RememberMe == request.RememberMe),
-            default), Times.Once);
-    }
-
-    [Fact]
-    public async Task VerifyMfaLogin_ShouldNotSetCookie_WhenMfaIsUnauthorized()
-    {
-        // Arrange
-        var request = new MfaLoginRequest("user@example.com", "bad-code", false);
-
-        _mediatorMock.Setup(m => m.Send(It.IsAny<VerifyMfaLoginCommand>(), default))
-            .ReturnsAsync(new ServiceResult<LoginUserDto>(ResultType.Unauthorized));
-
-        // Act
-        var result = await _controller.VerifyMfaLogin(request);
-
-        // Assert
-        ApiErrorAssert.HasError(result, StatusCodes.Status401Unauthorized);
-        Assert.DoesNotContain("refreshToken", _controller.Response.Headers["Set-Cookie"].ToString());
     }
 
     private void SetCurrentUser(Guid userKey)

@@ -1,13 +1,9 @@
-using FluentAssertions;
 using Microsoft.Extensions.Configuration;
-using Moq;
+using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.ReportTests;
 
@@ -17,7 +13,7 @@ namespace ProjectK.BusinessLogic.Tests.KurinModule.ReportTests;
 /// </summary>
 public sealed class KurinReportPartsTests
 {
-    private static KurinReportSourceMember Person(string first, string? middle, string last, params KurinReportPlastLevel[] levels) => new(
+    private static KurinReportSourceMemberModel Person(string first, string? middle, string last, params KurinReportPlastLevelModel[] levels) => new(
         Guid.NewGuid(), null, first, middle, last, "a@example.com", "+380500000000", new DateOnly(2010, 1, 1),
         null, null, null, PlastLevel.Entry, levels, [], [], []);
 
@@ -32,8 +28,8 @@ public sealed class KurinReportPartsTests
     public void LatestLevelOf_PrefersTheNewestRecordedOverTheStoredField()
     {
         var member = Person("Іван", null, "Коваль",
-            new KurinReportPlastLevel(PlastLevel.Prykhylnyk, new DateOnly(2021, 1, 1)),
-            new KurinReportPlastLevel(PlastLevel.Uchasnyk, new DateOnly(2022, 1, 1)));
+            new KurinReportPlastLevelModel(PlastLevel.Prykhylnyk, new DateOnly(2021, 1, 1)),
+            new KurinReportPlastLevelModel(PlastLevel.Uchasnyk, new DateOnly(2022, 1, 1)));
 
         KurinReportRosterRules.LatestLevelOf(member).Should().Be(PlastLevel.Uchasnyk);
         KurinReportRosterRules.LatestLevelOf(Person("Іван", null, "Коваль")).Should().Be(PlastLevel.Entry);
@@ -44,7 +40,7 @@ public sealed class KurinReportPartsTests
     {
         var groupKey = Guid.NewGuid();
         var names = new Dictionary<Guid, string> { [groupKey] = "Соколи" };
-        var groupRole = new KurinReportSourceOffice(LeadershipType.Group, null, groupKey, null, null, LeadershipRole.Hurtkoviy, new DateOnly(2025, 9, 1), null);
+        var groupRole = new KurinReportSourceOfficeModel(LeadershipType.Group, null, groupKey, null, null, OfficeRole.Hurtkoviy, new DateOnly(2025, 9, 1), null);
         var kurinRole = groupRole with { Type = LeadershipType.Kurin, GroupKey = null };
 
         KurinReportRosterRules.LeadershipScopeName(groupRole, names).Should().Be("Соколи");
@@ -57,11 +53,11 @@ public sealed class KurinReportPartsTests
     {
         var probe = new GroupedProbeDto("p1", "Перша проба", 2, 1,
         [
-            new ProbeSection("s1", "Б", "Section", [new ProbePoint("a", ""), new ProbePoint("b", "Вузли")])
+            new ProbeSectionDto("s1", "Б", "Section", [new ProbePointDto("a", ""), new ProbePointDto("b", "Вузли")])
         ]);
 
-        KurinReportProgressNames.ProbeTitle("p1", null).Should().Be("p1");
-        KurinReportProgressNames.ProbeTitle("p1", probe).Should().Be("Перша проба");
+        KurinReportRosterRules.ProbeTitle("p1", null).Should().Be("p1");
+        KurinReportRosterRules.ProbeTitle("p1", probe).Should().Be("Перша проба");
     }
 
     [Fact]
@@ -75,17 +71,22 @@ public sealed class KurinReportPartsTests
             [userKey] = new() { Id = userKey, FirstName = "Олена", LastName = "Пчілка", Email = "o@example.com" }
         };
 
-        var header = new KurinReportHeaderReader(user.Object, new ConfigurationBuilder().Build()).Read(users);
+        var header = Header(user.Object, new ConfigurationBuilder().Build()).ReadHeader(users);
 
         header.GeneratedByName.Should().Be("Олена Пчілка");
         header.GeneratedByEmail.Should().Be("o@example.com");
         header.BackendVersion.Should().Be("unknown");
 
-        var stranger = new KurinReportHeaderReader(Mock.Of<ICurrentUserContext>(), new ConfigurationBuilder()
+        var stranger = Header(Mock.Of<ICurrentUserContext>(), new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["ReleaseInfo:Version"] = "v1.3" })
-            .Build()).Read(users);
+            .Build()).ReadHeader(users);
         stranger.GeneratedByName.Should().Be("Unknown user");
         stranger.GeneratedByEmail.Should().BeNull();
         stranger.BackendVersion.Should().Be("v1.3");
     }
+
+
+
+    private static KurinReportDataService Header(ICurrentUserContext user, Microsoft.Extensions.Configuration.IConfiguration configuration) =>
+        new(user, null!, null!, null!, Mock.Of<ProjectK.Common.Contracts.Shared.IUnitOfWork>(), null!, configuration, null!);
 }

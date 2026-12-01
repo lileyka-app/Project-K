@@ -1,35 +1,27 @@
 using System.Net;
-using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
-using MediatR;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Moq;
-using ProjectK.API.Authorization;
 using ProjectK.API.Controllers.MemberModule;
 using ProjectK.API.Hosting;
-using ProjectK.API.Tests.TestHelpers;
+using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -134,7 +126,7 @@ public class MemberAwardRouteMemberHttpIntegrationTests
             var scopeReader = ScopeFacts.Repository();
             scopeReader
                 .Setup(x => x.GetScopeAsync(ResourceType.Member, routeMemberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ResourceScope(kurinKey, groupKey, routeMemberUserKey));
+                .ReturnsAsync(new ResourceScopeModel(kurinKey, groupKey, routeMemberUserKey));
             scopeReader
                 .Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(ScopeFacts.Leading(new[] { groupKey }));
@@ -143,25 +135,25 @@ public class MemberAwardRouteMemberHttpIntegrationTests
             awards
                 .Setup(x => x.GetByKeyAsync(award.MemberAwardKey, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(award);
-            var unitOfWork = new Mock<IMemberUnitOfWork>();
+            var unitOfWork = new Mock<IUnitOfWork>();
             unitOfWork.SetupGet(x => x.MemberAwards).Returns(awards.Object);
             unitOfWork.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
-            var members = new Mock<IMemberDirectory>();
+            var members = new Mock<IMemberModule>();
             members.Setup(x => x.FindAccountKeyAsync(routeMemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(routeMemberUserKey);
 
             builder.Services.AddScoped<IMediator>(services =>
             {
                 var currentUser = services.GetRequiredService<ICurrentUserContext>();
-                var access = services.GetRequiredService<IResourceAccessService>();
+                var access = services.GetRequiredService<IIdentityModule>();
                 var review = new ReviewMemberAwardCommandHandler(
                     unitOfWork.Object,
                     members.Object,
                     currentUser,
                     Mock.Of<IDomainEventPublisher>(),
                     access,
-                    Mock.Of<IKurinAudit>());
-                var delete = new DeleteMemberAwardCommandHandler(unitOfWork.Object, currentUser, members.Object, access, Mock.Of<IKurinAudit>(), Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalog>(), Mock.Of<ProjectK.Common.Contracts.Shared.IUnitOfWork>());
+                    Mock.Of<IJournalModule>());
+                var delete = new DeleteMemberAwardCommandHandler(currentUser, members.Object, access, Mock.Of<IJournalModule>(), Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IAwardsCatalogService>(), unitOfWork.Object);
 
                 var mediator = new Mock<IMediator>();
                 mediator
@@ -176,13 +168,15 @@ public class MemberAwardRouteMemberHttpIntegrationTests
             });
 
             builder.Services.AddScoped(_ => Mock.Of<ProjectK.Common.Contracts.Shared.IUnitOfWork>(u => u.ResourceScopes == scopeReader.Object));
-            builder.Services.AddSingleton(Mock.Of<IAwardImagesCatalog>());
-            builder.Services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
+            builder.Services.AddSingleton(Mock.Of<IAwardImagesCatalogService>());
+            builder.Services.AddScoped<ICurrentUserContext, CurrentUserContextService>();
             builder.Services.AddScoped<IResourceAccessService, ResourceAccessService>();
-            builder.Services.AddScoped<ICurrentPermissions, CurrentPermissions>();
-            builder.Services.AddSingleton<IKurinAccessPolicyReader>(new FixedKurinAccessPolicyProvider());
+            builder.Services.AddScoped<ICurrentPermissionsService, CurrentPermissionsService>();
+            builder.Services.AddSingleton<IKurinAccessPolicyService>(new FixedKurinAccessPolicyProvider());
+            builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
+            builder.Services.AddScoped(typeof(Lazy<>), typeof(ProjectK.BusinessLogic.Shared.Services.LazyService<>));
             builder.Services.AddMemoryCache();
-            builder.Services.AddSingleton<IBackendCache, MemoryBackendCache>();
+            builder.Services.AddSingleton<IBackendCacheService, MemoryBackendCacheService>();
             builder.Services.AddControllers().AddApplicationPart(typeof(MemberAwardsController).Assembly);
 
             var app = builder.Build();

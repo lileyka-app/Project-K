@@ -1,10 +1,7 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 
@@ -18,28 +15,16 @@ public sealed class DeleteGroupSilhouetteCommand : IRequest<ServiceResult<GroupD
     }
 }
 
-public sealed class DeleteGroupSilhouetteCommandHandler : IRequestHandler<DeleteGroupSilhouetteCommand, ServiceResult<GroupDto>>
+internal sealed class DeleteGroupSilhouetteCommandHandler(
+    IUnitOfWork unitOfWork,
+    IPhotoService photoService,
+    IBlobReadLinkService links,
+    IBackendCacheService cache)
+    : IRequestHandler<DeleteGroupSilhouetteCommand, ServiceResult<GroupDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IPhotoService _photoService;
-    private readonly IBlobReadLinks _links;
-    private readonly IBackendCache _cache;
-
-    public DeleteGroupSilhouetteCommandHandler(
-        IUnitOfWork unitOfWork,
-        IPhotoService photoService,
-        IBlobReadLinks links,
-        IBackendCache cache)
-    {
-        _unitOfWork = unitOfWork;
-        _photoService = photoService;
-        _links = links;
-        _cache = cache;
-    }
-
     public async Task<ServiceResult<GroupDto>> Handle(DeleteGroupSilhouetteCommand request, CancellationToken cancellationToken)
     {
-        var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
+        var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
         if (group == null)
         {
             return KurinErrors.GroupMissing<GroupDto>();
@@ -48,21 +33,21 @@ public sealed class DeleteGroupSilhouetteCommandHandler : IRequestHandler<Delete
         var oldBlobName = group.SilhouetteBlobName;
         if (string.IsNullOrWhiteSpace(oldBlobName))
         {
-            return new ServiceResult<GroupDto>(ResultType.Success, group.ToDto(_links));
+            return group.ToDto(links);
         }
 
         group.SilhouetteBlobName = null;
-        _unitOfWork.Groups.Update(group, cancellationToken);
+        unitOfWork.Groups.Update(group, cancellationToken);
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<GroupDto>.Failure(ResultType.InternalServerError, KurinErrors.GroupSaveFailed, "The group was not saved.");
+            return ServiceResult.InternalServerError(KurinErrors.GroupSaveFailed, "The group was not saved.");
         }
 
-        await _photoService.DeletePhotoAsync(oldBlobName, cancellationToken);
-        _cache.Invalidate(BackendCacheRules.GroupReads);
+        await photoService.DeletePhotoAsync(oldBlobName, cancellationToken);
+        cache.Invalidate(BackendCacheRules.GroupReads);
 
-        return new ServiceResult<GroupDto>(ResultType.Success, group.ToDto(_links));
+        return group.ToDto(links);
     }
 }

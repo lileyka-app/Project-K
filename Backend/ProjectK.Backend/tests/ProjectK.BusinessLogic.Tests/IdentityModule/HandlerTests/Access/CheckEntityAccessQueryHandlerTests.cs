@@ -1,9 +1,5 @@
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Access;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Access;
 
@@ -31,7 +27,7 @@ public class CheckEntityAccessQueryHandlerTests
 
         _resourceAccessServiceMock
             .Setup(x => x.CheckAccessAsync(ResourceType.Member, ResourceAction.Read, memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
@@ -56,7 +52,7 @@ public class CheckEntityAccessQueryHandlerTests
 
         _resourceAccessServiceMock
             .Setup(x => x.CheckAccessAsync(ResourceType.Group, ResourceAction.Read, groupKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("Different scope."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Different scope."));
 
         var result = await _handler.Handle(query, CancellationToken.None);
 
@@ -118,7 +114,7 @@ public class CheckEntityAccessQueryHandlerTests
 
         _resourceAccessServiceMock
             .Setup(x => x.CheckAccessAsync(ResourceType.Kurin, ResourceAction.Read, kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         var result = await _handler.Handle(query, CancellationToken.None);
 

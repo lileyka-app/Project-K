@@ -1,13 +1,8 @@
-using Moq;
-using ProjectK.BusinessLogic.Modules.AgendaModule.Events;
-using ProjectK.BusinessLogic.Services.Events;
+using ProjectK.BusinessLogic.Modules.AgendaModule.EventHandlers;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -18,7 +13,7 @@ public class AgendaTargetCleanupEventHandlerTests
 
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IAgendaItemRepository> _items = new();
-    private readonly Mock<IOfficeDirectory> _offices = new();
+    private readonly Mock<IKurinModule> _offices = new();
     private readonly AgendaTargetCleanupEventHandler _handler;
 
     public AgendaTargetCleanupEventHandlerTests()
@@ -42,7 +37,7 @@ public class AgendaTargetCleanupEventHandlerTests
     {
         var groupProvid = Guid.NewGuid();
         _offices.Setup(o => o.GetLeadershipsInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new LeadershipRef(groupProvid, LeadershipType.Group, Group), new LeadershipRef(Guid.NewGuid(), LeadershipType.KV, null)]);
+            .ReturnsAsync([new LeadershipRefModel(groupProvid, LeadershipType.Group, Group), new LeadershipRefModel(Guid.NewGuid(), LeadershipType.KV, null)]);
 
         await _handler.Handle(new DomainEventNotification<GroupDissolved>(new GroupDissolved(Kurin, Group, DateTime.UtcNow)), default);
 

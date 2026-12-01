@@ -1,28 +1,22 @@
 using System.Net;
-using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Moq;
-using ProjectK.API.Authorization;
 using ProjectK.API.Controllers.IdentityModule;
-using ProjectK.API.Tests.TestHelpers;
+using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Behaviors;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.BusinessLogic.Services.Events;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KraiModule;
@@ -34,8 +28,7 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -201,7 +194,7 @@ public class OnboardingBaselineHttpIntegrationTests
             var mockUnitOfWork = new Mock<IUnitOfWork>();
             var mockWaitlistRepo = new Mock<IWaitlistRepository>();
             var mockMemberRepo = new Mock<IMemberRepository>();
-            var mockInvitationRepo = new Mock<IInvitationRepository>();
+            var mockInvitationRepo = new Mock<IAccountInvitationRepository>();
             var mockKurinRepo = new Mock<IKurinRepository>();
             var mockGroupRepo = new Mock<IGroupRepository>();
 
@@ -217,9 +210,9 @@ public class OnboardingBaselineHttpIntegrationTests
                 VerificationStatus = WaitlistVerificationStatus.Submitted
             };
 
-            var dummyInvitation = new Invitation
+            var dummyInvitation = new AccountInvitation
             {
-                InvitationKey = Guid.NewGuid(),
+                AccountInvitationKey = Guid.NewGuid(),
                 Token = "valid-token-123",
                 WaitlistEntryKey = dummyWaitlistEntry.WaitlistEntryKey,
                 TargetUserKey = Guid.NewGuid(),
@@ -237,7 +230,7 @@ public class OnboardingBaselineHttpIntegrationTests
                 .Callback<Member, CancellationToken>((member, _) => opened = member);
             mockMemberRepo.Setup(r => r.GetSummaryByUserKeyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Guid userKey, CancellationToken _) => opened is { } m && m.UserKey == userKey
-                    ? new MemberSummary(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, null)
+                    ? new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, null)
                     : null);
 
             mockInvitationRepo.Setup(r => r.GetByTokenAsync("valid-token-123", It.IsAny<CancellationToken>())).ReturnsAsync(dummyInvitation);
@@ -246,7 +239,7 @@ public class OnboardingBaselineHttpIntegrationTests
                 .ReturnsAsync((Guid key, CancellationToken _) => new Group("Test", Guid.NewGuid()) { GroupKey = key });
 
             mockUnitOfWork.Setup(u => u.WaitlistEntries).Returns(mockWaitlistRepo.Object);
-            mockUnitOfWork.Setup(u => u.Invitations).Returns(mockInvitationRepo.Object);
+            mockUnitOfWork.Setup(u => u.AccountInvitations).Returns(mockInvitationRepo.Object);
             mockUnitOfWork.Setup(u => u.Memberships).Returns(new Mock<IMembershipRepository>().Object);
             mockUnitOfWork.Setup(u => u.Kurins).Returns(mockKurinRepo.Object);
             mockUnitOfWork.Setup(u => u.Groups).Returns(mockGroupRepo.Object);
@@ -268,13 +261,11 @@ public class OnboardingBaselineHttpIntegrationTests
             mockUserManager.Setup(m => m.AddToRoleAsync(It.IsAny<AppUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
             mockUserManager.Setup(m => m.FindByIdAsync(It.IsAny<string>())).ReturnsAsync(new AppUser { Id = dummyInvitation.TargetUserKey.Value, Email = "test@example.com" });
             mockUserManager.Setup(m => m.AddPasswordAsync(It.IsAny<AppUser>(), It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
-            var mockMemberUnitOfWork = new Mock<IMemberUnitOfWork>();
-            mockMemberUnitOfWork.Setup(u => u.Members).Returns(mockMemberRepo.Object);
-            builder.Services.AddSingleton(mockMemberUnitOfWork.Object);
+            mockUnitOfWork.Setup(u => u.Members).Returns(mockMemberRepo.Object);
             builder.Services.AddSingleton(mockUnitOfWork.Object);
             builder.Services.AddSingleton(mockEmailService.Object);
             // A new entry tells the administrators through the bell; the host has no notification store.
-            builder.Services.AddSingleton(new Mock<INotificationService>().Object);
+            builder.Services.AddSingleton(new Mock<INotificationsModule>().Object);
             mockUserManager.Setup(m => m.GetUsersInRoleAsync(It.IsAny<string>())).ReturnsAsync(new List<AppUser>());
             // Activation answers with a session now; the factory is the part of sign-in the host does not build.
             var mockLoginResponses = new Mock<ILoginResponseService>();
@@ -284,23 +275,27 @@ public class OnboardingBaselineHttpIntegrationTests
             builder.Services.AddSingleton(mockLoginResponses.Object);
             builder.Services.AddSingleton(mockUserManager.Object);
             builder.Services.AddSingleton(TimeProvider.System);
-            builder.Services.AddSingleton(new Mock<IRefreshTokenStore>().Object);
-            builder.Services.AddSingleton(new Mock<ICalendarFeedStore>().Object);
-            builder.Services.AddSingleton(new Mock<IBackendCache>().Object);
-            builder.Services.AddSingleton(new Mock<IBlobReadLinks>().Object);
-            builder.Services.AddScoped<RefreshTokenInvalidation>();
+            builder.Services.AddSingleton(new Mock<ISessionService>().Object);
+            builder.Services.AddSingleton(new Mock<ICalendarFeedService>().Object);
+            builder.Services.AddSingleton(new Mock<IBackendCacheService>().Object);
+            builder.Services.AddSingleton(new Mock<IBlobReadLinkService>().Object);
+            builder.Services.AddScoped<RefreshTokenInvalidationService>();
             builder.Services.AddScoped<IAccountProvisioningService, AccountProvisioningService>();
-            builder.Services.AddScoped<IDomainEventPublisher, InProcessDomainEventPublisher>();
-            builder.Services.AddScoped<IMemberDirectory, MemberDirectory>();
-            builder.Services.AddScoped<IMembershipDirectory, MembershipDirectory>();
-            builder.Services.AddScoped<IKurinFounderWriter, KurinFounderWriter>();
+            builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
+            builder.Services.AddScoped<IDomainEventPublisher, DomainEventPublisherService>();
+            builder.Services.AddScoped<MemberDirectoryService>();
+            builder.Services.AddScoped<IMemberModule, ProjectK.BusinessLogic.Modules.MemberModule.MemberModule>();
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
+            builder.Services.AddScoped<IKurinFounderService, KurinFounderService>();
+            builder.Services.AddScoped<IKurinModule, ProjectK.BusinessLogic.Modules.KurinModule.KurinModule>();
+            builder.Services.AddScoped(typeof(Lazy<>), typeof(LazyService<>));
 
             builder.Services.AddMediatR(cfg =>
             {
                 cfg.RegisterServicesFromAssembly(typeof(SubmitWaitlistRegistrationCommand).Assembly);
                 cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
             });
-            builder.Services.AddValidatorsFromAssembly(typeof(SubmitWaitlistRegistrationCommand).Assembly);
+            builder.Services.AddValidatorsFromAssembly(typeof(SubmitWaitlistRegistrationCommand).Assembly, includeInternalTypes: true);
 
             builder.Services
                 .AddAuthentication(options =>

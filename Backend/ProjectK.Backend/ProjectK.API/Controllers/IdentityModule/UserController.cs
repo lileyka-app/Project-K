@@ -1,18 +1,9 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
-using ProjectK.BusinessLogic.Modules.IdentityModule;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Account;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.TileLayout;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Dtos.IdentityModule.Requests;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.IdentityModule;
 
@@ -23,30 +14,23 @@ namespace ProjectK.API.Controllers.IdentityModule;
 /// </summary>
 [Route("api/user")]
 [ApiController]
-public class UserController : ControllerBase
+public class UserController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-    public UserController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
+    /// <summary>The account role asked for is not one the system knows.</summary>
+    private const string InvalidRole = "InvalidRole";
 
-    /// <summary>
-    /// Lists every account. Administrators only.
-    /// </summary>
+    /// <summary>Lists every account. Administrators only.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
     [HttpGet("users")]
     [ProducesResponseType(typeof(IEnumerable<UserDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAllUsers()
     {
         var request = new GetAllUsersQuery();
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns the caller's own account settings.
-    /// </summary>
+    /// <summary>Returns the caller's own account settings.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [EnableRateLimiting("AccountSecurityLimit")]
     [HttpGet("me")]
@@ -59,13 +43,11 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new GetAccountSettingsQuery(userKey));
+        var response = await mediator.Send(new GetAccountSettingsQuery(userKey));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Changes the caller's own account details.
-    /// </summary>
+    /// <summary>Changes the caller's own account details.</summary>
     /// <remarks>
     /// Changing the email address does not take effect here — it is confirmed from the address itself at
     /// <see cref="ConfirmAccountEmailChange"/>.
@@ -84,13 +66,11 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new UpdateAccountProfileCommand(userKey, request.Email, request.PhoneNumber, request.CurrentPassword));
+        var response = await mediator.Send(new UpdateAccountProfileCommand(userKey, request.Email, request.PhoneNumber, request.CurrentPassword));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Completes an email change using the token sent to the new address.
-    /// </summary>
+    /// <summary>Completes an email change using the token sent to the new address.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [EnableRateLimiting("AccountSecurityLimit")]
     [HttpPost("me/email/confirm")]
@@ -105,13 +85,11 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new ConfirmAccountEmailChangeCommand(userKey, request.Email, request.Token));
+        var response = await mediator.Send(new ConfirmAccountEmailChangeCommand(userKey, request.Email, request.Token));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Changes the caller's own password, given the current one.
-    /// </summary>
+    /// <summary>Changes the caller's own password, given the current one.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [EnableRateLimiting("AccountSecurityLimit")]
     [HttpPost("me/password")]
@@ -125,13 +103,11 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new ChangeOwnPasswordCommand(userKey, request.CurrentPassword, request.NewPassword));
+        var response = await mediator.Send(new ChangeOwnPasswordCommand(userKey, request.CurrentPassword, request.NewPassword));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Replaces the caller's own second factor, given a recovery code.
-    /// </summary>
+    /// <summary>Replaces the caller's own second factor, given a recovery code.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [EnableRateLimiting("AccountSecurityLimit")]
     [HttpPost("me/mfa/reset")]
@@ -145,13 +121,11 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new ResetOwnMfaCommand(userKey, request.CurrentPassword));
+        var response = await mediator.Send(new ResetOwnMfaCommand(userKey, request.CurrentPassword));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Turns the caller's own second factor off.
-    /// </summary>
+    /// <summary>Turns the caller's own second factor off.</summary>
     /// <remarks>
     /// Refused while an office the caller holds requires it.
     /// </remarks>
@@ -168,13 +142,11 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new DisableOwnMfaCommand(userKey, request.CurrentPassword));
+        var response = await mediator.Send(new DisableOwnMfaCommand(userKey, request.CurrentPassword));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns the caller's saved dashboard layouts.
-    /// </summary>
+    /// <summary>Returns the caller's saved dashboard layouts.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("me/layouts")]
     [ProducesResponseType(typeof(IReadOnlyList<TileLayoutDto>), StatusCodes.Status200OK)]
@@ -186,13 +158,11 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new GetTileLayoutsQuery(userKey));
+        var response = await mediator.Send(new GetTileLayoutsQuery(userKey));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Saves the caller's layout for one board.
-    /// </summary>
+    /// <summary>Saves the caller's layout for one board.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("me/layouts/{boardKey}")]
     [ProducesResponseType(typeof(TileLayoutDto), StatusCodes.Status200OK)]
@@ -207,13 +177,11 @@ public class UserController : ControllerBase
 
         var tileKeys = request.TileKeys ?? new List<string>();
         var hiddenKeys = request.HiddenTileKeys ?? new List<string>();
-        var response = await _mediator.Send(new SaveTileLayoutCommand(userKey, boardKey, tileKeys, hiddenKeys, request.SchemaVersion));
+        var response = await mediator.Send(new SaveTileLayoutCommand(userKey, boardKey, tileKeys, hiddenKeys, request.SchemaVersion));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Discards the caller's layout for one board, restoring the default.
-    /// </summary>
+    /// <summary>Discards the caller's layout for one board, restoring the default.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("me/layouts/{boardKey}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -225,13 +193,11 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new ResetTileLayoutCommand(userKey, boardKey));
+        var response = await mediator.Send(new ResetTileLayoutCommand(userKey, boardKey));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Clears somebody else's second factor so they can enrol again.
-    /// </summary>
+    /// <summary>Clears somebody else's second factor so they can enrol again.</summary>
     /// <remarks>
     /// For the case the recovery codes are gone too. Refused when the account holds an office that requires
     /// the second factor, so the requirement cannot be lifted by asking for help.
@@ -243,7 +209,7 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ResetUserMfa(Guid userId)
     {
-        var response = await _mediator.Send(new ResetUserMfaCommand(userId));
+        var response = await mediator.Send(new ResetUserMfaCommand(userId));
         return response.ToActionResult(this);
     }
 
@@ -261,26 +227,22 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SuspendUser(Guid userId)
     {
-        var response = await _mediator.Send(new SuspendUserCommand(userId));
+        var response = await mediator.Send(new SuspendUserCommand(userId));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Lets a suspended account sign in again. Administrators only.
-    /// </summary>
+    /// <summary>Lets a suspended account sign in again. Administrators only.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
     [HttpPost("{userId:guid}/restore")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RestoreUser(Guid userId)
     {
-        var response = await _mediator.Send(new RestoreUserCommand(userId));
+        var response = await mediator.Send(new RestoreUserCommand(userId));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Deletes an account. Administrators only.
-    /// </summary>
+    /// <summary>Deletes an account. Administrators only.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
     [HttpDelete("{userId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -288,13 +250,11 @@ public class UserController : ControllerBase
     public async Task<IActionResult> DeleteUser(Guid userId)
     {
         var request = new DeleteUserCommand(userId);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Changes an account's role.
-    /// </summary>
+    /// <summary>Changes an account's role.</summary>
     /// <remarks>
     /// Only the account-level distinction between an administrator and everyone else. What a person may do
     /// inside a kurin follows from the offices they hold, which are changed through the leadership
@@ -309,11 +269,11 @@ public class UserController : ControllerBase
     {
         if (!Enum.IsDefined(newRole))
         {
-            return this.Failure(ResultType.BadRequest, IdentityErrors.InvalidRole, "Unknown user role.");
+            return this.Failure(ResultType.BadRequest, InvalidRole, "Unknown user role.");
         }
 
         var request = new ChangeUserRoleCommand(userId, newRole);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 }

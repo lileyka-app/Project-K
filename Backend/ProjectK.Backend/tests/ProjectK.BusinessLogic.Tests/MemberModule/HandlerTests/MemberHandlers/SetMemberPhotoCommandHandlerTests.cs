@@ -1,22 +1,16 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.Shared;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
 public class SetMemberPhotoCommandHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _uowMock = new();
+    private readonly Mock<IUnitOfWork> _uowMock = new();
     private readonly Mock<IMemberRepository> _memberRepoMock = new();
     private readonly Mock<IPhotoService> _photoServiceMock = new();
     private readonly SetMemberPhotoCommandHandler _handler;
@@ -58,7 +52,7 @@ public class SetMemberPhotoCommandHandlerTests
 
         _photoServiceMock
             .Setup(p => p.UploadPhotoAsync(It.IsAny<Stream>(), "new.png", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("new.png", "TEST_URL"));
+            .ReturnsAsync(new PhotoUploadModel("new.png", "TEST_URL"));
 
         var result = await _handler.Handle(
             new SetMemberPhotoCommand(member.MemberKey, content, "new.png", Remove: false),
@@ -71,8 +65,8 @@ public class SetMemberPhotoCommandHandlerTests
 
         // That it changed, never where it is stored.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Member);
-        entry.Action.Should().Be(AuditActionNames.Member.PhotoChanged);
+        entry.Area.Should().Be(JournalArea.Member);
+        entry.Action.Should().Be(JournalActionRules.Member.PhotoChanged);
         entry.SubjectMemberKey.Should().Be(member.MemberKey);
         entry.SubjectLabel.Should().Be("A B");
         entry.Changes.Should().BeEmpty();
@@ -87,14 +81,14 @@ public class SetMemberPhotoCommandHandlerTests
 
         _photoServiceMock
             .Setup(p => p.UploadPhotoAsync(It.IsAny<Stream>(), "new.png", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("new.png", "TEST_URL"));
+            .ReturnsAsync(new PhotoUploadModel("new.png", "TEST_URL"));
 
         await _handler.Handle(
             new SetMemberPhotoCommand(member.MemberKey, content, "new.png", Remove: false),
             CancellationToken.None);
 
         member.ProfileVerificationStatus.Should().Be(MemberProfileVerificationStatus.VerifiedStale);
-        _journal.Entries.Single().Changes.Should().Equal(new AuditChange("profileVerification", "VerifiedCurrent", "VerifiedStale"));
+        _journal.Entries.Single().Changes.Should().Equal(new JournalChangeDto("profileVerification", "VerifiedCurrent", "VerifiedStale"));
     }
 
     [Fact]
@@ -109,7 +103,7 @@ public class SetMemberPhotoCommandHandlerTests
         result.Type.Should().Be(ResultType.Success);
         member.ProfilePhotoBlobName.Should().BeNull();
         _photoServiceMock.Verify(p => p.DeletePhotoAsync("old.png", It.IsAny<CancellationToken>()), Times.Once);
-        _journal.Entries.Single().Action.Should().Be(AuditActionNames.Member.PhotoRemoved);
+        _journal.Entries.Single().Action.Should().Be(JournalActionRules.Member.PhotoRemoved);
     }
 
     [Fact]

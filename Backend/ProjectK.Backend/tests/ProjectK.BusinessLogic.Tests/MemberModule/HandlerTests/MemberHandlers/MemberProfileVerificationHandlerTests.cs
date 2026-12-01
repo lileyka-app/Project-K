@@ -1,20 +1,11 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
-using ProjectK.Common.Entities.KurinModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 using MentorAssignmentEntity = ProjectK.Common.Entities.KurinModule.MentorAssignment;
 
@@ -22,7 +13,6 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
 public class MemberProfileVerificationHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _uowMock;
     private readonly Mock<IMemberRepository> _memberRepoMock;
     private readonly Mock<IUnitOfWork> _kurinDataMock = new();
     private readonly Mock<IMembershipRepository> _membershipsMock = new();
@@ -38,8 +28,7 @@ public class MemberProfileVerificationHandlerTests
     {
         _memberRepoMock = new Mock<IMemberRepository>();
         _mentorAssignmentRepoMock = new Mock<IMentorAssignmentRepository>();
-        _uowMock = new Mock<IMemberUnitOfWork>();
-        _uowMock.SetupGet(x => x.Members).Returns(_memberRepoMock.Object);
+        _kurinDataMock.SetupGet(x => x.Members).Returns(_memberRepoMock.Object);
 
         _currentUserContextMock = new Mock<ICurrentUserContext>();
         _journal = new JournalRecorder(_currentUserContextMock.Object);
@@ -55,14 +44,12 @@ public class MemberProfileVerificationHandlerTests
             .Setup(x => x.GetActiveForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
         _service = new MemberProfileVerificationService(
-            _uowMock.Object,
             _currentUserContextMock.Object,
             _eventsMock.Object,
             FakeBlobReadLinks.Instance,
             UnitOfWorks.WithScopes(_scopeReaderMock.Object, _kurinDataMock),
-            FieldAccess.SeesEverything(),
+            IdentityDoor.Over(FieldAccess.SeesEverything(), scopes: ScopeFacts.Reader(_scopeReaderMock.Object)),
             _journal.Audit,
-            ScopeFacts.Reader(_scopeReaderMock.Object),
             KurinDirectories.WithoutOffices());
     }
 
@@ -75,7 +62,7 @@ public class MemberProfileVerificationHandlerTests
 
         SetupCurrentUser(actorUserKey, kurinKey, "KV.Zvyazkovyi");
         SetupMember(member);
-        _uowMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        _kurinDataMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var handler = new VerifyMemberProfileCommandHandler(_service);
         var result = await handler.Handle(
@@ -90,16 +77,16 @@ public class MemberProfileVerificationHandlerTests
         result.Data!.ProfileVerificationStatus.Should().Be(MemberProfileVerificationStatus.VerifiedCurrent);
 
         _memberRepoMock.Verify(x => x.Update(member, It.IsAny<CancellationToken>()), Times.Once);
-        _uowMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Member);
-        entry.Action.Should().Be(AuditActionNames.Member.ProfileVerified);
+        entry.Area.Should().Be(JournalArea.Member);
+        entry.Action.Should().Be(JournalActionRules.Member.ProfileVerified);
         entry.KurinKey.Should().Be(kurinKey);
         entry.SubjectMemberKey.Should().Be(member.MemberKey);
         entry.SubjectLabel.Should().Be("Ivan Petrenko");
         entry.Note.Should().Be("checked");
-        entry.Changes.Should().Equal(new AuditChange("profileVerification", "Unverified", "VerifiedCurrent"));
+        entry.Changes.Should().Equal(new JournalChangeDto("profileVerification", "Unverified", "VerifiedCurrent"));
     }
 
     [Fact]
@@ -113,7 +100,7 @@ public class MemberProfileVerificationHandlerTests
 
         SetupCurrentUser(actorUserKey, kurinKey, "KV.Zvyazkovyi");
         SetupMember(member);
-        _uowMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        _kurinDataMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var result = await _service.VerifyAsync(member.MemberKey, null, CancellationToken.None);
 
@@ -142,7 +129,7 @@ public class MemberProfileVerificationHandlerTests
         result.Type.Should().Be(ResultType.BadRequest);
         result.ErrorCode.Should().Be("ProfileVerificationDisabled");
         _memberRepoMock.Verify(x => x.Update(It.IsAny<Member>(), It.IsAny<CancellationToken>()), Times.Never);
-        _uowMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -162,7 +149,7 @@ public class MemberProfileVerificationHandlerTests
 
         result.Type.Should().Be(ResultType.Forbidden);
         _memberRepoMock.Verify(x => x.Update(It.IsAny<Member>(), It.IsAny<CancellationToken>()), Times.Never);
-        _uowMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -178,7 +165,7 @@ public class MemberProfileVerificationHandlerTests
 
         SetupCurrentUser(actorUserKey, kurinKey, "KV.Zvyazkovyi");
         SetupMember(member);
-        _uowMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        _kurinDataMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var handler = new ResetMemberProfileVerificationCommandHandler(_service);
         var result = await handler.Handle(
@@ -192,8 +179,8 @@ public class MemberProfileVerificationHandlerTests
         member.ProfileVerificationNote.Should().BeNull();
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Member.VerificationReset);
-        entry.Changes.Should().Equal(new AuditChange("profileVerification", "VerifiedCurrent", "Unverified"));
+        entry.Action.Should().Be(JournalActionRules.Member.VerificationReset);
+        entry.Changes.Should().Equal(new JournalChangeDto("profileVerification", "VerifiedCurrent", "Unverified"));
 
         await handler.Handle(new ResetMemberProfileVerificationCommand(member.MemberKey), CancellationToken.None);
         _journal.Entries.Should().ContainSingle("resetting an unverified profile changes nothing");
@@ -216,7 +203,7 @@ public class MemberProfileVerificationHandlerTests
             {
                 new() { MentorUserKey = mentorUserKey, GroupKey = groupKey, AssignedAtUtc = DateTime.UtcNow.AddDays(-1) }
             });
-        _uowMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        _kurinDataMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var result = await _service.VerifyAsync(member.MemberKey, null, CancellationToken.None);
 
@@ -243,7 +230,7 @@ public class MemberProfileVerificationHandlerTests
 
         result.Type.Should().Be(ResultType.Forbidden);
         _memberRepoMock.Verify(x => x.Update(It.IsAny<Member>(), It.IsAny<CancellationToken>()), Times.Never);
-        _uowMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private void SetupCurrentUser(Guid userKey, Guid kurinKey, string role)

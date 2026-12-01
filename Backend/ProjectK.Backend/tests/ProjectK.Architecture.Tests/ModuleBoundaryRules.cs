@@ -1,6 +1,4 @@
-using System.Text.RegularExpressions;
 using ArchUnitNET.Domain;
-using FluentAssertions;
 
 namespace ProjectK.Architecture.Tests;
 
@@ -107,6 +105,34 @@ public class ModuleBoundaryRules
             offenders,
             NavigatesIntoAnotherModule,
             $"Entities that navigate into another module's entity; hold its key and configure HasOne<T>() with the same key and delete rule ({Boundaries}):");
+    }
+
+    private static readonly Regex ContractNamespace = new(
+        @"^ProjectK\.Common\.Contracts\.(?<module>\w+)$", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// A module's tables are its own. Since one <c>IUnitOfWork</c> hands out every repository, this is
+    /// what keeps a module from reading or writing another's: a type in <c>Modules.&lt;A&gt;</c> may not
+    /// touch an <c>I…Repository</c> from <c>Common/Contracts/&lt;B&gt;/</c>. Read from IL, so the baseline
+    /// is a subset — a new crossing fails, a fixed one is struck by hand.
+    /// </summary>
+    [Fact]
+    public void Modules_ShouldUseOnlyTheirOwnRepositories()
+    {
+        var crossings = ProjectKArchitecture.Loaded.Types
+            .Select(type => (type, from: ModuleOf(type)))
+            .Where(pair => pair.from is not null)
+            .SelectMany(pair => pair.type.Dependencies
+                .Select(dependency => dependency.Target)
+                .Where(target => target.Name.StartsWith('I') && target.Name.EndsWith("Repository", StringComparison.Ordinal))
+                .Select(target => (target.Name, to: ContractNamespace.Match(target.Namespace?.FullName ?? "")))
+                .Where(target => target.to.Success && target.to.Groups["module"].Value is var to && to != pair.from && to != "Shared")
+                .Select(target => $"{TopLevel(pair.type.FullName)} -> {target.Name}"));
+
+        Baseline.HoldSubsetFile(
+            crossings,
+            "ModuleRepositories",
+            $"Modules that reach another module's repository; ask it through its I…Directory instead ({Boundaries}):");
     }
 
     private static Type NavigatedType(Type type) =>

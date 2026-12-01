@@ -1,0 +1,282 @@
+using Microsoft.AspNetCore.Identity;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Features;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
+using ProjectK.Common.Contracts.KraiModule;
+using ProjectK.Common.Contracts.NotificationsModule;
+using ProjectK.Common.Dtos.AgendaModule;
+using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Entities.IdentityModule;
+using ProjectK.Common.Enums.AgendaModule;
+using ProjectK.Common.Enums.KurinModule;
+using ProjectK.Common.Enums.MemberModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.AgendaModule;
+
+namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
+
+/// <summary>One task as the viewer sees it — what the dialog re-reads after a part moves.</summary>
+public sealed record GetAgendaItemQuery(Guid AgendaItemKey) : IRequest<ServiceResult<AgendaItemDto>>;
+
+internal sealed class GetAgendaItemQueryHandler(
+    IUnitOfWork uow,
+    IAgendaAccessService access,
+    ICurrentUserContext currentUser,
+    AgendaNameService names,
+    AgendaRosterService roster)
+    : IRequestHandler<GetAgendaItemQuery, ServiceResult<AgendaItemDto>>
+{
+    private readonly AgendaRosterService _roster = roster;
+
+    public async Task<ServiceResult<AgendaItemDto>> Handle(GetAgendaItemQuery request, CancellationToken cancellationToken)
+    {
+        var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
+        if (item is null || item.KurinKey != currentUser.KurinKey)
+        {
+            return AgendaErrors.NotFound();
+        }
+
+        var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
+        // Not found rather than forbidden: an item one may not see is not confirmed to exist.
+        if (!AgendaAccessService.IsVisibleTo(item, viewer))
+        {
+            return AgendaErrors.NotFound();
+        }
+
+        var lookups = await names.LoadAsync(item.KurinKey, [item], cancellationToken);
+        var roster = await _roster.LoadAsync(lookups.MemberGroups, [item], cancellationToken);
+        var userNames = await names.ResolveAsync(lookups.CreatorNames, [item], cancellationToken);
+
+        return AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, userNames, lookups.TargetLabels, lookups.Categories, roster);
+    }
+}
+
+/// <summary>
+/// Calendar feed: dated items in the window that the current user may see. With
+/// <see cref="IncludeKurinSchedules"/> («Графіки гуртків») it also carries every event of a group
+/// marked «графік куреня», as <see cref="AgendaAudience.Schedule"/>; without it those are left out
+/// for everyone, whole-kurin viewers too, so the switch means the same to all.
+/// </summary>
+public sealed record GetAgendaItemsQuery(Guid KurinKey, DateTime? FromUtc, DateTime? ToUtc, bool IncludeKurinSchedules = false)
+    : IRequest<ServiceResult<IEnumerable<AgendaItemDto>>>;
+
+internal sealed class GetAgendaItemsQueryHandler(
+    IUnitOfWork uow,
+    IAgendaAccessService access,
+    TimeProvider timeProvider,
+    IKraiModule profiles,
+    AgendaNameService names,
+    AgendaRosterService roster)
+    : IRequestHandler<GetAgendaItemsQuery, ServiceResult<IEnumerable<AgendaItemDto>>>
+{
+    private readonly AgendaRosterService _roster = roster;
+
+    public async Task<ServiceResult<IEnumerable<AgendaItemDto>>> Handle(GetAgendaItemsQuery request, CancellationToken cancellationToken)
+    {
+        var viewer = await access.BuildViewerAsync(request.KurinKey, cancellationToken);
+
+        var items = (await uow.AgendaItems.GetForViewerAsync(
+            viewer.ToScope(),
+            request.FromUtc,
+            request.ToUtc,
+            onlyDated: true,
+            kind: null,
+            cancellationToken,
+            includeKurinSchedules: request.IncludeKurinSchedules)).ToList();
+
+        var lookups = await names.LoadAsync(request.KurinKey, items, cancellationToken);
+        var creatorNames = await names.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
+        var roster = await _roster.LoadAsync(lookups.MemberGroups, items, cancellationToken);
+
+        // Recurring items are expanded into one row per occurrence inside the query window; one-offs pass
+        // through unchanged. A missing window is bounded so an open-ended series can't expand forever.
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var windowFrom = request.FromUtc ?? now.AddMonths(-6);
+        var windowTo = request.ToUtc ?? now.AddMonths(12);
+        var zone = await profiles.ForKurinAsync(request.KurinKey, cancellationToken);
+
+        var responses = items
+            .SelectMany(item => item.RecurrenceFrequency == RecurrenceFrequency.None
+                ? new[] { AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, creatorNames, lookups.TargetLabels, lookups.Categories, roster) }
+                : AgendaRecurrenceRules.Expand(item, windowFrom, windowTo, zone)
+                    .Select(occ => AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, creatorNames, lookups.TargetLabels, lookups.Categories, roster, occ.StartUtc, occ.EndUtc)))
+            .Where(r => request.IncludeKurinSchedules || r.Audience != AgendaAudience.Schedule)
+            .OrderBy(r => r.StartUtc)
+            .ToList();
+
+        return responses;
+    }
+}
+
+/// <summary>
+/// Who answered one occurrence of an event's invitation, with confirmed/waitlist ranking and the
+/// caller's own choice. <paramref name="OccurrenceStartUtc"/> is null for a one-off event.
+/// </summary>
+public sealed record GetAgendaResponsesQuery(Guid AgendaItemKey, DateTime? OccurrenceStartUtc) : IRequest<ServiceResult<AgendaResponsesDto>>;
+
+internal sealed class GetAgendaResponsesQueryHandler(
+    IUnitOfWork uow,
+    IKurinModule memberships,
+    IAgendaAccessService access,
+    ICurrentUserContext currentUser,
+    IKraiModule profiles)
+    : IRequestHandler<GetAgendaResponsesQuery, ServiceResult<AgendaResponsesDto>>
+{
+    public async Task<ServiceResult<AgendaResponsesDto>> Handle(GetAgendaResponsesQuery request, CancellationToken cancellationToken)
+    {
+        var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
+        if (item is null)
+        {
+            return AgendaErrors.NotFound();
+        }
+
+        if (item.Kind != AgendaItemKind.Event)
+        {
+            return ServiceResult.BadRequest(AgendaErrors.AgendaNotEvent, "Only events accept RSVPs.");
+        }
+
+        // Bind to the caller's kurin scope: CanSeeWholeKurin is role-derived, so without this a manager of
+        // one kurin could read another kurin's event RSVPs by key.
+        if (item.KurinKey != currentUser.KurinKey)
+        {
+            return AgendaErrors.OtherKurin();
+        }
+
+        var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
+        if (!AgendaAccessService.IsVisibleTo(item, viewer))
+        {
+            return ServiceResult.Forbidden(AgendaErrors.AgendaNotVisible, "You cannot view this event.");
+        }
+
+        var zone = await profiles.ForKurinAsync(item.KurinKey, cancellationToken);
+        if (!AgendaRecurrenceRules.TryResolveKey(item, request.OccurrenceStartUtc, zone, out var occurrenceKey))
+        {
+            return ServiceResult.BadRequest(AgendaErrors.AgendaNotOccurrence, "The event has no occurrence starting at that time.");
+        }
+
+        var responses = await uow.AgendaResponses.GetForItemAsync(item.AgendaItemKey, occurrenceKey, cancellationToken);
+        var names = AgendaNameRules.FromMembers((await memberships.GetMembersInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
+
+        int? capacity = null;
+        var waitlistEnabled = false;
+        if (item.AgendaCategoryKey.HasValue)
+        {
+            var category = await uow.AgendaCategories.GetByKeyAsync(item.AgendaCategoryKey.Value, cancellationToken);
+            capacity = category?.Capacity;
+            waitlistEnabled = category?.WaitlistEnabled ?? false;
+        }
+
+        var picture = AgendaResponseRules.Project(item.AgendaItemKey, occurrenceKey, responses, capacity, waitlistEnabled, names, currentUser.UserId);
+        return picture;
+    }
+}
+
+/// <summary>The "Assign for" tree, trimmed to what the current user is allowed to target.</summary>
+public sealed record GetAssignTargetsQuery(Guid KurinKey)
+    : IRequest<ServiceResult<AgendaAssignTargetsDto>>;
+
+internal sealed class GetAssignTargetsQueryHandler(IKurinModule memberships, IAgendaAccessService access)
+    : IRequestHandler<GetAssignTargetsQuery, ServiceResult<AgendaAssignTargetsDto>>
+{
+    public async Task<ServiceResult<AgendaAssignTargetsDto>> Handle(GetAssignTargetsQuery request, CancellationToken cancellationToken)
+    {
+        // The same reach the create handler checks target by target, worked out once for the tree,
+        // so the tree never offers what a save would refuse.
+        var reach = await access.GetAssignScopeAsync(request.KurinKey, cancellationToken);
+        if (!reach.CanAuthor)
+        {
+            return ServiceResult.Forbidden(
+                AgendaErrors.AgendaAuthorForbidden, "The kurin's policy lets this user assign nothing.");
+        }
+
+        var groupNames = await memberships.GetGroupNamesAsync(request.KurinKey, cancellationToken);
+        var members = await memberships.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
+
+        var leaderships = await memberships.GetLeadershipsInKurinAsync(request.KurinKey, cancellationToken);
+        var groupLeaderships = leaderships
+            .Where(l => l.Type == LeadershipType.Group && l.GroupKey.HasValue)
+            .GroupBy(l => l.GroupKey!.Value)
+            .ToDictionary(g => g.Key, g => g.First());
+
+        // People in no гурток are picked one by one: the КВ's under the КВ, everyone else on their own.
+        // In a senior kurin, with no гуртки at all, that is the whole kurin.
+        AgendaMemberTargetDto Person(KurinMemberModel m) => new()
+        {
+            MemberKey = m.MemberKey,
+            FullName = m.Person.FullName,
+            CanTarget = reach.ReachesMember(m.GroupKey, m.UserKey)
+        };
+        var unplaced = members.Where(m => m.GroupKey is null).OrderBy(m => m.Person.LastName).ToList();
+        var kv = leaderships.FirstOrDefault(l => l.Type == LeadershipType.KV);
+        var kvMembers = kv is null
+            ? new HashSet<Guid>()
+            : (await memberships.GetHolderMemberKeysAsync([kv.LeadershipKey], cancellationToken)).GetValueOrDefault(kv.LeadershipKey, []).ToHashSet();
+
+        var kurinLeaderships = leaderships
+            .Where(l => l.Type is LeadershipType.KV or LeadershipType.Kurin)
+            .OrderBy(l => l.Type)
+            .Select(l => new AgendaLeadershipTargetDto
+            {
+                LeadershipKey = l.LeadershipKey,
+                Label = AgendaNameRules.LabelFor(l.Type, l.GroupKey, groupNames),
+                CanTarget = reach.ReachesProvid(null),
+                Members = l.Type == LeadershipType.KV
+                    ? unplaced.Where(m => kvMembers.Contains(m.MemberKey)).Select(Person).ToList()
+                    : []
+            })
+            .ToList();
+
+        var groupTargets = groupNames
+            .Select(g => (GroupKey: g.Key, Name: g.Value))
+            .OrderBy(g => g.Name)
+            .Select(g => new AgendaGroupTargetDto
+            {
+                GroupKey = g.GroupKey,
+                Name = g.Name,
+                CanTargetGroup = reach.ReachesGroup(g.GroupKey),
+                Leadership = groupLeaderships.TryGetValue(g.GroupKey, out var office)
+                    ? new AgendaLeadershipTargetDto
+                    {
+                        LeadershipKey = office.LeadershipKey,
+                        Label = AgendaNameRules.LabelFor(office.Type, office.GroupKey, groupNames),
+                        CanTarget = reach.ReachesProvid(g.GroupKey),
+                        Members = []
+                    }
+                    : null,
+                Members = members
+                    .Where(m => m.GroupKey == g.GroupKey)
+                    .OrderBy(m => m.Person.LastName)
+                    .Select(m => new AgendaMemberTargetDto
+                    {
+                        MemberKey = m.MemberKey,
+                        FullName = m.Person.FullName,
+                        CanTarget = reach.ReachesMember(m.GroupKey, m.UserKey)
+                    })
+                    .ToList()
+            })
+            .Where(g => g.CanTargetGroup || g.Leadership?.CanTarget == true || g.Members.Any(m => m.CanTarget))
+            .ToList();
+
+        // Tags are offered only while the kurin uses them; an item aimed at one earlier keeps it.
+        var tagTargets = new List<AgendaTagTargetDto>();
+        if (reach.ReachesTags && await memberships.IsEnabledAsync(request.KurinKey, cancellationToken))
+        {
+            tagTargets = (await memberships.GetTagsAsync(request.KurinKey, cancellationToken))
+                .Select(tag => new AgendaTagTargetDto { KurinTagKey = tag.KurinTagKey, Name = tag.Name, ColorHex = tag.ColorHex })
+                .ToList();
+        }
+
+        var response = new AgendaAssignTargetsDto
+        {
+            CanTargetKurin = reach.ReachesKurin,
+            KurinKey = request.KurinKey,
+            KurinLabel = AgendaNameRules.KurinLabel,
+            KurinLeaderships = kurinLeaderships,
+            Groups = groupTargets,
+            UnplacedMembers = unplaced.Where(m => !kvMembers.Contains(m.MemberKey)).Select(Person).Where(p => p.CanTarget).ToList(),
+            Tags = tagTargets
+        };
+
+        return response;
+    }
+}

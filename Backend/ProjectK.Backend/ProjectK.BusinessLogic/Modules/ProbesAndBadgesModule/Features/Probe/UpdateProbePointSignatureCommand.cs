@@ -1,18 +1,13 @@
-using MediatR;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
@@ -35,31 +30,30 @@ public sealed class UpdateProbePointSignatureCommand : IRequest<ServiceResult<Pr
     public string? Note { get; }
 }
 
-public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<UpdateProbePointSignatureCommand, ServiceResult<ProbeProgressDto>>
+internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<UpdateProbePointSignatureCommand, ServiceResult<ProbeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IKurinModule _kurin;
     private readonly ICurrentMember _actors;
-    private readonly IKurinAudit _audit;
+    private readonly IJournalModule _audit;
     private readonly IKurinJournalRepository _journal;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IMemberProbeLine _line;
+    private readonly IProbeCatalogService _probes;
+    private readonly IMemberProbeSequenceService _line;
 
     public UpdateProbePointSignatureCommandHandler(
         IUnitOfWork unitOfWork,
-        IMembershipDirectory memberships,
+        IKurinModule memberships,
         ICurrentMember actors,
-        IKurinAudit audit,
-        IAuditUnitOfWork journal,
-        IProbesCatalogReader probes,
-        IMemberProbeLine line)
+        IJournalModule audit,
+        IProbeCatalogService probes,
+        IMemberProbeSequenceService line)
     {
         _line = line;
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
+        _kurin = memberships;
         _actors = actors;
         _audit = audit;
-        _journal = journal.KurinJournal;
+        _journal = unitOfWork.KurinJournal;
         _probes = probes;
     }
 
@@ -67,16 +61,16 @@ public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<Up
     {
         if (string.IsNullOrWhiteSpace(request.ProbeId) || string.IsNullOrWhiteSpace(request.PointId))
         {
-            return ServiceResult<ProbeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.ProbePointRequired, "A probe id and a point id are required.");
+            return ServiceResult.BadRequest(ProbesAndBadgesErrors.ProbePointRequired, "A probe id and a point id are required.");
         }
 
         var normalizedProbeId = request.ProbeId.Trim();
         var normalizedPointId = request.PointId.Trim();
 
-        var memberKurinKey = (await _memberships.FindInYouthKurinAsync(request.MemberKey, cancellationToken))?.KurinKey;
+        var memberKurinKey = (await _kurin.FindInYouthKurinAsync(request.MemberKey, cancellationToken))?.KurinKey;
         if (memberKurinKey is null)
         {
-            return ServiceResult<ProbeProgressDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
         }
 
         var pointProgress = await _unitOfWork.ProbePointProgresses
@@ -88,13 +82,13 @@ public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<Up
         // The first signature starts a probe, and a probe starts only in its turn.
         if (request.IsSigned
             && (probeProgress is null || probeProgress.Status == ProbeProgressStatus.NotStarted)
-            && ProbeStartRules.Of<ProbeProgressDto>(
+            && ProbeSequenceRules.Of<ProbeProgressDto>(
                 await _line.CanStartAsync(request.MemberKey, normalizedProbeId, cancellationToken)) is { } refusal)
         {
             return refusal;
         }
 
-        var actor = await _actors.ActorAsync(cancellationToken);
+        var actor = await _actors.AuthorAsync(cancellationToken);
         var actorName = actor.Name;
         var now = DateTime.UtcNow;
         var pointUpdateContext = new PointSignatureUpdateContext(
@@ -140,7 +134,7 @@ public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<Up
             var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
             if (changes <= 0)
             {
-                return ServiceResult<ProbeProgressDto>.Failure(ResultType.InternalServerError, ProbesAndBadgesErrors.NotSaved, "The signature was not saved.");
+                return ServiceResult.InternalServerError(ProbesAndBadgesErrors.NotSaved, "The signature was not saved.");
             }
         }
 
@@ -153,13 +147,11 @@ public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<Up
                 memberKurinKey.Value,
                 normalizedProbeId,
                 latestPointSignatures);
-            return new ServiceResult<ProbeProgressDto>(ResultType.Success, notStarted);
+            return notStarted;
         }
 
         var journal = await _journal.GetForSubjectsAsync([probeProgress.ProbeProgressKey], cancellationToken);
-        return new ServiceResult<ProbeProgressDto>(
-            ResultType.Success,
-            ProbeMapping.ToDto(probeProgress, journal, latestPointSignatures));
+        return ProbeMapping.ToDto(probeProgress, journal, latestPointSignatures);
     }
 
     /// <summary>
@@ -179,21 +171,21 @@ public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<Up
         var probeId = request.ProbeId.Trim();
         var pointId = request.PointId.Trim();
         var subjectKey = probeProgress?.ProbeProgressKey ?? pointProgress?.ProbePointProgressKey ?? Guid.Empty;
-        var probeLabel = ProgressAuditNames.Probe(_probes, probeId);
+        var probeLabel = ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId);
 
         if (pointChanged)
         {
-            var pointLabel = ProgressAuditNames.ProbePoint(_probes, probeId, pointId);
+            var pointLabel = ProgressJournalRules.ProbePoint(_probes.GetGroupedProbeById(probeId), pointId);
             await _audit.RecordAsync(
-                new AuditRecord(
-                    AuditArea.Probe,
-                    request.IsSigned ? AuditActionNames.Probe.PointSigned : AuditActionNames.Probe.PointUnsigned,
+                new KurinJournalEntryModel(
+                    JournalArea.Probe,
+                    request.IsSigned ? JournalActionRules.Probe.PointSigned : JournalActionRules.Probe.PointUnsigned,
                     subjectKey,
                     probeLabel,
                     request.MemberKey,
                     request.IsSigned
-                        ? AuditChangeRules.Added(("point", pointLabel))
-                        : AuditChangeRules.Removed(("point", pointLabel)),
+                        ? JournalChangeRules.Added(("point", pointLabel))
+                        : JournalChangeRules.Removed(("point", pointLabel)),
                     request.Note),
                 cancellationToken);
         }
@@ -201,13 +193,13 @@ public sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<Up
         if (pointWasUnsigned && statusBefore is { } before && IsCompletedOrVerified(before) && probeProgress is not null)
         {
             await _audit.RecordAsync(
-                new AuditRecord(
-                    AuditArea.Probe,
-                    AuditActionNames.Probe.Reopened,
+                new KurinJournalEntryModel(
+                    JournalArea.Probe,
+                    JournalActionRules.Probe.Reopened,
                     subjectKey,
                     probeLabel,
                     request.MemberKey,
-                    AuditChangeRules.Of(("status", before, probeProgress.Status))),
+                    JournalChangeRules.Of(("status", before, probeProgress.Status))),
                 cancellationToken);
         }
     }

@@ -1,5 +1,4 @@
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
 
 namespace ProjectK.BusinessLogic.Modules.KraiModule;
 
@@ -7,7 +6,7 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule;
 /// The codes a край or profile request fails with. The admin page words them itself
 /// (<c>KRAI_ERROR_TEXT</c>); the message is for developers.
 /// </summary>
-public static class KraiErrors
+internal static class KraiErrors
 {
     /// <summary>A край code is 2 to 8 lowercase latin letters.</summary>
     public const string InvalidKraiCode = "InvalidKraiCode";
@@ -34,6 +33,6 @@ public static class KraiErrors
     /// <summary>The database took none of the change.</summary>
     public const string NotSaved = "KraiNotSaved";
 
-    public static ServiceResult<T> NotFound<T>() =>
-        ServiceResult<T>.Failure(ResultType.NotFound, KraiNotFound, "Krai not found.");
+    public static ServiceResult.Failure NotFound() =>
+        ServiceResult.NotFound(KraiNotFound, "Krai not found.");
 }

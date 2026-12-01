@@ -1,18 +1,10 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
-using ProjectK.API.Filters;
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Dtos.KurinModule.Requests;
-using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.API.Controllers.KurinModule;
 
@@ -22,15 +14,8 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// </summary>
 [Route("api/kurin/{kurinKey:guid}")]
 [ApiController]
-public class KurinSettingsController : ControllerBase
+public class KurinSettingsController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KurinSettingsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// The card fields the kurin may leave off: what its край makes optional or adds without
     /// requiring. Each says whether the kurin hides it.
@@ -42,7 +27,7 @@ public class KurinSettingsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetCardFields(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetKurinCardFieldsQuery(kurinKey));
+        var response = await mediator.Send(new GetKurinCardFieldsQuery(kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -54,13 +39,11 @@ public class KurinSettingsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetCardFields(Guid kurinKey, [FromBody] SetKurinCardFieldsRequest body)
     {
-        var response = await _mediator.Send(new SetKurinCardFieldsCommand(kurinKey, body.Hidden ?? []));
+        var response = await mediator.Send(new SetKurinCardFieldsCommand(kurinKey, body.Hidden ?? []));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Every гурток's edition of the probe programme, for the kurin's settings.
-    /// </summary>
+    /// <summary>Every гурток's edition of the probe programme, for the kurin's settings.</summary>
     /// <remarks>
     /// Carries the editions the catalogue offers the kurin's край and, per гурток, each youth's
     /// standing: a closed probe past the first holds them to its edition, one only under way moves
@@ -74,7 +57,7 @@ public class KurinSettingsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetProbeEditions(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetKurinProbeEditionsQuery(kurinKey), cancellationToken);
+        var response = await mediator.Send(new GetKurinProbeEditionsQuery(kurinKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -85,7 +68,7 @@ public class KurinSettingsController : ControllerBase
     [ProducesResponseType(typeof(KurinCardSharingDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetCardSharing(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetKurinCardSharingQuery(kurinKey), cancellationToken);
+        var response = await mediator.Send(new GetKurinCardSharingQuery(kurinKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -96,7 +79,7 @@ public class KurinSettingsController : ControllerBase
     [ProducesResponseType(typeof(KurinCardSharingDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> SetCardSharing(Guid kurinKey, [FromBody] SetKurinCardSharingRequest body, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(
+        var response = await mediator.Send(
             new SetKurinCardSharingCommand(kurinKey, body.MinorsMayShare, body.MinorFields, body.MinorsMayLink), cancellationToken);
         return response.ToActionResult(this);
     }
@@ -112,7 +95,7 @@ public class KurinSettingsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetAccessPolicy(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetKurinAccessPolicyQuery(kurinKey), cancellationToken);
+        var response = await mediator.Send(new GetKurinAccessPolicyQuery(kurinKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -135,7 +118,7 @@ public class KurinSettingsController : ControllerBase
             row => row.Key,
             row => (IReadOnlyDictionary<string, string?>)(row.Value ?? []));
 
-        var response = await _mediator.Send(new SetKurinAccessPolicyCommand(kurinKey, grants), cancellationToken);
+        var response = await mediator.Send(new SetKurinAccessPolicyCommand(kurinKey, grants), cancellationToken);
         return response.ToActionResult(this);
     }
 }

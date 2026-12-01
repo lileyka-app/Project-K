@@ -3,7 +3,7 @@ using System.Text;
 using FluentAssertions;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
-using ProjectK.Infrastructure.Services.GeoIP;
+using ProjectK.Infrastructure.Integrations.GeoIP;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -112,18 +112,11 @@ public class GeoIPServiceTests
             Content = new StringContent(json, Encoding.UTF8, "application/json")
         };
 
-    private sealed class CountingHandler : HttpMessageHandler
+    private sealed class CountingHandler(Func<CancellationToken, Task<HttpResponseMessage>> respond) : HttpMessageHandler
     {
-        private readonly Func<CancellationToken, Task<HttpResponseMessage>> _respond;
-
         public CountingHandler(Func<HttpResponseMessage> respond)
             : this(_ => Task.FromResult(respond()))
         {
-        }
-
-        public CountingHandler(Func<CancellationToken, Task<HttpResponseMessage>> respond)
-        {
-            _respond = respond;
         }
 
         public int Calls { get; private set; }
@@ -131,7 +124,7 @@ public class GeoIPServiceTests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Calls++;
-            return _respond(cancellationToken);
+            return respond(cancellationToken);
         }
     }
 }

@@ -1,14 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Mfa;
 
@@ -150,13 +144,13 @@ public class MfaRecoveryCodesHandlerTests
         jwtServiceMock.Setup(x => x.ReadMfaChallenge("challenge-for-somebody-else")).Returns(Guid.NewGuid());
         jwtServiceMock
             .Setup(x => x.GenerateMfaTrustToken(challengeFor, It.IsAny<string>()))
-            .Returns(new MfaTrustGrant("device-trust", DateTime.UtcNow.AddDays(7)));
+            .Returns(new MfaTrustGrantModel("device-trust", DateTime.UtcNow.AddDays(7)));
 
         return new VerifyMfaLoginCommandHandler(
             _userManagerMock.Object,
             loginResponseService,
             new Mock<ILogger<VerifyMfaLoginCommandHandler>>().Object,
-            new Mock<IActivityLogger>().Object,
+            new Mock<IActivityLogService>().Object,
             jwtServiceMock.Object);
     }
 
@@ -178,7 +172,7 @@ public class MfaRecoveryCodesHandlerTests
 
         var handler = new GenerateMfaRecoveryCodesCommandHandler(
             _userManagerMock.Object,
-            new Mock<IActivityLogger>().Object);
+            new Mock<IActivityLogService>().Object);
 
         // Act
         var result = await handler.Handle(
@@ -210,7 +204,7 @@ public class MfaRecoveryCodesHandlerTests
 
         var handler = new GenerateMfaRecoveryCodesCommandHandler(
             _userManagerMock.Object,
-            new Mock<IActivityLogger>().Object);
+            new Mock<IActivityLogService>().Object);
 
         // Act
         var result = await handler.Handle(

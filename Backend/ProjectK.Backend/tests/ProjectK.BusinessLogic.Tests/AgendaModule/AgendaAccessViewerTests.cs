@@ -1,13 +1,7 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
@@ -24,7 +18,7 @@ public class AgendaAccessViewerTests
     private readonly Guid _olderGroup = Guid.NewGuid();
     private readonly Guid _newerKurin = Guid.NewGuid();
     private readonly Guid _newerGroup = Guid.NewGuid();
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IKurinModule> _memberships = new();
 
     public AgendaAccessViewerTests()
     {
@@ -65,12 +59,12 @@ public class AgendaAccessViewerTests
         viewer.VisibilityGroupKeys.Should().BeEmpty();
     }
 
-    private KurinPerson Placed(Guid kurinKey, Guid groupKey) =>
-        new(new MemberSummary(_memberKey, _userKey, "Ім'я", "Прізвище", "p@example.com", null), kurinKey, groupKey);
+    private KurinMemberModel Placed(Guid kurinKey, Guid groupKey) =>
+        new(new MemberSummaryModel(_memberKey, _userKey, "Ім'я", "Прізвище", "p@example.com", null), kurinKey, groupKey);
 
-    private AgendaAccess Access()
+    private AgendaAccessService Access()
     {
-        var roles = new[] { SystemRoleNames.Member };
+        var roles = new[] { SystemRoleRules.Member };
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(x => x.IsAuthenticated).Returns(true);
         user.SetupGet(x => x.UserId).Returns(_userKey);
@@ -78,8 +72,8 @@ public class AgendaAccessViewerTests
         user.Setup(x => x.IsInRole(It.IsAny<string>())).Returns((string r) => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
         var scopes = ScopeFacts.Repository();
-        var permissions = new CurrentPermissions(user.Object, new FixedKurinAccessPolicyProvider());
+        var permissions = new CurrentPermissionsService(user.Object, new FixedKurinAccessPolicyProvider());
         var resourceAccess = new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user.Object, new PassThroughBackendCache(), permissions);
-        return new AgendaAccess(user.Object, UnitOfWorks.WithScopes(scopes.Object), _memberships.Object, resourceAccess, permissions, new Mock<IKurinTagDirectory>().Object, new Mock<IOfficeDirectory>().Object, ScopeFacts.Reader(scopes.Object));
+        return new AgendaAccessService(user.Object, _memberships.Object, IdentityDoor.Over(access: resourceAccess, permissions: permissions, scopes: ScopeFacts.Reader(scopes.Object)));
     }
 }

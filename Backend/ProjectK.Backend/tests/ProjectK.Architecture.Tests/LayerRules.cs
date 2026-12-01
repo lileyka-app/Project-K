@@ -1,4 +1,3 @@
-using FluentAssertions;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace ProjectK.Architecture.Tests;
@@ -76,7 +75,7 @@ public class LayerRules
         var rule = Types()
             .That().ResideInNamespaceMatching(Api)
             .And().DoNotHaveFullName("ProjectK.API.Program")
-            .Should().NotDependOnAny(typeof(ProjectK.Infrastructure.DbContexts.AppDbContext));
+            .Should().NotDependOnAny(typeof(ProjectK.Infrastructure.Persistence.AppDbContext));
 
         ProjectKArchitecture.Violations(rule).Should().BeEquivalentTo(TouchesTheDbContext);
     }

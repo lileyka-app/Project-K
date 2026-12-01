@@ -1,10 +1,6 @@
 using System.Text;
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.API.Controllers.AgendaModule;
@@ -15,17 +11,10 @@ namespace ProjectK.API.Controllers.AgendaModule;
 /// access; the request log masks it (<see cref="PathPrefix"/>).
 /// </summary>
 [ApiController]
-public class CalendarFeedController : ControllerBase
+public class CalendarFeedController(IMediator mediator) : ControllerBase
 {
     /// <summary>Everything after it is the secret; logs and activity records cut the path here.</summary>
-    public const string PathPrefix = SecretPathRules.CalendarFeedPrefix;
-
-    private readonly IMediator _mediator;
-
-    public CalendarFeedController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
+    public const string PathPrefix = SecretRules.CalendarFeedPrefix;
 
     public static string UrlOf(HttpRequest request, string token) =>
         $"{request.Scheme}://{request.Host}{request.PathBase}{PathPrefix}{token}.ics";
@@ -39,7 +28,7 @@ public class CalendarFeedController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetFeed(string token, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new RenderCalendarFeedQuery(token), cancellationToken);
+        var result = await mediator.Send(new RenderCalendarFeedQuery(token), cancellationToken);
         if (result.Type != ResultType.Success || result.Data is null)
         {
             // Nothing in the body: an unknown token says no more than that.
@@ -47,7 +36,7 @@ public class CalendarFeedController : ControllerBase
         }
 
         var content = Encoding.UTF8.GetBytes(result.Data.Content);
-        var etag = $"\"{SecretHashRules.Sha256Hex(result.Data.Content)[..32]}\"";
+        var etag = $"\"{SecretRules.Sha256Hex(result.Data.Content)[..32]}\"";
         Response.Headers.ETag = etag;
         Response.Headers.CacheControl = "private, max-age=300";
         if (Request.Headers.IfNoneMatch.Contains(etag))

@@ -1,16 +1,7 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Member;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
@@ -24,25 +15,24 @@ public class MemberDuesWithoutAccountTests
     private static readonly Guid Kurin = Guid.NewGuid();
     private static readonly Guid Person = Guid.NewGuid();
 
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IKurinModule> _memberships = new();
 
     private GetMemberDuesQueryHandler Handler()
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.KurinKey).Returns(Kurin);
-        var dues = new Mock<IDuesUnitOfWork> { DefaultValue = DefaultValue.Mock };
+        var dues = new Mock<IUnitOfWork> { DefaultValue = DefaultValue.Mock };
         var unitOfWork = new Mock<IUnitOfWork> { DefaultValue = DefaultValue.Mock };
 
         return new GetMemberDuesQueryHandler(
-            dues.Object,
-            new DuesLedgerReader(dues.Object, Mock.Of<IDuesAccrual>()),
+            DuesReads.Over(dues.Object, _memberships.Object),
             unitOfWork.Object,
             _memberships.Object,
-            Mock.Of<IMemberDirectory>(),
-            Mock.Of<IResourceAccessService>(),
+            Mock.Of<IMemberModule>(),
+            Mock.Of<IIdentityModule>(),
             user.Object,
             new FixedTimeProvider(new DateTimeOffset(2026, 10, 6, 12, 0, 0, TimeSpan.Zero)),
-            KraiProfiles.Paying(Kurin, KraiDuesNames.Stanytsia));
+            KraiProfiles.Paying(Kurin, KraiDuesRules.Stanytsia));
     }
 
     [Fact]
@@ -63,7 +53,7 @@ public class MemberDuesWithoutAccountTests
     {
         _memberships.Setup(m => m.GetForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new MembershipRecord(Guid.NewGuid(), Kurin, 7, KurinBranch.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddMonths(-1), null)
+            new MembershipDto(Guid.NewGuid(), Kurin, 7, Ulad.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddMonths(-1), null)
         ]);
 
         var result = await Handler().Handle(new GetMemberDuesQuery(Person), CancellationToken.None);

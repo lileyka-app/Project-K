@@ -1,6 +1,4 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Level;
 
@@ -10,15 +8,10 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Level;
 /// </summary>
 public sealed record RejectMemberLevelCommand(Guid MemberKey, Guid PlastLevelHistoryKey) : IRequest<ServiceResult<Unit>>;
 
-public sealed class RejectMemberLevelCommandHandler : IRequestHandler<RejectMemberLevelCommand, ServiceResult<Unit>>
+internal sealed class RejectMemberLevelCommandHandler(
+    PlastLevelConfirmationService confirmation)
+    : IRequestHandler<RejectMemberLevelCommand, ServiceResult<Unit>>
 {
-    private readonly PlastLevelConfirmationService _confirmation;
-
-    public RejectMemberLevelCommandHandler(PlastLevelConfirmationService confirmation)
-    {
-        _confirmation = confirmation;
-    }
-
     public Task<ServiceResult<Unit>> Handle(RejectMemberLevelCommand request, CancellationToken cancellationToken)
-        => _confirmation.RejectAsync(request.MemberKey, request.PlastLevelHistoryKey, cancellationToken);
+        => confirmation.RejectAsync(request.MemberKey, request.PlastLevelHistoryKey, cancellationToken);
 }

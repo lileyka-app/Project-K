@@ -1,11 +1,8 @@
-using FluentAssertions;
 using Microsoft.Extensions.Options;
-using Moq;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.NotificationsModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.NotificationsModule;
 
 namespace ProjectK.BusinessLogic.Tests.NotificationsModule.Notifications;
@@ -143,6 +140,6 @@ public class PushSubscriptionHandlersTests
         result.IsValid.Should().Be(valid);
     }
 
-    private Task<ProjectK.Common.Records.Shared.ServiceResult<MediatR.Unit>> Subscribe(SubscribeToPushCommand command) =>
+    private Task<ProjectK.Common.Models.Shared.ServiceResult<MediatR.Unit>> Subscribe(SubscribeToPushCommand command) =>
         new SubscribeToPushCommandHandler(_unitOfWork.Object, _currentUser.Object, On).Handle(command, CancellationToken.None);
 }

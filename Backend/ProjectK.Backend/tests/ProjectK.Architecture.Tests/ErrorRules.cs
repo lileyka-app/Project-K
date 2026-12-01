@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.Architecture.Tests;
 
@@ -11,9 +11,9 @@ public class ErrorRules
 {
     private const string Errors = "CONTRIBUTING.md › Бекенд › «Відповіді та помилки»";
 
-    /// <summary><c>Failure(ResultType.X, "Code", …)</c>, the code written in place.</summary>
+    /// <summary><c>Failure(ResultType.X, "Code", …)</c> or <c>ServiceResult.NotFound("Code", …)</c>, the code written in place.</summary>
     private static readonly Regex LiteralCode = new(
-        @"\bFailure\s*\(\s*[^,()""]+,\s*\$?""(?<code>[^""]*)""", RegexOptions.CultureInvariant);
+        @"\bFailure\s*\(\s*[^,()""]+,\s*\$?""(?<code>[^""]*)""|\bServiceResult\.\w+\s*\(\s*\$?""(?<code>[^""]*)""", RegexOptions.CultureInvariant);
 
     /// <summary><c>ErrorCode = "Code"</c> on a hand-built result: the same literal by the side door.</summary>
     private static readonly Regex LiteralErrorCode = new(
@@ -79,7 +79,7 @@ public class ErrorRules
                 var text = SourceTree.Read(file);
                 return CodelessFailure.Matches(text)
                     .Where(match => !SuccessTypes.Contains(match.Groups["type"].Value, StringComparer.Ordinal))
-                    .Select(match => $"{file}:{LineOf(text, match.Index)} ResultType.{match.Groups["type"].Value} — return ServiceResult<T>.Failure(type, <M>Errors.Code, message)");
+                    .Select(match => $"{file}:{LineOf(text, match.Index)} ResultType.{match.Groups["type"].Value} — return ServiceResult.{match.Groups["type"].Value}(<M>Errors.Code, message)");
             });
 
         Baseline.None(offenders, $"Failures without an error code ({Errors}):");

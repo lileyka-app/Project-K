@@ -1,38 +1,29 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Duties;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.ScoreModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Entities.KurinModule;
+using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Enums.ProbesAndBadgesModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 
@@ -48,22 +39,21 @@ public class GetMyDutiesQueryTests
     private static readonly Guid Skhodyny = Guid.NewGuid();
     private static readonly DateTime Start = new(2026, 10, 6, 16, 0, 0, DateTimeKind.Utc);
     private static readonly Guid Bobry = Guid.NewGuid();
-    private static readonly MembershipRecord Standing = new(Guid.NewGuid(), Kurin, 1, KurinBranch.UPYu, null, null, null, MembershipKind.Staff, Start.AddYears(-1), null);
+    private static readonly MembershipDto Standing = new(Guid.NewGuid(), Kurin, 1, Ulad.UPYu, null, null, null, MembershipKind.Staff, Start.AddYears(-1), null);
 
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 10, 9, 12, 0, 0, TimeSpan.Zero));
-    private readonly List<Permission> _permissions = [new(ResourceType.GroupScore, ResourceAction.Create, AccessScope.KurinWide)];
+    private readonly List<PermissionModel> _permissions = [new(ResourceType.GroupScore, ResourceAction.Create, Scope.KurinWide)];
     private readonly List<ScoreAttendance> _marks = [];
     private readonly List<ScoreNotHeldOccurrence> _notHeld = [];
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IScoreUnitOfWork> _score = new();
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
+    private readonly Mock<IUnitOfWork> _score = new();
+    private readonly Mock<IUnitOfWork> _dues = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly List<DismissedDuty> _dismissed = [];
-    private readonly Mock<IMemberProgressDirectory> _progress = new();
     private readonly List<DuesEntry> _duesEntries = [];
     private int _submittedBadges;
-    private readonly List<KurinPerson> _people = [];
-    private readonly List<WaitingLevel> _waitingLevels = [];
+    private readonly List<KurinMemberModel> _people = [];
+    private readonly List<WaitingLevelModel> _waitingLevels = [];
 
     public GetMyDutiesQueryTests()
     {
@@ -72,7 +62,7 @@ public class GetMyDutiesQueryTests
 
         var item = new AgendaItem { AgendaItemKey = Skhodyny, KurinKey = Kurin, Kind = AgendaItemKind.Event, Title = "Сходини", StartUtc = Start };
         var agenda = new Mock<IAgendaItemRepository>();
-        agenda.Setup(a => a.GetForViewerAsync(It.IsAny<AgendaViewerScope>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), true, AgendaItemKind.Event,
+        agenda.Setup(a => a.GetForViewerAsync(It.IsAny<AgendaViewerScopeModel>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), true, AgendaItemKind.Event,
                 It.IsAny<CancellationToken>(), It.IsAny<bool>(), It.IsAny<bool>()))
             .ReturnsAsync([item]);
         var leaderships = new Mock<ILeadershipRepository>();
@@ -91,7 +81,8 @@ public class GetMyDutiesQueryTests
         var entries = new Mock<IDuesEntryRepository>();
         entries.Setup(e => e.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _duesEntries);
         _dues.SetupGet(d => d.DuesEntries).Returns(entries.Object);
-        _progress.Setup(p => p.CountSubmittedBadgesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _submittedBadges);
+        _unitOfWork.Setup(u => u.BadgeProgresses.GetByMemberKeysAsync(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => Enumerable.Range(0, _submittedBadges).Select(_ => new BadgeProgress { Status = BadgeProgressStatus.Submitted }).ToList());
 
         var rates = new Mock<IScoreAttendanceRateRepository>();
         rates.Setup(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()))
@@ -107,37 +98,34 @@ public class GetMyDutiesQueryTests
 
     private GetMyDutiesQueryHandler Handler()
     {
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>()))
             .ReturnsAsync([Standing]);
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(Person, User, "Тарас", "Чупринка", "t@x", null));
-        memberships.Setup(m => m.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
+            .ReturnsAsync(new MemberSummaryModel(Person, User, "Тарас", "Чупринка", "t@x", null));
+        memberships.Setup(m => m.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
         members.Setup(m => m.GetWaitingLevelsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> keys, CancellationToken _) => _waitingLevels.Where(l => keys.Contains(l.MemberKey)).ToList());
-        var offices = new Mock<IOfficeDirectory>();
-        offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
-        var scopes = new AgendaViewerDirectory(new CurrentMember(_user.Object, members.Object, memberships.Object), memberships.Object, members.Object, offices.Object, Mock.Of<IKurinTagDirectory>(), Mock.Of<IResourceScopeReader>());
+        memberships.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi)]);
+        var scopes = new AgendaViewerService(new CurrentMemberService(_user.Object, members.Object, memberships.Object), memberships.Object, members.Object, Mock.Of<IIdentityModule>());
 
-        var permissions = new Mock<IPermissionResolver>();
+        var permissions = new Mock<IPermissionService>();
         permissions.Setup(p => p.ResolveAsync(It.IsAny<IEnumerable<string>>(), Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _permissions);
 
-        var kurins = KurinDirectories.Over(_unitOfWork.Object);
+        var kurins = KurinDirectories.Over(_unitOfWork.Object, memberships.Object);
         var agenda = Agendas.Over(_unitOfWork.Object, memberships.Object);
-        var books = new ScoreBookReader(_score.Object, agenda, kurins, memberships.Object, members.Object, Mock.Of<IScoreFactReader>(), _time);
+        var books = new KurinScoreService(_score.Object, agenda, kurins, members.Object, Mock.Of<IScoreFactService>(), _time);
 
-        // Registered against the order the list comes in: the collector, not the registration, orders it.
-        IDutySource[] sources =
-        [
-            new AttendanceDutyReader(books, agenda, Mock.Of<IKraiProfileDirectory>(), kurins, _time),
-            new DuesDutyReader(_dues.Object, kurins),
-            new PlastLevelDutyReader(memberships.Object, members.Object),
-            new BadgeDutyReader(memberships.Object, _progress.Object),
-        ];
+        var score = new BusinessLogic.Modules.ScoreModule.ScoreModule(new ScoreDutyService(books, agenda, Mock.Of<IKraiModule>(), kurins, _time), books);
+        var dues = new BusinessLogic.Modules.DuesModule.DuesModule(
+            DuesReads.Over(_dues.Object, time: _time),
+            new DuesDutyService(_dues.Object, kurins));
+        var kurinDoor = KurinDoor.Over(memberships.Object, duties: new PlastLevelDutyService(KurinDoor.Face<IMembershipService>(memberships.Object), members.Object));
+        var progress = new BusinessLogic.Modules.ProbesAndBadgesModule.ProbesAndBadgesModule(null!, null!, null!, null!, new BadgeDutyService(memberships.Object, new MemberProgressService(_unitOfWork.Object)));
 
-        return new GetMyDutiesQueryHandler(scopes, sources, permissions.Object, _unitOfWork.Object, _user.Object);
+        return new GetMyDutiesQueryHandler(Agendas.Door(Agendas.Reads(_unitOfWork.Object, memberships.Object), memberships.Object, scopes), dues, score, kurinDoor, progress, permissions.Object, _unitOfWork.Object, _user.Object);
     }
 
     private async Task<MyDutiesDto> ReadAsync() =>
@@ -148,27 +136,28 @@ public class GetMyDutiesQueryTests
     /// <summary>Someone who may also confirm вмілості, with <paramref name="count"/> of them waiting.</summary>
     private void ConfirmsBadges(int count)
     {
-        _permissions.Add(new(ResourceType.BadgeProgress, ResourceAction.Update, AccessScope.KurinWide));
+        _permissions.Add(new(ResourceType.BadgeProgress, ResourceAction.Update, Scope.KurinWide));
         _submittedBadges = count;
+        _people.Add(KurinPeople.Of(Guid.NewGuid(), null, Kurin, Bobry, "Юнак", "Бобер", "youth@x", null));
     }
 
     /// <summary>A скарбник too, of the kurin's box and of every гурток's.</summary>
     private void KeepsTheBoxes()
     {
-        _permissions.Add(new(ResourceType.KurinDues, ResourceAction.Update, AccessScope.KurinWide));
-        _permissions.Add(new(ResourceType.GroupDues, ResourceAction.Update, AccessScope.KurinWide));
+        _permissions.Add(new(ResourceType.KurinDues, ResourceAction.Update, Scope.KurinWide));
+        _permissions.Add(new(ResourceType.GroupDues, ResourceAction.Update, Scope.KurinWide));
     }
 
     /// <summary>The Звʼязковий's right over the kurin's people, and these of them standing in it, each with waiting ступені.</summary>
     private void ConfirmsLevels(params (Guid MemberKey, Guid? UserKey, string FirstName, int Waiting)[] people)
     {
-        _permissions.Add(new(ResourceType.Member, ResourceAction.Update, AccessScope.KurinWide));
+        _permissions.Add(new(ResourceType.Member, ResourceAction.Update, Scope.KurinWide));
         foreach (var (memberKey, userKey, firstName, waiting) in people)
         {
             _people.Add(KurinPeople.Of(memberKey, userKey, Kurin, Bobry, firstName, "Старший", $"{memberKey:N}@x", null));
             for (var i = 0; i < waiting; i++)
             {
-                _waitingLevels.Add(new WaitingLevel(memberKey, Guid.NewGuid(), PlastLevel.Starshoplastun, new DateOnly(2026, 9, 1)));
+                _waitingLevels.Add(new WaitingLevelModel(memberKey, Guid.NewGuid(), PlastLevel.Starshoplastun, new DateOnly(2026, 9, 1)));
             }
         }
     }
@@ -234,7 +223,7 @@ public class GetMyDutiesQueryTests
     {
         ConfirmsLevels((Guid.NewGuid(), null, "Богдан", 1));
         _permissions.RemoveAll(p => p.Resource == ResourceType.Member);
-        _permissions.Add(new(ResourceType.Member, ResourceAction.Update, AccessScope.OwnGroups));
+        _permissions.Add(new(ResourceType.Member, ResourceAction.Update, Scope.OwnGroups));
 
         (await DutiesAsync()).Should().NotContain(d => d.Kind == MyDutyKind.LevelsToConfirm);
     }
@@ -257,7 +246,7 @@ public class GetMyDutiesQueryTests
 
         (await DutiesAsync()).Should().NotContain(d => d.Kind == MyDutyKind.LevelsToConfirm);
 
-        _waitingLevels.Add(new WaitingLevel(bohdan, Guid.NewGuid(), PlastLevel.Senior, new DateOnly(2026, 10, 1)));
+        _waitingLevels.Add(new WaitingLevelModel(bohdan, Guid.NewGuid(), PlastLevel.Senior, new DateOnly(2026, 10, 1)));
         (await DutiesAsync()).Should().Contain(d => d.Kind == MyDutyKind.LevelsToConfirm && d.Count == 2);
     }
 

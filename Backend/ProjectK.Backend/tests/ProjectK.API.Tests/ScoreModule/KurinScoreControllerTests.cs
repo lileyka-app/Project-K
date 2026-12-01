@@ -1,12 +1,5 @@
-using MediatR;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Moq;
 using ProjectK.API.Controllers.ScoreModule;
-using ProjectK.API.Tests.TestHelpers;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.API.Tests.ScoreModule;
 

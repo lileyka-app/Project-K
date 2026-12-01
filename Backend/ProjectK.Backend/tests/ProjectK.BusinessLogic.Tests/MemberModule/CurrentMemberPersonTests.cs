@@ -1,13 +1,6 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule;
 
@@ -17,26 +10,26 @@ public class CurrentMemberPersonTests
     private static readonly Guid User = Guid.NewGuid();
     private static readonly Guid Person = Guid.NewGuid();
 
-    private static CurrentMember Reader(IReadOnlyList<PlastLevel> levels, params MembershipRecord[] memberships)
+    private static CurrentMemberService Reader(IReadOnlyList<PlastLevel> levels, params MembershipDto[] memberships)
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(User);
-        var directory = new Mock<IMembershipDirectory>();
+        var directory = new Mock<IKurinModule>();
         directory.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(memberships);
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(Person, User, "Оксана", "Паливода", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));
         members.Setup(m => m.GetLevelsAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync(levels);
-        return new CurrentMember(user.Object, members.Object, directory.Object);
+        return new CurrentMemberService(user.Object, members.Object, directory.Object);
     }
 
-    private static MembershipRecord In(KurinBranch branch, MembershipKind kind = MembershipKind.Youth) =>
+    private static MembershipDto In(Ulad branch, MembershipKind kind = MembershipKind.Youth) =>
         new(Guid.NewGuid(), Guid.NewGuid(), 1, branch, null, Guid.NewGuid(), "Соколи", kind, DateTime.UtcNow, null);
 
     [Fact]
     public async Task AYouthInAYouthKurin_HasTheProgramme()
     {
-        var me = await Reader([PlastLevel.Uchasnyk], In(KurinBranch.UPYu)).ReadPersonAsync(CancellationToken.None);
+        var me = await Reader([PlastLevel.Uchasnyk], In(Ulad.UPYu)).ReadMemberAsync(CancellationToken.None);
 
         me!.HasYouthProgram.Should().BeTrue();
     }
@@ -44,7 +37,7 @@ public class CurrentMemberPersonTests
     [Fact]
     public async Task AVporiadnykWithASeniorStupin_DoesNot_EvenAsAYouthKurinsMember()
     {
-        var me = await Reader([PlastLevel.Senior], In(KurinBranch.UPYu)).ReadPersonAsync(CancellationToken.None);
+        var me = await Reader([PlastLevel.Senior], In(Ulad.UPYu)).ReadMemberAsync(CancellationToken.None);
 
         me!.HasYouthProgram.Should().BeFalse();
     }
@@ -52,7 +45,7 @@ public class CurrentMemberPersonTests
     [Fact]
     public async Task OneYouthKurinAmongSeniorOnes_IsEnough()
     {
-        var me = await Reader([], In(KurinBranch.USP), In(KurinBranch.UPYu)).ReadPersonAsync(CancellationToken.None);
+        var me = await Reader([], In(Ulad.USP), In(Ulad.UPYu)).ReadMemberAsync(CancellationToken.None);
 
         me!.HasYouthProgram.Should().BeTrue();
         me.HasYouthProgramIn(me.Memberships[0]).Should().BeFalse();
@@ -62,20 +55,20 @@ public class CurrentMemberPersonTests
     [Fact]
     public async Task NobodyBehindTheAccount_IsNobody()
     {
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(User);
 
-        (await new CurrentMember(user.Object, members.Object, Mock.Of<IMembershipDirectory>()).ReadPersonAsync(CancellationToken.None)).Should().BeNull();
+        (await new CurrentMemberService(user.Object, members.Object, Mock.Of<IKurinModule>()).ReadMemberAsync(CancellationToken.None)).Should().BeNull();
     }
 
     [Fact]
     public async Task TheUladAndAge_ComeWithThePerson()
     {
-        var reader = Reader([PlastLevel.Starshoplastun], In(KurinBranch.UPYu));
-        var me = (await reader.ReadPersonAsync(CancellationToken.None))!;
+        var reader = Reader([PlastLevel.Starshoplastun], In(Ulad.UPYu));
+        var me = (await reader.ReadMemberAsync(CancellationToken.None))!;
 
-        me.Ulad.Should().Be(KurinBranch.USP);
+        me.Ulad.Should().Be(Ulad.USP);
         me.IsAdultOn(new DateOnly(2026, 11, 17)).Should().BeFalse("no date of birth means a minor");
         (me with { BornOn = new DateOnly(2008, 11, 17) }).IsAdultOn(new DateOnly(2026, 11, 17)).Should().BeTrue();
     }
@@ -83,16 +76,16 @@ public class CurrentMemberPersonTests
     [Fact]
     public async Task AYouthLevelInAYouthKurin_LeavesTheUladUpyu()
     {
-        var me = (await Reader([PlastLevel.Skob], In(KurinBranch.USP), In(KurinBranch.UPYu)).ReadPersonAsync(CancellationToken.None))!;
+        var me = (await Reader([PlastLevel.Skob], In(Ulad.USP), In(Ulad.UPYu)).ReadMemberAsync(CancellationToken.None))!;
 
-        me.Ulad.Should().Be(KurinBranch.UPYu);
+        me.Ulad.Should().Be(Ulad.UPYu);
     }
 
     [Fact]
     public async Task TheLevelsAreTheDirectorysCountingOnes()
     {
         // The directory leaves a waiting ступінь out; the person is read with what it answers.
-        var me = (await Reader([PlastLevel.Skob], In(KurinBranch.UPYu)).ReadPersonAsync(CancellationToken.None))!;
+        var me = (await Reader([PlastLevel.Skob], In(Ulad.UPYu)).ReadMemberAsync(CancellationToken.None))!;
 
         me.Levels.Should().Equal(PlastLevel.Skob);
         me.HasYouthProgram.Should().BeTrue();

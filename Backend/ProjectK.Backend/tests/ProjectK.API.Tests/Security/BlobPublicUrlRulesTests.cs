@@ -12,7 +12,7 @@ public class BlobPublicUrlRulesTests
     [Fact]
     public void Build_ShouldKeepFolderSeparators()
     {
-        var url = BlobPublicUrlRules.Build("https://cdn.example/photos", "member-photos/2026/08/abc123.jpg");
+        var url = BlobRules.Build("https://cdn.example/photos", "member-photos/2026/08/abc123.jpg");
 
         Assert.Equal("https://cdn.example/photos/member-photos/2026/08/abc123.jpg", url);
         Assert.DoesNotContain("%2F", url);
@@ -21,7 +21,7 @@ public class BlobPublicUrlRulesTests
     [Fact]
     public void Build_ShouldEscapeWithinASegment()
     {
-        var url = BlobPublicUrlRules.Build("https://cdn.example/photos", "member-photos/a b&c.jpg");
+        var url = BlobRules.Build("https://cdn.example/photos", "member-photos/a b&c.jpg");
 
         Assert.Equal("https://cdn.example/photos/member-photos/a%20b%26c.jpg", url);
     }
@@ -31,20 +31,20 @@ public class BlobPublicUrlRulesTests
     [InlineData("https://cdn.example/photos")]
     public void Build_ShouldNotDoubleTheSeparator(string baseUrl)
     {
-        Assert.Equal("https://cdn.example/photos/a.jpg", BlobPublicUrlRules.Build(baseUrl, "a.jpg"));
+        Assert.Equal("https://cdn.example/photos/a.jpg", BlobRules.Build(baseUrl, "a.jpg"));
     }
 
     [Fact]
     public void Build_ShouldFallBackWhenNoPublicBaseUrlIsConfigured()
     {
-        Assert.Equal("raw/name.jpg", BlobPublicUrlRules.Build(null, "raw/name.jpg"));
-        Assert.Equal("https://account.blob/x", BlobPublicUrlRules.Build("", "raw/name.jpg", "https://account.blob/x"));
+        Assert.Equal("raw/name.jpg", BlobRules.Build(null, "raw/name.jpg"));
+        Assert.Equal("https://account.blob/x", BlobRules.Build("", "raw/name.jpg", "https://account.blob/x"));
     }
 
     [Fact]
     public void Build_ShouldReturnNullForAnEmptyBlobName()
     {
-        Assert.Null(BlobPublicUrlRules.Build("https://cdn.example", null));
-        Assert.Null(BlobPublicUrlRules.Build("https://cdn.example", "   "));
+        Assert.Null(BlobRules.Build("https://cdn.example", null));
+        Assert.Null(BlobRules.Build("https://cdn.example", "   "));
     }
 }

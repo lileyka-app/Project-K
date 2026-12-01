@@ -1,36 +1,29 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Models;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
 public class SubmitBadgeProgressHandlerTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
-    private readonly Mock<IMemberDirectory> _memberDirectoryMock = new();
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IMemberModule> _memberDirectoryMock = new();
+    private readonly Mock<IKurinModule> _memberships = new();
     private readonly Mock<IBadgeProgressRepository> _badgeProgressRepositoryMock = new();
     private readonly Mock<IMentorAssignmentRepository> _mentorAssignmentRepositoryMock = new();
     private readonly Mock<ICurrentUserContext> _currentUserContextMock = new();
     private readonly Mock<IDomainEventPublisher> _eventsMock = new();
-    private readonly Mock<IKurinCatalog> _kurinCatalogMock = new();
-    private readonly Mock<IBadgesCatalogReader> _badges = new();
+    private readonly Mock<IKurinCatalogService> _kurinCatalogMock = new();
+    private readonly Mock<IBadgeCatalogService> _badges = new();
     private readonly SubmitBadgeProgressCommandHandler _handler;
     private readonly Guid _kurinKey = Guid.NewGuid();
     private readonly JournalRecorder _journal;
@@ -44,11 +37,12 @@ public class SubmitBadgeProgressHandlerTests
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(Guid.NewGuid());
         _currentUserContextMock.SetupGet(x => x.Roles).Returns(new[] { "mentor" });
         _currentUserContextMock.SetupGet(x => x.KurinKey).Returns(_kurinKey);
-        _badges.Setup(x => x.GetBadgeById("badge-1")).Returns(new Badge("badge-1", "Велосипедист", "", "", "", "", null, "", "", "", [], [], "", []));
+        _badges.Setup(x => x.GetBadgeById("badge-1")).Returns(new BadgeDto("badge-1", "Велосипедист", "", "", "", "", null, "", "", "", [], [], "", []));
 
         _journal = new JournalRecorder(
             _currentUserContextMock.Object,
-            new CurrentMember(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
+            new CurrentMemberService(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IKurinModule>()));
+        _journal.Serves(_unitOfWorkMock);
 
         _handler = new SubmitBadgeProgressCommandHandler(
             _unitOfWorkMock.Object,
@@ -58,7 +52,6 @@ public class SubmitBadgeProgressHandlerTests
             _eventsMock.Object,
             _kurinCatalogMock.Object,
             _journal.Audit,
-            _journal.Reader,
             _badges.Object);
 
         OfferedBadges("badge-1");
@@ -66,10 +59,10 @@ public class SubmitBadgeProgressHandlerTests
 
     private void OfferedBadges(params string[] ids)
     {
-        var badges = ids.Select(id => new Badge(id, id, "", "", "", "", null, "", "", "", [], [], "", [])).ToList();
+        var badges = ids.Select(id => new BadgeDto(id, id, "", "", "", "", null, "", "", "", [], [], "", [])).ToList();
         _kurinCatalogMock
             .Setup(x => x.ForAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KurinCatalogView(badges));
+            .ReturnsAsync(new KurinCatalogViewModel(badges));
     }
 
     private Guid GivenMember(string badgeId, BadgeProgress? progress)
@@ -151,13 +144,13 @@ public class SubmitBadgeProgressHandlerTests
         await _handler.Handle(new SubmitBadgeProgressCommand(memberKey, "badge-1", "готовий"), CancellationToken.None);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Badge);
-        entry.Action.Should().Be(AuditActionNames.Badge.Submitted);
+        entry.Area.Should().Be(JournalArea.Badge);
+        entry.Action.Should().Be(JournalActionRules.Badge.Submitted);
         entry.SubjectLabel.Should().Be("Велосипедист");
         entry.SubjectMemberName.Should().Be("Ivan Petrenko");
         entry.SubjectGroupKey.Should().Be(groupKey);
         entry.Note.Should().Be("готовий");
-        entry.Changes.Should().Equal(new AuditChange("status", null, "Submitted"));
+        entry.Changes.Should().Equal(new JournalChangeDto("status", null, "Submitted"));
     }
 
     [Fact]
@@ -169,8 +162,8 @@ public class SubmitBadgeProgressHandlerTests
         await _handler.Handle(new SubmitBadgeProgressCommand(memberKey, "badge-1", null), CancellationToken.None);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Badge.Resubmitted);
+        entry.Action.Should().Be(JournalActionRules.Badge.Resubmitted);
         entry.SubjectKey.Should().Be(progress.BadgeProgressKey);
-        entry.Changes.Should().Equal(new AuditChange("status", "Rejected", "Submitted"));
+        entry.Changes.Should().Equal(new JournalChangeDto("status", "Rejected", "Submitted"));
     }
 }

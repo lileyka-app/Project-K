@@ -1,11 +1,8 @@
-using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.DuesModule;
 using ProjectK.Common.Rules.KurinModule;
 using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 
@@ -20,48 +17,39 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Krai;
 public sealed record GetKraiConcessionReportQuery(string KraiCode, int? Year = null, int? Number = null)
     : IRequest<ServiceResult<KraiConcessionReportDto>>;
 
-public sealed class GetKraiConcessionReportQueryHandler
+internal sealed class GetKraiConcessionReportQueryHandler(
+    IUnitOfWork unitOfWork,
+    DuesReadService reads,
+    IKraiModule profiles,
+    TimeProvider time)
     : IRequestHandler<GetKraiConcessionReportQuery, ServiceResult<KraiConcessionReportDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly DuesLedgerReader _ledgers;
-    private readonly IKraiProfileDirectory _profiles;
-    private readonly TimeProvider _time;
-
-    public GetKraiConcessionReportQueryHandler(IUnitOfWork unitOfWork, DuesLedgerReader ledgers, IKraiProfileDirectory profiles, TimeProvider time)
-    {
-        _unitOfWork = unitOfWork;
-        _ledgers = ledgers;
-        _profiles = profiles;
-        _time = time;
-    }
-
     public async Task<ServiceResult<KraiConcessionReportDto>> Handle(GetKraiConcessionReportQuery request, CancellationToken cancellationToken)
     {
         if ((request.Year is null) != (request.Number is null) || request.Number is < 1 or > 4 || request.Year is < 2000 or > 2100)
         {
-            return ServiceResult<KraiConcessionReportDto>.Failure(ResultType.BadRequest, DuesErrors.InvalidQuarter, "The quarter is not valid.");
+            return ServiceResult.BadRequest(DuesErrors.InvalidQuarter, "The quarter is not valid.");
         }
 
         var code = request.KraiCode.Trim().ToLowerInvariant();
-        var profile = await _profiles.GetForKraiAsync(code, cancellationToken);
+        var profile = await profiles.GetForKraiAsync(code, cancellationToken);
         if (profile is null)
         {
-            return ServiceResult<KraiConcessionReportDto>.Failure(ResultType.NotFound, DuesErrors.KraiNotFound, "Krai not found.");
+            return ServiceResult.NotFound(DuesErrors.KraiNotFound, "Krai not found.");
         }
 
         var quarter = request is { Year: int year, Number: int number }
-            ? new DuesQuarter(year, number)
-            : profile.ToDuesKrai().QuarterOf(_time.GetUtcNow());
+            ? new DuesQuarterModel(year, number)
+            : profile.ToDuesKrai().QuarterOf(time.GetUtcNow());
 
         // Each ledger is opened in turn: they share one DbContext, and opening one brings its
         // charges up to the running quarter, as every read of the вкладка does.
-        var kurins = await _unitOfWork.Kurins.GetInKraiAsync(code, cancellationToken);
+        var kurins = await unitOfWork.Kurins.GetInKraiAsync(code, cancellationToken);
 
         var rows = new Dictionary<string, ReportRow>(StringComparer.Ordinal);
         foreach (var kurin in kurins)
         {
-            var ledger = await _ledgers.OpenAsync(kurin.KurinKey, cancellationToken);
+            var ledger = await reads.OpenAsync(kurin.KurinKey, cancellationToken);
             foreach (var account in ledger.Accounts())
             {
                 if (account.Quarters.FirstOrDefault(q => q.Quarter == quarter) is not { } charged)
@@ -95,7 +83,7 @@ public sealed class GetKraiConcessionReportQueryHandler
             }
         }
 
-        return new ServiceResult<KraiConcessionReportDto>(ResultType.Success, new KraiConcessionReportDto
+        return new KraiConcessionReportDto
         {
             KraiCode = profile.KraiCode,
             KraiName = profile.KraiName,
@@ -107,7 +95,7 @@ public sealed class GetKraiConcessionReportQueryHandler
                 .OrderBy(r => r.Name, StringComparer.CurrentCulture)
                 .Select(r => r.ToDto())
                 .ToList()
-        });
+        };
     }
 
     private sealed class ReportRow(string key)
@@ -119,7 +107,7 @@ public sealed class GetKraiConcessionReportQueryHandler
         public string Key { get; } = key;
         public string? Name { get; set; }
 
-        public void Add(KurinEntity where, Guid membershipKey, DuesAmount without, DuesAmount with)
+        public void Add(KurinEntity where, Guid membershipKey, DuesAmountModel without, DuesAmountModel with)
         {
             _people.Add(membershipKey);
             _stanytsia += without.Stanytsia - with.Stanytsia;
@@ -150,7 +138,7 @@ public sealed class GetKraiConcessionReportQueryHandler
                 Total = _stanytsia + _krai + _kurin + _group
             },
             Kurins = _kurins
-                .OrderBy(k => KurinBranchSetRules.IsSenior(k.Value.Kurin.Branch))
+                .OrderBy(k => KurinUladRules.IsSenior(k.Value.Kurin.Branch))
                 .ThenBy(k => k.Value.Kurin.Number ?? int.MaxValue)
                 .Select(k => new KraiConcessionReportKurinDto
                 {

@@ -1,14 +1,9 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
-using Moq;
 using ProjectK.API.Filters;
 using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -18,10 +13,10 @@ public class ResourceAuthorizeFilterTests
     public async Task AllowedDecision_ShouldExecuteAction()
     {
         var memberKey = Guid.NewGuid();
-        var resourceAccessService = new Mock<IResourceAccessService>();
+        var resourceAccessService = new Mock<IIdentityModule>();
         resourceAccessService
             .Setup(service => service.CheckAccessAsync(ResourceType.Member, ResourceAction.Read, ResourceType.Member, memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         var filter = new ResourceAuthorizeFilter(
             true,
@@ -51,10 +46,10 @@ public class ResourceAuthorizeFilterTests
     public async Task DeniedDecision_ShouldReturnForbidden()
     {
         var memberKey = Guid.NewGuid();
-        var resourceAccessService = new Mock<IResourceAccessService>();
+        var resourceAccessService = new Mock<IIdentityModule>();
         resourceAccessService
             .Setup(service => service.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, ResourceType.Member, memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("Access denied."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Access denied."));
 
         var filter = new ResourceAuthorizeFilter(
             true,
@@ -82,10 +77,10 @@ public class ResourceAuthorizeFilterTests
     public async Task DynamicResourceTypeSelector_ShouldMapLeadershipTypeToGroup()
     {
         var groupKey = Guid.NewGuid();
-        var resourceAccessService = new Mock<IResourceAccessService>();
+        var resourceAccessService = new Mock<IIdentityModule>();
         resourceAccessService
             .Setup(service => service.CheckAccessAsync(ResourceType.Group, ResourceAction.Read, ResourceType.Group, groupKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         var filter = new ResourceAuthorizeFilter(
             false,
@@ -117,7 +112,7 @@ public class ResourceAuthorizeFilterTests
     [Fact]
     public async Task InvalidSelector_ShouldReturnBadRequest()
     {
-        var resourceAccessService = new Mock<IResourceAccessService>();
+        var resourceAccessService = new Mock<IIdentityModule>();
         var filter = new ResourceAuthorizeFilter(
             true,
             ResourceType.Member,

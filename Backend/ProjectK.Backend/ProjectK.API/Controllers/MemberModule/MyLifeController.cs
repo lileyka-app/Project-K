@@ -1,12 +1,5 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Life;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Dtos.MemberModule.Requests;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.MemberModule;
 
@@ -17,20 +10,13 @@ namespace ProjectK.API.Controllers.MemberModule;
 [ApiController]
 [Route("api/me/life")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class MyLifeController : ControllerBase
+public class MyLifeController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MyLifeController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<MemberLifeEntryDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetEntries()
     {
-        var result = await _mediator.Send(new GetMyLifeEntriesQuery());
+        var result = await mediator.Send(new GetMyLifeEntriesQuery());
         return result.ToActionResult(this);
     }
 
@@ -39,7 +25,7 @@ public class MyLifeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> AddEntry([FromBody] SaveLifeEntryRequest request)
     {
-        var result = await _mediator.Send(new SaveMyLifeEntryCommand(null, request));
+        var result = await mediator.Send(new SaveMyLifeEntryCommand(null, request));
         return result.ToActionResult(this);
     }
 
@@ -49,7 +35,7 @@ public class MyLifeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateEntry(Guid entryKey, [FromBody] SaveLifeEntryRequest request)
     {
-        var result = await _mediator.Send(new SaveMyLifeEntryCommand(entryKey, request));
+        var result = await mediator.Send(new SaveMyLifeEntryCommand(entryKey, request));
         return result.ToActionResult(this);
     }
 
@@ -58,7 +44,7 @@ public class MyLifeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteEntry(Guid entryKey)
     {
-        var result = await _mediator.Send(new DeleteMyLifeEntryCommand(entryKey));
+        var result = await mediator.Send(new DeleteMyLifeEntryCommand(entryKey));
         return result.ToActionResult(this);
     }
 
@@ -67,7 +53,7 @@ public class MyLifeController : ControllerBase
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK, "application/pdf")]
     public async Task<IActionResult> ExportPdf([FromQuery] string? timeZone, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new ExportMyLifePdfQuery(timeZone), cancellationToken);
+        var result = await mediator.Send(new ExportMyLifePdfQuery(timeZone), cancellationToken);
         if (result.Type != ResultType.Success || result.Data is null)
         {
             return result.ToActionResult(this);

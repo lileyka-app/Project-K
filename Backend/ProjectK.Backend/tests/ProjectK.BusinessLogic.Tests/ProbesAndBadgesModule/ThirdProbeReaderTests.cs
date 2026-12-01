@@ -1,18 +1,10 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 
@@ -26,13 +18,13 @@ public class ThirdProbeReaderTests
     private readonly Mock<IProbeProjectRepository> _projects = new();
     private readonly Mock<IProbeProgressRepository> _progress = new();
     private readonly Mock<IBadgeProgressRepository> _badges = new();
-    private readonly Mock<IProbesAndBadgesAccess> _access = new();
-    private readonly Mock<IMemberProbeLine> _line = new();
-    private readonly Mock<IBadgesCatalogReader> _catalog = new();
-    private readonly Mock<IBlobReadLinks> _links = new();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IProbesAndBadgesAccessService> _access = new();
+    private readonly Mock<IMemberProbeSequenceService> _line = new();
+    private readonly Mock<IBadgeCatalogService> _catalog = new();
+    private readonly Mock<IBlobReadLinkService> _links = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly Guid _memberKey = Guid.NewGuid();
-    private readonly ThirdProbeReader _reader;
+    private readonly ThirdProbeService _reader;
 
     public ThirdProbeReaderTests()
     {
@@ -54,8 +46,8 @@ public class ThirdProbeReaderTests
             Badge("biker", new DateTime(2026, 4, 10)),
             new BadgeProgress { BadgeId = "pending", Status = BadgeProgressStatus.Submitted }
         ]);
-        _catalog.Setup(c => c.GetBadgeById("biker")).Returns(new Badge("biker", "Велосипедист", "img", "", "Велосипедна", "", null, "", "", "", [], [], "", []));
-        _reader = new ThirdProbeReader(_unitOfWork.Object, _access.Object, _line.Object, _catalog.Object, _links.Object, _members.Object);
+        _catalog.Setup(c => c.GetBadgeById("biker")).Returns(new BadgeDto("biker", "Велосипедист", "img", "", "Велосипедна", "", null, "", "", "", [], [], "", []));
+        _reader = new ThirdProbeService(_unitOfWork.Object, _access.Object, _line.Object, _catalog.Object, _links.Object, _members.Object);
     }
 
     private BadgeProgress Badge(string id, DateTime confirmedAt) =>
@@ -109,8 +101,8 @@ public class ThirdProbeReaderTests
         var leaderships = new Mock<ILeadershipRepository>();
         leaderships.Setup(l => l.GetOfficeHoldersAsync(kurinKey, LeadershipType.KV, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new MemberLookupRow(Guid.NewGuid(), null, "Остап", null, "Коваль", null, new MemberOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)),
-            new MemberLookupRow(Guid.NewGuid(), null, "Ірина", null, "Бойко", null, new MemberOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk))
+            new MemberLookupRowModel(Guid.NewGuid(), null, "Остап", null, "Коваль", null, new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi)),
+            new MemberLookupRowModel(Guid.NewGuid(), null, "Ірина", null, "Бойко", null, new OfficeModel(LeadershipType.KV, OfficeRole.Vykhovnyk))
         ]);
         _unitOfWork.SetupGet(u => u.Leaderships).Returns(leaderships.Object);
         var mentors = new Mock<IMentorAssignmentRepository>();
@@ -121,9 +113,9 @@ public class ThirdProbeReaderTests
         ]);
         _unitOfWork.SetupGet(u => u.MentorAssignments).Returns(mentors.Object);
         _members.Setup(d => d.FindByAccountAsync(ownMentor, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(Guid.NewGuid(), ownMentor, "Марта", "Шевчук", "m@x", null));
+            .ReturnsAsync(new MemberSummaryModel(Guid.NewGuid(), ownMentor, "Марта", "Шевчук", "m@x", null));
         _members.Setup(d => d.FindByAccountAsync(otherMentor, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(Guid.NewGuid(), otherMentor, "Андрій", "Гнатюк", "a@x", null));
+            .ReturnsAsync(new MemberSummaryModel(Guid.NewGuid(), otherMentor, "Андрій", "Гнатюк", "a@x", null));
 
         var tab = await _reader.ReadAsync(_memberKey, "probe-3");
 

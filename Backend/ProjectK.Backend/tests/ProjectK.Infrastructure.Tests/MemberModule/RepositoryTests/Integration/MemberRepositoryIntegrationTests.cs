@@ -1,13 +1,7 @@
-using Microsoft.EntityFrameworkCore;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Persistence.Interceptors;
-using InfraUnitOfWork = ProjectK.Infrastructure.UnitOfWork.UnitOfWork;
+using InfraUnitOfWork = ProjectK.Infrastructure.Persistence.UnitOfWork;
 
 namespace ProjectK.Infrastructure.Tests.MemberModule.RepositoryTests.Integration;
 
@@ -84,7 +78,7 @@ public class MemberRepositoryIntegrationTests
         Placed(uow, BuildMember(group2, kurin, "B1", "L3"), kurin.KurinKey, group2.GroupKey);
         await uow.SaveChangesAsync();
 
-        var group1Members = (await uow.Memberships.GetPeopleInKurinAsync(kurin.KurinKey, new MemberSelection([], [group1.GroupKey], []))).ToList();
+        var group1Members = (await uow.Memberships.GetMembersInKurinAsync(kurin.KurinKey, new MemberSelectionModel([], [group1.GroupKey], []))).ToList();
 
         Assert.Equal(2, group1Members.Count);
         Assert.All(group1Members, m => Assert.Contains(context.Memberships, ms => ms.MemberKey == m.MemberKey && ms.GroupKey == group1.GroupKey));
@@ -115,7 +109,7 @@ public class MemberRepositoryIntegrationTests
         Placed(uow, BuildMember(g2a, kurin2, "M3", "L3"), kurin2.KurinKey, g2a.GroupKey);
         await uow.SaveChangesAsync();
 
-        var kurin1Members = (await uow.Memberships.GetPeopleInKurinAsync(kurin1.KurinKey)).ToList();
+        var kurin1Members = (await uow.Memberships.GetMembersInKurinAsync(kurin1.KurinKey)).ToList();
 
         Assert.Equal(2, kurin1Members.Count);
         Assert.All(kurin1Members, m => Assert.Contains(context.Memberships, ms => ms.MemberKey == m.MemberKey && ms.KurinKey == kurin1.KurinKey));
@@ -227,22 +221,22 @@ public class MemberRepositoryIntegrationTests
             StartDate = new DateOnly(2024, 1, 1)
         };
         context.Set<Leadership>().Add(leadership);
-        context.Set<LeadershipHistory>().AddRange(
-            new LeadershipHistory
+        context.Set<Office>().AddRange(
+            new Office
             {
                 LeadershipHistoryKey = Guid.NewGuid(),
                 MemberKey = member.MemberKey,
                 LeadershipKey = leadership.LeadershipKey,
-                Role = LeadershipRole.Hurtkoviy,
+                Role = OfficeRole.Hurtkoviy,
                 StartDate = new DateOnly(2024, 1, 1),
                 EndDate = null // active
             },
-            new LeadershipHistory
+            new Office
             {
                 LeadershipHistoryKey = Guid.NewGuid(),
                 MemberKey = member.MemberKey,
                 LeadershipKey = leadership.LeadershipKey,
-                Role = LeadershipRole.Pysar,
+                Role = OfficeRole.Pysar,
                 StartDate = new DateOnly(2022, 1, 1),
                 EndDate = new DateOnly(2023, 1, 1) // archived
             });
@@ -271,7 +265,7 @@ public class MemberRepositoryIntegrationTests
 
         var item = Assert.Single(items);
         var activeLeadership = Assert.Single(item.Offices);
-        Assert.Equal(LeadershipRole.Hurtkoviy, activeLeadership.Role);
+        Assert.Equal(OfficeRole.Hurtkoviy, activeLeadership.Role);
         Assert.Equal(LeadershipType.Group, activeLeadership.Type);
         Assert.Equal(group.Name, activeLeadership.GroupName);
 
@@ -373,21 +367,21 @@ public class MemberRepositoryIntegrationTests
             StartDate = new DateOnly(2024, 1, 1)
         };
         context.Set<Leadership>().AddRange(groupOffice, kvOffice);
-        context.Set<LeadershipHistory>().AddRange(
-            new LeadershipHistory
+        context.Set<Office>().AddRange(
+            new Office
             {
                 LeadershipHistoryKey = Guid.NewGuid(),
                 MemberKey = hurtkovyi.MemberKey,
                 LeadershipKey = groupOffice.LeadershipKey,
-                Role = LeadershipRole.Hurtkoviy,
+                Role = OfficeRole.Hurtkoviy,
                 StartDate = new DateOnly(2024, 1, 1)
             },
-            new LeadershipHistory
+            new Office
             {
                 LeadershipHistoryKey = Guid.NewGuid(),
                 MemberKey = mentor.MemberKey,
                 LeadershipKey = kvOffice.LeadershipKey,
-                Role = LeadershipRole.Vykhovnyk,
+                Role = OfficeRole.Vykhovnyk,
                 StartDate = new DateOnly(2024, 1, 1)
             });
         context.Set<MentorAssignment>().AddRange(
@@ -424,7 +418,7 @@ public class MemberRepositoryIntegrationTests
     }
 
     /// <summary>The shared staff rule over a row, as the member module applies it.</summary>
-    private static bool IsStaff(MemberListRow row) =>
+    private static bool IsStaff(MemberListRowModel row) =>
         row.Offices.Any(office => KurinRosterRules.IsStaffOffice(office.Type, office.OfficeKurinKey, office.OfficeEndDate, office.EndDate, row.KurinKey))
         || row.Assignments.Any(assignment => KurinRosterRules.IsStaffAssignment(assignment.RevokedAtUtc, assignment.GroupKurinKey, row.KurinKey));
 
@@ -481,7 +475,7 @@ public class MemberRepositoryIntegrationTests
         var foreignKvOffice = Office(LeadershipType.KV, elsewhere.KurinKey, null);
         context.Set<Leadership>().AddRange(groupOffice, kurinOffice, kvOffice, foreignKvOffice);
 
-        LeadershipHistory Held(Member person, Leadership office, LeadershipRole role, DateOnly? until = null) => new()
+        Office Held(Member person, Leadership office, OfficeRole role, DateOnly? until = null) => new()
         {
             LeadershipHistoryKey = Guid.NewGuid(),
             MemberKey = person.MemberKey,
@@ -491,18 +485,18 @@ public class MemberRepositoryIntegrationTests
             EndDate = until
         };
 
-        context.Set<LeadershipHistory>().AddRange(
-            Held(hurtkovyi, groupOffice, LeadershipRole.Hurtkoviy),
-            Held(kurinnyi, kurinOffice, LeadershipRole.Kurinnuy),
-            Held(mentor, kvOffice, LeadershipRole.Vykhovnyk),
-            Held(former, kvOffice, LeadershipRole.Vykhovnyk, until: new DateOnly(2025, 6, 1)),
-            Held(elsewhereMentor, foreignKvOffice, LeadershipRole.Vykhovnyk));
+        context.Set<Office>().AddRange(
+            Held(hurtkovyi, groupOffice, OfficeRole.Hurtkoviy),
+            Held(kurinnyi, kurinOffice, OfficeRole.Kurinnuy),
+            Held(mentor, kvOffice, OfficeRole.Vykhovnyk),
+            Held(former, kvOffice, OfficeRole.Vykhovnyk, until: new DateOnly(2025, 6, 1)),
+            Held(elsewhereMentor, foreignKvOffice, OfficeRole.Vykhovnyk));
         await context.SaveChangesAsync();
 
         var items = (await uow.Memberships.GetRosterRowsByKurinAsync(kurin.KurinKey)).ToList();
 
         var offices = context.Set<Leadership>().ToDictionary(office => office.LeadershipKey);
-        var expected = context.Set<LeadershipHistory>()
+        var expected = context.Set<Office>()
             .AsEnumerable()
             .Where(history => KurinRosterRules.IsStaffOffice(
                 offices[history.LeadershipKey].Type,

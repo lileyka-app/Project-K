@@ -1,0 +1,26 @@
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.Common.Events.MemberModule;
+
+namespace ProjectK.BusinessLogic.Modules.KurinModule.EventHandlers;
+
+/// <summary>
+/// Makes the kurin's own record of who belongs to it follow what a person's record says about where
+/// they are placed. Lists, гуртки and access decisions all read the membership now, so a placement
+/// that never reached this table would leave someone written into a kurin and invisible in it.
+/// <para>
+/// A shim for as long as both say it. Once a person is put in a kurin by joining it, this is what
+/// the join itself writes and there is nothing to mirror.
+/// </para>
+/// </summary>
+internal sealed class MembershipPlacementSyncEventHandler(
+    IUnitOfWork unitOfWork)
+    : INotificationHandler<DomainEventNotification<MemberPlaced>>
+{
+    public Task Handle(DomainEventNotification<MemberPlaced> notification, CancellationToken cancellationToken)
+        => unitOfWork.Memberships.PlaceAsync(
+            notification.Event.MemberKey,
+            notification.Event.UserKey,
+            notification.Event.KurinKey,
+            notification.Event.GroupKey,
+            cancellationToken);
+}

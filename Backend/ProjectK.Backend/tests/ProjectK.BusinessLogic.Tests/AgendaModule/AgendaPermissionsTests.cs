@@ -1,8 +1,7 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
@@ -24,7 +23,7 @@ public class AgendaPermissionsTests
         Assignments = new List<AgendaAssignment> { new() { TargetType = type, TargetKey = key } }
     };
 
-    private AgendaViewerContext Viewer(bool wholeKurin = false, bool leadership = false, Guid[]? groups = null,
+    private AgendaViewerContextModel Viewer(bool wholeKurin = false, bool leadership = false, Guid[]? groups = null,
         Guid[]? leaderships = null, Guid? memberKey = null, Guid? ownGroup = null) =>
         new(_kurinKey, _userKey, memberKey, ownGroup, groups ?? Array.Empty<Guid>(),
             leaderships ?? Array.Empty<Guid>(), wholeKurin, leadership);
@@ -33,14 +32,14 @@ public class AgendaPermissionsTests
     public void IsVisibleTo_WholeKurinViewer_SeesAnything()
     {
         var item = ItemAssignedTo(AgendaTargetType.Member, Guid.NewGuid());
-        AgendaAccess.IsVisibleTo(item, Viewer(wholeKurin: true)).Should().BeTrue();
+        AgendaAccessService.IsVisibleTo(item, Viewer(wholeKurin: true)).Should().BeTrue();
     }
 
     [Fact]
     public void IsVisibleTo_KurinAssignment_VisibleToEveryone()
     {
         var item = ItemAssignedTo(AgendaTargetType.Kurin, _kurinKey);
-        AgendaAccess.IsVisibleTo(item, Viewer()).Should().BeTrue();
+        AgendaAccessService.IsVisibleTo(item, Viewer()).Should().BeTrue();
     }
 
     // The author follows what they raised even when it went to someone else; it is visible, but not
@@ -50,52 +49,52 @@ public class AgendaPermissionsTests
     {
         var item = ItemAssignedTo(AgendaTargetType.Member, Guid.NewGuid(), createdBy: _userKey);
 
-        AgendaAccess.IsVisibleTo(item, Viewer()).Should().BeTrue();
+        AgendaAccessService.IsVisibleTo(item, Viewer()).Should().BeTrue();
         AgendaVisibilityRules.IsAddressedTo(item, Viewer().ToScope()).Should().BeFalse();
-        AgendaAccess.IsVisibleTo(item, Viewer() with { ViewerUserKey = Guid.NewGuid() }).Should().BeFalse();
+        AgendaAccessService.IsVisibleTo(item, Viewer() with { ViewerUserKey = Guid.NewGuid() }).Should().BeFalse();
     }
 
     [Fact]
     public void IsVisibleTo_GroupAssignment_VisibleOnlyToThatGroup()
     {
         var item = ItemAssignedTo(AgendaTargetType.Group, _groupKey);
-        AgendaAccess.IsVisibleTo(item, Viewer(groups: new[] { _groupKey })).Should().BeTrue();
-        AgendaAccess.IsVisibleTo(item, Viewer(groups: new[] { Guid.NewGuid() })).Should().BeFalse();
+        AgendaAccessService.IsVisibleTo(item, Viewer(groups: new[] { _groupKey })).Should().BeTrue();
+        AgendaAccessService.IsVisibleTo(item, Viewer(groups: new[] { Guid.NewGuid() })).Should().BeFalse();
     }
 
     [Fact]
     public void IsVisibleTo_LeadershipAssignment_VisibleToOfficeHolder()
     {
         var item = ItemAssignedTo(AgendaTargetType.Leadership, _leadershipKey);
-        AgendaAccess.IsVisibleTo(item, Viewer(leaderships: new[] { _leadershipKey })).Should().BeTrue();
-        AgendaAccess.IsVisibleTo(item, Viewer()).Should().BeFalse();
+        AgendaAccessService.IsVisibleTo(item, Viewer(leaderships: new[] { _leadershipKey })).Should().BeTrue();
+        AgendaAccessService.IsVisibleTo(item, Viewer()).Should().BeFalse();
     }
 
     [Fact]
     public void IsVisibleTo_MemberAssignment_VisibleOnlyToThatMember()
     {
         var item = ItemAssignedTo(AgendaTargetType.Member, _memberKey);
-        AgendaAccess.IsVisibleTo(item, Viewer(memberKey: _memberKey)).Should().BeTrue();
-        AgendaAccess.IsVisibleTo(item, Viewer(memberKey: Guid.NewGuid())).Should().BeFalse();
+        AgendaAccessService.IsVisibleTo(item, Viewer(memberKey: _memberKey)).Should().BeTrue();
+        AgendaAccessService.IsVisibleTo(item, Viewer(memberKey: Guid.NewGuid())).Should().BeFalse();
     }
 
     [Fact]
     public void CanManage_CreatorOrWholeKurin_True_PlainAssignee_False()
     {
         var item = ItemAssignedTo(AgendaTargetType.Group, _groupKey, createdBy: _userKey);
-        AgendaAccess.CanManage(item, Viewer()).Should().BeTrue("the creator may manage");
+        AgendaAccessService.CanManage(item, Viewer()).Should().BeTrue("the creator may manage");
 
         var other = ItemAssignedTo(AgendaTargetType.Group, _groupKey);
-        AgendaAccess.CanManage(other, Viewer(wholeKurin: true)).Should().BeTrue();
-        AgendaAccess.CanManage(other, Viewer(memberKey: _memberKey, ownGroup: _groupKey)).Should().BeFalse("a plain member is not a manager");
+        AgendaAccessService.CanManage(other, Viewer(wholeKurin: true)).Should().BeTrue();
+        AgendaAccessService.CanManage(other, Viewer(memberKey: _memberKey, ownGroup: _groupKey)).Should().BeFalse("a plain member is not a manager");
     }
 
     [Fact]
     public void CanManage_GroupLeaderOfTheAssignedGroup_True()
     {
         var item = ItemAssignedTo(AgendaTargetType.Group, _groupKey);
-        AgendaAccess.CanManage(item, Viewer(leadership: true, groups: new[] { _groupKey })).Should().BeTrue();
-        AgendaAccess.CanManage(item, Viewer(leadership: true, groups: new[] { Guid.NewGuid() })).Should().BeFalse();
+        AgendaAccessService.CanManage(item, Viewer(leadership: true, groups: new[] { _groupKey })).Should().BeTrue();
+        AgendaAccessService.CanManage(item, Viewer(leadership: true, groups: new[] { Guid.NewGuid() })).Should().BeFalse();
     }
 
     [Fact]
@@ -103,7 +102,7 @@ public class AgendaPermissionsTests
     {
         var item = ItemAssignedTo(AgendaTargetType.Member, _memberKey);
         var assignee = Viewer(memberKey: _memberKey);
-        AgendaAccess.CanManage(item, assignee).Should().BeFalse();
+        AgendaAccessService.CanManage(item, assignee).Should().BeFalse();
         AgendaCompletionRules.CanChangeStatus(item, assignee).Should().BeTrue();
     }
 }

@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.Common.Options.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 
@@ -27,6 +26,6 @@ public class KurinNumberRulesTests
     [InlineData(null, "pidhotovchyi")]
     public void InFileName_FallsBackToPidhotovchyi_WithoutANumber(int? number, string expected)
     {
-        KurinBranchNames.InFileName(number).Should().Be(expected);
+        KurinUladRules.InFileName(number).Should().Be(expected);
     }
 }

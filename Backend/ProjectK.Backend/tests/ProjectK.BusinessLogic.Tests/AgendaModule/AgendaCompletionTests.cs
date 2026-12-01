@@ -1,7 +1,6 @@
-using FluentAssertions;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
@@ -23,7 +22,7 @@ public class AgendaCompletionTests
     private static readonly Guid Marta = Guid.NewGuid();
     private static readonly Guid Ivan = Guid.NewGuid();
 
-    private static readonly AgendaRoster Roster = new(
+    private static readonly AgendaRosterModel Roster = new(
         new Dictionary<Guid, Guid?> { [Oksana] = Sokoly, [Petro] = Sokoly, [Marta] = Sokoly, [Ivan] = Vedmedi },
         new Dictionary<Guid, IReadOnlyList<Guid>> { [KurinLeadership] = [Ivan] });
 
@@ -40,17 +39,17 @@ public class AgendaCompletionTests
         new() { TargetType = type, TargetKey = key, CompletionMode = mode };
 
     /// <summary>A youth of a гурток, with no office.</summary>
-    private static AgendaViewerContext Youth(Guid member, Guid group) =>
+    private static AgendaViewerContextModel Youth(Guid member, Guid group) =>
         new(Kurin, Guid.NewGuid(), member, group, [group], [], false, false);
 
     /// <summary>The гуртковий: a youth of the гурток who also runs it.</summary>
-    private static AgendaViewerContext Hurtkovyi(Guid member, Guid group) =>
+    private static AgendaViewerContextModel Hurtkovyi(Guid member, Guid group) =>
         new(Kurin, Guid.NewGuid(), member, group, [group], [], false, true, [group]);
 
-    private static AgendaViewerContext TheAuthor() =>
+    private static AgendaViewerContextModel TheAuthor() =>
         new(Kurin, Author, null, null, [], [], false, true);
 
-    private static AgendaViewerContext Zvyazkovyi() =>
+    private static AgendaViewerContextModel Zvyazkovyi() =>
         new(Kurin, Guid.NewGuid(), null, null, [], [], true, true);
 
     private static void Part(AgendaAssignment assignment, Guid member, AgendaItemStatus status) =>
@@ -89,7 +88,7 @@ public class AgendaCompletionTests
         AgendaCompletionRules.CanMovePart(item, target, Youth(Oksana, Sokoly), Marta).Should().BeFalse();
         AgendaCompletionRules.CanMovePart(item, target, Hurtkovyi(Petro, Sokoly), Marta).Should().BeTrue();
         AgendaCompletionRules.CanMoveTarget(item, target, Hurtkovyi(Petro, Sokoly)).Should().BeFalse("the target's state is what the parts add up to");
-        AgendaCompletionRules.StakeOf(item, Youth(Oksana, Sokoly))!.MemberKey.Should().Be(Oksana);
+        AgendaCompletionRules.FindPartOf(item, Youth(Oksana, Sokoly))!.MemberKey.Should().Be(Oksana);
     }
 
     [Fact]
@@ -120,7 +119,7 @@ public class AgendaCompletionTests
         // Марта has not done hers: the three rows do not make it done.
         AgendaCompletionRules.TargetStatus(target, Roster).Should().Be(AgendaItemStatus.InProgress);
 
-        var withoutMarta = new AgendaRoster(
+        var withoutMarta = new AgendaRosterModel(
             new Dictionary<Guid, Guid?> { [Oksana] = Sokoly, [Petro] = Sokoly, [Ivan] = Vedmedi },
             new Dictionary<Guid, IReadOnlyList<Guid>>());
         AgendaCompletionRules.TargetStatus(target, withoutMarta).Should().Be(AgendaItemStatus.Done);
@@ -144,7 +143,7 @@ public class AgendaCompletionTests
     {
         var target = To(AgendaTargetType.Leadership, KurinLeadership);
         var item = Task(target);
-        var kurinnyi = new AgendaViewerContext(Kurin, Guid.NewGuid(), Ivan, Vedmedi, [Vedmedi], [KurinLeadership], false, true);
+        var kurinnyi = new AgendaViewerContextModel(Kurin, Guid.NewGuid(), Ivan, Vedmedi, [Vedmedi], [KurinLeadership], false, true);
 
         AgendaCompletionRules.CanMoveTarget(item, target, kurinnyi).Should().BeTrue();
         AgendaCompletionRules.BoardMove(item, kurinnyi).Should().ContainSingle();
@@ -177,7 +176,7 @@ public class AgendaCompletionTests
         var named = To(AgendaTargetType.Member, Oksana);
         var item = Task(group, named);
 
-        AgendaCompletionRules.StakeOf(item, Youth(Oksana, Sokoly))!.Assignment.Should().BeSameAs(named);
+        AgendaCompletionRules.FindPartOf(item, Youth(Oksana, Sokoly))!.Assignment.Should().BeSameAs(named);
     }
 
     [Fact]

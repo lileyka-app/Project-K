@@ -1,19 +1,16 @@
-using MediatR;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
@@ -23,7 +20,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 /// </param>
 public sealed record ApproveWaitlistEntryCommand(Guid WaitlistEntryKey, string? KraiCode = null) : IRequest<ServiceResult<WaitlistApprovalDto>>;
 
-public sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<ApproveWaitlistEntryCommand, ServiceResult<WaitlistApprovalDto>>
+internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<ApproveWaitlistEntryCommand, ServiceResult<WaitlistApprovalDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccountProvisioningService _accountProvisioning;
@@ -31,7 +28,7 @@ public sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Approve
     private readonly ICurrentUserContext _currentUserContext;
     private readonly KurinNumberOptions _numbers;
     private readonly KraiOptions _krai;
-    private readonly IBackendCache _cache;
+    private readonly IBackendCacheService _cache;
     private readonly ILogger<ApproveWaitlistEntryCommandHandler> _logger;
 
     public ApproveWaitlistEntryCommandHandler(
@@ -41,7 +38,7 @@ public sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Approve
         ICurrentUserContext currentUserContext,
         IOptions<KurinNumberOptions> numbers,
         IOptions<KraiOptions> krai,
-        IBackendCache cache,
+        IBackendCacheService cache,
         ILogger<ApproveWaitlistEntryCommandHandler> logger)
     {
         _logger = logger;
@@ -59,12 +56,12 @@ public sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Approve
         var entry = await _unitOfWork.WaitlistEntries.GetByKeyAsync(request.WaitlistEntryKey, cancellationToken);
         if (entry == null)
         {
-            return ServiceResult<WaitlistApprovalDto>.Failure(ResultType.NotFound, IdentityErrors.WaitlistEntryNotFound, "Waitlist entry not found.");
+            return ServiceResult.NotFound(IdentityErrors.WaitlistEntryNotFound, "Waitlist entry not found.");
         }
 
         if (entry.VerificationStatus == WaitlistVerificationStatus.ApprovedForInvitation)
         {
-            return ServiceResult<WaitlistApprovalDto>.Failure(ResultType.Conflict, IdentityErrors.WaitlistEntryAlreadyApproved, "Waitlist entry is already approved.");
+            return ServiceResult.Conflict(IdentityErrors.WaitlistEntryAlreadyApproved, "Waitlist entry is already approved.");
         }
 
         // The admin's pick wins over the applicant's; an entry from before the form asked has neither,
@@ -72,7 +69,7 @@ public sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Approve
         var chosenKrai = Krai.NormalizeCode(request.KraiCode);
         if (chosenKrai is not null && !await _unitOfWork.Krais.ExistsAsync(chosenKrai, cancellationToken))
         {
-            return ServiceResult<WaitlistApprovalDto>.Failure(ResultType.BadRequest, IdentityErrors.KraiNotFound, "There is no such krai.");
+            return ServiceResult.BadRequest(IdentityErrors.KraiNotFound, "There is no such krai.");
         }
 
         var kraiCode = chosenKrai ?? entry.KraiCode ?? _krai.Default;
@@ -90,7 +87,7 @@ public sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Approve
             // A number is the kurin's within its край, so it is only taken if this край has it.
             if (await _unitOfWork.Kurins.ExistsAsync(kraiCode, claimed, cancellationToken))
             {
-                return ServiceResult<WaitlistApprovalDto>.Failure(ResultType.Conflict, IdentityErrors.KurinNumberTaken, "A kurin with this number already exists in this krai.");
+                return ServiceResult.Conflict(IdentityErrors.KurinNumberTaken, "A kurin with this number already exists in this krai.");
             }
         }
 
@@ -101,14 +98,14 @@ public sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Approve
             {
                 if (await _unitOfWork.Kurins.IsNumberTakenAsync(kraiCode, numbering.Branch, numbering.Number!.Value, null, cancellationToken))
                 {
-                    return ServiceResult<WaitlistApprovalDto>.Failure(ResultType.Conflict, IdentityErrors.KurinNumberTaken, "A kurin with this number already exists in this krai.");
+                    return ServiceResult.Conflict(IdentityErrors.KurinNumberTaken, "A kurin with this number already exists in this krai.");
                 }
             }
         }
 
         // 2. Create the inactive account and its invitation
         var provisioned = await _accountProvisioning.ProvisionAsync(
-            new AccountProvisioningRequest(
+            new AccountProvisioningRequestModel(
                 entry.Email,
                 entry.FirstName,
                 entry.LastName,
@@ -127,7 +124,7 @@ public sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Approve
         if (entry.IsKurinLeaderCandidate)
         {
             var kurin = entry.IsSeniorKurin
-                ? Kurin.InBranches(entry.ClaimedSeniorBranches)
+                ? Kurin.InUlads(entry.ClaimedSeniorBranches)
                 : new Kurin(kurinNumber);
             kurin.KraiCode = kraiCode;
             _unitOfWork.Kurins.Create(kurin, cancellationToken);
@@ -156,18 +153,18 @@ public sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Approve
         // «already approved» (409). The letter goes again from the entry («Надіслати ще раз»).
         try
         {
-            await _emailService.SendInvitationEmailAsync(entry.Email, provisioned.Data.InvitationToken, cancellationToken);
+            await _emailService.SendAccountInvitationEmailAsync(entry.Email, provisioned.Data.InvitationToken, cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             _logger.LogError(exception, "Waitlist entry {WaitlistEntryKey} was approved, but the invitation letter could not be sent.", entry.WaitlistEntryKey);
-            return new ServiceResult<WaitlistApprovalDto>(ResultType.Success, new WaitlistApprovalDto(provisioned.Data.InvitationKey, InvitationSent: false));
+            return new WaitlistApprovalDto(provisioned.Data.InvitationKey, InvitationSent: false);
         }
 
         entry.InvitationSentAtUtc = DateTime.UtcNow;
         _unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<WaitlistApprovalDto>(ResultType.Success, new WaitlistApprovalDto(provisioned.Data.InvitationKey, InvitationSent: true));
+        return new WaitlistApprovalDto(provisioned.Data.InvitationKey, InvitationSent: true);
     }
 }

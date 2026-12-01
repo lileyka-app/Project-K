@@ -1,21 +1,15 @@
-using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.KraiModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Rules.AgendaModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Tests.KraiModule;
@@ -25,22 +19,22 @@ public class KraiProfileProviderTests
     private readonly Mock<IKraiRepository> _krais = new();
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly KraiProfileDirectory _provider;
+    private readonly KraiProfileService _provider;
 
     public KraiProfileProviderTests()
     {
-        var cache = new Mock<IBackendCache>();
+        var cache = new Mock<IBackendCacheService>();
         cache.Setup(c => c.GetOrCreateAsync(
-                It.IsAny<CachePolicy>(),
+                It.IsAny<CachePolicyModel>(),
                 It.IsAny<string>(),
-                It.IsAny<Func<CancellationToken, Task<Common.Dtos.KraiModule.KraiProfile?>>>(),
+                It.IsAny<Func<CancellationToken, Task<Common.Dtos.KraiModule.KraiProfileDto?>>>(),
                 It.IsAny<CancellationToken>(),
-                It.IsAny<CacheScopeContext?>()))
-            .Returns((CachePolicy _, string _, Func<CancellationToken, Task<Common.Dtos.KraiModule.KraiProfile?>> factory, CancellationToken token, CacheScopeContext? _) => factory(token));
+                It.IsAny<CacheScopeContextModel?>()))
+            .Returns((CachePolicyModel _, string _, Func<CancellationToken, Task<Common.Dtos.KraiModule.KraiProfileDto?>> factory, CancellationToken token, CacheScopeContextModel? _) => factory(token));
 
         _unitOfWork.Setup(u => u.Krais).Returns(_krais.Object);
         _unitOfWork.Setup(u => u.Kurins).Returns(_kurins.Object);
-        _provider = new KraiProfileDirectory(_unitOfWork.Object, cache.Object, NullLogger<KraiProfileDirectory>.Instance);
+        _provider = new KraiProfileService(_unitOfWork.Object, cache.Object, NullLogger<KraiProfileService>.Instance);
     }
 
     private void Given(string code, string? json, int revision = 1)
@@ -104,9 +98,9 @@ public class KraiProfileProviderTests
 
         var card = (await _provider.GetForKraiAsync("cz"))!.CardFields;
 
-        card.ModeOf(KraiCardFieldNames.MiddleName).Should().Be(KraiCardFieldNames.Hidden);
-        card.ModeOf(KraiCardFieldNames.PhoneNumber).Should().Be(KraiCardFieldNames.Required);
-        card.ModeOf(KraiCardFieldNames.School).Should().Be(KraiCardFieldNames.Hidden);
+        card.ModeOf(KraiCardFieldRules.MiddleName).Should().Be(KraiCardFieldRules.Hidden);
+        card.ModeOf(KraiCardFieldRules.PhoneNumber).Should().Be(KraiCardFieldRules.Required);
+        card.ModeOf(KraiCardFieldRules.School).Should().Be(KraiCardFieldRules.Hidden);
         card.Fields.Should().NotContainKey("shoeSize");
         card.Extra.Select(field => field.Key).Should().Equal("visaType", "visaUntil");
         card.Extra[0].Required.Should().BeTrue();
@@ -174,8 +168,8 @@ public class KraiProfileProviderTests
 
         var card = (await _provider.GetForKurinAsync(kurin.KurinKey))!.CardFields;
 
-        card.ModeOf(KraiCardFieldNames.MiddleName).Should().Be(KraiCardFieldNames.Hidden);
-        card.ModeOf(KraiCardFieldNames.PhoneNumber).Should().Be(KraiCardFieldNames.Required);
+        card.ModeOf(KraiCardFieldRules.MiddleName).Should().Be(KraiCardFieldRules.Hidden);
+        card.ModeOf(KraiCardFieldRules.PhoneNumber).Should().Be(KraiCardFieldRules.Required);
         card.Extra.Select(field => field.Key).Should().Equal("visaType");
         (await _provider.GetForKraiAsync("cz"))!.CardFields.Extra.Should().HaveCount(2);
     }
@@ -187,7 +181,7 @@ public class KraiProfileProviderTests
         var kurin = new Kurin(5) { KraiCode = "cz" };
         _kurins.Setup(r => r.GetByKeyAsync(kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(kurin);
         var journal = new JournalRecorder(Mock.Of<ICurrentUserContext>());
-        var handler = new SetKurinCardFieldsCommandHandler(_unitOfWork.Object, _provider, new Mock<IBackendCache>().Object, journal.Audit);
+        var handler = new SetKurinCardFieldsCommandHandler(_unitOfWork.Object, _provider, new Mock<IBackendCacheService>().Object, journal.Audit);
 
         var result = await handler.Handle(new SetKurinCardFieldsCommand(kurin.KurinKey, ["note", "visaType", "email"]), default);
 
@@ -201,11 +195,11 @@ public class KraiProfileProviderTests
 
         // Filed under the kurin itself, so an unscoped admin's change is kept too.
         var entry = journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Settings);
-        entry.Action.Should().Be(AuditActionNames.Settings.CardFieldsChanged);
+        entry.Area.Should().Be(JournalArea.Settings);
+        entry.Action.Should().Be(JournalActionRules.Settings.CardFieldsChanged);
         entry.KurinKey.Should().Be(kurin.KurinKey);
         entry.SubjectKey.Should().Be(kurin.KurinKey);
-        entry.Changes.Should().Equal(new AuditChange("hiddenFields", null, "Примітка"));
+        entry.Changes.Should().Equal(new JournalChangeDto("hiddenFields", null, "Примітка"));
 
         await handler.Handle(new SetKurinCardFieldsCommand(kurin.KurinKey, ["note"]), default);
         journal.Entries.Should().ContainSingle("saving the same fields again changes nothing");
@@ -219,11 +213,11 @@ public class KraiProfileProviderTests
         var kurin = new Kurin(5) { KraiCode = "cz", HiddenCardFields = """["school"]""" };
         _kurins.Setup(r => r.GetByKeyAsync(kurin.KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(kurin);
         var journal = new JournalRecorder(Mock.Of<ICurrentUserContext>());
-        var handler = new SetKurinCardFieldsCommandHandler(_unitOfWork.Object, _provider, new Mock<IBackendCache>().Object, journal.Audit);
+        var handler = new SetKurinCardFieldsCommandHandler(_unitOfWork.Object, _provider, new Mock<IBackendCacheService>().Object, journal.Audit);
 
         await handler.Handle(new SetKurinCardFieldsCommand(kurin.KurinKey, ["address", "school"]), default);
 
-        journal.Entries.Single().Changes.Should().Equal(new AuditChange("hiddenFields", "Школа", "Адреса, Школа"));
+        journal.Entries.Single().Changes.Should().Equal(new JournalChangeDto("hiddenFields", "Школа", "Адреса, Школа"));
     }
 
     [Fact]

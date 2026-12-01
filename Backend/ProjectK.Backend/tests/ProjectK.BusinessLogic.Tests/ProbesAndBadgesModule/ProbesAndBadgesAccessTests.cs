@@ -1,12 +1,5 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 
@@ -16,19 +9,19 @@ namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 /// </summary>
 public class ProbesAndBadgesAccessTests
 {
-    private readonly Mock<IMemberProbeLine> _line = new();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberProbeSequenceService> _line = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<ICurrentUserContext> _user = new();
-    private readonly Mock<IResourceAccessService> _rights = new();
+    private readonly Mock<IIdentityModule> _rights = new();
     private readonly Guid _memberKey = Guid.NewGuid();
     private readonly Guid _userKey = Guid.NewGuid();
-    private readonly ProbesAndBadgesAccess _access;
+    private readonly ProbesAndBadgesAccessService _access;
 
     public ProbesAndBadgesAccessTests()
     {
         _user.SetupGet(u => u.UserId).Returns(_userKey);
         _rights.Setup(r => r.CheckCapabilityAsync(KurinCapability.SignProbe, ResourceType.Member, _memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("no"));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("no"));
         _line.Setup(l => l.ForMemberAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             new ProbeSummaryDto("upyu-2026-0", "Прихильник", 3, 1, "upyu-2026", 0, "", ""),
@@ -36,7 +29,7 @@ public class ProbesAndBadgesAccessTests
             new ProbeSummaryDto("upyu-2026-2", "Друга", 10, 2, "upyu-2026", 2, "", ""),
             new ProbeSummaryDto("upyu-2026-3", "Третя", 0, 0, "upyu-2026", 3, "", "")
         ]);
-        _access = new ProbesAndBadgesAccess(_line.Object, _members.Object, _user.Object, _rights.Object);
+        _access = new ProbesAndBadgesAccessService(_line.Object, _members.Object, _user.Object, _rights.Object);
     }
 
     [Theory]
@@ -60,7 +53,7 @@ public class ProbesAndBadgesAccessTests
     public async Task WhoeverMaySignTheProbe_MayEdit()
     {
         _rights.Setup(r => r.CheckCapabilityAsync(KurinCapability.SignProbe, ResourceType.Member, _memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         (await _access.CanEditAsync(_memberKey)).Should().BeTrue();
     }

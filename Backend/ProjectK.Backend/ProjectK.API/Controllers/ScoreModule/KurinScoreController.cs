@@ -1,21 +1,11 @@
 using System.Globalization;
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
-using ProjectK.API.Filters;
-using ProjectK.BusinessLogic.Modules.ScoreModule;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Entry;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Group;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Settings;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 using ProjectK.Common.Dtos.ScoreModule;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Controllers.ScoreModule;
 
@@ -27,31 +17,27 @@ namespace ProjectK.API.Controllers.ScoreModule;
 [ApiController]
 [Route("api/kurin/{kurinKey:guid}/score")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class KurinScoreController : ControllerBase
+public class KurinScoreController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KurinScoreController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
+    /// <summary>The occurrence in the route is not an ISO 8601 UTC instant.</summary>
+    private const string BadOccurrence = "BadOccurrence";
 
     /// <summary>The table of гуртки — any member of the kurin.</summary>
     [HttpGet]
     [ResourceAuthorize(ResourceType.KurinScore, ResourceAction.Read, "route:kurinKey")]
     [ProducesResponseType(typeof(KurinScoreDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> Get(Guid kurinKey, [FromQuery] ScorePeriodQuery period)
+    public async Task<IActionResult> Get(Guid kurinKey, [FromQuery] ScorePeriodRequest period)
     {
-        var result = await _mediator.Send(new GetKurinScoreQuery(kurinKey, period));
+        var result = await mediator.Send(new GetKurinScoreQuery(kurinKey, period));
         return result.ToActionResult(this);
     }
 
     [HttpGet("groups/{groupKey:guid}")]
     [ResourceAuthorize(ResourceType.GroupScore, ResourceAction.Read, "route:groupKey")]
     [ProducesResponseType(typeof(GroupScoreDto), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetGroup(Guid kurinKey, Guid groupKey, [FromQuery] ScorePeriodQuery period)
+    public async Task<IActionResult> GetGroup(Guid kurinKey, Guid groupKey, [FromQuery] ScorePeriodRequest period)
     {
-        var result = await _mediator.Send(new GetGroupScoreQuery(groupKey, period));
+        var result = await mediator.Send(new GetGroupScoreQuery(groupKey, period));
         return result.ToActionResult(this);
     }
 
@@ -102,7 +88,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CreateEntry(Guid kurinKey, [FromBody] UpsertScoreEntryRequest request)
     {
-        var result = await _mediator.Send(new CreateScoreEntryCommand(kurinKey, request));
+        var result = await mediator.Send(new CreateScoreEntryCommand(kurinKey, request));
         return result.ToActionResult(this);
     }
 
@@ -113,7 +99,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> UpdateEntry(Guid kurinKey, Guid entryKey, [FromBody] UpsertScoreEntryRequest request)
     {
-        var result = await _mediator.Send(new UpdateScoreEntryCommand(kurinKey, entryKey, request));
+        var result = await mediator.Send(new UpdateScoreEntryCommand(kurinKey, entryKey, request));
         return result.ToActionResult(this);
     }
 
@@ -123,7 +109,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteEntry(Guid kurinKey, Guid entryKey)
     {
-        var result = await _mediator.Send(new DeleteScoreEntryCommand(kurinKey, entryKey));
+        var result = await mediator.Send(new DeleteScoreEntryCommand(kurinKey, entryKey));
         return result.ToActionResult(this);
     }
 
@@ -132,7 +118,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(typeof(KurinScoreSettingsDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetSettings(Guid kurinKey)
     {
-        var result = await _mediator.Send(new GetKurinScoreSettingsQuery(kurinKey));
+        var result = await mediator.Send(new GetKurinScoreSettingsQuery(kurinKey));
         return result.ToActionResult(this);
     }
 
@@ -141,7 +127,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> SetAlgorithm(Guid kurinKey, [FromBody] SetScoreAlgorithmRequest request)
     {
-        var result = await _mediator.Send(new SetScoreAlgorithmCommand(kurinKey, request));
+        var result = await mediator.Send(new SetScoreAlgorithmCommand(kurinKey, request));
         return result.ToActionResult(this);
     }
 
@@ -151,7 +137,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> SetRule(Guid kurinKey, [FromBody] SetScoreRuleRequest request)
     {
-        var result = await _mediator.Send(new SetScoreRuleCommand(kurinKey, request));
+        var result = await mediator.Send(new SetScoreRuleCommand(kurinKey, request));
         return result.ToActionResult(this);
     }
 
@@ -162,7 +148,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetAttendanceRate(Guid kurinKey, [FromBody] SetScoreAttendanceRateRequest request)
     {
-        var result = await _mediator.Send(new SetScoreAttendanceRateCommand(kurinKey, request));
+        var result = await mediator.Send(new SetScoreAttendanceRateCommand(kurinKey, request));
         return result.ToActionResult(this);
     }
 
@@ -172,7 +158,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateItem(Guid kurinKey, [FromBody] UpsertScoreItemRequest request)
     {
-        var result = await _mediator.Send(new UpsertScoreItemCommand(kurinKey, null, request));
+        var result = await mediator.Send(new UpsertScoreItemCommand(kurinKey, null, request));
         return result.ToActionResult(this);
     }
 
@@ -182,7 +168,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateItem(Guid kurinKey, Guid itemKey, [FromBody] UpsertScoreItemRequest request)
     {
-        var result = await _mediator.Send(new UpsertScoreItemCommand(kurinKey, itemKey, request));
+        var result = await mediator.Send(new UpsertScoreItemCommand(kurinKey, itemKey, request));
         return result.ToActionResult(this);
     }
 
@@ -192,7 +178,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateStage(Guid kurinKey, [FromBody] UpsertScoreStageRequest request)
     {
-        var result = await _mediator.Send(new UpsertScoreStageCommand(kurinKey, null, request));
+        var result = await mediator.Send(new UpsertScoreStageCommand(kurinKey, null, request));
         return result.ToActionResult(this);
     }
 
@@ -202,7 +188,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateStage(Guid kurinKey, Guid stageKey, [FromBody] UpsertScoreStageRequest request)
     {
-        var result = await _mediator.Send(new UpsertScoreStageCommand(kurinKey, stageKey, request));
+        var result = await mediator.Send(new UpsertScoreStageCommand(kurinKey, stageKey, request));
         return result.ToActionResult(this);
     }
 
@@ -212,7 +198,7 @@ public class KurinScoreController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteStage(Guid kurinKey, Guid stageKey)
     {
-        var result = await _mediator.Send(new DeleteScoreStageCommand(kurinKey, stageKey));
+        var result = await mediator.Send(new DeleteScoreStageCommand(kurinKey, stageKey));
         return result.ToActionResult(this);
     }
 
@@ -224,10 +210,10 @@ public class KurinScoreController : ControllerBase
     {
         if (!TryParseOccurrence(occurrence, out var startUtc))
         {
-            return this.Failure(ResultType.BadRequest, ScoreErrors.BadOccurrence, "The occurrence is its start, as an ISO 8601 UTC instant.");
+            return this.Failure(ResultType.BadRequest, BadOccurrence, "The occurrence is its start, as an ISO 8601 UTC instant.");
         }
 
-        var result = await _mediator.Send(request(startUtc));
+        var result = await mediator.Send(request(startUtc));
         return result.ToActionResult(this);
     }
 

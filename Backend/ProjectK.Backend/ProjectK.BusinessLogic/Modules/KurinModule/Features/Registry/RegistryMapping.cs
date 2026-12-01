@@ -1,14 +1,12 @@
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
 
 /// <summary>A kurin's roster row as the registry screen and file read it.</summary>
-public static class RegistryMapping
+internal static class RegistryMapping
 {
     /// <summary>
     /// A roster row in the shape of the full card, with what the row only holds as facts decided
@@ -17,7 +15,7 @@ public static class RegistryMapping
     /// carries anyone's public code — it is answered for a whole kurin, and the code is something one
     /// person hands over — nor parents' contacts or awards, which are read on one person's card.
     /// </summary>
-    public static MemberDto ToDto(this MemberListRow row, IBlobReadLinks links)
+    public static MemberDto ToDto(this MemberListRowModel row, IBlobReadLinkService links)
     {
         var mentored = row.Assignments
             .Where(assignment => KurinRosterRules.IsStaffAssignment(assignment.RevokedAtUtc, assignment.GroupKurinKey, row.KurinKey))
@@ -39,7 +37,7 @@ public static class RegistryMapping
                     office.Type, office.OfficeKurinKey, office.OfficeEndDate, office.EndDate, row.KurinKey)),
             MentoredGroupNames = mentored,
             UserKey = row.UserKey,
-            UserRole = naming is null ? null : SystemRoleNames.ForOffice(naming.Type, naming.Role),
+            UserRole = naming is null ? null : SystemRoleRules.ForOffice(naming.Type, naming.Role),
             FirstName = row.FirstName,
             MiddleName = row.MiddleName,
             LastName = row.LastName,
@@ -61,7 +59,7 @@ public static class RegistryMapping
                 })
                 .ToList(),
             LeadershipHistories = row.Offices
-                .Select(office => new LeadershipHistoryDto
+                .Select(office => new OfficeDto
                 {
                     LeadershipHistoryKey = office.LeadershipHistoryKey,
                     MemberKey = office.MemberKey,
@@ -84,7 +82,7 @@ public static class RegistryMapping
     }
 
     /// <summary>An open пересторога on a roster row, as the card would show it.</summary>
-    private static MemberWarningDto ToDto(MemberListWarning warning) => new()
+    private static MemberWarningDto ToDto(MemberListWarningModel warning) => new()
     {
         MemberWarningKey = warning.MemberWarningKey,
         MemberKey = warning.MemberKey,
@@ -97,7 +95,7 @@ public static class RegistryMapping
     };
 
     /// <summary>The newest ступінь on record; a record older than the history holds it alone.</summary>
-    private static PlastLevel? LatestLevel(IEnumerable<MemberListLevel> history, PlastLevel? stored) =>
+    private static PlastLevel? LatestLevel(IEnumerable<MemberListLevelModel> history, PlastLevel? stored) =>
         history
             .OrderByDescending(entry => entry.DateAchieved)
             .Select(entry => (PlastLevel?)entry.PlastLevel)

@@ -2,24 +2,20 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.Shared;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 
-public class MemberWarningExpiryBackgroundService : BackgroundService
+public class MemberWarningExpiryBackgroundService(
+    IServiceProvider serviceProvider,
+    ILogger<MemberWarningExpiryBackgroundService> logger)
+    : BackgroundService
 {
-    private readonly IServiceProvider _serviceProvider;
-    private readonly ILogger<MemberWarningExpiryBackgroundService> _logger;
     private readonly TimeSpan _checkInterval = TimeSpan.FromHours(24);
-
-    public MemberWarningExpiryBackgroundService(IServiceProvider serviceProvider, ILogger<MemberWarningExpiryBackgroundService> logger)
-    {
-        _serviceProvider = serviceProvider;
-        _logger = logger;
-    }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Member Warning Expiry Service is starting.");
+        logger.LogInformation("Member Warning Expiry Service is starting.");
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -29,19 +25,19 @@ public class MemberWarningExpiryBackgroundService : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred executing Member Warning Expiry Service.");
+                logger.LogError(ex, "Error occurred executing Member Warning Expiry Service.");
             }
 
             await Task.Delay(_checkInterval, stoppingToken);
         }
 
-        _logger.LogInformation("Member Warning Expiry Service is stopping.");
+        logger.LogInformation("Member Warning Expiry Service is stopping.");
     }
 
     private async Task ExpireWarningsAsync(CancellationToken cancellationToken)
     {
-        using var scope = _serviceProvider.CreateScope();
-        var unitOfWork = scope.ServiceProvider.GetRequiredService<IMemberUnitOfWork>();
+        using var scope = serviceProvider.CreateScope();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
         var now = DateTime.UtcNow;
 
@@ -49,7 +45,7 @@ public class MemberWarningExpiryBackgroundService : BackgroundService
 
         if (expiredWarningsCount > 0)
         {
-            _logger.LogInformation("Expired {Count} member warnings.", expiredWarningsCount);
+            logger.LogInformation("Expired {Count} member warnings.", expiredWarningsCount);
         }
     }
 }

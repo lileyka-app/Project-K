@@ -5,7 +5,7 @@ using CalendarFeedEntity = ProjectK.Common.Entities.AgendaModule.CalendarFeed;
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 
 /// <summary>Maps the account's calendar link to what the client sees of it.</summary>
-public static class CalendarFeedMapping
+internal static class CalendarFeedMapping
 {
     /// <summary>Where the link stands; no link at all is <see cref="CalendarFeedState.None"/>.</summary>
     public static CalendarFeedStatusDto ToDto(CalendarFeedEntity? feed) => feed is null

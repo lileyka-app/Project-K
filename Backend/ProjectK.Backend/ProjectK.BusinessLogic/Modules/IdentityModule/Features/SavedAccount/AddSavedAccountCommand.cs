@@ -1,8 +1,5 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.SavedAccount;
 
@@ -16,24 +13,21 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.SavedAccount;
 public sealed record AddSavedAccountCommand(
     IReadOnlyList<string> SavedTokens,
     IReadOnlyList<string> PreviousTokens,
-    Guid SignedInUserKey) : IRequest<ServiceResult<IReadOnlyList<SavedSession>>>;
+    Guid SignedInUserKey) : IRequest<ServiceResult<IReadOnlyList<SavedSessionModel>>>;
 
-public sealed class AddSavedAccountCommandHandler : IRequestHandler<AddSavedAccountCommand, ServiceResult<IReadOnlyList<SavedSession>>>
+internal sealed class AddSavedAccountCommandHandler(
+    ISavedSessionService saved)
+    : IRequestHandler<AddSavedAccountCommand, ServiceResult<IReadOnlyList<SavedSessionModel>>>
 {
-    private readonly ISavedSessionList _saved;
+    private readonly ISavedSessionService _saved = saved;
 
-    public AddSavedAccountCommandHandler(ISavedSessionList saved)
-    {
-        _saved = saved;
-    }
-
-    public async Task<ServiceResult<IReadOnlyList<SavedSession>>> Handle(AddSavedAccountCommand request, CancellationToken cancellationToken)
+    public async Task<ServiceResult<IReadOnlyList<SavedSessionModel>>> Handle(AddSavedAccountCommand request, CancellationToken cancellationToken)
     {
         var saved = await _saved.TidyAsync(
             request.SavedTokens.Concat(request.PreviousTokens),
             request.SignedInUserKey,
             cancellationToken);
 
-        return new ServiceResult<IReadOnlyList<SavedSession>>(ResultType.Success, saved);
+        return new ServiceResult<IReadOnlyList<SavedSessionModel>>(ResultType.Success, saved);
     }
 }

@@ -1,5 +1,4 @@
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
 
@@ -13,7 +12,7 @@ public sealed class KurinReportNamesTests
     [InlineData(MemberWarningLevel.Level3, "3-а пересторога")]
     public void WarningLevel_ShouldUseHumanReadableLabels(MemberWarningLevel level, string expected)
     {
-        Assert.Equal(expected, KurinReportNames.WarningLevel(level));
+        Assert.Equal(expected, KurinReportRules.WarningLevel(level));
     }
 
     [Theory]
@@ -23,12 +22,12 @@ public sealed class KurinReportNamesTests
     [InlineData(MemberAwardLevel.Fourth, "4-е відзначення")]
     public void AwardLevel_ShouldUseHumanReadableLabels(MemberAwardLevel level, string expected)
     {
-        Assert.Equal(expected, KurinReportNames.AwardLevel(level));
+        Assert.Equal(expected, KurinReportRules.AwardLevel(level));
     }
 
     /// <summary>
     /// The звіт says what the реєстр says. It used to have wording of its own — «Скоб» here,
-    /// «пл. скоб / вірл.» on screen — so both are pinned to <see cref="PlastLevelNames"/> and a
+    /// «пл. скоб / вірл.» on screen — so both are pinned to <see cref="PlastLevelRules"/> and a
     /// change to one is a change to both.
     /// </summary>
     [Theory]
@@ -38,13 +37,13 @@ public sealed class KurinReportNamesTests
     [InlineData(PlastLevel.SeniorKerivnytstva)]
     public void PlastLevel_ShouldSayWhatTheRegistrySays(PlastLevel level)
     {
-        Assert.Equal(PlastLevelNames.Of(level), KurinReportNames.PlastLevel(level));
+        Assert.Equal(PlastLevelRules.Of(level), KurinReportRules.PlastLevel(level));
     }
 
     [Fact]
     public void PlastLevel_ShouldUseHumanReadableLabels()
     {
-        Assert.Equal("пл. скоб / вірл.", KurinReportNames.PlastLevel(PlastLevel.Skob));
-        Assert.Equal("-", KurinReportNames.PlastLevel(null));
+        Assert.Equal("пл. скоб / вірл.", KurinReportRules.PlastLevel(PlastLevel.Skob));
+        Assert.Equal("-", KurinReportRules.PlastLevel(null));
     }
 }

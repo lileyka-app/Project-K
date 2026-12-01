@@ -1,19 +1,15 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using Moq;
 using ProjectK.API.Middleware;
-using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.Infrastructure.Services.Jwt;
+using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Infrastructure.Integrations.Jwt;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -98,7 +94,7 @@ public class PrivilegedMfaGateHttpTests
             var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Testing" });
             builder.WebHost.UseTestServer();
 
-            var policy = new Mock<IMfaEnforcementReader>();
+            var policy = new Mock<IIdentityModule>();
             policy.Setup(p => p.IsPrivilegedMfaRequiredAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
             builder.Services.AddSingleton(policy.Object);
 

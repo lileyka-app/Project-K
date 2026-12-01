@@ -1,13 +1,8 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
@@ -18,54 +13,45 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 /// </summary>
 public sealed record GetKurinArchiveQuery(Guid KurinKey) : IRequest<ServiceResult<KurinArchiveDto>>;
 
-public sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiveQuery, ServiceResult<KurinArchiveDto>>
+internal sealed class GetKurinArchiveQueryHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    ArchiveService archive)
+    : IRequestHandler<GetKurinArchiveQuery, ServiceResult<KurinArchiveDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
-    private readonly ArchiveReach _reach;
-
-    public GetKurinArchiveQueryHandler(IUnitOfWork unitOfWork, IMemberDirectory members, ArchiveReach reach)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _reach = reach;
-    }
-
     public async Task<ServiceResult<KurinArchiveDto>> Handle(GetKurinArchiveQuery request, CancellationToken cancellationToken)
     {
-        if (await _reach.ResolveAsync(request.KurinKey, ResourceAction.Read, cancellationToken) is not { } reach)
+        if (await archive.ReachAsync(request.KurinKey, ResourceAction.Read, cancellationToken) is not { } reach)
         {
-            return ServiceResult<KurinArchiveDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to read.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "The archive is not yours to read.");
         }
 
-        var correcting = await _reach.ResolveAsync(request.KurinKey, ResourceAction.Update, cancellationToken);
-        var deleting = await _reach.ResolveAsync(request.KurinKey, ResourceAction.Delete, cancellationToken);
+        var correcting = await archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken);
+        var deleting = await archive.ReachAsync(request.KurinKey, ResourceAction.Delete, cancellationToken);
 
-        var offices = (await _unitOfWork.Archive.GetOfficesAsync(request.KurinKey, cancellationToken))
+        var offices = (await unitOfWork.Archive.GetOfficesAsync(request.KurinKey, cancellationToken))
             .Where(office => reach.Reaches([office.GroupKey]))
             .ToList();
-        var memberships = (await _unitOfWork.Archive.GetFormerMembershipsAsync(request.KurinKey, cancellationToken))
-            .Where(membership => reach.Reaches(membership.Stints.Select(stint => (Guid?)stint.GroupKey)))
+        var memberships = (await unitOfWork.Archive.GetFormerMembershipsAsync(request.KurinKey, cancellationToken))
+            .Where(membership => reach.Reaches(membership.GroupPeriods.Select(stint => (Guid?)stint.GroupKey)))
             .ToList();
-        var dissolved = (await _unitOfWork.Archive.GetDissolvedGroupsAsync(request.KurinKey, cancellationToken))
+        var dissolved = (await unitOfWork.Archive.GetDissolvedGroupsAsync(request.KurinKey, cancellationToken))
             .Where(group => reach.Reaches([group.GroupKey]))
             .ToList();
 
         var people = offices.Select(office => office.MemberKey).Concat(memberships.Select(membership => membership.MemberKey)).Distinct().ToList();
         var names = people.Count == 0
             ? new Dictionary<Guid, string>()
-            : MemberSummaryNames.ByMember(await _members.GetByKeysAsync(people, cancellationToken));
+            : MemberSummaryRules.ByMember(await members.GetByKeysAsync(people, cancellationToken));
 
-        return new ServiceResult<KurinArchiveDto>(
-            ResultType.Success,
-            new KurinArchiveDto(
+        return new KurinArchiveDto(
                 offices.Select(office => ToDto(office, names, reach, correcting)).ToList(),
                 memberships.Select(membership => ToDto(membership, names, reach, correcting)).ToList(),
                 dissolved.Select(group => new DissolvedGroupDto(group.GroupKey, group.Name, DateOnly.FromDateTime(group.DissolvedAtUtc))).ToList(),
-                deleting?.KurinWide == true));
+                deleting?.KurinWide == true);
     }
 
-    private static ArchivedOfficeDto ToDto(ArchivedOffice office, IReadOnlyDictionary<Guid, string> names, ArchiveReachResult reach, ArchiveReachResult? correcting)
+    private static ArchivedOfficeDto ToDto(ArchivedOfficeModel office, IReadOnlyDictionary<Guid, string> names, ArchiveScopeModel reach, ArchiveScopeModel? correcting)
     {
         var own = reach.IsOwn(office.MemberKey);
         return new ArchivedOfficeDto(
@@ -83,7 +69,7 @@ public sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiv
             own);
     }
 
-    private static ArchivedMembershipDto ToDto(ArchivedMembership membership, IReadOnlyDictionary<Guid, string> names, ArchiveReachResult reach, ArchiveReachResult? correcting)
+    private static ArchivedMembershipDto ToDto(ArchivedMembershipModel membership, IReadOnlyDictionary<Guid, string> names, ArchiveScopeModel reach, ArchiveScopeModel? correcting)
     {
         var own = reach.IsOwn(membership.MemberKey);
         return new ArchivedMembershipDto(
@@ -93,14 +79,14 @@ public sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiv
             membership.Kind,
             DateOnly.FromDateTime(membership.JoinedAtUtc),
             DateOnly.FromDateTime(membership.LeftAtUtc),
-            membership.Stints
-                .Select(stint => new ArchivedStintDto(
+            membership.GroupPeriods
+                .Select(stint => new ArchivedGroupPeriodDto(
                     stint.GroupKey,
                     stint.GroupName,
                     stint.FromUtc is { } from ? DateOnly.FromDateTime(from) : null,
                     stint.ToUtc is { } to ? DateOnly.FromDateTime(to) : null))
                 .ToList(),
-            !own && correcting?.Reaches(membership.Stints.Select(stint => (Guid?)stint.GroupKey)) == true,
+            !own && correcting?.Reaches(membership.GroupPeriods.Select(stint => (Guid?)stint.GroupKey)) == true,
             own);
     }
 }

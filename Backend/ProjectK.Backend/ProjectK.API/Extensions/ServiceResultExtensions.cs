@@ -1,8 +1,4 @@
-using MediatR;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.BusinessLogic.Modules.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Extensions;
 
@@ -18,6 +14,9 @@ namespace ProjectK.API.Extensions;
 /// </summary>
 public static class ServiceResultExtensions
 {
+    /// <summary>The access token carries no identity this API can read; the identity module answers a bad token with the same code.</summary>
+    private const string InvalidToken = "InvalidToken";
+
     public static IActionResult ToActionResult<T>(this ServiceResult<T> result, ControllerBase controller)
     {
         if (result.ErrorCode != null || result.ErrorMessage != null)
@@ -88,5 +87,5 @@ public static class ServiceResultExtensions
 
     /// <summary>The caller's identity claim is missing or unreadable.</summary>
     public static IActionResult UnreadableIdentity(this ControllerBase controller)
-        => controller.Failure(ResultType.Unauthorized, IdentityErrors.InvalidToken, "The access token carries no readable user identity.");
+        => controller.Failure(ResultType.Unauthorized, InvalidToken, "The access token carries no readable user identity.");
 }

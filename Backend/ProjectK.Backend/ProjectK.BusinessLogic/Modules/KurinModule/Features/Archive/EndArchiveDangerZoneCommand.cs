@@ -1,11 +1,7 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -15,34 +11,26 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 /// </summary>
 public sealed record EndArchiveDangerZoneCommand(Guid KurinKey, ArchiveDangerZoneEnd Reason) : IRequest<ServiceResult<Unit>>;
 
-public sealed class EndArchiveDangerZoneCommandHandler : IRequestHandler<EndArchiveDangerZoneCommand, ServiceResult<Unit>>
+internal sealed class EndArchiveDangerZoneCommandHandler(
+    IUnitOfWork unitOfWork,
+    ArchiveService archive,
+    ICurrentUserContext currentUser,
+    IJournalModule audit)
+    : IRequestHandler<EndArchiveDangerZoneCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveDangerZoneService _zone;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IKurinAudit _audit;
-
-    public EndArchiveDangerZoneCommandHandler(IUnitOfWork unitOfWork, ArchiveDangerZoneService zone, ICurrentUserContext currentUser, IKurinAudit audit)
-    {
-        _unitOfWork = unitOfWork;
-        _zone = zone;
-        _currentUser = currentUser;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(EndArchiveDangerZoneCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.UserId is not { } userKey || _zone.Close(userKey, request.KurinKey) is not { } timedOut)
+        if (currentUser.UserId is not { } userKey || archive.CloseZone(userKey, request.KurinKey) is not { } timedOut)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         var reason = timedOut ? "time" : request.Reason == ArchiveDangerZoneEnd.Left ? "left" : "manual";
-        await _audit.RecordAsync(
-            ArchiveDangerZoneService.JournalEntry(AuditActionNames.Archive.DangerZoneEnded, userKey, request.KurinKey, "reason", reason),
+        await audit.RecordAsync(
+            ArchiveService.JournalEntry(JournalActionRules.Archive.DangerZoneEnded, userKey, request.KurinKey, "reason", reason),
             cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

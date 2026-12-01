@@ -1,7 +1,5 @@
-using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.LoadTest;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.LoadTest;
 

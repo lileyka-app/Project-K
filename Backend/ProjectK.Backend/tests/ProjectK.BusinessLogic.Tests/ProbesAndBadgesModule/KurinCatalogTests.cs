@@ -1,20 +1,17 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 
 public class KurinCatalogTests
 {
-    private readonly Mock<IKraiProfileDirectory> _profiles = new();
-    private readonly Mock<IBadgesCatalog> _badges = new();
-    private readonly KurinCatalog _catalog;
+    private readonly Mock<IKraiModule> _profiles = new();
+    private readonly Mock<IBadgesCatalogService> _badges = new();
+    private readonly KurinCatalogService _catalog;
     private readonly Guid _kurinKey = Guid.NewGuid();
 
     public KurinCatalogTests()
@@ -26,19 +23,19 @@ public class KurinCatalogTests
             Badge("pl-1", "pl"),
             Badge("none", ""),
         ]);
-        _catalog = new KurinCatalog(_profiles.Object, _badges.Object);
+        _catalog = new KurinCatalogService(_profiles.Object, _badges.Object);
     }
 
-    private static Badge Badge(string id, string krai) =>
+    private static BadgeDto Badge(string id, string krai) =>
         new(id, id, "", "", "", "", null, "", "", "", [], [], "", []) { KraiCode = krai };
 
     private void Given(IReadOnlyList<string> badgeSources, IReadOnlyList<string>? hiddenBadges = null)
     {
-        _profiles.Setup(p => p.GetForKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(new KraiProfile(
+        _profiles.Setup(p => p.GetForKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(new KraiProfileDto(
             "ua", "Україна", 1,
-            new KraiCatalogSettings(badgeSources, hiddenBadges ?? []),
-            new KraiLocaleSettings("UAH", "Europe/Kyiv", "uk-UA"),
-            KraiCardFieldsSettings.Default, KraiDuesSettings.Default));
+            new KraiCatalogSettingsDto(badgeSources, hiddenBadges ?? []),
+            new KraiLocaleSettingsDto("UAH", "Europe/Kyiv", "uk-UA"),
+            KraiCardFieldsSettingsDto.Default, KraiDuesSettingsDto.Default));
     }
 
     [Fact]

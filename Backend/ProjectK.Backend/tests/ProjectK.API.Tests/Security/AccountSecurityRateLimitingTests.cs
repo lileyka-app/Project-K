@@ -2,7 +2,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.RateLimiting;
 using ProjectK.API.Controllers.IdentityModule;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
-using ProjectK.Common.Dtos.IdentityModule.Requests;
+using ProjectK.Common.Dtos.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -20,11 +20,11 @@ public class AccountSecurityRateLimitingTests
 
     public static IEnumerable<object[]> AccountSecurityEndpoints()
     {
-        yield return Row<Action<AuthController>>(nameof(AuthController.GetMfaSetup));
-        yield return Row<Action<AuthController, MfaVerifyRequest>>(nameof(AuthController.EnableMfa));
-        yield return Row<Action<AuthController, MfaRecoveryCodesRequest>>(nameof(AuthController.RotateMfaRecoveryCodes));
-        yield return Row<Action<AuthController, MfaLoginRequest, bool>>(nameof(AuthController.VerifyMfaLogin));
-        yield return Row<Action<AuthController>>(nameof(AuthController.GetMfaStatus));
+        yield return Row<Action<MfaController>>(nameof(MfaController.GetMfaSetup));
+        yield return Row<Action<MfaController, MfaVerifyRequest>>(nameof(MfaController.EnableMfa));
+        yield return Row<Action<MfaController, MfaRecoveryCodesRequest>>(nameof(MfaController.RotateMfaRecoveryCodes));
+        yield return Row<Action<MfaController, MfaLoginRequest, bool>>(nameof(MfaController.VerifyMfaLogin));
+        yield return Row<Action<MfaController>>(nameof(MfaController.GetMfaStatus));
 
         yield return Row<Action<UserController>>(nameof(UserController.GetAccountSettings));
         yield return Row<Action<UserController, UpdateAccountProfileRequest>>(nameof(UserController.UpdateAccountProfile));

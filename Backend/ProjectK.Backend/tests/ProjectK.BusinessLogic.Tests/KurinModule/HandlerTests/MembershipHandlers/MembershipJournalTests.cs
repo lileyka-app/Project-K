@@ -1,19 +1,10 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MembershipHandlers;
 
@@ -26,7 +17,7 @@ public class MembershipJournalTests
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IGroupRepository> _groups = new();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
 
@@ -43,22 +34,22 @@ public class MembershipJournalTests
 
         _unitOfWork.SetupGet(u => u.Memberships).Returns(_memberships.Object);
         _unitOfWork.SetupGet(u => u.Groups).Returns(_groups.Object);
-        _unitOfWork.SetupGet(u => u.MembershipRequests).Returns(NoMembershipRequests.Repository());
+        _unitOfWork.SetupGet(u => u.MembershipTransfers).Returns(NoMembershipTransfers.Repository());
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
         _memberships.Setup(r => r.GetActiveAsync(_membership.MemberKey, _kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(_membership);
         _memberships.Setup(r => r.GetRecordsForMemberAsync(_membership.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _groups.Setup(r => r.GetByKeyAsync(_sokoly.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_sokoly);
         _groups.Setup(r => r.GetByKeyAsync(_orly.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_orly);
         _members.Setup(d => d.FindAsync(_membership.MemberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(_membership.MemberKey, null, "Олесь", "Юнак", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(_membership.MemberKey, null, "Олесь", "Юнак", "o@x", null));
         _journal.Knows(_membership.MemberKey, _kurinKey, _sokoly.GroupKey, "Олесь", "Юнак");
     }
 
     private MoveToGroupCommandHandler Move() =>
-        new(_unitOfWork.Object, Mock.Of<IDomainEventPublisher>(), Mock.Of<IAccessChangeStore>(), _members.Object, _journal.Audit, _currentUser.Object);
+        new(_unitOfWork.Object, Mock.Of<IDomainEventPublisher>(), Mock.Of<IIdentityModule>(), _members.Object, _journal.Audit, _currentUser.Object);
 
     private LeaveKurinCommandHandler Leave() =>
-        new(_unitOfWork.Object, Mock.Of<IAccessChangeStore>(), _members.Object, new MembershipMoves(_unitOfWork.Object, _journal.Audit, Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesDirectory>(), TimeProvider.System), _currentUser.Object);
+        new(_unitOfWork.Object, Mock.Of<IIdentityModule>(), _members.Object, new MembershipMoveService(_unitOfWork.Object, _journal.Audit, Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesModule>(), TimeProvider.System, Mock.Of<IMemberModule>()), _currentUser.Object);
 
     private void SignedInAsThem()
     {
@@ -73,16 +64,16 @@ public class MembershipJournalTests
         await Leave().Handle(new LeaveKurinCommand(_membership.MemberKey, _kurinKey), default);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Membership);
-        entry.Action.Should().Be(AuditActionNames.Membership.Left);
+        entry.Area.Should().Be(JournalArea.Membership);
+        entry.Action.Should().Be(JournalActionRules.Membership.Left);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectKey.Should().Be(_membership.MembershipKey);
         entry.SubjectMemberKey.Should().Be(_membership.MemberKey);
         entry.SubjectGroupKey.Should().Be(_sokoly.GroupKey, "they are still placed there when it is recorded");
         entry.SubjectLabel.Should().Be("Олесь Юнак");
         entry.Changes.Should().Equal(
-            new AuditChange("kind", "Youth", null),
-            new AuditChange("group", "Соколи", null));
+            new JournalChangeDto("kind", "Youth", null),
+            new JournalChangeDto("group", "Соколи", null));
     }
 
     [Fact]
@@ -91,10 +82,10 @@ public class MembershipJournalTests
         await Move().Handle(new MoveToGroupCommand(_membership.MemberKey, _kurinKey, _orly.GroupKey), default);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Membership.MovedToGroup);
+        entry.Action.Should().Be(JournalActionRules.Membership.MovedToGroup);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectGroupKey.Should().Be(_sokoly.GroupKey);
-        entry.Changes.Should().Equal(new AuditChange("group", "Соколи", "Орли"));
+        entry.Changes.Should().Equal(new JournalChangeDto("group", "Соколи", "Орли"));
     }
 
     [Fact]
@@ -102,7 +93,7 @@ public class MembershipJournalTests
     {
         await Move().Handle(new MoveToGroupCommand(_membership.MemberKey, _kurinKey, null), default);
 
-        _journal.Entries.Single().Changes.Should().Equal(new AuditChange("group", "Соколи", null));
+        _journal.Entries.Single().Changes.Should().Equal(new JournalChangeDto("group", "Соколи", null));
     }
 
     [Fact]

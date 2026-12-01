@@ -1,11 +1,7 @@
 using System.Collections.Concurrent;
-using MediatR;
 using Microsoft.Extensions.Options;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.PhoneApp;
 
@@ -16,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.PhoneApp;
 /// </summary>
 public sealed record GetPhoneAppInstallCodeQuery : IRequest<ServiceResult<PhoneAppInstallCodeDto>>;
 
-public sealed class GetPhoneAppInstallCodeQueryHandler : IRequestHandler<GetPhoneAppInstallCodeQuery, ServiceResult<PhoneAppInstallCodeDto>>
+internal sealed class GetPhoneAppInstallCodeQueryHandler : IRequestHandler<GetPhoneAppInstallCodeQuery, ServiceResult<PhoneAppInstallCodeDto>>
 {
     private const string InstallPath = "/m/install";
 

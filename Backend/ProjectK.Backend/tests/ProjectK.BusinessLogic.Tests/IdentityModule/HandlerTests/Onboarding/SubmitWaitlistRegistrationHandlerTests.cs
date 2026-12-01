@@ -1,18 +1,11 @@
-using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging.Abstractions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.NotificationsModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Onboarding;
@@ -20,12 +13,12 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Onboarding;
 public class SubmitWaitlistRegistrationHandlerTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IMemberDirectory> _memberDirectory = new();
+    private readonly Mock<IMemberModule> _memberDirectory = new();
     private readonly Mock<IWaitlistRepository> _waitlistRepository = new();
     private readonly Mock<IMemberRepository> _memberRepository = new();
     private readonly Mock<UserManager<AppUser>> _userManager;
     private readonly Mock<IEmailService> _emailService = new();
-    private readonly Mock<INotificationService> _notifications = new();
+    private readonly Mock<INotificationsModule> _notifications = new();
     private readonly AppUser _admin = new() { Id = Guid.NewGuid(), Email = "admin@example.com", UserName = "admin@example.com" };
     private readonly SubmitWaitlistRegistrationCommandHandler _handler;
 
@@ -44,7 +37,7 @@ public class SubmitWaitlistRegistrationHandlerTests
         _userManager = new Mock<UserManager<AppUser>>(
             new Mock<IUserStore<AppUser>>().Object, null, null, null, null, null, null, null, null);
         _userManager
-            .Setup(x => x.GetUsersInRoleAsync(SystemRoleNames.Admin))
+            .Setup(x => x.GetUsersInRoleAsync(SystemRoleRules.Admin))
             .ReturnsAsync(new List<AppUser> { _admin });
 
         _handler = new SubmitWaitlistRegistrationCommandHandler(

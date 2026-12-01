@@ -1,19 +1,8 @@
 using Microsoft.AspNetCore.Identity;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.DevTools;
@@ -27,13 +16,13 @@ public class ImpersonateRoleCommandHandlerTests
     private readonly Mock<UserManager<AppUser>> _userManager;
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<ILeadershipRepository> _leaderships = new();
-    private readonly Mock<IMemberDirectory> _members = new();
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IMemberModule> _members = new();
+    private readonly Mock<IKurinModule> _memberships = new();
     private readonly Mock<ILoginResponseService> _loginResponses = new();
     private readonly Mock<IJwtService> _jwt = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
-    private readonly Mock<IActivityLogger> _activityLogger = new();
-    private readonly Mock<IRefreshTokenStore> _refreshTokens = new();
+    private readonly Mock<IActivityLogService> _activityLogger = new();
+    private readonly Mock<ISessionService> _refreshTokens = new();
     private readonly Guid _adminKey = Guid.NewGuid();
     private readonly Guid _kurinKey = Guid.NewGuid();
 
@@ -49,7 +38,7 @@ public class ImpersonateRoleCommandHandlerTests
 
         _currentUser.SetupGet(c => c.UserId).Returns(_adminKey);
         _currentUser.SetupGet(c => c.KurinKey).Returns(_kurinKey);
-        _currentUser.Setup(c => c.IsInRole(SystemRoleNames.Admin)).Returns(true);
+        _currentUser.Setup(c => c.IsInRole(SystemRoleRules.Admin)).Returns(true);
         _jwt.Setup(j => j.GenerateDevReturnTicket(_adminKey)).Returns("ticket");
         _loginResponses
             .Setup(f => f.CreateAsync(It.IsAny<AppUser>(), It.IsAny<CancellationToken>()))
@@ -59,22 +48,22 @@ public class ImpersonateRoleCommandHandlerTests
     private readonly IUnitOfWork _unitOfWork;
 
     private ImpersonateRoleCommandHandler Handler() => new(
-        _userManager.Object, _unitOfWork, _members.Object, _memberships.Object,
+        _userManager.Object, _unitOfWork, new DemoSeatService(_userManager.Object, _unitOfWork, _members.Object, _memberships.Object),
         _loginResponses.Object, _jwt.Object, _currentUser.Object, _activityLogger.Object);
 
     private AppUser Account(string email)
     {
         var user = new AppUser { Id = Guid.NewGuid(), Email = email, OnboardingStatus = OnboardingStatus.Active };
         _userManager.Setup(m => m.FindByIdAsync(user.Id.ToString())).ReturnsAsync(user);
-        _userManager.Setup(m => m.IsInRoleAsync(user, SystemRoleNames.Admin)).ReturnsAsync(false);
+        _userManager.Setup(m => m.IsInRoleAsync(user, SystemRoleRules.Admin)).ReturnsAsync(false);
         return user;
     }
 
-    private void Holds(LeadershipRole role, Guid memberKey, AppUser? account)
+    private void Holds(OfficeRole role, Guid memberKey, AppUser? account)
     {
         _leaderships
             .Setup(r => r.GetActiveOfficeMemberKeysAsync(
-                It.Is<IReadOnlyCollection<LeadershipRole>>(roles => roles.Contains(role)), _kurinKey, null, It.IsAny<CancellationToken>()))
+                It.Is<IReadOnlyCollection<OfficeRole>>(roles => roles.Contains(role)), _kurinKey, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync([memberKey]);
         _members.Setup(d => d.FindAccountKeyAsync(memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(account?.Id);
     }
@@ -83,7 +72,7 @@ public class ImpersonateRoleCommandHandlerTests
     public async Task Handle_ShouldSignInAsTheOfficeHolder_InTheKurinOnScreen_AndHandBackATicket()
     {
         var zvyazkovyi = Account("zv@example.com");
-        Holds(LeadershipRole.Zvyazkovyi, Guid.NewGuid(), zvyazkovyi);
+        Holds(OfficeRole.Zvyazkovyi, Guid.NewGuid(), zvyazkovyi);
 
         var result = await Handler().Handle(new ImpersonateRoleCommand(DevRole.Zvyazkovyi, null), CancellationToken.None);
 
@@ -110,13 +99,13 @@ public class ImpersonateRoleCommandHandlerTests
             .ReturnsAsync([vykhovnyk.Id, kurinnyi.Id, hurtkovyi.Id]);
         _leaderships
             .Setup(r => r.GetActiveOfficesForAccountInKurinAsync(vykhovnyk.Id, _kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk)]);
+            .ReturnsAsync([new OfficeModel(LeadershipType.KV, OfficeRole.Vykhovnyk)]);
         _leaderships
             .Setup(r => r.GetActiveOfficesForAccountInKurinAsync(kurinnyi.Id, _kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOffice(LeadershipType.Kurin, LeadershipRole.Kurinnuy)]);
+            .ReturnsAsync([new OfficeModel(LeadershipType.Kurin, OfficeRole.Kurinnuy)]);
         _leaderships
             .Setup(r => r.GetActiveOfficesForAccountInKurinAsync(hurtkovyi.Id, _kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy)]);
+            .ReturnsAsync([new OfficeModel(LeadershipType.Group, OfficeRole.Hurtkoviy)]);
 
         var result = await Handler().Handle(new ImpersonateRoleCommand(DevRole.Member, null), CancellationToken.None);
 
@@ -127,7 +116,7 @@ public class ImpersonateRoleCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldSayWhenNobodyHoldsTheRole_WithAnAccount()
     {
-        Holds(LeadershipRole.Skarbnyk, Guid.NewGuid(), account: null);
+        Holds(OfficeRole.Skarbnyk, Guid.NewGuid(), account: null);
 
         var result = await Handler().Handle(new ImpersonateRoleCommand(DevRole.Skarbnyk, null), CancellationToken.None);
 
@@ -143,7 +132,7 @@ public class ImpersonateRoleCommandHandlerTests
         _kurins.Setup(r => r.GetByNumberAsync("ua", 1, It.IsAny<CancellationToken>())).ReturnsAsync(demo);
         var holder = Account("k@example.com");
         _leaderships
-            .Setup(r => r.GetActiveOfficeMemberKeysAsync(It.IsAny<IReadOnlyCollection<LeadershipRole>>(), demo.KurinKey, null, It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetActiveOfficeMemberKeysAsync(It.IsAny<IReadOnlyCollection<OfficeRole>>(), demo.KurinKey, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync([Guid.NewGuid()]);
         _members.Setup(d => d.FindAccountKeyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(holder.Id);
 
@@ -156,7 +145,7 @@ public class ImpersonateRoleCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldRefuseAnyoneWhoIsNotAnAdministrator()
     {
-        _currentUser.Setup(c => c.IsInRole(SystemRoleNames.Admin)).Returns(false);
+        _currentUser.Setup(c => c.IsInRole(SystemRoleRules.Admin)).Returns(false);
 
         var result = await Handler().Handle(new ImpersonateRoleCommand(DevRole.Zvyazkovyi, null), CancellationToken.None);
 
@@ -168,7 +157,7 @@ public class ImpersonateRoleCommandHandlerTests
     {
         var admin = new AppUser { Id = _adminKey, Email = "admin@example.com" };
         _userManager.Setup(m => m.FindByIdAsync(_adminKey.ToString())).ReturnsAsync(admin);
-        _userManager.Setup(m => m.IsInRoleAsync(admin, SystemRoleNames.Admin)).ReturnsAsync(true);
+        _userManager.Setup(m => m.IsInRoleAsync(admin, SystemRoleRules.Admin)).ReturnsAsync(true);
         _jwt.Setup(j => j.ReadDevReturnTicket("ticket")).Returns(_adminKey);
         var handler = new ReturnFromImpersonationCommandHandler(
             _userManager.Object, _jwt.Object, _refreshTokens.Object, _loginResponses.Object, _activityLogger.Object);

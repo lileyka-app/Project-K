@@ -1,12 +1,8 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Feedback;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.NotificationsModule;
+using ProjectK.Common.Models.NotificationsModule;
 
 namespace ProjectK.BusinessLogic.Tests.NotificationsModule.Feedback;
 
@@ -16,9 +12,9 @@ namespace ProjectK.BusinessLogic.Tests.NotificationsModule.Feedback;
 /// </summary>
 public class ReportProblemCommandHandlerTests
 {
-    private readonly Mock<IProblemReporter> _reporter = new();
+    private readonly Mock<IProblemReportService> _reporter = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
-    private readonly Mock<IActivityLogger> _activityLogger = new();
+    private readonly Mock<IActivityLogService> _activityLogger = new();
     private readonly Guid _userKey = Guid.NewGuid();
     private readonly Guid _kurinKey = Guid.NewGuid();
 
@@ -28,8 +24,8 @@ public class ReportProblemCommandHandlerTests
         _currentUser.SetupGet(c => c.KurinKey).Returns(_kurinKey);
         _currentUser.SetupGet(c => c.Roles).Returns(["Manager"]);
         _reporter
-            .Setup(r => r.ReportAsync(It.IsAny<ProblemReport>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ProblemReportReceipt("https://github.com/x/y/issues/7", 7));
+            .Setup(r => r.ReportAsync(It.IsAny<ProblemReportModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ProblemReportReceiptDto("https://github.com/x/y/issues/7", 7));
     }
 
     private ReportProblemCommandHandler Handler() =>
@@ -44,11 +40,11 @@ public class ReportProblemCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldFrameTheReportWithWhoAndWhere_AndAnswerWithTheIssue()
     {
-        ProblemReport? sent = null;
+        ProblemReportModel? sent = null;
         _reporter
-            .Setup(r => r.ReportAsync(It.IsAny<ProblemReport>(), It.IsAny<CancellationToken>()))
-            .Callback((ProblemReport p, CancellationToken _) => sent = p)
-            .ReturnsAsync(new ProblemReportReceipt("https://github.com/x/y/issues/7", 7));
+            .Setup(r => r.ReportAsync(It.IsAny<ProblemReportModel>(), It.IsAny<CancellationToken>()))
+            .Callback((ProblemReportModel p, CancellationToken _) => sent = p)
+            .ReturnsAsync(new ProblemReportReceiptDto("https://github.com/x/y/issues/7", 7));
 
         var result = await Handler().Handle(Command(), CancellationToken.None);
 
@@ -70,7 +66,7 @@ public class ReportProblemCommandHandlerTests
 
         Assert.Equal(ResultType.BadRequest, result.Type);
         Assert.Equal("DescriptionRequired", result.ErrorCode);
-        _reporter.Verify(r => r.ReportAsync(It.IsAny<ProblemReport>(), It.IsAny<CancellationToken>()), Times.Never);
+        _reporter.Verify(r => r.ReportAsync(It.IsAny<ProblemReportModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     // Only pictures the upload endpoint stored may be embedded; a report is not a way to put an
@@ -78,11 +74,11 @@ public class ReportProblemCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldKeepOnlyOurScreenshots()
     {
-        ProblemReport? sent = null;
+        ProblemReportModel? sent = null;
         _reporter
-            .Setup(r => r.ReportAsync(It.IsAny<ProblemReport>(), It.IsAny<CancellationToken>()))
-            .Callback((ProblemReport p, CancellationToken _) => sent = p)
-            .ReturnsAsync(new ProblemReportReceipt(null, null));
+            .Setup(r => r.ReportAsync(It.IsAny<ProblemReportModel>(), It.IsAny<CancellationToken>()))
+            .Callback((ProblemReportModel p, CancellationToken _) => sent = p)
+            .ReturnsAsync(new ProblemReportReceiptDto(null, null));
 
         await Handler().Handle(Command(screenshots:
         [
@@ -100,7 +96,7 @@ public class ReportProblemCommandHandlerTests
     public async Task Handle_ShouldTellThePersonToRetry_WhenTheTrackerIsDown()
     {
         _reporter
-            .Setup(r => r.ReportAsync(It.IsAny<ProblemReport>(), It.IsAny<CancellationToken>()))
+            .Setup(r => r.ReportAsync(It.IsAny<ProblemReportModel>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("GitHub answered 503."));
 
         var result = await Handler().Handle(Command(), CancellationToken.None);

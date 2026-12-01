@@ -1,12 +1,10 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule;
 
@@ -147,18 +145,18 @@ public class MemberProfileWriteRulesTests
         var member = Stored();
         var acting = Guid.NewGuid();
 
-        var added = MemberTrail.RecordOf(member, before: null, KurinKey, acting);
-        added!.Action.Should().Be(AuditActionNames.Member.Added);
-        added.Area.Should().Be(AuditArea.Member);
+        var added = MemberJournalRules.RecordOf(member, before: null, KurinKey, acting);
+        added!.Action.Should().Be(JournalActionRules.Member.Added);
+        added.Area.Should().Be(JournalArea.Member);
         added.KurinKey.Should().Be(KurinKey);
 
-        var before = MemberTrail.Of(member);
-        MemberTrail.RecordOf(member, before, KurinKey, acting).Should().BeNull();
+        var before = MemberJournalRules.Of(member);
+        MemberJournalRules.RecordOf(member, before, KurinKey, acting).Should().BeNull();
 
         member.School = "New school";
-        var changed = MemberTrail.RecordOf(member, before, KurinKey, acting);
-        changed!.Action.Should().Be(AuditActionNames.Member.Changed);
+        var changed = MemberJournalRules.RecordOf(member, before, KurinKey, acting);
+        changed!.Action.Should().Be(JournalActionRules.Member.Changed);
         changed.KurinKey.Should().Be(acting);
-        MemberTrail.RecordOf(member, before, KurinKey, actingKurinKey: null)!.KurinKey.Should().Be(KurinKey);
+        MemberJournalRules.RecordOf(member, before, KurinKey, actingKurinKey: null)!.KurinKey.Should().Be(KurinKey);
     }
 }

@@ -1,17 +1,9 @@
 using Microsoft.AspNetCore.Identity;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Users;
@@ -22,7 +14,7 @@ public class GetAllUsersQueryHandlerTests
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IAppUserRepository> _appUserRepositoryMock = new();
     private readonly Mock<IKurinRepository> _kurinRepositoryMock;
-    private readonly Mock<IMembershipDirectory> _membershipsMock = new();
+    private readonly Mock<IKurinModule> _membershipsMock = new();
     private readonly GetAllUsersQueryHandler _handler;
 
     public GetAllUsersQueryHandlerTests()
@@ -51,19 +43,19 @@ public class GetAllUsersQueryHandlerTests
             .Setup(x => x.GetCurrentForAccountsAsync(
                 It.IsAny<IReadOnlyCollection<Guid>>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipRecord>>());
+            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipDto>>());
 
     private void Standing(Guid userKey, Guid kurinKey, int kurinNumber)
         => _membershipsMock
             .Setup(x => x.GetCurrentForAccountsAsync(
                 It.IsAny<IReadOnlyCollection<Guid>>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipRecord>>
+            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipDto>>
             {
                 [userKey] =
                 [
-                    new MembershipRecord(
-                        Guid.NewGuid(), kurinKey, kurinNumber, KurinBranch.UPYu, null,
+                    new MembershipDto(
+                        Guid.NewGuid(), kurinKey, kurinNumber, Ulad.UPYu, null,
                         null, null, MembershipKind.Youth, DateTime.UtcNow, null)
                 ]
             });
@@ -90,7 +82,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -113,23 +105,23 @@ public class GetAllUsersQueryHandlerTests
         SetupUserManagerUsers(new List<AppUser> { new() { Id = userId, Email = "orden@example.com", FirstName = "Остап", LastName = "Гнатюк" } }.AsQueryable());
         _membershipsMock
             .Setup(x => x.GetCurrentForAccountsAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipRecord>>
+            .ReturnsAsync(new Dictionary<Guid, IReadOnlyCollection<MembershipDto>>
             {
                 [userId] =
                 [
-                    new MembershipRecord(
-                        Guid.NewGuid(), kurinKey, 5, KurinBranch.USP, "Сторожі Горган",
+                    new MembershipDto(
+                        Guid.NewGuid(), kurinKey, 5, Ulad.USP, "Сторожі Горган",
                         null, null, MembershipKind.Staff, DateTime.UtcNow, null,
-                        [new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20)])
+                        [new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20)])
                 ]
             });
 
         var userDto = (await _handler.Handle(new GetAllUsersQuery(), CancellationToken.None)).Data!.Single();
 
         Assert.Equal(kurinKey, userDto.KurinKey);
-        Assert.Equal(KurinBranch.USP, userDto.KurinBranch);
+        Assert.Equal(Ulad.USP, userDto.KurinBranch);
         Assert.Equal("Сторожі Горган", userDto.KurinNamedAfter);
-        Assert.Equal([new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20)], userDto.KurinBranches);
+        Assert.Equal([new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20)], userDto.KurinBranches);
     }
 
     [Fact]
@@ -141,8 +133,8 @@ public class GetAllUsersQueryHandlerTests
 
         var userDto = (await _handler.Handle(new GetAllUsersQuery(), CancellationToken.None)).Data!.Single();
 
-        Assert.Equal(KurinBranch.UPYu, userDto.KurinBranch);
-        Assert.Equal([new KurinNumbering(KurinBranch.UPYu, 5)], userDto.KurinBranches);
+        Assert.Equal(Ulad.UPYu, userDto.KurinBranch);
+        Assert.Equal([new KurinNumberingDto(Ulad.UPYu, 5)], userDto.KurinBranches);
     }
 
     [Fact]
@@ -176,7 +168,7 @@ public class GetAllUsersQueryHandlerTests
         Assert.NotNull(result.Data);
         Assert.Empty(result.Data);
 
-        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin), Times.Never);
+        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin), Times.Never);
     }
 
     [Fact]
@@ -198,7 +190,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == userId), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == userId), SystemRoleRules.Admin))
             .ReturnsAsync(true);
 
         // Act
@@ -228,7 +220,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -259,7 +251,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -307,11 +299,11 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user1Id), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user1Id), SystemRoleRules.Admin))
             .ReturnsAsync(true);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user2Id), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user2Id), SystemRoleRules.Admin))
             .ReturnsAsync(false);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user3Id), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.Is<AppUser>(u => u.Id == user3Id), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -349,7 +341,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -400,14 +392,14 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
         await _handler.Handle(query, CancellationToken.None);
 
         // Assert
-        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin), Times.Exactly(3));
+        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin), Times.Exactly(3));
     }
 
     [Fact]
@@ -429,7 +421,7 @@ public class GetAllUsersQueryHandlerTests
         var query = new GetAllUsersQuery();
 
         SetupUserManagerUsers(users.AsQueryable());
-        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin))
+        _userManagerMock.Setup(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin))
             .ReturnsAsync(false);
 
         // Act
@@ -438,7 +430,7 @@ public class GetAllUsersQueryHandlerTests
         // Assert
         Assert.Equal(ResultType.Success, result.Type);
         Assert.Equal(100, result.Data.Count());
-        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleNames.Admin), Times.Exactly(100));
+        _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin), Times.Exactly(100));
     }
 
     [Fact]

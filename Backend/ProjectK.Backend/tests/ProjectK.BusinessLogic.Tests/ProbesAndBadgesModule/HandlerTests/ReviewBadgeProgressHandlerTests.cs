@@ -1,25 +1,20 @@
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
 
 public class ReviewBadgeProgressHandlerTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
-    private readonly Mock<IMemberDirectory> _memberDirectoryMock;
+    private readonly Mock<IMemberModule> _memberDirectoryMock;
     private readonly Mock<IBadgeProgressRepository> _badgeProgressRepositoryMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
     private readonly Mock<IDomainEventPublisher> _eventsMock;
@@ -30,7 +25,7 @@ public class ReviewBadgeProgressHandlerTests
     public ReviewBadgeProgressHandlerTests()
     {
         _unitOfWorkMock = new Mock<IUnitOfWork>();
-        _memberDirectoryMock = new Mock<IMemberDirectory>();
+        _memberDirectoryMock = new Mock<IMemberModule>();
         _badgeProgressRepositoryMock = new Mock<IBadgeProgressRepository>();
         _currentUserContextMock = new Mock<ICurrentUserContext>();
         _eventsMock = new Mock<IDomainEventPublisher>();
@@ -46,7 +41,8 @@ public class ReviewBadgeProgressHandlerTests
 
         _journal = new JournalRecorder(
             _currentUserContextMock.Object,
-            new CurrentMember(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IMembershipDirectory>()));
+            new CurrentMemberService(_currentUserContextMock.Object, _memberDirectoryMock.Object, Mock.Of<IKurinModule>()));
+        _journal.Serves(_unitOfWorkMock);
 
         _handler = new ReviewBadgeProgressCommandHandler(
             _unitOfWorkMock.Object,
@@ -55,14 +51,13 @@ public class ReviewBadgeProgressHandlerTests
             _eventsMock.Object,
             _journal.Actors,
             _journal.Audit,
-            _journal.Reader,
-            Mock.Of<IBadgesCatalogReader>());
+            Mock.Of<IBadgeCatalogService>());
     }
 
     [Theory]
-    [InlineData(BadgeProgressStatus.Submitted, true, AuditActionNames.Badge.Confirmed, "Confirmed")]
-    [InlineData(BadgeProgressStatus.Submitted, false, AuditActionNames.Badge.Rejected, "Rejected")]
-    [InlineData(BadgeProgressStatus.Confirmed, false, AuditActionNames.Badge.ConfirmationRemoved, "Rejected")]
+    [InlineData(BadgeProgressStatus.Submitted, true, JournalActionRules.Badge.Confirmed, "Confirmed")]
+    [InlineData(BadgeProgressStatus.Submitted, false, JournalActionRules.Badge.Rejected, "Rejected")]
+    [InlineData(BadgeProgressStatus.Confirmed, false, JournalActionRules.Badge.ConfirmationRemoved, "Rejected")]
     public async Task Handle_ShouldRecordTheDecisionInTheJournal(BadgeProgressStatus from, bool approved, string action, string to)
     {
         var memberKey = Guid.NewGuid();
@@ -81,7 +76,7 @@ public class ReviewBadgeProgressHandlerTests
         Assert.Equal("badge-1", entry.SubjectLabel);
         Assert.Equal(groupKey, entry.SubjectGroupKey);
         Assert.Equal("так", entry.Note);
-        Assert.Equal(new AuditChange("status", from.ToString(), to), Assert.Single(entry.Changes));
+        Assert.Equal(new JournalChangeDto("status", from.ToString(), to), Assert.Single(entry.Changes));
     }
 
     /// <summary>
@@ -99,7 +94,7 @@ public class ReviewBadgeProgressHandlerTests
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(reviewerUserKey);
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(reviewerUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(
+            .ReturnsAsync(new MemberSummaryModel(
                 Guid.NewGuid(), reviewerUserKey,
                 "Іван", "Петренко", "ivan@example.com", null));
 
@@ -129,7 +124,7 @@ public class ReviewBadgeProgressHandlerTests
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(reviewerUserKey);
         _memberDirectoryMock
             .Setup(x => x.FindByAccountAsync(reviewerUserKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((MemberSummary?)null);
+            .ReturnsAsync((MemberSummaryModel?)null);
 
         var progress = CreateProgress(memberKey, badgeId, BadgeProgressStatus.Submitted);
         _badgeProgressRepositoryMock
@@ -166,7 +161,7 @@ public class ReviewBadgeProgressHandlerTests
         Assert.Equal(BadgeProgressStatus.Submitted, trail.FromStatus);
         Assert.Equal(BadgeProgressStatus.Confirmed, trail.ToStatus);
         Assert.Equal("Confirmed", trail.Action);
-        Assert.Equal(Assert.Single(_journal.Entries).KurinAuditEventKey, trail.BadgeProgressAuditEventKey);
+        Assert.Equal(Assert.Single(_journal.Entries).KurinJournalEntryKey, trail.BadgeProgressAuditEventKey);
 
         _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }

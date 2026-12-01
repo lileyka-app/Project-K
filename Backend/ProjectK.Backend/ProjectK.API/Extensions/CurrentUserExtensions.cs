@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Extensions;

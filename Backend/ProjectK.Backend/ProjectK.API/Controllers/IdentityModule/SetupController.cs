@@ -1,7 +1,3 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Extensions;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Setup;
 using ProjectK.Common.Dtos.IdentityModule;
 
@@ -17,18 +13,9 @@ namespace ProjectK.API.Controllers.IdentityModule;
 /// </summary>
 [Route("api/auth/setup")]
 [ApiController]
-public class SetupController : ControllerBase
+public class SetupController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public SetupController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
-    /// <summary>
-    /// Reports whether the instance has been initialised.
-    /// </summary>
+    /// <summary>Reports whether the instance has been initialised.</summary>
     /// <remarks>
     /// The frontend reads this before showing a sign-in form, so a fresh instance sends the first visitor
     /// to setup instead of to a login they cannot pass.
@@ -38,13 +25,11 @@ public class SetupController : ControllerBase
     [ProducesResponseType(typeof(SetupStatusDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetStatus()
     {
-        var response = await _mediator.Send(new GetSetupStatusQuery());
+        var response = await mediator.Send(new GetSetupStatusQuery());
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Creates the first administrator and closes setup.
-    /// </summary>
+    /// <summary>Creates the first administrator and closes setup.</summary>
     /// <remarks>
     /// Refused once an administrator exists, so the endpoint cannot be used to add a second one to a
     /// running instance.
@@ -55,7 +40,7 @@ public class SetupController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Initialize([FromBody] InitializeSetupCommand command)
     {
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 }

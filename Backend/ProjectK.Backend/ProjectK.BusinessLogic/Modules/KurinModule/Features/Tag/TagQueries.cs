@@ -1,0 +1,70 @@
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
+using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Entities.KurinModule.Tags;
+using ProjectK.Common.Rules.KurinModule;
+
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
+
+/// <summary>The kurin's tag switches for its settings page. Gated as kurin settings.</summary>
+public sealed record GetKurinTagSettingsQuery(Guid KurinKey) : IRequest<ServiceResult<KurinTagSettingsDto>>;
+
+internal sealed class GetKurinTagSettingsQueryHandler(
+    IKurinTagVisibilityService visibility)
+    : IRequestHandler<GetKurinTagSettingsQuery, ServiceResult<KurinTagSettingsDto>>
+{
+    public async Task<ServiceResult<KurinTagSettingsDto>> Handle(GetKurinTagSettingsQuery request, CancellationToken cancellationToken)
+    {
+        var settings = await visibility.SettingsAsync(request.KurinKey, cancellationToken);
+        return settings is null
+            ? KurinErrors.NotFound<KurinTagSettingsDto>()
+            : new ServiceResult<KurinTagSettingsDto>(ResultType.Success,
+                new KurinTagSettingsDto(settings.Enabled, settings.EnabledByDefault, settings.OwnTagsVisible));
+    }
+}
+
+/// <summary>
+/// The kurin's tags for anyone in it: names and colours, so the people's tags can be drawn. How many
+/// carry each tag only for whoever manages them — to others the counts would tell more than they see.
+/// </summary>
+public sealed record GetKurinTagsQuery(Guid KurinKey) : IRequest<ServiceResult<KurinTagsDto>>;
+
+internal sealed class GetKurinTagsQueryHandler(
+    IUnitOfWork uow,
+    IKurinTagVisibilityService visibility)
+    : IRequestHandler<GetKurinTagsQuery, ServiceResult<KurinTagsDto>>
+{
+    public async Task<ServiceResult<KurinTagsDto>> Handle(GetKurinTagsQuery request, CancellationToken cancellationToken)
+    {
+        var settings = await visibility.SettingsAsync(request.KurinKey, cancellationToken);
+        if (settings is null)
+        {
+            return KurinErrors.NotFound<KurinTagsDto>();
+        }
+
+        if (!settings.Enabled)
+        {
+            return new KurinTagsDto(false, false, KurinTagRules.MaxTagsPerMember, KurinTagRules.Palette, []);
+        }
+
+        var canManage = await visibility.CanManageAsync(request.KurinKey, cancellationToken);
+        var tags = await uow.KurinTags.GetForKurinAsync(request.KurinKey, cancellationToken);
+
+        IReadOnlyDictionary<Guid, int> counts = new Dictionary<Guid, int>();
+        if (canManage)
+        {
+            counts = (await uow.KurinTags.GetAssignmentsAsync(request.KurinKey, cancellationToken))
+                .GroupBy(a => a.KurinTagKey)
+                .ToDictionary(g => g.Key, g => g.Count());
+        }
+
+        var items = tags
+            .Select(tag => new KurinTagDto(
+                tag.KurinTagKey,
+                tag.Name,
+                tag.ColorHex,
+                canManage ? counts.GetValueOrDefault(tag.KurinTagKey) : null))
+            .ToList();
+
+        return new KurinTagsDto(true, canManage, KurinTagRules.MaxTagsPerMember, KurinTagRules.Palette, items);
+    }
+}

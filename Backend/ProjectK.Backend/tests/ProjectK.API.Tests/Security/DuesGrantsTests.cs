@@ -1,6 +1,3 @@
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
-
 namespace ProjectK.API.Tests.Security;
 
 /// <summary>
@@ -9,7 +6,7 @@ namespace ProjectK.API.Tests.Security;
 /// </summary>
 public class DuesGrantsTests
 {
-    private static AccessScope? Widest(string role, ResourceType resource, ResourceAction action) =>
+    private static Scope? Widest(string role, ResourceType resource, ResourceAction action) =>
         RolePermissionRules.WidestScope(RolePermissionRules.Resolve([role]), resource, action);
 
     [Theory]
@@ -18,7 +15,7 @@ public class DuesGrantsTests
     [InlineData("Kurin.Kurinnuy")]
     public void OthersSeeOnlyTheirOwnBalance_AndNoBox(string role)
     {
-        Assert.Equal(AccessScope.Own, Widest(role, ResourceType.GroupDues, ResourceAction.Read));
+        Assert.Equal(Scope.Own, Widest(role, ResourceType.GroupDues, ResourceAction.Read));
         Assert.Null(Widest(role, ResourceType.GroupDues, ResourceAction.Create));
         Assert.Null(Widest(role, ResourceType.KurinDues, ResourceAction.Read));
     }
@@ -32,20 +29,20 @@ public class DuesGrantsTests
     {
         foreach (var action in new[] { ResourceAction.Read, ResourceAction.Create, ResourceAction.Update, ResourceAction.Delete })
         {
-            Assert.Equal(AccessScope.OwnGroups, Widest(role, ResourceType.GroupDues, action));
+            Assert.Equal(Scope.OwnGroups, Widest(role, ResourceType.GroupDues, action));
         }
 
         Assert.Null(Widest(role, ResourceType.KurinDues, ResourceAction.Read));
     }
 
     [Theory]
-    [InlineData("KV.Vykhovnyk", AccessScope.OwnGroups)]
-    [InlineData("KV.Instruktor", AccessScope.OwnGroups)]
-    [InlineData("KV.Zvyazkovyi", AccessScope.KurinWide)]
+    [InlineData("KV.Vykhovnyk", Scope.OwnGroups)]
+    [InlineData("KV.Instruktor", Scope.OwnGroups)]
+    [InlineData("KV.Zvyazkovyi", Scope.KurinWide)]
     [InlineData("Group.Skarbnyk", null)]
     [InlineData("Group.Hurtkoviy", null)]
     [InlineData("Kurin.Skarbnyk", null)]
-    public void OnlyTheVykhovnykAndTheZvyazkovyiVerify(string role, AccessScope? expected)
+    public void OnlyTheVykhovnykAndTheZvyazkovyiVerify(string role, Scope? expected)
     {
         Assert.Equal(expected, Widest(role, ResourceType.GroupDues, ResourceAction.Manage));
     }
@@ -55,8 +52,8 @@ public class DuesGrantsTests
     {
         const string role = "Kurin.Skarbnyk";
 
-        Assert.Equal(AccessScope.KurinWide, Widest(role, ResourceType.KurinDues, ResourceAction.Update));
-        Assert.Equal(AccessScope.KurinWide, Widest(role, ResourceType.GroupDues, ResourceAction.Read));
+        Assert.Equal(Scope.KurinWide, Widest(role, ResourceType.KurinDues, ResourceAction.Update));
+        Assert.Equal(Scope.KurinWide, Widest(role, ResourceType.GroupDues, ResourceAction.Read));
         Assert.Null(Widest(role, ResourceType.GroupDues, ResourceAction.Create));
         Assert.Null(Widest(role, ResourceType.KurinDues, ResourceAction.Manage));
     }
@@ -68,7 +65,7 @@ public class DuesGrantsTests
         {
             foreach (var action in Enum.GetValues<ResourceAction>())
             {
-                Assert.Equal(AccessScope.KurinWide, Widest("KV.Zvyazkovyi", resource, action));
+                Assert.Equal(Scope.KurinWide, Widest("KV.Zvyazkovyi", resource, action));
             }
         }
     }

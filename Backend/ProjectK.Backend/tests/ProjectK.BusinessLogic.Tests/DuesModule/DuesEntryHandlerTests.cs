@@ -1,21 +1,13 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Entry;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.DuesModule.Requests;
+using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Entities.DuesModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -25,21 +17,21 @@ public class DuesEntryHandlerTests
     private readonly Kurin _kurin = new(7);
     private readonly Group _group;
     private readonly Group _otherGroup;
-    private readonly KurinMembershipRecord _youth;
-    private readonly KurinMembershipRecord _moved;
+    private readonly KurinMembershipModel _youth;
+    private readonly KurinMembershipModel _moved;
 
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 5, 10, 12, 0, 0, TimeSpan.Zero));
     private readonly List<DuesEntry> _entries = [];
     private readonly List<DuesCharge> _charges = [];
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
+    private readonly Mock<IUnitOfWork> _dues = new();
     private readonly Mock<ICurrentUserContext> _user = new();
 
     public DuesEntryHandlerTests()
     {
         _group = new Group("Alpha", _kurin.KurinKey);
         _otherGroup = new Group("Bravo", _kurin.KurinKey);
-        _youth = new KurinMembershipRecord(Guid.NewGuid(), Guid.NewGuid(), _group.GroupKey, MembershipKind.Youth, DateTime.UtcNow, null);
-        _moved = new KurinMembershipRecord(Guid.NewGuid(), Guid.NewGuid(), _otherGroup.GroupKey, MembershipKind.Youth, DateTime.UtcNow, null);
+        _youth = new KurinMembershipModel(Guid.NewGuid(), Guid.NewGuid(), _group.GroupKey, MembershipKind.Youth, DateTime.UtcNow, null);
+        _moved = new KurinMembershipModel(Guid.NewGuid(), Guid.NewGuid(), _otherGroup.GroupKey, MembershipKind.Youth, DateTime.UtcNow, null);
 
         var entries = new Mock<IDuesEntryRepository>();
         entries.Setup(r => r.Create(It.IsAny<DuesEntry>(), It.IsAny<CancellationToken>()))
@@ -55,22 +47,22 @@ public class DuesEntryHandlerTests
         _user.SetupGet(u => u.KurinKey).Returns(_kurin.KurinKey);
     }
 
-    private DuesAccess Access()
+    private DuesAccessService Access()
     {
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetByKeyAsync(_group.GroupKey, It.IsAny<CancellationToken>())).ReturnsAsync(_group);
         var uow = new Mock<IUnitOfWork>();
         uow.SetupGet(u => u.Groups).Returns(groups.Object);
-        return new DuesAccess(uow.Object, _dues.Object, _user.Object, Mock.Of<IDuesKurinShape>());
+        return new DuesAccessService(uow.Object, _user.Object, Mock.Of<IDuesKurinService>());
     }
 
-    private DuesEntryWriter Writer()
+    private DuesEntryService Writer()
     {
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetInKurinAsync(_kurin.KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([_youth, _moved]);
         memberships.Setup(m => m.GetCurrentKurinKeysForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([_kurin.KurinKey]);
-        return new DuesEntryWriter(_dues.Object, memberships.Object, Mock.Of<ProjectK.Common.Contracts.KraiModule.IKraiProfileDirectory>(), Mock.Of<IDuesKurinShape>());
+        return new DuesEntryService(_dues.Object, memberships.Object, Mock.Of<ProjectK.Common.Contracts.KraiModule.IKraiModule>(), Mock.Of<IDuesKurinService>());
     }
 
     private static UpsertDuesEntryRequest Contribution(Guid membershipKey, decimal amount = 300) => new()
@@ -98,8 +90,8 @@ public class DuesEntryHandlerTests
         entry.KurinKey.Should().Be(_kurin.KurinKey);
         entry.Note.Should().Be("Q2");
         entry.CreatedByUserKey.Should().Be(Actor);
-        entry.Events.Should().ContainSingle(e => e.Action == DuesEntryTrail.Created && e.ActorUserKey == Actor);
-        entry.Events.Single().Snapshot.Should().Contain("300");
+        entry.History.Should().ContainSingle(e => e.Action == DuesEntryRules.Created && e.ActorUserKey == Actor);
+        entry.History.Single().Snapshot.Should().Contain("300");
     }
 
     [Fact]
@@ -133,7 +125,7 @@ public class DuesEntryHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         _entries.Single().Amount.Should().Be(150);
-        _entries.Single().Events.Select(e => e.Action).Should().Equal(DuesEntryTrail.Created, DuesEntryTrail.Updated);
+        _entries.Single().History.Select(e => e.Action).Should().Equal(DuesEntryRules.Created, DuesEntryRules.Updated);
     }
 
     [Fact]
@@ -207,8 +199,8 @@ public class DuesEntryHandlerTests
         var entry = _entries.Single();
         entry.IsDeleted.Should().BeTrue();
         entry.DeletedByUserKey.Should().Be(Actor);
-        entry.Events.Select(e => e.Action).Should().Equal(
-            DuesEntryTrail.Created, DuesEntryTrail.Verified, DuesEntryTrail.Unverified, DuesEntryTrail.Deleted);
+        entry.History.Select(e => e.Action).Should().Equal(
+            DuesEntryRules.Created, DuesEntryRules.Verified, DuesEntryRules.Unverified, DuesEntryRules.Deleted);
     }
 
     [Fact]

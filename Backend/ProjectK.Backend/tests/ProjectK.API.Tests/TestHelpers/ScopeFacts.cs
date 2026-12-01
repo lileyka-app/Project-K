@@ -1,10 +1,7 @@
-using Moq;
 using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.API.Tests.TestHelpers;
 
@@ -15,11 +12,11 @@ namespace ProjectK.API.Tests.TestHelpers;
 public static class ScopeFacts
 {
     /// <summary>Facts under which the account leads exactly these гуртки: offices, nothing else.</summary>
-    public static LedGroupSourcesRow Leading(IEnumerable<Guid> groupKeys) => new([.. groupKeys], [], null);
+    public static LedGroupSourcesRowModel Leading(IEnumerable<Guid> groupKeys) => new([.. groupKeys], [], null);
 
     /// <summary>Open memberships that make the person a senior, or none at all.</summary>
-    public static IReadOnlyList<MembershipBranchRow> Standing(bool senior) =>
-        senior ? [new MembershipBranchRow(MembershipKind.Staff, KurinBranch.USP)] : [];
+    public static IReadOnlyList<MembershipUladRowModel> Standing(bool senior) =>
+        senior ? [new MembershipUladRowModel(MembershipKind.Staff, Ulad.USP)] : [];
 
     /// <summary>
     /// A faked repository under which nobody stands anywhere and nobody leads anything until the test
@@ -28,7 +25,7 @@ public static class ScopeFacts
     public static Mock<IResourceScopeRepository> Repository()
     {
         var repository = new Mock<IResourceScopeRepository>();
-        repository.Setup(r => r.GetOpenMembershipBranchesAsync(It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        repository.Setup(r => r.GetOpenMembershipUladsAsync(It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Standing(false));
         repository.Setup(r => r.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Leading([]));

@@ -1,9 +1,5 @@
 using FluentValidation;
-using MediatR;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 
@@ -19,7 +15,7 @@ public sealed class PinMyAwardCommand : IRequest<ServiceResult<Unit>>
     public bool Pinned { get; set; }
 }
 
-public sealed class PinMyAwardCommandValidator : AbstractValidator<PinMyAwardCommand>
+internal sealed class PinMyAwardCommandValidator : AbstractValidator<PinMyAwardCommand>
 {
     public PinMyAwardCommandValidator()
     {
@@ -31,40 +27,34 @@ public sealed class PinMyAwardCommandValidator : AbstractValidator<PinMyAwardCom
     }
 }
 
-public sealed class PinMyAwardCommandHandler : IRequestHandler<PinMyAwardCommand, ServiceResult<Unit>>
+internal sealed class PinMyAwardCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentMember currentMember)
+    : IRequestHandler<PinMyAwardCommand, ServiceResult<Unit>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
-    private readonly ICurrentMember _currentMember;
-
-    public PinMyAwardCommandHandler(IMemberUnitOfWork unitOfWork, ICurrentMember currentMember)
-    {
-        _unitOfWork = unitOfWork;
-        _currentMember = currentMember;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(PinMyAwardCommand request, CancellationToken cancellationToken)
     {
-        if (await _currentMember.FindAsync(cancellationToken) is not { } me)
+        if (await currentMember.FindAsync(cancellationToken) is not { } me)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
+            return ServiceResult.Forbidden(MemberErrors.NoOwnCard, "No person stands behind this account.");
         }
 
         var catalogId = request.CatalogId?.Trim();
-        var grants = (await _unitOfWork.MemberAwards.GetByMemberKeyAsync(me.MemberKey, cancellationToken))
+        var grants = (await unitOfWork.MemberAwards.GetByMemberKeyAsync(me.MemberKey, cancellationToken))
             .Where(award => request.Level is { } level ? award.Level == level : award.CatalogId == catalogId)
             .ToList();
         if (grants.Count == 0)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, MemberErrors.AwardNotFound, "You hold no such award.");
+            return ServiceResult.NotFound(MemberErrors.AwardNotFound, "You hold no such award.");
         }
 
         foreach (var award in grants)
         {
             award.IsPinned = request.Pinned;
-            _unitOfWork.MemberAwards.Update(award, cancellationToken);
+            unitOfWork.MemberAwards.Update(award, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Unit.Value;
     }
 }

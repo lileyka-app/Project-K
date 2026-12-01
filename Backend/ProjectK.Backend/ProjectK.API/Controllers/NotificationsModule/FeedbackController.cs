@@ -1,14 +1,7 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
-using ProjectK.API.Uploads;
+using ProjectK.API.Requests;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Feedback;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Dtos.NotificationsModule.Requests;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.NotificationsModule;
 
@@ -19,22 +12,15 @@ namespace ProjectK.API.Controllers.NotificationsModule;
 /// </summary>
 [ApiController]
 [Route("api/feedback")]
-public class FeedbackController : ControllerBase
+public class FeedbackController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public FeedbackController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Files a problem report. The browser's user agent is read from the request, not trusted from the body.
     /// </summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [EnableRateLimiting("AccountSecurityLimit")]
     [HttpPost("problems")]
-    [ProducesResponseType(typeof(ProblemReportReceipt), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemReportReceiptDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
@@ -50,13 +36,11 @@ public class FeedbackController : ControllerBase
             Request.Headers.UserAgent.ToString(),
             request.ScreenshotUrls);
 
-        var response = await _mediator.Send(command, cancellationToken);
+        var response = await mediator.Send(command, cancellationToken);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Stores one screenshot for a report and returns the address the report will embed.
-    /// </summary>
+    /// <summary>Stores one screenshot for a report and returns the address the report will embed.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [EnableRateLimiting("AccountSecurityLimit")]
     [HttpPost("screenshots")]
@@ -74,7 +58,7 @@ public class FeedbackController : ControllerBase
         }
 
         await using var content = file!.OpenReadStream();
-        var response = await _mediator.Send(new UploadFeedbackScreenshotCommand(content, file.FileName), cancellationToken);
+        var response = await mediator.Send(new UploadFeedbackScreenshotCommand(content, file.FileName), cancellationToken);
         if (response.Type != ResultType.Success || response.Data is null)
         {
             return response.ToActionResult(this);

@@ -1,5 +1,4 @@
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
 
@@ -9,7 +8,7 @@ namespace ProjectK.API.Tests.Reports;
 /// The report's label tables must answer for every enum value.
 /// <para>
 /// Ступені are no longer one of those tables: the report, the реєстр and its .xlsx all read
-/// <see cref="PlastLevelNames"/>, so there is one wording and this asserts it covers the enum.
+/// <see cref="PlastLevelRules"/>, so there is one wording and this asserts it covers the enum.
 /// Offices still have a table of their own here. The frontend mirrors both — a new value added on
 /// one side and left unnamed on the other would print as its raw enum name, which is what these
 /// assertions exist to catch.
@@ -17,10 +16,10 @@ namespace ProjectK.API.Tests.Reports;
 /// </summary>
 public class KurinReportNamesTotalityTests
 {
-    public static TheoryData<LeadershipRole> LeadershipRoles()
+    public static TheoryData<OfficeRole> OfficeRoles()
     {
-        var data = new TheoryData<LeadershipRole>();
-        foreach (var role in Enum.GetValues<LeadershipRole>())
+        var data = new TheoryData<OfficeRole>();
+        foreach (var role in Enum.GetValues<OfficeRole>())
         {
             data.Add(role);
         }
@@ -40,10 +39,10 @@ public class KurinReportNamesTotalityTests
     }
 
     [Theory]
-    [MemberData(nameof(LeadershipRoles))]
-    public void EveryLeadershipRole_HasALabel(LeadershipRole role)
+    [MemberData(nameof(OfficeRoles))]
+    public void EveryLeadershipRole_HasALabel(OfficeRole role)
     {
-        var label = KurinReportNames.LeadershipRole(role);
+        var label = KurinReportRules.LeadershipRole(role);
 
         Assert.True(label != role.ToString(), $"{role} would print as its enum name in the report.");
     }
@@ -52,7 +51,7 @@ public class KurinReportNamesTotalityTests
     [MemberData(nameof(PlastLevels))]
     public void EveryPlastLevel_HasALabel(PlastLevel level)
     {
-        var label = KurinReportNames.PlastLevel(level);
+        var label = KurinReportRules.PlastLevel(level);
 
         Assert.True(label != level.ToString(), $"{level} would print as its enum name in the report.");
     }

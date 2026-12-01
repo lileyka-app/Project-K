@@ -1,16 +1,15 @@
-using FluentAssertions;
-using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Rules.MemberModule;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.KurinModule;
+using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.CommonTests;
 
 public class MemberSummaryNamesTests
 {
-    private static MemberSummary Person(Guid memberKey, Guid? userKey, string first, string last)
+    private static MemberSummaryModel Person(Guid memberKey, Guid? userKey, string first, string last)
         => new(memberKey, userKey, first, last, "person@example.com", null);
 
     [Fact]
@@ -19,7 +18,7 @@ public class MemberSummaryNamesTests
         var key = Guid.NewGuid();
         var other = Guid.NewGuid();
 
-        var names = MemberSummaryNames.ByMember(
+        var names = MemberSummaryRules.ByMember(
         [
             Person(key, null, "Оксана", "Петренко"),
             Person(key, null, "Оксана", "Іваненко"),
@@ -36,7 +35,7 @@ public class MemberSummaryNamesTests
     {
         var account = Guid.NewGuid();
 
-        var names = MemberSummaryNames.ByAccount(
+        var names = MemberSummaryRules.ByAccount(
         [
             Person(Guid.NewGuid(), null, "Без", "Акаунта"),
             Person(Guid.NewGuid(), account, "Оксана", "Петренко"),
@@ -51,7 +50,7 @@ public class MemberSummaryNamesTests
     {
         var people = new[] { Person(Guid.NewGuid(), Guid.Empty, "Оксана", "Петренко") };
 
-        MemberSummaryNames.ByAccount(people).Should().ContainKey(Guid.Empty);
-        AgendaCreatorNames.FromMembers(people).Should().BeEmpty();
+        MemberSummaryRules.ByAccount(people).Should().ContainKey(Guid.Empty);
+        AgendaNameRules.FromMembers(people).Should().BeEmpty();
     }
 }

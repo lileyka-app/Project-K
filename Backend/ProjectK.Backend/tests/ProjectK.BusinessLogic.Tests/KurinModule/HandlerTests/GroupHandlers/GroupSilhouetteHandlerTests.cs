@@ -1,23 +1,17 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.GroupHandlers;
 
 public sealed class GroupSilhouetteHandlerTests
 {
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly Mock<IGroupRepository> _groupRepositoryMock;
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IPhotoService> _photoServiceMock;
-    private readonly Mock<IBackendCache> _cacheMock;
+    private readonly Mock<IBackendCacheService> _cacheMock;
 
     public GroupSilhouetteHandlerTests()
     {
@@ -26,7 +20,7 @@ public sealed class GroupSilhouetteHandlerTests
         _groupRepositoryMock = new Mock<IGroupRepository>();
         _unitOfWorkMock = new Mock<IUnitOfWork>();
         _photoServiceMock = new Mock<IPhotoService>();
-        _cacheMock = new Mock<IBackendCache>();
+        _cacheMock = new Mock<IBackendCacheService>();
 
         _unitOfWorkMock.Setup(u => u.Groups).Returns(_groupRepositoryMock.Object);
     }
@@ -46,9 +40,9 @@ public sealed class GroupSilhouetteHandlerTests
             .Setup(p => p.UploadPhotoAsync(
                 It.IsAny<byte[]>(),
                 "silhouette.jpg",
-                BlobUploadContext.GroupSilhouette,
+                BlobUploadContextModel.GroupSilhouette,
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new PhotoUploadResult("group-silhouettes/2026/05/27/new.png", "https://cdn/new.png"));
+            .ReturnsAsync(new PhotoUploadModel("group-silhouettes/2026/05/27/new.png", "https://cdn/new.png"));
         _unitOfWorkMock
             .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
@@ -78,7 +72,7 @@ public sealed class GroupSilhouetteHandlerTests
             .Setup(p => p.UploadPhotoAsync(
                 It.IsAny<byte[]>(),
                 It.IsAny<string>(),
-                BlobUploadContext.GroupSilhouette,
+                BlobUploadContextModel.GroupSilhouette,
                 It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("bad image"));
 

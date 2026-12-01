@@ -1,8 +1,6 @@
-using Moq;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Extensions;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -15,7 +13,7 @@ public class CurrentUserPermissionExtensionsTests
     private static ICurrentUserContext Zvyazkovyi()
     {
         var user = new Mock<ICurrentUserContext>();
-        user.SetupGet(x => x.Roles).Returns([SystemRoleNames.Member, SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
+        user.SetupGet(x => x.Roles).Returns([SystemRoleRules.Member, SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Zvyazkovyi)]);
         return user.Object;
     }
 
@@ -48,7 +46,7 @@ public class CurrentUserPermissionExtensionsTests
     public void StaticPermissions_ShouldHoldNoPolicyPair_BeyondTheOwnGrants()
     {
         var offending = Zvyazkovyi().StaticPermissions()
-            .Where(permission => permission.Scope != AccessScope.Own
+            .Where(permission => permission.Scope != Scope.Own
                                  && KurinCapabilityRules.IsConfigurable(permission.Resource, permission.Action))
             .ToList();
 

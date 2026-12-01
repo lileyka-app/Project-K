@@ -1,8 +1,9 @@
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Entities.AuditModule;
+using ProjectK.Common.Entities.JournalModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 
@@ -15,8 +16,8 @@ internal static class BadgeMapping
     /// <param name="memberPhotoUrl">Their photo, for the review queue.</param>
     public static BadgeProgressDto ToDto(
         this BadgeProgress entity,
-        IEnumerable<KurinAuditEvent> journal,
-        MemberSummary? member = null,
+        IEnumerable<KurinJournalEntry> journal,
+        MemberSummaryModel? member = null,
         string? memberPhotoUrl = null) => new()
         {
             BadgeProgressKey = entity.BadgeProgressKey,
@@ -30,7 +31,7 @@ internal static class BadgeMapping
             ReviewedByName = entity.ReviewedByName,
             ReviewedByRole = entity.ReviewedByRole,
             ReviewNote = entity.ReviewNote,
-            AuditTrail = ProgressTrail.ForBadge(entity.BadgeProgressKey, journal),
+            AuditTrail = ProgressHistoryRules.ForBadge(entity.BadgeProgressKey, journal),
             MemberFirstName = member?.FirstName,
             MemberLastName = member?.LastName,
             MemberPhotoUrl = memberPhotoUrl

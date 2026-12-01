@@ -1,19 +1,9 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.NotificationsModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.NotificationsModule.Notifications;
 
@@ -37,9 +27,9 @@ public class ReviewNotificationRecipientResolverTests
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<ILeadershipRepository> _leaderships = new();
     private readonly Mock<IMentorAssignmentRepository> _mentors = new();
-    private readonly Mock<IMembershipDirectory> _members = new();
+    private readonly Mock<IKurinModule> _members = new();
     private readonly FixedKurinAccessPolicyProvider _policies = new();
-    private readonly ReviewNotificationRecipientReader _resolver;
+    private readonly ReviewNotificationRecipientService _resolver;
 
     public ReviewNotificationRecipientResolverTests()
     {
@@ -50,15 +40,15 @@ public class ReviewNotificationRecipientResolverTests
             .Setup(x => x.GetOfficeHoldersAsync(_kurinKey, LeadershipType.KV, It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
-                Holder(_zvyazkovyi, LeadershipType.KV, LeadershipRole.Zvyazkovyi),
-                Holder(_vykhovnyk, LeadershipType.KV, LeadershipRole.Vykhovnyk)
+                Holder(_zvyazkovyi, LeadershipType.KV, OfficeRole.Zvyazkovyi),
+                Holder(_vykhovnyk, LeadershipType.KV, OfficeRole.Vykhovnyk)
             ]);
         _leaderships
             .Setup(x => x.GetOfficeHoldersAsync(_kurinKey, LeadershipType.Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([Holder(_kurinnyy, LeadershipType.Kurin, LeadershipRole.Kurinnuy)]);
+            .ReturnsAsync([Holder(_kurinnyy, LeadershipType.Kurin, OfficeRole.Kurinnuy)]);
         _leaderships
             .Setup(x => x.GetActiveOfficeMemberKeysAsync(
-                It.Is<IReadOnlyCollection<LeadershipRole>>(roles => roles.Contains(LeadershipRole.Hurtkoviy)),
+                It.Is<IReadOnlyCollection<OfficeRole>>(roles => roles.Contains(OfficeRole.Hurtkoviy)),
                 null,
                 _groupKey,
                 It.IsAny<CancellationToken>()))
@@ -78,11 +68,11 @@ public class ReviewNotificationRecipientResolverTests
                 new MentorAssignment { GroupKey = _groupKey, MentorUserKey = _revoked, RevokedAtUtc = DateTime.UtcNow }
             ]);
 
-        _resolver = new ReviewNotificationRecipientReader(_unitOfWork.Object, _members.Object, _policies);
+        _resolver = new ReviewNotificationRecipientService(_unitOfWork.Object, _members.Object, IdentityDoor.Over(policies: _policies));
     }
 
-    private static MemberLookupRow Holder(Guid userKey, LeadershipType type, LeadershipRole role) =>
-        new(Guid.NewGuid(), userKey, "Ім'я", null, "Прізвище", null, new MemberOffice(type, role));
+    private static MemberLookupRowModel Holder(Guid userKey, LeadershipType type, OfficeRole role) =>
+        new(Guid.NewGuid(), userKey, "Ім'я", null, "Прізвище", null, new OfficeModel(type, role));
 
     /// <summary>
     /// A виховник closed over the гурток but never seated in the КВ is its впорядник all the same, and
@@ -93,7 +83,7 @@ public class ReviewNotificationRecipientResolverTests
     {
         _mentors
             .Setup(x => x.GetActiveMentorsInKurinAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberLookupRow(Guid.NewGuid(), _officeless, "Ім'я", null, "Прізвище", null, null)]);
+            .ReturnsAsync([new MemberLookupRowModel(Guid.NewGuid(), _officeless, "Ім'я", null, "Прізвище", null, null)]);
 
         var result = await _resolver.ResolveAsync(ReviewSubject.Award, _kurinKey, _groupKey, excludedUserKey: null);
 
@@ -132,8 +122,8 @@ public class ReviewNotificationRecipientResolverTests
     public async Task AKurinThatTakesBadgesFromVporyadnyky_StopsTellingThem()
     {
         _policies.Policy = PolicyAccess.With(
-            (KurinCapability.ReviewBadge, PolicyAudience.Vykhovnyk, CapabilityReach.None),
-            (KurinCapability.ReviewBadge, PolicyAudience.Instruktor, CapabilityReach.None));
+            (KurinCapability.ReviewBadge, PolicyAudience.Vykhovnyk, CapabilityScope.None),
+            (KurinCapability.ReviewBadge, PolicyAudience.Instruktor, CapabilityScope.None));
 
         var badge = await _resolver.ResolveAsync(ReviewSubject.Badge, _kurinKey, _groupKey, excludedUserKey: null);
         var award = await _resolver.ResolveAsync(ReviewSubject.Award, _kurinKey, _groupKey, excludedUserKey: null);
@@ -145,7 +135,7 @@ public class ReviewNotificationRecipientResolverTests
     [Fact]
     public async Task AKurinThatGivesAwardsToTheHurtkovyy_TellsTheGurtoksOne()
     {
-        _policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward1, PolicyAudience.Hurtkovyy, CapabilityReach.OwnGroup));
+        _policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward1, PolicyAudience.Hurtkovyy, CapabilityScope.OwnGroup));
 
         var result = await _resolver.ResolveAsync(ReviewSubject.Award, _kurinKey, _groupKey, excludedUserKey: null);
 
@@ -155,7 +145,7 @@ public class ReviewNotificationRecipientResolverTests
     [Fact]
     public async Task AKurinThatGivesAwardsToTheKurinnyy_TellsHimForEveryGurtok()
     {
-        _policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward1, PolicyAudience.Kurinnyy, CapabilityReach.Kurin));
+        _policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward1, PolicyAudience.Kurinnyy, CapabilityScope.Kurin));
 
         var result = await _resolver.ResolveAsync(ReviewSubject.Award, _kurinKey, groupKey: null, excludedUserKey: null);
 

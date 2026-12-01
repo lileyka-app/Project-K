@@ -1,12 +1,8 @@
-using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Dtos.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 
@@ -17,34 +13,28 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 public sealed record SetAgendaArchivePolicyCommand(Guid KurinKey, int? AutoArchiveAfterDays, int? PurgeAfterDays)
     : IRequest<ServiceResult<AgendaArchivePolicyDto>>;
 
-public sealed class SetAgendaArchivePolicyCommandHandler : IRequestHandler<SetAgendaArchivePolicyCommand, ServiceResult<AgendaArchivePolicyDto>>
+internal sealed class SetAgendaArchivePolicyCommandHandler(
+    IUnitOfWork uow,
+    IJournalModule audit)
+    : IRequestHandler<SetAgendaArchivePolicyCommand, ServiceResult<AgendaArchivePolicyDto>>
 {
     /// <summary>What the kurin's journal calls this setting.</summary>
     public const string Label = "Архів задач";
-
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinAudit _audit;
-
-    public SetAgendaArchivePolicyCommandHandler(IUnitOfWork uow, IKurinAudit audit)
-    {
-        _uow = uow;
-        _audit = audit;
-    }
 
     public async Task<ServiceResult<AgendaArchivePolicyDto>> Handle(SetAgendaArchivePolicyCommand request, CancellationToken cancellationToken)
     {
         if (request.AutoArchiveAfterDays is < 1 or > 3650 || request.PurgeAfterDays is < 1 or > 3650)
         {
-            return ServiceResult<AgendaArchivePolicyDto>.Failure(ResultType.BadRequest, KurinErrors.AgendaArchivePolicyRange, "A period is between 1 and 3650 days, or empty to switch it off.");
+            return ServiceResult.BadRequest(KurinErrors.AgendaArchivePolicyRange, "A period is between 1 and 3650 days, or empty to switch it off.");
         }
 
-        var kurin = await _uow.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var kurin = await uow.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return KurinErrors.NotFound<AgendaArchivePolicyDto>();
         }
 
-        var changes = AuditChangeRules.Of(
+        var changes = JournalChangeRules.Of(
             ("autoArchiveAfterDays", kurin.TaskAutoArchiveAfterDays, request.AutoArchiveAfterDays),
             ("purgeAfterDays", kurin.TaskArchivePurgeAfterDays, request.PurgeAfterDays));
 
@@ -52,14 +42,13 @@ public sealed class SetAgendaArchivePolicyCommandHandler : IRequestHandler<SetAg
         kurin.TaskArchivePurgeAfterDays = request.PurgeAfterDays;
         if (changes.Count > 0)
         {
-            await _audit.RecordAsync(
-                new AuditRecord(AuditArea.Settings, AuditActionNames.Settings.ArchivePolicyChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
+            await audit.RecordAsync(
+                new KurinJournalEntryModel(JournalArea.Settings, JournalActionRules.Settings.ArchivePolicyChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
                 cancellationToken);
         }
 
-        await _uow.SaveChangesAsync(cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<AgendaArchivePolicyDto>(ResultType.Success,
-            new AgendaArchivePolicyDto { AutoArchiveAfterDays = kurin.TaskAutoArchiveAfterDays, PurgeAfterDays = kurin.TaskArchivePurgeAfterDays });
+        return new AgendaArchivePolicyDto { AutoArchiveAfterDays = kurin.TaskAutoArchiveAfterDays, PurgeAfterDays = kurin.TaskArchivePurgeAfterDays };
     }
 }

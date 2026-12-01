@@ -1,17 +1,14 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectK.Common.Options.ProbesAndBadgesModule;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Services.Catalog;
-using ProjectK.Infrastructure.Stores;
+using ProjectK.Infrastructure.Integrations.Catalog;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 
 /// <summary>
-/// Keeps <see cref="CatalogStore"/> current. At startup it loads the copy on disk and, when there is
+/// Keeps <see cref="CatalogService"/> current. At startup it loads the copy on disk and, when there is
 /// none, waits for the first fetch so the API does not open with an empty catalogue; when that fetch
 /// fails too, it falls back to the copy built into the assembly. After that it asks the service
 /// again every <see cref="CatalogOptions.RefreshMinutes"/>; an unchanged catalogue costs a 304. A
@@ -23,8 +20,8 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
     internal const string SeedResourceName = "ProjectK.Infrastructure.Catalog.Seed.json";
     internal static readonly TimeSpan FirstRetry = TimeSpan.FromMinutes(1);
 
-    private readonly CatalogStore _store;
-    private readonly CatalogClient _client;
+    private readonly CatalogService _store;
+    private readonly CatalogDownloadService _client;
     private readonly CatalogOptions _options;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<CatalogSyncBackgroundService> _logger;
@@ -35,8 +32,8 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
     private int _failedRetries;
 
     public CatalogSyncBackgroundService(
-        CatalogStore store,
-        CatalogClient client,
+        CatalogService store,
+        CatalogDownloadService client,
         IOptions<CatalogOptions> options,
         IServiceScopeFactory scopeFactory,
         ILogger<CatalogSyncBackgroundService> logger)
@@ -137,7 +134,7 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
             }
 
             var (body, etag) = fetched.Value;
-            var state = CatalogMapping.ToState(CatalogClient.Parse(body), _options.BaseUrl, DateTimeOffset.UtcNow);
+            var state = CatalogMapping.ToState(CatalogDownloadService.Parse(body), _options.BaseUrl, DateTimeOffset.UtcNow);
             if (state.Badges.Count == 0 && state.Probes.Count == 0 && _store.IsLoaded)
             {
                 _logger.LogWarning("The catalogue answered with no вмілості and no проби; keeping revision {Revision}.", _store.State.Revision);
@@ -197,7 +194,7 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
         {
             var body = File.ReadAllBytes(_snapshotPath);
             var fetchedAt = new DateTimeOffset(File.GetLastWriteTimeUtc(_snapshotPath), TimeSpan.Zero);
-            _store.Replace(CatalogMapping.ToState(CatalogClient.Parse(body), _options.BaseUrl, fetchedAt));
+            _store.Replace(CatalogMapping.ToState(CatalogDownloadService.Parse(body), _options.BaseUrl, fetchedAt));
             _etag = File.Exists(EtagPath) ? File.ReadAllText(EtagPath).Trim() : null;
             _hasServiceCopy = _store.IsLoaded;
             _logger.LogInformation("Catalogue revision {Revision} loaded from {Path}.", _store.State.Revision, _snapshotPath);
@@ -229,13 +226,13 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
     /// Puts the copy built into the assembly into the store. Also called by the demo seeder, which
     /// runs before any hosted service starts and would otherwise seed no probes and no вмілості.
     /// </summary>
-    internal static void LoadBuiltIn(CatalogStore store, string? baseUrl)
+    internal static void LoadBuiltIn(CatalogService store, string? baseUrl)
     {
         using var stream = typeof(CatalogSyncBackgroundService).Assembly.GetManifestResourceStream(SeedResourceName)
             ?? throw new InvalidOperationException($"The assembly carries no {SeedResourceName}.");
         using var buffer = new MemoryStream();
         stream.CopyTo(buffer);
-        store.Replace(CatalogMapping.ToState(CatalogClient.Parse(buffer.ToArray()), baseUrl, null));
+        store.Replace(CatalogMapping.ToState(CatalogDownloadService.Parse(buffer.ToArray()), baseUrl, null));
     }
 
     private void SaveSnapshot(byte[] body, string? etag)

@@ -1,12 +1,9 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using ProjectK.API.Extensions;
+using Microsoft.Extensions.DependencyInjection;
 using ProjectK.API.Hosting;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Seeding;
+using ProjectK.Infrastructure.Persistence;
+using ProjectK.Infrastructure.Persistence.Seeding;
 
 namespace ProjectK.API.Controllers.TestModule;
 
@@ -19,33 +16,17 @@ namespace ProjectK.API.Controllers.TestModule;
 [ApiController]
 [AllowAnonymous]
 [Route("api/test/e2e")]
-public sealed class E2ETestController : ControllerBase
+public sealed class E2ETestController(
+    IWebHostEnvironment environment,
+    IConfiguration configuration,
+    IServiceProvider services,
+    AppDbContext dbContext,
+    ILogger<E2ETestController> logger)
+    : ControllerBase
 {
     private const string ResetTokenHeader = "X-E2E-Reset-Token";
 
-    private readonly IWebHostEnvironment _environment;
-    private readonly IConfiguration _configuration;
-    private readonly IServiceProvider _services;
-    private readonly AppDbContext _dbContext;
-    private readonly ILogger<E2ETestController> _logger;
-
-    public E2ETestController(
-        IWebHostEnvironment environment,
-        IConfiguration configuration,
-        IServiceProvider services,
-        AppDbContext dbContext,
-        ILogger<E2ETestController> logger)
-    {
-        _environment = environment;
-        _configuration = configuration;
-        _services = services;
-        _dbContext = dbContext;
-        _logger = logger;
-    }
-
-    /// <summary>
-    /// Returns the database to the seeded fixture state.
-    /// </summary>
+    /// <summary>Returns the database to the seeded fixture state.</summary>
     /// <remarks>
     /// The suite calls this between runs. Without it the run inherits whatever the previous one left behind
     /// — accumulated accounts eventually hit the beta cap and the suite starts failing in ways that look
@@ -61,14 +42,17 @@ public sealed class E2ETestController : ControllerBase
             return guard;
         }
 
-        await _dbContext.Database.EnsureDeletedAsync(cancellationToken);
-        await _dbContext.Database.MigrateAsync(cancellationToken);
-        await DataSeeder.SeedAsync(_services);
+        await dbContext.Database.EnsureDeletedAsync(cancellationToken);
+        await dbContext.Database.MigrateAsync(cancellationToken);
+        using (var seeding = services.CreateScope())
+        {
+            await seeding.ServiceProvider.GetRequiredService<DataSeeder>().SeedAsync();
+        }
 
         return Ok(new
         {
             status = "reset",
-            environment = _environment.EnvironmentName,
+            environment = environment.EnvironmentName,
             users = new
             {
                 admin = "admin@projectk.com",
@@ -79,9 +63,7 @@ public sealed class E2ETestController : ControllerBase
         });
     }
 
-    /// <summary>
-    /// Returns the newest invitation token for an address, standing in for reading the email.
-    /// </summary>
+    /// <summary>Returns the newest invitation token for an address, standing in for reading the email.</summary>
     [AllowAnonymous]
     [HttpGet("invitations/by-email")]
     public async Task<IActionResult> GetLatestInvitationByEmail([FromQuery] string email, CancellationToken cancellationToken)
@@ -98,7 +80,7 @@ public sealed class E2ETestController : ControllerBase
         }
 
         var normalizedEmail = email.Trim().ToUpperInvariant();
-        var invitation = await _dbContext.Invitations
+        var invitation = await dbContext.AccountInvitations
             .AsNoTracking()
             .Include(item => item.WaitlistEntry)
             .Include(item => item.TargetUser)
@@ -116,7 +98,7 @@ public sealed class E2ETestController : ControllerBase
 
         return Ok(new
         {
-            invitation.InvitationKey,
+            invitation.AccountInvitationKey,
             invitation.Token,
             invitation.WaitlistEntryKey,
             invitation.TargetUserKey,
@@ -129,21 +111,21 @@ public sealed class E2ETestController : ControllerBase
 
     private IActionResult? ValidateE2ERequest()
     {
-        if (!_environment.IsEnvironment("E2E"))
+        if (!environment.IsEnvironment("E2E"))
         {
             // Deliberately bare: a structured error would confirm the endpoint exists outside E2E.
             return NotFound();
         }
 
-        var expectedToken = _configuration["E2E:ResetToken"];
+        var expectedToken = configuration["E2E:ResetToken"];
         if (string.IsNullOrWhiteSpace(expectedToken))
         {
-            _logger.LogWarning("E2E endpoint requested, but E2E:ResetToken is not configured.");
+            logger.LogWarning("E2E endpoint requested, but E2E:ResetToken is not configured.");
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "E2E reset is not configured." });
         }
 
         if (!Request.Headers.TryGetValue(ResetTokenHeader, out var providedToken)
-            || !SecretComparisonRules.Matches(providedToken.ToString(), expectedToken))
+            || !SecretRules.Matches(providedToken.ToString(), expectedToken))
         {
             return this.Failure(ResultType.Unauthorized, "InvalidResetToken", "Invalid E2E reset token.");
         }

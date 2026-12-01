@@ -13,9 +13,9 @@ public static class ProjectKArchitecture
     public static readonly ArchUnitNET.Domain.Architecture Loaded = new ArchLoader()
         .LoadAssemblies(
             typeof(ProjectK.Common.Entities.MemberModule.Member).Assembly,
-            typeof(ProjectK.Infrastructure.DbContexts.AppDbContext).Assembly,
+            typeof(ProjectK.Infrastructure.Persistence.AppDbContext).Assembly,
             typeof(ProjectK.BusinessLogic.DependencyInjection).Assembly,
-            typeof(ProjectK.API.ServiceCollectionExtensions).Assembly)
+            typeof(ProjectK.API.Hosting.ServiceCollectionExtensions).Assembly)
         .Build();
 
     /// <summary>

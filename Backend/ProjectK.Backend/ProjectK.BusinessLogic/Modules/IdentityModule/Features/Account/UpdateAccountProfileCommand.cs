@@ -1,17 +1,13 @@
 using System.Net;
 using System.Net.Mail;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
 
@@ -20,14 +16,14 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Account;
 public sealed record UpdateAccountProfileCommand(Guid UserKey, string Email, string? PhoneNumber, string? CurrentPassword = null)
     : IRequest<ServiceResult<AccountSettingsDto>>;
 
-public sealed class UpdateAccountProfileCommandHandler : IRequestHandler<UpdateAccountProfileCommand, ServiceResult<AccountSettingsDto>>
+internal sealed class UpdateAccountProfileCommandHandler : IRequestHandler<UpdateAccountProfileCommand, ServiceResult<AccountSettingsDto>>
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly IDomainEventPublisher _events;
     private readonly IMediator _mediator;
     private readonly IEmailService _emailService;
     private readonly EmailOptions _emailSettings;
-    private readonly IActivityLogger _activityLogger;
+    private readonly IActivityLogService _activityLogger;
 
     public UpdateAccountProfileCommandHandler(
         UserManager<AppUser> userManager,
@@ -35,7 +31,7 @@ public sealed class UpdateAccountProfileCommandHandler : IRequestHandler<UpdateA
         IMediator mediator,
         IEmailService emailService,
         IOptions<EmailOptions> emailSettings,
-        IActivityLogger activityLogger)
+        IActivityLogService activityLogger)
     {
         _userManager = userManager;
         _events = events;
@@ -56,7 +52,7 @@ public sealed class UpdateAccountProfileCommandHandler : IRequestHandler<UpdateA
         var email = request.Email.Trim();
         if (!MailAddress.TryCreate(email, out _))
         {
-            return ServiceResult<AccountSettingsDto>.Failure(ResultType.BadRequest, IdentityErrors.InvalidEmail, "Invalid email format.");
+            return ServiceResult.BadRequest(IdentityErrors.InvalidEmail, "Invalid email format.");
         }
 
         var currentEmail = user.Email ?? string.Empty;
@@ -64,27 +60,27 @@ public sealed class UpdateAccountProfileCommandHandler : IRequestHandler<UpdateA
         var existingUser = await _userManager.FindByEmailAsync(email);
         if (existingUser != null && existingUser.Id != user.Id)
         {
-            return ServiceResult<AccountSettingsDto>.Failure(ResultType.Conflict, IdentityErrors.EmailAlreadyInUse, "Email is already in use.");
+            return ServiceResult.Conflict(IdentityErrors.EmailAlreadyInUse, "Email is already in use.");
         }
 
         if (emailChanged)
         {
             if (string.IsNullOrWhiteSpace(request.CurrentPassword))
             {
-                return ServiceResult<AccountSettingsDto>.Failure(ResultType.Unauthorized, IdentityErrors.InvalidCredentials, "Current password is required to change email.");
+                return ServiceResult.Unauthorized(IdentityErrors.InvalidCredentials, "Current password is required to change email.");
             }
 
             var passwordValid = await _userManager.CheckPasswordAsync(user, request.CurrentPassword);
             if (!passwordValid)
             {
-                return ServiceResult<AccountSettingsDto>.Failure(ResultType.Unauthorized, IdentityErrors.InvalidCredentials, "Invalid current password.");
+                return ServiceResult.Unauthorized(IdentityErrors.InvalidCredentials, "Invalid current password.");
             }
         }
 
         var phone = PhoneNumberRules.Normalize(request.PhoneNumber);
         if (phone is null)
         {
-            return ServiceResult<AccountSettingsDto>.Failure(ResultType.BadRequest, PhoneNumberRules.ErrorCode, PhoneNumberRules.InvalidMessage);
+            return ServiceResult.BadRequest(PhoneNumberRules.ErrorCode, PhoneNumberRules.InvalidMessage);
         }
 
         user.PhoneNumber = phone.Length == 0 ? null : phone;
@@ -92,7 +88,7 @@ public sealed class UpdateAccountProfileCommandHandler : IRequestHandler<UpdateA
         var updateResult = await _userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)
         {
-            return ServiceResult<AccountSettingsDto>.Failure(ResultType.BadRequest, IdentityErrors.UpdateFailed, "Failed to update profile.");
+            return ServiceResult.BadRequest(IdentityErrors.UpdateFailed, "Failed to update profile.");
         }
 
         await _events.PublishAsync(new AccountPhoneChanged(user.Id, user.PhoneNumber ?? string.Empty), cancellationToken);
@@ -115,9 +111,7 @@ public sealed class UpdateAccountProfileCommandHandler : IRequestHandler<UpdateA
 
         await _emailService.SendEmailChangeConfirmationEmailAsync(email, currentEmail, confirmationUrl, cancellationToken);
 
-        return new ServiceResult<AccountSettingsDto>(
-            ResultType.Success,
-            settingsResult.Data with { PendingEmail = email });
+        return settingsResult.Data with { PendingEmail = email };
     }
 
     private string BuildEmailChangeConfirmationUrl(string email, string token)

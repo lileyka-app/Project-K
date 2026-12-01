@@ -1,32 +1,15 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
-using ProjectK.API.Filters;
-using ProjectK.API.Models.Requests;
-using ProjectK.API.Uploads;
+using ProjectK.API.Requests;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.API.Controllers.KurinModule;
 
-/// <summary>
-/// A senior kurin's emblem, shown instead of the УПЮ number plate.
-/// </summary>
+/// <summary>A senior kurin's emblem, shown instead of the УПЮ number plate.</summary>
 [Route("api/kurin/{kurinKey:guid}/emblem")]
 [ApiController]
-public class KurinEmblemController : ControllerBase
+public class KurinEmblemController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KurinEmblemController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Stores a senior kurin's emblem. Same types and size as a гурток's silhouette; a УПЮ kurin is
     /// refused.
@@ -42,7 +25,7 @@ public class KurinEmblemController : ControllerBase
     public Task<IActionResult> UploadEmblem(Guid kurinKey, [FromForm] UploadImageRequest form, CancellationToken cancellationToken) =>
         this.SendImageAsync(
             form.File,
-            (bytes, fileName) => _mediator.Send(new UploadKurinEmblemCommand(kurinKey, bytes, fileName), cancellationToken),
+            (bytes, fileName) => mediator.Send(new UploadKurinEmblemCommand(kurinKey, bytes, fileName), cancellationToken),
             cancellationToken);
 
     /// <summary>Takes a senior kurin's emblem off.</summary>
@@ -53,7 +36,7 @@ public class KurinEmblemController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteEmblem(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new DeleteKurinEmblemCommand(kurinKey), cancellationToken);
+        var response = await mediator.Send(new DeleteKurinEmblemCommand(kurinKey), cancellationToken);
         return response.ToActionResult(this);
     }
 }

@@ -1,8 +1,4 @@
-using MediatR;
-using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
@@ -14,15 +10,10 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
 public sealed record GetKurinScopeOptionsQuery(Guid UserKey)
     : IRequest<ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>>;
 
-public sealed class GetKurinScopeOptionsQueryHandler
+internal sealed class GetKurinScopeOptionsQueryHandler(IKurinModule memberships)
     : IRequestHandler<GetKurinScopeOptionsQuery, ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>>
 {
-    private readonly IMembershipDirectory _memberships;
-
-    public GetKurinScopeOptionsQueryHandler(IMembershipDirectory memberships)
-    {
-        _memberships = memberships;
-    }
+    private readonly IKurinModule _kurin = memberships;
 
     public async Task<ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>> Handle(
         GetKurinScopeOptionsQuery request,
@@ -31,7 +22,7 @@ public sealed class GetKurinScopeOptionsQueryHandler
         // Only current memberships: a kurin someone has left is part of their history, not a place
         // they may still act in. An admin's reach beyond this list is not membership and is not
         // offered here — that is what the admin panel is.
-        var memberships = await _memberships.GetCurrentForAccountAsync(request.UserKey, cancellationToken);
+        var memberships = await _kurin.GetCurrentForAccountAsync(request.UserKey, cancellationToken);
 
         IReadOnlyCollection<KurinScopeOptionDto> options =
         [
@@ -39,7 +30,7 @@ public sealed class GetKurinScopeOptionsQueryHandler
                 .OrderBy(m => m.KurinNumber)
                 .Select(m => new KurinScopeOptionDto(
                     m.KurinKey, m.KurinNumber, m.Branch, m.KurinNamedAfter, m.Kind,
-                    [.. KurinBranchSetRules.Ordered(m.Numbering, n => n.Branch)]))
+                    [.. KurinUladRules.Ordered(m.Numbering, n => n.Branch)]))
         ];
 
         return new ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>(ResultType.Success, options);

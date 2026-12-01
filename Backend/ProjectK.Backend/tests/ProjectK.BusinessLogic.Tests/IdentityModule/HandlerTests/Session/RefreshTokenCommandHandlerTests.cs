@@ -1,15 +1,8 @@
 using Microsoft.AspNetCore.Identity;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Session;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Session;
@@ -18,7 +11,7 @@ public class RefreshTokenCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
     private readonly Mock<IJwtService> _jwtServiceMock;
-    private readonly Mock<IRefreshTokenStore> _refreshTokensMock;
+    private readonly Mock<ISessionService> _refreshTokensMock;
     private readonly RefreshTokenCommandHandler _handler;
 
     public RefreshTokenCommandHandlerTests()
@@ -27,24 +20,24 @@ public class RefreshTokenCommandHandlerTests
         _userManagerMock = new Mock<UserManager<AppUser>>(
             userStoreMock.Object, null, null, null, null, null, null, null, null);
         _jwtServiceMock = new Mock<IJwtService>();
-        _refreshTokensMock = new Mock<IRefreshTokenStore>();
+        _refreshTokensMock = new Mock<ISessionService>();
         _handler = HandlerFor(FakeAccessContext.With());
     }
 
-    private RefreshTokenCommandHandler HandlerFor(IAccessContextResolver access) => new(
+    private RefreshTokenCommandHandler HandlerFor(IAccessContextService access) => new(
         _userManagerMock.Object, _jwtServiceMock.Object, _refreshTokensMock.Object,
-        access, new AccessSnapshotFactory(new PermissionResolver(new FixedKurinAccessPolicyProvider())));
+        access, new PermissionService(new FixedKurinAccessPolicyProvider()));
 
     [Fact]
     public async Task Handle_ShouldCarryTheAccess_OfAnOfficeAssignedSinceTheLastToken()
     {
         var kurinKey = Guid.NewGuid();
         var user = CreateUser(kurinKey);
-        var vykhovnyk = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
-        var roles = new List<string> { SystemRoleNames.Member };
-        var access = new Mock<IAccessContextResolver>();
+        var vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
+        var roles = new List<string> { SystemRoleRules.Member };
+        var access = new Mock<IAccessContextService>();
         access.Setup(r => r.ResolveAsync(user, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => new AccessContext(user.Id, kurinKey, roles.ToArray()));
+            .ReturnsAsync(() => new AccessContextModel(user.Id, kurinKey, roles.ToArray()));
         var handler = HandlerFor(access.Object);
         GivenActiveSession("before", user);
         GivenIssuedTokens(user, "access", "rotated");
@@ -58,7 +51,7 @@ public class RefreshTokenCommandHandlerTests
         Assert.Contains(vykhovnyk, after.Data!.Access.Roles);
         Assert.False(after.Data.Access.IsAdmin);
         Assert.Equal(kurinKey.ToString(), after.Data.Access.KurinKey);
-        var expected = RolePermissionRules.Resolve(roles, KurinAccessPolicy.Default).Select(p => p.ToClaimValue());
+        var expected = RolePermissionRules.Resolve(roles, KurinAccessPolicyModel.Default).Select(p => p.ToClaimValue());
         Assert.Equal(expected.Order(), after.Data.Access.Permissions.Order());
         Assert.NotEqual(before.Data.Access.Permissions.Order(), after.Data.Access.Permissions.Order());
     }
@@ -68,9 +61,9 @@ public class RefreshTokenCommandHandlerTests
     {
         var kurinKey = Guid.NewGuid();
         var user = CreateUser(kurinKey);
-        var access = FakeAccessContext.With(SystemRoleNames.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy));
-        var snapshots = new AccessSnapshotFactory(new PermissionResolver(new FixedKurinAccessPolicyProvider()));
-        var members = new Mock<IMemberDirectory>();
+        var access = FakeAccessContext.With(SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy));
+        var snapshots = new PermissionService(new FixedKurinAccessPolicyProvider());
+        var members = new Mock<IMemberModule>();
         var login = new LoginResponseService(access, _jwtServiceMock.Object, members.Object, _refreshTokensMock.Object, snapshots);
         GivenActiveSession("session", user);
         GivenIssuedTokens(user, "access", "rotated");
@@ -161,8 +154,8 @@ public class RefreshTokenCommandHandlerTests
     {
         // Revoked, expired and never-issued all look the same from here: the store answers null.
         _refreshTokensMock
-            .Setup(store => store.FindActiveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((UserRefreshToken?)null);
+            .Setup<Task<Common.Entities.IdentityModule.Session>>(store => store.FindActiveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync<ISessionService, Common.Entities.IdentityModule.Session>((Common.Entities.IdentityModule.Session?)null);
 
         var result = await _handler.Handle(new RefreshTokenCommand("spent-token"), CancellationToken.None);
 
@@ -197,7 +190,7 @@ public class RefreshTokenCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldReturnUnauthorized_WhenTheAccountIsGone()
     {
-        var session = new UserRefreshToken { UserId = Guid.NewGuid(), Token = "orphan" };
+        var session = new Common.Entities.IdentityModule.Session { UserId = Guid.NewGuid(), Token = "orphan" };
         _refreshTokensMock
             .Setup(store => store.FindActiveAsync(session.Token, It.IsAny<CancellationToken>()))
             .ReturnsAsync(session);
@@ -221,9 +214,9 @@ public class RefreshTokenCommandHandlerTests
         ActiveKurinKey = kurinKey
     };
 
-    private UserRefreshToken GivenActiveSession(string token, AppUser user)
+    private Common.Entities.IdentityModule.Session GivenActiveSession(string token, AppUser user)
     {
-        var session = new UserRefreshToken { UserId = user.Id, Token = token };
+        var session = new Common.Entities.IdentityModule.Session { UserId = user.Id, Token = token };
         _refreshTokensMock
             .Setup(store => store.FindActiveAsync(token, It.IsAny<CancellationToken>()))
             .ReturnsAsync(session);
@@ -234,13 +227,13 @@ public class RefreshTokenCommandHandlerTests
         return session;
     }
 
-    private Common.Dtos.IdentityModule.RefreshToken GivenIssuedTokens(
+    private Common.Dtos.IdentityModule.RefreshTokenDto GivenIssuedTokens(
         AppUser user,
         string accessToken,
         string refreshToken,
         List<string>? roles = null)
     {
-        var issued = new Common.Dtos.IdentityModule.RefreshToken
+        var issued = new Common.Dtos.IdentityModule.RefreshTokenDto
         {
             Token = refreshToken,
             Expires = DateTime.UtcNow.AddDays(7),

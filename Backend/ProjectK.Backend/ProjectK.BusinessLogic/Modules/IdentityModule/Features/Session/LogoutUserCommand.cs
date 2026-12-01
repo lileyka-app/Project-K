@@ -1,9 +1,5 @@
-using MediatR;
 using Microsoft.AspNetCore.Identity;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Session;
 
@@ -37,39 +33,27 @@ public sealed class LogoutUserCommand : IRequest<ServiceResult<Unit>>
     }
 }
 
-public sealed class LogoutUserCommandHandler : IRequestHandler<LogoutUserCommand, ServiceResult<Unit>>
+internal sealed class LogoutUserCommandHandler(
+    UserManager<AppUser> userManager,
+    ISessionService refreshTokens)
+    : IRequestHandler<LogoutUserCommand, ServiceResult<Unit>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IRefreshTokenStore _refreshTokens;
-
-    public LogoutUserCommandHandler(UserManager<AppUser> userManager, IRefreshTokenStore refreshTokens)
-    {
-        _userManager = userManager;
-        _refreshTokens = refreshTokens;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(LogoutUserCommand request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(request.UserKey))
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.Unauthorized,
-                IdentityErrors.InvalidToken,
-                "Access token is missing or invalid.");
+            return ServiceResult.Unauthorized(IdentityErrors.InvalidToken, "Access token is missing or invalid.");
         }
-        var user = await _userManager.FindByIdAsync(request.UserKey);
+        var user = await userManager.FindByIdAsync(request.UserKey);
         if (user == null)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.NotFound,
-                IdentityErrors.UserNotFound,
-                "User not found.");
+            return ServiceResult.NotFound(IdentityErrors.UserNotFound, "User not found.");
         }
         // Only this browser's sessions. Signing out on one device leaves the others signed in —
         // the whole point of a row per session.
         foreach (var refreshToken in request.RefreshTokens.Concat(request.SavedTokens).Distinct(StringComparer.Ordinal))
         {
-            await _refreshTokens.RevokeAsync(refreshToken, cancellationToken);
+            await refreshTokens.RevokeAsync(refreshToken, cancellationToken);
         }
 
         if (request.RefreshTokens.Count == 0)
@@ -77,13 +61,13 @@ public sealed class LogoutUserCommandHandler : IRequestHandler<LogoutUserCommand
             // Nothing named the session, so nothing can be ended precisely. Ending all of them is
             // what logout meant before sessions were rows, and it is the safe way to be wrong:
             // the alternative is answering "logged out" while leaving the session usable.
-            await _refreshTokens.RevokeAllAsync(user.Id, cancellationToken);
+            await refreshTokens.RevokeAllAsync(user.Id, cancellationToken);
         }
 
         // Otherwise the next sign-in lands the admin inside the kurin they last
         // stepped into, and /panel bounces them straight back out of it.
         user.ActiveKurinKey = null;
-        await _userManager.UpdateAsync(user);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        await userManager.UpdateAsync(user);
+        return Unit.Value;
     }
 }

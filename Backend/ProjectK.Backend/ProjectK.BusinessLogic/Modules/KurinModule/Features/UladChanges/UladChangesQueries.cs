@@ -1,0 +1,71 @@
+using Microsoft.AspNetCore.Identity;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
+using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Entities.IdentityModule;
+using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
+
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.UladChanges;
+
+/// <summary>The request one kurin is waiting on, if any; read by its settings.</summary>
+public sealed record GetUladChangeQuery(Guid KurinKey) : IRequest<ServiceResult<UladChangeDto?>>;
+
+internal sealed class GetUladChangeQueryHandler(
+    IUnitOfWork unitOfWork,
+    UladChangeRequesterService requesters)
+    : IRequestHandler<GetUladChangeQuery, ServiceResult<UladChangeDto?>>
+{
+    public async Task<ServiceResult<UladChangeDto?>> Handle(GetUladChangeQuery request, CancellationToken cancellationToken)
+    {
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        if (kurin is null)
+        {
+            return ServiceResult.NotFound(KurinErrors.KurinNotFound, "Kurin not found.");
+        }
+
+        var open = await unitOfWork.UladChanges.GetPendingForKurinAsync(request.KurinKey, cancellationToken);
+        return open is null ? null : open.ToDto(kurin, await requesters.NameOfAsync(open));
+    }
+}
+
+/// <summary>The administrators' inbox beside the applications: every request still waiting and the latest settled ones, newest first.</summary>
+public sealed record GetUladChangesQuery : IRequest<ServiceResult<IReadOnlyList<UladChangeDto>>>;
+
+internal sealed class GetUladChangesQueryHandler(
+    IUnitOfWork unitOfWork,
+    UladChangeRequesterService requesters)
+    : IRequestHandler<GetUladChangesQuery, ServiceResult<IReadOnlyList<UladChangeDto>>>
+{
+    /// <summary>How many settled requests the inbox keeps showing under the waiting ones.</summary>
+    public const int SettledShown = 50;
+
+    public async Task<ServiceResult<IReadOnlyList<UladChangeDto>>> Handle(GetUladChangesQuery request, CancellationToken cancellationToken)
+    {
+        var requests = await unitOfWork.UladChanges.GetInboxAsync(SettledShown, cancellationToken);
+        var responses = new List<UladChangeDto>(requests.Count);
+
+        // A kurin asks again and again, by the same person: each is read once, not once a row.
+        var kurins = new Dictionary<Guid, KurinEntity?>();
+        var names = new Dictionary<Guid, string?>();
+        foreach (var asked in requests)
+        {
+            if (!kurins.TryGetValue(asked.KurinKey, out var kurin))
+            {
+                kurin = kurins[asked.KurinKey] = await unitOfWork.Kurins.GetByKeyAsync(asked.KurinKey, cancellationToken);
+            }
+
+            if (kurin is null)
+            {
+                continue;
+            }
+
+            if (!names.TryGetValue(asked.RequestedByUserKey, out var name))
+            {
+                name = names[asked.RequestedByUserKey] = await requesters.NameOfAsync(asked);
+            }
+
+            responses.Add(asked.ToDto(kurin, name));
+        }
+
+        return responses;
+    }
+}

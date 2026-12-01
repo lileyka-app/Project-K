@@ -1,15 +1,12 @@
 using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
-using ProjectK.API.Authorization;
 using ProjectK.API.Controllers.AgendaModule;
-using ProjectK.API.Controllers.AuditModule;
 using ProjectK.API.Controllers.DemoModule;
 using ProjectK.API.Controllers.DevModule;
 using ProjectK.API.Controllers.DuesModule;
 using ProjectK.API.Controllers.IdentityModule;
+using ProjectK.API.Controllers.JournalModule;
 using ProjectK.API.Controllers.KraiModule;
 using ProjectK.API.Controllers.KurinModule;
 using ProjectK.API.Controllers.MemberModule;
@@ -17,22 +14,21 @@ using ProjectK.API.Controllers.NotificationsModule;
 using ProjectK.API.Controllers.ProbesAndBadgesModule;
 using ProjectK.API.Controllers.ScoreModule;
 using ProjectK.API.Controllers.TestModule;
-using ProjectK.API.Models.Requests;
+using ProjectK.API.Requests;
+using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.PlanningSession;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 using ProjectK.Common.Dtos.AgendaModule;
-using ProjectK.Common.Dtos.AgendaModule.Requests;
-using ProjectK.Common.Dtos.DuesModule.Requests;
-using ProjectK.Common.Dtos.IdentityModule.Requests;
-using ProjectK.Common.Dtos.KraiModule.Requests;
-using ProjectK.Common.Dtos.KurinModule.Requests;
-using ProjectK.Common.Dtos.MemberModule.Requests;
-using ProjectK.Common.Dtos.ProbesAndBadgesModule.Requests;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
+using ProjectK.Common.Dtos.DuesModule;
+using ProjectK.Common.Dtos.IdentityModule;
+using ProjectK.Common.Dtos.KraiModule;
+using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Dtos.MemberModule;
+using ProjectK.Common.Dtos.ProbesAndBadgesModule;
+using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -105,10 +101,10 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<AuthController, InviteKurinFounderCommand>>(nameof(AuthController.RegisterKurin), "RequireAdmin");
         yield return Row<Action<AuthController>>(nameof(AuthController.Logout), "RequireUser");
         yield return Row<Action<AuthController, CheckEntityAccessRequest>>(nameof(AuthController.CheckAccess), "RequireUser");
-        yield return Row<Action<AuthController>>(nameof(AuthController.GetMfaSetup), "RequireUser");
-        yield return Row<Action<AuthController, MfaVerifyRequest>>(nameof(AuthController.EnableMfa), "RequireUser");
-        yield return Row<Action<AuthController, MfaRecoveryCodesRequest>>(nameof(AuthController.RotateMfaRecoveryCodes), "RequireUser");
-        yield return Row<Action<AuthController>>(nameof(AuthController.GetMfaStatus), "RequireUser");
+        yield return Row<Action<MfaController>>(nameof(MfaController.GetMfaSetup), "RequireUser");
+        yield return Row<Action<MfaController, MfaVerifyRequest>>(nameof(MfaController.EnableMfa), "RequireUser");
+        yield return Row<Action<MfaController, MfaRecoveryCodesRequest>>(nameof(MfaController.RotateMfaRecoveryCodes), "RequireUser");
+        yield return Row<Action<MfaController>>(nameof(MfaController.GetMfaStatus), "RequireUser");
 
         yield return Row<Action<UserController>>(nameof(UserController.GetAllUsers), "RequireAdmin");
         yield return Row<Action<UserController>>(nameof(UserController.GetAccountSettings), "RequireUser");
@@ -130,13 +126,13 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<KurinMembershipsController, Guid>>(nameof(KurinMembershipsController.FormerMembers), "RequireUser");
         yield return Row<Action<KurinMembershipsController, Guid, Guid>>(nameof(KurinMembershipsController.Leave), AuthorizationPolicies.RequireKurinManagement);
         yield return Row<Action<KurinMembershipsController, Guid, Guid, MoveToGroupRequest>>(nameof(KurinMembershipsController.MoveToGroup), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid>>(nameof(KurinMembershipRequestsController.MembershipRequests), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid>>(nameof(KurinMembershipRequestsController.FormerStanding), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid>>(nameof(KurinMembershipRequestsController.WaitingMembershipRequests), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid, CreateMembershipRequestRequest>>(nameof(KurinMembershipRequestsController.CreateMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid, Guid>>(nameof(KurinMembershipRequestsController.ApproveMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid, Guid>>(nameof(KurinMembershipRequestsController.DeclineMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
-        yield return Row<Action<KurinMembershipRequestsController, Guid, Guid>>(nameof(KurinMembershipRequestsController.CancelMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid>>(nameof(KurinMembershipTransfersController.MembershipRequests), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid>>(nameof(KurinMembershipTransfersController.FormerStanding), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid>>(nameof(KurinMembershipTransfersController.WaitingMembershipRequests), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid, CreateMembershipTransferRequest>>(nameof(KurinMembershipTransfersController.CreateMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid, Guid>>(nameof(KurinMembershipTransfersController.ApproveMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid, Guid>>(nameof(KurinMembershipTransfersController.DeclineMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
+        yield return Row<Action<KurinMembershipTransfersController, Guid, Guid>>(nameof(KurinMembershipTransfersController.CancelMembershipRequest), AuthorizationPolicies.RequireKurinManagement);
 
         // Dues: every action is resource-checked against the гурток; the policy is only "signed in".
         yield return Row<Action<GroupDuesController, Guid>>(nameof(GroupDuesController.Get), "RequireUser");
@@ -165,8 +161,8 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<KurinDuesController, Guid, Guid>>(nameof(KurinDuesController.DeleteConcessionGrant), "RequireUser");
 
         // Score: the table is every member's; who scores which гурток is asked per person in the handler.
-        yield return Row<Action<KurinScoreController, Guid, ScorePeriodQuery>>(nameof(KurinScoreController.Get), "RequireUser");
-        yield return Row<Action<KurinScoreController, Guid, Guid, ScorePeriodQuery>>(nameof(KurinScoreController.GetGroup), "RequireUser");
+        yield return Row<Action<KurinScoreController, Guid, ScorePeriodRequest>>(nameof(KurinScoreController.Get), "RequireUser");
+        yield return Row<Action<KurinScoreController, Guid, Guid, ScorePeriodRequest>>(nameof(KurinScoreController.GetGroup), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid, string>>(nameof(KurinScoreController.GetSheet), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid, string, MarkAttendanceRequest>>(nameof(KurinScoreController.MarkAttendance), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid, string, Guid>>(nameof(KurinScoreController.UnmarkAttendance), "RequireUser");
@@ -184,12 +180,12 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<KurinScoreController, Guid, UpsertScoreStageRequest>>(nameof(KurinScoreController.CreateStage), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid, UpsertScoreStageRequest>>(nameof(KurinScoreController.UpdateStage), "RequireUser");
         yield return Row<Action<KurinScoreController, Guid, Guid>>(nameof(KurinScoreController.DeleteStage), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, ScorePeriodQuery>>(nameof(PrivateScoreController.Get), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, UpsertPrivateScoreEntryRequest>>(nameof(PrivateScoreController.CreateEntry), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, Guid, UpsertPrivateScoreEntryRequest>>(nameof(PrivateScoreController.UpdateEntry), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, Guid>>(nameof(PrivateScoreController.DeleteEntry), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, UpsertPrivateScoreCriterionRequest>>(nameof(PrivateScoreController.CreateCriterion), "RequireUser");
-        yield return Row<Action<PrivateScoreController, Guid, Guid, UpsertPrivateScoreCriterionRequest>>(nameof(PrivateScoreController.UpdateCriterion), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, ScorePeriodRequest>>(nameof(KvBookController.Get), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, UpsertKvBookEntryRequest>>(nameof(KvBookController.CreateEntry), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, Guid, UpsertKvBookEntryRequest>>(nameof(KvBookController.UpdateEntry), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, Guid>>(nameof(KvBookController.DeleteEntry), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, UpsertKvBookCriterionRequest>>(nameof(KvBookController.CreateCriterion), "RequireUser");
+        yield return Row<Action<KvBookController, Guid, Guid, UpsertKvBookCriterionRequest>>(nameof(KvBookController.UpdateCriterion), "RequireUser");
 
         // Me: about the caller alone, so signed-in is the whole gate; each kurin's visibility is settled inside.
         yield return Row<Action<MyAgendaController, int>>(nameof(MyAgendaController.GetEvents), "RequireUser");
@@ -211,8 +207,8 @@ public class AuthorizationBaselineMatrixTests
         yield return Endpoint<MyCardController>(nameof(MyCardController.DisableCardLink), "RequireUser");
         yield return Endpoint<MyCardController>(nameof(MyCardController.GetCardCheckCode), "RequireUser");
         yield return Endpoint<MyCardController>(nameof(MyCardController.GetTransferCode), "RequireUser");
-        yield return Endpoint<MyInvitationsController>(nameof(MyInvitationsController.GetInvitations), "RequireUser");
-        yield return Endpoint<MyInvitationsController>(nameof(MyInvitationsController.AnswerInvitation), "RequireUser");
+        yield return Endpoint<MyMembershipTransfersController>(nameof(MyMembershipTransfersController.GetInvitations), "RequireUser");
+        yield return Endpoint<MyMembershipTransfersController>(nameof(MyMembershipTransfersController.AnswerInvitation), "RequireUser");
         yield return Row<Action<MyCalendarFeedController, CalendarFeedOptionsRequest>>(nameof(MyCalendarFeedController.UpdateCalendarFeed), "RequireUser");
         yield return Row<Action<MyCalendarFeedController>>(nameof(MyCalendarFeedController.DisableCalendarFeed), "RequireUser");
         yield return Row<Action<MemberController, Guid>>(nameof(MemberController.GetByKey), "RequireUser");
@@ -229,6 +225,7 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<GroupController, Guid, UploadImageRequest, CancellationToken>>(nameof(GroupController.UploadSilhouette), "RequireUser");
         yield return Row<Action<GroupController, Guid, CancellationToken>>(nameof(GroupController.DeleteSilhouette), "RequireUser");
         yield return Row<Action<GroupController, Guid>>(nameof(GroupController.Delete), "RequireUser");
+        yield return Row<Action<GroupController, Guid, CancellationToken>>(nameof(GroupController.GetProbeEditions), "RequireUser");
         yield return Row<Action<GroupController, Guid, SetGroupProbeEditionRequest>>(nameof(GroupController.SetProbeEdition), "RequireUser");
         yield return Row<Action<GroupController, Guid>>(nameof(GroupController.GetMentors), "RequireUser");
         yield return Row<Action<GroupController, Guid>>(nameof(GroupController.GetKurinMentorAssignments), "RequireUser");
@@ -238,11 +235,11 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<KurinController, CreateKurinRequest>>(nameof(KurinController.Create), "RequireAdmin");
         yield return Row<Action<KurinController, Guid>>(nameof(KurinController.GetProfile), "RequireUser");
         yield return Row<Action<KurinController, Guid, SetKurinKraiRequest>>(nameof(KurinController.SetKrai), "RequireAdmin");
-        yield return Row<Action<KurinBranchRequestsController, Guid, CancellationToken>>(nameof(KurinBranchRequestsController.GetBranchRequest), "RequireUser");
-        yield return Row<Action<KurinBranchRequestsController, Guid, SubmitKurinBranchRequest, CancellationToken>>(nameof(KurinBranchRequestsController.SubmitBranchRequest), "RequireUser");
-        yield return Row<Action<KurinBranchRequestsController, CancellationToken>>(nameof(KurinBranchRequestsController.GetBranchRequests), "RequireAdmin");
-        yield return Row<Action<KurinBranchRequestsController, Guid, CancellationToken>>(nameof(KurinBranchRequestsController.ApproveBranchRequest), "RequireAdmin");
-        yield return Row<Action<KurinBranchRequestsController, Guid, CancellationToken>>(nameof(KurinBranchRequestsController.RejectBranchRequest), "RequireAdmin");
+        yield return Row<Action<UladChangesController, Guid, CancellationToken>>(nameof(UladChangesController.GetBranchRequest), "RequireUser");
+        yield return Row<Action<UladChangesController, Guid, SubmitUladChangeRequest, CancellationToken>>(nameof(UladChangesController.SubmitBranchRequest), "RequireUser");
+        yield return Row<Action<UladChangesController, CancellationToken>>(nameof(UladChangesController.GetBranchRequests), "RequireAdmin");
+        yield return Row<Action<UladChangesController, Guid, CancellationToken>>(nameof(UladChangesController.ApproveBranchRequest), "RequireAdmin");
+        yield return Row<Action<UladChangesController, Guid, CancellationToken>>(nameof(UladChangesController.RejectBranchRequest), "RequireAdmin");
         yield return Row<Action<KurinEmblemController, Guid, UploadImageRequest, CancellationToken>>(nameof(KurinEmblemController.UploadEmblem), "RequireUser");
         yield return Row<Action<KurinEmblemController, Guid, CancellationToken>>(nameof(KurinEmblemController.DeleteEmblem), "RequireUser");
         yield return Row<Action<KurinSettingsController, Guid>>(nameof(KurinSettingsController.GetCardFields), "RequireUser");
@@ -276,7 +273,7 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<LeadershipController, Guid>>(nameof(LeadershipController.GetLeadershipByKey), "RequireUser");
         yield return Row<Action<LeadershipController, UpsertLeadershipRequest>>(nameof(LeadershipController.CreateLeadership), "RequireUser");
         yield return Row<Action<LeadershipController, Guid, UpsertLeadershipRequest>>(nameof(LeadershipController.UpdateLeadership), "RequireUser");
-        yield return Row<Action<LeadershipController, Guid>>(nameof(LeadershipController.GetLeadershipHistories), "RequireUser");
+        yield return Row<Action<LeadershipController, Guid>>(nameof(LeadershipController.GetOffices), "RequireUser");
         yield return Row<Action<LeadershipController, Guid>>(nameof(LeadershipController.GetKurinKvMembers), "RequireUser");
 
         yield return Row<Action<PlanningController, CreatePlanningSessionCommand>>(nameof(PlanningController.CreatePlanningSession), "RequirePlanningAuthor");
@@ -287,7 +284,7 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<BadgesCatalogController>>(nameof(BadgesCatalogController.GetMetadata), "RequireUser");
         yield return Row<Action<BadgesCatalogController, int>>(nameof(BadgesCatalogController.GetAll), "RequireUser");
         yield return Row<Action<BadgesCatalogController, string>>(nameof(BadgesCatalogController.GetById), "RequireUser");
-        yield return Row<Action<HonoursCatalogController>>(nameof(HonoursCatalogController.GetAll), "RequireUser");
+        yield return Row<Action<AwardsCatalogController>>(nameof(AwardsCatalogController.GetAll), "RequireUser");
         yield return Row<Action<MyAwardsController, PinMyAwardCommand>>(nameof(MyAwardsController.Pin), "RequireUser");
         yield return Row<Action<MyLifeController>>(nameof(MyLifeController.GetEntries), "RequireUser");
         yield return Row<Action<MyLifeController, SaveLifeEntryRequest>>(nameof(MyLifeController.AddEntry), "RequireUser");
@@ -414,7 +411,7 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<AuthController, LoginUserRequest, bool>>(nameof(AuthController.Login));
         yield return Row<Action<DevToolsController, ReturnFromImpersonationRequest>>(nameof(DevToolsController.Return));
         yield return Row<Action<AuthController>>(nameof(AuthController.Refresh));
-        yield return Row<Action<AuthController, MfaLoginRequest, bool>>(nameof(AuthController.VerifyMfaLogin));
+        yield return Row<Action<MfaController, MfaLoginRequest, bool>>(nameof(MfaController.VerifyMfaLogin));
         yield return AnonymousEndpoint<AuthController>(nameof(AuthController.GetSavedAccounts));
         yield return AnonymousEndpoint<AuthController>(nameof(AuthController.SwitchAccount));
 

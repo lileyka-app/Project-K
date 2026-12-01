@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Rules.Shared;
 
@@ -11,7 +10,7 @@ public class MfaEnforcementPolicyTests
     [Fact]
     public async Task IsPrivilegedMfaRequiredAsync_ShouldBeFalse_InDevelopment()
     {
-        var policy = new MfaEnforcementReader(
+        var policy = new MfaEnforcementService(
             CreateEnvironment(Environments.Development),
             CreateConfiguration(),
             CreateSystemSettings(enforce: true).Object);
@@ -22,7 +21,7 @@ public class MfaEnforcementPolicyTests
     [Fact]
     public async Task IsPrivilegedMfaRequiredAsync_ShouldBeFalse_WhenE2EBypassEnabled()
     {
-        var policy = new MfaEnforcementReader(
+        var policy = new MfaEnforcementService(
             CreateEnvironment("E2E"),
             CreateConfiguration(bypassE2E: true),
             CreateSystemSettings(enforce: true).Object);
@@ -33,7 +32,7 @@ public class MfaEnforcementPolicyTests
     [Fact]
     public async Task IsPrivilegedMfaRequiredAsync_ShouldBeTrue_InNonSelfHostProduction()
     {
-        var policy = new MfaEnforcementReader(
+        var policy = new MfaEnforcementService(
             CreateEnvironment("Production"),
             CreateConfiguration(),
             CreateSystemSettings(enforce: false).Object);
@@ -44,7 +43,7 @@ public class MfaEnforcementPolicyTests
     [Fact]
     public async Task IsPrivilegedMfaRequiredAsync_ShouldBeFalse_InSelfHostWhenSettingDisabled()
     {
-        var policy = new MfaEnforcementReader(
+        var policy = new MfaEnforcementService(
             CreateEnvironment("SelfHost"),
             CreateConfiguration(),
             CreateSystemSettings(enforce: false).Object);
@@ -55,7 +54,7 @@ public class MfaEnforcementPolicyTests
     [Fact]
     public async Task IsPrivilegedMfaRequiredAsync_ShouldBeTrue_InSelfHostWhenSettingEnabled()
     {
-        var policy = new MfaEnforcementReader(
+        var policy = new MfaEnforcementService(
             CreateEnvironment("SelfHost"),
             CreateConfiguration(),
             CreateSystemSettings(enforce: true).Object);
@@ -66,7 +65,7 @@ public class MfaEnforcementPolicyTests
     private static Mock<ISystemSettingsService> CreateSystemSettings(bool enforce)
     {
         var mock = new Mock<ISystemSettingsService>();
-        mock.Setup(x => x.GetBoolAsync(SystemSettingNames.EnforcePrivilegedMfa, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+        mock.Setup(x => x.GetBoolAsync(SystemSettingRules.EnforcePrivilegedMfa, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(enforce);
         return mock;
     }

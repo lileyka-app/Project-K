@@ -1,11 +1,4 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.UnitOfWork;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.RepositoryTests.Integration;
 
@@ -130,19 +123,19 @@ public class KurinRepositoryIntegrationTests
     {
         using var context = CreateInMemoryDbContext();
         var unitOfWork = new UnitOfWork(context);
-        var order = Kurin.InBranches([new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20)]);
+        var order = Kurin.InUlads([new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20)]);
         unitOfWork.Kurins.Create(order);
         unitOfWork.Kurins.Create(new Kurin(5));
         await unitOfWork.SaveChangesAsync();
 
-        Assert.True(await unitOfWork.Kurins.IsNumberTakenAsync("ua", KurinBranch.UPS, 20));
-        Assert.True(await unitOfWork.Kurins.IsNumberTakenAsync("ua", KurinBranch.USP, 5));
-        Assert.False(await unitOfWork.Kurins.IsNumberTakenAsync("ua", KurinBranch.UPS, 5));
-        Assert.False(await unitOfWork.Kurins.IsNumberTakenAsync("ua", KurinBranch.UPS, 20, order.KurinKey));
+        Assert.True(await unitOfWork.Kurins.IsNumberTakenAsync("ua", Ulad.UPS, 20));
+        Assert.True(await unitOfWork.Kurins.IsNumberTakenAsync("ua", Ulad.USP, 5));
+        Assert.False(await unitOfWork.Kurins.IsNumberTakenAsync("ua", Ulad.UPS, 5));
+        Assert.False(await unitOfWork.Kurins.IsNumberTakenAsync("ua", Ulad.UPS, 20, order.KurinKey));
 
         context.ChangeTracker.Clear();
         var read = await unitOfWork.Kurins.GetByKeyAsync(order.KurinKey);
-        Assert.Equal([new KurinNumbering(KurinBranch.USP, 5), new KurinNumbering(KurinBranch.UPS, 20)], read!.Numbering);
+        Assert.Equal([new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20)], read!.Numbering);
     }
 
     [Fact]
@@ -150,9 +143,9 @@ public class KurinRepositoryIntegrationTests
     {
         using var context = CreateInMemoryDbContext();
 
-        var numbers = context.Model.FindEntityType(typeof(KurinBranchNumber))!.GetIndexes()
+        var numbers = context.Model.FindEntityType(typeof(UladNumber))!.GetIndexes()
             .Single(index => index.Properties.Select(p => p.Name).SequenceEqual(["KraiCode", "Branch", "Number"]));
-        var open = context.Model.FindEntityType(typeof(KurinBranchRequest))!.GetIndexes()
+        var open = context.Model.FindEntityType(typeof(UladChange))!.GetIndexes()
             .Single(index => index.GetDatabaseName() == "IX_KurinBranchRequests_KurinKey_Pending");
 
         Assert.True(numbers.IsUnique);
@@ -164,17 +157,17 @@ public class KurinRepositoryIntegrationTests
     public async Task TheSeederReset_ShouldTakeOnlyTheYouthKurin1_NeverASeniorOne()
     {
         using var context = CreateInMemoryDbContext();
-        var senior = new Kurin(1, KurinBranch.USP);
+        var senior = new Kurin(1, Ulad.USP);
         context.Kurins.Add(senior);
         await context.SaveChangesAsync();
 
-        Assert.Null(await ProjectK.Infrastructure.Seeding.DataSeeder.FindSeederKurinAsync(context));
+        Assert.Null(await ProjectK.Infrastructure.Persistence.Seeding.DataSeeder.FindSeederKurinAsync(context));
 
         var youth = new Kurin(1);
         context.Kurins.Add(youth);
         await context.SaveChangesAsync();
 
-        Assert.Equal(youth.KurinKey, (await ProjectK.Infrastructure.Seeding.DataSeeder.FindSeederKurinAsync(context))!.KurinKey);
+        Assert.Equal(youth.KurinKey, (await ProjectK.Infrastructure.Persistence.Seeding.DataSeeder.FindSeederKurinAsync(context))!.KurinKey);
     }
 
     [Fact]

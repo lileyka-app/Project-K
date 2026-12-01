@@ -1,7 +1,7 @@
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule;
 
 /// <summary>The codes the inbox, push and feedback requests fail with; the client picks its wording by them.</summary>
-public static class NotificationsErrors
+internal static class NotificationsErrors
 {
     /// <summary>The request carries no signed-in person.</summary>
     public const string Unauthorized = "Unauthorized";

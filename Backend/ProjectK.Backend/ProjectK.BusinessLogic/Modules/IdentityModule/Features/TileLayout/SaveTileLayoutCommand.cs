@@ -1,11 +1,7 @@
 using System.Text.RegularExpressions;
 using FluentValidation;
-using MediatR;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.TileLayout;
@@ -17,7 +13,7 @@ public sealed record SaveTileLayoutCommand(
     IReadOnlyList<string> HiddenTileKeys,
     int SchemaVersion) : IRequest<ServiceResult<TileLayoutDto>>;
 
-public sealed partial class SaveTileLayoutCommandValidator : AbstractValidator<SaveTileLayoutCommand>
+internal sealed partial class SaveTileLayoutCommandValidator : AbstractValidator<SaveTileLayoutCommand>
 {
     private const int MaxTileCount = 40;
     private const int MaxTileKeyLength = 64;
@@ -27,7 +23,7 @@ public sealed partial class SaveTileLayoutCommandValidator : AbstractValidator<S
         RuleLevelCascadeMode = CascadeMode.Stop;
 
         RuleFor(command => command.BoardKey)
-            .Must(TileBoardNames.All.Contains)
+            .Must(TileBoardRules.All.Contains)
             .WithMessage("Unknown board key.");
 
         RuleFor(command => command.TileKeys)
@@ -58,26 +54,21 @@ public sealed partial class SaveTileLayoutCommandValidator : AbstractValidator<S
     private static partial Regex TileKeyPattern();
 }
 
-public sealed class SaveTileLayoutCommandHandler : IRequestHandler<SaveTileLayoutCommand, ServiceResult<TileLayoutDto>>
+internal sealed class SaveTileLayoutCommandHandler(
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<SaveTileLayoutCommand, ServiceResult<TileLayoutDto>>
 {
     private const int MaxOrderJsonLength = 2000;
-
-    private readonly IUnitOfWork _unitOfWork;
-
-    public SaveTileLayoutCommandHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
 
     public async Task<ServiceResult<TileLayoutDto>> Handle(SaveTileLayoutCommand request, CancellationToken cancellationToken)
     {
         if (TileLayoutMapping.WriteKeys(request.TileKeys ?? []).Length > MaxOrderJsonLength
             || TileLayoutMapping.WriteKeys(request.HiddenTileKeys ?? []).Length > MaxOrderJsonLength)
         {
-            return ServiceResult<TileLayoutDto>.Failure(ResultType.BadRequest, IdentityErrors.LayoutTooLarge, "Tile layout is too large.");
+            return ServiceResult.BadRequest(IdentityErrors.LayoutTooLarge, "Tile layout is too large.");
         }
 
-        var existing = await _unitOfWork.UserTileLayouts.GetByBoardAsync(request.UserKey, request.BoardKey, cancellationToken);
+        var existing = await unitOfWork.UserTileLayouts.GetByBoardAsync(request.UserKey, request.BoardKey, cancellationToken);
 
         if (existing == null)
         {
@@ -88,16 +79,16 @@ public sealed class SaveTileLayoutCommandHandler : IRequestHandler<SaveTileLayou
                 BoardKey = request.BoardKey
             };
             request.ApplyTo(existing, DateTime.UtcNow);
-            _unitOfWork.UserTileLayouts.Create(existing, cancellationToken);
+            unitOfWork.UserTileLayouts.Create(existing, cancellationToken);
         }
         else
         {
             request.ApplyTo(existing, DateTime.UtcNow);
-            _unitOfWork.UserTileLayouts.Update(existing, cancellationToken);
+            unitOfWork.UserTileLayouts.Update(existing, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<TileLayoutDto>(ResultType.Success, existing.ToDto());
+        return existing.ToDto();
     }
 }

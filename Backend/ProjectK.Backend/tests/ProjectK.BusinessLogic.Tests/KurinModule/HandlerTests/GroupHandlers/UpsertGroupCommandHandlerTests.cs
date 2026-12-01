@@ -1,24 +1,17 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.GroupHandlers;
 
 public class UpsertGroupHandlerTests
 {
-    private readonly IBlobReadLinks _links;
+    private readonly IBlobReadLinkService _links;
     private readonly Mock<IGroupRepository> _groupRepositoryMock;
     private readonly Mock<IKurinRepository> _kurinRepositoryMock;
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
-    private readonly Mock<IBackendCache> _cacheMock;
+    private readonly Mock<IBackendCacheService> _cacheMock;
     private readonly UpsertGroupCommandHandler _handler;
 
     public UpsertGroupHandlerTests()
@@ -28,7 +21,7 @@ public class UpsertGroupHandlerTests
         _groupRepositoryMock = new Mock<IGroupRepository>();
         _kurinRepositoryMock = new Mock<IKurinRepository>();
         _unitOfWorkMock = new Mock<IUnitOfWork>();
-        _cacheMock = new Mock<IBackendCache>();
+        _cacheMock = new Mock<IBackendCacheService>();
 
         _unitOfWorkMock.Setup(u => u.Groups).Returns(_groupRepositoryMock.Object);
         _unitOfWorkMock.Setup(u => u.Kurins).Returns(_kurinRepositoryMock.Object);
@@ -88,7 +81,7 @@ public class UpsertGroupHandlerTests
     [Fact]
     public async Task Handle_ShouldRefuseAGroup_InASeniorKurin()
     {
-        var senior = new Kurin(5, KurinBranch.USP);
+        var senior = new Kurin(5, Ulad.USP);
         _groupRepositoryMock
             .Setup(r => r.GetByKeyAsync(Guid.Empty, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Group)null!);

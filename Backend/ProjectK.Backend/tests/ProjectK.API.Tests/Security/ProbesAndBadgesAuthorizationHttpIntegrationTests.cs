@@ -1,18 +1,15 @@
-using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using System.Net;
-using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Moq;
-using ProjectK.API.Authorization;
 using ProjectK.API.Controllers.ProbesAndBadgesModule;
+using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Catalog;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
+using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 
 namespace ProjectK.API.Tests.Security;
@@ -75,10 +72,10 @@ public class ProbesAndBadgesAuthorizationHttpIntegrationTests
 
         public static async Task<CatalogSecurityTestHost> StartAsync(string? roleClaim)
         {
-            var badgesCatalogReader = new Mock<IBadgesCatalogReader>();
-            var probesCatalogReader = new Mock<IProbesCatalogReader>();
+            var badgesCatalogReader = new Mock<IBadgeCatalogService>();
+            var probesCatalogReader = new Mock<IProbeCatalogService>();
 
-            var testBadge = new Badge(
+            var testBadge = new BadgeDto(
                 Id: "badge-1",
                 Title: "Badge 1",
                 ImagePath: "https://catalog.example.invalid/v1/images/badge-1.png",
@@ -90,12 +87,12 @@ public class ProbesAndBadgesAuthorizationHttpIntegrationTests
                 SeekerRequirements: "Do requirements",
                 InstructorRequirements: "Confirm requirements",
                 FixNotes: [],
-                Requirements: [new BadgeRequirement("1", "Do requirements")],
+                Requirements: [new BadgeRequirementDto("1", "Do requirements")],
                 Author: string.Empty,
                 Ulady: ["УПЮ"]);
 
             badgesCatalogReader.Setup(x => x.GetBadgesMetadata())
-                .Returns(new BadgesMetadata(
+                .Returns(new BadgesMetadataDto(
                     ParserVersion: "1.0",
                     ToolAuthor: "tests",
                     ParserComment: "catalog",
@@ -111,7 +108,7 @@ public class ProbesAndBadgesAuthorizationHttpIntegrationTests
             badgesCatalogReader.Setup(x => x.GetBadgeById(It.IsAny<string>()))
                 .Returns(testBadge);
 
-            probesCatalogReader.Setup(x => x.GetProbes())
+            probesCatalogReader.Setup(x => x.GetProbeSummaries())
                 .Returns([
                     new ProbeSummaryDto(
                         Id: "probe-1",

@@ -1,7 +1,6 @@
-using MediatR;
-using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.ScoreModule;
 
 namespace ProjectK.API.Hosting;
 
@@ -12,19 +11,12 @@ namespace ProjectK.API.Hosting;
 /// after a deploy took 13 s, almost all of it JIT and EF query compilation between fast SQL calls.
 /// The reads use an empty key: EF caches a compiled query by its shape, not its parameter values.
 /// </summary>
-public sealed class StartupWarmUpService : BackgroundService
+public sealed class StartupWarmUpService(
+    IServiceProvider services,
+    IHostApplicationLifetime lifetime,
+    ILogger<StartupWarmUpService> logger)
+    : BackgroundService
 {
-    private readonly IServiceProvider _services;
-    private readonly IHostApplicationLifetime _lifetime;
-    private readonly ILogger<StartupWarmUpService> _logger;
-
-    public StartupWarmUpService(IServiceProvider services, IHostApplicationLifetime lifetime, ILogger<StartupWarmUpService> logger)
-    {
-        _services = services;
-        _lifetime = lifetime;
-        _logger = logger;
-    }
-
     /// <summary>On wherever an instance serves people; off locally and under tests, where it only adds noise.</summary>
     public static bool IsEnabled(IConfiguration configuration, IHostEnvironment environment) =>
         bool.TryParse(configuration["Startup:WarmUp"], out var configured)
@@ -34,7 +26,7 @@ public sealed class StartupWarmUpService : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var started = new TaskCompletionSource();
-        using (_lifetime.ApplicationStarted.Register(() => started.TrySetResult()))
+        using (lifetime.ApplicationStarted.Register(() => started.TrySetResult()))
         using (stoppingToken.Register(() => started.TrySetCanceled(stoppingToken)))
         {
             try
@@ -50,21 +42,21 @@ public sealed class StartupWarmUpService : BackgroundService
         var watch = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            using var scope = _services.CreateScope();
+            using var scope = services.CreateScope();
             var provider = scope.ServiceProvider;
 
             provider.GetRequiredService<IMediator>();
 
             // The dashboard path: who the person is, where they belong, and the score book that
             // two of its tiles open.
-            var members = provider.GetRequiredService<IMemberDirectory>();
+            var members = provider.GetRequiredService<IMemberModule>();
             await members.FindByAccountAsync(Guid.Empty, stoppingToken);
             await members.GetLevelsAsync(Guid.Empty, stoppingToken);
-            await provider.GetRequiredService<IMembershipDirectory>().GetPeopleInKurinAsync(Guid.Empty, stoppingToken);
-            await provider.GetRequiredService<IMembershipDirectory>().GetCurrentForAccountAsync(Guid.Empty, stoppingToken);
-            await provider.GetRequiredService<ScoreBookReader>().OpenAsync(Guid.Empty, stoppingToken);
+            await provider.GetRequiredService<IKurinModule>().GetMembersInKurinAsync(Guid.Empty, stoppingToken);
+            await provider.GetRequiredService<IKurinModule>().GetCurrentForAccountAsync(Guid.Empty, stoppingToken);
+            await provider.GetRequiredService<IScoreModule>().WarmUpAsync(stoppingToken);
 
-            _logger.LogInformation("Warm-up finished in {ElapsedMs} ms.", watch.ElapsedMilliseconds);
+            logger.LogInformation("Warm-up finished in {ElapsedMs} ms.", watch.ElapsedMilliseconds);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
@@ -72,7 +64,7 @@ public sealed class StartupWarmUpService : BackgroundService
         catch (Exception ex)
         {
             // A failed warm-up costs only the speed of the first request; it must not take the host down.
-            _logger.LogWarning(ex, "Warm-up failed after {ElapsedMs} ms.", watch.ElapsedMilliseconds);
+            logger.LogWarning(ex, "Warm-up failed after {ElapsedMs} ms.", watch.ElapsedMilliseconds);
         }
     }
 }

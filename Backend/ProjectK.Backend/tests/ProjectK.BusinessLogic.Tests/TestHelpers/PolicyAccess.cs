@@ -1,11 +1,6 @@
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
@@ -37,7 +32,7 @@ internal sealed class PolicyAccess
 
     public ICurrentUserContext User(Guid userKey, params string[] roles)
     {
-        var held = roles.Append(SystemRoleNames.Member).ToArray();
+        var held = roles.Append(SystemRoleRules.Member).ToArray();
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(x => x.IsAuthenticated).Returns(true);
         user.SetupGet(x => x.UserId).Returns(userKey);
@@ -48,43 +43,46 @@ internal sealed class PolicyAccess
         return user.Object;
     }
 
-    public IResourceAccessService ServiceFor(ICurrentUserContext user)
+    public IIdentityModule ServiceFor(ICurrentUserContext user)
     {
         var scopes = ScopeFacts.Repository();
         scopes.Setup(x => x.GetScopeAsync(It.IsAny<ResourceType>(), MemberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ResourceScope(KurinKey, GroupKey, MemberUserKey));
+            .ReturnsAsync(new ResourceScopeModel(KurinKey, GroupKey, MemberUserKey));
         scopes.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => ScopeFacts.Leading(LedGroups.ToArray()));
 
-        return new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user, new PassThroughBackendCache(), new CurrentPermissions(user, Policies));
+        var permissions = new CurrentPermissionsService(user, Policies);
+        return IdentityDoor.Over(
+            access: new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user, new PassThroughBackendCache(), permissions),
+            permissions: permissions);
     }
 
-    public ICurrentPermissions PermissionsFor(ICurrentUserContext user) => new CurrentPermissions(user, Policies);
+    public IIdentityModule PermissionsFor(ICurrentUserContext user) => IdentityDoor.Over(permissions: new CurrentPermissionsService(user, Policies));
 
-    public static string Office(LeadershipType type, LeadershipRole role) => SystemRoleNames.ForOffice(type, role);
+    public static string Office(LeadershipType type, OfficeRole role) => SystemRoleRules.ForOffice(type, role);
 
-    public static readonly string Zvyazkovyi = Office(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
-    public static readonly string Vykhovnyk = Office(LeadershipType.KV, LeadershipRole.Vykhovnyk);
-    public static readonly string Hurtkovyy = Office(LeadershipType.Group, LeadershipRole.Hurtkoviy);
+    public static readonly string Zvyazkovyi = Office(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+    public static readonly string Vykhovnyk = Office(LeadershipType.KV, OfficeRole.Vykhovnyk);
+    public static readonly string Hurtkovyy = Office(LeadershipType.Group, OfficeRole.Hurtkoviy);
 
     /// <summary>A policy that sets the given cells and leaves the rest at their defaults.</summary>
-    public static KurinAccessPolicy With(params (KurinCapability Capability, PolicyAudience Audience, CapabilityReach Reach)[] cells)
+    public static KurinAccessPolicyModel With(params (KurinCapability Capability, PolicyAudience Audience, CapabilityScope Reach)[] cells)
     {
         var matrix = cells
             .GroupBy(cell => cell.Capability)
             .ToDictionary(
                 row => row.Key.ToString(),
                 row => (IReadOnlyDictionary<string, string?>)row.ToDictionary(cell => cell.Audience.ToString(), cell => (string?)cell.Reach.ToString()));
-        return KurinAccessPolicy.FromMatrix(matrix);
+        return KurinAccessPolicyModel.FromMatrix(matrix);
     }
 }
 
 /// <summary>A policy provider holding whatever policy the test last set.</summary>
-internal sealed class FixedKurinAccessPolicyProvider : IKurinAccessPolicyReader
+internal sealed class FixedKurinAccessPolicyProvider : IKurinAccessPolicyService
 {
-    public KurinAccessPolicy Policy { get; set; } = KurinAccessPolicy.Default;
+    public KurinAccessPolicyModel Policy { get; set; } = KurinAccessPolicyModel.Default;
 
-    public Task<KurinAccessPolicy> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default) => Task.FromResult(Policy);
+    public Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default) => Task.FromResult(Policy);
 
     public void Invalidate()
     {
@@ -92,16 +90,16 @@ internal sealed class FixedKurinAccessPolicyProvider : IKurinAccessPolicyReader
 }
 
 /// <summary>Runs the factory every time, so a test never sees a stale read.</summary>
-internal sealed class PassThroughBackendCache : IBackendCache
+internal sealed class PassThroughBackendCache : IBackendCacheService
 {
     public Task<T> GetOrCreateAsync<T>(
-        CachePolicy policy,
+        CachePolicyModel policy,
         string key,
         Func<CancellationToken, Task<T>> factory,
         CancellationToken cancellationToken,
-        CacheScopeContext? scopeContext = null) => factory(cancellationToken);
+        CacheScopeContextModel? scopeContext = null) => factory(cancellationToken);
 
-    public void Invalidate(CachePolicy policy)
+    public void Invalidate(CachePolicyModel policy)
     {
     }
 

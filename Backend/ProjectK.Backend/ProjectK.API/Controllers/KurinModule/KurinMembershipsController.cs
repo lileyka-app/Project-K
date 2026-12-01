@@ -1,30 +1,13 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
-using ProjectK.API.Filters;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Dtos.KurinModule.Requests;
-using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.API.Controllers.KurinModule;
 
-/// <summary>
-/// Who stands in the kurin: taking a person in, letting them go, and placing them in a гурток.
-/// </summary>
+/// <summary>Who stands in the kurin: taking a person in, letting them go, and placing them in a гурток.</summary>
 [Route("api/kurin/{kurinKey:guid}/memberships")]
 [ApiController]
-public class KurinMembershipsController : ControllerBase
+public class KurinMembershipsController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KurinMembershipsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Takes a person into this kurin. They keep every other kurin they belong to and everything
     /// they have earned anywhere — this adds a membership, it does not move them.
@@ -38,14 +21,12 @@ public class KurinMembershipsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Join(Guid kurinKey, [FromBody] JoinKurinRequest request)
     {
-        var response = await _mediator.Send(
+        var response = await mediator.Send(
             new JoinKurinCommand(request.MemberKey, kurinKey, request.GroupKey, request.Kind, request.PublicId, OnlyIfStandingNowhere: true));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Looks up the person a public code names, so the провід can be sure before taking them in.
-    /// </summary>
+    /// <summary>Looks up the person a public code names, so the провід can be sure before taking them in.</summary>
     /// <remarks>
     /// An exact match on a code someone handed over — not a search. The card carries no kurins
     /// and no contact details: answering "where else is this person" to anyone holding a code
@@ -59,7 +40,7 @@ public class KurinMembershipsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> FindCandidate(Guid kurinKey, [FromQuery] string publicId)
     {
-        var response = await _mediator.Send(new FindMemberByPublicIdQuery(kurinKey, publicId));
+        var response = await mediator.Send(new FindMemberByPublicIdQuery(kurinKey, publicId));
         return response.ToActionResult(this);
     }
 
@@ -74,11 +55,11 @@ public class KurinMembershipsController : ControllerBase
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("former")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Create, "route:kurinKey", ResourceType.Kurin)]
-    [ProducesResponseType(typeof(IReadOnlyCollection<FormerMember>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(IReadOnlyCollection<FormerMemberDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> FormerMembers(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetFormerMembersQuery(kurinKey));
+        var response = await mediator.Send(new GetFormerMembersQuery(kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -98,13 +79,11 @@ public class KurinMembershipsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Leave(Guid kurinKey, Guid memberKey)
     {
-        var response = await _mediator.Send(new LeaveKurinCommand(memberKey, kurinKey));
+        var response = await mediator.Send(new LeaveKurinCommand(memberKey, kurinKey));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Moves a person between гуртки of this kurin, or out of one — a null гурток is allowed.
-    /// </summary>
+    /// <summary>Moves a person between гуртки of this kurin, or out of one — a null гурток is allowed.</summary>
     /// <remarks>
     /// Placement is the Звʼязковий's, like closing a membership. <c>Member:Update</c> is not enough:
     /// everyone holds it on their own record and a Виховник on his гурток, so either could move
@@ -118,7 +97,7 @@ public class KurinMembershipsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> MoveToGroup(Guid kurinKey, Guid memberKey, [FromBody] MoveToGroupRequest request)
     {
-        var response = await _mediator.Send(new MoveToGroupCommand(memberKey, kurinKey, request.GroupKey));
+        var response = await mediator.Send(new MoveToGroupCommand(memberKey, kurinKey, request.GroupKey));
         return response.ToActionResult(this);
     }
 }

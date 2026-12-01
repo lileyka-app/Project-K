@@ -1,14 +1,10 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
@@ -20,48 +16,32 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 /// </summary>
 public sealed record DeleteProbeProjectCommand(Guid MemberKey, string ProbeId, Guid ProjectKey) : IRequest<ServiceResult<ThirdProbeDto>>;
 
-public sealed class DeleteProbeProjectCommandHandler : IRequestHandler<DeleteProbeProjectCommand, ServiceResult<ThirdProbeDto>>
+internal sealed class DeleteProbeProjectCommandHandler(
+    IUnitOfWork unitOfWork,
+    IPhotoService photos,
+    IJournalModule audit,
+    IProbeCatalogService probes,
+    IThirdProbeService reader,
+    ProbeProjectWriteService writes)
+    : IRequestHandler<DeleteProbeProjectCommand, ServiceResult<ThirdProbeDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccess _access;
-    private readonly IPhotoService _photos;
-    private readonly IKurinAudit _audit;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IThirdProbeReader _reader;
-
-    public DeleteProbeProjectCommandHandler(
-        IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccess access,
-        IPhotoService photos,
-        IKurinAudit audit,
-        IProbesCatalogReader probes,
-        IThirdProbeReader reader)
-    {
-        _unitOfWork = unitOfWork;
-        _access = access;
-        _photos = photos;
-        _audit = audit;
-        _probes = probes;
-        _reader = reader;
-    }
-
     public async Task<ServiceResult<ThirdProbeDto>> Handle(DeleteProbeProjectCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await ProbeProjectWriteRules.RefuseAsync<ThirdProbeDto>(_access, request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }
 
-        var all = await _unitOfWork.ProbeProjects.GetForMemberProbeAsync(request.MemberKey, probeId, cancellationToken);
+        var all = await unitOfWork.ProbeProjects.GetForMemberProbeAsync(request.MemberKey, probeId, cancellationToken);
         var project = all.FirstOrDefault(p => p.ProbeProjectKey == request.ProjectKey);
         if (project is null)
         {
-            return ServiceResult<ThirdProbeDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
         }
 
         var blobs = project.Images.Select(image => image.BlobName).ToList();
-        _unitOfWork.ProbeProjects.Delete(project, cancellationToken);
+        unitOfWork.ProbeProjects.Delete(project, cancellationToken);
         if (!project.IsSpare
             && all.FirstOrDefault(p => p.IsSpare) is { } spare
             && (!spare.IsShared
@@ -70,23 +50,23 @@ public sealed class DeleteProbeProjectCommandHandler : IRequestHandler<DeletePro
             spare.IsSpare = false;
         }
 
-        await _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Probe,
-                AuditActionNames.Probe.ProjectRemoved,
+        await audit.RecordAsync(
+            new KurinJournalEntryModel(
+                JournalArea.Probe,
+                JournalActionRules.Probe.ProjectRemoved,
                 project.ProbeProjectKey,
-                ProgressAuditNames.Probe(_probes, probeId),
+                ProgressJournalRules.Probe(probes.GetGroupedProbeById(probeId), probeId),
                 request.MemberKey,
-                AuditChangeRules.Removed(("project", project.Title))),
+                JournalChangeRules.Removed(("project", project.Title))),
             cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         foreach (var blob in blobs)
         {
-            await _photos.DeletePhotoAsync(blob, cancellationToken);
+            await photos.DeletePhotoAsync(blob, cancellationToken);
         }
 
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await _reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
+        return await reader.ReadAsync(request.MemberKey, probeId, cancellationToken);
     }
 }

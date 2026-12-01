@@ -1,13 +1,13 @@
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 
 /// <summary>How a kurin's membership reads name the people in them.</summary>
-public static class MembershipMapping
+internal static class MembershipMapping
 {
     /// <summary>The card a public code found, with how many kurins the person stands in now.</summary>
-    public static MembershipCandidateMemberDto ToCandidateDto(this MemberCard card, int currentMembershipCount)
+    public static MembershipCandidateMemberDto ToCandidateDto(this MemberCardModel card, int currentMembershipCount)
         => new(
             card.MemberKey,
             card.PublicId,

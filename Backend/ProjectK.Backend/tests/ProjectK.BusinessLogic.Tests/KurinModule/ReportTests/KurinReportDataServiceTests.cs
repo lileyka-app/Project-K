@@ -1,20 +1,12 @@
-using FluentAssertions;
 using Microsoft.Extensions.Configuration;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.ProbesAndBadgesModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.ReportTests;
 
@@ -26,11 +18,11 @@ public sealed class KurinReportDataServiceTests
 {
     private readonly Mock<IKurinReportRepository> _source = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
-    private readonly Mock<IKurinReportMedia> _media = new();
-    private readonly Mock<IMemberProgressDirectory> _progress = new();
+    private readonly Mock<IKurinReportMediaService> _media = new();
+    private readonly Mock<IProbesAndBadgesModule> _progress = new();
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IKurinTagRepository> _tags = new();
-    private readonly Mock<IKurinTagVisibility> _tagVisibility = new();
+    private readonly Mock<IKurinTagVisibilityService> _tagVisibility = new();
     private readonly KurinReportDataService _service;
 
     private readonly Guid _kurinKey = Guid.NewGuid();
@@ -43,7 +35,7 @@ public sealed class KurinReportDataServiceTests
     private readonly List<Member> _members = [];
     private readonly List<Membership> _memberships = [];
     private readonly List<MentorAssignment> _mentorAssignments = [];
-    private readonly List<LeadershipHistory> _offices = [];
+    private readonly List<Office> _offices = [];
 
     public KurinReportDataServiceTests()
     {
@@ -57,7 +49,7 @@ public sealed class KurinReportDataServiceTests
         // Nobody here has taken a проба; the report asks the module and is told so.
         _progress
             .Setup(p => p.GetDetailsForMembersAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<Guid, MemberProgressDetail>());
+            .ReturnsAsync(new Dictionary<Guid, MemberProgressDetailModel>());
 
         _uow.Setup(u => u.KurinTags).Returns(_tags.Object);
         TagsOn(false);
@@ -67,20 +59,18 @@ public sealed class KurinReportDataServiceTests
             _currentUser.Object,
             FakeBlobReadLinks.Instance,
             _media.Object,
-            Mock.Of<IProbesCatalogReader>(),
-            Mock.Of<IBadgesCatalogReader>(),
             _progress.Object,
             unitOfWork,
-            Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IHonoursCatalog>(),
-            new KurinReportHeaderReader(_currentUser.Object, new ConfigurationBuilder().Build()),
-            new KurinReportTagReader(unitOfWork, _tagVisibility.Object));
+            Mock.Of<ProjectK.Common.Contracts.ProbesAndBadgesModule.IAwardsCatalogService>(),
+            new ConfigurationBuilder().Build(),
+            _tagVisibility.Object);
     }
 
     private void TagsOn(bool enabled, Func<Guid?, Guid?, bool>? shows = null)
     {
         _tagVisibility
             .Setup(v => v.SettingsAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KurinTagSettingsState(enabled, EnabledByDefault: false, OwnTagsVisible: true));
+            .ReturnsAsync(new KurinTagSettingsStateModel(enabled, EnabledByDefault: false, OwnTagsVisible: true));
         _tagVisibility
             .Setup(v => v.ShowsTagsOfAsync(_kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(shows ?? ((_, _) => enabled));
@@ -156,7 +146,7 @@ public sealed class KurinReportDataServiceTests
     private void GiveOffice(
         Member member,
         LeadershipType type,
-        LeadershipRole role,
+        OfficeRole role,
         Guid? groupKey = null,
         DateOnly? heldUntil = null,
         Guid? inKurinKey = null)
@@ -173,7 +163,7 @@ public sealed class KurinReportDataServiceTests
             StartDate = new DateOnly(2024, 1, 1)
         };
 
-        _offices.Add(new LeadershipHistory
+        _offices.Add(new Office
         {
             LeadershipHistoryKey = Guid.NewGuid(),
             MemberKey = member.MemberKey,
@@ -194,22 +184,22 @@ public sealed class KurinReportDataServiceTests
             RevokedAtUtc = revokedAtUtc
         });
 
-    private Task<Common.Records.KurinModule.KurinReportData?> Build(KurinBranch branch = KurinBranch.UPYu)
+    private Task<Common.Models.KurinModule.KurinReportDataModel?> Build(Ulad branch = Ulad.UPYu)
     {
-        _kurin.SetBranches([new KurinNumbering(branch, 7)]);
+        _kurin.SetUlads([new KurinNumberingDto(branch, 7)]);
         _source
             .Setup(s => s.LoadAsync(_kurinKey, It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new KurinReportSourceData(
+            .ReturnsAsync(new KurinReportSourceDataModel(
                 _kurin,
                 [_alpha, _beta],
                 _mentorAssignments
-                    .Select(assignment => new KurinReportSourceMentor(assignment.MentorUserKey, assignment.GroupKey, assignment.RevokedAtUtc))
+                    .Select(assignment => new KurinReportSourceMentorModel(assignment.MentorUserKey, assignment.GroupKey, assignment.RevokedAtUtc))
                     .ToList(),
                 _members.Select(ToSource).ToList(),
                 new Dictionary<Guid, AppUser>(),
                 _memberships.ToDictionary(
                     membership => membership.MemberKey,
-                    membership => new KurinMembershipRecord(
+                    membership => new KurinMembershipModel(
                         membership.MembershipKey,
                         membership.MemberKey,
                         membership.GroupKey,
@@ -221,7 +211,7 @@ public sealed class KurinReportDataServiceTests
     }
 
     /// <summary>The person as the report's repository hands them over: values read off the entity.</summary>
-    private KurinReportSourceMember ToSource(Member member) => new(
+    private KurinReportSourceMemberModel ToSource(Member member) => new(
         member.MemberKey,
         member.UserKey,
         member.FirstName,
@@ -234,12 +224,12 @@ public sealed class KurinReportDataServiceTests
         member.School,
         member.ProfilePhotoBlobName,
         member.LatestPlastLevel,
-        member.PlastLevelHistory.Select(history => new KurinReportPlastLevel(history.PlastLevel, history.DateAchieved)).ToList(),
-        member.MemberWarnings.Select(warning => new KurinReportSourceWarning(warning.Level, warning.IssuedAtUtc, warning.ExpiresAtUtc, warning.RevokedAtUtc)).ToList(),
-        member.MemberAwards.Select(award => new KurinReportSourceAward(award.Level, award.CatalogId, award.DateAcquired, award.Note, award.Status)).ToList(),
+        member.PlastLevelHistory.Select(history => new KurinReportPlastLevelModel(history.PlastLevel, history.DateAchieved)).ToList(),
+        member.MemberWarnings.Select(warning => new KurinReportSourceWarningModel(warning.Level, warning.IssuedAtUtc, warning.ExpiresAtUtc, warning.RevokedAtUtc)).ToList(),
+        member.MemberAwards.Select(award => new KurinReportSourceAwardModel(award.Level, award.CatalogId, award.DateAcquired, award.Note, award.Status)).ToList(),
         _offices
             .Where(history => history.MemberKey == member.MemberKey)
-            .Select(history => new KurinReportSourceOffice(
+            .Select(history => new KurinReportSourceOfficeModel(
                 history.Leadership.Type,
                 history.Leadership.KurinKey,
                 history.Leadership.GroupKey,
@@ -300,9 +290,9 @@ public sealed class KurinReportDataServiceTests
         var hurtkovyi = Person("Гурткова", _alphaKey);
         var kurinnyi = Person("Курінна", _alphaKey);
         var mentor = Person("Виховна", withAccount: true);
-        GiveOffice(hurtkovyi, LeadershipType.Group, LeadershipRole.Hurtkoviy, _alphaKey);
-        GiveOffice(kurinnyi, LeadershipType.Kurin, LeadershipRole.Kurinnuy);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(hurtkovyi, LeadershipType.Group, OfficeRole.Hurtkoviy, _alphaKey);
+        GiveOffice(kurinnyi, LeadershipType.Kurin, OfficeRole.Kurinnuy);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
 
         var report = await Build();
 
@@ -336,7 +326,7 @@ public sealed class KurinReportDataServiceTests
     public async Task ShouldNotCallSomeoneStaffOnceTheirTermHasEnded()
     {
         var former = Person("Колишня", withAccount: true);
-        GiveOffice(former, LeadershipType.KV, LeadershipRole.Vykhovnyk, heldUntil: new DateOnly(2025, 6, 1));
+        GiveOffice(former, LeadershipType.KV, OfficeRole.Vykhovnyk, heldUntil: new DateOnly(2025, 6, 1));
 
         var report = await Build();
 
@@ -348,7 +338,7 @@ public sealed class KurinReportDataServiceTests
     public async Task ShouldNameTheGroupsEachStaffMemberIsAssignedTo()
     {
         var mentor = Person("Виховна", withAccount: true);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
         MentorOf(mentor, _betaKey);
         MentorOf(mentor, _alphaKey);
         MentorOf(mentor, _alphaKey, revokedAtUtc: DateTime.UtcNow.AddDays(-1));
@@ -365,7 +355,7 @@ public sealed class KurinReportDataServiceTests
         Person("Два", _alphaKey, PlastLevel.Uchasnyk);
         Person("Три", _alphaKey, PlastLevel.Skob);
         var mentor = Person("Виховна", level: PlastLevel.Uchasnyk, withAccount: true);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
 
         var report = await Build();
         var counts = report!.LevelTally.ToDictionary(row => row.Label, row => row.Count);
@@ -397,9 +387,9 @@ public sealed class KurinReportDataServiceTests
     {
         Person("Член", level: PlastLevel.Starshoplastun);
         var zvyazkovyi = Person("Звʼязкова", level: PlastLevel.Starshoplastun, withAccount: true);
-        GiveOffice(zvyazkovyi, LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+        GiveOffice(zvyazkovyi, LeadershipType.KV, OfficeRole.Zvyazkovyi);
 
-        var report = await Build(KurinBranch.USP);
+        var report = await Build(Ulad.USP);
 
         report!.Staff.Should().BeEmpty();
         report.Youth.Select(member => member.FullName).Should().BeEquivalentTo("Тест Член", "Тест Звʼязкова");
@@ -411,7 +401,7 @@ public sealed class KurinReportDataServiceTests
     {
         Person("Сеньйор", _alphaKey, PlastLevel.SeniorPratsi);
 
-        var report = await Build(KurinBranch.UPS);
+        var report = await Build(Ulad.UPS);
         var counts = report!.LevelTally.ToDictionary(row => row.Label, row => row.Count);
 
         counts.Should().ContainKey("пл. сен. праці");
@@ -429,7 +419,7 @@ public sealed class KurinReportDataServiceTests
     public async Task ShouldIgnoreOfficesHeldInAnotherKurin()
     {
         var visitor = Person("Гостя", _alphaKey, withAccount: true);
-        GiveOffice(visitor, LeadershipType.KV, LeadershipRole.Vykhovnyk, inKurinKey: Guid.NewGuid());
+        GiveOffice(visitor, LeadershipType.KV, OfficeRole.Vykhovnyk, inKurinKey: Guid.NewGuid());
 
         var report = await Build();
 
@@ -445,7 +435,7 @@ public sealed class KurinReportDataServiceTests
     public async Task ShouldNameOfficesInWords()
     {
         var mentor = Person("Виховна", withAccount: true);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
 
         var report = await Build();
 
@@ -457,12 +447,12 @@ public sealed class KurinReportDataServiceTests
     public async Task ShouldNameOfficesByTheKurinsOwnRoleNames()
     {
         var scribe = Person("Федорів", withAccount: true);
-        GiveOffice(scribe, LeadershipType.KV, LeadershipRole.Pysar);
+        GiveOffice(scribe, LeadershipType.KV, OfficeRole.Pysar);
         var mentor = Person("Виховна", withAccount: true);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
         _kurin.RoleNames = """{"Pysar":"Скриптор"}""";
 
-        var report = await Build(KurinBranch.USP);
+        var report = await Build(Ulad.USP);
 
         report!.Youth.SelectMany(member => member.LeadershipHistory).Select(history => history.RoleLabel)
             .Should().BeEquivalentTo("Скриптор", "Впорядник");
@@ -478,8 +468,8 @@ public sealed class KurinReportDataServiceTests
     {
         var hurtkovyi = Person("Гурткова", _alphaKey);
         var mentor = Person("Виховна", withAccount: true);
-        GiveOffice(hurtkovyi, LeadershipType.Group, LeadershipRole.Hurtkoviy, _alphaKey);
-        GiveOffice(mentor, LeadershipType.KV, LeadershipRole.Vykhovnyk);
+        GiveOffice(hurtkovyi, LeadershipType.Group, OfficeRole.Hurtkoviy, _alphaKey);
+        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
 
         var report = await Build();
 

@@ -1,11 +1,8 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.ProbesAndBadgesModule;
-using ProjectK.Infrastructure.Services.Blobs;
+using ProjectK.Infrastructure.Integrations.Blobs;
+using ProjectK.Infrastructure.Persistence.Repositories.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Tests.ProbesAndBadgesModule;
 
@@ -31,9 +28,9 @@ public class ProbeProjectPersistenceTests
     [Fact]
     public void TheCleanupSweepsTheProjectFolder()
     {
-        Assert.Contains(BlobUploadFolderNames.ProbeProjectImages, BlobUploadFolderNames.ScenarioFolders);
-        Assert.StartsWith(BlobUploadFolderNames.ProbeProjectImages, BlobUploadContext.ProbeProjectImage.Folder);
-        Assert.Contains(BlobUploadFolderNames.ThirdProbeCertificates, BlobUploadFolderNames.ScenarioFolders);
+        Assert.Contains(BlobRules.ProbeProjectImages, BlobRules.ScenarioFolders);
+        Assert.StartsWith(BlobRules.ProbeProjectImages, BlobUploadContextModel.ProbeProjectImage.Folder);
+        Assert.Contains(BlobRules.ThirdProbeCertificates, BlobRules.ScenarioFolders);
     }
 
     [Fact]
@@ -44,7 +41,9 @@ public class ProbeProjectPersistenceTests
         {
             context.ThirdProbeFiles.Add(new ThirdProbeFile
             {
-                MemberKey = Guid.NewGuid(), ProbeId = "probe-3", CampCertificateBlobName = "third-probe-certificates/p.pdf"
+                MemberKey = Guid.NewGuid(),
+                ProbeId = "probe-3",
+                CampCertificateBlobName = "third-probe-certificates/p.pdf"
             });
             context.ProbeProjects.Add(Project(Guid.NewGuid(), "probe-project-images/a.jpg"));
             await context.SaveChangesAsync();
@@ -52,7 +51,7 @@ public class ProbeProjectPersistenceTests
 
         await using (var context = new AppDbContext(options))
         {
-            var referenced = await new ProbeProjectImageReferenceReader(context).GetAllReferencedBlobNamesAsync(CancellationToken.None);
+            var referenced = await new ProbeProjectImageReferenceService(context).GetAllReferencedBlobNamesAsync(CancellationToken.None);
             Assert.Equal(["probe-project-images/a.jpg", "third-probe-certificates/p.pdf"], referenced.Order());
         }
     }
@@ -63,7 +62,7 @@ public class ProbeProjectPersistenceTests
     [InlineData("%PDF", false)]
     public void APdf_IsToldByItsBytes(string content, bool expected)
     {
-        Assert.Equal(expected, AzureBlobPhotoService.IsPdf(System.Text.Encoding.ASCII.GetBytes(content)));
+        Assert.Equal(expected, PhotoEncodingService.IsPdf(System.Text.Encoding.ASCII.GetBytes(content)));
     }
 
     [Fact]
@@ -89,7 +88,7 @@ public class ProbeProjectPersistenceTests
 
         await using (var context = new AppDbContext(options))
         {
-            var referenced = await new ProbeProjectImageReferenceReader(context).GetAllReferencedBlobNamesAsync(CancellationToken.None);
+            var referenced = await new ProbeProjectImageReferenceService(context).GetAllReferencedBlobNamesAsync(CancellationToken.None);
             Assert.Equal(["probe-project-images/a.jpg", "probe-project-images/b.jpg"], referenced.Order());
         }
     }

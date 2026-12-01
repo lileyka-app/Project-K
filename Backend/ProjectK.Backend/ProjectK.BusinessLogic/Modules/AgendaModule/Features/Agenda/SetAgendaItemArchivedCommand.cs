@@ -1,13 +1,9 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
@@ -17,53 +13,44 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// </summary>
 public sealed record SetAgendaItemArchivedCommand(Guid AgendaItemKey, bool Archived) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetAgendaItemArchivedCommand, ServiceResult<Unit>>
+internal sealed class SetAgendaItemArchivedCommandHandler(
+    IUnitOfWork uow,
+    IAgendaAccessService access,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    IJournalModule audit)
+    : IRequestHandler<SetAgendaItemArchivedCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IAgendaAccess _access;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly IKurinAudit _audit;
-
-    public SetAgendaItemArchivedCommandHandler(IUnitOfWork uow, IAgendaAccess access, ICurrentUserContext currentUser, TimeProvider time, IKurinAudit audit)
-    {
-        _uow = uow;
-        _access = access;
-        _currentUser = currentUser;
-        _time = time;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetAgendaItemArchivedCommand request, CancellationToken cancellationToken)
     {
-        var item = await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
+        var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
-            return AgendaErrors.NotFound<Unit>();
+            return AgendaErrors.NotFound();
         }
 
         if (item.Kind != AgendaItemKind.Task)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, AgendaErrors.AgendaArchiveTasksOnly, "Only tasks are archived; events stay in the calendar.");
+            return ServiceResult.BadRequest(AgendaErrors.AgendaArchiveTasksOnly, "Only tasks are archived; events stay in the calendar.");
         }
 
-        var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
-        if (viewer.KurinKey != _currentUser.KurinKey)
+        var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
+        if (viewer.KurinKey != currentUser.KurinKey)
         {
-            return AgendaErrors.OtherKurin<Unit>();
+            return AgendaErrors.OtherKurin();
         }
 
-        if (!AgendaAccess.CanManage(item, viewer))
+        if (!AgendaAccessService.CanManage(item, viewer))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may archive this task.");
+            return ServiceResult.Forbidden(AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may archive this task.");
         }
 
         if (request.Archived == item.ArchivedAtUtc.HasValue)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         item.ArchivedAtUtc = request.Archived ? now : null;
         item.ArchivedByUserKey = request.Archived ? viewer.ViewerUserKey : null;
         // Taken back, a done task would otherwise be swept into the archive again the same night.
@@ -73,15 +60,15 @@ public sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetAge
         }
 
         item.UpdatedDate = now;
-        await _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Agenda,
-                request.Archived ? AuditActionNames.Agenda.Archived : AuditActionNames.Agenda.Restored,
+        await audit.RecordAsync(
+            new KurinJournalEntryModel(
+                JournalArea.Agenda,
+                request.Archived ? JournalActionRules.Agenda.Archived : JournalActionRules.Agenda.Restored,
                 item.AgendaItemKey,
                 item.Title,
                 KurinKey: item.KurinKey),
             cancellationToken);
-        await _uow.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        await uow.SaveChangesAsync(cancellationToken);
+        return Unit.Value;
     }
 }

@@ -1,21 +1,16 @@
 using FluentValidation;
-using MediatR;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AgendaModule.Requests;
+using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Events.AgendaModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Rules.AgendaModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
@@ -36,60 +31,38 @@ public sealed record UpdateAgendaItemCommand : IRequest<ServiceResult<Unit>>
     public int RecurrenceByWeekday { get; init; }
     public DateTime? RecurrenceEndUtc { get; init; }
     public int? RecurrenceCount { get; init; }
-    public List<AgendaTargetInput> Targets { get; init; } = [];
+    public List<AgendaTargetRequest> Targets { get; init; } = [];
 }
 
-public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgendaItemCommand, ServiceResult<Unit>>
+internal sealed class UpdateAgendaItemCommandHandler(
+    IUnitOfWork uow,
+    IAgendaAccessService access,
+    ICurrentUserContext currentUser,
+    IDomainEventPublisher events,
+    IJournalModule audit,
+    AgendaNameService targetNames,
+    AgendaRosterService roster)
+    : IRequestHandler<UpdateAgendaItemCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IOfficeDirectory _offices;
-    private readonly IKurinDirectory _kurins;
-    private readonly IKurinTagDirectory _tags;
-    private readonly IAgendaAccess _access;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IDomainEventPublisher _events;
-    private readonly IKurinAudit _audit;
-
-    public UpdateAgendaItemCommandHandler(
-        IUnitOfWork uow,
-        IMembershipDirectory memberships,
-        IOfficeDirectory offices,
-        IKurinDirectory kurins,
-        IKurinTagDirectory tags,
-        IAgendaAccess access,
-        ICurrentUserContext currentUser,
-        IDomainEventPublisher events,
-        IKurinAudit audit)
-    {
-        _uow = uow;
-        _memberships = memberships;
-        _offices = offices;
-        _kurins = kurins;
-        _tags = tags;
-        _access = access;
-        _currentUser = currentUser;
-        _events = events;
-        _audit = audit;
-    }
+    private readonly AgendaRosterService _roster = roster;
 
     public async Task<ServiceResult<Unit>> Handle(UpdateAgendaItemCommand request, CancellationToken cancellationToken)
     {
-        var item = await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
+        var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
-            return AgendaErrors.NotFound<Unit>();
+            return AgendaErrors.NotFound();
         }
 
-        var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
-        if (viewer.KurinKey != _currentUser.KurinKey)
+        var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
+        if (viewer.KurinKey != currentUser.KurinKey)
         {
-            return AgendaErrors.OtherKurin<Unit>();
+            return AgendaErrors.OtherKurin();
         }
 
-        if (!AgendaAccess.CanManage(item, viewer))
+        if (!AgendaAccessService.CanManage(item, viewer))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may edit this item.");
+            return ServiceResult.Forbidden(AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may edit this item.");
         }
 
         // Only a newly added target is an act of assigning: one the item already has stays when the
@@ -97,10 +70,10 @@ public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgend
         var existingTargets = item.Assignments.Select(a => (a.TargetType, a.TargetKey)).ToHashSet();
         foreach (var target in request.Targets.Where(t => !existingTargets.Contains((t.TargetType, t.TargetKey))))
         {
-            var decision = await _access.AuthorizeTargetAsync(target, cancellationToken);
+            var decision = await access.AuthorizeTargetAsync(target, cancellationToken);
             if (!decision.IsAllowed)
             {
-                return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaTargetForbidden, decision.Reason);
+                return ServiceResult.Forbidden(AgendaErrors.AgendaTargetForbidden, decision.Reason);
             }
         }
 
@@ -111,19 +84,19 @@ public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgend
             .GroupBy(t => (t.TargetType, t.TargetKey))
             .ToDictionary(
                 g => g.Key,
-                g => AgendaTargetModeRules.For(g.First(), request.Kind, currentModes.TryGetValue(g.Key, out var current) ? current : null));
+                g => AgendaMemberSelectionRules.For(g.First(), request.Kind, currentModes.TryGetValue(g.Key, out var current) ? current : null));
         var reshaped = item.Assignments.FirstOrDefault(a =>
             requestedModes.TryGetValue((a.TargetType, a.TargetKey), out var mode)
             && mode != a.CompletionMode
             && AgendaCompletionRules.HasMoved(a));
         if (reshaped is not null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, AgendaErrors.AgendaModeLocked,
+            return ServiceResult.Conflict(AgendaErrors.AgendaModeLocked,
                 "The way this target is done cannot change once someone has moved it; create a new task instead.");
         }
 
-        var before = AgendaTrail.Of(item);
-        var targetsBefore = AgendaTrail.TargetsOf(item);
+        var before = AgendaJournalRules.Of(item);
+        var targetsBefore = AgendaJournalRules.TargetsOf(item);
         var statusBefore = item.Status;
 
         item.Kind = request.Kind;
@@ -148,16 +121,16 @@ public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgend
         ReconcileTargets(item, request.Targets, requestedModes);
 
         // Targets came and went, so what the task adds up to may have changed with them.
-        var roster = await AgendaRosterRules.LoadAsync(_memberships, _offices, _tags, item.KurinKey, [item], cancellationToken);
+        var roster = await _roster.LoadAsync(item.KurinKey, [item], cancellationToken);
         AgendaCompletionRules.SetItemStatus(item, AgendaCompletionRules.ItemStatus(item, roster), DateTime.UtcNow);
 
         await RecordChangesAsync(item, before, targetsBefore, statusBefore, cancellationToken);
 
-        await _uow.SaveChangesAsync(cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
         await PublishChangedAsync(item, viewer.ViewerUserKey ?? Guid.Empty, cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     /// <summary>Records what the edit changed, targets and the status they moved included; an edit that changed nothing is not recorded.</summary>
@@ -168,28 +141,28 @@ public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgend
         AgendaItemStatus statusBefore,
         CancellationToken cancellationToken)
     {
-        var targetsAfter = AgendaTrail.TargetsOf(item);
-        var changes = AgendaTrail.Between(before, AgendaTrail.Of(item)).ToList();
+        var targetsAfter = AgendaJournalRules.TargetsOf(item);
+        var changes = AgendaJournalRules.Between(before, AgendaJournalRules.Of(item)).ToList();
         if (!targetsBefore.ToHashSet().SetEquals(targetsAfter))
         {
-            var names = await AgendaTargetNames.LoadAsync(_memberships, _offices, _kurins, _tags, item.KurinKey, targetsBefore.Concat(targetsAfter), cancellationToken);
-            changes.AddRange(AuditChangeRules.Of((AgendaTrail.Targets, names.Describe(targetsBefore), names.Describe(targetsAfter))));
+            var names = await targetNames.LoadAsync(item.KurinKey, targetsBefore.Concat(targetsAfter), cancellationToken);
+            changes.AddRange(JournalChangeRules.Of((AgendaJournalRules.Targets, names.Describe(targetsBefore), names.Describe(targetsAfter))));
         }
 
-        changes.AddRange(AuditChangeRules.Of(("status", statusBefore, item.Status)));
+        changes.AddRange(JournalChangeRules.Of(("status", statusBefore, item.Status)));
         if (changes.Count == 0)
         {
             return;
         }
 
-        await _audit.RecordAsync(
-            new AuditRecord(AuditArea.Agenda, AuditActionNames.Agenda.Changed, item.AgendaItemKey, item.Title, Changes: changes, KurinKey: item.KurinKey),
+        await audit.RecordAsync(
+            new KurinJournalEntryModel(JournalArea.Agenda, JournalActionRules.Agenda.Changed, item.AgendaItemKey, item.Title, Changes: changes, KurinKey: item.KurinKey),
             cancellationToken);
     }
 
     private void ReconcileTargets(
         AgendaItem item,
-        List<AgendaTargetInput> targets,
+        List<AgendaTargetRequest> targets,
         Dictionary<(AgendaTargetType, Guid), AgendaCompletionMode> requestedModes)
     {
         var desired = targets
@@ -207,7 +180,7 @@ public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgend
             }
             else
             {
-                _uow.AgendaItems.RemoveAssignment(existing);
+                uow.AgendaItems.RemoveAssignment(existing);
                 item.Assignments.Remove(existing);
             }
         }
@@ -223,7 +196,7 @@ public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgend
                     TargetKey = target.TargetKey,
                     CompletionMode = requestedModes[(target.TargetType, target.TargetKey)]
                 };
-                _uow.AgendaItems.AddAssignment(assignment);
+                uow.AgendaItems.AddAssignment(assignment);
                 item.Assignments.Add(assignment);
             }
         }
@@ -231,9 +204,9 @@ public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgend
 
     private async Task PublishChangedAsync(AgendaItem item, Guid actorUserKey, CancellationToken cancellationToken)
     {
-        var recipients = await AgendaNotificationRecipientRules.ResolveAsync(_memberships, _offices, _tags, item, actorUserKey, cancellationToken);
+        var recipients = await _roster.RecipientsAsync(item, actorUserKey, cancellationToken);
 
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new AgendaItemChanged(
                 item.AgendaItemKey,
                 item.KurinKey,
@@ -245,7 +218,7 @@ public sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgend
     }
 }
 
-public sealed class UpdateAgendaItemCommandValidator : AbstractValidator<UpdateAgendaItemCommand>
+internal sealed class UpdateAgendaItemCommandValidator : AbstractValidator<UpdateAgendaItemCommand>
 {
     public UpdateAgendaItemCommandValidator()
     {

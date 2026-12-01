@@ -4,7 +4,7 @@ using MemberWarningEntity = ProjectK.Common.Entities.MemberModule.MemberWarning;
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
 
 /// <summary>A пересторога as the card reads it.</summary>
-public static class MemberWarningMapping
+internal static class MemberWarningMapping
 {
     public static MemberWarningDto ToDto(this MemberWarningEntity warning) => new()
     {

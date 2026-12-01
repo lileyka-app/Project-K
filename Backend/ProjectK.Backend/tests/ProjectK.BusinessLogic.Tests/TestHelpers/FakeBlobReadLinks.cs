@@ -1,12 +1,10 @@
-using ProjectK.Common.Contracts.Shared;
-
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 
 /// <summary>
 /// Read links without a storage account: the blob name on a fixed host with a visible marker, so a
 /// test can tell a signed link from a raw blob name.
 /// </summary>
-public sealed class FakeBlobReadLinks : IBlobReadLinks
+public sealed class FakeBlobReadLinks : IBlobReadLinkService
 {
     public static readonly FakeBlobReadLinks Instance = new();
 

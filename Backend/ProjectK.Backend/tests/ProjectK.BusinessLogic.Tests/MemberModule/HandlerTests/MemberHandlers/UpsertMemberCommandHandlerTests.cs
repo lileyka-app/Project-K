@@ -1,19 +1,11 @@
-using FluentAssertions;
 using MediatR;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -24,9 +16,9 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 public class UpsertMemberHandlerTests
 {
     private readonly Mock<IMediator> _mediatorMock = new();
-    private readonly Mock<IMemberUnitOfWork> _uowMock = new();
+    private readonly Mock<IUnitOfWork> _uowMock = new();
     private readonly Mock<IMemberRepository> _memberRepoMock = new();
-    private readonly Mock<IAccountProvisioningService> _accountProvisioningMock = new();
+    private readonly Mock<IIdentityModule> _accountProvisioningMock = new();
     private readonly Mock<ICurrentUserContext> _currentUserContextMock = new();
     private readonly Mock<IDomainEventPublisher> _eventsMock = new();
     private readonly UpsertMemberCommandHandler _handler;
@@ -43,10 +35,9 @@ public class UpsertMemberHandlerTests
             _mediatorMock.Object,
             _uowMock.Object,
             FakeBlobReadLinks.Instance,
-            _accountProvisioningMock.Object,
+            IdentityDoor.Over(_accountProvisioningMock.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldAccessService>(FieldAccess.SeesEverything())),
             _currentUserContextMock.Object,
             _eventsMock.Object,
-            FieldAccess.SeesEverything(),
             KurinDirectories.WithoutOffices());
     }
 
@@ -64,9 +55,9 @@ public class UpsertMemberHandlerTests
 
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<UpsertMemberProfileCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberProfileWriteResult>(
+            .ReturnsAsync(new ServiceResult<MemberProfileWriteModel>(
                 ResultType.Success,
-                new MemberProfileWriteResult(member.MemberKey, isCreated, false, null)));
+                new MemberProfileWriteModel(member.MemberKey, isCreated, false, null)));
 
         _memberRepoMock.Setup(r => r.GetByKeyAsync(member.MemberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(member);
@@ -74,7 +65,7 @@ public class UpsertMemberHandlerTests
         return member;
     }
 
-    private void GivenAccountLink(MemberAccountLink? link) =>
+    private void GivenAccountLink(MemberAccountLinkModel? link) =>
         _memberRepoMock.Setup(r => r.GetAccountLinkAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(link);
 
@@ -101,7 +92,7 @@ public class UpsertMemberHandlerTests
         GivenAccountLink(null);
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<UpsertMemberProfileCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ServiceResult<MemberProfileWriteResult>.Failure(
+            .ReturnsAsync(ServiceResult<MemberProfileWriteModel>.Failure(
                 ResultType.BadRequest, "ContactInfoLinked", "nope"));
 
         var result = await _handler.Handle(
@@ -119,7 +110,7 @@ public class UpsertMemberHandlerTests
         var member = GivenWrittenMember(isCreated: true);
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<ProvisionMemberAccountCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitation>(ResultType.Success, new MemberInvitation(Guid.NewGuid(), true)));
+            .ReturnsAsync(new ServiceResult<MemberAccountInvitationModel>(ResultType.Success, new MemberAccountInvitationModel(Guid.NewGuid(), true)));
 
         var result = await _handler.Handle(
             new UpsertMemberCommand
@@ -147,7 +138,7 @@ public class UpsertMemberHandlerTests
         GivenWrittenMember(isCreated: true);
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<ProvisionMemberAccountCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberInvitation>(ResultType.Success, new MemberInvitation(Guid.NewGuid(), false)));
+            .ReturnsAsync(new ServiceResult<MemberAccountInvitationModel>(ResultType.Success, new MemberAccountInvitationModel(Guid.NewGuid(), false)));
 
         var result = await _handler.Handle(
             new UpsertMemberCommand { KurinKey = Guid.NewGuid(), CreateUserAccount = true, Email = "ivan@example.com" },
@@ -164,9 +155,9 @@ public class UpsertMemberHandlerTests
         var member = GivenWrittenMember(isCreated: false, userKey: Guid.NewGuid());
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<UpsertMemberProfileCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberProfileWriteResult>(
+            .ReturnsAsync(new ServiceResult<MemberProfileWriteModel>(
                 ResultType.Success,
-                new MemberProfileWriteResult(member.MemberKey, false, false, null, AccountEmailToFollow: true)));
+                new MemberProfileWriteModel(member.MemberKey, false, false, null, AccountEmailToFollow: true)));
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<MoveMemberAccountEmailCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ServiceResult<Guid>.Failure(
@@ -187,9 +178,9 @@ public class UpsertMemberHandlerTests
         var member = GivenWrittenMember(isCreated: false, userKey: Guid.NewGuid());
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<UpsertMemberProfileCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberProfileWriteResult>(
+            .ReturnsAsync(new ServiceResult<MemberProfileWriteModel>(
                 ResultType.Success,
-                new MemberProfileWriteResult(member.MemberKey, false, false, null, AccountEmailToFollow: true)));
+                new MemberProfileWriteModel(member.MemberKey, false, false, null, AccountEmailToFollow: true)));
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<MoveMemberAccountEmailCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ServiceResult<Guid>(ResultType.Success, member.UserKey!.Value));
@@ -249,7 +240,7 @@ public class UpsertMemberHandlerTests
     public async Task Handle_WithAccountRequested_WhenTheMemberAlreadyHasOne_ShouldConflict()
     {
         var memberKey = Guid.NewGuid();
-        GivenAccountLink(new MemberAccountLink(memberKey, Guid.NewGuid()));
+        GivenAccountLink(new MemberAccountLinkModel(memberKey, Guid.NewGuid()));
         _currentUserContextMock.Setup(x => x.IsInRole("Admin")).Returns(true);
         _currentUserContextMock.Setup(x => x.Roles).Returns(new[] { "Admin" });
 
@@ -274,7 +265,7 @@ public class UpsertMemberHandlerTests
     public async Task Handle_WithAccountRequested_BySomeoneWithoutLeadership_ShouldIgnoreTheRequest()
     {
         var memberKey = Guid.NewGuid();
-        GivenAccountLink(new MemberAccountLink(memberKey, null));
+        GivenAccountLink(new MemberAccountLinkModel(memberKey, null));
         var member = GivenWrittenMember(isCreated: false);
 
         await _handler.Handle(
@@ -328,16 +319,16 @@ public class UpsertMemberHandlerTests
         var actorUserKey = Guid.NewGuid();
         var memberUserKey = Guid.NewGuid();
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(actorUserKey);
-        GivenAccountLink(new MemberAccountLink(Guid.NewGuid(), memberUserKey));
+        GivenAccountLink(new MemberAccountLinkModel(Guid.NewGuid(), memberUserKey));
 
         var member = GivenWrittenMember(isCreated: false, userKey: memberUserKey);
         member.ProfileVerificationStatus = MemberProfileVerificationStatus.VerifiedStale;
 
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<UpsertMemberProfileCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ServiceResult<MemberProfileWriteResult>(
+            .ReturnsAsync(new ServiceResult<MemberProfileWriteModel>(
                 ResultType.Success,
-                new MemberProfileWriteResult(member.MemberKey, false, true, null)));
+                new MemberProfileWriteModel(member.MemberKey, false, true, null)));
 
         await _handler.Handle(
             new UpsertMemberCommand { MemberKey = member.MemberKey, KurinKey = Guid.NewGuid(), FirstName = "Changed" },

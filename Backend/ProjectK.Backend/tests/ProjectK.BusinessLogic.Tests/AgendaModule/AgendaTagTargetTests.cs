@@ -1,9 +1,10 @@
-using FluentAssertions;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Features;
+using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.AgendaModule;
+using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
@@ -24,7 +25,7 @@ public class AgendaTagTargetTests
         return item;
     }
 
-    private static AgendaViewerScope Viewer(params Guid[] tags) =>
+    private static AgendaViewerScopeModel Viewer(params Guid[] tags) =>
         new(KurinKey, Guid.NewGuid(), Guid.NewGuid(), [], [], false, tags);
 
     [Fact]
@@ -41,7 +42,7 @@ public class AgendaTagTargetTests
     public void AViewerWithoutTagKeys_IsReachedByNoTag()
     {
         var item = AimedAt(AgendaTargetType.Tag, Novices);
-        var noTags = new AgendaViewerScope(KurinKey, Guid.NewGuid(), Guid.NewGuid(), [], [], false);
+        var noTags = new AgendaViewerScopeModel(KurinKey, Guid.NewGuid(), Guid.NewGuid(), [], [], false);
 
         AgendaVisibilityRules.IsVisible(item, noTags).Should().BeFalse();
     }
@@ -50,7 +51,7 @@ public class AgendaTagTargetTests
     public void TheCarrierIsOneOfThePeopleTheTargetStandsFor()
     {
         var item = AimedAt(AgendaTargetType.Tag, Novices);
-        var carrier = new AgendaViewerContext(KurinKey, Guid.NewGuid(), Guid.NewGuid(), null, [], [], false, false, ViewerTagKeysOrNull: [Novices]);
+        var carrier = new AgendaViewerContextModel(KurinKey, Guid.NewGuid(), Guid.NewGuid(), null, [], [], false, false, ViewerTagKeysOrNull: [Novices]);
         var other = carrier with { ViewerTagKeysOrNull = [] };
 
         AgendaCompletionRules.IsIn(item.Assignments.Single(), carrier).Should().BeTrue();
@@ -62,10 +63,10 @@ public class AgendaTagTargetTests
     /// whoever oversees the task but is shown no tags learns neither the names nor how many there are.
     /// </summary>
     [Theory]
-    [InlineData(CapabilityReach.None, new string[0])]
-    [InlineData(CapabilityReach.OwnGroup, new[] { "Сокіл" })]
-    [InlineData(CapabilityReach.Kurin, new[] { "Ведмідь", "Сокіл" })]
-    public void PerPersonParts_OfATagTarget_ShowOnlyCarriersTheViewerMaySee(CapabilityReach reach, string[] expected)
+    [InlineData(CapabilityScope.None, new string[0])]
+    [InlineData(CapabilityScope.OwnGroup, new[] { "Сокіл" })]
+    [InlineData(CapabilityScope.Kurin, new[] { "Ведмідь", "Сокіл" })]
+    public void PerPersonParts_OfATagTarget_ShowOnlyCarriersTheViewerMaySee(CapabilityScope reach, string[] expected)
     {
         var sokoly = Guid.NewGuid();
         var vedmedi = Guid.NewGuid();
@@ -74,13 +75,16 @@ public class AgendaTagTargetTests
         var item = new AgendaItem { KurinKey = KurinKey, Title = "Підготувати сходини", Kind = AgendaItemKind.Task, CreatedByUserKey = Guid.NewGuid() };
         item.Assignments.Add(new AgendaAssignment
         {
-            AgendaItem = item, TargetType = AgendaTargetType.Tag, TargetKey = Novices, CompletionMode = AgendaCompletionMode.PerMember
+            AgendaItem = item,
+            TargetType = AgendaTargetType.Tag,
+            TargetKey = Novices,
+            CompletionMode = AgendaCompletionMode.PerMember
         });
-        var roster = new AgendaRoster(
+        var roster = new AgendaRosterModel(
             new Dictionary<Guid, Guid?> { [sokil] = sokoly, [vedmid] = vedmedi },
             new Dictionary<Guid, IReadOnlyList<Guid>>(),
             new Dictionary<Guid, IReadOnlyList<Guid>> { [Novices] = [sokil, vedmid] });
-        var overseer = new AgendaViewerContext(KurinKey, Guid.NewGuid(), Guid.NewGuid(), null, [sokoly], [], true, true, TagCarriersReach: reach);
+        var overseer = new AgendaViewerContextModel(KurinKey, Guid.NewGuid(), Guid.NewGuid(), null, [sokoly], [], true, true, TagCarriersReach: reach);
 
         var dto = AgendaItemMapping.Create(item, overseer, "Весь курінь",
             new Dictionary<Guid, string>(), new Dictionary<Guid, string> { [sokil] = "Сокіл", [vedmid] = "Ведмідь" },
@@ -94,6 +98,6 @@ public class AgendaTagTargetTests
     [Fact]
     public void ATagTarget_IsNamedForEveryoneCarryingIt()
     {
-        AgendaNames.TagLabel("Новики").Should().Be("Усі з тегом «Новики»");
+        AgendaNameRules.TagLabel("Новики").Should().Be("Усі з тегом «Новики»");
     }
 }

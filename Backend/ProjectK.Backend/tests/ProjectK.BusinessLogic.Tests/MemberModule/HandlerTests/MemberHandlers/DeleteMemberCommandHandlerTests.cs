@@ -1,18 +1,11 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -24,8 +17,7 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 public class DeleteMemberHandlerTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWorkMock = new();
-    private readonly Mock<IMemberDirectory> _memberDirectory = new();
-    private readonly Mock<IMemberUnitOfWork> _memberData = new();
+    private readonly Mock<IMemberModule> _memberDirectory = new();
     private readonly Mock<IMemberRepository> _memberRepository = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<IAgendaItemRepository> _agendaItemRepositoryMock = new();
@@ -43,7 +35,7 @@ public class DeleteMemberHandlerTests
         _memberDirectory
             .Setup(d => d.ExistsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
-        _memberData.SetupGet(m => m.Members).Returns(_memberRepository.Object);
+        _unitOfWorkMock.SetupGet(m => m.Members).Returns(_memberRepository.Object);
         _memberRepository
             .Setup(r => r.GetByKeyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid key, CancellationToken _) => new Member { MemberKey = key });
@@ -51,7 +43,7 @@ public class DeleteMemberHandlerTests
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.KurinKey).Returns(_kurinKey);
         _journal = new JournalRecorder(user.Object);
-        _handler = new DeleteMemberCommandHandler(_unitOfWorkMock.Object, _memberData.Object, _memberDirectory.Object, _journal.Audit, _events.Object);
+        _handler = new DeleteMemberCommandHandler(_unitOfWorkMock.Object, _memberDirectory.Object, _journal.Audit, _events.Object);
     }
 
     [Fact]
@@ -127,20 +119,20 @@ public class DeleteMemberHandlerTests
         _journal.Knows(memberKey, _kurinKey, groupKey, "Олесь", "Юнак");
         _memberDirectory
             .Setup(d => d.FindAsync(memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(memberKey, null, "Олесь", "Юнак", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(memberKey, null, "Олесь", "Юнак", "o@x", null));
 
         await _handler.Handle(new DeleteMemberCommand(memberKey), CancellationToken.None);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Member);
-        entry.Action.Should().Be(AuditActionNames.Member.Deleted);
+        entry.Area.Should().Be(JournalArea.Member);
+        entry.Action.Should().Be(JournalActionRules.Member.Deleted);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectKey.Should().Be(memberKey);
         entry.SubjectLabel.Should().Be("Олесь Юнак");
         entry.SubjectMemberName.Should().Be("Олесь Юнак");
         entry.SubjectGroupKey.Should().Be(groupKey);
         entry.Changes.Should().Equal(
-            new AuditChange("firstName", "Олесь", null),
-            new AuditChange("lastName", "Юнак", null));
+            new JournalChangeDto("firstName", "Олесь", null),
+            new JournalChangeDto("lastName", "Юнак", null));
     }
 }

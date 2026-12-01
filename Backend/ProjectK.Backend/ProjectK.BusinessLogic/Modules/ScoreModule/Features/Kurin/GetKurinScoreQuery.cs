@@ -1,14 +1,9 @@
-using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Dtos.ScoreModule;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.ScoreModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.ScoreModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Kurin;
 
@@ -16,31 +11,23 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Kurin;
 /// The kurin's table for a period — what the whole kurin sees: the гуртки, or, in a senior kurin that
 /// has none, its people.
 /// </summary>
-public sealed record GetKurinScoreQuery(Guid KurinKey, ScorePeriodQuery Period) : IRequest<ServiceResult<KurinScoreDto>>;
+public sealed record GetKurinScoreQuery(Guid KurinKey, ScorePeriodRequest Period) : IRequest<ServiceResult<KurinScoreDto>>;
 
-public sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQuery, ServiceResult<KurinScoreDto>>
+internal sealed class GetKurinScoreQueryHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IIdentityModule resourceAccess,
+    IKurinModule kurins)
+    : IRequestHandler<GetKurinScoreQuery, ServiceResult<KurinScoreDto>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
-    private readonly IResourceAccessService _resourceAccess;
-    private readonly IKurinDirectory _kurins;
-
-    public GetKurinScoreQueryHandler(ScoreAccess access, ScoreBookReader books, IResourceAccessService resourceAccess, IKurinDirectory kurins)
-    {
-        _access = access;
-        _books = books;
-        _resourceAccess = resourceAccess;
-        _kurins = kurins;
-    }
-
     public async Task<ServiceResult<KurinScoreDto>> Handle(GetKurinScoreQuery request, CancellationToken cancellationToken)
     {
-        if (_access.Refuse<KurinScoreDto>(request.KurinKey) is { } refused)
+        if (access.Refuse<KurinScoreDto>(request.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        var book = await _books.OpenAsync(request.KurinKey, cancellationToken);
+        var book = await books.OpenAsync(request.KurinKey, cancellationToken);
         if (book.ResolvePeriod(request.Period) is not { } resolved)
         {
             return ScoreErrors.NotFound<KurinScoreDto>("There is no such stage.");
@@ -50,16 +37,16 @@ public sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQue
         var canScore = false;
         foreach (var (total, index) in book.Ledger.Groups(resolved.Period, book.GroupNames.Keys).Select((t, i) => (t, i)))
         {
-            var canOpen = (await _resourceAccess.CheckAccessAsync(ResourceType.GroupScore, ResourceAction.Read, total.GroupKey, cancellationToken)).IsAllowed;
-            canScore |= await _access.MayScoreAsync(request.KurinKey, total.GroupKey, ResourceAction.Create, cancellationToken);
+            var canOpen = (await resourceAccess.CheckAccessAsync(ResourceType.GroupScore, ResourceAction.Read, total.GroupKey, cancellationToken)).IsAllowed;
+            canScore |= await access.MayScoreAsync(request.KurinKey, total.GroupKey, ResourceAction.Create, cancellationToken);
             rows.Add(total.ToDto(index + 1, book.GroupName(total.GroupKey), canOpen));
         }
 
-        canScore |= await _access.MayScoreAsync(request.KurinKey, null, ResourceAction.Create, cancellationToken);
+        canScore |= await access.MayScoreAsync(request.KurinKey, null, ResourceAction.Create, cancellationToken);
 
-        var hasGroups = await _kurins.HasGroupsAsync(request.KurinKey, cancellationToken);
+        var hasGroups = await kurins.HasGroupsAsync(request.KurinKey, cancellationToken);
 
-        return new ServiceResult<KurinScoreDto>(ResultType.Success, new KurinScoreDto
+        return new KurinScoreDto
         {
             KurinKey = request.KurinKey,
             Algorithm = book.Algorithm,
@@ -67,19 +54,19 @@ public sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQue
             Periods = book.Periods(),
             Groups = rows,
             HasGroups = hasGroups,
-            People = hasGroups ? [] : People(book, resolved.Period),
+            People = hasGroups ? [] : Members(book, resolved.Period),
             Viewer = new KurinScoreViewerDto
             {
                 CanScore = canScore,
-                CanManage = await _access.MayManageAsync(request.KurinKey, cancellationToken)
+                CanManage = await access.MayManageAsync(request.KurinKey, cancellationToken)
             }
-        });
+        };
     }
 
     /// <summary>Everyone in the kurin now, and anyone who has left but earned something in the period.</summary>
-    private static List<ScorePersonRowDto> People(ScoreBook book, ScorePeriod period)
+    private static List<ScoreMemberRowDto> Members(KurinScoreModel book, ScorePeriodModel period)
     {
-        var scored = book.Ledger.People(period).ToDictionary(p => p.MembershipKey);
+        var scored = book.Ledger.Members(period).ToDictionary(p => p.MembershipKey);
         return book.CurrentYouths()
             .Select(y => y.Membership.MembershipKey)
             .Concat(scored.Keys)
@@ -89,7 +76,7 @@ public sealed class GetKurinScoreQueryHandler : IRequestHandler<GetKurinScoreQue
             {
                 var membership = book.Memberships[key];
                 var total = scored.GetValueOrDefault(key);
-                return new ScorePersonRowDto
+                return new ScoreMemberRowDto
                 {
                     MembershipKey = key,
                     MemberKey = membership.MemberKey,

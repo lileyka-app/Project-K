@@ -1,8 +1,4 @@
-using Moq;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Contracts.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 
@@ -27,11 +23,11 @@ internal static class UnitOfWorks
         return unitOfWork.Object;
     }
 
-    /// <summary>The journal's unit of work, reading back <paramref name="journal"/>.</summary>
-    public static IAuditUnitOfWork WithJournal(IKurinJournalRepository journal)
+    /// <summary>A unit of work whose <see cref="IUnitOfWork.KurinJournal"/> reads back <paramref name="journal"/>.</summary>
+    public static Mock<IUnitOfWork> WithJournal(IKurinJournalRepository journal)
     {
-        var audit = new Mock<IAuditUnitOfWork>();
-        audit.SetupGet(x => x.KurinJournal).Returns(journal);
-        return audit.Object;
+        var unitOfWork = new Mock<IUnitOfWork>();
+        unitOfWork.SetupGet(x => x.KurinJournal).Returns(journal);
+        return unitOfWork;
     }
 }

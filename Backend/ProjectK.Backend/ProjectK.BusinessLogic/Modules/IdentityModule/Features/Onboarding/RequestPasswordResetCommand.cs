@@ -1,13 +1,9 @@
 using FluentValidation;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
@@ -18,7 +14,7 @@ public sealed record RequestPasswordResetCommand(string Email) : IRequest<Servic
 /// rejected with BadRequest before the handler runs. Well-formed unknown emails still pass
 /// (the handler keeps its anti-enumeration behaviour).
 /// </summary>
-public sealed class RequestPasswordResetCommandValidator : AbstractValidator<RequestPasswordResetCommand>
+internal sealed class RequestPasswordResetCommandValidator : AbstractValidator<RequestPasswordResetCommand>
 {
     public RequestPasswordResetCommandValidator()
     {
@@ -28,35 +24,23 @@ public sealed class RequestPasswordResetCommandValidator : AbstractValidator<Req
     }
 }
 
-public sealed class RequestPasswordResetCommandHandler : IRequestHandler<RequestPasswordResetCommand, ServiceResult<Unit>>
+internal sealed class RequestPasswordResetCommandHandler(
+    UserManager<AppUser> userManager,
+    IEmailService emailService,
+    IActivityLogService activityLogger,
+    ILogger<RequestPasswordResetCommandHandler> logger)
+    : IRequestHandler<RequestPasswordResetCommand, ServiceResult<Unit>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IEmailService _emailService;
-    private readonly IActivityLogger _activityLogger;
-    private readonly ILogger<RequestPasswordResetCommandHandler> _logger;
-
-    public RequestPasswordResetCommandHandler(
-        UserManager<AppUser> userManager,
-        IEmailService emailService,
-        IActivityLogger activityLogger,
-        ILogger<RequestPasswordResetCommandHandler> logger)
-    {
-        _userManager = userManager;
-        _emailService = emailService;
-        _activityLogger = activityLogger;
-        _logger = logger;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(RequestPasswordResetCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByEmailAsync(request.Email);
+        var user = await userManager.FindByEmailAsync(request.Email);
 
         // For security reasons, we return success even if user not found, 
         // but we don't send the email.
         if (user != null && user.OnboardingStatus == OnboardingStatus.Active)
         {
-            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-            _activityLogger.LogAudit(
+            var token = await userManager.GeneratePasswordResetTokenAsync(user);
+            activityLogger.LogAudit(
                 action: "Account.PasswordResetRequested",
                 actorUserId: user.Id,
                 targetUserId: user.Id,
@@ -67,14 +51,14 @@ public sealed class RequestPasswordResetCommandHandler : IRequestHandler<Request
             // tells apart exactly what this endpoint refuses to tell apart.
             try
             {
-                await _emailService.SendPasswordResetEmailAsync(user.Email!, token, cancellationToken);
+                await emailService.SendPasswordResetEmailAsync(user.Email!, token, cancellationToken);
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception, "Could not send a password reset email.");
+                logger.LogError(exception, "Could not send a password reset email.");
             }
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

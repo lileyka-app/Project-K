@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.CommonTests;
@@ -18,7 +17,7 @@ public class PersonNamesTests
     [InlineData(" Оксана ", " Петренко ", "Оксана   Петренко")]
     public void FirstLast_TrimsOnlyTheEnds(string? first, string? last, string expected)
     {
-        PersonNames.FirstLast(first, last).Should().Be(expected);
+        NameRules.FirstLast(first, last).Should().Be(expected);
     }
 
     [Theory]
@@ -29,7 +28,7 @@ public class PersonNamesTests
     [InlineData(" Оксана", null, "Петренко ", " Оксана Петренко ")]
     public void Full_DropsBlankPartsAndKeepsTheRestAsStored(string? first, string? middle, string? last, string expected)
     {
-        PersonNames.Full(first, middle, last).Should().Be(expected);
+        NameRules.Full(first, middle, last).Should().Be(expected);
     }
 
     [Theory]
@@ -39,12 +38,12 @@ public class PersonNamesTests
     [InlineData(null, null, null, "")]
     public void SurnameFirst_PutsTheSurnameFirstAndDropsBlankParts(string? last, string? first, string? middle, string expected)
     {
-        PersonNames.SurnameFirst(last, first, middle).Should().Be(expected);
+        NameRules.SurnameFirst(last, first, middle).Should().Be(expected);
     }
 
     [Fact]
     public void SurnameFirst_LeavesThePoBatkoviOutByDefault()
     {
-        PersonNames.SurnameFirst("Петренко", "Оксана").Should().Be("Петренко Оксана");
+        NameRules.SurnameFirst("Петренко", "Оксана").Should().Be("Петренко Оксана");
     }
 }

@@ -1,12 +1,6 @@
-using Microsoft.EntityFrameworkCore;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Persistence.Interceptors;
-using InfraUnitOfWork = ProjectK.Infrastructure.UnitOfWork.UnitOfWork;
+using ProjectK.Common.Models.KurinModule;
+using InfraUnitOfWork = ProjectK.Infrastructure.Persistence.UnitOfWork;
 
 namespace ProjectK.Infrastructure.Tests.MemberModule.RepositoryTests.Integration;
 
@@ -74,7 +68,7 @@ public class MemberReadsFollowMembershipTests
         await context.SaveChangesAsync();
 
         Assert.Empty(await uow.Memberships.GetRosterRowsByKurinAsync(kurinKey));
-        Assert.Empty(await uow.Memberships.GetPeopleInKurinAsync(kurinKey));
+        Assert.Empty(await uow.Memberships.GetMembersInKurinAsync(kurinKey));
         Assert.Null(await uow.Memberships.FindInLatestKurinAsync(person.MemberKey));
     }
 
@@ -133,15 +127,15 @@ public class MemberReadsFollowMembershipTests
             Joining(elsewhere.MemberKey, otherKurin, group));
         await context.SaveChangesAsync();
 
-        var selection = new MemberSelection([byKey.MemberKey, elsewhere.MemberKey], [group], [byAccount.UserKey!.Value]);
-        var found = await uow.Memberships.GetPeopleInKurinAsync(kurinKey, selection);
+        var selection = new MemberSelectionModel([byKey.MemberKey, elsewhere.MemberKey], [group], [byAccount.UserKey!.Value]);
+        var found = await uow.Memberships.GetMembersInKurinAsync(kurinKey, selection);
 
         Assert.Equal(
             new[] { byAccount.MemberKey, byKey.MemberKey, inGroup.MemberKey }.OrderBy(k => k),
             found.Select(f => f.MemberKey).OrderBy(k => k));
         Assert.All(found, f => Assert.Equal(kurinKey, f.KurinKey));
         Assert.Equal(group, found.Single(f => f.MemberKey == inGroup.MemberKey).GroupKey);
-        Assert.Empty(await uow.Memberships.GetPeopleInKurinAsync(kurinKey, MemberSelection.None));
+        Assert.Empty(await uow.Memberships.GetMembersInKurinAsync(kurinKey, MemberSelectionModel.None));
     }
 
     [Fact]
@@ -283,7 +277,7 @@ public class MemberReadsFollowMembershipTests
 
         var olderYouth = new Kurin(11);
         var newerYouth = new Kurin(12);
-        var senior = new Kurin(5, KurinBranch.USP);
+        var senior = new Kurin(5, Ulad.USP);
         var person = Person();
         var inOlder = Joining(person.MemberKey, olderYouth.KurinKey);
         inOlder.JoinedAtUtc = DateTime.UtcNow.AddYears(-3);
@@ -308,8 +302,8 @@ public class MemberReadsFollowMembershipTests
         await using var context = NewContext();
         var uow = new InfraUnitOfWork(context);
 
-        var usp = new Kurin(5, KurinBranch.USP);
-        var ups = new Kurin(20, KurinBranch.UPS);
+        var usp = new Kurin(5, Ulad.USP);
+        var ups = new Kurin(20, Ulad.UPS);
         var person = Person();
         var inUps = Joining(person.MemberKey, ups.KurinKey);
         inUps.JoinedAtUtc = DateTime.UtcNow.AddDays(-1);

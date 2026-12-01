@@ -1,8 +1,4 @@
-using MediatR;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
 
@@ -16,28 +12,23 @@ public sealed class GetMemberWarningsQuery : IRequest<ServiceResult<IEnumerable<
     public Guid MemberKey { get; }
 }
 
-public sealed class GetMemberWarningsQueryHandler : IRequestHandler<GetMemberWarningsQuery, ServiceResult<IEnumerable<MemberWarningDto>>>
+internal sealed class GetMemberWarningsQueryHandler(
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<GetMemberWarningsQuery, ServiceResult<IEnumerable<MemberWarningDto>>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
-
-    public GetMemberWarningsQueryHandler(IMemberUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<ServiceResult<IEnumerable<MemberWarningDto>>> Handle(GetMemberWarningsQuery request, CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
+        var member = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<IEnumerable<MemberWarningDto>>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member.");
         }
 
-        var warnings = await _unitOfWork.MemberWarnings.GetByMemberKeyAsync(request.MemberKey, cancellationToken);
+        var warnings = await unitOfWork.MemberWarnings.GetByMemberKeyAsync(request.MemberKey, cancellationToken);
 
         var response = warnings.OrderByDescending(w => w.IssuedAtUtc).Select(MemberWarningMapping.ToDto).ToList();
 
-        return new ServiceResult<IEnumerable<MemberWarningDto>>(ResultType.Success, response);
+        return response;
     }
 }
 

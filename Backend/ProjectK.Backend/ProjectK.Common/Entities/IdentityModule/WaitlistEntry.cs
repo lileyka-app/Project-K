@@ -63,10 +63,10 @@ public class WaitlistEntry : Entity
     public bool IsSeniorKurin => ClaimedUspNumber.HasValue || ClaimedUpsNumber.HasValue;
 
     /// <summary>The senior гілки applied for with their numbers, УСП first.</summary>
-    public IReadOnlyList<KurinNumbering> ClaimedSeniorBranches =>
+    public IReadOnlyList<KurinNumberingDto> ClaimedSeniorBranches =>
     [
-        .. ClaimedUspNumber is int usp ? [new KurinNumbering(KurinBranch.USP, usp)] : Array.Empty<KurinNumbering>(),
-        .. ClaimedUpsNumber is int ups ? [new KurinNumbering(KurinBranch.UPS, ups)] : Array.Empty<KurinNumbering>()
+        .. ClaimedUspNumber is int usp ? [new KurinNumberingDto(Ulad.USP, usp)] : Array.Empty<KurinNumberingDto>(),
+        .. ClaimedUpsNumber is int ups ? [new KurinNumberingDto(Ulad.UPS, ups)] : Array.Empty<KurinNumberingDto>()
     ];
 
     /// <summary>

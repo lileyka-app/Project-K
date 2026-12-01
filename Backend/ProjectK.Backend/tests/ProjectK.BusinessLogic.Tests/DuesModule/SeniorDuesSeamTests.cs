@@ -1,22 +1,15 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Member;
+using ProjectK.BusinessLogic.Modules.DuesModule.Models;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.DuesModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -26,13 +19,13 @@ public class SeniorDuesSeamTests
     private static readonly Guid KurinKey = Guid.NewGuid();
     private static readonly Guid Tag = Guid.NewGuid();
     private static readonly Guid MemberKey = Guid.NewGuid();
-    private static readonly DuesQuarter Now = new(2026, 2);
+    private static readonly DuesQuarterModel Now = new(2026, 2);
 
     private static IUnitOfWork Kurin(bool? tagsOn)
     {
         var kurins = new Mock<IKurinRepository>();
         kurins.Setup(k => k.GetByKeyAsync(KurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Kurin(1, KurinBranch.USP) { KurinKey = KurinKey });
+            .ReturnsAsync(new Kurin(1, Ulad.USP) { KurinKey = KurinKey });
         var tags = new Mock<IKurinTagRepository>();
         tags.Setup(t => t.GetSettingsAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(tagsOn is { } on ? new KurinTagSettings { KurinKey = KurinKey, Enabled = on } : null);
@@ -50,7 +43,7 @@ public class SeniorDuesSeamTests
     [InlineData(false, false)]
     public async Task WithTheKurinsTagsOff_NobodyCarriesATagForTheRates(bool? stored, bool counted)
     {
-        var shape = new DuesKurinShape(Kurin(stored));
+        var shape = new DuesKurinService(Kurin(stored));
 
         var tags = await shape.TagsByMemberAsync(KurinKey);
 
@@ -58,10 +51,10 @@ public class SeniorDuesSeamTests
         tags.ContainsKey(MemberKey).Should().Be(counted);
     }
 
-    private static readonly KurinMembershipRecord Membership =
+    private static readonly KurinMembershipModel Membership =
         new(Guid.NewGuid(), MemberKey, null, MembershipKind.Youth, new DateTime(2025, 1, 1), null);
 
-    private static DuesLedger Ledger() => new(
+    private static KurinDuesModel Ledger() => new(
         [
             new KurinDuesRate { KurinKey = KurinKey, FromQuarter = Now.Index, KurinShare = 400 },
             new KurinDuesRate { KurinKey = KurinKey, TagKey = Tag, FromQuarter = Now.Index, KraiFull = 300, KurinShare = 150 }
@@ -71,14 +64,14 @@ public class SeniorDuesSeamTests
         [new DuesCharge { KurinKey = KurinKey, MembershipKey = Membership.MembershipKey, Quarter = Now.Index, RateTagKey = Tag }],
         []);
 
-    private static async Task<DuesNames> Names()
+    private static async Task<DuesNamesModel> Names()
     {
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetInKurinAsync(KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([Membership]);
-        var members = new Mock<IMemberDirectory>();
-        memberships.Setup(m => m.GetPeopleInKurinAsync(KurinKey, It.IsAny<CancellationToken>()))
+        var members = new Mock<IMemberModule>();
+        memberships.Setup(m => m.GetMembersInKurinAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([KurinPeople.Of(MemberKey, Guid.NewGuid(), Guid.Empty, null, "Ірина", "Коваль", "i@example.org", null)]);
-        return await DuesNames.LoadAsync(memberships.Object, members.Object, KurinKey, CancellationToken.None);
+        return await DuesReads.Over(Mock.Of<IUnitOfWork>(), memberships.Object, members.Object).NamesAsync(KurinKey, CancellationToken.None);
     }
 
     [Theory]
@@ -87,9 +80,9 @@ public class SeniorDuesSeamTests
     public async Task TheRegister_NamesTheTagAQuarterIsPricedBy_OnlyWhereTheViewerSeesThePersonsTags(bool sees)
     {
         var ledger = Ledger();
-        var lens = new DuesTagLens([], new Dictionary<Guid, IReadOnlyCollection<Guid>> { [MemberKey] = [Tag] }, (_, _) => sees);
+        var lens = new DuesTagsModel([], new Dictionary<Guid, IReadOnlyCollection<Guid>> { [MemberKey] = [Tag] }, (_, _) => sees);
 
-        var row = DuesAccountRows.Map(ledger.Accounts(), null, ledger, await Names(), [], Now, lens).Single();
+        var row = DuesAccountRowService.Map(ledger.Accounts(), null, ledger, await Names(), [], Now, lens).Single();
 
         row.RateTagKey.Should().Be(sees ? Tag : null);
         row.TagKeys.Should().HaveCount(sees ? 1 : 0);
@@ -102,15 +95,15 @@ public class SeniorDuesSeamTests
         var userKey = Guid.NewGuid();
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(userKey);
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(userKey, It.IsAny<CancellationToken>())).ReturnsAsync(
-            [new MembershipRecord(Membership.MembershipKey, KurinKey, 1, KurinBranch.USP, null, null, null, MembershipKind.Youth, Membership.JoinedAtUtc, null)]);
-        var members = new Mock<IMemberDirectory>();
+            [new MembershipDto(Membership.MembershipKey, KurinKey, 1, Ulad.USP, null, null, null, MembershipKind.Youth, Membership.JoinedAtUtc, null)]);
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(userKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(MemberKey, userKey, "Ірина", "Коваль", "i@example.org", null));
+            .ReturnsAsync(new MemberSummaryModel(MemberKey, userKey, "Ірина", "Коваль", "i@example.org", null));
         members.Setup(m => m.GetLevelsAsync(MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
-        var dues = new Mock<IDuesUnitOfWork>();
+        var dues = new Mock<IUnitOfWork>();
         var rates = new Mock<IKurinDuesRateRepository>();
         rates.Setup(r => r.GetForKurinAsync(KurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
@@ -128,11 +121,11 @@ public class SeniorDuesSeamTests
         dues.SetupGet(d => d.DuesEntries).Returns(Mock.Of<IDuesEntryRepository>(r => r.GetForKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<DuesEntry>>(Array.Empty<DuesEntry>())));
 
         var handler = new GetMyDuesQueryHandler(
-            new CurrentMember(user.Object, members.Object, memberships.Object),
-            new DuesLedgerReader(dues.Object, Mock.Of<IDuesAccrual>()),
+            new CurrentMemberService(user.Object, members.Object, memberships.Object),
+            DuesReads.Over(dues.Object),
             user.Object,
             new FixedTimeProvider(new DateTimeOffset(2026, 5, 10, 12, 0, 0, TimeSpan.Zero)),
-            Mock.Of<IKraiProfileDirectory>());
+            Mock.Of<IKraiModule>());
 
         var result = await handler.Handle(new GetMyDuesQuery(), CancellationToken.None);
 

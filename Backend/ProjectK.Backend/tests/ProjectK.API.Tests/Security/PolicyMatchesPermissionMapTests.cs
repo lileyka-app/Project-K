@@ -1,12 +1,9 @@
 using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
-using ProjectK.API.Authorization;
 using ProjectK.API.Controllers.KurinModule;
 using ProjectK.API.Filters;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.API.Security;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -92,8 +89,8 @@ public class PolicyMatchesPermissionMapTests
             _ => _ => false
         };
 
-        return SystemRoleNames.All()
-            .Where(role => role != SystemRoleNames.Admin)
+        return SystemRoleRules.All()
+            .Where(role => role != SystemRoleRules.Admin)
             .Where(role => admits([role]))
             .Where(role => RolePermissionRules.WidestScope(
                 RolePermissionRules.Resolve([role]), resource, action) is not null)

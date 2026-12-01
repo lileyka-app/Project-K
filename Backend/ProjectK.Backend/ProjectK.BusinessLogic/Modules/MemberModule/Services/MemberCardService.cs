@@ -1,18 +1,12 @@
 using Microsoft.Extensions.Options;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
@@ -23,7 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 /// Shared member cards: who may share one, and what it shows. Every read decides both again, so a
 /// kurin that withdraws its permission, or a person who hides a part, takes effect on the next scan.
 /// </summary>
-public sealed class MemberCardService
+internal sealed class MemberCardService
 {
     /// <summary>How long a «перевірити» QR works. A screenshot of it is useless soon after.</summary>
     public static readonly TimeSpan CheckLifetime = TimeSpan.FromMinutes(3);
@@ -32,42 +26,33 @@ public sealed class MemberCardService
     public const string LinkPath = "/c/";
 
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IKurinDirectory _kurins;
-    private readonly IMemberDirectory _members;
-    private readonly IMemberProgressDirectory _progress;
-    private readonly IProbesCatalogReader _probes;
-    private readonly IBadgesCatalogReader _badges;
-    private readonly IBlobReadLinks _links;
-    private readonly IResourceScopeReader _scope;
-    private readonly IHonoursCatalog _honours;
+    private readonly IKurinModule _kurin;
+    private readonly IMemberModule _members;
+    private readonly IProbesAndBadgesModule _probesAndBadges;
+    private readonly IBlobReadLinkService _links;
+    private readonly IIdentityModule _identity;
+    private readonly IAwardsCatalogService _honours;
     private readonly EmailOptions _site;
     private readonly TimeProvider _time;
 
     public MemberCardService(
         IUnitOfWork unitOfWork,
-        IMembershipDirectory memberships,
-        IKurinDirectory kurins,
-        IMemberDirectory members,
-        IMemberProgressDirectory progress,
-        IProbesCatalogReader probes,
-        IBadgesCatalogReader badges,
-        IBlobReadLinks links,
-        IHonoursCatalog honours,
+        IKurinModule memberships,
+        IMemberModule members,
+        IProbesAndBadgesModule probesAndBadges,
+        IBlobReadLinkService links,
+        IAwardsCatalogService honours,
         IOptions<EmailOptions> site,
         TimeProvider time,
-        IResourceScopeReader scopeReader)
+        IIdentityModule scopeReader)
     {
-        _scope = scopeReader;
+        _identity = scopeReader;
         _honours = honours;
         _time = time;
         _unitOfWork = unitOfWork;
-        _memberships = memberships;
-        _kurins = kurins;
+        _kurin = memberships;
         _members = members;
-        _progress = progress;
-        _probes = probes;
-        _badges = badges;
+        _probesAndBadges = probesAndBadges;
         _links = links;
         _site = site.Value;
     }
@@ -79,15 +64,15 @@ public sealed class MemberCardService
     {
         var today = DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime);
         var born = await _members.GetDateOfBirthAsync(memberKey, cancellationToken);
-        if (AdulthoodRules.IsAdult(born, today))
+        if (SeniorStandingRules.IsAdult(born, today))
         {
             return new CardAllowanceDto(MayShare: true, IsAdult: true, CardField.All, MayLink: true);
         }
 
-        var kurinKeys = await _memberships.GetCurrentKurinKeysForMemberAsync(memberKey, cancellationToken);
+        var kurinKeys = await _kurin.GetCurrentKurinKeysForMemberAsync(memberKey, cancellationToken);
         var settings = kurinKeys.Count == 0
             ? []
-            : await _kurins.GetMinorCardSharingAsync(kurinKeys, cancellationToken);
+            : await _kurin.GetMinorCardSharingAsync(kurinKeys, cancellationToken);
 
         // Every kurin the person stands in has to allow it: one that never said yes has not said yes.
         if (kurinKeys.Count == 0 || settings.Count < kurinKeys.Count || settings.Any(s => !s.MayShare))
@@ -174,7 +159,7 @@ public sealed class MemberCardService
         IReadOnlyList<PublicCardKurinDto>? kurins = null;
         if (fields.HasFlag(CardField.Kurin))
         {
-            kurins = (await _memberships.GetForMemberAsync(memberKey, cancellationToken))
+            kurins = (await _kurin.GetForMemberAsync(memberKey, cancellationToken))
                 .Where(m => m.IsCurrent)
                 .OrderBy(m => m.KurinNumber)
                 .Select(m => new PublicCardKurinDto(m.KurinNumber, m.KurinNamedAfter, m.GroupName, m.Numbering))
@@ -184,9 +169,9 @@ public sealed class MemberCardService
         string? level = null;
         string? levelImage = null;
         if (fields.HasFlag(CardField.Level)
-            && await _members.GetCurrentDegreeAsync(memberKey, cancellationToken) is { } degree)
+            && await _members.GetCurrentPlastLevelAsync(memberKey, cancellationToken) is { } degree)
         {
-            level = PlastLevelNames.Of(degree.Level, degree.CarriedSkob);
+            level = PlastLevelRules.Of(degree.Level, degree.CarriedSkob);
             levelImage = degree.CatalogId is { } id ? _honours.GetById(id)?.ImageUrl : null;
         }
 
@@ -196,7 +181,7 @@ public sealed class MemberCardService
             // By default the line the person stands in now: a УСП or УПС member shows the senior
             // відзначення, a юнак the УПЮ ones. The whole way, every line marked, only when they chose it.
             var whole = fields.HasFlag(CardField.AwardsHistory);
-            var senior = !whole && await _scope.StandsInSeniorKurinAsync(ResourceType.Member, memberKey, cancellationToken);
+            var senior = !whole && await _identity.StandsInSeniorKurinAsync(ResourceType.Member, memberKey, cancellationToken);
             awards = (await _members.GetConfirmedAwardsAsync(memberKey, cancellationToken))
                 .Where(a => whole || (senior ? a.CatalogId is not null : a.Level is not null))
                 .OrderByDescending(a => a.DateAcquired)
@@ -208,13 +193,13 @@ public sealed class MemberCardService
         IReadOnlyList<PublicCardProbeDto>? probes = null;
         if (fields.HasFlag(CardField.Badges) || fields.HasFlag(CardField.Probes))
         {
-            var progress = await _progress.GetForMemberAsync(memberKey, cancellationToken);
+            var progress = await _probesAndBadges.GetForMemberAsync(memberKey, cancellationToken);
             if (fields.HasFlag(CardField.Badges))
             {
                 badges = progress.Badges
                     .Where(b => b.Status == BadgeProgressStatus.Confirmed)
                     .OrderByDescending(b => b.ReviewedAtUtc)
-                    .Select(b => _badges.GetBadgeById(b.BadgeId) is { } badge
+                    .Select(b => _probesAndBadges.GetBadgeById(b.BadgeId) is { } badge
                         ? new PublicCardBadgeDto(badge.Title, badge.ImagePath, b.ReviewedAtUtc)
                         : new PublicCardBadgeDto(b.BadgeId, null, b.ReviewedAtUtc))
                     .ToList();
@@ -225,7 +210,7 @@ public sealed class MemberCardService
                 probes = progress.Probes
                     .Where(p => p.Status == ProbeProgressStatus.Verified)
                     .OrderBy(p => p.VerifiedAtUtc)
-                    .Select(p => new PublicCardProbeDto(_probes.GetGroupedProbeById(p.ProbeId)?.Title ?? p.ProbeId, p.VerifiedAtUtc))
+                    .Select(p => new PublicCardProbeDto(_probesAndBadges.GetGroupedProbeById(p.ProbeId)?.Title ?? p.ProbeId, p.VerifiedAtUtc))
                     .ToList();
             }
         }
@@ -242,11 +227,11 @@ public sealed class MemberCardService
             checkedAtUtc);
     }
 
-    private PublicCardAwardDto ToPublic(ConfirmedAward award)
+    private PublicCardAwardDto ToPublic(ConfirmedAwardModel award)
     {
         if (award.Level is { } level)
         {
-            return new PublicCardAwardDto((int)level, KurinReportNames.AwardLevel(level), null, award.DateAcquired, "UPYu");
+            return new PublicCardAwardDto((int)level, KurinReportRules.AwardLevel(level), null, award.DateAcquired, "UPYu");
         }
 
         var item = _honours.GetById(award.CatalogId!);

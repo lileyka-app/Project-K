@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-
 namespace ProjectK.Architecture.Tests;
 
 /// <summary>

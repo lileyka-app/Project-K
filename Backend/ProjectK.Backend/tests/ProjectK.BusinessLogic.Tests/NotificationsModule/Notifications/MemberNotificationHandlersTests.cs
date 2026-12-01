@@ -1,14 +1,9 @@
-using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
-using Moq;
-using ProjectK.BusinessLogic.Modules.NotificationsModule.Events;
-using ProjectK.BusinessLogic.Services.Events;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.NotificationsModule;
@@ -25,7 +20,7 @@ namespace ProjectK.BusinessLogic.Tests.NotificationsModule.Notifications;
 public class MemberNotificationHandlersTests
 {
     private readonly Mock<INotificationService> _notifications = new();
-    private readonly Mock<IReviewNotificationRecipientReader> _recipients = new();
+    private readonly Mock<IReviewNotificationRecipientService> _recipients = new();
 
     private static DomainEventNotification<TEvent> Raised<TEvent>(TEvent domainEvent)
         where TEvent : ProjectK.Common.Contracts.Shared.IDomainEvent
@@ -289,10 +284,10 @@ public class MemberNotificationHandlersTests
         var notifications = new Mock<INotificationService>();
         notifications.Setup(n => n.NotifyAsync(It.IsAny<NotificationRequest>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("inbox down"));
-        var handler = new KurinBranchRequestReviewedEventHandler(notifications.Object, NullLogger<KurinBranchRequestReviewedEventHandler>.Instance);
+        var handler = new UladChangeReviewedEventHandler(notifications.Object, NullLogger<UladChangeReviewedEventHandler>.Instance);
 
         var act = () => handler.Handle(
-            new DomainEventNotification<KurinBranchRequestReviewed>(new KurinBranchRequestReviewed(Guid.NewGuid(), Guid.NewGuid(), true, "5-й курінь УСП", Guid.NewGuid(), Guid.NewGuid())),
+            new DomainEventNotification<UladChangeReviewed>(new UladChangeReviewed(Guid.NewGuid(), Guid.NewGuid(), true, "5-й курінь УСП", Guid.NewGuid(), Guid.NewGuid())),
             CancellationToken.None);
 
         await act.Should().NotThrowAsync();

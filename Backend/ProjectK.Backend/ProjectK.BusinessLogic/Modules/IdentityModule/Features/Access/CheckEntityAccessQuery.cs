@@ -1,8 +1,5 @@
-using MediatR;
-using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Access;
 
@@ -16,39 +13,34 @@ public sealed class CheckEntityAccessQuery : IRequest<ServiceResult<bool>>
     public string? ActiveKurinKey { get; set; }
 }
 
-public sealed class CheckEntityAccessQueryHandler : IRequestHandler<CheckEntityAccessQuery, ServiceResult<bool>>
+internal sealed class CheckEntityAccessQueryHandler(
+    IResourceAccessService resourceAccessService)
+    : IRequestHandler<CheckEntityAccessQuery, ServiceResult<bool>>
 {
-    private readonly IResourceAccessService _resourceAccessService;
-
-    public CheckEntityAccessQueryHandler(IResourceAccessService resourceAccessService)
-    {
-        _resourceAccessService = resourceAccessService;
-    }
-
     public async Task<ServiceResult<bool>> Handle(CheckEntityAccessQuery request, CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(request.EntityKey, out var parsedEntityKey))
         {
-            return ServiceResult<bool>.Failure(ResultType.BadRequest, IdentityErrors.InvalidEntityKey, "Invalid entity key.");
+            return ServiceResult.BadRequest(IdentityErrors.InvalidEntityKey, "Invalid entity key.");
         }
 
         if (!TryMapResourceType(request.EntityType, out var resourceType))
         {
-            return ServiceResult<bool>.Failure(ResultType.BadRequest, IdentityErrors.InvalidEntityType, "Invalid entity type.");
+            return ServiceResult.BadRequest(IdentityErrors.InvalidEntityType, "Invalid entity type.");
         }
 
         if (!TryResolveResourceAction(request.Action, out var action, out var actionError))
         {
-            return ServiceResult<bool>.Failure(ResultType.BadRequest, IdentityErrors.InvalidResourceAction, actionError);
+            return ServiceResult.BadRequest(IdentityErrors.InvalidResourceAction, actionError);
         }
 
-        var decision = await _resourceAccessService.CheckAccessAsync(
+        var decision = await resourceAccessService.CheckAccessAsync(
             resourceType,
             action,
             parsedEntityKey,
             cancellationToken);
 
-        return new ServiceResult<bool>(ResultType.Success, decision.IsAllowed);
+        return decision.IsAllowed;
     }
 
     private static bool TryMapResourceType(string entityType, out ResourceType resourceType)

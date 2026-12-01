@@ -1,12 +1,6 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Dtos.MemberModule.Requests;
 
 namespace ProjectK.API.Controllers.MemberModule;
 
@@ -18,21 +12,14 @@ namespace ProjectK.API.Controllers.MemberModule;
 [ApiController]
 [Route("api/me")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class MyCardController : ControllerBase
+public class MyCardController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MyCardController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>The person's shared card: what they may show, what they chose, the permanent link and a preview.</summary>
     [HttpGet("card")]
     [ProducesResponseType(typeof(MyCardDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetCard()
     {
-        var result = await _mediator.Send(new GetMyCardQuery());
+        var result = await mediator.Send(new GetMyCardQuery());
         return result.ToActionResult(this);
     }
 
@@ -40,7 +27,7 @@ public class MyCardController : ControllerBase
     [ProducesResponseType(typeof(MyCardDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> SetCardFields([FromBody] CardFieldsRequest request)
     {
-        var result = await _mediator.Send(new SetMyCardFieldsCommand(request.Fields));
+        var result = await mediator.Send(new SetMyCardFieldsCommand(request.Fields));
         return result.ToActionResult(this);
     }
 
@@ -51,7 +38,7 @@ public class MyCardController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> IssueCardLink()
     {
-        var result = await _mediator.Send(new IssueMyCardLinkCommand());
+        var result = await mediator.Send(new IssueMyCardLinkCommand());
         return result.ToActionResult(this);
     }
 
@@ -59,7 +46,7 @@ public class MyCardController : ControllerBase
     [ProducesResponseType(typeof(MyCardDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> DisableCardLink()
     {
-        var result = await _mediator.Send(new DisableMyCardLinkCommand());
+        var result = await mediator.Send(new DisableMyCardLinkCommand());
         return result.ToActionResult(this);
     }
 
@@ -69,7 +56,7 @@ public class MyCardController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> GetCardCheckCode()
     {
-        var result = await _mediator.Send(new GetMyCardCheckCodeQuery());
+        var result = await mediator.Send(new GetMyCardCheckCodeQuery());
         return result.ToActionResult(this);
     }
 
@@ -78,7 +65,7 @@ public class MyCardController : ControllerBase
     [ProducesResponseType(typeof(CardCodeDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTransferCode()
     {
-        var result = await _mediator.Send(new GetMyTransferCodeQuery());
+        var result = await mediator.Send(new GetMyTransferCodeQuery());
         return result.ToActionResult(this);
     }
 }

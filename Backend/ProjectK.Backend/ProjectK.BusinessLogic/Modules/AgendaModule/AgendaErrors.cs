@@ -1,13 +1,10 @@
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
-
 namespace ProjectK.BusinessLogic.Modules.AgendaModule;
 
 /// <summary>
 /// The codes the agenda's requests fail with — items, their targets and parts, event groups, RSVPs
 /// and the task archive. The clients pick their wording by them, so a code is a contract.
 /// </summary>
-public static class AgendaErrors
+internal static class AgendaErrors
 {
     public const string AgendaNotFound = "AgendaNotFound";
     public const string AgendaOtherKurin = "AgendaOtherKurin";
@@ -43,16 +40,16 @@ public static class AgendaErrors
     public const string CategoryNotFound = "CategoryNotFound";
     public const string CategoryOtherKurin = "CategoryOtherKurin";
 
-    public static ServiceResult<T> NotFound<T>() =>
-        ServiceResult<T>.Failure(ResultType.NotFound, AgendaNotFound, "Agenda item was not found.");
+    public static ServiceResult.Failure NotFound() =>
+        ServiceResult.NotFound(AgendaNotFound, "Agenda item was not found.");
 
-    public static ServiceResult<T> OtherKurin<T>() =>
-        ServiceResult<T>.Failure(ResultType.Forbidden, AgendaOtherKurin, "Agenda item belongs to a different kurin.");
+    public static ServiceResult.Failure OtherKurin() =>
+        ServiceResult.Forbidden(AgendaOtherKurin, "Agenda item belongs to a different kurin.");
 
     public const string NotSignedIn = "NotSignedIn";
 
-    public static ServiceResult<T> SignInRequired<T>() =>
-        ServiceResult<T>.Failure(ResultType.Unauthorized, NotSignedIn, "Not signed in.");
+    public static ServiceResult.Failure SignInRequired() =>
+        ServiceResult.Unauthorized(NotSignedIn, "Not signed in.");
 
     public const string CalendarFeedNotFound = "CalendarFeedNotFound";
 }

@@ -1,41 +1,29 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Rules.AuditModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberAwardHandlers;
 
 public class MemberAwardHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _unitOfWorkMock;
-    private readonly Mock<IMemberDirectory> _memberDirectory = new();
+    private readonly Mock<IMemberModule> _memberDirectory = new();
     private readonly Mock<IMemberRepository> _memberRepositoryMock;
     private readonly Mock<IMemberAwardRepository> _memberAwardRepositoryMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
     private readonly Mock<IDomainEventPublisher> _eventsMock;
     private readonly Mock<IUnitOfWork> _kurinDataMock = new();
     private readonly Mock<IMembershipRepository> _membershipsMock = new();
-    private readonly Mock<IResourceAccessService> _access = new();
+    private readonly Mock<IIdentityModule> _access = new();
     private readonly Mock<IKurinRepository> _kurins = new();
-    private readonly Mock<IHonoursCatalog> _honours = new();
+    private readonly Mock<IAwardsCatalogService> _honours = new();
 
     private readonly UpsertMemberAwardCommandHandler _upsertHandler;
     private readonly ReviewMemberAwardCommandHandler _reviewHandler;
@@ -45,15 +33,14 @@ public class MemberAwardHandlerTests
 
     public MemberAwardHandlerTests()
     {
-        _unitOfWorkMock = new Mock<IMemberUnitOfWork>();
         _memberRepositoryMock = new Mock<IMemberRepository>();
         _memberAwardRepositoryMock = new Mock<IMemberAwardRepository>();
         _currentUserContextMock = new Mock<ICurrentUserContext>();
         _eventsMock = new Mock<IDomainEventPublisher>();
 
-        _unitOfWorkMock.SetupGet(x => x.Members).Returns(_memberRepositoryMock.Object);
-        _unitOfWorkMock.SetupGet(x => x.MemberAwards).Returns(_memberAwardRepositoryMock.Object);
-        _unitOfWorkMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        _kurinDataMock.SetupGet(x => x.Members).Returns(_memberRepositoryMock.Object);
+        _kurinDataMock.SetupGet(x => x.MemberAwards).Returns(_memberAwardRepositoryMock.Object);
+        _kurinDataMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(Guid.NewGuid());
         _currentUserContextMock.SetupGet(x => x.KurinKey).Returns(_kurinKey);
@@ -61,41 +48,39 @@ public class MemberAwardHandlerTests
         _kurinDataMock.SetupGet(x => x.Memberships).Returns(_membershipsMock.Object);
         _kurinDataMock.SetupGet(x => x.Kurins).Returns(_kurins.Object);
         _honours.Setup(x => x.GetById("orden-sv-yuriia-bronza"))
-            .Returns(new CatalogHonour("orden-sv-yuriia-bronza", HonourKind.Award, "Орден святого Юрія в бронзі", "orden-sv-yuriia", "usp", 0, ""));
+            .Returns(new CatalogAwardDto("orden-sv-yuriia-bronza", CatalogAwardKind.Award, "Орден святого Юрія в бронзі", "orden-sv-yuriia", "usp", 0, ""));
         _honours.Setup(x => x.GetById("usp-starshyi-plastun"))
-            .Returns(new CatalogHonour("usp-starshyi-plastun", HonourKind.Degree, "Старший пластун", "usp", "usp", 1, ""));
+            .Returns(new CatalogAwardDto("usp-starshyi-plastun", CatalogAwardKind.PlastLevel, "Старший пластун", "usp", "usp", 1, ""));
         _membershipsMock
             .Setup(x => x.GetActiveForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
 
         // Whatever the kurin's policy allows is the policy tests' business; here it allows all.
         _access.Setup(x => x.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         _upsertHandler = new UpsertMemberAwardCommandHandler(
-            _unitOfWorkMock.Object,
             _currentUserContextMock.Object,
             _eventsMock.Object,
             UnitOfWorks.WithScopes(Mock.Of<IResourceScopeRepository>(), _kurinDataMock),
             _access.Object,
             _journal.Audit,
             _honours.Object,
-            Mock.Of<IResourceScopeReader>(),
             TimeProvider.System);
         _reviewHandler = new ReviewMemberAwardCommandHandler(
-            _unitOfWorkMock.Object, _memberDirectory.Object,
+            _kurinDataMock.Object, _memberDirectory.Object,
             _currentUserContextMock.Object,
             _eventsMock.Object,
             _access.Object,
             _journal.Audit);
         _deleteHandler = new DeleteMemberAwardCommandHandler(
-            _unitOfWorkMock.Object, _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journal.Audit, _honours.Object, _kurinDataMock.Object);
+_currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journal.Audit, _honours.Object, _kurinDataMock.Object);
     }
 
     private void Refuse(KurinCapability capability)
     {
         _access.Setup(x => x.CheckCapabilityAsync(capability, It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("Refused by the test."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("Refused by the test."));
     }
 
     [Fact]
@@ -153,7 +138,7 @@ public class MemberAwardHandlerTests
             .Setup(x => x.GetByKeyAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Member { MemberKey = memberKey });
         _access.Setup(x => x.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Create, memberKey, false, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("A senior does not enter their own youth record."));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("A senior does not enter their own youth record."));
 
         var result = await _upsertHandler.Handle(new UpsertMemberAwardCommand
         {
@@ -207,20 +192,20 @@ public class MemberAwardHandlerTests
         created.ReviewedByUserKey.Should().BeNull();
         created.ReviewedAtUtc.Should().BeNull();
 
-        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Award);
-        entry.Action.Should().Be(AuditActionNames.Award.Added);
+        entry.Area.Should().Be(JournalArea.Award);
+        entry.Action.Should().Be(JournalActionRules.Award.Added);
         entry.KurinKey.Should().Be(kurinKey);
         entry.SubjectKey.Should().Be(created.MemberAwardKey);
         entry.SubjectMemberKey.Should().Be(memberKey);
         entry.SubjectLabel.Should().Be("1-е відзначення");
         entry.Changes.Should().Equal(
-            new AuditChange("level", null, "First"),
-            new AuditChange("dateAcquired", null, AuditChangeRules.Format(dateAcquired)),
-            new AuditChange("note", null, "Test"),
-            new AuditChange("status", null, "Submitted"));
+            new JournalChangeDto("level", null, "First"),
+            new JournalChangeDto("dateAcquired", null, JournalChangeRules.Format(dateAcquired)),
+            new JournalChangeDto("note", null, "Test"),
+            new JournalChangeDto("status", null, "Submitted"));
     }
 
     [Fact]
@@ -256,7 +241,7 @@ public class MemberAwardHandlerTests
 
         _currentUserContextMock
             .SetupGet(x => x.Roles)
-            .Returns(new[] { SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
+            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk) });
 
         var result = await _upsertHandler.Handle(new UpsertMemberAwardCommand
         {
@@ -279,15 +264,15 @@ public class MemberAwardHandlerTests
         existingAward.ReviewedByUserKey.Should().BeNull();
         existingAward.ReviewedAtUtc.Should().BeNull();
 
-        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
         // Only what changed, from → to: the level stayed, and the edit un-confirmed it.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Award.Changed);
+        entry.Action.Should().Be(JournalActionRules.Award.Changed);
         entry.SubjectKey.Should().Be(awardKey);
         entry.Changes.Select(change => change.Field).Should().Equal("dateAcquired", "note", "status");
-        entry.Changes.Should().Contain(new AuditChange("note", "Old Note", "New Note"));
-        entry.Changes.Should().Contain(new AuditChange("status", "Confirmed", "Submitted"));
+        entry.Changes.Should().Contain(new JournalChangeDto("note", "Old Note", "New Note"));
+        entry.Changes.Should().Contain(new JournalChangeDto("status", "Confirmed", "Submitted"));
     }
 
     /// <summary>
@@ -335,7 +320,7 @@ public class MemberAwardHandlerTests
         confirmed.Level.Should().Be(MemberAwardLevel.First);
         confirmed.ReviewedByUserKey.Should().Be(reviewerKey);
         _memberAwardRepositoryMock.Verify(x => x.Update(It.IsAny<MemberAward>(), It.IsAny<CancellationToken>()), Times.Never);
-        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         _journal.Entries.Should().BeEmpty();
     }
 
@@ -364,7 +349,7 @@ public class MemberAwardHandlerTests
         result.Type.Should().Be(ResultType.NotFound);
         award.Status.Should().Be(BadgeProgressStatus.Submitted);
         _memberAwardRepositoryMock.Verify(x => x.Update(It.IsAny<MemberAward>(), It.IsAny<CancellationToken>()), Times.Never);
-        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -383,7 +368,7 @@ public class MemberAwardHandlerTests
             .ReturnsAsync(award);
         _currentUserContextMock
             .SetupGet(x => x.Roles)
-            .Returns(new[] { SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
+            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk) });
 
         var result = await _deleteHandler.Handle(
             new DeleteMemberAwardCommand { MemberKey = Guid.NewGuid(), MemberAwardKey = awardKey },
@@ -391,7 +376,7 @@ public class MemberAwardHandlerTests
 
         result.Type.Should().Be(ResultType.NotFound);
         _memberAwardRepositoryMock.Verify(x => x.Delete(It.IsAny<MemberAward>(), It.IsAny<CancellationToken>()), Times.Never);
-        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -419,7 +404,7 @@ public class MemberAwardHandlerTests
         result.Type.Should().Be(ResultType.Conflict);
         existingAward.Status.Should().Be(BadgeProgressStatus.Confirmed);
         _memberAwardRepositoryMock.Verify(x => x.Update(It.IsAny<MemberAward>(), It.IsAny<CancellationToken>()), Times.Never);
-        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -464,9 +449,9 @@ public class MemberAwardHandlerTests
             Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Award.Confirmed);
+        entry.Action.Should().Be(JournalActionRules.Award.Confirmed);
         entry.ActorUserKey.Should().Be(actorUserKey);
-        entry.Changes.Should().Equal(new AuditChange("status", "Submitted", "Confirmed"));
+        entry.Changes.Should().Equal(new JournalChangeDto("status", "Submitted", "Confirmed"));
     }
 
     [Fact]
@@ -489,7 +474,7 @@ public class MemberAwardHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         _memberAwardRepositoryMock.Verify(x => x.Delete(submitted, It.IsAny<CancellationToken>()), Times.Once);
-        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     /// <summary>
@@ -524,7 +509,7 @@ public class MemberAwardHandlerTests
             .ReturnsAsync(confirmed);
         _currentUserContextMock
             .SetupGet(x => x.Roles)
-            .Returns(new[] { SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk) });
+            .Returns(new[] { SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk) });
 
         var result = await _deleteHandler.Handle(new DeleteMemberAwardCommand { MemberAwardKey = awardKey }, CancellationToken.None);
 
@@ -554,15 +539,15 @@ public class MemberAwardHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Award.Deleted);
+        entry.Action.Should().Be(JournalActionRules.Award.Deleted);
         entry.SubjectLabel.Should().Be("2-е відзначення");
         entry.SubjectMemberName.Should().Be("Олесь Юнак");
         entry.SubjectGroupKey.Should().Be(groupKey);
         entry.Changes.Should().Equal(
-            new AuditChange("level", "Second", null),
-            new AuditChange("dateAcquired", "2026-05-01", null),
-            new AuditChange("note", "за табір", null),
-            new AuditChange("status", "Confirmed", null));
+            new JournalChangeDto("level", "Second", null),
+            new JournalChangeDto("dateAcquired", "2026-05-01", null),
+            new JournalChangeDto("note", "за табір", null),
+            new JournalChangeDto("status", "Confirmed", null));
     }
 
     [Fact]
@@ -578,7 +563,7 @@ public class MemberAwardHandlerTests
 
         result.Type.Should().Be(ResultType.NotFound);
         _memberAwardRepositoryMock.Verify(x => x.Delete(It.IsAny<MemberAward>(), It.IsAny<CancellationToken>()), Times.Never);
-        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _kurinDataMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

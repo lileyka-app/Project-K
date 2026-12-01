@@ -1,11 +1,6 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Contracts.JournalModule;
+using ProjectK.Common.Exceptions;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 
@@ -14,30 +9,30 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 /// <summary>
 /// Makes <paramref name="TagKeys"/> exactly the kurin's tags a person carries, in the kurin the caller
 /// acts in. An administrator who has not chosen a kurin manages tags anywhere (as
-/// <see cref="IKurinTagVisibility.CanManageAsync"/> lets them): they name the kurin, or the person's
+/// <see cref="IKurinTagVisibilityService.CanManageAsync"/> lets them): they name the kurin, or the person's
 /// only kurin is taken. Answers with the tags they carry after it.
 /// </summary>
 public sealed record SetMemberTagsCommand(Guid MemberKey, IReadOnlyCollection<Guid> TagKeys, Guid? KurinKey = null)
     : IRequest<ServiceResult<IReadOnlyList<Guid>>>;
 
-public sealed class SetMemberTagsCommandHandler : IRequestHandler<SetMemberTagsCommand, ServiceResult<IReadOnlyList<Guid>>>
+internal sealed class SetMemberTagsCommandHandler : IRequestHandler<SetMemberTagsCommand, ServiceResult<IReadOnlyList<Guid>>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IKurinTagVisibility _visibility;
-    private readonly KurinTagAssignments _assignments;
+    private readonly IKurinTagVisibilityService _visibility;
+    private readonly KurinTagAssignmentService _assignments;
     private readonly ICurrentUserContext _currentUser;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IMembershipService _memberships;
 
     public SetMemberTagsCommandHandler(
         IUnitOfWork uow,
-        IKurinTagVisibility visibility,
-        IKurinAudit audit,
+        IKurinTagVisibilityService visibility,
+        IJournalModule audit,
         ICurrentUserContext currentUser,
-        IMembershipDirectory memberships)
+        IMembershipService memberships)
     {
         _uow = uow;
         _visibility = visibility;
-        _assignments = new KurinTagAssignments(uow, audit, memberships);
+        _assignments = new KurinTagAssignmentService(uow, audit, memberships);
         _currentUser = currentUser;
         _memberships = memberships;
     }
@@ -47,30 +42,30 @@ public sealed class SetMemberTagsCommandHandler : IRequestHandler<SetMemberTagsC
         // Tags are a kurin's, and the person may be in several: these are the ones of where the caller acts.
         if ((_currentUser.KurinKey ?? await UnscopedAdminKurinAsync(request, cancellationToken)) is not { } kurinKey)
         {
-            return ServiceResult<IReadOnlyList<Guid>>.Failure(ResultType.BadRequest, KurinErrors.NotInKurin, "Tags are set from inside a kurin.");
+            return ServiceResult.BadRequest(KurinErrors.NotInKurin, "Tags are set from inside a kurin.");
         }
 
         var settings = await _visibility.SettingsAsync(kurinKey, cancellationToken);
         if (settings is not { Enabled: true })
         {
-            return ServiceResult<IReadOnlyList<Guid>>.Failure(ResultType.Conflict, KurinErrors.TagsDisabled, "The kurin has tags turned off.");
+            return ServiceResult.Conflict(KurinErrors.TagsDisabled, "The kurin has tags turned off.");
         }
 
         var wanted = request.TagKeys.Distinct().ToHashSet();
         if (wanted.Count > KurinTagRules.MaxTagsPerMember)
         {
-            return ServiceResult<IReadOnlyList<Guid>>.Failure(ResultType.BadRequest, KurinErrors.TooManyTags, "A person would carry more tags than the limit.");
+            return ServiceResult.BadRequest(KurinErrors.TooManyTags, "A person would carry more tags than the limit.");
         }
 
         if ((await _assignments.OutsideKurinAsync(kurinKey, [request.MemberKey], cancellationToken)).Count > 0)
         {
-            return ServiceResult<IReadOnlyList<Guid>>.Failure(ResultType.BadRequest, KurinErrors.NotInKurin, "The person is not in the kurin now.");
+            return ServiceResult.BadRequest(KurinErrors.NotInKurin, "The person is not in the kurin now.");
         }
 
         var tags = (await _uow.KurinTags.GetForKurinAsync(kurinKey, cancellationToken)).ToDictionary(t => t.KurinTagKey);
         if (wanted.Any(key => !tags.ContainsKey(key)))
         {
-            return ServiceResult<IReadOnlyList<Guid>>.Failure(ResultType.BadRequest, KurinErrors.TagNotFound, "A tag was not found in this kurin.");
+            return ServiceResult.BadRequest(KurinErrors.TagNotFound, "A tag was not found in this kurin.");
         }
 
         await using var transaction = await _assignments.HoldAsync([request.MemberKey], cancellationToken);
@@ -93,7 +88,7 @@ public sealed class SetMemberTagsCommandHandler : IRequestHandler<SetMemberTagsC
         }
         catch (DuplicateRowException)
         {
-            return KurinErrors.ChangedMeanwhile<IReadOnlyList<Guid>>();
+            return KurinErrors.ChangedMeanwhile();
         }
 
         await transaction.CommitAsync(cancellationToken);
@@ -104,7 +99,7 @@ public sealed class SetMemberTagsCommandHandler : IRequestHandler<SetMemberTagsC
     /// <summary>The kurin an administrator outside any kurin means: the one they name, or the person's only one.</summary>
     private async Task<Guid?> UnscopedAdminKurinAsync(SetMemberTagsCommand request, CancellationToken cancellationToken)
     {
-        if (!_currentUser.IsInRole(SystemRoleNames.Admin))
+        if (!_currentUser.IsInRole(SystemRoleRules.Admin))
         {
             return null;
         }

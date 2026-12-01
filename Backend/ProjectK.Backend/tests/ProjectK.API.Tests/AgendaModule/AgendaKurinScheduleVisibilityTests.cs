@@ -4,10 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.AgendaModule;
+using ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.API.Tests.AgendaModule;
 
@@ -59,7 +59,7 @@ public class AgendaKurinScheduleVisibilityTests : IDisposable
     private async Task<string[]> Seen(bool includeSchedules)
     {
         await using var context = new AppDbContext(_options);
-        var youth = new AgendaViewerScope(_kurin, Guid.NewGuid(), Guid.NewGuid(), [_sokoly], [], false);
+        var youth = new AgendaViewerScopeModel(_kurin, Guid.NewGuid(), Guid.NewGuid(), [_sokoly], [], false);
         var items = await new AgendaItemRepository(context).GetForViewerAsync(youth, null, null, true, null, default, includeKurinSchedules: includeSchedules);
         return items.Select(i => i.Title).OrderBy(t => t).ToArray();
     }

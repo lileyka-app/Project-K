@@ -1,20 +1,12 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Contracts.JournalModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MembershipHandlers;
 
@@ -28,11 +20,11 @@ public class JoinKurinByPublicIdTests
     private const string Code = "PL-4F7K2-9M4A1";
 
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IMemberDirectory> _members = new();
+    private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IGroupRepository> _groups = new();
-    private readonly Mock<IAccessChangeStore> _accessChanges = new();
+    private readonly Mock<IIdentityModule> _accessChanges = new();
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
 
     private readonly Guid _memberKey = Guid.NewGuid();
@@ -54,15 +46,15 @@ public class JoinKurinByPublicIdTests
 
         _members
             .Setup(d => d.FindByPublicIdAsync(Code, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberCard(_memberKey, Code, "Оксана", "Тестова", null));
+            .ReturnsAsync(new MemberCardModel(_memberKey, Code, "Оксана", "Тестова", null));
         _members
             .Setup(d => d.FindAsync(_memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(
+            .ReturnsAsync(new MemberSummaryModel(
                 _memberKey, Guid.NewGuid(), "Оксана", "Тестова", "o@example.com", null));
 
         _memberships.Setup(r => r.GetRecordsForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _join = new JoinKurinCommandHandler(_unitOfWork.Object, _members.Object, _accessChanges.Object, _journal.Audit);
-        _lookup = new FindMemberByPublicIdQueryHandler(_members.Object, _unitOfWork.Object, new MembershipAskRouting(_unitOfWork.Object, _members.Object));
+        _lookup = new FindMemberByPublicIdQueryHandler(_members.Object, _unitOfWork.Object, new MembershipMoveService(_unitOfWork.Object, Mock.Of<IJournalModule>(), Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesModule>(), TimeProvider.System, _members.Object));
     }
 
     [Fact]
@@ -83,13 +75,13 @@ public class JoinKurinByPublicIdTests
         _accessChanges.Verify(s => s.MarkUser(opened.UserKey!.Value), Times.Once);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Area.Should().Be(AuditArea.Membership);
-        entry.Action.Should().Be(AuditActionNames.Membership.Joined);
+        entry.Area.Should().Be(JournalArea.Membership);
+        entry.Action.Should().Be(JournalActionRules.Membership.Joined);
         entry.KurinKey.Should().Be(_kurinKey);
         entry.SubjectKey.Should().Be(opened.MembershipKey);
         entry.SubjectMemberKey.Should().Be(_memberKey);
         entry.SubjectLabel.Should().Be("Оксана Тестова");
-        entry.Changes.Should().Equal(new AuditChange("kind", null, "Youth"));
+        entry.Changes.Should().Equal(new JournalChangeDto("kind", null, "Youth"));
     }
 
     [Fact]
@@ -134,10 +126,10 @@ public class JoinKurinByPublicIdTests
     {
         _kurins
             .Setup(r => r.GetByKeyAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Kurin(42, KurinBranch.USP) { KurinKey = _kurinKey });
+            .ReturnsAsync(new Kurin(42, Ulad.USP) { KurinKey = _kurinKey });
         _memberships
             .Setup(r => r.GetRecordsForMemberAsync(_memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MembershipRecord(Guid.NewGuid(), Guid.NewGuid(), 7, KurinBranch.UPS, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-1), null)]);
+            .ReturnsAsync([new MembershipDto(Guid.NewGuid(), Guid.NewGuid(), 7, Ulad.UPS, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-1), null)]);
 
         var result = await _join.Handle(
             new JoinKurinCommand(_memberKey, _kurinKey, null), CancellationToken.None);
@@ -169,7 +161,7 @@ public class JoinKurinByPublicIdTests
         result.Data.Member.CurrentMembershipCount.Should().Be(1);
 
         // The card is a record with a fixed shape; this pins that nothing kurin-shaped crept into it.
-        typeof(MemberCard).GetProperties().Select(p => p.Name)
+        typeof(MemberCardModel).GetProperties().Select(p => p.Name)
             .Should().NotContain(name => name.Contains("Kurin", StringComparison.OrdinalIgnoreCase));
 
         // What the client reads: the card as it always was, with the count the kurin adds to it.

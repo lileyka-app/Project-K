@@ -1,20 +1,17 @@
 using FluentValidation;
-using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.ScoreModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ScoreModule;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Exceptions;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 
@@ -26,7 +23,7 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 public sealed record MarkAttendanceCommand(Guid KurinKey, Guid AgendaItemKey, DateTime OccurrenceStartUtc, MarkAttendanceRequest Request)
     : IRequest<ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>>;
 
-public sealed class MarkAttendanceCommandValidator : AbstractValidator<MarkAttendanceCommand>
+internal sealed class MarkAttendanceCommandValidator : AbstractValidator<MarkAttendanceCommand>
 {
     public MarkAttendanceCommandValidator()
     {
@@ -36,54 +33,33 @@ public sealed class MarkAttendanceCommandValidator : AbstractValidator<MarkAtten
     }
 }
 
-public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceCommand, ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>>
+internal sealed class MarkAttendanceCommandHandler(
+    ScoreAccessService access,
+    IUnitOfWork score,
+    IAgendaModule agenda,
+    IKurinModule memberships,
+    KurinScoreService books,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    IKraiModule profiles,
+    IJournalModule audit,
+    ScoreHistoryService trail)
+    : IRequestHandler<MarkAttendanceCommand, ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>>
 {
-    private readonly ScoreAccess _access;
-    private readonly IScoreUnitOfWork _score;
-    private readonly IAgendaDirectory _agenda;
-    private readonly IMembershipDirectory _memberships;
-    private readonly ScoreBookReader _books;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
-    private readonly IKurinAudit _audit;
-
-    public MarkAttendanceCommandHandler(
-        ScoreAccess access,
-        IScoreUnitOfWork score,
-        IAgendaDirectory agenda,
-        IMembershipDirectory memberships,
-        ScoreBookReader books,
-        ICurrentUserContext currentUser,
-        TimeProvider time,
-        IKraiProfileDirectory profiles,
-        IKurinAudit audit)
-    {
-        _access = access;
-        _score = score;
-        _agenda = agenda;
-        _memberships = memberships;
-        _books = books;
-        _currentUser = currentUser;
-        _time = time;
-        _profiles = profiles;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>> Handle(MarkAttendanceCommand request, CancellationToken cancellationToken)
     {
-        if (_access.Refuse<IReadOnlyList<MarkAttendanceResultDto>>(request.KurinKey) is { } refused)
+        if (access.Refuse<IReadOnlyList<MarkAttendanceResultDto>>(request.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        var occurrence = await EventOccurrence.LoadAsync(_agenda, _profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
+        var occurrence = await EventOccurrenceModel.LoadAsync(agenda, profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
         if (occurrence is null)
         {
             return ScoreErrors.NotFound<IReadOnlyList<MarkAttendanceResultDto>>("There is no such event, or it does not meet that day.");
         }
 
-        var youths = (await _memberships.GetInKurinAsync(request.KurinKey, cancellationToken))
+        var youths = (await memberships.GetInKurinAsync(request.KurinKey, cancellationToken))
             .Where(m => m.Kind == MembershipKind.Youth && m.LeftAtUtc is null)
             .ToDictionary(m => m.MembershipKey);
 
@@ -101,14 +77,14 @@ public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanc
 
     private async Task<ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>> MarkAsync(
         MarkAttendanceCommand request,
-        EventOccurrence occurrence,
-        IReadOnlyDictionary<Guid, KurinMembershipRecord> youths,
+        EventOccurrenceModel occurrence,
+        IReadOnlyDictionary<Guid, KurinMembershipModel> youths,
         CancellationToken cancellationToken)
     {
         var occurrenceStartUtc = occurrence.StartUtc;
         var results = new List<MarkAttendanceResultDto>();
-        var now = _time.GetUtcNow().UtcDateTime;
-        ScoreBook? book = null;
+        var now = time.GetUtcNow().UtcDateTime;
+        KurinScoreModel? book = null;
 
         foreach (var membershipKey in request.Request.MembershipKeys.Distinct())
         {
@@ -117,15 +93,15 @@ public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanc
                 return ScoreErrors.NotFound<IReadOnlyList<MarkAttendanceResultDto>>("That person is not a youth of this kurin.");
             }
 
-            if (!await _access.MayScoreAsync(request.KurinKey, membership.GroupKey, ResourceAction.Create, cancellationToken))
+            if (!await access.MayScoreAsync(request.KurinKey, membership.GroupKey, ResourceAction.Create, cancellationToken))
             {
                 return ScoreErrors.Refused<IReadOnlyList<MarkAttendanceResultDto>>();
             }
 
-            var standing = await _score.ScoreAttendances.GetStandingAsync(membershipKey, request.AgendaItemKey, occurrenceStartUtc, cancellationToken);
+            var standing = await score.ScoreAttendances.GetStandingAsync(membershipKey, request.AgendaItemKey, occurrenceStartUtc, cancellationToken);
             if (standing is not null)
             {
-                book ??= await _books.OpenAsync(request.KurinKey, cancellationToken);
+                book ??= await books.OpenAsync(request.KurinKey, cancellationToken);
                 results.Add(new MarkAttendanceResultDto { MembershipKey = membershipKey, Outcome = "AlreadyMarked", MarkedByName = book.NameOfAccount(standing.MarkedByUserKey) });
                 continue;
             }
@@ -136,26 +112,26 @@ public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanc
                 MembershipKey = membershipKey,
                 AgendaItemKey = request.AgendaItemKey,
                 OccurrenceStartUtc = occurrenceStartUtc,
-                MarkedByUserKey = _currentUser.UserId,
+                MarkedByUserKey = currentUser.UserId,
                 MarkedAtUtc = now,
                 CreatedDate = now,
                 UpdatedDate = now
             };
-            _score.ScoreAttendances.Create(mark, cancellationToken);
-            ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.Attendance, mark.ScoreAttendanceKey, ScoreTrail.Created, Snapshot(mark), _currentUser.UserId, now);
+            score.ScoreAttendances.Create(mark, cancellationToken);
+            trail.Record(request.KurinKey, ScoreEntryRules.Attendance, mark.ScoreAttendanceKey, ScoreEntryRules.Created, Snapshot(mark), currentUser.UserId, now);
             results.Add(new MarkAttendanceResultDto { MembershipKey = membershipKey, Outcome = "Marked", MarkedByName = null });
         }
 
         // A meeting someone was at took place, whatever was said of it before.
         if (results.Any(r => r.Outcome == "Marked")
-            && await _score.ScoreNotHeldOccurrences.FindAsync(request.AgendaItemKey, occurrenceStartUtc, cancellationToken) is { } notHeld)
+            && await score.ScoreNotHeldOccurrences.FindAsync(request.AgendaItemKey, occurrenceStartUtc, cancellationToken) is { } notHeld)
         {
-            _score.ScoreNotHeldOccurrences.Delete(notHeld, cancellationToken);
-            await SetOccurrenceNotHeldCommandHandler.RecordAsync(_audit, request.KurinKey, occurrence, notHeld: false, cancellationToken);
+            score.ScoreNotHeldOccurrences.Delete(notHeld, cancellationToken);
+            await SetOccurrenceNotHeldCommandHandler.RecordAsync(audit, request.KurinKey, occurrence, notHeld: false, cancellationToken);
         }
 
-        await _score.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>(ResultType.Success, results);
+        await score.SaveChangesAsync(cancellationToken);
+        return results;
     }
 
     internal static object Snapshot(ScoreAttendance mark) => new

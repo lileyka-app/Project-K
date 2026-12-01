@@ -22,7 +22,7 @@ sidebar:
 
 `CatalogSyncBackgroundService` під час старту читає копію з диска; якщо її немає, чекає першої
 відповіді сервісу, щоб API не відкрився з порожнім каталогом. Якщо й сервіс не відповів, API бере
-копію, вбудовану в збірку (`ProjectK.Infrastructure/Services/Catalog/Seed/catalog.json`). Ця копія
+копію, вбудовану в збірку (`ProjectK.Infrastructure/Integrations/Catalog/Seed/catalog.json`). Ця копія
 ніколи не пишеться на диск. Невдалий запит лишає те, що вже завантажено, а відповідь без жодної
 вмілості й проби не замінює наявний каталог.
 
@@ -58,7 +58,7 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 покаже польському краю польських вмілостей, хоч би що стояло в його `BadgeSources` — для кількох
 країв `Catalog:Krai` лишають порожнім.
 
-`IKurinCatalog` (`ProbesAndBadgesModule/Services/KurinCatalog.cs`) збирає цей перелік. Його читає
+`IKurinCatalogService` (`ProbesAndBadgesModule/Services/KurinCatalogService.cs`) збирає цей перелік. Його читає
 `KurinCatalogController` (`GET api/kurin/{kurinKey}/catalog/badges`, `Kurin:Read`; з нього картка
 члена бере, які вмілості можна почати) і `SubmitBadgeProgressCommand`: новий початок вмілості, якої край не пропонує,
 відхиляється з `400 BadgeNotOffered`. Вмілість, уже взята в роботу, лишається за людиною, навіть
@@ -75,7 +75,7 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 
 Назву редакції задає каталог: окремий запис у `editions` (`id`, `title`, `ulad`, `krai`), який
 редагують в адмінці каталогу на вкладці «Редакції проб». `CatalogMapping` кладе її в
-`Probe.EditionTitle`, а клієнти показують як є, нічого не виводячи з id. Звичайна проба (без
+`ProbeModel.EditionTitle`, а клієнти показують як є, нічого не виводячи з id. Звичайна проба (без
 `edition`) запису в каталозі не має, і «Звичайна проба» — єдина назва, яку дає сама Лілейка
 (`REGULAR_PROBE_LABEL`). Журнал дій записує назву, яку бачили на момент зміни, а не id: пізніше
 перейменування в каталозі історію не переписує.
@@ -91,9 +91,9 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 `ChooseProbeEdition` (`GroupProbeEdition:Update`, за замовчуванням лише Звʼязковий); зміна йде в
 Журнал дій як `Settings.GroupProbeEditionChanged`.
 
-Яку пробу людина бачить на якому місці, вирішує `ProbeLineRules` (`ProbesAndBadgesModule/Services`):
+Яку пробу людина бачить на якому місці, вирішує `ProbeSequenceRules` (`ProbesAndBadgesModule/Services`):
 
-- редакція людини — редакція її гуртка (`IGroupProbeEditions`), **якщо** вона не закрила пробу,
+- редакція людини — редакція її гуртка (`IKurinModule`), **якщо** вона не закрила пробу,
   далі за перше місце (`order ≥ 1`, тобто першу чи пізнішу), в іншій редакції. Тоді вона
   дозакриває ту редакцію, і стара перша ніколи не веде в нову другу, де точки переставлено;
 - на місці, якого редакція людини не має (знак прихильника в старій), показується проба, де людина
@@ -101,11 +101,11 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 - розпочата, але не закрита проба іншої редакції на місці, яке редакція людини має, з черги
   зникає. Підписи лишаються в журналі, а повернення гуртка до попередньої редакції повертає й пробу.
 
-`IMemberProbeLine` читає чергу людини: для клієнтів (`GET api/member/{memberKey}/probes/line`), для
+`IMemberProbeSequenceService` читає чергу людини: для клієнтів (`GET api/member/{memberKey}/probes/line`), для
 дашборда (`GetMyGrowthQuery`) і для сторожі черговості. Підпис першої точки чи зміна статусу ще не
 розпочатої проби відхиляються з 409: `ProbeNotInLine` — проба з іншої редакції;
 `ProbeWaitsForPrevious` — попередня проба в черзі не закрита. Розпочата проба йде далі без перевірки.
-`IProbeEditionHolds` каже модулю куреня, де стоїть кожен юнак, щоб налаштування показали, хто
+`IProbesAndBadgesModule.GetMemberProbeEditionsAsync` каже модулю куреня, де стоїть кожен юнак, щоб налаштування показали, хто
 лишиться на своїй редакції, а хто перейде, покинувши розпочату пробу. Це поступ у пробах, тому
 маршрут, що його віддає, закритий так само, як решта налаштувань куреня.
 
@@ -125,7 +125,7 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 Третя проба («Скобиний Лет», вимоги 2023) не має точок: її складають проєкти, табір, вмілості й
 пластове резюме, і Лілейка показує її як окрему вкладку за шаблоном файлу третьопробника. Проба, що
 її має, — та, що стоїть на третьому місці черги людини (`ProbeProjectRules.ProbeOrder`,
-`order == 3` у `IMemberProbeLine`), не прошитий id; рядки тримають `ProbeId` тієї проби, тож зміна
+`order == 3` у `IMemberProbeSequenceService`), не прошитий id; рядки тримають `ProbeId` тієї проби, тож зміна
 редакції не переносить їх на чужу пробу.
 
 - **Файл** (`ThirdProbeFile`, один на людину й пробу): ментори окремими полями (звʼязковий,
@@ -162,8 +162,8 @@ API віддає за старою адресою `/api/awards/images/{level}`, 
 (PUT), `third-probe/camp/certificate` (POST/DELETE), `projects` (POST), `projects/{key}`
 (PUT/DELETE), `projects/{spare}/swap/{main}`, `projects/{key}/approval|completion` (PUT/DELETE),
 `projects/{key}/images`. Читання — `ProbeProgress:Read` на людину; писати може сама людина й той,
-хто має `SignProbe` (`IProbesAndBadgesAccess`). Кожен запис відповідає всією вкладкою
-(`IThirdProbeReader`), тож клієнти не складають її з частин.
+хто має `SignProbe` (`IProbesAndBadgesAccessService`). Кожен запис відповідає всією вкладкою
+(`IThirdProbeService`), тож клієнти не складають її з частин.
 
 ### Для інструменту референта
 
@@ -196,8 +196,8 @@ PNG/JPEG/WebP); декодер бере лише картинку до 40 Мп (
 Файли живуть, поки їх називає рядок: `ProbeProjectImage` для зображень, колонка
 `CampCertificateBlobName` для посвідки. Збереження тексту видаляє зображення, яких він більше не
 показує; видалення проєкту чи заміна посвідки — їхні блоби. Теки `probe-project-images` і
-`third-probe-certificates` входять у `BlobUploadFolderNames.ScenarioFolders`, а
-`ProbeProjectImageReferenceReader` віддає `OrphanPhotoCleanupBackgroundService` усі блоби з рядків, тож
+`third-probe-certificates` входять у `BlobRules.ScenarioFolders`, а
+`ProbeProjectImageReferenceService` віддає `OrphanPhotoCleanupBackgroundService` усі блоби з рядків, тож
 завантажене й покинуте прибирається само. Видалення людини прибирає її третю пробу через
 `ProgressCleanupEventHandler`. Журнал дій: `Probe.Project*`, `Probe.ProjectsSwapped`,
 `Probe.FileEdited`, `Probe.Reflection*`, `Probe.StagesChanged`, `Probe.Certificate*`.

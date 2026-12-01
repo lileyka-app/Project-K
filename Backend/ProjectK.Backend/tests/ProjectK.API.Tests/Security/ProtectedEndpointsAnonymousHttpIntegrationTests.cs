@@ -3,13 +3,11 @@ using System.Text;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using ProjectK.API.Authorization;
 using ProjectK.API.Controllers.IdentityModule;
+using ProjectK.API.Security;
 
 namespace ProjectK.API.Tests.Security;
 

@@ -1,40 +1,27 @@
-using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
-using Moq;
-using ProjectK.BusinessLogic.Modules.AgendaModule.Events;
+using ProjectK.BusinessLogic.Modules.AgendaModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.BusinessLogic.Services.Events;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.NotificationsModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.IdentityModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Options.NotificationsModule;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
@@ -63,40 +50,39 @@ public class CalendarFeedTests
         IsKurinSchedule = true
     };
 
-    private readonly Mock<ICalendarFeedStore> _feeds = new();
-    private readonly Mock<IOfficeDirectory> _offices = new();
+    private readonly Mock<ICalendarFeedService> _feeds = new();
+    private readonly Mock<IKurinModule> _offices = new();
     private readonly List<AgendaItem> _items = [];
-    private CalendarFeed _feed = new() { UserId = User, TokenHash = SecretHashRules.Sha256Hex(Token) };
+    private CalendarFeed _feed = new() { UserId = User, TokenHash = SecretRules.Sha256Hex(Token) };
     private OnboardingStatus _status = OnboardingStatus.Active;
 
     public CalendarFeedTests()
     {
-        _feeds.Setup(f => f.FindByTokenHashAsync(SecretHashRules.Sha256Hex(Token), It.IsAny<CancellationToken>())).ReturnsAsync(() => _feed);
+        _feeds.Setup(f => f.FindByTokenHashAsync(SecretRules.Sha256Hex(Token), It.IsAny<CancellationToken>())).ReturnsAsync(() => _feed);
         _offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([]);
     }
 
     private void AsZvyazkovyi() =>
         _offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new MemberOffice(LeadershipType.KV, LeadershipRole.Zvyazkovyi)]);
+            .ReturnsAsync([new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi)]);
 
     private RenderCalendarFeedQueryHandler Handler()
     {
         var currentUser = new Mock<ICurrentUserContext>();
-        var memberships = new Mock<IMembershipDirectory>();
-        memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(
-            [new MembershipRecord(Guid.NewGuid(), Kurin, 12, KurinBranch.UPYu, null, Sokoly, "Соколи", MembershipKind.Youth, DateTime.UtcNow, null)]);
-        var members = new Mock<IMemberDirectory>();
+        _offices.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(
+            [new MembershipDto(Guid.NewGuid(), Kurin, 12, Ulad.UPYu, null, Sokoly, "Соколи", MembershipKind.Youth, DateTime.UtcNow, null)]);
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(Person, User, "Оксана", "Паливода", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));
         var scopeReader = ScopeFacts.Repository();
         scopeReader.Setup(r => r.GetLedGroupSourcesAsync(User, Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(ScopeFacts.Leading([]));
 
         var leaderships = new Mock<ILeadershipRepository>();
         leaderships.Setup(l => l.GetActiveLeadershipKeysForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var agenda = new Mock<IAgendaItemRepository>();
-        agenda.Setup(a => a.GetForViewerAsync(It.IsAny<AgendaViewerScope>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), true,
+        agenda.Setup(a => a.GetForViewerAsync(It.IsAny<AgendaViewerScopeModel>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), true,
                 It.IsAny<AgendaItemKind?>(), It.IsAny<CancellationToken>(), false, It.IsAny<bool>()))
-            .ReturnsAsync((AgendaViewerScope _, DateTime? _, DateTime? _, bool _, AgendaItemKind? kind, CancellationToken _, bool _, bool _) =>
+            .ReturnsAsync((AgendaViewerScopeModel _, DateTime? _, DateTime? _, bool _, AgendaItemKind? kind, CancellationToken _, bool _, bool _) =>
                 _items.Where(i => kind is null || i.Kind == kind).ToList());
         var categories = new Mock<IAgendaCategoryRepository>();
         categories.Setup(c => c.GetForKurinAsync(Kurin, true, It.IsAny<CancellationToken>())).ReturnsAsync([Skhodyny]);
@@ -114,14 +100,14 @@ public class CalendarFeedTests
         unitOfWork.SetupGet(u => u.Groups).Returns(groups.Object);
         unitOfWork.SetupGet(u => u.AgendaResponses).Returns(responses.Object);
 
-        var scopes = new AgendaViewerDirectory(new CurrentMember(currentUser.Object, members.Object, memberships.Object), memberships.Object, members.Object, _offices.Object, Mock.Of<IKurinTagDirectory>(), ScopeFacts.Reader(scopeReader.Object));
+        var scopes = new AgendaViewerService(new CurrentMemberService(currentUser.Object, members.Object, _offices.Object), _offices.Object, members.Object, ScopeFacts.Door(scopeReader.Object));
 
         var userManager = new Mock<UserManager<AppUser>>(new Mock<IUserStore<AppUser>>().Object, null!, null!, null!, null!, null!, null!, null!, null!);
         userManager.Setup(m => m.FindByIdAsync(User.ToString())).ReturnsAsync(() => new AppUser { Id = User, OnboardingStatus = _status });
 
         return new RenderCalendarFeedQueryHandler(
-            _feeds.Object, userManager.Object, scopes, new AgendaDirectory(unitOfWork.Object, memberships.Object, new OfficeDirectory(unitOfWork.Object), KurinDirectories.TagsOver(unitOfWork.Object)), KurinDirectories.Over(unitOfWork.Object),
-            new Mock<IKraiProfileDirectory>().Object, new FixedTimeProvider(Now),
+            _feeds.Object, userManager.Object, scopes, Agendas.Reads(unitOfWork.Object, _offices.Object), KurinDirectories.Over(unitOfWork.Object, _offices.Object),
+            new Mock<IKraiModule>().Object, new FixedTimeProvider(Now),
             Options.Create(new EmailOptions { BaseUrl = "https://lileyka.app" }));
     }
 
@@ -190,7 +176,7 @@ public class CalendarFeedTests
 
         Summaries(await Render()).Should().BeEmpty();
 
-        _feed = new CalendarFeed { UserId = User, TokenHash = SecretHashRules.Sha256Hex(Token), IncludeSchedules = true };
+        _feed = new CalendarFeed { UserId = User, TokenHash = SecretRules.Sha256Hex(Token), IncludeSchedules = true };
         Summaries(await Render()).Should().Equal("Кельти · Сходини");
     }
 
@@ -216,7 +202,7 @@ public class CalendarFeedTests
         _feed = new CalendarFeed
         {
             UserId = User,
-            TokenHash = SecretHashRules.Sha256Hex(Token),
+            TokenHash = SecretRules.Sha256Hex(Token),
             RevokedAtUtc = Now.UtcDateTime.AddDays(-2),
             RevokedReason = CalendarFeedRevokeReason.SecurityChange
         };
@@ -239,21 +225,21 @@ public class CalendarFeedTests
     [Fact]
     public async Task ASecurityChange_RevokesTheLink_AndTellsThePerson()
     {
-        var notifications = new Mock<INotificationService>();
+        var notifications = new Mock<INotificationsModule>();
         _feeds.Setup(f => f.RevokeActiveAsync(User, CalendarFeedRevokeReason.SecurityChange, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var handler = new AccountSessionsEndedEventHandler(_feeds.Object, notifications.Object);
 
         await handler.Handle(new DomainEventNotification<AccountSessionsEnded>(new AccountSessionsEnded(User, SessionEndReason.SecurityChange)), CancellationToken.None);
 
         notifications.Verify(n => n.NotifyAsync(
-            It.Is<NotificationRequest>(r => r.RecipientUserKey == User && r.Type == AppNotificationType.CalendarFeedRevoked && r.Route == CalendarFeedNames.SettingsRoute),
+            It.Is<NotificationRequest>(r => r.RecipientUserKey == User && r.Type == AppNotificationType.CalendarFeedRevoked && r.Route == AgendaLinkRules.SettingsRoute),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
     public async Task ASuspension_RevokesTheLinkAsSuspended()
     {
-        var handler = new AccountSessionsEndedEventHandler(_feeds.Object, new Mock<INotificationService>().Object);
+        var handler = new AccountSessionsEndedEventHandler(_feeds.Object, new Mock<INotificationsModule>().Object);
 
         await handler.Handle(new DomainEventNotification<AccountSessionsEnded>(new AccountSessionsEnded(User, SessionEndReason.Suspended)), CancellationToken.None);
 
@@ -263,7 +249,7 @@ public class CalendarFeedTests
     [Fact]
     public async Task EndingSessions_RevokesThemAndAnnouncesIt()
     {
-        var refreshTokens = new Mock<IRefreshTokenStore>();
+        var refreshTokens = new Mock<ISessionService>();
         var events = new Mock<IDomainEventPublisher>();
 
         await Revocations.Of(refreshTokens.Object, events.Object).RevokeRefreshTokenAsync(new AppUser { Id = User });
@@ -275,7 +261,7 @@ public class CalendarFeedTests
     [Fact]
     public async Task ASecurityChange_WithoutALink_NotifiesNobody()
     {
-        var notifications = new Mock<INotificationService>();
+        var notifications = new Mock<INotificationsModule>();
         var handler = new AccountSessionsEndedEventHandler(_feeds.Object, notifications.Object);
 
         await handler.Handle(new DomainEventNotification<AccountSessionsEnded>(new AccountSessionsEnded(User, SessionEndReason.SecurityChange)), CancellationToken.None);

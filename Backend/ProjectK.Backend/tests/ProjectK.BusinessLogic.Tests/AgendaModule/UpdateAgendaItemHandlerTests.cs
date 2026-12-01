@@ -1,32 +1,22 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AgendaModule.Requests;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.AgendaModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.AgendaModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
 public class UpdateAgendaItemHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uow = new();
-    private readonly Mock<IMembershipDirectory> _people = new();
-    private readonly Mock<IAgendaAccess> _access = new();
+    private readonly Mock<IKurinModule> _people = new();
+    private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<IAgendaItemRepository> _agendaRepo = new();
@@ -40,20 +30,20 @@ public class UpdateAgendaItemHandlerTests
     public UpdateAgendaItemHandlerTests()
     {
         _uow.Setup(u => u.AgendaItems).Returns(_agendaRepo.Object);
-        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPerson>());
-        _people.Setup(r => r.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<KurinPerson>());
+        _people.Setup(r => r.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<KurinMemberModel>());
+        _people.Setup(r => r.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<KurinMemberModel>());
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
         _access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaViewerContext(_kurinKey, Guid.NewGuid(), null, null, Array.Empty<Guid>(), Array.Empty<Guid>(), true, true));
-        _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetInput>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(new AgendaViewerContextModel(_kurinKey, Guid.NewGuid(), null, null, Array.Empty<Guid>(), Array.Empty<Guid>(), true, true));
+        _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetAllAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(_groups);
         _uow.Setup(u => u.Groups).Returns(groups.Object);
         _journal = new JournalRecorder(_currentUser.Object);
-        _handler = new UpdateAgendaItemCommandHandler(_uow.Object, _people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, _events.Object, _journal.Audit);
+        _handler = new UpdateAgendaItemCommandHandler(_uow.Object, _access.Object, _currentUser.Object, _events.Object, _journal.Audit, new AgendaNameService(_uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), null!), new AgendaRosterService(KurinDirectories.Reads(_uow.Object, _people.Object)));
     }
 
     [Fact]
@@ -108,7 +98,7 @@ public class UpdateAgendaItemHandlerTests
             Title = "Табір",
             StartUtc = item.StartUtc,
             EndUtc = new DateTime(2026, 8, 14, 0, 0, 0, DateTimeKind.Utc),
-            Targets = new List<AgendaTargetInput> { new() { TargetType = AgendaTargetType.Kurin, TargetKey = _kurinKey } }
+            Targets = new List<AgendaTargetRequest> { new() { TargetType = AgendaTargetType.Kurin, TargetKey = _kurinKey } }
         };
 
         var result = await _handler.Handle(request, default);
@@ -123,10 +113,10 @@ public class UpdateAgendaItemHandlerTests
 
         // Measured against the item as it was before the request was written over it: only the end moved.
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Agenda.Changed);
+        entry.Action.Should().Be(JournalActionRules.Agenda.Changed);
         entry.SubjectKey.Should().Be(item.AgendaItemKey);
         entry.KurinKey.Should().Be(_kurinKey);
-        entry.Changes.Should().Equal(new AuditChange("end", null, "2026-08-14"));
+        entry.Changes.Should().Equal(new JournalChangeDto("end", null, "2026-08-14"));
     }
 
     [Fact]
@@ -152,7 +142,7 @@ public class UpdateAgendaItemHandlerTests
             AgendaItemKey = item.AgendaItemKey,
             Kind = AgendaItemKind.Task,
             Title = "Задача",
-            Targets = new List<AgendaTargetInput>
+            Targets = new List<AgendaTargetRequest>
             {
                 new() { TargetType = AgendaTargetType.Kurin, TargetKey = _kurinKey },
                 new() { TargetType = AgendaTargetType.Member, TargetKey = newMember }
@@ -170,7 +160,7 @@ public class UpdateAgendaItemHandlerTests
 
         // Someone the directory cannot name still shows up as a person.
         _journal.Entries.Single().Changes.Should().Equal(
-            new AuditChange("targets", "Весь курінь, Соколи", "Весь курінь, Людина"));
+            new JournalChangeDto("targets", "Весь курінь, Соколи", "Весь курінь, Людина"));
     }
 
     // Switching «кожному окремо» to a shared mode after someone moved their part would silently drop it.
@@ -266,8 +256,8 @@ public class UpdateAgendaItemHandlerTests
     [Fact]
     public async Task Handle_ChecksOnlyTheTargetsItAdds()
     {
-        var kept = new AgendaTargetInput { TargetType = AgendaTargetType.Kurin, TargetKey = _kurinKey };
-        var added = new AgendaTargetInput { TargetType = AgendaTargetType.Member, TargetKey = Guid.NewGuid() };
+        var kept = new AgendaTargetRequest { TargetType = AgendaTargetType.Kurin, TargetKey = _kurinKey };
+        var added = new AgendaTargetRequest { TargetType = AgendaTargetType.Member, TargetKey = Guid.NewGuid() };
         var item = new AgendaItem
         {
             AgendaItemKey = Guid.NewGuid(),
@@ -277,8 +267,8 @@ public class UpdateAgendaItemHandlerTests
             Assignments = new List<AgendaAssignment> { new() { TargetType = AgendaTargetType.Kurin, TargetKey = _kurinKey } }
         };
         _agendaRepo.Setup(r => r.GetByKeyWithAssignmentsAsync(item.AgendaItemKey, It.IsAny<CancellationToken>())).ReturnsAsync(item);
-        _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetInput>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("The kurin's policy does not give AssignKurin."));
+        _access.Setup(a => a.AuthorizeTargetAsync(It.IsAny<AgendaTargetRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("The kurin's policy does not give AssignKurin."));
 
         var retitled = await _handler.Handle(new UpdateAgendaItemCommand
         {

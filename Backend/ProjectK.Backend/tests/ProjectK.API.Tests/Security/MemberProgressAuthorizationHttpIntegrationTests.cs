@@ -1,32 +1,23 @@
 using System.Net;
-using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
-using MediatR;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Moq;
-using ProjectK.API.Authorization;
 using ProjectK.API.Controllers.ProbesAndBadgesModule;
 using ProjectK.API.Hosting;
-using ProjectK.API.Tests.TestHelpers;
+using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -223,7 +214,7 @@ public class MemberProgressAuthorizationHttpIntegrationTests
             var scopeReader = ScopeFacts.Repository();
             scopeReader
                 .Setup(x => x.GetScopeAsync(ResourceType.Member, targetMemberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ResourceScope(targetMemberKurinKey, targetMemberGroupKey, Guid.NewGuid()));
+                .ReturnsAsync(new ResourceScopeModel(targetMemberKurinKey, targetMemberGroupKey, Guid.NewGuid()));
 
             scopeReader
                 .Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -260,12 +251,14 @@ public class MemberProgressAuthorizationHttpIntegrationTests
 
             builder.Services.AddScoped(_ => Mock.Of<ProjectK.Common.Contracts.Shared.IUnitOfWork>(u => u.ResourceScopes == scopeReader.Object));
             builder.Services.AddSingleton(mediator.Object);
-            builder.Services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
+            builder.Services.AddScoped<ICurrentUserContext, CurrentUserContextService>();
             builder.Services.AddScoped<IResourceAccessService, ResourceAccessService>();
-            builder.Services.AddScoped<ICurrentPermissions, CurrentPermissions>();
-            builder.Services.AddSingleton<IKurinAccessPolicyReader>(new FixedKurinAccessPolicyProvider());
+            builder.Services.AddScoped<ICurrentPermissionsService, CurrentPermissionsService>();
+            builder.Services.AddSingleton<IKurinAccessPolicyService>(new FixedKurinAccessPolicyProvider());
+            builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
+            builder.Services.AddScoped(typeof(Lazy<>), typeof(ProjectK.BusinessLogic.Shared.Services.LazyService<>));
             builder.Services.AddMemoryCache();
-            builder.Services.AddSingleton<IBackendCache, MemoryBackendCache>();
+            builder.Services.AddSingleton<IBackendCacheService, MemoryBackendCacheService>();
 
             builder.Services.AddControllers()
                 .AddApplicationPart(typeof(MemberProgressController).Assembly);

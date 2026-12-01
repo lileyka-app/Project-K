@@ -1,15 +1,8 @@
 using Microsoft.AspNetCore.Identity;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.KurinScope;
@@ -19,7 +12,7 @@ public class SetKurinScopeCommandHandlerTests
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
     private readonly Mock<IKurinRepository> _kurinsMock = new();
     private readonly Mock<ILoginResponseService> _loginResponseFactoryMock = new();
-    private readonly Mock<IMembershipDirectory> _membershipsMock = new();
+    private readonly Mock<IKurinModule> _membershipsMock = new();
     private readonly SetKurinScopeCommandHandler _handler;
 
     public SetKurinScopeCommandHandlerTests()
@@ -53,8 +46,8 @@ public class SetKurinScopeCommandHandlerTests
         };
 
         _userManagerMock.Setup(x => x.FindByIdAsync(user.Id.ToString())).ReturnsAsync(user);
-        _userManagerMock.Setup(x => x.IsInRoleAsync(user, SystemRoleNames.Admin))
-            .ReturnsAsync(roles.Contains(SystemRoleNames.Admin));
+        _userManagerMock.Setup(x => x.IsInRoleAsync(user, SystemRoleRules.Admin))
+            .ReturnsAsync(roles.Contains(SystemRoleRules.Admin));
         _userManagerMock.Setup(x => x.UpdateAsync(user)).ReturnsAsync(IdentityResult.Success);
 
         return user;
@@ -90,7 +83,7 @@ public class SetKurinScopeCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldLetAnyoneIntoAKurinTheyBelongTo()
     {
-        var user = ArrangeUser(SystemRoleNames.Member);
+        var user = ArrangeUser(SystemRoleRules.Member);
         var kurinKey = Guid.NewGuid();
         _kurinsMock.Setup(x => x.GetByKeyAsync(kurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Kurin(12) { KurinKey = kurinKey });
@@ -107,7 +100,7 @@ public class SetKurinScopeCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldForbid_AKurinTheyDoNotBelongTo()
     {
-        var user = ArrangeUser(SystemRoleNames.Member);
+        var user = ArrangeUser(SystemRoleRules.Member);
         var theirKurin = Guid.NewGuid();
         var someoneElses = Guid.NewGuid();
         _kurinsMock.Setup(x => x.GetByKeyAsync(someoneElses, It.IsAny<CancellationToken>()))
@@ -127,7 +120,7 @@ public class SetKurinScopeCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldForbidStandingOutsideEveryKurin_UnlessAdmin()
     {
-        var user = ArrangeUser(SystemRoleNames.Member);
+        var user = ArrangeUser(SystemRoleRules.Member);
 
         var result = await _handler.Handle(new SetKurinScopeCommand(user.Id, null), CancellationToken.None);
 

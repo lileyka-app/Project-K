@@ -1,10 +1,7 @@
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
-
 namespace ProjectK.BusinessLogic.Modules.ScoreModule;
 
 /// <summary>The codes a score request fails with; the client picks its wording by them.</summary>
-public static class ScoreErrors
+internal static class ScoreErrors
 {
     /// <summary>The caller does not act in this kurin, or may not score or manage here.</summary>
     public const string Forbidden = "Forbidden";
@@ -24,18 +21,15 @@ public static class ScoreErrors
     /// <summary>Someone is marked present at the occurrence, so it took place.</summary>
     public const string OccurrenceHasAttendance = "OccurrenceHasAttendance";
 
-    /// <summary>The occurrence in the route is not an ISO 8601 UTC instant.</summary>
-    public const string BadOccurrence = "BadOccurrence";
-
     public static ServiceResult<T> Refused<T>() =>
         ServiceResult<T>.Failure(ResultType.Forbidden, Forbidden, "You do not have access to this resource.");
 
     public static ServiceResult<T> NotFound<T>(string what) =>
-        ServiceResult<T>.Failure(ResultType.NotFound, ScoreNotFound, what);
+        ServiceResult.NotFound(ScoreNotFound, what);
 
     /// <summary>The account stands behind no member record, so there is no «me» to read.</summary>
     public const string NotAMember = "NotAMember";
 
-    public static ServiceResult<T> NoMember<T>() =>
-        ServiceResult<T>.Failure(ResultType.Forbidden, NotAMember, "The account has no member record.");
+    public static ServiceResult.Failure NoMember() =>
+        ServiceResult.Forbidden(NotAMember, "The account has no member record.");
 }

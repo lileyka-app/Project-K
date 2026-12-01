@@ -1,56 +1,54 @@
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Extensions;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.Shared;
+
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
-public sealed class MemberProfileVerificationService : IMemberProfileVerificationService
+internal interface IMemberProfileVerificationService
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
+    Task<ServiceResult<MemberDto>> VerifyAsync(Guid memberKey, string? note, CancellationToken cancellationToken);
+
+    Task<ServiceResult<MemberDto>> ResetAsync(Guid memberKey, CancellationToken cancellationToken);
+}
+
+internal sealed class MemberProfileVerificationService : IMemberProfileVerificationService
+{
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IBlobReadLinks _links;
-    private readonly IResourceScopeReader _scopeReader;
+    private readonly IBlobReadLinkService _links;
     private readonly IUnitOfWork _kurinData;
     private readonly IMembershipRepository _memberships;
-    private readonly IMemberFieldAccess _fieldAccess;
-    private readonly IKurinAudit _audit;
-    private readonly IOfficeDirectory _offices;
+    private readonly IIdentityModule _identity;
+    private readonly IJournalModule _audit;
+    private readonly IKurinModule _kurin;
 
     public MemberProfileVerificationService(
-        IMemberUnitOfWork unitOfWork,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
-        IBlobReadLinks links,
+        IBlobReadLinkService links,
         IUnitOfWork kurinData,
-        IMemberFieldAccess fieldAccess,
-        IKurinAudit audit,
-        IResourceScopeReader scopeReader,
-        IOfficeDirectory offices)
+        IIdentityModule fieldAccess,
+        IJournalModule audit,
+        IKurinModule offices)
     {
-        _offices = offices;
-        _fieldAccess = fieldAccess;
+        _kurin = offices;
+        _identity = fieldAccess;
         _audit = audit;
-        _unitOfWork = unitOfWork;
         _currentUserContext = currentUserContext;
         _events = events;
         _links = links;
-        _scopeReader = scopeReader;
         _kurinData = kurinData;
         _memberships = kurinData.Memberships;
     }
@@ -60,7 +58,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
         string? note,
         CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
+        var member = await _kurinData.Members.GetByKeyAsync(memberKey, cancellationToken);
         var (validation, groupKey) = await ValidateAsync(member, cancellationToken);
         if (validation is not null)
         {
@@ -75,7 +73,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
         member.UpdatedDate = DateTime.UtcNow;
 
         // Checking a profile again is an act of its own, so it is recorded even when it was already current.
-        await RecordAsync(AuditActionNames.Member.ProfileVerified, member, statusBefore, member.ProfileVerificationNote, cancellationToken);
+        await RecordAsync(JournalActionRules.Member.ProfileVerified, member, statusBefore, member.ProfileVerificationNote, cancellationToken);
 
         var result = await SaveAsync(member, groupKey, cancellationToken);
         if (result.Type == ResultType.Success)
@@ -90,7 +88,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
         Guid memberKey,
         CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
+        var member = await _kurinData.Members.GetByKeyAsync(memberKey, cancellationToken);
         var (validation, groupKey) = await ValidateAsync(member, cancellationToken);
         if (validation is not null)
         {
@@ -106,7 +104,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
 
         if (statusBefore != MemberProfileVerificationStatus.Unverified)
         {
-            await RecordAsync(AuditActionNames.Member.VerificationReset, member, statusBefore, null, cancellationToken);
+            await RecordAsync(JournalActionRules.Member.VerificationReset, member, statusBefore, null, cancellationToken);
         }
 
         return await SaveAsync(member, groupKey, cancellationToken);
@@ -183,7 +181,7 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
             return false;
         }
 
-        var ledGroups = await _scopeReader.GetLedGroupKeysAsync(
+        var ledGroups = await _identity.GetLedGroupKeysAsync(
             _currentUserContext.UserId.Value,
             _currentUserContext.KurinKey.Value,
             cancellationToken);
@@ -193,16 +191,16 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
 
     private async Task<ServiceResult<MemberDto>> SaveAsync(MemberEntity member, Guid? groupKey, CancellationToken cancellationToken)
     {
-        _unitOfWork.Members.Update(member, cancellationToken);
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        _kurinData.Members.Update(member, cancellationToken);
+        var changes = await _kurinData.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<MemberDto>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The verification could not be saved.");
+            return ServiceResult.InternalServerError(MemberErrors.MemberNotSaved, "The verification could not be saved.");
         }
 
-        var mask = await _fieldAccess.ForViewerAsync(cancellationToken);
-        var offices = await _offices.GetHeldByMemberAsync(member.MemberKey, cancellationToken);
-        return new ServiceResult<MemberDto>(ResultType.Success, member.ToDto(_links, offices).MaskFor(mask, groupKey));
+        var mask = await _identity.ForViewerAsync(cancellationToken);
+        var offices = await _kurin.GetHeldByMemberAsync(member.MemberKey, cancellationToken);
+        return member.ToDto(_links, offices).MaskFor(mask, groupKey);
     }
 
     private Task RecordAsync(
@@ -212,13 +210,13 @@ public sealed class MemberProfileVerificationService : IMemberProfileVerificatio
         string? note,
         CancellationToken cancellationToken) =>
         _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Member,
+            new KurinJournalEntryModel(
+                JournalArea.Member,
                 action,
                 member.MemberKey,
-                MemberTrail.LabelOf(member),
+                MemberJournalRules.LabelOf(member),
                 member.MemberKey,
-                AuditChangeRules.Of((MemberTrail.ProfileVerification, statusBefore, member.ProfileVerificationStatus)),
+                JournalChangeRules.Of((MemberJournalRules.ProfileVerification, statusBefore, member.ProfileVerificationStatus)),
                 note),
             cancellationToken);
 

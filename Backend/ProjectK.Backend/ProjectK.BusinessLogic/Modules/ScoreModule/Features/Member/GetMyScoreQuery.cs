@@ -1,15 +1,8 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.ScoreModule;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Member;
 
@@ -19,40 +12,34 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Member;
 /// </summary>
 public sealed record GetMyScoreQuery : IRequest<ServiceResult<IReadOnlyList<MyScoreDto>>>;
 
-public sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, ServiceResult<IReadOnlyList<MyScoreDto>>>
+internal sealed class GetMyScoreQueryHandler(
+    ICurrentMember me,
+    KurinScoreService books,
+    ICurrentUserContext currentUser,
+    IKurinModule kurins)
+    : IRequestHandler<GetMyScoreQuery, ServiceResult<IReadOnlyList<MyScoreDto>>>
 {
-    private readonly ICurrentMember _me;
-    private readonly ScoreBookReader _books;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IKurinDirectory _kurins;
-
-    public GetMyScoreQueryHandler(ICurrentMember me, ScoreBookReader books, ICurrentUserContext currentUser, IKurinDirectory kurins)
-    {
-        _kurins = kurins;
-        _me = me;
-        _books = books;
-        _currentUser = currentUser;
-    }
+    private readonly ICurrentMember _me = me;
 
     public async Task<ServiceResult<IReadOnlyList<MyScoreDto>>> Handle(GetMyScoreQuery request, CancellationToken cancellationToken)
     {
-        var me = await _me.ReadPersonAsync(cancellationToken);
+        var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
-            return ScoreErrors.NoMember<IReadOnlyList<MyScoreDto>>();
+            return ScoreErrors.NoMember();
         }
 
         var rows = new List<MyScoreDto>();
         foreach (var membership in me.Memberships.Where(m => m.Kind == MembershipKind.Youth && m.GroupKey.HasValue && me.HasYouthProgramIn(m)))
         {
             // Switched off, точкування keeps its records but shows nowhere.
-            if (!await _kurins.IsScoreEnabledAsync(membership.KurinKey, cancellationToken))
+            if (!await kurins.IsScoreEnabledAsync(membership.KurinKey, cancellationToken))
             {
                 continue;
             }
 
-            var book = await _books.OpenAsync(membership.KurinKey, cancellationToken);
-            if (book.ResolvePeriod(new ScorePeriodQuery()) is not { } resolved)
+            var book = await books.OpenAsync(membership.KurinKey, cancellationToken);
+            if (book.ResolvePeriod(new ScorePeriodRequest()) is not { } resolved)
             {
                 continue;
             }
@@ -60,11 +47,11 @@ public sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, Se
             var groupKey = membership.GroupKey!.Value;
             var table = book.Ledger.Groups(resolved.Period, book.GroupNames.Keys);
             var place = table.ToList().FindIndex(t => t.GroupKey == groupKey);
-            var mine = book.Ledger.People(resolved.Period).FirstOrDefault(p => p.MembershipKey == membership.MembershipKey);
+            var mine = book.Ledger.Members(resolved.Period).FirstOrDefault(p => p.MembershipKey == membership.MembershipKey);
 
             rows.Add(new MyScoreDto
             {
-                Kurin = MyKurinRefDto.Of(membership, _currentUser.KurinKey),
+                Kurin = MyKurinRefDto.Of(membership, currentUser.KurinKey),
                 GroupKey = groupKey,
                 GroupName = book.GroupName(groupKey),
                 PeriodLabel = resolved.Dto.Label,
@@ -77,6 +64,6 @@ public sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, Se
             });
         }
 
-        return new ServiceResult<IReadOnlyList<MyScoreDto>>(ResultType.Success, rows);
+        return rows;
     }
 }

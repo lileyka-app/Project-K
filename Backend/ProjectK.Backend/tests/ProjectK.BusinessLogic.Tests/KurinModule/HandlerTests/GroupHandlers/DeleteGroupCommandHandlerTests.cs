@@ -1,17 +1,10 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.GroupHandlers;
 
@@ -25,8 +18,8 @@ public class DeleteGroupHandlerTests
     private readonly Mock<IMembershipRepository> _membershipRepositoryMock = new();
     private readonly Mock<IMentorAssignmentRepository> _mentorRepositoryMock = new();
     private readonly Mock<IAgendaItemRepository> _agendaItemRepositoryMock = new();
-    private readonly Mock<IKurinAudit> _auditMock = new();
-    private readonly Mock<IDuesDirectory> _dues = new();
+    private readonly Mock<IJournalModule> _auditMock = new();
+    private readonly Mock<IDuesModule> _dues = new();
     private readonly DeleteGroupCommandHandler _handler;
 
     public DeleteGroupHandlerTests()
@@ -39,14 +32,14 @@ public class DeleteGroupHandlerTests
         _leadershipRepositoryMock
             .Setup(r => r.CloseForGroupAsync(It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
-        _dues.Setup(d => d.GroupBoxSettledAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _dues.Setup(d => d.IsGroupCashBoxSettledAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _mentorRepositoryMock
             .Setup(r => r.GetByGroupKeyAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
 
         _handler = new DeleteGroupCommandHandler(
             _unitOfWorkMock.Object,
-            Mock.Of<IBackendCache>(),
+            Mock.Of<IBackendCacheService>(),
             _auditMock.Object,
             new FixedTimeProvider(Now),
             _dues.Object,
@@ -71,7 +64,7 @@ public class DeleteGroupHandlerTests
         _groupRepositoryMock.Verify(r => r.Delete(It.IsAny<Group>(), It.IsAny<CancellationToken>()), Times.Never);
         _membershipRepositoryMock.Verify(r => r.DetachFromGroupAsync(groupKey, default), Times.Once);
         _auditMock.Verify(a => a.RecordAsync(
-            It.Is<AuditRecord>(record => record.Action == AuditActionNames.Archive.GroupDissolved && record.SubjectKey == groupKey),
+            It.Is<KurinJournalEntryModel>(record => record.Action == JournalActionRules.Archive.GroupDissolved && record.SubjectKey == groupKey),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -82,7 +75,7 @@ public class DeleteGroupHandlerTests
         var groupKey = Guid.NewGuid();
         var group = new Group("Alpha", Guid.NewGuid()) { GroupKey = groupKey };
         _groupRepositoryMock.Setup(r => r.GetByKeyAsync(groupKey, default)).ReturnsAsync(group);
-        _dues.Setup(d => d.GroupBoxSettledAsync(group.KurinKey, groupKey, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        _dues.Setup(d => d.IsGroupCashBoxSettledAsync(group.KurinKey, groupKey, It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
         var result = await _handler.Handle(new DeleteGroupCommand(groupKey), default);
 

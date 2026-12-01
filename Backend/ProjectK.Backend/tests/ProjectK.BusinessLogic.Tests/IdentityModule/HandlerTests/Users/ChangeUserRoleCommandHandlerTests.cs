@@ -1,13 +1,8 @@
-using FluentAssertions;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Users;
 
@@ -17,8 +12,8 @@ public class ChangeUserRoleCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
-    private readonly Mock<IActivityLogger> _activityLoggerMock;
-    private readonly Mock<IAccessChangeStore> _accessChanges = new();
+    private readonly Mock<IActivityLogService> _activityLoggerMock;
+    private readonly Mock<IAccessChangeService> _accessChanges = new();
     private readonly ChangeUserRoleCommandHandler _handler;
 
     public ChangeUserRoleCommandHandlerTests()
@@ -26,7 +21,7 @@ public class ChangeUserRoleCommandHandlerTests
         var store = new Mock<IUserStore<AppUser>>();
         _userManagerMock = new Mock<UserManager<AppUser>>(store.Object, null, null, null, null, null, null, null, null);
         _currentUserContextMock = new Mock<ICurrentUserContext>();
-        _activityLoggerMock = new Mock<IActivityLogger>();
+        _activityLoggerMock = new Mock<IActivityLogService>();
 
         _handler = new ChangeUserRoleCommandHandler(
             _userManagerMock.Object,

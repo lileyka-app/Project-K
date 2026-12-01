@@ -1,7 +1,5 @@
 using Microsoft.Extensions.Options;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.PhoneApp;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.NotificationsModule;
 
 namespace ProjectK.BusinessLogic.Tests.NotificationsModule.PhoneApp;

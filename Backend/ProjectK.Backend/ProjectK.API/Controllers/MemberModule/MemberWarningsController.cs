@@ -1,13 +1,5 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
-using ProjectK.API.Filters;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Dtos.MemberModule.Requests;
-using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.API.Controllers.MemberModule;
 
@@ -17,18 +9,9 @@ namespace ProjectK.API.Controllers.MemberModule;
 /// </summary>
 [ApiController]
 [Route("api/member/{memberKey:guid}/warnings")]
-public class MemberWarningsController : ControllerBase
+public class MemberWarningsController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MemberWarningsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
-    /// <summary>
-    /// Lists the warnings recorded against a member.
-    /// </summary>
+    /// <summary>Lists the warnings recorded against a member.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet]
     [ResourceAuthorize(ResourceType.MemberWarning, ResourceAction.Read, "route:memberKey", ResourceType.Member)]
@@ -36,13 +19,11 @@ public class MemberWarningsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetWarnings(Guid memberKey)
     {
-        var response = await _mediator.Send(new GetMemberWarningsQuery(memberKey));
+        var response = await mediator.Send(new GetMemberWarningsQuery(memberKey));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Records a warning.
-    /// </summary>
+    /// <summary>Records a warning.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost]
     [ResourceAuthorize(ResourceType.MemberWarning, ResourceAction.Create, "route:memberKey", ResourceType.Member)]
@@ -52,13 +33,11 @@ public class MemberWarningsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> AssignWarning(Guid memberKey, [FromBody] AssignMemberWarningRequest request)
     {
-        var response = await _mediator.Send(new AssignMemberWarningCommand(memberKey, request.Level));
+        var response = await mediator.Send(new AssignMemberWarningCommand(memberKey, request.Level));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Cancels a warning.
-    /// </summary>
+    /// <summary>Cancels a warning.</summary>
     /// <remarks>
     /// Cancelling rather than deleting: the record stays, so the history remains readable. Who may
     /// cancel depends on the warning — its issuer while they could still give it, or whoever the
@@ -73,7 +52,7 @@ public class MemberWarningsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CancelWarning(Guid memberKey, Guid warningKey)
     {
-        var response = await _mediator.Send(new CancelMemberWarningCommand(memberKey, warningKey));
+        var response = await mediator.Send(new CancelMemberWarningCommand(memberKey, warningKey));
         return response.ToActionResult(this);
     }
 }

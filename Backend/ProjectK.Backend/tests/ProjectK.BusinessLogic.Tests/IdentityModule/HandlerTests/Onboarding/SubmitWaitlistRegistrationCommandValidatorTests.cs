@@ -1,9 +1,7 @@
 using FluentValidation.TestHelper;
 using Microsoft.Extensions.Options;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Options.KurinModule;
 

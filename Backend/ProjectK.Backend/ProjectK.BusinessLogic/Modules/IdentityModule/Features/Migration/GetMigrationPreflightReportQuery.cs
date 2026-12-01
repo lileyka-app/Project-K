@@ -1,31 +1,20 @@
-using MediatR;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Migration;
 
 public sealed record GetMigrationPreflightReportQuery : IRequest<ServiceResult<MigrationPreflightReportDto>>;
 
-public sealed class GetMigrationPreflightReportQueryHandler : IRequestHandler<GetMigrationPreflightReportQuery, ServiceResult<MigrationPreflightReportDto>>
+internal sealed class GetMigrationPreflightReportQueryHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members)
+    : IRequestHandler<GetMigrationPreflightReportQuery, ServiceResult<MigrationPreflightReportDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
-
-    public GetMigrationPreflightReportQueryHandler(
-        IUnitOfWork unitOfWork,
-        IMemberDirectory members)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-    }
+    private readonly IMemberModule _members = members;
 
     public async Task<ServiceResult<MigrationPreflightReportDto>> Handle(GetMigrationPreflightReportQuery request, CancellationToken cancellationToken)
     {
         var members = (await _members.GetAllAsync(cancellationToken)).ToList();
-        var users = await _unitOfWork.Users.GetAllAsync(cancellationToken);
+        var users = await unitOfWork.Users.GetAllAsync(cancellationToken);
 
         // Identity keeps account addresses unique, so only members can share one.
         var duplicateEmails = members.GroupBy(m => m.Email.ToLowerInvariant())
@@ -56,6 +45,6 @@ public sealed class GetMigrationPreflightReportQueryHandler : IRequestHandler<Ge
             TotalMembers: members.Count,
             TotalUsers: users.Count);
 
-        return new ServiceResult<MigrationPreflightReportDto>(ResultType.Success, report);
+        return report;
     }
 }

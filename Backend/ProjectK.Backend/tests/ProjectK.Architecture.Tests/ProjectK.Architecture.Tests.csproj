@@ -36,4 +36,10 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Namespaces at least a fifth of this project's files need; a file adds only the rarer ones. -->
+    <Using Include="FluentAssertions" />
+    <Using Include="System.Text.RegularExpressions" />
+  </ItemGroup>
+
 </Project>

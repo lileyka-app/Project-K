@@ -1,14 +1,6 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
-using ProjectK.API.Filters;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Leadership;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Dtos.KurinModule.Requests;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.API.Controllers.KurinModule;
 
@@ -18,18 +10,9 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// </summary>
 [Route("api/leadership")]
 [ApiController]
-public class LeadershipController : ControllerBase
+public class LeadershipController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public LeadershipController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
-    /// <summary>
-    /// Returns the offices of one kurin or one group.
-    /// </summary>
+    /// <summary>Returns the offices of one kurin or one group.</summary>
     /// <remarks>
     /// The resource being checked comes from the route, since the same endpoint serves both.
     /// </remarks>
@@ -40,13 +23,11 @@ public class LeadershipController : ControllerBase
     public async Task<IActionResult> GetLeadershipByType(string leadershipType, Guid typeKey, CancellationToken cancellationToken)
     {
         var request = new GetLeadershipByTypeQuery(leadershipType, typeKey);
-        var response = await _mediator.Send(request, cancellationToken);
+        var response = await mediator.Send(request, cancellationToken);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns one office record.
-    /// </summary>
+    /// <summary>Returns one office record.</summary>
     /// <remarks>
     /// Gated by the resource check alone rather than by a management tier. Курінний may seat the
     /// offices below him, so requiring whole-kurin management to read made reading stricter than
@@ -60,13 +41,11 @@ public class LeadershipController : ControllerBase
     public async Task<IActionResult> GetLeadershipByKey(Guid leadershipKey)
     {
         var request = new GetLeadershipByKeyQuery(leadershipKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Seats a member in an office.
-    /// </summary>
+    /// <summary>Seats a member in an office.</summary>
     /// <remarks>
     /// The system role that decides access is derived from the office, so this call changes what that
     /// member may do everywhere.
@@ -78,13 +57,11 @@ public class LeadershipController : ControllerBase
     public async Task<IActionResult> CreateLeadership([FromBody] UpsertLeadershipRequest dto)
     {
         var request = new UpsertLeadershipCommand(dto);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Rewrites an office record, including who holds it.
-    /// </summary>
+    /// <summary>Rewrites an office record, including who holds it.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("{leadershipKey:guid}")]
     [ResourceAuthorize(ResourceType.Leadership, ResourceAction.Update, "route:leadershipKey")]
@@ -92,27 +69,23 @@ public class LeadershipController : ControllerBase
     public async Task<IActionResult> UpdateLeadership(Guid leadershipKey, [FromBody] UpsertLeadershipRequest dto)
     {
         var request = new UpsertLeadershipCommand(dto, leadershipKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns who has held an office over time.
-    /// </summary>
+    /// <summary>Returns who has held an office over time.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("histories/{leadershipKey:guid}")]
     [ResourceAuthorize(ResourceType.Leadership, ResourceAction.Read, "route:leadershipKey")]
-    [ProducesResponseType(typeof(IEnumerable<LeadershipHistoryMemberDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetLeadershipHistories(Guid leadershipKey)
+    [ProducesResponseType(typeof(IEnumerable<OfficeMemberDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetOffices(Guid leadershipKey)
     {
-        var request = new GetLeadershipHistoriesQuery(leadershipKey);
-        var response = await _mediator.Send(request);
+        var request = new GetOfficesQuery(leadershipKey);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Lists the members who sit in the kurin's governing body.
-    /// </summary>
+    /// <summary>Lists the members who sit in the kurin's governing body.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("~/api/kurin/{kurinKey:guid}/kv")]
     // Old address, kept for PWAs still on the previous build; drop in 1.5.
@@ -122,7 +95,7 @@ public class LeadershipController : ControllerBase
     public async Task<IActionResult> GetKurinKvMembers(Guid kurinKey)
     {
         var request = new GetKurinKvMembersQuery(kurinKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 }

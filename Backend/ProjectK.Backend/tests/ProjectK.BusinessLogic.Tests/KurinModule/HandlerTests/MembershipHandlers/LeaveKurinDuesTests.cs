@@ -1,17 +1,7 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MembershipHandlers;
@@ -24,7 +14,7 @@ public class LeaveKurinDuesTests
 {
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
-    private readonly Mock<IDuesDirectory> _dues = new();
+    private readonly Mock<IDuesModule> _dues = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
 
@@ -40,7 +30,7 @@ public class LeaveKurinDuesTests
 
         _unitOfWork.SetupGet(u => u.Memberships).Returns(_memberships.Object);
         _unitOfWork.SetupGet(u => u.Groups).Returns(Mock.Of<IGroupRepository>());
-        _unitOfWork.SetupGet(u => u.MembershipRequests).Returns(NoMembershipRequests.Repository());
+        _unitOfWork.SetupGet(u => u.MembershipTransfers).Returns(NoMembershipTransfers.Repository());
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
         _memberships.Setup(r => r.GetActiveAsync(_membership.MemberKey, _kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(_membership);
         _memberships.Setup(r => r.GetRecordsForMemberAsync(_membership.MemberKey, It.IsAny<CancellationToken>()))
@@ -51,11 +41,11 @@ public class LeaveKurinDuesTests
             ]);
     }
 
-    private static MembershipRecord Stretch(Guid key, Guid kurinKey, DateTime? leftAtUtc) =>
-        new(key, kurinKey, 1, KurinBranch.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-3), leftAtUtc);
+    private static MembershipDto Stretch(Guid key, Guid kurinKey, DateTime? leftAtUtc) =>
+        new(key, kurinKey, 1, Ulad.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-3), leftAtUtc);
 
     private LeaveKurinCommandHandler Handler() =>
-        new(_unitOfWork.Object, Mock.Of<IAccessChangeStore>(), Mock.Of<IMemberDirectory>(), new MembershipMoves(_unitOfWork.Object, _journal.Audit, _events.Object, _dues.Object, TimeProvider.System), Mock.Of<ICurrentUserContext>());
+        new(_unitOfWork.Object, Mock.Of<IIdentityModule>(), Mock.Of<IMemberModule>(), new MembershipMoveService(_unitOfWork.Object, _journal.Audit, _events.Object, _dues.Object, TimeProvider.System, Mock.Of<IMemberModule>()), Mock.Of<ICurrentUserContext>());
 
     private void Owes(decimal amount) =>
         _dues.Setup(d => d.GetOwedAsync(_kurinKey, It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))

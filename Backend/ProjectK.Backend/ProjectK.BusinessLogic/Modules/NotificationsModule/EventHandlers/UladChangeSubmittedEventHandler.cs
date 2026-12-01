@@ -1,0 +1,58 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.Common.Contracts.NotificationsModule;
+using ProjectK.Common.Dtos.NotificationsModule;
+using ProjectK.Common.Entities.IdentityModule;
+using ProjectK.Common.Enums.NotificationsModule;
+using ProjectK.Common.Events.KurinModule;
+using ProjectK.Common.Rules.IdentityModule;
+
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
+
+/// <summary>
+/// Every administrator hears of a kurin's request to change its гілки twice, as of an application:
+/// the bell in the app and a letter. Neither may fail the request — it is saved, and the kurin is not
+/// the one to tell about a mail outage.
+/// </summary>
+internal sealed class UladChangeSubmittedEventHandler(
+    UserManager<AppUser> userManager,
+    INotificationService notifications,
+    IEmailService emailService,
+    ILogger<UladChangeSubmittedEventHandler> logger)
+    : INotificationHandler<DomainEventNotification<UladChangeSubmitted>>
+{
+    public async Task Handle(DomainEventNotification<UladChangeSubmitted> notification, CancellationToken cancellationToken)
+    {
+        var raised = notification.Event;
+        try
+        {
+            var admins = await userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
+
+            await notifications.NotifyManyAsync(
+                admins.Select(admin => new NotificationRequest
+                {
+                    RecipientUserKey = admin.Id,
+                    Type = AppNotificationType.KurinBranchRequestSubmitted,
+                    Title = "Запит на улади й числа",
+                    Body = $"{raised.Kurin} → {raised.Wanted}",
+                    EntityType = "KurinBranchRequest",
+                    EntityKey = raised.KurinBranchRequestKey,
+                    Route = "/waitlist",
+                    ActorUserKey = raised.ActorUserKey,
+                    DeduplicationKey = $"kurin-branch-request:{raised.KurinBranchRequestKey}:{admin.Id}"
+                }),
+                cancellationToken);
+
+            foreach (var admin in admins.Where(admin => !string.IsNullOrWhiteSpace(admin.Email)))
+            {
+                await emailService.SendUladChangeEmailAsync(admin.Email!, raised.Kurin, raised.Wanted, cancellationToken);
+            }
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(exception, "Kurin branch request {RequestKey} saved, but administrators could not be told", raised.KurinBranchRequestKey);
+        }
+    }
+}

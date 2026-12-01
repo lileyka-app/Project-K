@@ -1,29 +1,37 @@
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Entities.NotificationsModule;
+using ProjectK.Common.Enums.KurinModule;
+using ProjectK.Common.Models.IdentityModule;
+using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 
-public sealed class NotificationService : INotificationService
+internal interface INotificationService
+{
+    Task<AppNotificationDto?> NotifyAsync(NotificationRequest request, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<AppNotificationDto>> NotifyManyAsync(IEnumerable<NotificationRequest> requests, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<AppNotificationDto>> GetInboxAsync(NotificationListRequest query, CancellationToken cancellationToken = default);
+    Task<int> GetUnreadCountAsync(CancellationToken cancellationToken = default);
+    Task<AppNotificationDto?> MarkAsReadAsync(Guid notificationKey, CancellationToken cancellationToken = default);
+    Task<int> MarkAllAsReadAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>The accounts of the kurin's Звʼязкові: a request between kurins goes to them and nobody else.</summary>
+    Task<IReadOnlyCollection<Guid>> ZvyazkoviAsync(Guid kurinKey, CancellationToken cancellationToken);
+
+    /// <summary>The kurin as a notice names it.</summary>
+    Task<string> KurinNameAsync(Guid kurinKey, CancellationToken cancellationToken);
+}
+
+internal sealed class NotificationService(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUserContext,
+    IPushQueueService pushQueue)
+    : INotificationService
 {
     private const int DefaultTake = 50;
     private const int MaxTake = 100;
-
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IPushQueue _pushQueue;
-
-    public NotificationService(
-        IUnitOfWork unitOfWork,
-        ICurrentUserContext currentUserContext,
-        IPushQueue pushQueue)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUserContext = currentUserContext;
-        _pushQueue = pushQueue;
-    }
 
     public async Task<AppNotificationDto?> NotifyAsync(NotificationRequest request, CancellationToken cancellationToken = default)
     {
@@ -38,7 +46,7 @@ public sealed class NotificationService : INotificationService
         AppNotification? notification = null;
         if (!string.IsNullOrWhiteSpace(deduplicationKey))
         {
-            notification = await _unitOfWork.AppNotifications.GetUnreadByDeduplicationKeyAsync(
+            notification = await unitOfWork.AppNotifications.GetUnreadByDeduplicationKeyAsync(
                 request.RecipientUserKey,
                 deduplicationKey,
                 now,
@@ -55,12 +63,12 @@ public sealed class NotificationService : INotificationService
                 CreatedDate = now
             };
 
-            _unitOfWork.AppNotifications.Create(notification, cancellationToken);
+            unitOfWork.AppNotifications.Create(notification, cancellationToken);
         }
 
         ApplyRequest(notification, request, now, deduplicationKey);
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
             return null;
@@ -70,7 +78,7 @@ public sealed class NotificationService : INotificationService
         // Only a new entry reaches the phone: a repeat folded into an unread one must not buzz again.
         if (isNew)
         {
-            _pushQueue.Enqueue(saved);
+            pushQueue.Enqueue(saved);
         }
 
         return saved;
@@ -94,17 +102,17 @@ public sealed class NotificationService : INotificationService
     }
 
     public async Task<IReadOnlyList<AppNotificationDto>> GetInboxAsync(
-        NotificationQuery query,
+        NotificationListRequest query,
         CancellationToken cancellationToken = default)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return [];
         }
 
         var take = NormalizeTake(query.Take);
-        var notifications = await _unitOfWork.AppNotifications.GetInboxAsync(
-            _currentUserContext.UserId.Value,
+        var notifications = await unitOfWork.AppNotifications.GetInboxAsync(
+            currentUserContext.UserId.Value,
             query.UnreadOnly,
             take,
             DateTime.UtcNow,
@@ -115,26 +123,26 @@ public sealed class NotificationService : INotificationService
 
     public async Task<int> GetUnreadCountAsync(CancellationToken cancellationToken = default)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return 0;
         }
 
-        return await _unitOfWork.AppNotifications.GetUnreadCountAsync(
-            _currentUserContext.UserId.Value,
+        return await unitOfWork.AppNotifications.GetUnreadCountAsync(
+            currentUserContext.UserId.Value,
             DateTime.UtcNow,
             cancellationToken);
     }
 
     public async Task<AppNotificationDto?> MarkAsReadAsync(Guid notificationKey, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return null;
         }
 
-        var notification = await _unitOfWork.AppNotifications.GetByRecipientAndKeyAsync(
-            _currentUserContext.UserId.Value,
+        var notification = await unitOfWork.AppNotifications.GetByRecipientAndKeyAsync(
+            currentUserContext.UserId.Value,
             notificationKey,
             cancellationToken);
 
@@ -148,8 +156,8 @@ public sealed class NotificationService : INotificationService
             var now = DateTime.UtcNow;
             notification.ReadAtUtc = now;
             notification.UpdatedDate = now;
-            _unitOfWork.AppNotifications.Update(notification, cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            unitOfWork.AppNotifications.Update(notification, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         return notification.ToDto();
@@ -157,13 +165,13 @@ public sealed class NotificationService : INotificationService
 
     public async Task<int> MarkAllAsReadAsync(CancellationToken cancellationToken = default)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return 0;
         }
 
-        return await _unitOfWork.AppNotifications.MarkAllAsReadAsync(
-            _currentUserContext.UserId.Value,
+        return await unitOfWork.AppNotifications.MarkAllAsReadAsync(
+            currentUserContext.UserId.Value,
             DateTime.UtcNow,
             cancellationToken);
     }
@@ -216,5 +224,23 @@ public sealed class NotificationService : INotificationService
         return trimmed.Length <= maxLength
             ? trimmed
             : trimmed[..maxLength];
+    }
+
+    /// <summary>The accounts of the kurin's Звʼязкові.</summary>
+    public async Task<IReadOnlyCollection<Guid>> ZvyazkoviAsync(Guid kurinKey, CancellationToken cancellationToken)
+    {
+        var office = new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi);
+        return (await unitOfWork.Leaderships.GetOfficeHoldersAsync(kurinKey, LeadershipType.KV, cancellationToken))
+            .Where(holder => holder.UserKey.HasValue && holder.Office == office)
+            .Select(holder => holder.UserKey!.Value)
+            .Distinct()
+            .ToList();
+    }
+
+    /// <summary>The kurin as a notice names it.</summary>
+    public async Task<string> KurinNameAsync(Guid kurinKey, CancellationToken cancellationToken)
+    {
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
+        return kurin is null ? "інший курінь" : KurinUladRules.InText(kurin);
     }
 }

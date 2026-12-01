@@ -28,10 +28,10 @@ sidebar:
 - `POST /refresh` · `POST /logout` — оновлення й завершення сесії. Сесія — рядок у
   `UserRefreshTokens`; вхід додає рядок, вихід завершує один, зміна пароля чи MFA завершує всі.
   Вихід не чіпає `mfaTrust`. Зміни акаунта — новий пароль, підтверджена пошта,
-  призупинення — обривають усі сесії ще до відповіді (`RefreshTokenInvalidation`), а подія
+  призупинення — обривають усі сесії ще до відповіді (`RefreshTokenInvalidationService`), а подія
   `AccountSessionsEnded` вимикає й посилання на календар.
   Рефреш наново читає діловодства з бази й поруч із токенами віддає
-  `access` — `{ isAdmin, roles, permissions, kurinKey }` (`IAccessSnapshotFactory`, те саме, що й при
+  `access` — `{ isAdmin, roles, permissions, kurinKey }` (`IPermissionService.CreateSnapshotAsync`, те саме, що й при
   вході), тож нові права доходять без перезаходу.
 - `POST /kurin-scope` — вибір активного куреня; токен доступу несе ролі саме для нього.
   `GET /kurin-scope/options` — з яких куренів можна обирати (усі активні членства).
@@ -61,17 +61,17 @@ sidebar:
   надсилає нове запрошення, якщо акаунт ще не активований.
 
 Листи йдуть через `IEmailService` — див. [Пошта](/dev/guides/email/). Сутності: `WaitlistEntry`,
-`Invitation`.
+`AccountInvitation`.
 
 ## MFA
 
 TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → `POST /mfa/recovery-codes`
 (резервні коди, за поточним паролем). `GET /mfa/status` каже, чи увімкнено і чи вимагається.
 
-**Примус для проводу:** `PrivilegedMfaEnforcementMiddleware` + `IMfaEnforcementReader` вимагають
+**Примус для проводу:** `PrivilegedMfaEnforcementMiddleware` + `IIdentityModule.IsPrivilegedMfaRequiredAsync` вимагають
 другий фактор для адміністратора і Звʼязкового на `Production` і `Staging`; `Security:EnforcePrivilegedMFA`
 керує цим на self-host. Ключ `E2E:BypassPrivilegedMfa` читається лише на тестових тирах. Гейт не ходить
-у базу: access-токен несе клейм `amr` (`mfa` / `pwd`, `AccessTokenClaimNames`), записаний при видачі —
+у базу: access-токен несе клейм `amr` (`mfa` / `pwd`, `AccessTokenClaimRules`), записаний при видачі —
 `login`, `refresh`, активація. Увімкнення MFA (`mfa/enable`) обриває всі сесії й одразу віддає нову
 (`Tokens` у відповіді + cookie), тож старий токен «лише пароль» не доживає до відмови; вимкнення теж
 обриває всі сесії, і токен без другого фактора живе щонайбільше `Jwt:ExpiresInMinutes`. Фронтенд:
@@ -82,10 +82,10 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 - `[Authorize(Policy = …)]` — грубі політики (`RequireUser`, `RequireAdmin`, `RequireKurinManagement`…).
 - `[ResourceAuthorize(ResourceType, ResourceAction, "route:key")]` — дозвіл на конкретний ресурс:
   `RolePermissionRules` перекладає ролі з діловодств у дозволи зі скоупом (`KurinWide`, `OwnGroups`, `Own`),
-  а `AccessContextResolver` визначає, в якому курені людина стоїть і які діловодства тримає.
+  а `AccessContextService` визначає, в якому курені людина стоїть і які діловодства тримає.
 - Рішення приймає `ResourceAccessService` — одна точка на весь бекенд. Чи досягає дозвіл ресурсу
   (весь курінь, свої гуртки, свій запис), рахує `ResourceScopeService`; «своє ніхто не підписує» —
-  `SignOffRules`; закритий юнацький запис старшого — `SeniorYouthRecordService`.
+  `SignOffRules`; закритий юнацький запис старшого — теж `ResourceScopeService`.
 - Активне закріплення впорядника за гуртком (`MentorAssignment`) трактується як діловодство впорядника
   в КВ. Правило сказано раз — `MentorOfficeRules`; `LeadershipRepository` віддає лише тих, хто сидить
   в офісі, а впорядника до них додає воно.
@@ -102,7 +102,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 замовчуванням у `Kurin.AccessPolicy`.
 
 - Дозволи людини = статична частина `RolePermissionRules` + гранти політики її куреня
-  (`IPermissionResolver`, у межах запиту — `ICurrentPermissions`). Політика кешується на хвилину й
+  (`IPermissionService`, у межах запиту — `ICurrentPermissionsService`). Політика кешується на хвилину й
   скидається при збереженні, тож сервер застосовує її з наступного ж запиту.
 - Рівні перевіряє обробник (`KurinCapabilityRules.GiveWarning(level)`, `ConfirmAward(level)`), решту —
   `IResourceAccessService.CheckCapabilityAsync`.
@@ -111,12 +111,12 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
   звідси, а не з назв ролей.
 - Звʼязковий і адміністратор закріплені на повний доступ; сервер відхиляє політику, що це міняє
   (400 `AccessPolicyInvalid`). Так само відхиляється значення, якого рядок не пропонує
-  (`CapabilityDescriptor.Reaches`): `AssignKurin` буває лише «—» або «Увесь курінь».
+  (`CapabilityDescriptorModel.Reaches`): `AssignKurin` буває лише «—» або «Увесь курінь».
 - **Події й задачі.** Кому призначати — чотири рядки на одну пару `AgendaItem:Create`:
   `AssignKurin`, `AssignGroups`, `AssignMembers`, `AssignProvid` (провід гуртка — за його гуртком,
-  провід куреня й КВ — лише за «Увесь курінь»). `IAgendaAccess.AuthorizeTargetAsync` перевіряє
+  провід куреня й КВ — лише за «Увесь курінь»). `IAgendaAccessService.AuthorizeTargetAsync` перевіряє
   кожну ціль через `CheckCapabilityAsync` у створенні й при додаванні цілі в редагуванні; дерево
-  `GET api/agenda/{kurinKey}/assign-targets` будує ті самі рішення з `GetAssignReachAsync` і
+  `GET api/agenda/{kurinKey}/assign-targets` будує ті самі рішення з `GetAssignScopeAsync` і
   позначає кожну ціль (`canTarget` і в людей). Грубої політики за ролями тут нема (`RequireUser`):
   хто не має жодного з чотирьох — 403 `AgendaAuthorForbidden`, а клієнтський
   `AgendaItem:Create:*` приходить із політики, тож кнопки «Нова подія/задача» зникають самі.
@@ -125,7 +125,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 
 Токен доступу несе ролі на момент видачі (`iat`). Коли людині призначають чи знімають офіс або
 впорядництво, змінюють членство, роль адміністратора чи політику куреня, сервер позначає це в
-`IAccessChangeStore`, і `AccessStaleHeaderMiddleware` додає до відповіді на старий токен
+`IAccessChangeService`, і `AccessStaleHeaderMiddleware` додає до відповіді на старий токен
 `X-Access-Stale: 1`. Веб і телефон на цей заголовок тихо роблять рефреш і застосовують `access` —
 сайдбар і кнопки оновлюються без виходу. Позначки живуть у пам'яті процесу; на кількох інстансах
 запасні шляхи — рефреш після 403 `ResourceAccessDenied` (не частіше ніж раз на 30 с) і закінчення
@@ -155,7 +155,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 батьків і поля краю (`CardExtras`) — шість груп з `MemberDataFieldRules`. Хто бачить кожну, вирішує
 політика куреня (`See*`): нікому, свій гурток (гуртки, які людина веде, і її власний) чи увесь курінь.
 
-- Маска одна — `MemberFieldMask` з `IMemberFieldAccess.ForViewerAsync`. Її накладають картка
+- Маска одна — `MemberFieldMaskModel` з `IIdentityModule.ForViewerAsync`. Її накладають картка
   (`GetMemberByKeyQuery`), списки (`GetMembersQuery`, звідти й вивантаження реєстру), досьє,
   верифікація профілю й відповідь на збереження. Маскування в SQL немає.
 - Приховане приходить порожнім, а відповідь несе `hiddenData` (назви груп) і `birthday` (`MM-dd`) —
@@ -187,7 +187,7 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 ## Точкування й справи
 
 Маршрути точкування (`api/kurin/{key}/score/*`) пускає будь-кого з куреня, а хто що може
-всередині, вирішує обробник через `ScoreAccess` — для кожної людини й гуртка окремо.
+всередині, вирішує обробник через `ScoreAccessService` — для кожної людини й гуртка окремо.
 
 | Маршрут | Хто |
 |---|---|
@@ -199,11 +199,11 @@ TOTP. `GET /mfa/setup` (секрет і QR) → `POST /mfa/enable` (код) → 
 
 ## Журнал дій
 
-`KurinAuditEvent` — хто, що й коли змінив у курені. Обробник пише запис через
-`IKurinAudit.RecordAsync` перед власним `SaveChangesAsync`, тож запис і зміна комітяться разом. Дія —
-рядок з `AuditActionNames`, розділ — `AuditArea`; зміни — `AuditChangeRules` (лише змінене, особисті поля як
+`KurinJournalEntry` — хто, що й коли змінив у курені. Обробник пише запис через
+`IJournalModule.RecordAsync` перед власним `SaveChangesAsync`, тож запис і зміна комітяться разом. Дія —
+рядок з `JournalActionRules`, розділ — `JournalArea`; зміни — `JournalChangeRules` (лише змінене, особисті поля як
 «змінено» без значень). Історія на картці проби й вмілості читається з того ж журналу
-(`IAuditUnitOfWork.KurinJournal`). Строк — 365 днів, див. [зберігання](/dev/operations/data-retention/).
+(`IUnitOfWork.KurinJournal`). Строк — 365 днів, див. [зберігання](/dev/operations/data-retention/).
 
 ## Локальні дев-інструменти
 

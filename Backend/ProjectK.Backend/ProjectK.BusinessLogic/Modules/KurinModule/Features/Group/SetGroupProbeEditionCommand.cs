@@ -1,14 +1,11 @@
-using MediatR;
+using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
@@ -20,22 +17,15 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 /// <param name="Edition">Null or empty for the unnamed edition.</param>
 public sealed record SetGroupProbeEditionCommand(Guid GroupKey, string? Edition) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetGroupProbeEditionCommandHandler : IRequestHandler<SetGroupProbeEditionCommand, ServiceResult<Unit>>
+internal sealed class SetGroupProbeEditionCommandHandler(
+    IUnitOfWork unitOfWork,
+    IProbesCatalogService catalog,
+    IJournalModule audit)
+    : IRequestHandler<SetGroupProbeEditionCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesCatalog _catalog;
-    private readonly IKurinAudit _audit;
-
-    public SetGroupProbeEditionCommandHandler(IUnitOfWork unitOfWork, IProbesCatalog catalog, IKurinAudit audit)
-    {
-        _unitOfWork = unitOfWork;
-        _catalog = catalog;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetGroupProbeEditionCommand request, CancellationToken cancellationToken)
     {
-        var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
+        var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
         if (group is null)
         {
             return KurinErrors.GroupMissing<Unit>();
@@ -44,33 +34,32 @@ public sealed class SetGroupProbeEditionCommandHandler : IRequestHandler<SetGrou
         var edition = TextRules.TrimOrNull(request.Edition);
         if (edition == group.ProbeEdition)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(group.KurinKey, cancellationToken);
-        var offered = OfferedProbeEditionRules.OfferedTo(_catalog, kurin?.KraiCode ?? string.Empty);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(group.KurinKey, cancellationToken);
+        var offered = OfferedProbeEditionRules.OfferedTo(catalog, kurin?.KraiCode ?? string.Empty);
         if (!offered.Any(offer => offer.Id == edition))
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.BadRequest,
+            return ServiceResult.BadRequest(
                 KurinErrors.ProbeEditionNotOffered,
                 "The catalogue offers this kurin no such edition of the probe programme.");
         }
 
-        await _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Settings,
-                AuditActionNames.Settings.GroupProbeEditionChanged,
+        await audit.RecordAsync(
+            new KurinJournalEntryModel(
+                JournalArea.Settings,
+                JournalActionRules.Settings.GroupProbeEditionChanged,
                 group.GroupKey,
                 group.Name,
-                Changes: AuditChangeRules.Of(("probeEdition", TitleOf(offered, group.ProbeEdition), TitleOf(offered, edition))),
+                Changes: JournalChangeRules.Of(("probeEdition", TitleOf(offered, group.ProbeEdition), TitleOf(offered, edition))),
                 KurinKey: group.KurinKey),
             cancellationToken);
 
         group.ProbeEdition = edition;
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     /// <summary>

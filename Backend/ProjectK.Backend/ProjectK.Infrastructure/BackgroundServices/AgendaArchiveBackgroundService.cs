@@ -1,9 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Infrastructure.DbContexts;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 
@@ -12,19 +10,13 @@ namespace ProjectK.Infrastructure.BackgroundServices;
 /// the archive, and archived tasks kept past the retention are deleted for good. A kurin that set
 /// either period to empty keeps that step off. Events are never touched — the calendar is history.
 /// </summary>
-public class AgendaArchiveBackgroundService : BackgroundService
+public class AgendaArchiveBackgroundService(
+    IServiceProvider serviceProvider,
+    ILogger<AgendaArchiveBackgroundService> logger,
+    TimeProvider time)
+    : BackgroundService
 {
-    private readonly IServiceProvider _serviceProvider;
-    private readonly ILogger<AgendaArchiveBackgroundService> _logger;
-    private readonly TimeProvider _time;
     private readonly TimeSpan _checkInterval = TimeSpan.FromHours(24);
-
-    public AgendaArchiveBackgroundService(IServiceProvider serviceProvider, ILogger<AgendaArchiveBackgroundService> logger, TimeProvider time)
-    {
-        _serviceProvider = serviceProvider;
-        _logger = logger;
-        _time = time;
-    }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -32,11 +24,11 @@ public class AgendaArchiveBackgroundService : BackgroundService
         {
             try
             {
-                await SweepAsync(_time.GetUtcNow().UtcDateTime, stoppingToken);
+                await SweepAsync(time.GetUtcNow().UtcDateTime, stoppingToken);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred archiving or purging agenda tasks.");
+                logger.LogError(ex, "Error occurred archiving or purging agenda tasks.");
             }
 
             await Task.Delay(_checkInterval, stoppingToken);
@@ -45,7 +37,7 @@ public class AgendaArchiveBackgroundService : BackgroundService
 
     public async Task SweepAsync(DateTime nowUtc, CancellationToken cancellationToken)
     {
-        using var scope = _serviceProvider.CreateScope();
+        using var scope = serviceProvider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         var policies = await context.Kurins
@@ -83,7 +75,7 @@ public class AgendaArchiveBackgroundService : BackgroundService
 
         if (archived > 0 || purged > 0)
         {
-            _logger.LogInformation("Archived {Archived} done tasks, purged {Purged} archived tasks.", archived, purged);
+            logger.LogInformation("Archived {Archived} done tasks, purged {Purged} archived tasks.", archived, purged);
         }
     }
 }

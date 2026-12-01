@@ -1,6 +1,7 @@
+using Microsoft.Extensions.DependencyInjection;
 using ProjectK.Common.Contracts.Shared;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Seeding;
+using ProjectK.Infrastructure.Persistence;
+using ProjectK.Infrastructure.Persistence.Seeding;
 using Spectre.Console;
 
 namespace ProjectK.API.Hosting;
@@ -35,7 +36,10 @@ public static class StartupTaskExtensions
                 }
 
                 ctx.Status("Planting heroic seed data...");
-                await DataSeeder.SeedAsync(scope.ServiceProvider);
+                using (var seeding = scope.ServiceProvider.CreateScope())
+                {
+                    await seeding.ServiceProvider.GetRequiredService<DataSeeder>().SeedAsync();
+                }
 
                 ctx.Status("Locking the photo container...");
                 try

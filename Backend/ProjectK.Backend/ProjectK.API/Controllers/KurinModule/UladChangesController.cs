@@ -1,0 +1,76 @@
+using ProjectK.BusinessLogic.Modules.KurinModule.Features.UladChanges;
+using ProjectK.Common.Dtos.KurinModule;
+
+namespace ProjectK.API.Controllers.KurinModule;
+
+/// <summary>
+/// A senior kurin asking the administrators for its гілки and numbers, and the administrators'
+/// answer.
+/// </summary>
+[Route("api/kurin")]
+[ApiController]
+public class UladChangesController(IMediator mediator) : ControllerBase
+{
+    /// <summary>
+    /// The request a senior kurin is waiting on to change its гілки, or nothing. Read by its settings.
+    /// </summary>
+    [Authorize(Policy = AuthorizationPolicies.RequireUser)]
+    [HttpGet("{kurinKey:guid}/branch-request")]
+    [ResourceAuthorize(ResourceType.KurinSettings, ResourceAction.Read, "route:kurinKey")]
+    [ProducesResponseType(typeof(UladChangeDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetBranchRequest(Guid kurinKey, CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(new GetUladChangeQuery(kurinKey), cancellationToken);
+        return response.ToActionResult(this);
+    }
+
+    /// <summary>
+    /// A senior kurin asks the administrators for these гілки and numbers; a number in a гілка of the
+    /// край is theirs to hand out. Replaces a request still waiting.
+    /// </summary>
+    [Authorize(Policy = AuthorizationPolicies.RequireUser)]
+    [HttpPost("{kurinKey:guid}/branch-request")]
+    [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Update, "route:kurinKey")]
+    [ProducesResponseType(typeof(UladChangeDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> SubmitBranchRequest(Guid kurinKey, [FromBody] SubmitUladChangeRequest body, CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(new SubmitUladChangeCommand(kurinKey, body.UspNumber, body.UpsNumber, body.Note), cancellationToken);
+        return response.ToActionResult(this);
+    }
+
+    /// <summary>The administrators' inbox beside the applications: every request still waiting and the latest settled ones, newest first.</summary>
+    [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
+    [HttpGet("branch-requests")]
+    [ProducesResponseType(typeof(IReadOnlyList<UladChangeDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetBranchRequests(CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(new GetUladChangesQuery(), cancellationToken);
+        return response.ToActionResult(this);
+    }
+
+    /// <summary>Gives the kurin the гілки it asked for. Refused while a number is taken in its гілка.</summary>
+    [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
+    [HttpPost("branch-requests/{requestKey:guid}/approve")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ApproveBranchRequest(Guid requestKey, CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(new ReviewUladChangeCommand(requestKey, Approve: true), cancellationToken);
+        return response.ToActionResult(this);
+    }
+
+    /// <summary>Turns the request down; the kurin keeps its гілки and hears of it.</summary>
+    [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
+    [HttpPost("branch-requests/{requestKey:guid}/reject")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RejectBranchRequest(Guid requestKey, CancellationToken cancellationToken)
+    {
+        var response = await mediator.Send(new ReviewUladChangeCommand(requestKey, Approve: false), cancellationToken);
+        return response.ToActionResult(this);
+    }
+}

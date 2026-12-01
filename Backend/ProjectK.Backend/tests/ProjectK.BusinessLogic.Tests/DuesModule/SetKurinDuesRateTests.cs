@@ -1,15 +1,12 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.DuesModule.Requests;
+using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
@@ -18,16 +15,15 @@ namespace ProjectK.BusinessLogic.Tests.DuesModule;
 public class SetKurinDuesRateTests
 {
     private static readonly Guid Kurin = Guid.NewGuid();
-    private static readonly DuesQuarter Q1 = new(2026, 1);
-    private static readonly DuesQuarter Q2 = new(2026, 2);
+    private static readonly DuesQuarterModel Q1 = new(2026, 1);
+    private static readonly DuesQuarterModel Q2 = new(2026, 2);
 
     private readonly List<KurinDuesRate> _rates = [];
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
-    private readonly Mock<IDuesKurinShape> _shape = new();
+    private readonly Mock<IDuesKurinService> _shape = new();
     private readonly Mock<ProjectK.Common.Contracts.Shared.IUnitOfWork> _unitOfWork = new();
     private readonly Mock<ICurrentUserContext> _user = new();
-    private readonly Mock<IDuesAccrual> _accrual = new();
-    private string _upstream = KraiDuesNames.Stanytsia;
+    private readonly Mock<IDuesChargeService> _accrual = new();
+    private string _upstream = KraiDuesRules.Stanytsia;
 
     public SetKurinDuesRateTests()
     {
@@ -36,16 +32,16 @@ public class SetKurinDuesRateTests
             .ReturnsAsync(() => _rates.OrderBy(r => r.FromQuarter).ToList());
         rates.Setup(r => r.Create(It.IsAny<KurinDuesRate>(), It.IsAny<CancellationToken>()))
             .Callback<KurinDuesRate, CancellationToken>((r, _) => _rates.Add(r));
-        _dues.SetupGet(d => d.KurinDuesRates).Returns(rates.Object);
+        _unitOfWork.SetupGet(d => d.KurinDuesRates).Returns(rates.Object);
         _user.SetupGet(u => u.KurinKey).Returns(Kurin);
         _user.SetupGet(u => u.UserId).Returns(Guid.NewGuid());
     }
 
-    private Task<Common.Records.Shared.ServiceResult<MediatR.Unit>> Send(SetKurinDuesRateRequest request) =>
-        new SetKurinDuesRateCommandHandler(_dues.Object, _user.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object, _unitOfWork.Object, _accrual.Object)
+    private Task<Common.Models.Shared.ServiceResult<MediatR.Unit>> Send(SetKurinDuesRateRequest request) =>
+        new SetKurinDuesRateCommandHandler(_user.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object, _unitOfWork.Object, _accrual.Object)
             .Handle(new SetKurinDuesRateCommand(Kurin, request), CancellationToken.None);
 
-    private static QuarterRequest From(DuesQuarter q) => new() { Year = q.Year, Number = q.Number };
+    private static QuarterRequest From(DuesQuarterModel q) => new() { Year = q.Year, Number = q.Number };
 
     private static DuesArticleRequest Article(string name, DuesRecipient recipient, decimal amount, decimal? reduced = null) =>
         new() { Name = name, Recipient = recipient, Amount = amount, ReducedAmount = reduced };
@@ -88,7 +84,7 @@ public class SetKurinDuesRateTests
     [Fact]
     public async Task InAKraiPaidStraight_ThreeAmounts_SendTheUpperPartToTheKrai()
     {
-        _upstream = KraiDuesNames.Krai;
+        _upstream = KraiDuesRules.Krai;
 
         await Send(new SetKurinDuesRateRequest { FromQuarter = From(Q1), StanytsiaFull = 600, StanytsiaReduced = 300, KurinShare = 100 });
 
@@ -101,11 +97,11 @@ public class SetKurinDuesRateTests
     }
 
     [Theory]
-    [InlineData(KraiDuesNames.Stanytsia, DuesRecipient.Krai, false)]
-    [InlineData(KraiDuesNames.Krai, DuesRecipient.Stanytsia, false)]
-    [InlineData(KraiDuesNames.Krai, DuesRecipient.Krai, true)]
-    [InlineData(KraiDuesNames.Both, DuesRecipient.Stanytsia, true)]
-    [InlineData(KraiDuesNames.Both, DuesRecipient.Krai, true)]
+    [InlineData(KraiDuesRules.Stanytsia, DuesRecipient.Krai, false)]
+    [InlineData(KraiDuesRules.Krai, DuesRecipient.Stanytsia, false)]
+    [InlineData(KraiDuesRules.Krai, DuesRecipient.Krai, true)]
+    [InlineData(KraiDuesRules.Both, DuesRecipient.Stanytsia, true)]
+    [InlineData(KraiDuesRules.Both, DuesRecipient.Krai, true)]
     public async Task AnArticle_GoesOnlyWhereTheKraiTakesTheVkladka(string upstream, DuesRecipient recipient, bool taken)
     {
         _upstream = upstream;

@@ -1,14 +1,10 @@
 using System.Reflection;
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.MemberModule;
 
@@ -203,10 +199,10 @@ public class MemberMappingTests
     public void MaskFor_ShouldClearThePublicCode_ForAnyoneButItsOwner()
     {
         var member = Stored();
-        var everything = MemberDataFieldRules.All.ToDictionary(info => info.Group, _ => CapabilityReach.Kurin);
+        var everything = MemberDataFieldRules.All.ToDictionary(info => info.Group, _ => CapabilityScope.Kurin);
 
-        var own = member.ToDto(FakeBlobReadLinks.Instance, []).MaskFor(new MemberFieldMask(member.UserKey, everything, []), null);
-        var other = member.ToDto(FakeBlobReadLinks.Instance, []).MaskFor(new MemberFieldMask(Guid.NewGuid(), everything, []), null);
+        var own = member.ToDto(FakeBlobReadLinks.Instance, []).MaskFor(new MemberFieldMaskModel(member.UserKey, everything, []), null);
+        var other = member.ToDto(FakeBlobReadLinks.Instance, []).MaskFor(new MemberFieldMaskModel(Guid.NewGuid(), everything, []), null);
 
         own.PublicId.Should().Be(member.PublicId);
         other.PublicId.Should().BeNull();

@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Configuration;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 
@@ -14,11 +13,11 @@ public class AccessChangeSignalTests
     private static readonly DateTimeOffset Start = new(2026, 10, 23, 12, 0, 0, 400, TimeSpan.Zero);
 
     private readonly FixedTimeProvider _clock = new(Start);
-    private readonly AccessChangeStore _signal;
+    private readonly AccessChangeService _signal;
 
     public AccessChangeSignalTests()
     {
-        _signal = new AccessChangeStore(
+        _signal = new AccessChangeService(
             _clock,
             new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Jwt:ExpiresInMinutes"] = "10" }).Build());
     }

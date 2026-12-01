@@ -1,14 +1,8 @@
-using Microsoft.EntityFrameworkCore;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.MemberModule;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.IdentityModule;
+using ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
 
 namespace ProjectK.Infrastructure.Tests.IdentityModule;
 
@@ -24,12 +18,12 @@ public sealed class ResourceScopeRepositoryFactsTests : IDisposable
 
     public void Dispose() => _context.Dispose();
 
-    private Guid KurinIn(params KurinBranch[] branches)
+    private Guid KurinIn(params Ulad[] branches)
     {
         var kurinKey = Guid.NewGuid();
         foreach (var branch in branches)
         {
-            _context.Set<KurinBranchNumber>().Add(new KurinBranchNumber { KurinKey = kurinKey, Branch = branch, Number = 7 });
+            _context.Set<UladNumber>().Add(new UladNumber { KurinKey = kurinKey, Branch = branch, Number = 7 });
         }
 
         return kurinKey;
@@ -48,17 +42,17 @@ public sealed class ResourceScopeRepositoryFactsTests : IDisposable
 
     private async Task<bool> SeniorAsync(Guid memberKey) =>
         SeniorStandingRules.StandsInSeniorKurin(
-            await new ResourceScopeRepository(_context).GetOpenMembershipBranchesAsync(ResourceType.Member, memberKey));
+            await new ResourceScopeRepository(_context).GetOpenMembershipUladsAsync(ResourceType.Member, memberKey));
 
     [Fact]
     public async Task ASeniorServingAsStaffInAYouthKurin_IsStillASenior()
     {
         var person = Guid.NewGuid();
-        Join(person, KurinIn(KurinBranch.UPYu), MembershipKind.Staff);
-        Join(person, KurinIn(KurinBranch.USP, KurinBranch.UPS), MembershipKind.Youth);
+        Join(person, KurinIn(Ulad.UPYu), MembershipKind.Staff);
+        Join(person, KurinIn(Ulad.USP, Ulad.UPS), MembershipKind.Youth);
         await _context.SaveChangesAsync();
 
-        Assert.Equal(3, (await new ResourceScopeRepository(_context).GetOpenMembershipBranchesAsync(ResourceType.Member, person)).Count);
+        Assert.Equal(3, (await new ResourceScopeRepository(_context).GetOpenMembershipUladsAsync(ResourceType.Member, person)).Count);
         Assert.True(await SeniorAsync(person));
     }
 
@@ -66,7 +60,7 @@ public sealed class ResourceScopeRepositoryFactsTests : IDisposable
     public async Task StaffInAYouthKurinAlone_IsNoSenior()
     {
         var person = Guid.NewGuid();
-        Join(person, KurinIn(KurinBranch.UPYu), MembershipKind.Staff);
+        Join(person, KurinIn(Ulad.UPYu), MembershipKind.Staff);
         await _context.SaveChangesAsync();
 
         Assert.False(await SeniorAsync(person));
@@ -77,8 +71,8 @@ public sealed class ResourceScopeRepositoryFactsTests : IDisposable
     {
         var onlySenior = Guid.NewGuid();
         var alsoUpyuYouth = Guid.NewGuid();
-        var senior = KurinIn(KurinBranch.USP);
-        var upyu = KurinIn(KurinBranch.UPYu);
+        var senior = KurinIn(Ulad.USP);
+        var upyu = KurinIn(Ulad.UPYu);
         Join(onlySenior, senior, MembershipKind.Youth);
         Join(alsoUpyuYouth, senior, MembershipKind.Youth);
         Join(alsoUpyuYouth, upyu, MembershipKind.Youth);
@@ -91,11 +85,11 @@ public sealed class ResourceScopeRepositoryFactsTests : IDisposable
     [Fact]
     public async Task ResourcesNotAboutAPerson_HaveNoStanding()
     {
-        var kurin = KurinIn(KurinBranch.USP);
+        var kurin = KurinIn(Ulad.USP);
         Join(Guid.NewGuid(), kurin, MembershipKind.Youth);
         await _context.SaveChangesAsync();
 
-        Assert.Empty(await new ResourceScopeRepository(_context).GetOpenMembershipBranchesAsync(ResourceType.Kurin, kurin));
+        Assert.Empty(await new ResourceScopeRepository(_context).GetOpenMembershipUladsAsync(ResourceType.Kurin, kurin));
     }
 
     [Fact]
@@ -145,12 +139,12 @@ public sealed class ResourceScopeRepositoryFactsTests : IDisposable
     {
         var leadership = new Leadership { LeadershipKey = Guid.NewGuid(), Type = LeadershipType.Group, GroupKey = groupKey, StartDate = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-1)) };
         _context.Leaderships.Add(leadership);
-        _context.LeadershipHistories.Add(new LeadershipHistory
+        _context.Offices.Add(new Office
         {
             LeadershipHistoryKey = Guid.NewGuid(),
             MemberKey = memberKey,
             LeadershipKey = leadership.LeadershipKey,
-            Role = LeadershipRole.Hurtkoviy,
+            Role = OfficeRole.Hurtkoviy,
             StartDate = leadership.StartDate,
             EndDate = endDate
         });

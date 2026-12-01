@@ -1,4 +1,3 @@
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Rules.Shared;
 using GroupEntity = ProjectK.Common.Entities.KurinModule.Group;
@@ -7,7 +6,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 
 internal static class GroupMapping
 {
-    public static GroupDto ToDto(this GroupEntity group, IBlobReadLinks links) => new(
+    public static GroupDto ToDto(this GroupEntity group, IBlobReadLinkService links) => new(
         GroupKey: group.GroupKey,
         KurinKey: group.KurinKey,
         Name: group.Name,

@@ -1,48 +1,91 @@
 using Microsoft.AspNetCore.Identity;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
-/// <inheritdoc />
-public sealed class AccountProvisioningService : IAccountProvisioningService
+/// <summary>
+/// Issues the pending account an invited person signs in with: the <c>AppUser</c> and the invitation
+/// that carries its token. Both ways in go through here — a провід adding a member and an approved
+/// waitlist entry — so the account shape and the invitation lifetime are decided once.
+/// <para>
+/// The account is persisted immediately (Identity writes through its own store); the invitation is
+/// only added to the unit of work, so the caller commits it together with the rest of its use case.
+/// </para>
+/// </summary>
+internal interface IAccountProvisioningService
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly TimeProvider _timeProvider;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly RefreshTokenInvalidation _sessions;
+    /// <summary>Whether an account can still be issued for this address, and what holds it if not.</summary>
+    Task<AccountAvailability> CheckAvailabilityAsync(
+        string email,
+        CancellationToken cancellationToken = default);
 
-    public AccountProvisioningService(
-        UserManager<AppUser> userManager,
-        IUnitOfWork unitOfWork,
-        TimeProvider timeProvider,
-        ICurrentUserContext currentUserContext,
-        RefreshTokenInvalidation sessions)
-    {
-        _userManager = userManager;
-        _unitOfWork = unitOfWork;
-        _timeProvider = timeProvider;
-        _currentUserContext = currentUserContext;
-        _sessions = sessions;
-    }
+    /// <summary>
+    /// Creates the pending account and its invitation. Failure carries the identity store's own
+    /// reason, so the caller can decide between reporting it and treating it as a broken invariant.
+    /// </summary>
+    Task<ServiceResult<AccountProvisioningModel>> ProvisionAsync(
+        AccountProvisioningRequestModel request,
+        CancellationToken cancellationToken = default);
 
+    /// <summary>The account as it stands now, or <c>null</c> when there is none under this key.</summary>
+    Task<AccountSnapshotModel?> FindAsync(
+        Guid userKey,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Issues a fresh invitation for an account nobody has claimed yet, first moving the account to
+    /// <paramref name="email"/> when it was opened for another address. Every invitation issued before
+    /// is revoked, so a letter that went to a mistyped address stops working. Refuses with
+    /// <c>Conflict</c> an account that is already active, or an address someone else holds.
+    /// <para>
+    /// A new address is persisted immediately; the invitation is only added to the unit of work.
+    /// </para>
+    /// </summary>
+    Task<ServiceResult<AccountProvisioningModel>> ReissueAccountInvitationAsync(
+        Guid userKey,
+        string email,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Moves an account that is already in use to another address and ends every session it holds.
+    /// This is an admin correcting a record, not the owner's own change, so no confirmation letter
+    /// is involved. Persisted immediately.
+    /// </summary>
+    Task<ServiceResult<Guid>> ChangeEmailAsync(
+        Guid userKey,
+        string email,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The name each account goes by where a person is shown by the account that acted: first and last
+    /// name, or the e-mail when the account has neither; nothing is read when no account is asked for.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, string>> GetNamesAsync(IReadOnlyCollection<Guid> userKeys, CancellationToken cancellationToken);
+}
+
+/// <inheritdoc />
+internal sealed class AccountProvisioningService(
+    UserManager<AppUser> userManager,
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider,
+    ICurrentUserContext currentUserContext,
+    RefreshTokenInvalidationService sessions)
+    : IAccountProvisioningService
+{
     public async Task<AccountAvailability> CheckAvailabilityAsync(
         string email,
         CancellationToken cancellationToken = default)
     {
-        if (await _userManager.FindByEmailAsync(email) is not null)
+        if (await userManager.FindByEmailAsync(email) is not null)
         {
             return AccountAvailability.EmailTaken;
         }
 
-        if (await _unitOfWork.WaitlistEntries.GetByEmailAsync(email, cancellationToken) is not null)
+        if (await unitOfWork.WaitlistEntries.GetByEmailAsync(email, cancellationToken) is not null)
         {
             return AccountAvailability.WaitlistPending;
         }
@@ -50,8 +93,8 @@ public sealed class AccountProvisioningService : IAccountProvisioningService
         return AccountAvailability.Available;
     }
 
-    public async Task<ServiceResult<AccountProvisioningResult>> ProvisionAsync(
-        AccountProvisioningRequest request,
+    public async Task<ServiceResult<AccountProvisioningModel>> ProvisionAsync(
+        AccountProvisioningRequestModel request,
         CancellationToken cancellationToken = default)
     {
         var user = new AppUser
@@ -64,69 +107,64 @@ public sealed class AccountProvisioningService : IAccountProvisioningService
             OnboardingStatus = OnboardingStatus.PendingActivation
         };
 
-        var created = await _userManager.CreateAsync(user);
+        var created = await userManager.CreateAsync(user);
         if (!created.Succeeded)
         {
             var errors = string.Join(", ", created.Errors.Select(error => error.Description));
-            return ServiceResult<AccountProvisioningResult>.Failure(
-                ResultType.BadRequest,
-                IdentityErrors.UserNotCreated,
-                $"Failed to create user: {errors}");
+            return ServiceResult.BadRequest(IdentityErrors.UserNotCreated, $"Failed to create user: {errors}");
         }
 
         var waitlistEntryKey = request.WaitlistEntryKey ?? OpenApprovedWaitlistEntry(request, cancellationToken);
 
-        var invitation = new Invitation
+        var invitation = new AccountInvitation
         {
-            InvitationKey = Guid.NewGuid(),
+            AccountInvitationKey = Guid.NewGuid(),
             Token = Guid.NewGuid().ToString("N"),
             WaitlistEntryKey = waitlistEntryKey,
             TargetUserKey = user.Id,
-            ExpiresAtUtc = _timeProvider.GetUtcNow().UtcDateTime.AddDays(OnboardingRules.InvitationLifetimeDays)
+            ExpiresAtUtc = timeProvider.GetUtcNow().UtcDateTime.AddDays(OnboardingRules.InvitationLifetimeDays)
         };
 
-        _unitOfWork.Invitations.Create(invitation, cancellationToken);
+        unitOfWork.AccountInvitations.Create(invitation, cancellationToken);
 
-        return new ServiceResult<AccountProvisioningResult>(
-            ResultType.Success,
-            new AccountProvisioningResult(user.Id, invitation.InvitationKey, invitation.Token));
+        return new AccountProvisioningModel(user.Id, invitation.AccountInvitationKey, invitation.Token);
     }
 
-    public async Task<AccountSnapshot?> FindAsync(Guid userKey, CancellationToken cancellationToken = default)
+    public async Task<AccountSnapshotModel?> FindAsync(Guid userKey, CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userKey.ToString());
-        return user is null ? null : new AccountSnapshot(user.Id, user.Email ?? string.Empty, user.OnboardingStatus);
+        var user = await userManager.FindByIdAsync(userKey.ToString());
+        return user is null ? null : new AccountSnapshotModel(user.Id, user.Email ?? string.Empty, user.OnboardingStatus);
     }
 
-    public async Task<ServiceResult<AccountProvisioningResult>> ReissueInvitationAsync(
+    public async Task<ServiceResult<AccountProvisioningModel>> ReissueAccountInvitationAsync(
         Guid userKey,
         string email,
         CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userKey.ToString());
+        var user = await userManager.FindByIdAsync(userKey.ToString());
         if (user is null)
         {
-            return ServiceResult<AccountProvisioningResult>.Failure(ResultType.NotFound, IdentityErrors.AccountNotFound, "Account not found.");
+            return ServiceResult.NotFound(IdentityErrors.AccountNotFound, "Account not found.");
         }
 
         if (user.OnboardingStatus != OnboardingStatus.PendingActivation)
         {
-            return ServiceResult<AccountProvisioningResult>.Failure(
-                ResultType.Conflict, IdentityErrors.AccountNotPending, "The account is already activated; only its owner can change its address.");
+            return ServiceResult.Conflict(
+                IdentityErrors.AccountNotPending, "The account is already activated; only its owner can change its address.");
         }
 
         // The queue entry is found by the address the account was opened for, so it is looked up
         // before the account moves and then moved along with it — otherwise the old address would
         // keep holding a place in the queue and a resend by address would never find this person.
         var previousEmail = user.Email ?? string.Empty;
-        var entry = await _unitOfWork.WaitlistEntries.GetByEmailAsync(previousEmail, cancellationToken);
+        var entry = await unitOfWork.WaitlistEntries.GetByEmailAsync(previousEmail, cancellationToken);
 
         if (!string.Equals(previousEmail, email, StringComparison.OrdinalIgnoreCase))
         {
             if (await CheckAvailabilityAsync(email, cancellationToken) != AccountAvailability.Available)
             {
-                return ServiceResult<AccountProvisioningResult>.Failure(
-                    ResultType.Conflict, IdentityErrors.EmailTaken, "This email is already used by another account or registration.");
+                return ServiceResult.Conflict(
+                    IdentityErrors.EmailTaken, "This email is already used by another account or registration.");
             }
 
             // Identity saves the whole context here, so this runs before anything else is tracked:
@@ -134,49 +172,47 @@ public sealed class AccountProvisioningService : IAccountProvisioningService
             var moved = await MoveAsync(user, email);
             if (!moved.Succeeded)
             {
-                return ServiceResult<AccountProvisioningResult>.Failure(
-                    ResultType.BadRequest, IdentityErrors.EmailNotChanged, string.Join(", ", moved.Errors.Select(error => error.Description)));
+                return ServiceResult.BadRequest(
+                    IdentityErrors.EmailNotChanged, string.Join(", ", moved.Errors.Select(error => error.Description)));
             }
         }
 
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         Guid entryKey;
         if (entry is null)
         {
             entryKey = OpenApprovedWaitlistEntry(
-                new AccountProvisioningRequest(email, user.FirstName, user.LastName, null),
+                new AccountProvisioningRequestModel(email, user.FirstName, user.LastName, null),
                 cancellationToken);
         }
         else
         {
             entry.Email = email;
             entry.InvitationSentAtUtc = now;
-            _unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
+            unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
             entryKey = entry.WaitlistEntryKey;
         }
 
         // Revoked by account, not by entry: older tokens may hang off an entry this one replaced.
-        var live = await _unitOfWork.Invitations.GetActiveForTargetUserAsync(user.Id, cancellationToken);
+        var live = await unitOfWork.AccountInvitations.GetActiveForTargetUserAsync(user.Id, cancellationToken);
         foreach (var stale in live)
         {
             stale.IsRevoked = true;
-            _unitOfWork.Invitations.Update(stale, cancellationToken);
+            unitOfWork.AccountInvitations.Update(stale, cancellationToken);
         }
 
-        var invitation = new Invitation
+        var invitation = new AccountInvitation
         {
-            InvitationKey = Guid.NewGuid(),
+            AccountInvitationKey = Guid.NewGuid(),
             Token = Guid.NewGuid().ToString("N"),
             WaitlistEntryKey = entryKey,
             TargetUserKey = user.Id,
             ExpiresAtUtc = now.AddDays(OnboardingRules.InvitationLifetimeDays)
         };
 
-        _unitOfWork.Invitations.Create(invitation, cancellationToken);
+        unitOfWork.AccountInvitations.Create(invitation, cancellationToken);
 
-        return new ServiceResult<AccountProvisioningResult>(
-            ResultType.Success,
-            new AccountProvisioningResult(user.Id, invitation.InvitationKey, invitation.Token));
+        return new AccountProvisioningModel(user.Id, invitation.AccountInvitationKey, invitation.Token);
     }
 
     public async Task<ServiceResult<Guid>> ChangeEmailAsync(
@@ -184,34 +220,34 @@ public sealed class AccountProvisioningService : IAccountProvisioningService
         string email,
         CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userKey.ToString());
+        var user = await userManager.FindByIdAsync(userKey.ToString());
         if (user is null)
         {
-            return ServiceResult<Guid>.Failure(ResultType.NotFound, IdentityErrors.AccountNotFound, "Account not found.");
+            return ServiceResult.NotFound(IdentityErrors.AccountNotFound, "Account not found.");
         }
 
         if (string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
         {
-            return new ServiceResult<Guid>(ResultType.Success, user.Id);
+            return user.Id;
         }
 
-        var holder = await _userManager.FindByEmailAsync(email);
+        var holder = await userManager.FindByEmailAsync(email);
         if (holder is not null && holder.Id != user.Id)
         {
-            return ServiceResult<Guid>.Failure(ResultType.Conflict, IdentityErrors.EmailTaken, "This email is already used by another account.");
+            return ServiceResult.Conflict(IdentityErrors.EmailTaken, "This email is already used by another account.");
         }
 
         var moved = await MoveAsync(user, email);
         if (!moved.Succeeded)
         {
-            return ServiceResult<Guid>.Failure(
-                ResultType.BadRequest, IdentityErrors.EmailNotChanged, string.Join(", ", moved.Errors.Select(error => error.Description)));
+            return ServiceResult.BadRequest(
+                IdentityErrors.EmailNotChanged, string.Join(", ", moved.Errors.Select(error => error.Description)));
         }
 
         // The address is what a password reset goes to, so a session opened under the old one
         // must not outlive the change.
-        await _sessions.RevokeRefreshTokenAsync(user, cancellationToken);
-        return new ServiceResult<Guid>(ResultType.Success, user.Id);
+        await sessions.RevokeRefreshTokenAsync(user, cancellationToken);
+        return user.Id;
     }
 
     /// <summary>The address is also the user name; Identity normalizes both on update.</summary>
@@ -219,16 +255,16 @@ public sealed class AccountProvisioningService : IAccountProvisioningService
     {
         user.Email = email;
         user.UserName = email;
-        return _userManager.UpdateAsync(user);
+        return userManager.UpdateAsync(user);
     }
 
     /// <summary>
     /// Records the queue entry an invitation has to hang off for someone who never queued: a провід
     /// added them directly, so the entry is written already approved, by whoever is asking.
     /// </summary>
-    private Guid OpenApprovedWaitlistEntry(AccountProvisioningRequest request, CancellationToken cancellationToken)
+    private Guid OpenApprovedWaitlistEntry(AccountProvisioningRequestModel request, CancellationToken cancellationToken)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         var entry = new WaitlistEntry
         {
             WaitlistEntryKey = Guid.NewGuid(),
@@ -243,11 +279,25 @@ public sealed class AccountProvisioningService : IAccountProvisioningService
             RequestedAtUtc = now,
             ReviewedAtUtc = now,
             ApprovedAtUtc = now,
-            ReviewedByUserKey = _currentUserContext.UserId,
+            ReviewedByUserKey = currentUserContext.UserId,
             InvitationSentAtUtc = now
         };
 
-        _unitOfWork.WaitlistEntries.Create(entry, cancellationToken);
+        unitOfWork.WaitlistEntries.Create(entry, cancellationToken);
         return entry.WaitlistEntryKey;
+    }
+
+    /// <summary>First and last name, or the e-mail when the account has neither; nothing is read when no account is asked for.</summary>
+    public async Task<IReadOnlyDictionary<Guid, string>> GetNamesAsync(IReadOnlyCollection<Guid> userKeys, CancellationToken cancellationToken)
+    {
+        if (userKeys.Count == 0)
+        {
+            return new Dictionary<Guid, string>();
+        }
+
+        var wanted = userKeys.ToHashSet();
+        return (await unitOfWork.Users.GetAllAsync(cancellationToken))
+            .Where(user => wanted.Contains(user.Id))
+            .ToDictionary(user => user.Id, user => NameRules.FirstLast(user.FirstName, user.LastName) is { Length: > 0 } name ? name : user.Email ?? string.Empty);
     }
 }

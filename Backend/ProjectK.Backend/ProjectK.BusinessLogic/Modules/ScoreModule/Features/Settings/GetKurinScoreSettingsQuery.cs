@@ -1,39 +1,28 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ScoreModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Settings;
 
 public sealed record GetKurinScoreSettingsQuery(Guid KurinKey) : IRequest<ServiceResult<KurinScoreSettingsDto>>;
 
-public sealed class GetKurinScoreSettingsQueryHandler : IRequestHandler<GetKurinScoreSettingsQuery, ServiceResult<KurinScoreSettingsDto>>
+internal sealed class GetKurinScoreSettingsQueryHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IAgendaModule agenda)
+    : IRequestHandler<GetKurinScoreSettingsQuery, ServiceResult<KurinScoreSettingsDto>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
-    private readonly IAgendaDirectory _agenda;
-
-    public GetKurinScoreSettingsQueryHandler(ScoreAccess access, ScoreBookReader books, IAgendaDirectory agenda)
-    {
-        _access = access;
-        _books = books;
-        _agenda = agenda;
-    }
-
     public async Task<ServiceResult<KurinScoreSettingsDto>> Handle(GetKurinScoreSettingsQuery request, CancellationToken cancellationToken)
     {
-        if (await _access.RefuseSettingsAsync<KurinScoreSettingsDto>(request.KurinKey, cancellationToken) is { } refused)
+        if (await access.RefuseSettingsAsync<KurinScoreSettingsDto>(request.KurinKey, cancellationToken) is { } refused)
         {
             return refused;
         }
 
-        var book = await _books.OpenAsync(request.KurinKey, cancellationToken);
-        var categories = await _agenda.GetCategoriesAsync(request.KurinKey, includeArchived: false, cancellationToken);
+        var book = await books.OpenAsync(request.KurinKey, cancellationToken);
+        var categories = await agenda.GetCategoriesAsync(request.KurinKey, includeArchived: false, cancellationToken);
 
-        return new ServiceResult<KurinScoreSettingsDto>(ResultType.Success, new KurinScoreSettingsDto
+        return new KurinScoreSettingsDto
         {
             KurinKey = request.KurinKey,
             Algorithm = book.Algorithm,
@@ -56,6 +45,6 @@ public sealed class GetKurinScoreSettingsQueryHandler : IRequestHandler<GetKurin
                 .OrderByDescending(s => s.FromDate)
                 .Select(s => new ScoreStageDto { ScoreStageKey = s.ScoreStageKey, Name = s.Name, FromDate = s.FromDate, ToDate = s.ToDate })
                 .ToList()
-        });
+        };
     }
 }

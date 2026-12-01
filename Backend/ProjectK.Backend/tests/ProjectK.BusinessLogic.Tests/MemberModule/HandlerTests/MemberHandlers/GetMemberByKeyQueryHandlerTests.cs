@@ -1,43 +1,28 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.KraiModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
 public class GetMemberByKeyHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _uowMock;
     private readonly Mock<IMemberRepository> _memberRepoMock;
     private readonly Mock<IUnitOfWork> _kurinDataMock = new();
     private readonly Mock<IMembershipRepository> _membershipsMock = new();
     private readonly Mock<IKurinRepository> _kurinsMock = new();
     private readonly Mock<IMentorAssignmentRepository> _mentorRepoMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
-    private readonly Mock<IResourceAccessService> _accessMock = new();
-    private readonly Mock<IAccountProvisioningService> _accountsMock = new();
+    private readonly Mock<IIdentityModule> _accessMock = new();
     private readonly GetMemberByKeyQueryHandler _handler;
 
     public GetMemberByKeyHandlerTests()
     {
         _memberRepoMock = new Mock<IMemberRepository>();
         _mentorRepoMock = new Mock<IMentorAssignmentRepository>();
-        _uowMock = new Mock<IMemberUnitOfWork>();
-        _uowMock.Setup(u => u.Members).Returns(_memberRepoMock.Object);
+        _kurinDataMock.Setup(u => u.Members).Returns(_memberRepoMock.Object);
 
         _currentUserContextMock = new Mock<ICurrentUserContext>();
         _currentUserContextMock.Setup(c => c.IsInRole(It.IsAny<string>())).Returns(true);
@@ -50,7 +35,7 @@ public class GetMemberByKeyHandlerTests
             .ReturnsAsync([]);
         _accessMock
             .Setup(a => a.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("test"));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("test"));
         _handler = Handler(FieldAccess.SeesEverything());
     }
 
@@ -115,7 +100,7 @@ public class GetMemberByKeyHandlerTests
         _memberRepoMock.Setup(r => r.GetByKeyAsync(memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(member);
         _mentorRepoMock
             .Setup(r => r.GetActiveGroupsAsync(userKey, kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new GroupRef(groupOne, "Gurtok 1"), new GroupRef(Guid.NewGuid(), "Gurtok 2")]);
+            .ReturnsAsync([new GroupRefDto(groupOne, "Gurtok 1"), new GroupRefDto(Guid.NewGuid(), "Gurtok 2")]);
 
         var result = await _handler.Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
 
@@ -162,12 +147,12 @@ public class GetMemberByKeyHandlerTests
     public async Task Handle_ShouldHideWhatThePolicyDoesNotShow_AndSayWhat()
     {
         var (memberKey, groupKey, member) = ArrangeCardOfSomeoneElse();
-        var mask = new MemberFieldMask(
+        var mask = new MemberFieldMaskModel(
             Guid.NewGuid(),
-            new Dictionary<MemberDataGroup, CapabilityReach>
+            new Dictionary<MemberDataGroup, CapabilityScope>
             {
-                [MemberDataGroup.Contacts] = CapabilityReach.OwnGroup,
-                [MemberDataGroup.Birthday] = CapabilityReach.Kurin
+                [MemberDataGroup.Contacts] = CapabilityScope.OwnGroup,
+                [MemberDataGroup.Birthday] = CapabilityScope.Kurin
             },
             [groupKey]);
 
@@ -189,14 +174,14 @@ public class GetMemberByKeyHandlerTests
     {
         var (memberKey, _, member) = ArrangeCardOfSomeoneElse();
         var account = member.UserKey!.Value;
-        _accountsMock
+        _accessMock
             .Setup(a => a.FindAsync(account, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AccountSnapshot(account, member.Email, OnboardingStatus.PendingActivation));
+            .ReturnsAsync(new AccountSnapshotModel(account, member.Email, OnboardingStatus.PendingActivation));
 
         var denied = await _handler.Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
         _accessMock
             .Setup(a => a.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, memberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         var allowed = await _handler.Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
 
         denied.Data!.AccountStatus.Should().BeNull();
@@ -220,7 +205,7 @@ public class GetMemberByKeyHandlerTests
             PublicId = "PL-1",
             Address = "Street 1",
             MotherPhone = "+380501112233",
-            CardExtras = MemberCardExtraRules.Write(new Dictionary<string, string> { ["visa"] = "D" })
+            CardExtras = KraiCardFieldRules.WriteExtras(new Dictionary<string, string> { ["visa"] = "D" })
         };
 
         _membershipsMock
@@ -234,10 +219,10 @@ public class GetMemberByKeyHandlerTests
     }
 
     [Theory]
-    [InlineData(KurinBranch.UPYu, false, KurinBranch.UPYu)]
-    [InlineData(KurinBranch.UPS, false, KurinBranch.UPS)]
-    [InlineData(KurinBranch.UPYu, true, KurinBranch.UPYu)]
-    public async Task Handle_SaysTheUladInTheKurinItIsReadIn_AndAWaitingLevelDoesNotMoveIt(KurinBranch kurinBranch, bool waitingSenior, KurinBranch ulad)
+    [InlineData(Ulad.UPYu, false, Ulad.UPYu)]
+    [InlineData(Ulad.UPS, false, Ulad.UPS)]
+    [InlineData(Ulad.UPYu, true, Ulad.UPYu)]
+    public async Task Handle_SaysTheUladInTheKurinItIsReadIn_AndAWaitingLevelDoesNotMoveIt(Ulad kurinBranch, bool waitingSenior, Ulad ulad)
     {
         var (memberKey, _, member) = ArrangeCardOfSomeoneElse();
         member.PlastLevelHistory = [new PlastLevelHistory { PlastLevel = PlastLevel.Skob, DateAchieved = new DateOnly(2022, 1, 1) }];
@@ -247,7 +232,7 @@ public class GetMemberByKeyHandlerTests
         }
 
         var here = (await _membershipsMock.Object.GetActiveForMemberAsync(memberKey)).Single();
-        var record = new MembershipRecord(Guid.NewGuid(), here.KurinKey, 1, kurinBranch, null, here.GroupKey, null, MembershipKind.Youth, DateTime.UtcNow, null);
+        var record = new MembershipDto(Guid.NewGuid(), here.KurinKey, 1, kurinBranch, null, here.GroupKey, null, MembershipKind.Youth, DateTime.UtcNow, null);
 
         var result = await Handler(FieldAccess.SeesEverything(), record, new DateOnly(2026, 11, 17)).Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
 
@@ -266,16 +251,11 @@ public class GetMemberByKeyHandlerTests
         result.Data!.IsAdult.Should().BeTrue();
     }
 
-    private GetMemberByKeyQueryHandler Handler(IMemberFieldAccess fieldAccess, MembershipRecord? record = null, DateOnly? today = null) => new(
-        _uowMock.Object,
+    private GetMemberByKeyQueryHandler Handler(IIdentityModule fieldAccess, MembershipDto? record = null, DateOnly? today = null) => new(
         FakeBlobReadLinks.Instance,
         _currentUserContextMock.Object,
-        fieldAccess,
-        _accessMock.Object,
+        IdentityDoor.Over(_accessMock.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldAccessService>(fieldAccess)),
         _kurinDataMock.Object,
-        _accountsMock.Object,
-        Mock.Of<IKurinTagVisibility>(),
-        KurinDirectories.WithoutOffices(),
         record is null ? KurinDirectories.MembershipsOf() : KurinDirectories.MembershipsOf(record),
         today is { } day ? new FixedClock(day) : TimeProvider.System);
 

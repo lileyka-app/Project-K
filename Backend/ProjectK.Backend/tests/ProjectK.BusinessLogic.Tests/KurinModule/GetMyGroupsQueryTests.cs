@@ -1,17 +1,8 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule;
 
@@ -34,14 +25,14 @@ public class GetMyGroupsQueryTests
         user.SetupGet(u => u.UserId).Returns(User);
         user.SetupGet(u => u.KurinKey).Returns(Kurin);
 
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IMembershipService>();
         memberships.Setup(m => m.GetCurrentForAccountAsync(User, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new MembershipRecord(Guid.NewGuid(), Kurin, 51, KurinBranch.UPYu, null, ownGroup, null, MembershipKind.Youth, DateTime.UtcNow, null)
+            new MembershipDto(Guid.NewGuid(), Kurin, 51, Ulad.UPYu, null, ownGroup, null, MembershipKind.Youth, DateTime.UtcNow, null)
         ]);
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.FindByAccountAsync(User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberSummary(Person, User, "Оксана", "Паливода", "o@x", null));
+            .ReturnsAsync(new MemberSummaryModel(Person, User, "Оксана", "Паливода", "o@x", null));
         members.Setup(m => m.GetLevelsAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         var scopes = ScopeFacts.Repository();
@@ -52,15 +43,15 @@ public class GetMyGroupsQueryTests
         var unitOfWork = new Mock<IUnitOfWork>();
         unitOfWork.SetupGet(u => u.Groups).Returns(groups.Object);
 
-        var links = new Mock<IBlobReadLinks>();
+        var links = new Mock<IBlobReadLinkService>();
         links.Setup(l => l.For(It.IsAny<string?>())).Returns((string? name) => name is null ? null : $"https://blob/{name}");
 
-        var offices = new Mock<IOfficeDirectory>();
+        var offices = new Mock<IOfficeService>();
         offices.Setup(o => o.GetForAccountInKurinAsync(User, Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(holdsOffice ? [new MemberOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy)] : []);
+            .ReturnsAsync(holdsOffice ? [new OfficeModel(LeadershipType.Group, OfficeRole.Hurtkoviy)] : []);
 
         return new GetMyGroupsQueryHandler(
-            new CurrentMember(user.Object, members.Object, memberships.Object), offices.Object, UnitOfWorks.WithScopes(scopes.Object, unitOfWork), links.Object, user.Object, ScopeFacts.Reader(scopes.Object));
+            new CurrentMemberService(user.Object, members.Object, KurinDoor.Over(memberships: memberships.Object)), offices.Object, UnitOfWorks.WithScopes(scopes.Object, unitOfWork), links.Object, user.Object, ScopeFacts.Door(scopes.Object));
     }
 
     [Fact]

@@ -1,0 +1,76 @@
+using Microsoft.Extensions.Options;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
+using ProjectK.Common.Contracts.NotificationsModule;
+using ProjectK.Common.Dtos.NotificationsModule;
+using ProjectK.Common.Options.NotificationsModule;
+
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
+
+public sealed record GetNotificationsQuery(bool UnreadOnly, int Take) : IRequest<ServiceResult<IReadOnlyList<AppNotificationDto>>>;
+
+internal sealed class GetNotificationsQueryHandler(
+    INotificationService notificationService,
+    ICurrentUserContext currentUserContext)
+    : IRequestHandler<GetNotificationsQuery, ServiceResult<IReadOnlyList<AppNotificationDto>>>
+{
+    public async Task<ServiceResult<IReadOnlyList<AppNotificationDto>>> Handle(
+        GetNotificationsQuery request,
+        CancellationToken cancellationToken)
+    {
+        if (!currentUserContext.UserId.HasValue)
+        {
+            return ServiceResult.Unauthorized(NotificationsErrors.Unauthorized, "No one is signed in.");
+        }
+
+        var inbox = await notificationService.GetInboxAsync(
+            new NotificationListRequest
+            {
+                UnreadOnly = request.UnreadOnly,
+                Take = request.Take
+            },
+            cancellationToken);
+
+        return new ServiceResult<IReadOnlyList<AppNotificationDto>>(ResultType.Success, inbox);
+    }
+}
+
+/// <summary>The key a browser subscribes with; <c>null</c> when this server sends no pushes.</summary>
+public sealed record GetPushPublicKeyQuery : IRequest<ServiceResult<WebPushPublicKeyDto>>;
+
+internal sealed class GetPushPublicKeyQueryHandler
+    : IRequestHandler<GetPushPublicKeyQuery, ServiceResult<WebPushPublicKeyDto>>
+{
+    private readonly WebPushOptions _options;
+
+    public GetPushPublicKeyQueryHandler(IOptions<WebPushOptions> options)
+    {
+        _options = options.Value;
+    }
+
+    public Task<ServiceResult<WebPushPublicKeyDto>> Handle(GetPushPublicKeyQuery request, CancellationToken cancellationToken)
+    {
+        var key = new WebPushPublicKeyDto { PublicKey = _options.IsConfigured ? _options.PublicKey!.Trim() : null };
+        return Task.FromResult(new ServiceResult<WebPushPublicKeyDto>(ResultType.Success, key));
+    }
+}
+
+public sealed record GetUnreadNotificationCountQuery : IRequest<ServiceResult<int>>;
+
+internal sealed class GetUnreadNotificationCountQueryHandler(
+    INotificationService notificationService,
+    ICurrentUserContext currentUserContext)
+    : IRequestHandler<GetUnreadNotificationCountQuery, ServiceResult<int>>
+{
+    public async Task<ServiceResult<int>> Handle(
+        GetUnreadNotificationCountQuery request,
+        CancellationToken cancellationToken)
+    {
+        if (!currentUserContext.UserId.HasValue)
+        {
+            return ServiceResult.Unauthorized(NotificationsErrors.Unauthorized, "No one is signed in.");
+        }
+
+        var count = await notificationService.GetUnreadCountAsync(cancellationToken);
+        return count;
+    }
+}

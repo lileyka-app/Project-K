@@ -3,37 +3,28 @@ using System.Diagnostics;
 namespace ProjectK.API.Middleware;
 
 /// <summary>
-/// Feeds <see cref="RequestTimings"/>. Leaves out what is not work: the probes themselves
+/// Feeds <see cref="RequestTimingService"/>. Leaves out what is not work: the probes themselves
 /// (<c>/health</c>, the root) and CORS preflights, which answer in microseconds and would pull the
 /// median down to nothing on a quiet day.
 /// </summary>
-public sealed class RequestTimingMiddleware
+public sealed class RequestTimingMiddleware(RequestDelegate next, RequestTimingService timings)
 {
-    private readonly RequestDelegate _next;
-    private readonly RequestTimings _timings;
-
-    public RequestTimingMiddleware(RequestDelegate next, RequestTimings timings)
-    {
-        _next = next;
-        _timings = timings;
-    }
-
     public async Task InvokeAsync(HttpContext context)
     {
         if (!Counts(context.Request))
         {
-            await _next(context);
+            await next(context);
             return;
         }
 
         var started = Stopwatch.GetTimestamp();
         try
         {
-            await _next(context);
+            await next(context);
         }
         finally
         {
-            _timings.Record(Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            timings.Record(Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         }
     }
 

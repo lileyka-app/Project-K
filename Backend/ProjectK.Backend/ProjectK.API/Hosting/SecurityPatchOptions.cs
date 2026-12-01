@@ -1,20 +1,14 @@
 namespace ProjectK.API.Hosting;
 
-/// <summary>
-/// Optional security-hardening settings, bound from the "SecurityPatch" configuration section.
-/// </summary>
+/// <summary>Optional security-hardening settings, bound from the "SecurityPatch" configuration section.</summary>
 public sealed class SecurityPatchOptions
 {
     public const string SectionName = "SecurityPatch";
 
-    /// <summary>
-    /// Enables geo-blocking of requests originating from <see cref="BlockedCountries"/>.
-    /// </summary>
+    /// <summary>Enables geo-blocking of requests originating from <see cref="BlockedCountries"/>.</summary>
     public bool EnableGeoBlocking { get; set; }
 
-    /// <summary>
-    /// ISO country codes to block when <see cref="EnableGeoBlocking"/> is on.
-    /// </summary>
+    /// <summary>ISO country codes to block when <see cref="EnableGeoBlocking"/> is on.</summary>
     public string[] BlockedCountries { get; set; } = Array.Empty<string>();
 
     /// <summary>

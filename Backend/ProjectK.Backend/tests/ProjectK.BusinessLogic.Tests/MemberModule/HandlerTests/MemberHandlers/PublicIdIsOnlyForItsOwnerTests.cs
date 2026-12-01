@@ -1,13 +1,5 @@
-using FluentAssertions;
-using Moq;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 using MembershipEntity = ProjectK.Common.Entities.KurinModule.Membership;
 
@@ -21,7 +13,6 @@ public class PublicIdIsOnlyForItsOwnerTests
 {
     private const string Code = "PL-4F7K2-9M4A1";
 
-    private readonly Mock<IMemberUnitOfWork> _memberData = new();
     private readonly Mock<IMemberRepository> _members = new();
     private readonly Mock<IUnitOfWork> _kurinData = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
@@ -33,7 +24,7 @@ public class PublicIdIsOnlyForItsOwnerTests
 
     public PublicIdIsOnlyForItsOwnerTests()
     {
-        _memberData.SetupGet(u => u.Members).Returns(_members.Object);
+        _kurinData.SetupGet(u => u.Members).Returns(_members.Object);
         _kurinData.SetupGet(u => u.Memberships).Returns(_memberships.Object);
         var mentorAssignments = new Mock<IMentorAssignmentRepository>();
         mentorAssignments
@@ -83,20 +74,15 @@ public class PublicIdIsOnlyForItsOwnerTests
 
     private GetMemberByKeyQueryHandler Handler()
     {
-        var access = new Mock<IResourceAccessService>();
+        var access = new Mock<IIdentityModule>();
         access
             .Setup(a => a.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         return new(
-            _memberData.Object,
             FakeBlobReadLinks.Instance,
             _currentUser.Object,
-            FieldAccess.SeesEverything(_currentUser.Object.UserId),
-            access.Object,
+            IdentityDoor.Over(access.Object, fields: IdentityDoor.Face<ProjectK.BusinessLogic.Modules.IdentityModule.Services.IMemberFieldAccessService>(FieldAccess.SeesEverything(_currentUser.Object.UserId))),
             _kurinData.Object,
-            new Mock<ProjectK.Common.Contracts.IdentityModule.IAccountProvisioningService>().Object,
-            Mock.Of<IKurinTagVisibility>(),
-            KurinDirectories.WithoutOffices(),
             KurinDirectories.MembershipsOf(),
             TimeProvider.System);
     }

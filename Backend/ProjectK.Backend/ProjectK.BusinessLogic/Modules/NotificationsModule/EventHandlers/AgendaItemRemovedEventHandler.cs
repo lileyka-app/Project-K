@@ -1,0 +1,38 @@
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Rules;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.Common.Contracts.NotificationsModule;
+using ProjectK.Common.Dtos.NotificationsModule;
+using ProjectK.Common.Enums.NotificationsModule;
+using ProjectK.Common.Events.AgendaModule;
+
+namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
+
+internal sealed class AgendaItemRemovedEventHandler(INotificationService notifications)
+    : INotificationHandler<DomainEventNotification<AgendaItemRemoved>>
+{
+    public async Task Handle(DomainEventNotification<AgendaItemRemoved> notification, CancellationToken cancellationToken)
+    {
+        var raised = notification.Event;
+        if (raised.RecipientUserKeys.Count == 0)
+        {
+            return;
+        }
+
+        await notifications.NotifyManyAsync(
+            raised.RecipientUserKeys.Select(userKey => new NotificationRequest
+            {
+                RecipientUserKey = userKey,
+                Type = AppNotificationType.AgendaItemDeleted,
+                Severity = AppNotificationSeverity.Warn,
+                Title = $"{NotificationRules.KindWord(raised.Kind)} видалено",
+                Body = raised.Title,
+                EntityType = "AgendaItem",
+                EntityKey = raised.AgendaItemKey,
+                Route = NotificationRules.RouteFor(raised.Kind, raised.KurinKey),
+                ActorUserKey = raised.ActorUserKey,
+                DeduplicationKey = $"agenda-deleted:{raised.AgendaItemKey}:{userKey}"
+            }),
+            cancellationToken);
+    }
+}

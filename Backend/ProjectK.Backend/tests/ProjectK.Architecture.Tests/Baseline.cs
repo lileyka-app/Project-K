@@ -27,4 +27,48 @@ public static class Baseline
     }
 
     public static void None(IEnumerable<string> offenders, string rule) => Hold(offenders, [], rule);
+
+    /// <summary>
+    /// A baseline too long to read in code (the ARCH migration lists hundreds of names), one entry per
+    /// line in <c>Baselines/&lt;name&gt;.txt</c> beside this project. Held exactly, like
+    /// <see cref="Hold"/>. With <c>ARCH_BASELINE_PRUNE=1</c> the file first loses the entries that are
+    /// fixed — it can only shrink that way; a new offender still fails.
+    /// </summary>
+    public static void HoldFile(IEnumerable<string> offenders, string name, string rule)
+    {
+        var path = Path.Combine(SourceTree.BackendRoot, "tests", "ProjectK.Architecture.Tests", "Baselines", name + ".txt");
+        var baseline = File.Exists(path)
+            ? File.ReadAllLines(path).Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith('#')).ToList()
+            : [];
+        var found = offenders.Distinct().ToList();
+
+        if (Environment.GetEnvironmentVariable("ARCH_BASELINE_PRUNE") == "1")
+        {
+            var kept = baseline.Intersect(found, StringComparer.Ordinal).OrderBy(entry => entry, StringComparer.Ordinal).ToList();
+            if (kept.Count != baseline.Count)
+            {
+                File.WriteAllLines(path, kept);
+                baseline = kept;
+            }
+        }
+
+        Hold(found, baseline, rule);
+    }
+
+    /// <summary>
+    /// The same file, for a rule read from IL: a Release build may optimise a reference away that a
+    /// Debug build keeps, so only a new offender fails; a fixed entry is struck by hand.
+    /// </summary>
+    public static void HoldSubsetFile(IEnumerable<string> offenders, string name, string rule)
+    {
+        var path = Path.Combine(SourceTree.BackendRoot, "tests", "ProjectK.Architecture.Tests", "Baselines", name + ".txt");
+        var baseline = File.Exists(path)
+            ? File.ReadAllLines(path).Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith('#')).ToHashSet(StringComparer.Ordinal)
+            : [];
+        var added = offenders.Distinct().Where(entry => !baseline.Contains(entry)).OrderBy(entry => entry, StringComparer.Ordinal).ToList();
+        if (added.Count > 0)
+        {
+            Assert.Fail(rule + SourceTree.Report(added));
+        }
+    }
 }

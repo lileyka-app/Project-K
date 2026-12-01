@@ -1,17 +1,13 @@
-using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 
-/// <summary>
-/// The "my account" lookup and its one answer for a token that names a missing account.
-/// </summary>
+/// <summary>The "my account" lookup and its one answer for a token that names a missing account.</summary>
 public class SignedInAccountTests
 {
     private readonly Mock<UserManager<AppUser>> _userManager = new(

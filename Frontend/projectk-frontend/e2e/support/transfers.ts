@@ -100,7 +100,7 @@ export async function personIn(
   kurin: FreshKurin,
   suffix: string,
   label: string,
-  options: { groupKey?: string; dateOfBirth?: string; lastName?: string } = {}
+  options: { groupKey?: string; dateOfBirth?: string; lastName?: string; levels?: string[] } = {}
 ): Promise<FreshPerson> {
   const email = `e2e.transfers.person.${label}.${suffix}@example.com`;
   const firstName = 'Назар';
@@ -116,6 +116,11 @@ export async function personIn(
   if (options.groupKey) {
     multipart.append('groupKey', options.groupKey);
   }
+  // Ступені the провід enters count at once; someone with none in an УПЮ kurin is still a юнак.
+  (options.levels ?? []).forEach((level, i) => {
+    multipart.append(`plastLevelHistories[${i}].plastLevel`, level);
+    multipart.append(`plastLevelHistories[${i}].dateAchieved`, `${2015 + i}-05-01`);
+  });
 
   const url = options.groupKey ? `${e2eApiUrl}/member` : `${e2eApiUrl}/member/kurins/${kurin.kurinKey}/members`;
   const response = await request.post(url, {

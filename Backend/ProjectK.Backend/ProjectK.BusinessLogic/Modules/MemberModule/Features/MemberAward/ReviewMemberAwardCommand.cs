@@ -1,19 +1,13 @@
 using FluentValidation;
-using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
@@ -29,61 +23,44 @@ public sealed class ReviewMemberAwardCommand : IRequest<ServiceResult<MemberAwar
     public bool? IsApproved { get; set; }
 }
 
-public sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemberAwardCommand, ServiceResult<MemberAwardDto>>
+internal sealed class ReviewMemberAwardCommandHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    ICurrentUserContext currentUserContext,
+    IDomainEventPublisher events,
+    IIdentityModule access,
+    IJournalModule audit)
+    : IRequestHandler<ReviewMemberAwardCommand, ServiceResult<MemberAwardDto>>
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IDomainEventPublisher _events;
-    private readonly IResourceAccessService _access;
-    private readonly IKurinAudit _audit;
-
-    public ReviewMemberAwardCommandHandler(
-        IMemberUnitOfWork unitOfWork,
-        IMemberDirectory members,
-        ICurrentUserContext currentUserContext,
-        IDomainEventPublisher events,
-        IResourceAccessService access,
-        IKurinAudit audit)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _access = access;
-        _audit = audit;
-        _currentUserContext = currentUserContext;
-        _events = events;
-    }
-
     public async Task<ServiceResult<MemberAwardDto>> Handle(ReviewMemberAwardCommand request, CancellationToken cancellationToken)
     {
-        var award = await _unitOfWork.MemberAwards.GetByKeyAsync(request.MemberAwardKey, cancellationToken);
+        var award = await unitOfWork.MemberAwards.GetByKeyAsync(request.MemberAwardKey, cancellationToken);
         // The resource check authorized the route's member, not the award's: anyone else's award
         // answers as missing.
         if (award is null || award.MemberKey != request.MemberKey)
         {
-            return ServiceResult<MemberAwardDto>.Failure(ResultType.NotFound, MemberErrors.AwardNotFound, "No such award on this member.");
+            return ServiceResult.NotFound(MemberErrors.AwardNotFound, "No such award on this member.");
         }
 
         var fromStatus = award.Status;
         // A senior відзначення has no level and nobody confirms it: it stands as recorded.
         if (fromStatus != BadgeProgressStatus.Submitted || award.Level is not { } awardLevel)
         {
-            return ServiceResult<MemberAwardDto>.Failure(ResultType.Conflict, MemberErrors.AwardNotSubmitted, "Only a submitted youth award is reviewed.");
+            return ServiceResult.Conflict(MemberErrors.AwardNotSubmitted, "Only a submitted youth award is reviewed.");
         }
 
-        if (await _access.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Update, award.MemberKey, cancellationToken: cancellationToken, capability: KurinCapabilityRules.ConfirmAward(awardLevel)) is { IsAllowed: false } senior)
+        if (await access.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Update, award.MemberKey, cancellationToken: cancellationToken, capability: KurinCapabilityRules.ConfirmAward(awardLevel)) is { IsAllowed: false } senior)
         {
-            return ServiceResult<MemberAwardDto>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
+            return ServiceResult.Forbidden(MemberErrors.SeniorYouthRecord, senior.Reason);
         }
 
         // The permission at the endpoint is shared by every level; which levels this person may
         // confirm is the kurin's policy.
-        var level = await _access.CheckCapabilityAsync(
+        var level = await access.CheckCapabilityAsync(
             KurinCapabilityRules.ConfirmAward(awardLevel), ResourceType.Member, award.MemberKey, cancellationToken);
         if (!level.IsAllowed)
         {
-            return ServiceResult<MemberAwardDto>.Failure(
-                ResultType.Forbidden,
+            return ServiceResult.Forbidden(
                 MemberErrors.AwardLevelNotAllowed,
                 "The kurin's policy does not let you confirm an award of this level.");
         }
@@ -93,26 +70,26 @@ public sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemb
 
         award.Status = approved ? BadgeProgressStatus.Confirmed : BadgeProgressStatus.Rejected;
         award.ReviewedAtUtc = DateTime.UtcNow;
-        award.ReviewedByUserKey = _currentUserContext.UserId;
+        award.ReviewedByUserKey = currentUserContext.UserId;
         award.UpdatedDate = DateTime.UtcNow;
 
-        _unitOfWork.MemberAwards.Update(award, cancellationToken);
+        unitOfWork.MemberAwards.Update(award, cancellationToken);
 
-        await _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Award,
-                approved ? AuditActionNames.Award.Confirmed : AuditActionNames.Award.Rejected,
+        await audit.RecordAsync(
+            new KurinJournalEntryModel(
+                JournalArea.Award,
+                approved ? JournalActionRules.Award.Confirmed : JournalActionRules.Award.Rejected,
                 award.MemberAwardKey,
-                KurinReportNames.AwardLevel(awardLevel),
+                KurinReportRules.AwardLevel(awardLevel),
                 award.MemberKey,
-                AuditChangeRules.Of(("status", fromStatus, award.Status))),
+                JournalChangeRules.Of(("status", fromStatus, award.Status))),
             cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         await NotifyMemberOwnerAsync(award, approved, cancellationToken);
 
-        return new ServiceResult<MemberAwardDto>(ResultType.Success, award.ToDto());
+        return award.ToDto();
     }
 
     private async Task NotifyMemberOwnerAsync(
@@ -120,19 +97,19 @@ public sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemb
         bool isApproved,
         CancellationToken cancellationToken)
     {
-        var ownerUserKey = await _members.FindAccountKeyAsync(award.MemberKey, cancellationToken);
+        var ownerUserKey = await members.FindAccountKeyAsync(award.MemberKey, cancellationToken);
         if (ownerUserKey is null)
         {
             return;
         }
 
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new MemberAwardReviewed(
                 award.MemberAwardKey,
                 award.MemberKey,
                 ownerUserKey.Value,
                 isApproved,
-                _currentUserContext.UserId),
+                currentUserContext.UserId),
             cancellationToken);
     }
 }
@@ -141,7 +118,7 @@ public sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemb
 /// A review has to say which way it went. Left as a plain <c>bool</c> this defaulted to
 /// <c>false</c>, so a body that never mentioned the verdict quietly refused the відзначення.
 /// </summary>
-public sealed class ReviewMemberAwardCommandValidator : AbstractValidator<ReviewMemberAwardCommand>
+internal sealed class ReviewMemberAwardCommandValidator : AbstractValidator<ReviewMemberAwardCommand>
 {
     public ReviewMemberAwardCommandValidator()
     {

@@ -1,14 +1,9 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
-using ProjectK.BusinessLogic.Services.Caching;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Entities.KraiModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.KraiModule;
 
@@ -17,8 +12,8 @@ public class KraiCommandsTests
     private readonly Mock<IKraiRepository> _krais = new();
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IBackendCache> _cache = new();
-    private readonly Mock<ICatalogKraiNames> _catalogNames = new();
+    private readonly Mock<IBackendCacheService> _cache = new();
+    private readonly Mock<ICatalogKraiNameService> _catalogNames = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly Guid _admin = Guid.NewGuid();
     private readonly List<Krai> _addedKrais = [];
@@ -59,7 +54,7 @@ public class KraiCommandsTests
     [Fact]
     public async Task Creating_KeepsTheProfileItIsGiven()
     {
-        var document = new KraiProfileDocument { Locale = new KraiLocaleDocument { Currency = "eur", TimeZone = "Europe/Bratislava" } };
+        var document = new KraiProfileDocumentDto { Locale = new KraiLocaleDocumentDto { Currency = "eur", TimeZone = "Europe/Bratislava" } };
 
         await Create().Handle(new CreateKraiCommand("sk", "Словаччина", document), default);
 
@@ -92,7 +87,7 @@ public class KraiCommandsTests
     [Fact]
     public async Task Creating_WithAnInvalidProfile_SavesNothing()
     {
-        var document = new KraiProfileDocument { Locale = new KraiLocaleDocument { TimeZone = "Mars/Olympus" } };
+        var document = new KraiProfileDocumentDto { Locale = new KraiLocaleDocumentDto { TimeZone = "Mars/Olympus" } };
 
         var result = await Create().Handle(new CreateKraiCommand("sk", "Словаччина", document), default);
 

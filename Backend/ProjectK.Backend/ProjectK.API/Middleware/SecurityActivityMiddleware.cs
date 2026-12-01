@@ -1,18 +1,12 @@
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Middleware;
 
-public sealed class SecurityActivityMiddleware
+public sealed class SecurityActivityMiddleware(RequestDelegate next)
 {
-    private readonly RequestDelegate _next;
-
-    public SecurityActivityMiddleware(RequestDelegate next)
-    {
-        _next = next;
-    }
-
-    public async Task InvokeAsync(HttpContext context, IActivityLogger activityLogger)
+    public async Task InvokeAsync(HttpContext context, IActivityLogService activityLogger)
     {
         if (context.User.GetUserKey() is { } userId)
         {
@@ -23,6 +17,6 @@ public sealed class SecurityActivityMiddleware
             }
         }
 
-        await _next(context);
+        await next(context);
     }
 }

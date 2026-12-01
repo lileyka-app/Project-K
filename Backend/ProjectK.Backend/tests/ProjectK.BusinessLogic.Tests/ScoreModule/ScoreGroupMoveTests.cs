@@ -1,8 +1,5 @@
-using FluentAssertions;
-using Moq;
-using ProjectK.BusinessLogic.Modules.ScoreModule.Events;
-using ProjectK.BusinessLogic.Services.Events;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
+using ProjectK.BusinessLogic.Modules.ScoreModule.EventHandlers;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Events.KurinModule;
@@ -18,7 +15,7 @@ public class ScoreGroupMoveTests
 
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 10, 16, 12, 0, 0, TimeSpan.Zero));
     private readonly List<ScoreGroupMove> _created = [];
-    private readonly Mock<IScoreUnitOfWork> _score = new();
+    private readonly Mock<IUnitOfWork> _score = new();
 
     public ScoreGroupMoveTests()
     {

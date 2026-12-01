@@ -1,20 +1,16 @@
-using FluentAssertions;
-using Moq;
-using ProjectK.BusinessLogic.Modules.MemberModule.Events;
-using ProjectK.BusinessLogic.Services.Events;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.BusinessLogic.Modules.MemberModule.EventHandlers;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Events.IdentityModule;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
 /// <summary>What the member side does when an account is activated or changes its contacts.</summary>
 public class AccountEventHandlerTests
 {
-    private readonly Mock<IMemberUnitOfWork> _unitOfWork = new();
+    private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMemberRepository> _members = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Guid _userKey = Guid.NewGuid();
@@ -27,7 +23,7 @@ public class AccountEventHandlerTests
     private Task Activate(Guid kurinKey) =>
         new AccountActivatedEventHandler(_unitOfWork.Object, _events.Object).Handle(
             new DomainEventNotification<AccountActivated>(new AccountActivated(
-                new MemberForAccount(_userKey, "new@example.com", "Ліна", "Лідер", "+380501111111", new DateOnly(2010, 1, 1), kurinKey))),
+                new MemberForAccountModel(_userKey, "new@example.com", "Ліна", "Лідер", "+380501111111", new DateOnly(2010, 1, 1), kurinKey))),
             CancellationToken.None);
 
     [Fact]

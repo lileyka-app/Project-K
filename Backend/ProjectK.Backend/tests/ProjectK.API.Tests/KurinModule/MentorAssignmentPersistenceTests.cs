@@ -2,9 +2,9 @@ using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.KurinModule;
+using ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
 namespace ProjectK.API.Tests.KurinModule;
 

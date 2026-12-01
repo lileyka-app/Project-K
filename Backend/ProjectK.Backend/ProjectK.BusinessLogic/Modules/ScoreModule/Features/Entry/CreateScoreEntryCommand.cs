@@ -1,20 +1,18 @@
 using FluentValidation;
-using MediatR;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.ScoreModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
+using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Entities.ScoreModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Exceptions;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Entry;
 
 public sealed record CreateScoreEntryCommand(Guid KurinKey, UpsertScoreEntryRequest Request) : IRequest<ServiceResult<Guid>>;
 
-public sealed class CreateScoreEntryCommandValidator : AbstractValidator<CreateScoreEntryCommand>
+internal sealed class CreateScoreEntryCommandValidator : AbstractValidator<CreateScoreEntryCommand>
 {
     public CreateScoreEntryCommandValidator(TimeProvider time)
     {
@@ -23,61 +21,51 @@ public sealed class CreateScoreEntryCommandValidator : AbstractValidator<CreateS
     }
 }
 
-public sealed class CreateScoreEntryCommandHandler : IRequestHandler<CreateScoreEntryCommand, ServiceResult<Guid>>
+internal sealed class CreateScoreEntryCommandHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IUnitOfWork score,
+    IAgendaModule agenda,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    IKraiModule profiles,
+    ScoreHistoryService trail)
+    : IRequestHandler<CreateScoreEntryCommand, ServiceResult<Guid>>
 {
-    private readonly ScoreAccess _access;
-    private readonly ScoreBookReader _books;
-    private readonly IScoreUnitOfWork _score;
-    private readonly IAgendaDirectory _agenda;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
-
-    public CreateScoreEntryCommandHandler(ScoreAccess access, ScoreBookReader books, IScoreUnitOfWork score, IAgendaDirectory agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiProfileDirectory profiles)
-    {
-        _access = access;
-        _books = books;
-        _score = score;
-        _agenda = agenda;
-        _currentUser = currentUser;
-        _time = time;
-        _profiles = profiles;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(CreateScoreEntryCommand request, CancellationToken cancellationToken)
     {
-        if (_access.Refuse<Guid>(request.KurinKey) is { } refused)
+        if (access.Refuse<Guid>(request.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        var book = await _books.OpenAsync(request.KurinKey, cancellationToken);
-        if (await ScoreEntryRules.CheckAsync<Guid>(_access, _agenda, _profiles, book, request.Request, null, cancellationToken) is { } problem)
+        var book = await books.OpenAsync(request.KurinKey, cancellationToken);
+        if (await ScoreEntryRules.CheckAsync<Guid>(access, agenda, profiles, book, request.Request, null, cancellationToken) is { } problem)
         {
             return problem;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         var entry = new ScoreEntry
         {
             KurinKey = request.KurinKey,
             MembershipKey = request.Request.MembershipKey,
             GroupKey = request.Request.GroupKey,
-            CreatedByUserKey = _currentUser.UserId,
+            CreatedByUserKey = currentUser.UserId,
             CreatedDate = now,
             UpdatedDate = now
         };
         ScoreEntryRules.Apply(entry, request.Request, book);
-        _score.ScoreEntries.Create(entry, cancellationToken);
-        ScoreTrail.Record(_score, request.KurinKey, ScoreTrail.Entry, entry.ScoreEntryKey, ScoreTrail.Created, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        score.ScoreEntries.Create(entry, cancellationToken);
+        trail.Record(request.KurinKey, ScoreEntryRules.Entry, entry.ScoreEntryKey, ScoreEntryRules.Created, ScoreEntryRules.Snapshot(entry), currentUser.UserId, now);
 
         try
         {
-            await _score.SaveChangesAsync(cancellationToken);
+            await score.SaveChangesAsync(cancellationToken);
         }
         catch (DuplicateRowException)
         {
-            return ScoreEntryRules.GivenMeanwhile<Guid>();
+            return ScoreEntryRules.GivenMeanwhile();
         }
 
         return new ServiceResult<Guid>(ResultType.Created, entry.ScoreEntryKey);

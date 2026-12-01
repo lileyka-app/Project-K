@@ -1,26 +1,19 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
 public class SetAgendaResponseHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uow = new();
-    private readonly Mock<IMembershipDirectory> _people = new();
-    private readonly Mock<IAgendaAccess> _access = new();
+    private readonly Mock<IKurinModule> _people = new();
+    private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IAgendaItemRepository> _items = new();
     private readonly Mock<IAgendaResponseRepository> _responses = new();
@@ -38,11 +31,11 @@ public class SetAgendaResponseHandlerTests
         _uow.Setup(u => u.AgendaCategories).Returns(_categories.Object);
         _currentUser.Setup(c => c.UserId).Returns(_userKey);
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
-        _people.Setup(m => m.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinPerson>());
-        _people.Setup(m => m.GetPeopleInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinPerson>());
+        _people.Setup(m => m.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinMemberModel>());
+        _people.Setup(m => m.GetMembersInKurinAsync(It.IsAny<Guid>(), It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<KurinMemberModel>());
         _responses.Setup(r => r.GetForItemAsync(It.IsAny<Guid>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<AgendaResponse>());
-        _handler = new SetAgendaResponseCommandHandler(_uow.Object, _people.Object, _access.Object, _currentUser.Object, Mock.Of<IKraiProfileDirectory>(), new AgendaRsvpWriter(_uow.Object, Mock.Of<IKraiProfileDirectory>()));
+        _handler = new SetAgendaResponseCommandHandler(_uow.Object, _people.Object, _access.Object, _currentUser.Object, Mock.Of<IKraiModule>(), new AgendaResponseService(_uow.Object, Mock.Of<IKraiModule>()));
     }
 
     private AgendaItem Event(Guid? kurin = null) => new()
@@ -56,7 +49,7 @@ public class SetAgendaResponseHandlerTests
     private void SetupVisible(Guid kurinKey, bool visible)
     {
         _access.Setup(a => a.BuildViewerAsync(kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaViewerContext(kurinKey, _userKey, null, null,
+            .ReturnsAsync(new AgendaViewerContextModel(kurinKey, _userKey, null, null,
                 Array.Empty<Guid>(), Array.Empty<Guid>(), CanSeeWholeKurin: visible, IsLeadership: visible));
     }
 
@@ -67,7 +60,7 @@ public class SetAgendaResponseHandlerTests
         item.Kind = AgendaItemKind.Task;
         _items.Setup(r => r.GetByKeyWithAssignmentsAsync(item.AgendaItemKey, It.IsAny<CancellationToken>())).ReturnsAsync(item);
 
-        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaRsvpStatus.Going), default);
+        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaResponseStatus.Going), default);
 
         result.Type.Should().Be(ResultType.BadRequest);
     }
@@ -78,7 +71,7 @@ public class SetAgendaResponseHandlerTests
         var item = Event(kurin: Guid.NewGuid()); // belongs to a different kurin than the caller's claim
         _items.Setup(r => r.GetByKeyWithAssignmentsAsync(item.AgendaItemKey, It.IsAny<CancellationToken>())).ReturnsAsync(item);
 
-        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaRsvpStatus.Going), default);
+        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaResponseStatus.Going), default);
 
         result.Type.Should().Be(ResultType.Forbidden);
         _responses.Verify(r => r.Create(It.IsAny<AgendaResponse>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -92,7 +85,7 @@ public class SetAgendaResponseHandlerTests
         _items.Setup(r => r.GetByKeyWithAssignmentsAsync(item.AgendaItemKey, It.IsAny<CancellationToken>())).ReturnsAsync(item);
         SetupVisible(_kurinKey, visible: false);
 
-        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaRsvpStatus.Going), default);
+        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaResponseStatus.Going), default);
 
         result.Type.Should().Be(ResultType.Forbidden);
     }
@@ -106,10 +99,10 @@ public class SetAgendaResponseHandlerTests
         _responses.Setup(r => r.GetForItemAndUserAsync(item.AgendaItemKey, _userKey, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync((AgendaResponse?)null);
 
-        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaRsvpStatus.Going), default);
+        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaResponseStatus.Going), default);
 
         result.Type.Should().Be(ResultType.Success);
-        _responses.Verify(r => r.Create(It.Is<AgendaResponse>(x => x.UserKey == _userKey && x.Status == AgendaRsvpStatus.Going), It.IsAny<CancellationToken>()), Times.Once);
+        _responses.Verify(r => r.Create(It.Is<AgendaResponse>(x => x.UserKey == _userKey && x.Status == AgendaResponseStatus.Going), It.IsAny<CancellationToken>()), Times.Once);
         _uow.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -123,16 +116,16 @@ public class SetAgendaResponseHandlerTests
         {
             AgendaItemKey = item.AgendaItemKey,
             UserKey = _userKey,
-            Status = AgendaRsvpStatus.Maybe,
+            Status = AgendaResponseStatus.Maybe,
             RespondedAtUtc = new DateTime(2026, 8, 1, 0, 0, 0, DateTimeKind.Utc)
         };
         _responses.Setup(r => r.GetForItemAndUserAsync(item.AgendaItemKey, _userKey, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(existing);
 
-        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaRsvpStatus.Going), default);
+        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaResponseStatus.Going), default);
 
         result.Type.Should().Be(ResultType.Success);
-        existing.Status.Should().Be(AgendaRsvpStatus.Going);
+        existing.Status.Should().Be(AgendaResponseStatus.Going);
         existing.RespondedAtUtc.Should().BeAfter(new DateTime(2026, 8, 1, 0, 0, 0, DateTimeKind.Utc));
         _responses.Verify(r => r.Update(existing, It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -156,11 +149,11 @@ public class SetAgendaResponseHandlerTests
         _responses.Setup(r => r.GetForItemAndUserAsync(item.AgendaItemKey, _userKey, secondMonday, It.IsAny<CancellationToken>()))
             .ReturnsAsync((AgendaResponse?)null);
 
-        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, secondMonday, AgendaRsvpStatus.Going), default);
+        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, secondMonday, AgendaResponseStatus.Going), default);
 
         result.Type.Should().Be(ResultType.Success);
         result.Data!.OccurrenceStartUtc.Should().Be(secondMonday);
-        _responses.Verify(r => r.Create(It.Is<AgendaResponse>(x => x.OccurrenceStartUtc == secondMonday && x.Status == AgendaRsvpStatus.Going), It.IsAny<CancellationToken>()), Times.Once);
+        _responses.Verify(r => r.Create(It.Is<AgendaResponse>(x => x.OccurrenceStartUtc == secondMonday && x.Status == AgendaResponseStatus.Going), It.IsAny<CancellationToken>()), Times.Once);
         _responses.Verify(r => r.GetForItemAsync(item.AgendaItemKey, secondMonday, It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -171,7 +164,7 @@ public class SetAgendaResponseHandlerTests
         _items.Setup(r => r.GetByKeyWithAssignmentsAsync(item.AgendaItemKey, It.IsAny<CancellationToken>())).ReturnsAsync(item);
         SetupVisible(_kurinKey, visible: true);
 
-        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaRsvpStatus.Going), default);
+        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, null, AgendaResponseStatus.Going), default);
 
         result.Type.Should().Be(ResultType.BadRequest);
         _responses.Verify(r => r.Create(It.IsAny<AgendaResponse>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -185,7 +178,7 @@ public class SetAgendaResponseHandlerTests
         SetupVisible(_kurinKey, visible: true);
         var tuesday = new DateTime(2026, 10, 13, 16, 0, 0, DateTimeKind.Utc);
 
-        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, tuesday, AgendaRsvpStatus.Going), default);
+        var result = await _handler.Handle(new SetAgendaResponseCommand(item.AgendaItemKey, tuesday, AgendaResponseStatus.Going), default);
 
         result.Type.Should().Be(ResultType.BadRequest);
         _responses.Verify(r => r.Create(It.IsAny<AgendaResponse>(), It.IsAny<CancellationToken>()), Times.Never);

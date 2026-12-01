@@ -1,34 +1,27 @@
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Account;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Account;
 
 public class SensitiveChangeRefreshTokenInvalidationTests
 {
     private readonly Mock<UserManager<AppUser>> _userManagerMock;
-    private readonly Mock<IActivityLogger> _activityLoggerMock;
-    private readonly Mock<IRefreshTokenStore> _refreshTokensMock;
+    private readonly Mock<IActivityLogService> _activityLoggerMock;
+    private readonly Mock<ISessionService> _refreshTokensMock;
     private readonly Mock<ILoginResponseService> _loginResponsesMock;
 
     public SensitiveChangeRefreshTokenInvalidationTests()
     {
         _userManagerMock = CreateUserManagerMock();
-        _activityLoggerMock = new Mock<IActivityLogger>();
-        _refreshTokensMock = new Mock<IRefreshTokenStore>();
+        _activityLoggerMock = new Mock<IActivityLogService>();
+        _refreshTokensMock = new Mock<ISessionService>();
         _loginResponsesMock = new Mock<ILoginResponseService>();
         _loginResponsesMock
             .Setup(f => f.CreateAsync(It.IsAny<AppUser>(), It.IsAny<CancellationToken>()))
@@ -36,7 +29,7 @@ public class SensitiveChangeRefreshTokenInvalidationTests
             {
                 UserKey = user.Id,
                 Email = user.Email!,
-                Tokens = new JwtResponse { AccessToken = "fresh-access", RefreshToken = new RefreshToken { Token = "fresh-refresh" } }
+                Tokens = new JwtResponseDto { AccessToken = "fresh-access", RefreshToken = new RefreshTokenDto { Token = "fresh-refresh" } }
             });
     }
 
@@ -467,9 +460,9 @@ public class SensitiveChangeRefreshTokenInvalidationTests
     }
 
     /// <summary>Where the target actually stands, which is what the check reads.</summary>
-    private static IMembershipDirectory StandingIn(Guid userKey, params Guid[] kurinKeys)
+    private static IKurinModule StandingIn(Guid userKey, params Guid[] kurinKeys)
     {
-        var directory = new Mock<IMembershipDirectory>();
+        var directory = new Mock<IKurinModule>();
         directory
             .Setup(x => x.GetKurinKeysForAccountAsync(userKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(kurinKeys);

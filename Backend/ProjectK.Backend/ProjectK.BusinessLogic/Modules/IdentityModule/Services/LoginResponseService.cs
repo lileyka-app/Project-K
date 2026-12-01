@@ -1,31 +1,22 @@
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
-public class LoginResponseService : ILoginResponseService
+internal interface ILoginResponseService
 {
-    private readonly IAccessContextResolver _access;
-    private readonly IJwtService _jwtService;
-    private readonly IMemberDirectory _members;
-    private readonly IRefreshTokenStore _refreshTokens;
-    private readonly IAccessSnapshotFactory _snapshots;
+    Task<LoginUserDto> CreateAsync(AppUser user, CancellationToken cancellationToken);
+}
 
-    public LoginResponseService(
-        IAccessContextResolver access,
-        IJwtService jwtService,
-        IMemberDirectory members,
-        IRefreshTokenStore refreshTokens,
-        IAccessSnapshotFactory snapshots)
-    {
-        _access = access;
-        _jwtService = jwtService;
-        _members = members;
-        _refreshTokens = refreshTokens;
-        _snapshots = snapshots;
-    }
+internal sealed class LoginResponseService(
+    IAccessContextService access,
+    IJwtService jwtService,
+    IMemberModule members,
+    ISessionService refreshTokens,
+    IPermissionService permissions)
+    : ILoginResponseService
+{
+    private readonly IAccessContextService _access = access;
 
     public async Task<LoginUserDto> CreateAsync(AppUser user, CancellationToken cancellationToken)
     {
@@ -33,19 +24,19 @@ public class LoginResponseService : ILoginResponseService
         // Sign in, refresh and switching kurin all ask the same question here.
         var access = await _access.ResolveAsync(user, cancellationToken);
 
-        var jwt = new JwtResponse
+        var jwt = new JwtResponseDto
         {
-            AccessToken = _jwtService.GenerateAccessToken(user.Id.ToString(), user.Email!, access.Roles, access.KurinKey?.ToString(), user.TwoFactorEnabled),
-            RefreshToken = _jwtService.GenerateRefreshToken()
+            AccessToken = jwtService.GenerateAccessToken(user.Id.ToString(), user.Email!, access.Roles, access.KurinKey?.ToString(), user.TwoFactorEnabled),
+            RefreshToken = jwtService.GenerateRefreshToken()
         };
 
         // Adds a session rather than replacing the account's one token: signing in here must not
         // sign the same person out somewhere else.
-        await _refreshTokens.IssueAsync(user.Id, jwt.RefreshToken.Token, jwt.RefreshToken.Expires, cancellationToken);
+        await refreshTokens.IssueAsync(user.Id, jwt.RefreshToken.Token, jwt.RefreshToken.Expires, cancellationToken);
 
-        var member = await _members.FindByAccountAsync(user.Id, cancellationToken);
+        var member = await members.FindByAccountAsync(user.Id, cancellationToken);
 
-        var snapshot = await _snapshots.CreateAsync(access, cancellationToken);
+        var snapshot = await permissions.CreateSnapshotAsync(access, cancellationToken);
 
         return new LoginUserDto
         {

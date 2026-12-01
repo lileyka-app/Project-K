@@ -1,18 +1,10 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Settings;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.ScoreModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
+using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Entities.ScoreModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.ScoreModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.ScoreModule;
 
@@ -42,9 +34,9 @@ public sealed class ScoreRuleHandlerTests
         rules.Setup(r => r.Delete(It.IsAny<ScoreRule>(), It.IsAny<CancellationToken>()))
             .Callback((ScoreRule rule, CancellationToken _) => _rules.Remove(rule));
 
-        var score = new Mock<IScoreUnitOfWork>();
+        var score = new Mock<IUnitOfWork>();
         score.SetupGet(s => s.ScoreRules).Returns(rules.Object);
-        score.SetupGet(s => s.ScoreTrailEvents).Returns(Mock.Of<IScoreTrailEventRepository>());
+        score.SetupGet(s => s.ScoreHistory).Returns(Mock.Of<IScoreHistoryRepository>());
         score.Setup(s => s.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         var user = new Mock<ICurrentUserContext>();
@@ -52,16 +44,16 @@ public sealed class ScoreRuleHandlerTests
         user.SetupGet(u => u.KurinKey).Returns(Kurin);
 
         // The caller manages the kurin's scoring; who may is not what these tests are about.
-        var resourceAccess = new Mock<IResourceAccessService>();
+        var resourceAccess = new Mock<IIdentityModule>();
         resourceAccess
             .Setup(r => r.CheckAccessAsync(ResourceType.KurinScore, ResourceAction.Manage, Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Allow());
+            .ReturnsAsync(ResourceAccessDecisionModel.Allow());
 
         _handler = new SetScoreRuleCommandHandler(
-            new ScoreAccess(user.Object, resourceAccess.Object),
+            new ScoreAccessService(user.Object, resourceAccess.Object),
             score.Object,
             user.Object,
-            new FixedTimeProvider(new DateTimeOffset(2026, 10, 9, 12, 0, 0, TimeSpan.Zero)));
+            new FixedTimeProvider(new DateTimeOffset(2026, 10, 9, 12, 0, 0, TimeSpan.Zero)), new ScoreHistoryService(score.Object));
     }
 
     private ScoreRule Given(int points, DateOnly from)

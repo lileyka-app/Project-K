@@ -1,0 +1,73 @@
+using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Private;
+using ProjectK.Common.Dtos.ScoreModule;
+
+namespace ProjectK.API.Controllers.ScoreModule;
+
+/// <summary>
+/// The КВ's own score — a book the Звʼязковий and the впорядники keep among themselves. Every route
+/// is behind <see cref="ResourceType.KurinScorePrivate"/>, which nobody else holds at any scope.
+/// </summary>
+[ApiController]
+[Route("api/kurin/{kurinKey:guid}/score/private")]
+[Authorize(Policy = AuthorizationPolicies.RequireUser)]
+public class KvBookController(IMediator mediator) : ControllerBase
+{
+    [HttpGet]
+    [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Read, "route:kurinKey")]
+    [ProducesResponseType(typeof(KvBookDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Get(Guid kurinKey, [FromQuery] ScorePeriodRequest period)
+    {
+        var result = await mediator.Send(new GetKvBookQuery(kurinKey, period));
+        return result.ToActionResult(this);
+    }
+
+    [HttpPost("entries")]
+    [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Create, "route:kurinKey")]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CreateEntry(Guid kurinKey, [FromBody] UpsertKvBookEntryRequest request)
+    {
+        var result = await mediator.Send(new CreateKvBookEntryCommand(kurinKey, request));
+        return result.ToActionResult(this);
+    }
+
+    [HttpPut("entries/{entryKey:guid}")]
+    [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Update, "route:kurinKey")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateEntry(Guid kurinKey, Guid entryKey, [FromBody] UpsertKvBookEntryRequest request)
+    {
+        var result = await mediator.Send(new UpdateKvBookEntryCommand(kurinKey, entryKey, request));
+        return result.ToActionResult(this);
+    }
+
+    [HttpDelete("entries/{entryKey:guid}")]
+    [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Delete, "route:kurinKey")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteEntry(Guid kurinKey, Guid entryKey)
+    {
+        var result = await mediator.Send(new DeleteKvBookEntryCommand(kurinKey, entryKey));
+        return result.ToActionResult(this);
+    }
+
+    [HttpPost("criteria")]
+    [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Update, "route:kurinKey")]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CreateCriterion(Guid kurinKey, [FromBody] UpsertKvBookCriterionRequest request)
+    {
+        var result = await mediator.Send(new UpsertKvBookCriterionCommand(kurinKey, null, request));
+        return result.ToActionResult(this);
+    }
+
+    [HttpPut("criteria/{criterionKey:guid}")]
+    [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Update, "route:kurinKey")]
+    [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateCriterion(Guid kurinKey, Guid criterionKey, [FromBody] UpsertKvBookCriterionRequest request)
+    {
+        var result = await mediator.Send(new UpsertKvBookCriterionCommand(kurinKey, criterionKey, request));
+        return result.ToActionResult(this);
+    }
+}

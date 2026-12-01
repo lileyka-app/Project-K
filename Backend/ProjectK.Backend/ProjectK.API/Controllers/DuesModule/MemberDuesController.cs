@@ -1,12 +1,5 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
-using ProjectK.API.Filters;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Member;
 using ProjectK.Common.Dtos.DuesModule;
-using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.API.Controllers.DuesModule;
 
@@ -17,21 +10,14 @@ namespace ProjectK.API.Controllers.DuesModule;
 [ApiController]
 [Route("api/member/{memberKey:guid}/dues")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class MemberDuesController : ControllerBase
+public class MemberDuesController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MemberDuesController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
     [ResourceAuthorize(ResourceType.GroupDues, ResourceAction.Read, "route:memberKey", ResourceType.Member)]
     [ProducesResponseType(typeof(MemberDuesDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(Guid memberKey)
     {
-        var result = await _mediator.Send(new GetMemberDuesQuery(memberKey));
+        var result = await mediator.Send(new GetMemberDuesQuery(memberKey));
         return result.ToActionResult(this);
     }
 }

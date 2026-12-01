@@ -1,6 +1,3 @@
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
-
 namespace ProjectK.API.Tests.Security;
 
 /// <summary>
@@ -13,7 +10,7 @@ public class ScoreGrantsTests
     private static readonly ResourceAction[] Keeping =
         [ResourceAction.Read, ResourceAction.Create, ResourceAction.Update, ResourceAction.Delete];
 
-    private static AccessScope? Widest(string role, ResourceType resource, ResourceAction action) =>
+    private static Scope? Widest(string role, ResourceType resource, ResourceAction action) =>
         RolePermissionRules.WidestScope(RolePermissionRules.Resolve([role]), resource, action);
 
     [Theory]
@@ -22,8 +19,8 @@ public class ScoreGrantsTests
     [InlineData("Kurin.Skarbnyk")]
     public void Others_SeeTheTable_AndOnlyTheirOwnPoints(string role)
     {
-        Assert.Equal(AccessScope.KurinWide, Widest(role, ResourceType.KurinScore, ResourceAction.Read));
-        Assert.Equal(AccessScope.Own, Widest(role, ResourceType.GroupScore, ResourceAction.Read));
+        Assert.Equal(Scope.KurinWide, Widest(role, ResourceType.KurinScore, ResourceAction.Read));
+        Assert.Equal(Scope.Own, Widest(role, ResourceType.GroupScore, ResourceAction.Read));
         Assert.Null(Widest(role, ResourceType.GroupScore, ResourceAction.Create));
         Assert.Null(Widest(role, ResourceType.KurinScore, ResourceAction.Manage));
         Assert.Null(Widest(role, ResourceType.KurinScorePrivate, ResourceAction.Read));
@@ -38,7 +35,7 @@ public class ScoreGrantsTests
     {
         foreach (var action in Keeping)
         {
-            Assert.Equal(AccessScope.OwnGroups, Widest(role, ResourceType.GroupScore, action));
+            Assert.Equal(Scope.OwnGroups, Widest(role, ResourceType.GroupScore, action));
         }
 
         Assert.Null(Widest(role, ResourceType.KurinScore, ResourceAction.Manage));
@@ -52,30 +49,30 @@ public class ScoreGrantsTests
     {
         foreach (var action in Keeping)
         {
-            Assert.Equal(AccessScope.KurinWide, Widest(role, ResourceType.GroupScore, action));
+            Assert.Equal(Scope.KurinWide, Widest(role, ResourceType.GroupScore, action));
         }
     }
 
     [Theory]
-    [InlineData("Kurin.Suddya", AccessScope.KurinWide)]
-    [InlineData("KV.Zvyazkovyi", AccessScope.KurinWide)]
+    [InlineData("Kurin.Suddya", Scope.KurinWide)]
+    [InlineData("KV.Zvyazkovyi", Scope.KurinWide)]
     [InlineData("Kurin.Kurinnuy", null)]
     [InlineData("Group.Suddya", null)]
     [InlineData("KV.Vykhovnyk", null)]
     [InlineData("KV.Instruktor", null)]
-    public void OnlyTheKurinsSuddyaAndTheZvyazkovyi_SetTheRules(string role, AccessScope? expected)
+    public void OnlyTheKurinsSuddyaAndTheZvyazkovyi_SetTheRules(string role, Scope? expected)
     {
         Assert.Equal(expected, Widest(role, ResourceType.KurinScore, ResourceAction.Manage));
     }
 
     [Theory]
-    [InlineData("KV.Vykhovnyk", AccessScope.KurinWide)]
-    [InlineData("KV.Instruktor", AccessScope.KurinWide)]
-    [InlineData("KV.Zvyazkovyi", AccessScope.KurinWide)]
+    [InlineData("KV.Vykhovnyk", Scope.KurinWide)]
+    [InlineData("KV.Instruktor", Scope.KurinWide)]
+    [InlineData("KV.Zvyazkovyi", Scope.KurinWide)]
     [InlineData("Kurin.Suddya", null)]
     [InlineData("Kurin.Kurinnuy", null)]
     [InlineData("Member", null)]
-    public void OnlyTheKV_KeepsItsPrivateScore(string role, AccessScope? expected)
+    public void OnlyTheKV_KeepsItsPrivateScore(string role, Scope? expected)
     {
         foreach (var action in Keeping)
         {
@@ -85,9 +82,9 @@ public class ScoreGrantsTests
 
     // A суддя keeps everything the bare провід office had, the default assigning reach of his провід included.
     [Theory]
-    [InlineData("Group.Suddya", AccessScope.OwnGroups)]
-    [InlineData("Kurin.Suddya", AccessScope.KurinWide)]
-    public void TheSuddya_KeepsHisProvidsGrants(string role, AccessScope planningScope)
+    [InlineData("Group.Suddya", Scope.OwnGroups)]
+    [InlineData("Kurin.Suddya", Scope.KurinWide)]
+    public void TheSuddya_KeepsHisProvidsGrants(string role, Scope planningScope)
     {
         Assert.Equal(planningScope, Widest(role, ResourceType.PlanningSession, ResourceAction.Create));
         Assert.Equal(planningScope, Widest(role, ResourceType.AgendaItem, ResourceAction.Create));

@@ -1,23 +1,15 @@
-using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
-using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Models;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -33,7 +25,7 @@ public class GetAgendaBoardHandlerTests
     public GetAgendaBoardHandlerTests()
     {
         var agenda = new Mock<IAgendaItemRepository>();
-        agenda.Setup(r => r.GetForViewerAsync(It.IsAny<AgendaViewerScope>(), null, null, false, AgendaItemKind.Task, It.IsAny<CancellationToken>(), false))
+        agenda.Setup(r => r.GetForViewerAsync(It.IsAny<AgendaViewerScopeModel>(), null, null, false, AgendaItemKind.Task, It.IsAny<CancellationToken>(), false))
             .ReturnsAsync(() => _items);
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetAllAsync(_kurinKey, It.IsAny<CancellationToken>()))
@@ -50,16 +42,16 @@ public class GetAgendaBoardHandlerTests
         uow.SetupGet(u => u.KurinTags).Returns(TestHelpers.NoKurinTags.Repository());
         uow.SetupGet(u => u.AgendaCategories).Returns(categories.Object);
 
-        var members = new Mock<IMembershipDirectory>();
-        members.Setup(m => m.GetPeopleInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        members.Setup(m => m.GetPeopleInKurinAsync(_kurinKey, It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        var members = new Mock<IKurinModule>();
+        members.Setup(m => m.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        members.Setup(m => m.GetMembersInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
-        var access = new Mock<IAgendaAccess>();
+        var access = new Mock<IAgendaAccessService>();
         access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaViewerContext(_kurinKey, Guid.NewGuid(), null, null, [], [], true, true));
+            .ReturnsAsync(new AgendaViewerContextModel(_kurinKey, Guid.NewGuid(), null, null, [], [], true, true));
 
         var userManager = new Mock<UserManager<AppUser>>(Mock.Of<IUserStore<AppUser>>(), null!, null!, null!, null!, null!, null!, null!, null!);
-        _handler = new GetAgendaBoardQueryHandler(uow.Object, members.Object, new OfficeDirectory(uow.Object), KurinDirectories.Over(uow.Object), KurinDirectories.TagsOver(uow.Object), access.Object, userManager.Object);
+        _handler = new GetAgendaBoardQueryHandler(uow.Object, access.Object, new AgendaNameService(uow.Object, KurinDirectories.Reads(uow.Object, members.Object), userManager.Object), new AgendaRosterService(members.Object));
     }
 
     private AgendaItem Add(string title, Guid group, AgendaItemStatus status = AgendaItemStatus.Todo, DateTime? due = null)
@@ -78,7 +70,7 @@ public class GetAgendaBoardHandlerTests
         return item;
     }
 
-    private async Task<AgendaBoardDto> Board(AgendaBoardFilter filter) =>
+    private async Task<AgendaBoardDto> Board(GetAgendaBoardQuery.BoardFilter filter) =>
         (await _handler.Handle(new GetAgendaBoardQuery(_kurinKey, filter), CancellationToken.None)).Data!;
 
     private static List<string> Titles(AgendaBoardDto board, AgendaItemStatus status) =>
@@ -93,7 +85,7 @@ public class GetAgendaBoardHandlerTests
         }
         Add("Зроблена", _sokoly, AgendaItemStatus.Done);
 
-        var board = await Board(new AgendaBoardFilter { Take = 20, Sort = AgendaBoardSort.Title });
+        var board = await Board(new GetAgendaBoardQuery.BoardFilter { Take = 20, Sort = AgendaBoardSort.Title });
 
         board.Columns.Single(c => c.Status == AgendaItemStatus.Todo).Total.Should().Be(25);
         Titles(board, AgendaItemStatus.Todo).Should().HaveCount(20);
@@ -108,7 +100,7 @@ public class GetAgendaBoardHandlerTests
             Add($"Задача {i:00}", _sokoly);
         }
 
-        var more = await Board(new AgendaBoardFilter { Status = AgendaItemStatus.Todo, Skip = 20, Take = 20, Sort = AgendaBoardSort.Title });
+        var more = await Board(new GetAgendaBoardQuery.BoardFilter { Status = AgendaItemStatus.Todo, Skip = 20, Take = 20, Sort = AgendaBoardSort.Title });
 
         more.Columns.Should().ContainSingle();
         Titles(more, AgendaItemStatus.Todo).Should().Equal("Задача 20", "Задача 21", "Задача 22", "Задача 23", "Задача 24");
@@ -120,8 +112,8 @@ public class GetAgendaBoardHandlerTests
         Add("Здати вкладку", _sokoly);
         Add("Підготувати ватру", _vedmedi);
 
-        Titles(await Board(new AgendaBoardFilter { Search = "ВКЛАДК" }), AgendaItemStatus.Todo).Should().Equal("Здати вкладку");
-        Titles(await Board(new AgendaBoardFilter { Search = "ведмед" }), AgendaItemStatus.Todo).Should().Equal("Підготувати ватру");
+        Titles(await Board(new GetAgendaBoardQuery.BoardFilter { Search = "ВКЛАДК" }), AgendaItemStatus.Todo).Should().Equal("Здати вкладку");
+        Titles(await Board(new GetAgendaBoardQuery.BoardFilter { Search = "ведмед" }), AgendaItemStatus.Todo).Should().Equal("Підготувати ватру");
     }
 
     [Fact]
@@ -130,7 +122,7 @@ public class GetAgendaBoardHandlerTests
         Add("Здати вкладку", _sokoly);
         Add("Підготувати ватру", _vedmedi);
 
-        var board = await Board(new AgendaBoardFilter { TargetType = AgendaTargetType.Group, TargetKey = _vedmedi });
+        var board = await Board(new GetAgendaBoardQuery.BoardFilter { TargetType = AgendaTargetType.Group, TargetKey = _vedmedi });
 
         Titles(board, AgendaItemStatus.Todo).Should().Equal("Підготувати ватру");
         board.Targets.Select(t => t.Label).Should().BeEquivalentTo("Соколи", "Ведмеді");
@@ -143,7 +135,7 @@ public class GetAgendaBoardHandlerTests
         Add("Пізніше", _sokoly, due: new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc));
         Add("Скоро", _sokoly, due: new DateTime(2026, 10, 10, 0, 0, 0, DateTimeKind.Utc));
 
-        Titles(await Board(new AgendaBoardFilter { Sort = AgendaBoardSort.Due }), AgendaItemStatus.Todo)
+        Titles(await Board(new GetAgendaBoardQuery.BoardFilter { Sort = AgendaBoardSort.Due }), AgendaItemStatus.Todo)
             .Should().Equal("Скоро", "Пізніше", "Без терміну");
     }
 }

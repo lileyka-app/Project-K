@@ -1,10 +1,6 @@
 using FluentValidation;
-using MediatR;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Entities.AgendaModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
@@ -27,15 +23,10 @@ public sealed record UpsertAgendaCategoryCommand : IRequest<ServiceResult<Agenda
     public bool IsKurinSchedule { get; init; }
 }
 
-public sealed class UpsertAgendaCategoryCommandHandler : IRequestHandler<UpsertAgendaCategoryCommand, ServiceResult<AgendaCategoryDto>>
+internal sealed class UpsertAgendaCategoryCommandHandler(
+    IUnitOfWork uow)
+    : IRequestHandler<UpsertAgendaCategoryCommand, ServiceResult<AgendaCategoryDto>>
 {
-    private readonly IUnitOfWork _uow;
-
-    public UpsertAgendaCategoryCommandHandler(IUnitOfWork uow)
-    {
-        _uow = uow;
-    }
-
     public async Task<ServiceResult<AgendaCategoryDto>> Handle(UpsertAgendaCategoryCommand request, CancellationToken cancellationToken)
     {
         AgendaCategory category;
@@ -43,23 +34,23 @@ public sealed class UpsertAgendaCategoryCommandHandler : IRequestHandler<UpsertA
         if (isNew)
         {
             category = new AgendaCategory { KurinKey = request.KurinKey };
-            _uow.AgendaCategories.Create(category, cancellationToken);
+            uow.AgendaCategories.Create(category, cancellationToken);
         }
         else
         {
-            var existing = await _uow.AgendaCategories.GetByKeyAsync(request.AgendaCategoryKey!.Value, cancellationToken);
+            var existing = await uow.AgendaCategories.GetByKeyAsync(request.AgendaCategoryKey!.Value, cancellationToken);
             if (existing is null)
             {
-                return ServiceResult<AgendaCategoryDto>.Failure(ResultType.NotFound, AgendaErrors.CategoryNotFound, "Event group was not found.");
+                return ServiceResult.NotFound(AgendaErrors.CategoryNotFound, "Event group was not found.");
             }
 
             if (existing.KurinKey != request.KurinKey)
             {
-                return ServiceResult<AgendaCategoryDto>.Failure(ResultType.Forbidden, AgendaErrors.CategoryOtherKurin, "Event group belongs to a different kurin.");
+                return ServiceResult.Forbidden(AgendaErrors.CategoryOtherKurin, "Event group belongs to a different kurin.");
             }
 
             category = existing;
-            _uow.AgendaCategories.Update(category, cancellationToken);
+            uow.AgendaCategories.Update(category, cancellationToken);
         }
 
         category.Name = request.Name.Trim();
@@ -75,7 +66,7 @@ public sealed class UpsertAgendaCategoryCommandHandler : IRequestHandler<UpsertA
         category.IsKurinSchedule = request.IsKurinSchedule;
         category.UpdatedDate = DateTime.UtcNow;
 
-        await _uow.SaveChangesAsync(cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<AgendaCategoryDto>(
             isNew ? ResultType.Created : ResultType.Success,
@@ -83,7 +74,7 @@ public sealed class UpsertAgendaCategoryCommandHandler : IRequestHandler<UpsertA
     }
 }
 
-public sealed class UpsertAgendaCategoryCommandValidator : AbstractValidator<UpsertAgendaCategoryCommand>
+internal sealed class UpsertAgendaCategoryCommandValidator : AbstractValidator<UpsertAgendaCategoryCommand>
 {
     public UpsertAgendaCategoryCommandValidator()
     {

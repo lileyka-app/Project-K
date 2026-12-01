@@ -1,17 +1,12 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
@@ -23,31 +18,13 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 /// senior's youth record. Nobody confirms their own. Each answer is written to the kurin's journal with
 /// the card's ступені as they were and as they are.
 /// </summary>
-public sealed class PlastLevelConfirmationService
+internal sealed class PlastLevelConfirmationService(
+    IUnitOfWork unitOfWork,
+    IIdentityModule access,
+    ICurrentUserContext currentUser,
+    IJournalModule audit,
+    TimeProvider time)
 {
-    private readonly IMemberUnitOfWork _unitOfWork;
-    private readonly IResourceAccessService _access;
-    private readonly ICurrentPermissions _permissions;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IKurinAudit _audit;
-    private readonly TimeProvider _time;
-
-    public PlastLevelConfirmationService(
-        IMemberUnitOfWork unitOfWork,
-        IResourceAccessService access,
-        ICurrentPermissions permissions,
-        ICurrentUserContext currentUser,
-        IKurinAudit audit,
-        TimeProvider time)
-    {
-        _unitOfWork = unitOfWork;
-        _access = access;
-        _permissions = permissions;
-        _currentUser = currentUser;
-        _audit = audit;
-        _time = time;
-    }
-
     /// <summary>Makes the waiting ступінь count: for the улад, the highest ступінь and the latest one.</summary>
     public async Task<ServiceResult<PlastLevelHistoryDto>> ConfirmAsync(Guid memberKey, Guid levelKey, CancellationToken cancellationToken)
     {
@@ -57,15 +34,15 @@ public sealed class PlastLevelConfirmationService
             return refusal;
         }
 
-        var before = MemberTrail.Of(member!);
+        var before = MemberJournalRules.Of(member!);
         level!.AwaitsConfirmation = false;
-        level.ConfirmedByUserKey = _currentUser.UserId;
-        level.ConfirmedAtUtc = _time.GetUtcNow().UtcDateTime;
+        level.ConfirmedByUserKey = currentUser.UserId;
+        level.ConfirmedAtUtc = time.GetUtcNow().UtcDateTime;
         member!.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(member.PlastLevelHistory);
         member.UpdatedDate = level.ConfirmedAtUtc.Value;
 
-        await SaveAsync(AuditActionNames.Member.LevelConfirmed, member, before, cancellationToken);
-        return new ServiceResult<PlastLevelHistoryDto>(ResultType.Success, level.ToDto());
+        await SaveAsync(JournalActionRules.Member.LevelConfirmed, member, before, cancellationToken);
+        return level.ToDto();
     }
 
     /// <summary>Removes the waiting ступінь from the card: a rejected one is not kept.</summary>
@@ -77,13 +54,13 @@ public sealed class PlastLevelConfirmationService
             return refusal;
         }
 
-        var before = MemberTrail.Of(member!);
+        var before = MemberJournalRules.Of(member!);
         member!.PlastLevelHistory.Remove(level!);
         member.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(member.PlastLevelHistory);
-        member.UpdatedDate = _time.GetUtcNow().UtcDateTime;
+        member.UpdatedDate = time.GetUtcNow().UtcDateTime;
 
-        await SaveAsync(AuditActionNames.Member.LevelRejected, member, before, cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        await SaveAsync(JournalActionRules.Member.LevelRejected, member, before, cancellationToken);
+        return Unit.Value;
     }
 
     private async Task<(MemberEntity? Member, PlastLevelHistory? Level, ServiceResult<T>? Refusal)> FindWaitingAsync<T>(
@@ -91,7 +68,7 @@ public sealed class PlastLevelConfirmationService
         Guid levelKey,
         CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
+        var member = await unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
         if (member is null)
         {
             return (null, null, ServiceResult<T>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member."));
@@ -121,28 +98,28 @@ public sealed class PlastLevelConfirmationService
 
     private async Task<bool> MayAnswerAsync(MemberEntity member, CancellationToken cancellationToken)
     {
-        if (member.UserKey is { } owner && owner == _currentUser.UserId)
+        if (member.UserKey is { } owner && owner == currentUser.UserId)
         {
             return false;
         }
 
-        return await _permissions.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, cancellationToken) == AccessScope.KurinWide
-               && (await _access.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, member.MemberKey, cancellationToken)).IsAllowed;
+        return await access.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, cancellationToken) == Scope.KurinWide
+               && (await access.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, member.MemberKey, cancellationToken)).IsAllowed;
     }
 
     private async Task SaveAsync(string action, MemberEntity member, (string Field, object? Value)[] before, CancellationToken cancellationToken)
     {
-        await _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Member,
+        await audit.RecordAsync(
+            new KurinJournalEntryModel(
+                JournalArea.Member,
                 action,
                 member.MemberKey,
-                MemberTrail.LabelOf(member),
+                MemberJournalRules.LabelOf(member),
                 member.MemberKey,
-                MemberTrail.Between(before, MemberTrail.Of(member))),
+                MemberJournalRules.Between(before, MemberJournalRules.Of(member))),
             cancellationToken);
 
-        _unitOfWork.Members.Update(member, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        unitOfWork.Members.Update(member, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

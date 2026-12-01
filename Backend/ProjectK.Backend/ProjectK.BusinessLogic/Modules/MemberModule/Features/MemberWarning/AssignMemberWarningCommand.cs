@@ -1,18 +1,12 @@
-using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.AuditModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
@@ -29,7 +23,13 @@ public sealed class AssignMemberWarningCommand : IRequest<ServiceResult<MemberWa
     public MemberWarningLevel Level { get; }
 }
 
-public sealed class AssignMemberWarningCommandHandler : IRequestHandler<AssignMemberWarningCommand, ServiceResult<MemberWarningDto>>
+internal sealed class AssignMemberWarningCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUserContext,
+    IDomainEventPublisher events,
+    IIdentityModule access,
+    IJournalModule audit)
+    : IRequestHandler<AssignMemberWarningCommand, ServiceResult<MemberWarningDto>>
 {
     private static readonly IReadOnlyDictionary<MemberWarningLevel, int> LevelDurationsInMonths =
         new Dictionary<MemberWarningLevel, int>
@@ -39,65 +39,44 @@ public sealed class AssignMemberWarningCommandHandler : IRequestHandler<AssignMe
             [MemberWarningLevel.Level3] = 12
         };
 
-    private readonly IMemberUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IDomainEventPublisher _events;
-    private readonly IResourceAccessService _access;
-    private readonly IKurinAudit _audit;
-
-    public AssignMemberWarningCommandHandler(
-        IMemberUnitOfWork unitOfWork,
-        ICurrentUserContext currentUserContext,
-        IDomainEventPublisher events,
-        IResourceAccessService access,
-        IKurinAudit audit)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUserContext = currentUserContext;
-        _events = events;
-        _access = access;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<MemberWarningDto>> Handle(AssignMemberWarningCommand request, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(typeof(MemberWarningLevel), request.Level))
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.BadRequest, MemberErrors.InvalidWarningLevel, "No such warning level.");
+            return ServiceResult.BadRequest(MemberErrors.InvalidWarningLevel, "No such warning level.");
         }
 
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.Unauthorized, MemberErrors.Unauthorized, "The access token carries no readable user identity.");
+            return ServiceResult.Unauthorized(MemberErrors.Unauthorized, "The access token carries no readable user identity.");
         }
 
-        var member = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
+        var member = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member.");
         }
 
         // The permission at the endpoint covers every level; which levels this person may give is
         // the kurin's policy.
-        var level = await _access.CheckCapabilityAsync(
+        var level = await access.CheckCapabilityAsync(
             KurinCapabilityRules.GiveWarning(request.Level), ResourceType.Member, request.MemberKey, cancellationToken);
         if (!level.IsAllowed)
         {
-            return ServiceResult<MemberWarningDto>.Failure(
-                ResultType.Forbidden,
+            return ServiceResult.Forbidden(
                 MemberErrors.WarningLevelNotAllowed,
                 "The kurin's policy does not let you give a warning of this level.");
         }
 
         var now = DateTime.UtcNow;
-        var activeWarnings = await _unitOfWork.MemberWarnings
+        var activeWarnings = await unitOfWork.MemberWarnings
             .GetActiveByMemberKeyAsync(request.MemberKey, now, cancellationToken);
 
         var activeLevels = activeWarnings.Select(w => w.Level).ToHashSet();
 
         if (!CanAssignLevel(request.Level, activeLevels))
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.Conflict, MemberErrors.WarningLevelOutOfOrder, "This level does not follow the warnings in force.");
+            return ServiceResult.Conflict(MemberErrors.WarningLevelOutOfOrder, "This level does not follow the warnings in force.");
         }
 
         var expiresAtUtc = now.AddMonths(LevelDurationsInMonths[request.Level]);
@@ -105,32 +84,32 @@ public sealed class AssignMemberWarningCommandHandler : IRequestHandler<AssignMe
         var warningEntity = new Common.Entities.MemberModule.MemberWarning
         {
             MemberKey = request.MemberKey,
-            KurinKey = _currentUserContext.KurinKey ?? Guid.Empty,
+            KurinKey = currentUserContext.KurinKey ?? Guid.Empty,
             Level = request.Level,
             IssuedAtUtc = now,
             ExpiresAtUtc = expiresAtUtc,
-            IssuedByUserKey = _currentUserContext.UserId.Value,
+            IssuedByUserKey = currentUserContext.UserId.Value,
             UpdatedDate = now
         };
 
-        _unitOfWork.MemberWarnings.Create(warningEntity, cancellationToken);
+        unitOfWork.MemberWarnings.Create(warningEntity, cancellationToken);
 
-        await _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Warning,
-                AuditActionNames.Warning.Given,
+        await audit.RecordAsync(
+            new KurinJournalEntryModel(
+                JournalArea.Warning,
+                JournalActionRules.Warning.Given,
                 warningEntity.MemberWarningKey,
-                KurinReportNames.WarningLevel(warningEntity.Level),
+                KurinReportRules.WarningLevel(warningEntity.Level),
                 warningEntity.MemberKey,
-                AuditChangeRules.Added(
+                JournalChangeRules.Added(
                     ("level", warningEntity.Level),
                     ("expiresAtUtc", warningEntity.ExpiresAtUtc))),
             cancellationToken);
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The warning could not be saved.");
+            return ServiceResult.InternalServerError(MemberErrors.MemberNotSaved, "The warning could not be saved.");
         }
 
         await NotifyMemberOwnerAsync(member, warningEntity, cancellationToken);
@@ -160,13 +139,13 @@ public sealed class AssignMemberWarningCommandHandler : IRequestHandler<AssignMe
             return;
         }
 
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new MemberWarningAssigned(
                 warning.MemberWarningKey,
                 member.MemberKey,
                 member.UserKey.Value,
                 warning.Level,
-                _currentUserContext.UserId),
+                currentUserContext.UserId),
             cancellationToken);
     }
 }

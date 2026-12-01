@@ -1,16 +1,13 @@
-using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Features;
+using ProjectK.BusinessLogic.Modules.DuesModule.Models;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Group;
 
@@ -20,66 +17,45 @@ public sealed record GetGroupDuesQuery(Guid GroupKey) : IRequest<ServiceResult<G
 /// A гурток's whole box in one read. Charges are brought up to date first, so a quarter that began
 /// since the last visit is already on the table.
 /// </summary>
-public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery, ServiceResult<GroupDuesDto>>
+internal sealed class GetGroupDuesQueryHandler(
+    DuesAccessService access,
+    IUnitOfWork dues,
+    IDuesChargeService accrual,
+    IIdentityModule resourceAccess,
+    TimeProvider time,
+    IKraiModule krai,
+    DuesAccountRowService rows,
+    DuesReadService reads)
+    : IRequestHandler<GetGroupDuesQuery, ServiceResult<GroupDuesDto>>
 {
-    private readonly DuesAccess _access;
-    private readonly IDuesUnitOfWork _dues;
-    private readonly IDuesAccrual _accrual;
-    private readonly IMembershipDirectory _memberships;
-    private readonly IMemberDirectory _members;
-    private readonly IResourceAccessService _resourceAccess;
-    private readonly TimeProvider _time;
-    private readonly IKraiProfileDirectory _profiles;
-    private readonly DuesAccountRows _rows;
-
-    public GetGroupDuesQueryHandler(
-        DuesAccess access,
-        IDuesUnitOfWork dues,
-        IDuesAccrual accrual,
-        IMembershipDirectory memberships,
-        IMemberDirectory members,
-        IResourceAccessService resourceAccess,
-        TimeProvider time,
-        IKraiProfileDirectory profiles,
-        DuesAccountRows rows)
-    {
-        _access = access;
-        _dues = dues;
-        _accrual = accrual;
-        _memberships = memberships;
-        _members = members;
-        _resourceAccess = resourceAccess;
-        _time = time;
-        _profiles = profiles;
-        _rows = rows;
-    }
+    private readonly IKraiModule _krai = krai;
 
     public async Task<ServiceResult<GroupDuesDto>> Handle(GetGroupDuesQuery request, CancellationToken cancellationToken)
     {
-        var (group, failure) = await _access.OpenGroupAsync<GroupDuesDto>(request.GroupKey, cancellationToken);
+        var (group, failure) = await access.OpenGroupAsync<GroupDuesDto>(request.GroupKey, cancellationToken);
         if (group is null)
         {
             return failure!;
         }
 
         var kurinKey = group.KurinKey;
-        await _accrual.AccrueKurinAsync(kurinKey, cancellationToken);
+        await accrual.ChargeKurinAsync(kurinKey, cancellationToken);
 
-        var kurinRates = await _dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
-        var groupRates = await _dues.GroupDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
-        var concessions = await _dues.DuesConcessions.GetForKurinAsync(kurinKey, cancellationToken);
-        var charges = await _dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
-        var entries = await _dues.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
-        var grants = await _dues.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken);
-        var names = await DuesNames.LoadAsync(_memberships, _members, kurinKey, cancellationToken);
+        var kurinRates = await dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var groupRates = await dues.GroupDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var concessions = await dues.DuesConcessions.GetForKurinAsync(kurinKey, cancellationToken);
+        var charges = await dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
+        var entries = await dues.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
+        var grants = await dues.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken);
+        var names = await reads.NamesAsync(kurinKey, cancellationToken);
 
-        var ledger = new DuesLedger(kurinRates, groupRates, concessions, charges, entries, grants);
+        var ledger = new KurinDuesModel(kurinRates, groupRates, concessions, charges, entries, grants);
         var accounts = ledger.Accounts();
-        var krai = await _profiles.DuesKraiForKurinAsync(kurinKey, cancellationToken);
-        var current = krai.QuarterOf(_time.GetUtcNow());
+        var krai = (await _krai.GetForKurinAsync(kurinKey, cancellationToken)).ToDuesKrai();
+        var current = krai.QuarterOf(time.GetUtcNow());
 
-        var tags = await _rows.TagsAsync(kurinKey, cancellationToken);
-        var accountDtos = DuesAccountRows.Map(accounts, group.GroupKey, ledger, names, grants, current, tags);
+        var tags = await rows.TagsAsync(kurinKey, cancellationToken);
+        var accountDtos = DuesAccountRowService.Map(accounts, group.GroupKey, ledger, names, grants, current, tags);
 
         var entryDtos = entries
             .Where(e => e.GroupKey == group.GroupKey)
@@ -88,15 +64,15 @@ public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery
             .Select(names.ToDto)
             .ToList();
 
-        var box = ledger.GroupBox(group.GroupKey, accounts);
-        var handover = ledger.KurinBox(accounts).Handovers.FirstOrDefault(h => h.GroupKey == group.GroupKey)
-            ?? new GroupHandover(group.GroupKey, 0, 0, 0);
+        var box = ledger.GroupCashBox(group.GroupKey, accounts);
+        var handover = ledger.KurinCashBox(accounts).Handovers.FirstOrDefault(h => h.GroupKey == group.GroupKey)
+            ?? new GroupHandoverModel(group.GroupKey, 0, 0, 0);
 
-        var canKeep = await _resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Create, group.GroupKey, cancellationToken);
-        var canVerify = await _resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Manage, group.GroupKey, cancellationToken);
-        var canSetKurinRates = await _resourceAccess.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Update, kurinKey, cancellationToken);
+        var canKeep = await resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Create, group.GroupKey, cancellationToken);
+        var canVerify = await resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Manage, group.GroupKey, cancellationToken);
+        var canSetKurinRates = await resourceAccess.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Update, kurinKey, cancellationToken);
 
-        return new ServiceResult<GroupDuesDto>(ResultType.Success, new GroupDuesDto
+        return new GroupDuesDto
         {
             GroupKey = group.GroupKey,
             KurinKey = kurinKey,
@@ -110,13 +86,13 @@ public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery
             KurinRates = kurinRates.Select(r => r.ToDto()).ToList(),
             GroupRates = groupRates.Where(r => r.GroupKey == group.GroupKey).Select(r => new GroupDuesRateDto
             {
-                FromQuarter = DuesQuarter.FromIndex(r.FromQuarter).ToDto(),
+                FromQuarter = DuesQuarterModel.FromIndex(r.FromQuarter).ToDto(),
                 GroupShare = r.GroupShare
             }).ToList(),
             Accounts = accountDtos,
             Tags = tags.All,
             Entries = entryDtos,
-            Box = new DuesBoxDto
+            Box = new CashBoxDto
             {
                 Cash = box.Box.Cash,
                 Card = box.Box.Card,
@@ -134,12 +110,12 @@ public sealed class GetGroupDuesQueryHandler : IRequestHandler<GetGroupDuesQuery
                 Received = handover.Received,
                 Outstanding = handover.Outstanding
             },
-            People = names.People,
+            People = names.Members,
             Viewer = new DuesViewerDto { CanKeep = canKeep.IsAllowed, CanVerify = canVerify.IsAllowed, CanSetKurinRates = canSetKurinRates.IsAllowed }
-        });
+        };
     }
 
     /// <summary>Every пластовий рік from the first charge to today, newest first.</summary>
-    private static IReadOnlyList<PlastYearDto> Years(IReadOnlyList<DuesCharge> charges, DuesQuarter current) =>
-        DuesMapping.Years(charges.Count == 0 ? current : DuesQuarter.FromIndex(charges.Min(c => c.Quarter)), current);
+    private static IReadOnlyList<PlastYearDto> Years(IReadOnlyList<DuesCharge> charges, DuesQuarterModel current) =>
+        DuesMapping.Years(charges.Count == 0 ? current : DuesQuarterModel.FromIndex(charges.Min(c => c.Quarter)), current);
 }

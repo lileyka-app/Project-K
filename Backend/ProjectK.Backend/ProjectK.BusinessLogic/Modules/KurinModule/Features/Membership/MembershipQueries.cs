@@ -1,0 +1,88 @@
+using ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer;
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
+using ProjectK.Common.Dtos.KurinModule;
+
+namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
+
+/// <summary>
+/// Resolves a public code to the card a провід confirms before asking for someone. Exact match
+/// only — a code is something a person hands over, not something to be guessed at.
+/// </summary>
+public sealed record FindMemberByPublicIdQuery(Guid KurinKey, string PublicId)
+    : IRequest<ServiceResult<MembershipCandidateDto>>;
+
+internal sealed class FindMemberByPublicIdQueryHandler(
+    IMemberModule members,
+    IUnitOfWork kurinData,
+    MembershipMoveService moves)
+    : IRequestHandler<FindMemberByPublicIdQuery, ServiceResult<MembershipCandidateDto>>
+{
+    public async Task<ServiceResult<MembershipCandidateDto>> Handle(
+        FindMemberByPublicIdQuery request,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.PublicId))
+        {
+            return ServiceResult.BadRequest(KurinErrors.PublicIdRequired, "A public code is required.");
+        }
+
+        var card = await members.FindByPublicIdAsync(request.PublicId, cancellationToken);
+        if (card is null)
+        {
+            // The same answer whether the code is malformed or simply nobody's — a lookup that
+            // distinguished them would let someone map out which codes exist.
+            return ServiceResult.NotFound(KurinErrors.NoSuchCode, "No one has that code.");
+        }
+
+        var standing = await kurinData.Memberships.GetActiveForMemberAsync(card.MemberKey, cancellationToken);
+        var elsewhere = new List<MembershipTransferKurinDto>();
+        foreach (var membership in standing.Where(m => m.KurinKey != request.KurinKey))
+        {
+            var kurin = await kurinData.Kurins.GetByKeyAsync(membership.KurinKey, cancellationToken);
+            elsewhere.Add(kurin.ToRequestKurinDto(membership.KurinKey));
+        }
+
+        return new MembershipCandidateDto(
+                card.ToCandidateDto(standing.Count),
+                standing.Any(m => m.KurinKey == request.KurinKey),
+                elsewhere,
+                await moves.TransferOptionsAsync(card.MemberKey, request.KurinKey, cancellationToken));
+    }
+}
+
+/// <summary>
+/// Who used to belong to this kurin.
+/// <para>
+/// Without this the провід could remove someone and then not reach them at all: every membership
+/// read filters the closed rows out, so a person who left vanished from every screen, and taking
+/// them back needed the public code they themselves hold. The данні were never lost — the row
+/// survives with its <c>LeftAtUtc</c>, and so do the проби and вмілості — but nobody in the
+/// kurin could see them.
+/// </para>
+/// </summary>
+public sealed record GetFormerMembersQuery(Guid KurinKey)
+    : IRequest<ServiceResult<IReadOnlyCollection<FormerMemberDto>>>;
+
+internal sealed class GetFormerMembersQueryHandler(IUnitOfWork unitOfWork)
+    : IRequestHandler<GetFormerMembersQuery, ServiceResult<IReadOnlyCollection<FormerMemberDto>>>
+{
+    public async Task<ServiceResult<IReadOnlyCollection<FormerMemberDto>>> Handle(
+        GetFormerMembersQuery request,
+        CancellationToken cancellationToken)
+    {
+        if (request.KurinKey == Guid.Empty)
+        {
+            return ServiceResult.BadRequest(KurinErrors.KurinKeyRequired, "A kurin is required.");
+        }
+
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        if (kurin is null)
+        {
+            return ServiceResult.NotFound(KurinErrors.KurinNotFound, "No such kurin.");
+        }
+
+        var former = await unitOfWork.Memberships.GetFormerInKurinAsync(request.KurinKey, cancellationToken);
+
+        return new ServiceResult<IReadOnlyCollection<FormerMemberDto>>(ResultType.Success, former);
+    }
+}

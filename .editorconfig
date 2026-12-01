@@ -23,6 +23,8 @@ csharp_prefer_braces = true:suggestion
 csharp_style_var_when_type_is_apparent = true:suggestion
 csharp_style_expression_bodied_methods = when_on_single_line:suggestion
 dotnet_style_prefer_conditional_expression_over_return = false:none
+# Dependencies come in through a primary constructor; a constructor that only copies parameters is template.
+csharp_style_prefer_primary_constructors = true:suggestion
 
 # Reserved exception types hide the failure mode from callers — this one is worth acting on.
 dotnet_diagnostic.CA2201.severity = warning

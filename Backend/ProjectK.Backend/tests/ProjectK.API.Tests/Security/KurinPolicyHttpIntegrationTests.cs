@@ -1,37 +1,27 @@
 using System.Net;
-using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
-using MediatR;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Moq;
-using ProjectK.API.Authorization;
 using ProjectK.API.Controllers.ProbesAndBadgesModule;
 using ProjectK.API.Hosting;
-using ProjectK.API.Tests.TestHelpers;
+using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
-using ProjectK.BusinessLogic.Services.Caching;
-using ProjectK.Common.Contracts.AuditModule;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -41,13 +31,13 @@ namespace ProjectK.API.Tests.Security;
 /// </summary>
 public class KurinPolicyHttpIntegrationTests
 {
-    private static readonly string Vykhovnyk = SystemRoleNames.ForOffice(LeadershipType.KV, LeadershipRole.Vykhovnyk);
+    private static readonly string Vykhovnyk = SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk);
 
     [Fact]
     public async Task Unsigning_ShouldBeRefused_WhenTheKurinKeepsUnsignProbe_WhileSigningStillWorks()
     {
         await using var host = await PolicyTestHost.StartAsync(Vykhovnyk);
-        await host.SaveAsync(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityReach.None);
+        await host.SaveAsync(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityScope.None);
 
         var unsign = await host.PutAsync($"/api/member/{host.MemberKey}/probes/probe-1/points/p-1/unsign");
         var sign = await host.PutAsync($"/api/member/{host.MemberKey}/probes/probe-1/points/p-1/sign");
@@ -66,9 +56,9 @@ public class KurinPolicyHttpIntegrationTests
 
         // Written behind the provider's back the change waits for the cache; saved the way the
         // settings page saves it, it drops the cache and is met at once.
-        host.Kurin.AccessPolicy = PolicyOf(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityReach.None).Write();
+        host.Kurin.AccessPolicy = PolicyOf(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityScope.None).Write();
         var cached = await host.PutAsync(route);
-        await host.SaveAsync(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityReach.None);
+        await host.SaveAsync(KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityScope.None);
         var after = await host.PutAsync(route);
 
         Assert.Equal(HttpStatusCode.OK, before.StatusCode);
@@ -79,23 +69,23 @@ public class KurinPolicyHttpIntegrationTests
     [Fact]
     public async Task APolicyGivingMore_ShouldOpenTheEndpoint_ToAnOfficeTheStaticMapLeavesOut()
     {
-        var hurtkovyy = SystemRoleNames.ForOffice(LeadershipType.Group, LeadershipRole.Hurtkoviy);
+        var hurtkovyy = SystemRoleRules.ForOffice(LeadershipType.Group, OfficeRole.Hurtkoviy);
         await using var host = await PolicyTestHost.StartAsync(hurtkovyy);
         var route = $"/api/member/{host.MemberKey}/probes/probe-1/points/p-1/sign";
 
         var before = await host.PutAsync(route);
-        await host.SaveAsync(KurinCapability.SignProbe, PolicyAudience.Hurtkovyy, CapabilityReach.OwnGroup);
+        await host.SaveAsync(KurinCapability.SignProbe, PolicyAudience.Hurtkovyy, CapabilityScope.OwnGroup);
         var after = await host.PutAsync(route);
 
         Assert.Equal(HttpStatusCode.Forbidden, before.StatusCode);
         Assert.Equal(HttpStatusCode.OK, after.StatusCode);
     }
 
-    private static KurinAccessPolicy PolicyOf(KurinCapability capability, PolicyAudience audience, CapabilityReach reach) =>
-        KurinAccessPolicy.FromMatrix(Matrix(capability, audience, reach));
+    private static KurinAccessPolicyModel PolicyOf(KurinCapability capability, PolicyAudience audience, CapabilityScope reach) =>
+        KurinAccessPolicyModel.FromMatrix(Matrix(capability, audience, reach));
 
     private static Dictionary<string, IReadOnlyDictionary<string, string?>> Matrix(
-        KurinCapability capability, PolicyAudience audience, CapabilityReach reach) =>
+        KurinCapability capability, PolicyAudience audience, CapabilityScope reach) =>
         new() { [capability.ToString()] = new Dictionary<string, string?> { [audience.ToString()] = reach.ToString() } };
 
     private sealed class PolicyTestHost : IAsyncDisposable
@@ -120,14 +110,13 @@ public class KurinPolicyHttpIntegrationTests
             Client.PutAsync(route, new StringContent("{}", Encoding.UTF8, "application/json"));
 
         /// <summary>Saves one cell the way «Права й видимість» does, through the real command.</summary>
-        public async Task SaveAsync(KurinCapability capability, PolicyAudience audience, CapabilityReach reach)
+        public async Task SaveAsync(KurinCapability capability, PolicyAudience audience, CapabilityScope reach)
         {
             using var scope = _app.Services.CreateScope();
             var handler = new SetKurinAccessPolicyCommandHandler(
                 scope.ServiceProvider.GetRequiredService<IUnitOfWork>(),
-                scope.ServiceProvider.GetRequiredService<IKurinAccessPolicyReader>(),
-                new Mock<IAccessChangeStore>().Object,
-                new Mock<IKurinAudit>().Object);
+                scope.ServiceProvider.GetRequiredService<IIdentityModule>(),
+                new Mock<IJournalModule>().Object);
             var result = await handler.Handle(
                 new SetKurinAccessPolicyCommand(Kurin.KurinKey, Matrix(capability, audience, reach)), CancellationToken.None);
             Assert.Equal(ResultType.Success, result.Type);
@@ -156,7 +145,7 @@ public class KurinPolicyHttpIntegrationTests
             var scopeReader = ScopeFacts.Repository();
             scopeReader
                 .Setup(x => x.GetScopeAsync(ResourceType.Member, memberKey, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ResourceScope(kurin.KurinKey, groupKey, Guid.NewGuid()));
+                .ReturnsAsync(new ResourceScopeModel(kurin.KurinKey, groupKey, Guid.NewGuid()));
             scopeReader
                 .Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(ScopeFacts.Leading(new[] { groupKey }));
@@ -177,12 +166,15 @@ public class KurinPolicyHttpIntegrationTests
             unitOfWork.SetupGet(x => x.ResourceScopes).Returns(scopeReader.Object);
             builder.Services.AddSingleton(unitOfWork.Object);
             builder.Services.AddSingleton(mediator.Object);
-            builder.Services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
+            builder.Services.AddScoped<ICurrentUserContext, CurrentUserContextService>();
             builder.Services.AddScoped<IResourceAccessService, ResourceAccessService>();
-            builder.Services.AddScoped<ICurrentPermissions, CurrentPermissions>();
-            builder.Services.AddScoped<IKurinAccessPolicyReader, KurinAccessPolicyReader>();
+            builder.Services.AddScoped<ICurrentPermissionsService, CurrentPermissionsService>();
+            builder.Services.AddScoped<IKurinAccessPolicyService, KurinAccessPolicyService>();
+            builder.Services.AddSingleton<IAccessChangeService, AccessChangeService>();
+            builder.Services.AddScoped<IIdentityModule, ProjectK.BusinessLogic.Modules.IdentityModule.IdentityModule>();
+            builder.Services.AddScoped(typeof(Lazy<>), typeof(ProjectK.BusinessLogic.Shared.Services.LazyService<>));
             builder.Services.AddMemoryCache();
-            builder.Services.AddSingleton<IBackendCache, MemoryBackendCache>();
+            builder.Services.AddSingleton<IBackendCacheService, MemoryBackendCacheService>();
             builder.Services.AddControllers().AddApplicationPart(typeof(MemberProgressController).Assembly);
 
             var app = builder.Build();
@@ -220,7 +212,7 @@ public class KurinPolicyHttpIntegrationTests
                 new(ClaimTypes.NameIdentifier, authState.UserId.ToString()),
                 new("sub", authState.UserId.ToString()),
                 new("kurinKey", authState.KurinKey.ToString()),
-                new(ClaimTypes.Role, SystemRoleNames.Member),
+                new(ClaimTypes.Role, SystemRoleRules.Member),
                 new(ClaimTypes.Role, authState.Role)
             };
 

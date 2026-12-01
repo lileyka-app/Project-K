@@ -1,7 +1,8 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using ProjectK.Infrastructure.Seeding;
+using ProjectK.Infrastructure.Persistence.Seeding;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 
@@ -97,7 +98,10 @@ public sealed class DemoResetBackgroundService : BackgroundService
         try
         {
             _logger.LogInformation("Demo reset ({When}): reseeding the demo kurin.", when);
-            await DataSeeder.SeedAsync(_services);
+            using (var seeding = _services.CreateScope())
+            {
+                await seeding.ServiceProvider.GetRequiredService<DataSeeder>().SeedAsync();
+            }
             _logger.LogInformation("Demo reset done.");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

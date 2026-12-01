@@ -3,6 +3,7 @@ using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.Shared;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.Shared;
+using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Common.Entities.MemberModule;
 
@@ -12,7 +13,7 @@ namespace ProjectK.Common.Entities.MemberModule;
 /// all. Everything here is theirs and outlives any of those: leaving a kurin, or the kurin
 /// itself being deleted, leaves this record and its history untouched.
 /// </summary>
-public class Member : Entity, IHasParentContacts
+public class Member : Entity, IParentContactsModel
 {
     public Guid MemberKey { get; set; } = Guid.NewGuid();
 
@@ -41,7 +42,7 @@ public class Member : Entity, IHasParentContacts
 
     /// <summary>
     /// Values of the card fields a край adds, as a JSON object by field key; see
-    /// <c>MemberCardExtraRules</c>. Kept when the край drops a field, so bringing it back loses nothing.
+    /// <c>KraiCardFieldRules</c>. Kept when the край drops a field, so bringing it back loses nothing.
     /// </summary>
     public string? CardExtras { get; set; }
     public string? ProfilePhotoBlobName { get; set; }

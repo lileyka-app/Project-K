@@ -1,33 +1,23 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Entry;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ScoreModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.ScoreModule.Requests;
+using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Entities.AgendaModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.AuditModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.ScoreModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Exceptions;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.ScoreModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.ScoreModule;
 
@@ -49,21 +39,21 @@ public class ScoreHandlerTests
     private readonly List<ScoreAttendance> _marks = [];
     private readonly List<ScoreEntry> _entries = [];
     private readonly List<ScoreItem> _items = [];
-    private readonly List<ScoreTrailEvent> _trail = [];
+    private readonly List<ScoreHistory> _trail = [];
     private readonly List<ScoreNotHeldOccurrence> _notHeld = [];
-    private readonly List<AuditRecord> _journal = [];
-    private readonly Mock<IKurinAudit> _audit = new();
-    private readonly List<KurinMembershipRecord> _memberships = [];
-    private readonly List<KurinPerson> _people = [];
+    private readonly List<KurinJournalEntryModel> _journal = [];
+    private readonly Mock<IJournalModule> _audit = new();
+    private readonly List<KurinMembershipModel> _memberships = [];
+    private readonly List<KurinMemberModel> _people = [];
     // People who stand in no kurin any more: the directory reads them only by key.
-    private readonly List<MemberSummary> _gone = [];
+    private readonly List<MemberSummaryModel> _gone = [];
     private readonly List<AgendaResponse> _responses = [];
     private readonly AgendaItem _event;
-    private readonly Mock<IScoreUnitOfWork> _score = new();
+    private readonly Mock<IUnitOfWork> _score = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
-    private readonly Mock<IKurinTagVisibility> _tagVisibility = new();
+    private readonly Mock<IKurinModule> _tagVisibility = new();
     private readonly Mock<IKurinTagRepository> _tags = new();
-    private readonly Mock<IResourceAccessService> _resourceAccess = new();
+    private readonly Mock<IIdentityModule> _resourceAccess = new();
 
     private readonly Guid _oksana;
     private readonly Guid _taras;
@@ -92,20 +82,20 @@ public class ScoreHandlerTests
 
         var items = new Mock<IScoreItemRepository>();
         items.Setup(r => r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _items);
-        var trail = new Mock<IScoreTrailEventRepository>();
-        trail.Setup(r => r.Create(It.IsAny<ScoreTrailEvent>(), It.IsAny<CancellationToken>())).Callback<ScoreTrailEvent, CancellationToken>((e, _) => _trail.Add(e));
+        var trail = new Mock<IScoreHistoryRepository>();
+        trail.Setup(r => r.Create(It.IsAny<ScoreHistory>(), It.IsAny<CancellationToken>())).Callback<ScoreHistory, CancellationToken>((e, _) => _trail.Add(e));
 
         _score.SetupGet(s => s.ScoreAttendances).Returns(marks.Object);
         _score.SetupGet(s => s.ScoreEntries).Returns(entries.Object);
         _score.SetupGet(s => s.ScoreItems).Returns(items.Object);
-        _score.SetupGet(s => s.ScoreTrailEvents).Returns(trail.Object);
+        _score.SetupGet(s => s.ScoreHistory).Returns(trail.Object);
         var notHeld = new Mock<IScoreNotHeldOccurrenceRepository>();
         notHeld.Setup(r => r.FindAsync(It.IsAny<Guid>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid e, DateTime o, CancellationToken _) => _notHeld.FirstOrDefault(n => n.AgendaItemKey == e && n.OccurrenceStartUtc == o));
         notHeld.Setup(r => r.Create(It.IsAny<ScoreNotHeldOccurrence>(), It.IsAny<CancellationToken>())).Callback<ScoreNotHeldOccurrence, CancellationToken>((n, _) => _notHeld.Add(n));
         notHeld.Setup(r => r.Delete(It.IsAny<ScoreNotHeldOccurrence>(), It.IsAny<CancellationToken>())).Callback<ScoreNotHeldOccurrence, CancellationToken>((n, _) => _notHeld.Remove(n));
         _score.SetupGet(s => s.ScoreNotHeldOccurrences).Returns(notHeld.Object);
-        _audit.Setup(a => a.RecordAsync(It.IsAny<AuditRecord>(), It.IsAny<CancellationToken>())).Callback<AuditRecord, CancellationToken>((r, _) => _journal.Add(r)).Returns(Task.CompletedTask);
+        _audit.Setup(a => a.RecordAsync(It.IsAny<KurinJournalEntryModel>(), It.IsAny<CancellationToken>())).Callback<KurinJournalEntryModel, CancellationToken>((r, _) => _journal.Add(r)).Returns(Task.CompletedTask);
         _score.SetupGet(s => s.KurinScoreSettings).Returns(Empty<IKurinScoreSettingsRepository, KurinScoreSettings>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync((KurinScoreSettings?)null)));
         _score.SetupGet(s => s.ScoreRules).Returns(Empty<IScoreRuleRepository, ScoreRule>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
         _score.SetupGet(s => s.ScoreAttendanceRates).Returns(Empty<IScoreAttendanceRateRepository, ScoreAttendanceRate>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
@@ -134,11 +124,11 @@ public class ScoreHandlerTests
 
         // A гуртковий суддя of Соколи: Соколи yes, Леви no, the whole kurin no.
         _resourceAccess.Setup(r => r.CheckAccessAsync(ResourceType.GroupScore, It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((ResourceType _, ResourceAction _, Guid key, CancellationToken _) => key == Sokoly ? ResourceAccessDecision.Allow() : ResourceAccessDecision.Deny("not yours"));
+            .ReturnsAsync((ResourceType _, ResourceAction _, Guid key, CancellationToken _) => key == Sokoly ? ResourceAccessDecisionModel.Allow() : ResourceAccessDecisionModel.Deny("not yours"));
         _resourceAccess.Setup(r => r.CheckAccessAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("not yours"));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("not yours"));
         _resourceAccess.Setup(r => r.CheckAccessAsync(ResourceType.KurinScore, ResourceAction.Manage, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("not yours"));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("not yours"));
     }
 
     private static TRepo Empty<TRepo, TEntity>(Action<Mock<TRepo>> setup) where TRepo : class
@@ -152,17 +142,17 @@ public class ScoreHandlerTests
     {
         var membership = Guid.NewGuid();
         var member = Guid.NewGuid();
-        _memberships.Add(new KurinMembershipRecord(membership, member, group, MembershipKind.Youth, new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc), null));
+        _memberships.Add(new KurinMembershipModel(membership, member, group, MembershipKind.Youth, new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc), null));
         _people.Add(KurinPeople.Of(member, Guid.NewGuid(), Kurin, group, name, "Пластун", $"{name}@x", null));
         return membership;
     }
 
-    private ScoreAccess Access()
+    private ScoreAccessService Access()
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(Actor);
         user.SetupGet(u => u.KurinKey).Returns(Kurin);
-        return new ScoreAccess(user.Object, _resourceAccess.Object);
+        return new ScoreAccessService(user.Object, _resourceAccess.Object);
     }
 
     private ICurrentUserContext User()
@@ -173,31 +163,30 @@ public class ScoreHandlerTests
         return user.Object;
     }
 
-    private IMembershipDirectory Memberships()
+    private IKurinModule Memberships()
     {
-        var directory = new Mock<IMembershipDirectory>();
-        directory.Setup(d => d.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
-        directory.Setup(d => d.GetPeopleInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
-        return directory.Object;
+        _tagVisibility.Setup(d => d.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _memberships);
+        _tagVisibility.Setup(d => d.GetMembersInKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(() => _people);
+        return _tagVisibility.Object;
     }
 
-    private static IScoreFactReader NoFacts()
+    private static IScoreFactService NoFacts()
     {
-        IReadOnlyList<ScoreFact> none = [];
-        return Mock.Of<IScoreFactReader>(f => f.ForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(none));
+        IReadOnlyList<ScoreFactModel> none = [];
+        return Mock.Of<IScoreFactService>(f => f.ForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult(none));
     }
 
-    private ScoreBookReader Books()
+    private KurinScoreService Books()
     {
-        var members = new Mock<IMemberDirectory>();
+        var members = new Mock<IMemberModule>();
         members.Setup(m => m.GetByKeysAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<Guid> keys, CancellationToken _) => _gone.Where(p => keys.Contains(p.MemberKey)).ToList());
-        return new ScoreBookReader(_score.Object, Agendas.Over(_unitOfWork.Object), KurinDirectories.Over(_unitOfWork.Object), Memberships(), members.Object, NoFacts(), _time);
+        return new KurinScoreService(_score.Object, Agendas.Over(_unitOfWork.Object), KurinDirectories.Over(_unitOfWork.Object, Memberships()), members.Object, NoFacts(), _time);
     }
 
-    private MarkAttendanceCommandHandler Marker() => new(Access(), _score.Object, Agendas.Over(_unitOfWork.Object), Memberships(), Books(), User(), _time, Mock.Of<IKraiProfileDirectory>(), _audit.Object);
+    private MarkAttendanceCommandHandler Marker() => new(Access(), _score.Object, Agendas.Over(_unitOfWork.Object), Memberships(), Books(), User(), _time, Mock.Of<IKraiModule>(), _audit.Object, new ScoreHistoryService(_score.Object));
 
-    private CreateScoreEntryCommandHandler Giver() => new(Access(), Books(), _score.Object, Agendas.Over(_unitOfWork.Object), User(), _time, Mock.Of<IKraiProfileDirectory>());
+    private CreateScoreEntryCommandHandler Giver() => new(Access(), Books(), _score.Object, Agendas.Over(_unitOfWork.Object), User(), _time, Mock.Of<IKraiModule>(), new ScoreHistoryService(_score.Object));
 
     private static MarkAttendanceCommand MarkCommand(params Guid[] keys) =>
         new(Kurin, Skhodyny, Start, new MarkAttendanceRequest { MembershipKeys = keys });
@@ -206,16 +195,16 @@ public class ScoreHandlerTests
     public async Task TheSheet_SaysWhoAnswered_WhoWasAimedAt_AndWhoIsMine()
     {
         var oksanaUser = _people.Single(p => p.Person.FirstName == "Оксана").UserKey!.Value;
-        _responses.Add(new AgendaResponse { AgendaItemKey = Skhodyny, UserKey = oksanaUser, Status = AgendaRsvpStatus.Going });
+        _responses.Add(new AgendaResponse { AgendaItemKey = Skhodyny, UserKey = oksanaUser, Status = AgendaResponseStatus.Going });
 
-        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiProfileDirectory>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
+        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiModule>(), KurinDirectories.TagsOver(_unitOfWork.Object, _tagVisibility.Object))
             .Handle(new GetAttendanceSheetQuery(Kurin, Skhodyny, Start), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
         var oksana = result.Data!.People.Single(p => p.MembershipKey == _oksana);
         var taras = result.Data.People.Single(p => p.MembershipKey == _taras);
-        oksana.Should().BeEquivalentTo(new { Rsvp = AgendaRsvpStatus.Going, IsAssigned = true, CanScore = true });
-        taras.Should().BeEquivalentTo(new { Rsvp = (AgendaRsvpStatus?)null, IsAssigned = false, CanScore = false });
+        oksana.Should().BeEquivalentTo(new { Rsvp = AgendaResponseStatus.Going, IsAssigned = true, CanScore = true });
+        taras.Should().BeEquivalentTo(new { Rsvp = (AgendaResponseStatus?)null, IsAssigned = false, CanScore = false });
     }
 
     /// <summary>
@@ -233,18 +222,18 @@ public class ScoreHandlerTests
         _tags.Setup(t => t.GetMemberKeysAsync(novices, It.IsAny<CancellationToken>())).ReturnsAsync([tarasMember]);
         _tagVisibility.Setup(v => v.ShowsTagsOfAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync((_, _) => readerSeesTags);
 
-        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiProfileDirectory>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
+        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiModule>(), KurinDirectories.TagsOver(_unitOfWork.Object, _tagVisibility.Object))
             .Handle(new GetAttendanceSheetQuery(Kurin, Skhodyny, Start), CancellationToken.None);
 
         result.Data!.People.Single(p => p.MembershipKey == _taras).IsAssigned.Should().Be(tarasAimedAt);
     }
 
-    private GetKurinScoreQueryHandler TableReader(KurinBranch branch)
+    private GetKurinScoreQueryHandler TableReader(Ulad branch)
     {
         var kurins = new Mock<IKurinRepository>();
         kurins.Setup(k => k.GetByKeyAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(new Kurin(1, branch) { KurinKey = Kurin });
         _unitOfWork.SetupGet(u => u.Kurins).Returns(kurins.Object);
-        return new GetKurinScoreQueryHandler(Access(), Books(), _resourceAccess.Object, KurinDirectories.Over(_unitOfWork.Object));
+        return new GetKurinScoreQueryHandler(Access(), Books(), _resourceAccess.Object, KurinDirectories.Over(_unitOfWork.Object, _tagVisibility.Object));
     }
 
     [Fact]
@@ -259,7 +248,7 @@ public class ScoreHandlerTests
         var petro = Youth("Петро", null);
         _entries.Add(new ScoreEntry { KurinKey = Kurin, MembershipKey = petro, Points = 5, OccurredOn = new DateOnly(2026, 10, 1) });
 
-        var result = await TableReader(KurinBranch.USP).Handle(new GetKurinScoreQuery(Kurin, new ScorePeriodQuery()), CancellationToken.None);
+        var result = await TableReader(Ulad.USP).Handle(new GetKurinScoreQuery(Kurin, new ScorePeriodRequest()), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Success);
         result.Data!.HasGroups.Should().BeFalse();
@@ -270,7 +259,7 @@ public class ScoreHandlerTests
     [Fact]
     public async Task TheTable_OfAYouthKurin_IsItsGroups_WithoutPeople()
     {
-        var result = await TableReader(KurinBranch.UPYu).Handle(new GetKurinScoreQuery(Kurin, new ScorePeriodQuery()), CancellationToken.None);
+        var result = await TableReader(Ulad.UPYu).Handle(new GetKurinScoreQuery(Kurin, new ScorePeriodRequest()), CancellationToken.None);
 
         result.Data!.HasGroups.Should().BeTrue();
         result.Data.Groups.Should().HaveCount(2);
@@ -281,9 +270,9 @@ public class ScoreHandlerTests
     public async Task TheSheet_IsNotForSomeoneWhoScoresNowhere()
     {
         _resourceAccess.Setup(r => r.CheckAccessAsync(ResourceType.GroupScore, It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("youth"));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("youth"));
 
-        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiProfileDirectory>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
+        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiModule>(), KurinDirectories.TagsOver(_unitOfWork.Object, _tagVisibility.Object))
             .Handle(new GetAttendanceSheetQuery(Kurin, Skhodyny, Start), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Forbidden);
@@ -308,7 +297,7 @@ public class ScoreHandlerTests
         result.Type.Should().Be(ResultType.Success);
         result.Data!.Single().Outcome.Should().Be("Marked");
         _marks.Should().ContainSingle().Which.Should().BeEquivalentTo(new { MembershipKey = _oksana, AgendaItemKey = Skhodyny, OccurrenceStartUtc = Start, MarkedByUserKey = (Guid?)Actor });
-        _trail.Should().ContainSingle(t => t.Subject == ScoreTrail.Attendance && t.Action == ScoreTrail.Created);
+        _trail.Should().ContainSingle(t => t.Subject == ScoreEntryRules.Attendance && t.Action == ScoreEntryRules.Created);
         _score.Verify(s => s.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once());
     }
 
@@ -334,7 +323,7 @@ public class ScoreHandlerTests
     }
 
     private SetOccurrenceNotHeldCommandHandler NotHeldSetter() =>
-        new(Access(), _score.Object, Agendas.Over(_unitOfWork.Object), KurinDirectories.Over(_unitOfWork.Object), User(), _time, Mock.Of<IKraiProfileDirectory>(), _audit.Object);
+        new(Access(), _score.Object, Agendas.Over(_unitOfWork.Object), KurinDirectories.Over(_unitOfWork.Object, _tagVisibility.Object), User(), _time, Mock.Of<IKraiModule>(), _audit.Object);
 
     [Fact]
     public async Task NotHeld_IsSaid_ByWhoeverMarksSomewhere_AndJournalled()
@@ -345,8 +334,8 @@ public class ScoreHandlerTests
         _notHeld.Should().ContainSingle().Which.Should().BeEquivalentTo(new { KurinKey = Kurin, AgendaItemKey = Skhodyny, OccurrenceStartUtc = Start, MarkedByUserKey = (Guid?)Actor });
         _journal.Should().ContainSingle().Which.Should().BeEquivalentTo(new
         {
-            Area = AuditArea.Agenda,
-            Action = AuditActionNames.Agenda.OccurrenceNotHeld,
+            Area = JournalArea.Agenda,
+            Action = JournalActionRules.Agenda.OccurrenceNotHeld,
             SubjectKey = Skhodyny,
             SubjectLabel = "Сходини · 06.10.2026"
         });
@@ -357,7 +346,7 @@ public class ScoreHandlerTests
     public async Task NotHeld_IsNotForSomeoneWhoMarksNowhere()
     {
         _resourceAccess.Setup(r => r.CheckAccessAsync(ResourceType.GroupScore, It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ResourceAccessDecision.Deny("youth"));
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("youth"));
 
         var result = await NotHeldSetter().Handle(new SetOccurrenceNotHeldCommand(Kurin, Skhodyny, Start, true), CancellationToken.None);
 
@@ -394,7 +383,7 @@ public class ScoreHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         _notHeld.Should().BeEmpty();
-        _journal.Should().ContainSingle().Which.Action.Should().Be(AuditActionNames.Agenda.OccurrenceHeld);
+        _journal.Should().ContainSingle().Which.Action.Should().Be(JournalActionRules.Agenda.OccurrenceHeld);
     }
 
     [Fact]
@@ -419,7 +408,7 @@ public class ScoreHandlerTests
         result.Type.Should().Be(ResultType.Success);
         _marks.Should().ContainSingle();
         _notHeld.Should().BeEmpty();
-        _journal.Should().ContainSingle().Which.Action.Should().Be(AuditActionNames.Agenda.OccurrenceHeld);
+        _journal.Should().ContainSingle().Which.Action.Should().Be(JournalActionRules.Agenda.OccurrenceHeld);
     }
 
     [Fact]
@@ -427,7 +416,7 @@ public class ScoreHandlerTests
     {
         _notHeld.Add(new ScoreNotHeldOccurrence { KurinKey = Kurin, AgendaItemKey = Skhodyny, OccurrenceStartUtc = Start, MarkedByUserKey = Actor, MarkedAtUtc = Start });
 
-        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiProfileDirectory>(), _tagVisibility.Object, KurinDirectories.TagsOver(_unitOfWork.Object))
+        var result = await new GetAttendanceSheetQueryHandler(Access(), Books(), Agendas.Over(_unitOfWork.Object), Mock.Of<IKraiModule>(), KurinDirectories.TagsOver(_unitOfWork.Object, _tagVisibility.Object))
             .Handle(new GetAttendanceSheetQuery(Kurin, Skhodyny, Start), CancellationToken.None);
 
         result.Data!.NotHeld.Should().NotBeNull();
@@ -496,12 +485,12 @@ public class ScoreHandlerTests
     {
         var left = Guid.NewGuid();
         var member = Guid.NewGuid();
-        _memberships.Add(new KurinMembershipRecord(left, member, Sokoly, MembershipKind.Youth, new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 3, 0, 0, 0, DateTimeKind.Utc)));
+        _memberships.Add(new KurinMembershipModel(left, member, Sokoly, MembershipKind.Youth, new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 3, 0, 0, 0, DateTimeKind.Utc)));
         _people.Add(KurinPeople.Of(member, Guid.NewGuid(), Kurin, Sokoly, "Ярема", "Пластун", "yarema@x", null));
         _entries.Add(new ScoreEntry { KurinKey = Kurin, MembershipKey = left, Points = 4, Reason = "ватра", OccurredOn = new DateOnly(2026, 10, 1) });
 
         var book = await Books().OpenAsync(Kurin, CancellationToken.None);
-        var sokoly = book.Ledger.Groups(new ScorePeriod(new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 6)), [Sokoly, Levy])
+        var sokoly = book.Ledger.Groups(new ScorePeriodModel(new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 6)), [Sokoly, Levy])
             .Single(g => g.GroupKey == Sokoly);
 
         sokoly.YouthPoints.Should().Be(4);
@@ -515,8 +504,8 @@ public class ScoreHandlerTests
     {
         var left = Guid.NewGuid();
         var member = Guid.NewGuid();
-        _memberships.Add(new KurinMembershipRecord(left, member, Sokoly, MembershipKind.Youth, new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 3, 0, 0, 0, DateTimeKind.Utc)));
-        _gone.Add(new MemberSummary(member, null, "Ярема", "Пластун", "yarema@x", null));
+        _memberships.Add(new KurinMembershipModel(left, member, Sokoly, MembershipKind.Youth, new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 3, 0, 0, 0, DateTimeKind.Utc)));
+        _gone.Add(new MemberSummaryModel(member, null, "Ярема", "Пластун", "yarema@x", null));
 
         var book = await Books().OpenAsync(Kurin, CancellationToken.None);
 

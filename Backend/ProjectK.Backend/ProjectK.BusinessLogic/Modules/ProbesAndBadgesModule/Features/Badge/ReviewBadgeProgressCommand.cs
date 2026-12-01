@@ -1,18 +1,14 @@
 using FluentValidation;
-using MediatR;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
@@ -34,26 +30,25 @@ public sealed class ReviewBadgeProgressCommand : IRequest<ServiceResult<BadgePro
     public string? Note { get; }
 }
 
-public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBadgeProgressCommand, ServiceResult<BadgeProgressDto>>
+internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBadgeProgressCommand, ServiceResult<BadgeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
+    private readonly IMemberModule _members;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
     private readonly ICurrentMember _actors;
-    private readonly IKurinAudit _audit;
+    private readonly IJournalModule _audit;
     private readonly IKurinJournalRepository _journal;
-    private readonly IBadgesCatalogReader _badges;
+    private readonly IBadgeCatalogService _badges;
 
     public ReviewBadgeProgressCommandHandler(
         IUnitOfWork unitOfWork,
-        IMemberDirectory members,
+        IMemberModule members,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
         ICurrentMember actors,
-        IKurinAudit audit,
-        IAuditUnitOfWork journal,
-        IBadgesCatalogReader badges)
+        IJournalModule audit,
+        IBadgeCatalogService badges)
     {
         _unitOfWork = unitOfWork;
         _members = members;
@@ -61,7 +56,7 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
         _events = events;
         _actors = actors;
         _audit = audit;
-        _journal = journal.KurinJournal;
+        _journal = unitOfWork.KurinJournal;
         _badges = badges;
     }
 
@@ -69,7 +64,7 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
     {
         if (string.IsNullOrWhiteSpace(request.BadgeId))
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.BadgeIdRequired, "A badge id is required.");
+            return ServiceResult.BadRequest(ProbesAndBadgesErrors.BadgeIdRequired, "A badge id is required.");
         }
 
         var progress = await _unitOfWork.BadgeProgresses
@@ -77,7 +72,7 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
 
         if (progress is null)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.BadgeProgressNotFound, "The member has not started this badge.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.BadgeProgressNotFound, "The member has not started this badge.");
         }
 
         var fromStatus = progress.Status;
@@ -88,11 +83,11 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
         var canRemoveConfirmed = fromStatus == BadgeProgressStatus.Confirmed && !approved;
         if (!canReviewSubmitted && !canRemoveConfirmed)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.Conflict, ProbesAndBadgesErrors.BadgeNotReviewable, "The badge is neither submitted nor confirmed.");
+            return ServiceResult.Conflict(ProbesAndBadgesErrors.BadgeNotReviewable, "The badge is neither submitted nor confirmed.");
         }
 
         var now = DateTime.UtcNow;
-        var actor = await _actors.ActorAsync(cancellationToken);
+        var actor = await _actors.AuthorAsync(cancellationToken);
         var targetStatus = approved ? BadgeProgressStatus.Confirmed : BadgeProgressStatus.Rejected;
 
         progress.Status = targetStatus;
@@ -103,28 +98,28 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
         progress.ReviewNote = request.Note;
 
         await _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Badge,
-                approved ? AuditActionNames.Badge.Confirmed
-                    : canRemoveConfirmed ? AuditActionNames.Badge.ConfirmationRemoved
-                    : AuditActionNames.Badge.Rejected,
+            new KurinJournalEntryModel(
+                JournalArea.Badge,
+                approved ? JournalActionRules.Badge.Confirmed
+                    : canRemoveConfirmed ? JournalActionRules.Badge.ConfirmationRemoved
+                    : JournalActionRules.Badge.Rejected,
                 progress.BadgeProgressKey,
-                ProgressAuditNames.Badge(_badges, progress.BadgeId),
+                ProgressJournalRules.Badge(_badges.GetBadgeById(progress.BadgeId), progress.BadgeId),
                 progress.MemberKey,
-                AuditChangeRules.Of(("status", fromStatus, targetStatus)),
+                JournalChangeRules.Of(("status", fromStatus, targetStatus)),
                 request.Note),
             cancellationToken);
 
         var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.InternalServerError, ProbesAndBadgesErrors.NotSaved, "The review was not saved.");
+            return ServiceResult.InternalServerError(ProbesAndBadgesErrors.NotSaved, "The review was not saved.");
         }
 
         await NotifyMemberOwnerAsync(progress, approved, canRemoveConfirmed, cancellationToken);
 
         var journal = await _journal.GetForSubjectsAsync([progress.BadgeProgressKey], cancellationToken);
-        return new ServiceResult<BadgeProgressDto>(ResultType.Success, BadgeMapping.ToDto(progress, journal));
+        return BadgeMapping.ToDto(progress, journal);
     }
 
     private async Task NotifyMemberOwnerAsync(
@@ -156,7 +151,7 @@ public sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<ReviewBa
 /// A review has to say which way it went. Left as a plain <c>bool</c> this defaulted to
 /// <c>false</c>, so a body that never mentioned the verdict quietly refused the вмілість.
 /// </summary>
-public sealed class ReviewBadgeProgressCommandValidator : AbstractValidator<ReviewBadgeProgressCommand>
+internal sealed class ReviewBadgeProgressCommandValidator : AbstractValidator<ReviewBadgeProgressCommand>
 {
     public ReviewBadgeProgressCommandValidator()
     {

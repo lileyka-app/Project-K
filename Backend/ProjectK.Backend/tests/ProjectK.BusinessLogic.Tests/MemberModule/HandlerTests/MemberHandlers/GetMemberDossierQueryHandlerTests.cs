@@ -1,23 +1,13 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
@@ -34,10 +24,10 @@ public class GetMemberDossierHandlerTests
     private static readonly Guid KurinKey = Guid.NewGuid();
     private static readonly Guid GroupKey = Guid.NewGuid();
 
-    private readonly Mock<IMemberUnitOfWork> _uow = new();
+    private readonly Mock<IUnitOfWork> _uow = new();
     private readonly Mock<IMemberRepository> _members = new();
-    private readonly Mock<IMembershipDirectory> _memberships = new();
-    private readonly Mock<IMemberProgressDirectory> _progress = new();
+    private readonly Mock<IKurinModule> _memberships = new();
+    private readonly Mock<IProbesAndBadgesModule> _progress = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly GetMemberDossierQueryHandler _handler;
 
@@ -71,16 +61,16 @@ public class GetMemberDossierHandlerTests
             .ReturnsAsync(3);
         _progress
             .Setup(d => d.GetForMemberAsync(MemberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new MemberProgress(
-                [new ProbeProgressRecord("upu-1", ProbeProgressStatus.Completed, Guid.NewGuid(), null, null)],
+            .ReturnsAsync(new MemberProgressDto(
+                [new ProbeProgressSummaryDto("upu-1", ProbeProgressStatus.Completed, Guid.NewGuid(), null, null)],
                 []));
 
         _currentUser.SetupGet(c => c.KurinKey).Returns(KurinKey);
         _handler = Handler(FieldAccess.SeesEverything());
     }
 
-    private static MembershipRecord Belonging() => new(
-        Guid.NewGuid(), Guid.NewGuid(), 42, KurinBranch.UPYu, null,
+    private static MembershipDto Belonging() => new(
+        Guid.NewGuid(), Guid.NewGuid(), 42, Ulad.UPYu, null,
         null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-2), null);
 
     private Task<ServiceResult<MemberDossierDto>> Open(params string[] include)
@@ -114,21 +104,21 @@ public class GetMemberDossierHandlerTests
         var dossier = (await Open()).Data!;
 
         var counts = dossier.Folders.ToDictionary(folder => folder.Name, folder => folder.Count);
-        counts[MemberDossierFolderNames.Memberships].Should().Be(2);
-        counts[MemberDossierFolderNames.Offices].Should().Be(1);
-        counts[MemberDossierFolderNames.Levels].Should().Be(2);
-        counts[MemberDossierFolderNames.Awards].Should().Be(0);
-        counts[MemberDossierFolderNames.Warnings].Should().Be(1);
-        counts[MemberDossierFolderNames.Progress].Should().Be(3);
+        counts[MemberDossierFolderRules.Memberships].Should().Be(2);
+        counts[MemberDossierFolderRules.Offices].Should().Be(1);
+        counts[MemberDossierFolderRules.Levels].Should().Be(2);
+        counts[MemberDossierFolderRules.Awards].Should().Be(0);
+        counts[MemberDossierFolderRules.Warnings].Should().Be(1);
+        counts[MemberDossierFolderRules.Progress].Should().Be(3);
     }
 
     [Fact]
     public async Task AFolderThatWasRead_ShouldNotBeCountedTwice()
     {
-        var dossier = (await Open(MemberDossierFolderNames.Memberships)).Data!;
+        var dossier = (await Open(MemberDossierFolderRules.Memberships)).Data!;
 
         dossier.Memberships.Should().HaveCount(2);
-        dossier.Folders.Single(f => f.Name == MemberDossierFolderNames.Memberships).Count.Should().Be(2);
+        dossier.Folders.Single(f => f.Name == MemberDossierFolderRules.Memberships).Count.Should().Be(2);
         _memberships.Verify(
             d => d.CountForMemberAsync(MemberKey, It.IsAny<CancellationToken>()),
             Times.Never);
@@ -137,7 +127,7 @@ public class GetMemberDossierHandlerTests
     [Fact]
     public async Task AskingForEverything_ShouldFillEveryFolder()
     {
-        var dossier = (await Open([.. MemberDossierFolderNames.All])).Data!;
+        var dossier = (await Open([.. MemberDossierFolderRules.All])).Data!;
 
         dossier.Memberships.Should().NotBeNull();
         dossier.Offices.Should().NotBeNull();
@@ -192,12 +182,12 @@ public class GetMemberDossierHandlerTests
         _memberships
             .Setup(d => d.GetForMemberAsync(MemberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync([
-                new MembershipRecord(Guid.NewGuid(), KurinKey, 42, KurinBranch.UPYu, null,
+                new MembershipDto(Guid.NewGuid(), KurinKey, 42, Ulad.UPYu, null,
                     GroupKey, "Гурток", MembershipKind.Youth, DateTime.UtcNow.AddYears(-1), null)
             ]);
-        MemberFieldMask MaskOver(params Guid[] groups) => new(
+        MemberFieldMaskModel MaskOver(params Guid[] groups) => new(
             Guid.NewGuid(),
-            new Dictionary<MemberDataGroup, CapabilityReach> { [MemberDataGroup.BirthDate] = CapabilityReach.OwnGroup },
+            new Dictionary<MemberDataGroup, CapabilityScope> { [MemberDataGroup.BirthDate] = CapabilityScope.OwnGroup },
             groups);
 
         var inTheirGroup = await Handler(FieldAccess.Of(MaskOver(GroupKey)))
@@ -210,6 +200,9 @@ public class GetMemberDossierHandlerTests
         elsewhere.Data.Profile.PublicId.Should().BeNull();
     }
 
-    private GetMemberDossierQueryHandler Handler(IMemberFieldAccess fieldAccess) => new(
-        _uow.Object, _memberships.Object, _progress.Object, FakeBlobReadLinks.Instance, fieldAccess, _currentUser.Object, KurinDirectories.WithoutOffices(new LeadershipHistoryDto()));
+    private GetMemberDossierQueryHandler Handler(IIdentityModule fieldAccess)
+    {
+        _memberships.Setup(d => d.GetHeldByMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([new OfficeDto()]);
+        return new(_uow.Object, _memberships.Object, _progress.Object, FakeBlobReadLinks.Instance, fieldAccess, _currentUser.Object);
+    }
 }

@@ -1,14 +1,11 @@
 using FluentValidation;
-using MediatR;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.DuesModule.Requests;
+using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Entities.DuesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.DuesModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 
@@ -19,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 /// </summary>
 public sealed record SetKurinDuesRateCommand(Guid KurinKey, SetKurinDuesRateRequest Request) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetKurinDuesRateCommandValidator : AbstractValidator<SetKurinDuesRateCommand>
+internal sealed class SetKurinDuesRateCommandValidator : AbstractValidator<SetKurinDuesRateCommand>
 {
     public SetKurinDuesRateCommandValidator()
     {
@@ -62,34 +59,19 @@ public sealed class SetKurinDuesRateCommandValidator : AbstractValidator<SetKuri
     }
 }
 
-public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDuesRateCommand, ServiceResult<Unit>>
+internal sealed class SetKurinDuesRateCommandHandler(
+    ICurrentUserContext currentUser,
+    IKraiModule krai,
+    IDuesKurinService shape,
+    IUnitOfWork unitOfWork,
+    IDuesChargeService accrual)
+    : IRequestHandler<SetKurinDuesRateCommand, ServiceResult<Unit>>
 {
-    private readonly IDuesUnitOfWork _dues;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IKraiProfileDirectory _profiles;
-    private readonly IDuesKurinShape _shape;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IDuesAccrual _accrual;
-
-    public SetKurinDuesRateCommandHandler(
-        IDuesUnitOfWork dues,
-        ICurrentUserContext currentUser,
-        IKraiProfileDirectory profiles,
-        IDuesKurinShape shape,
-        IUnitOfWork unitOfWork,
-        IDuesAccrual accrual)
-    {
-        _accrual = accrual;
-        _dues = dues;
-        _currentUser = currentUser;
-        _profiles = profiles;
-        _shape = shape;
-        _unitOfWork = unitOfWork;
-    }
+    private readonly IKraiModule _krai = krai;
 
     public async Task<ServiceResult<Unit>> Handle(SetKurinDuesRateCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.KurinKey != request.KurinKey)
+        if (currentUser.KurinKey != request.KurinKey)
         {
             return DuesErrors.Refused<Unit>();
         }
@@ -98,28 +80,28 @@ public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDue
         if (tagKey is { } tag)
         {
             // Tags stand in for гуртки only where there are none.
-            if (!await _shape.IsSeniorAsync(request.KurinKey, cancellationToken))
+            if (!await shape.IsSeniorAsync(request.KurinKey, cancellationToken))
             {
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.TagRatesOff, "Rates by tag are for kurins without гуртки.");
+                return ServiceResult.BadRequest(DuesErrors.TagRatesOff, "Rates by tag are for kurins without гуртки.");
             }
 
-            if (!await _shape.TagsOnAsync(request.KurinKey, cancellationToken))
+            if (!await shape.TagsOnAsync(request.KurinKey, cancellationToken))
             {
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.TagsOff, "The kurin has its tags off.");
+                return ServiceResult.BadRequest(DuesErrors.TagsOff, "The kurin has its tags off.");
             }
 
-            if (!(await _unitOfWork.KurinTags.GetForKurinAsync(request.KurinKey, cancellationToken)).Any(t => t.KurinTagKey == tag))
+            if (!(await unitOfWork.KurinTags.GetForKurinAsync(request.KurinKey, cancellationToken)).Any(t => t.KurinTagKey == tag))
             {
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.TagNotFound, "The kurin has no such tag.");
+                return ServiceResult.BadRequest(DuesErrors.TagNotFound, "The kurin has no such tag.");
             }
         }
 
-        var from = new DuesQuarter(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
-        var rates = (await _dues.KurinDuesRates.GetForKurinAsync(request.KurinKey, cancellationToken))
+        var from = new DuesQuarterModel(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
+        var rates = (await unitOfWork.KurinDuesRates.GetForKurinAsync(request.KurinKey, cancellationToken))
             .Where(r => r.TagKey == tagKey)
             .ToList();
         var existing = rates.FirstOrDefault(r => r.FromQuarter == from);
-        var krai = await _profiles.DuesKraiForKurinAsync(request.KurinKey, cancellationToken);
+        var krai = (await _krai.GetForKurinAsync(request.KurinKey, cancellationToken)).ToDuesKrai();
 
         IReadOnlyList<KurinDuesArticle> articles;
         if (request.Request.Articles is { } sent)
@@ -135,7 +117,7 @@ public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDue
             // The край decides where its kurins hand money up; a стаття cannot send it elsewhere.
             if (articles.FirstOrDefault(a => !krai.Takes(a.Recipient)) is { } stray)
             {
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.DuesRecipientOff,
+                return ServiceResult.BadRequest(DuesErrors.DuesRecipientOff,
                     $"The край does not take вкладка that way: «{stray.Name}».");
             }
         }
@@ -145,7 +127,7 @@ public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDue
             var inForce = rates.LastOrDefault(r => r.FromQuarter <= from);
             if (inForce is not null && !KurinDuesArticleRules.AreStandard(inForce.Articles))
             {
-                return ServiceResult<Unit>.Failure(ResultType.Conflict, DuesErrors.DuesArticlesInUse,
+                return ServiceResult.Conflict(DuesErrors.DuesArticlesInUse,
                     "The kurin has its own статті of the вкладка; change them where they can be named.");
             }
 
@@ -160,21 +142,21 @@ public sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDue
                 KurinKey = request.KurinKey,
                 TagKey = tagKey,
                 FromQuarter = from,
-                SetByUserKey = _currentUser.UserId
+                SetByUserKey = currentUser.UserId
             };
             rate.SetArticles(articles);
-            _dues.KurinDuesRates.Create(rate, cancellationToken);
+            unitOfWork.KurinDuesRates.Create(rate, cancellationToken);
         }
         else
         {
             existing.SetArticles(articles);
-            existing.SetByUserKey = _currentUser.UserId;
+            existing.SetByUserKey = currentUser.UserId;
             existing.UpdatedDate = DateTime.UtcNow;
-            _dues.KurinDuesRates.Update(existing, cancellationToken);
+            unitOfWork.KurinDuesRates.Update(existing, cancellationToken);
         }
 
-        await _dues.SaveChangesAsync(cancellationToken);
-        await _accrual.RepriceKurinAsync(request.KurinKey, DuesQuarter.FromIndex(from), cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await accrual.RepriceKurinAsync(request.KurinKey, DuesQuarterModel.FromIndex(from), cancellationToken);
+        return Unit.Value;
     }
 }

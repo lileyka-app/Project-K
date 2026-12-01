@@ -1,12 +1,6 @@
 using Microsoft.AspNetCore.Identity;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Users;
 
@@ -18,8 +12,8 @@ public class SuspendUserCommandHandlerTests
 {
     private readonly Mock<UserManager<AppUser>> _userManager;
     private readonly Mock<ICurrentUserContext> _currentUser = new();
-    private readonly Mock<IRefreshTokenStore> _refreshTokens = new();
-    private readonly Mock<IActivityLogger> _activityLogger = new();
+    private readonly Mock<ISessionService> _refreshTokens = new();
+    private readonly Mock<IActivityLogService> _activityLogger = new();
     private readonly Guid _adminKey = Guid.NewGuid();
 
     public SuspendUserCommandHandlerTests()

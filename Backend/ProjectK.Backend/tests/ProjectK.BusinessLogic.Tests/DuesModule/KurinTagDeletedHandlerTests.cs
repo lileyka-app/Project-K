@@ -1,9 +1,8 @@
-using Moq;
-using ProjectK.BusinessLogic.Modules.DuesModule.Events;
+using ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
-using ProjectK.BusinessLogic.Services.Events;
+using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Events.KurinModule;
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -14,11 +13,11 @@ public class KurinTagDeletedHandlerTests
     public async Task RepricesEveryUnpaidQuarterOfTheKurin()
     {
         var kurinKey = Guid.NewGuid();
-        var accrual = new Mock<IDuesAccrual>();
+        var accrual = new Mock<IDuesChargeService>();
 
         await new KurinTagDeletedEventHandler(accrual.Object)
             .Handle(new DomainEventNotification<KurinTagDeleted>(new KurinTagDeleted(kurinKey, Guid.NewGuid())), CancellationToken.None);
 
-        accrual.Verify(a => a.RepriceKurinAsync(kurinKey, DuesQuarter.FromIndex(0), It.IsAny<CancellationToken>()), Times.Once);
+        accrual.Verify(a => a.RepriceKurinAsync(kurinKey, DuesQuarterModel.FromIndex(0), It.IsAny<CancellationToken>()), Times.Once);
     }
 }

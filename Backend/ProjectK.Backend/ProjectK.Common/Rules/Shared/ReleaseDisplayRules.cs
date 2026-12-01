@@ -18,9 +18,7 @@ public static class ReleaseDisplayRules
     public static string? CodeName(string? configured) =>
         TextRules.TrimOrNull(configured);
 
-    /// <summary>
-    /// The version on its own, or the version followed by the code name in quotes when there is one.
-    /// </summary>
+    /// <summary>The version on its own, or the version followed by the code name in quotes when there is one.</summary>
     public static string Label(string? version, string? codeName)
     {
         var release = string.IsNullOrWhiteSpace(version) ? Unknown : version.Trim();

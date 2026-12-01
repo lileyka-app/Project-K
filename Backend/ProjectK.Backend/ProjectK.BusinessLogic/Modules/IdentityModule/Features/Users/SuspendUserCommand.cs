@@ -1,12 +1,8 @@
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
@@ -20,62 +16,50 @@ public sealed record SuspendUserCommand(Guid TargetUserKey) : IRequest<ServiceRe
 /// for a season: none of these is a reason to destroy the account and everything it is linked
 /// to, and all of them are reasons it must not open a session tomorrow.
 /// </summary>
-public sealed class SuspendUserCommandHandler : IRequestHandler<SuspendUserCommand, ServiceResult<Unit>>
+internal sealed class SuspendUserCommandHandler(
+    UserManager<AppUser> userManager,
+    ICurrentUserContext currentUserContext,
+    RefreshTokenInvalidationService sessions,
+    IActivityLogService activityLogger)
+    : IRequestHandler<SuspendUserCommand, ServiceResult<Unit>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly RefreshTokenInvalidation _sessions;
-    private readonly IActivityLogger _activityLogger;
-
-    public SuspendUserCommandHandler(
-        UserManager<AppUser> userManager,
-        ICurrentUserContext currentUserContext,
-        RefreshTokenInvalidation sessions,
-        IActivityLogger activityLogger)
-    {
-        _userManager = userManager;
-        _currentUserContext = currentUserContext;
-        _sessions = sessions;
-        _activityLogger = activityLogger;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SuspendUserCommand request, CancellationToken cancellationToken)
     {
-        var target = await _userManager.FindByIdAsync(request.TargetUserKey.ToString());
+        var target = await userManager.FindByIdAsync(request.TargetUserKey.ToString());
         if (target is null)
         {
-            return IdentityErrors.TargetNotFound<Unit>();
+            return IdentityErrors.TargetNotFound();
         }
 
         // The one account an administrator cannot suspend is their own: that would be the last
         // administrator locking the door from the outside.
-        if (target.Id == _currentUserContext.UserId)
+        if (target.Id == currentUserContext.UserId)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.CannotSuspendSelf, "You cannot suspend your own account.");
+            return ServiceResult.BadRequest(IdentityErrors.CannotSuspendSelf, "You cannot suspend your own account.");
         }
 
         if (!target.CanSignIn())
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         target.OnboardingStatus = OnboardingStatus.Suspended;
-        var update = await _userManager.UpdateAsync(target);
+        var update = await userManager.UpdateAsync(target);
         if (!update.Succeeded)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.SuspendFailed, "Failed to suspend the account.");
+            return ServiceResult.BadRequest(IdentityErrors.SuspendFailed, "Failed to suspend the account.");
         }
 
         // Only once the status is stored: RevokeAllAsync commits on its own, and ending the
         // sessions of an account that then stayed active would just have signed them out once.
-        await _sessions.RevokeRefreshTokenAsync(target, SessionEndReason.Suspended, cancellationToken);
+        await sessions.RevokeRefreshTokenAsync(target, SessionEndReason.Suspended, cancellationToken);
 
-        _activityLogger.LogAudit(
+        activityLogger.LogAudit(
             action: "Admin.UserSuspended",
-            actorUserId: _currentUserContext.UserId,
+            actorUserId: currentUserContext.UserId,
             targetUserId: target.Id,
             reason: "Administrator suspended an account; all its sessions were ended.");
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

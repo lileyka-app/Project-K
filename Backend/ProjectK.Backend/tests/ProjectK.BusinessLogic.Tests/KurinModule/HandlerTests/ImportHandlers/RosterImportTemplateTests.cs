@@ -1,12 +1,6 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.ImportHandlers;
 
@@ -20,20 +14,20 @@ public class RosterImportTemplateTests
 
     private readonly Mock<IUnitOfWork> _kurinData = new();
     private readonly Mock<IKurinRepository> _kurins = new();
-    private readonly Mock<ISpreadsheetWriter> _writer = new();
-    private readonly Mock<ISpreadsheetReader> _reader = new();
-    private IReadOnlyList<SheetTable> _written = [];
+    private readonly Mock<ISpreadsheetWriteService> _writer = new();
+    private readonly Mock<ISpreadsheetReadService> _reader = new();
+    private IReadOnlyList<SheetTableModel> _written = [];
 
     public RosterImportTemplateTests()
     {
         _kurinData.Setup(u => u.Kurins).Returns(_kurins.Object);
         _writer
-            .Setup(w => w.Write(It.IsAny<IReadOnlyList<SheetTable>>()))
-            .Callback<IReadOnlyList<SheetTable>>(sheets => _written = sheets)
+            .Setup(w => w.Write(It.IsAny<IReadOnlyList<SheetTableModel>>()))
+            .Callback<IReadOnlyList<SheetTableModel>>(sheets => _written = sheets)
             .Returns([1]);
     }
 
-    private void KurinOf(KurinBranch branch)
+    private void KurinOf(Ulad branch)
         => _kurins
             .Setup(k => k.GetByKeyAsync(KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Kurin(7, branch) { KurinKey = KurinKey });
@@ -47,11 +41,11 @@ public class RosterImportTemplateTests
         return _written.Single().Headers;
     }
 
-    private async Task<RosterPreview> Preview(IReadOnlyList<string> headings)
+    private async Task<RosterImportPreviewDto> Preview(IReadOnlyList<string> headings)
     {
         _reader
             .Setup(r => r.Read(It.IsAny<Stream>(), It.IsAny<int>()))
-            .Returns([new SheetRow(1, [.. headings]), new SheetRow(2, [.. headings.Select(_ => "x")])]);
+            .Returns([new SheetRowDto(1, [.. headings]), new SheetRowDto(2, [.. headings.Select(_ => "x")])]);
 
         var result = await new PreviewRosterImportQueryHandler(_reader.Object, _kurinData.Object)
             .Handle(new PreviewRosterImportQuery(KurinKey, Stream.Null), CancellationToken.None);
@@ -59,10 +53,10 @@ public class RosterImportTemplateTests
     }
 
     [Theory]
-    [InlineData(KurinBranch.UPYu)]
-    [InlineData(KurinBranch.USP)]
-    [InlineData(KurinBranch.UPS)]
-    public async Task AFilledTemplate_MapsItself_AndCoversEverythingRequired(KurinBranch branch)
+    [InlineData(Ulad.UPYu)]
+    [InlineData(Ulad.USP)]
+    [InlineData(Ulad.UPS)]
+    public async Task AFilledTemplate_MapsItself_AndCoversEverythingRequired(Ulad branch)
     {
         KurinOf(branch);
 
@@ -77,7 +71,7 @@ public class RosterImportTemplateTests
     [Fact]
     public async Task ASeniorKurin_IsAskedForNoGurtok()
     {
-        KurinOf(KurinBranch.USP);
+        KurinOf(Ulad.USP);
 
         (await TemplateHeadings()).Should().NotContain("Гурток");
         var preview = await Preview(["Прізвище", "Гурток"]);
@@ -91,7 +85,7 @@ public class RosterImportTemplateTests
     [Fact]
     public async Task AYouthKurin_IsAskedForAGurtok()
     {
-        KurinOf(KurinBranch.UPYu);
+        KurinOf(Ulad.UPYu);
 
         (await TemplateHeadings()).Should().Contain("Гурток");
         var preview = await Preview(["Гурток"]);

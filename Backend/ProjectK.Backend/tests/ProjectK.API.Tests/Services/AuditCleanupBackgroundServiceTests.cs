@@ -1,14 +1,11 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Moq;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.NotificationsModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Infrastructure.BackgroundServices;
-using ProjectK.Infrastructure.DbContexts;
+using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
 
 namespace ProjectK.API.Tests.Services;
@@ -44,8 +41,8 @@ public class AuditCleanupBackgroundServiceTests : IDisposable
         services.AddDbContext<AppDbContext>(opt => opt.UseSqlite(_connection).AddAppDbContextInterceptors());
         var serviceProvider = services.BuildServiceProvider();
 
-        var loggerMock = new Mock<ILogger<AuditCleanupBackgroundService>>();
-        var service = new AuditCleanupBackgroundService(serviceProvider, loggerMock.Object);
+        var loggerMock = new Mock<ILogger<JournalCleanupBackgroundService>>();
+        var service = new JournalCleanupBackgroundService(serviceProvider, loggerMock.Object);
 
         var oldDateOnboarding = DateTime.UtcNow.AddDays(-31);
         var newDateOnboarding = DateTime.UtcNow.AddDays(-29);
@@ -81,9 +78,9 @@ public class AuditCleanupBackgroundServiceTests : IDisposable
                 }
             );
 
-            context.Invitations.AddRange(
-                new Invitation { InvitationKey = Guid.NewGuid(), Token = "old", ExpiresAtUtc = oldDateOnboarding },
-                new Invitation { InvitationKey = Guid.NewGuid(), Token = "new", ExpiresAtUtc = newDateOnboarding }
+            context.AccountInvitations.AddRange(
+                new AccountInvitation { AccountInvitationKey = Guid.NewGuid(), Token = "old", ExpiresAtUtc = oldDateOnboarding },
+                new AccountInvitation { AccountInvitationKey = Guid.NewGuid(), Token = "new", ExpiresAtUtc = newDateOnboarding }
             );
 
             context.AppNotifications.AddRange(
@@ -99,14 +96,14 @@ public class AuditCleanupBackgroundServiceTests : IDisposable
         // Act
         // We use reflection to call the private method for testing, or we just run the service briefly.
         // Since ExecuteAsync is protected and loops, we can expose the logic or use a reflection workaround.
-        var method = typeof(AuditCleanupBackgroundService).GetMethod("CleanupOldRecordsAsync", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var method = typeof(JournalCleanupBackgroundService).GetMethod("CleanupOldRecordsAsync", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         await (Task)method!.Invoke(service, new object[] { CancellationToken.None })!;
 
         // Assert
         using (var context = new AppDbContext(_options))
         {
             Assert.Equal(1, await context.WaitlistEntries.CountAsync());
-            Assert.Equal(1, await context.Invitations.CountAsync());
+            Assert.Equal(1, await context.AccountInvitations.CountAsync());
 
             var remainingNotifications = await context.AppNotifications.ToListAsync();
             Assert.Equal(2, remainingNotifications.Count);
@@ -128,7 +125,7 @@ public class AuditCleanupBackgroundServiceTests : IDisposable
         var services = new ServiceCollection();
         services.AddDbContext<AppDbContext>(opt => opt.UseSqlite(_connection).AddAppDbContextInterceptors());
         var serviceProvider = services.BuildServiceProvider();
-        var service = new AuditCleanupBackgroundService(serviceProvider, new Mock<ILogger<AuditCleanupBackgroundService>>().Object);
+        var service = new JournalCleanupBackgroundService(serviceProvider, new Mock<ILogger<JournalCleanupBackgroundService>>().Object);
 
         var longAgo = DateTime.UtcNow.AddDays(-31);
         var waiting = CreateApprovedEntry("waiting@example.com", longAgo);
@@ -141,9 +138,9 @@ public class AuditCleanupBackgroundServiceTests : IDisposable
                 CreateUser("waiting@example.com", OnboardingStatus.PendingActivation),
                 CreateUser("finished@example.com", OnboardingStatus.Active));
 
-            context.Invitations.Add(new Invitation
+            context.AccountInvitations.Add(new AccountInvitation
             {
-                InvitationKey = Guid.NewGuid(),
+                AccountInvitationKey = Guid.NewGuid(),
                 Token = "live",
                 WaitlistEntryKey = waiting.WaitlistEntryKey,
                 ExpiresAtUtc = DateTime.UtcNow.AddDays(7)
@@ -152,7 +149,7 @@ public class AuditCleanupBackgroundServiceTests : IDisposable
             await context.SaveChangesAsync();
         }
 
-        var method = typeof(AuditCleanupBackgroundService).GetMethod("CleanupOldRecordsAsync", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var method = typeof(JournalCleanupBackgroundService).GetMethod("CleanupOldRecordsAsync", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         await (Task)method!.Invoke(service, new object[] { CancellationToken.None })!;
 
         using (var context = new AppDbContext(_options))
@@ -160,7 +157,7 @@ public class AuditCleanupBackgroundServiceTests : IDisposable
             var remaining = await context.WaitlistEntries.Select(entry => entry.Email).ToListAsync();
             Assert.Contains("waiting@example.com", remaining);
             Assert.DoesNotContain("finished@example.com", remaining);
-            Assert.Equal(1, await context.Invitations.CountAsync(invitation => invitation.Token == "live"));
+            Assert.Equal(1, await context.AccountInvitations.CountAsync(invitation => invitation.Token == "live"));
         }
     }
 

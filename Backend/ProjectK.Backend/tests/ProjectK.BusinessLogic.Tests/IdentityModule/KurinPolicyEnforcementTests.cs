@@ -1,25 +1,15 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Records.Shared;
+using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 
@@ -31,7 +21,7 @@ namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 public class KurinPolicyEnforcementTests
 {
     private readonly PolicyAccess _access = new();
-    private readonly Mock<IMemberUnitOfWork> _unitOfWork = new();
+    private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMemberRepository> _memberRepository = new();
     private readonly Mock<IMemberWarningRepository> _warnings = new();
     private readonly Mock<IMemberAwardRepository> _awards = new();
@@ -54,7 +44,7 @@ public class KurinPolicyEnforcementTests
             .Setup(x => x.GetActiveByMemberKeyAsync(_access.MemberKey, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(active.Select(held => new MemberWarning { MemberKey = _access.MemberKey, Level = held }).ToList());
         var handler = new AssignMemberWarningCommandHandler(
-            _unitOfWork.Object, actor, Mock.Of<IDomainEventPublisher>(), _access.ServiceFor(actor), Mock.Of<IKurinAudit>());
+            _unitOfWork.Object, actor, Mock.Of<IDomainEventPublisher>(), _access.ServiceFor(actor), Mock.Of<IJournalModule>());
         return handler.Handle(new AssignMemberWarningCommand(_access.MemberKey, level), CancellationToken.None);
     }
 
@@ -71,7 +61,7 @@ public class KurinPolicyEnforcementTests
             IssuedByUserKey = issuedBy
         };
         _warnings.Setup(x => x.GetByKeyAsync(warning.MemberWarningKey, It.IsAny<CancellationToken>())).ReturnsAsync(warning);
-        var handler = new CancelMemberWarningCommandHandler(_unitOfWork.Object, actor, _clock, _access.ServiceFor(actor), Mock.Of<IKurinAudit>());
+        var handler = new CancelMemberWarningCommandHandler(_unitOfWork.Object, actor, _clock, _access.ServiceFor(actor), Mock.Of<IJournalModule>());
         return handler.Handle(new CancelMemberWarningCommand(_access.MemberKey, warning.MemberWarningKey), CancellationToken.None);
     }
 
@@ -86,7 +76,7 @@ public class KurinPolicyEnforcementTests
         };
         _awards.Setup(x => x.GetByKeyAsync(award.MemberAwardKey, It.IsAny<CancellationToken>())).ReturnsAsync(award);
         var handler = new ReviewMemberAwardCommandHandler(
-            _unitOfWork.Object, Mock.Of<IMemberDirectory>(), actor, Mock.Of<IDomainEventPublisher>(), _access.ServiceFor(actor), Mock.Of<IKurinAudit>());
+            _unitOfWork.Object, Mock.Of<IMemberModule>(), actor, Mock.Of<IDomainEventPublisher>(), _access.ServiceFor(actor), Mock.Of<IJournalModule>());
         return handler.Handle(
             new ReviewMemberAwardCommand { MemberKey = _access.MemberKey, MemberAwardKey = award.MemberAwardKey, IsApproved = true },
             CancellationToken.None);
@@ -106,7 +96,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task AKurinThatKeepsTheThirdWarning_LetsTheVporyadnykGiveOnlyTheFirstTwo()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning3, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning3, PolicyAudience.Vykhovnyk, CapabilityScope.None));
         var actor = _access.Actor(PolicyAccess.Vykhovnyk);
 
         var first = await AssignAsync(actor, MemberWarningLevel.Level1);
@@ -134,7 +124,7 @@ public class KurinPolicyEnforcementTests
         var actor = _access.Actor(PolicyAccess.Hurtkovyy);
         var before = await AssignAsync(actor, MemberWarningLevel.Level1);
 
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning1, PolicyAudience.Hurtkovyy, CapabilityReach.OwnGroup));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning1, PolicyAudience.Hurtkovyy, CapabilityScope.OwnGroup));
         var after = await AssignAsync(actor, MemberWarningLevel.Level1);
 
         before.Type.Should().Be(ResultType.Forbidden);
@@ -152,7 +142,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task TheIssuer_NoLongerCancels_ALevelTheKurinTookFromHim()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning2, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.GiveWarning2, PolicyAudience.Vykhovnyk, CapabilityScope.None));
 
         var result = await CancelAsync(_access.Actor(PolicyAccess.Vykhovnyk), _access.ActorUserKey, MemberWarningLevel.Level2);
 
@@ -180,7 +170,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task AKurinCanLetVporyadnykyCancelAnyonesWarning_InTheirGurtok()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.CancelWarning, PolicyAudience.Vykhovnyk, CapabilityReach.OwnGroup));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.CancelWarning, PolicyAudience.Vykhovnyk, CapabilityScope.OwnGroup));
 
         var result = await CancelAsync(_access.Actor(PolicyAccess.Vykhovnyk), Guid.NewGuid(), MemberWarningLevel.Level1);
 
@@ -190,7 +180,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task AKurinThatKeepsTheFourthAward_LetsTheVporyadnykConfirmOnlyTheOthers()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityScope.None));
         var actor = _access.Actor(PolicyAccess.Vykhovnyk);
 
         var third = await ReviewAsync(actor, MemberAwardLevel.Third);
@@ -205,8 +195,8 @@ public class KurinPolicyEnforcementTests
     public async Task TheZvyazkovyi_ConfirmsEveryLevel_WhateverTheKurinSetForOthers()
     {
         _access.Policies.Policy = PolicyAccess.With(
-            (KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityReach.None),
-            (KurinCapability.ConfirmAward4, PolicyAudience.Instruktor, CapabilityReach.None));
+            (KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityScope.None),
+            (KurinCapability.ConfirmAward4, PolicyAudience.Instruktor, CapabilityScope.None));
         _access.LedGroups.Clear();
 
         var result = await ReviewAsync(_access.Actor(PolicyAccess.Zvyazkovyi), MemberAwardLevel.Fourth);
@@ -256,10 +246,10 @@ public class KurinPolicyEnforcementTests
     public async Task Abilities_OfTheVporyadnyk_FollowTheKurinsLevels()
     {
         _access.Policies.Policy = PolicyAccess.With(
-            (KurinCapability.GiveWarning3, PolicyAudience.Vykhovnyk, CapabilityReach.None),
-            (KurinCapability.ConfirmAward3, PolicyAudience.Vykhovnyk, CapabilityReach.None),
-            (KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityReach.None),
-            (KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+            (KurinCapability.GiveWarning3, PolicyAudience.Vykhovnyk, CapabilityScope.None),
+            (KurinCapability.ConfirmAward3, PolicyAudience.Vykhovnyk, CapabilityScope.None),
+            (KurinCapability.ConfirmAward4, PolicyAudience.Vykhovnyk, CapabilityScope.None),
+            (KurinCapability.UnsignProbe, PolicyAudience.Vykhovnyk, CapabilityScope.None));
 
         var abilities = await AbilitiesAsync(_access.Actor(PolicyAccess.Vykhovnyk));
 
@@ -303,8 +293,8 @@ public class KurinPolicyEnforcementTests
     {
         var inGroup = Guid.NewGuid();
         var inOtherGroup = Guid.NewGuid();
-        var members = new Mock<IMembershipDirectory>();
-        members.Setup(x => x.GetPeopleInKurinAsync(_access.KurinKey, It.IsAny<CancellationToken>()))
+        var members = new Mock<IKurinModule>();
+        members.Setup(x => x.GetMembersInKurinAsync(_access.KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
                 KurinPeople.Of(inGroup, null, _access.KurinKey, _access.GroupKey, "Ivan", "Led", "", null),
@@ -316,14 +306,14 @@ public class KurinPolicyEnforcementTests
                 .Select(key => new BadgeProgress { MemberKey = key, BadgeId = "badge", Status = BadgeProgressStatus.Submitted, SubmittedAtUtc = DateTime.UtcNow })
                 .ToList());
         var unitOfWork = new Mock<IUnitOfWork>();
+        new JournalRecorder(actor).Serves(unitOfWork);
         unitOfWork.SetupGet(x => x.BadgeProgresses).Returns(progresses.Object);
         var scopes = ScopeFacts.Repository();
         scopes.Setup(x => x.GetLedGroupSourcesAsync(It.IsAny<Guid>(), _access.KurinKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => ScopeFacts.Leading(_access.LedGroups.ToArray()));
 
         var handler = new GetBadgeReviewQueueQueryHandler(
-            UnitOfWorks.WithScopes(scopes.Object, unitOfWork), members.Object, actor, FakeBlobReadLinks.Instance, _access.PermissionsFor(actor),
-            new JournalRecorder(actor).Reader, ScopeFacts.Reader(scopes.Object));
+            UnitOfWorks.WithScopes(scopes.Object, unitOfWork), members.Object, actor, FakeBlobReadLinks.Instance, IdentityDoor.Over(_access.PermissionsFor(actor), scopes: ScopeFacts.Reader(scopes.Object)));
         return await handler.Handle(new GetBadgeReviewQueueQuery(_access.KurinKey), CancellationToken.None);
     }
 
@@ -346,7 +336,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task ReviewQueue_OfSomeoneTheKurinDoesNotLetReview_IsRefused()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ReviewBadge, PolicyAudience.Vykhovnyk, CapabilityReach.None));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ReviewBadge, PolicyAudience.Vykhovnyk, CapabilityScope.None));
 
         var result = await QueueAsync(_access.Actor(PolicyAccess.Vykhovnyk));
 
@@ -357,7 +347,7 @@ public class KurinPolicyEnforcementTests
     [Fact]
     public async Task ReviewQueue_OfAHurtkovyy_TheKurinLetsReviewKurinWide_HoldsTheWholeKurin()
     {
-        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ReviewBadge, PolicyAudience.Hurtkovyy, CapabilityReach.Kurin));
+        _access.Policies.Policy = PolicyAccess.With((KurinCapability.ReviewBadge, PolicyAudience.Hurtkovyy, CapabilityScope.Kurin));
 
         var result = await QueueAsync(_access.Actor(PolicyAccess.Hurtkovyy));
 

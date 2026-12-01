@@ -1,20 +1,13 @@
-using FluentAssertions;
-using Moq;
+using ProjectK.BusinessLogic.Modules.DuesModule;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.DuesModule.Requests;
+using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.KurinModule;
+using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Rules.KraiModule;
-using ProjectK.BusinessLogic.Modules.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -26,10 +19,10 @@ public class KurinDuesHandlerTests
 
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 10, 6, 12, 0, 0, TimeSpan.Zero));
     private readonly List<DuesEntry> _entries = [];
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
-    private readonly Mock<IDuesKurinShape> _shape = new();
+    private readonly Mock<IUnitOfWork> _dues = new();
+    private readonly Mock<IDuesKurinService> _shape = new();
     private readonly Mock<ICurrentUserContext> _user = new();
-    private string _upstream = KraiDuesNames.Stanytsia;
+    private string _upstream = KraiDuesRules.Stanytsia;
 
     public KurinDuesHandlerTests()
     {
@@ -43,15 +36,15 @@ public class KurinDuesHandlerTests
         _user.SetupGet(u => u.KurinKey).Returns(Kurin);
     }
 
-    private DuesAccess Access() => new(Mock.Of<IUnitOfWork>(), _dues.Object, _user.Object, Mock.Of<IDuesKurinShape>());
+    private DuesAccessService Access() => new(_dues.Object, _user.Object, Mock.Of<IDuesKurinService>());
 
     private IReadOnlyCollection<Guid> _collectorKurins = [Kurin];
 
-    private DuesEntryWriter Writer()
+    private DuesEntryService Writer()
     {
-        var memberships = new Mock<IMembershipDirectory>();
+        var memberships = new Mock<IKurinModule>();
         memberships.Setup(m => m.GetCurrentKurinKeysForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _collectorKurins);
-        return new DuesEntryWriter(_dues.Object, memberships.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object);
+        return new DuesEntryService(_dues.Object, memberships.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object);
     }
 
     private DuesEntry Transfer(decimal amount)
@@ -80,12 +73,12 @@ public class KurinDuesHandlerTests
         result.Type.Should().Be(ResultType.Success);
         transfer.ReceivedAtUtc.Should().Be(_time.GetUtcNow().UtcDateTime);
         transfer.ReceivedByUserKey.Should().Be(Actor);
-        transfer.Events.Select(e => e.Action).Should().Equal(DuesEntryTrail.Received);
+        transfer.History.Select(e => e.Action).Should().Equal(DuesEntryRules.Received);
 
         await handler.Handle(new SetDuesTransferReceivedCommand(Kurin, transfer.DuesEntryKey, false), CancellationToken.None);
 
         transfer.ReceivedAtUtc.Should().BeNull();
-        transfer.Events.Select(e => e.Action).Should().Equal(DuesEntryTrail.Received, DuesEntryTrail.Unreceived);
+        transfer.History.Select(e => e.Action).Should().Equal(DuesEntryRules.Received, DuesEntryRules.Unreceived);
     }
 
     [Fact]
@@ -135,7 +128,7 @@ public class KurinDuesHandlerTests
         entry.GroupKey.Should().BeNull();
         entry.KurinKey.Should().Be(Kurin);
         delete.Type.Should().Be(ResultType.Conflict);
-        entry.Events.Select(e => e.Action).Should().Equal(DuesEntryTrail.Created, DuesEntryTrail.Verified);
+        entry.History.Select(e => e.Action).Should().Equal(DuesEntryRules.Created, DuesEntryRules.Verified);
     }
 
     [Theory]
@@ -165,11 +158,11 @@ public class KurinDuesHandlerTests
     }
 
     [Theory]
-    [InlineData(KraiDuesNames.Stanytsia, DuesEntryKind.TransferToKrai, false)]
-    [InlineData(KraiDuesNames.Krai, DuesEntryKind.TransferToStanytsia, false)]
-    [InlineData(KraiDuesNames.Krai, DuesEntryKind.TransferToKrai, true)]
-    [InlineData(KraiDuesNames.Both, DuesEntryKind.TransferToStanytsia, true)]
-    [InlineData(KraiDuesNames.Both, DuesEntryKind.TransferToKrai, true)]
+    [InlineData(KraiDuesRules.Stanytsia, DuesEntryKind.TransferToKrai, false)]
+    [InlineData(KraiDuesRules.Krai, DuesEntryKind.TransferToStanytsia, false)]
+    [InlineData(KraiDuesRules.Krai, DuesEntryKind.TransferToKrai, true)]
+    [InlineData(KraiDuesRules.Both, DuesEntryKind.TransferToStanytsia, true)]
+    [InlineData(KraiDuesRules.Both, DuesEntryKind.TransferToKrai, true)]
     public async Task TheKurin_HandsMoneyOnOnlyTheWayItsKraiTakesIt(string upstream, DuesEntryKind kind, bool taken)
     {
         _upstream = upstream;
@@ -187,13 +180,13 @@ public class KurinDuesHandlerTests
     {
         // A kurin paying за пройдений квартал has not charged a new member yet; everyone there pays.
         var membershipKey = Guid.NewGuid();
-        var directory = new Mock<IMembershipDirectory>();
+        var directory = new Mock<IKurinModule>();
         directory.Setup(m => m.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new KurinMembershipRecord(membershipKey, Guid.NewGuid(), null, MembershipKind.Staff, new DateTime(2026, 9, 1), null)]);
+            .ReturnsAsync([new KurinMembershipModel(membershipKey, Guid.NewGuid(), null, MembershipKind.Staff, new DateTime(2026, 9, 1), null)]);
         _dues.SetupGet(d => d.DuesCharges).Returns(Mock.Of<IDuesChargeRepository>(r =>
             r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<DuesCharge>>(new List<DuesCharge>())));
         _shape.Setup(s => s.IsSeniorAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var writer = new DuesEntryWriter(_dues.Object, directory.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object);
+        var writer = new DuesEntryService(_dues.Object, directory.Object, KraiProfiles.Paying(Kurin, _upstream), _shape.Object);
         var request = new UpsertDuesEntryRequest
         {
             Kind = DuesEntryKind.Contribution,

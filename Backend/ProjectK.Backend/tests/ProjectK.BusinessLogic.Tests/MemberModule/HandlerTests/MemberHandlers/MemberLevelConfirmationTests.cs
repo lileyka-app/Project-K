@@ -1,16 +1,7 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Level;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.IdentityModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberHandlers;
 
@@ -23,10 +14,9 @@ public class MemberLevelConfirmationTests
     private static readonly Guid KurinKey = Guid.NewGuid();
     private static readonly DateTime Now = new(2026, 11, 17, 10, 0, 0, DateTimeKind.Utc);
 
-    private readonly Mock<IMemberUnitOfWork> _unitOfWork = new();
+    private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMemberRepository> _members = new();
-    private readonly Mock<IResourceAccessService> _access = new();
-    private readonly Mock<ICurrentPermissions> _permissions = new();
+    private readonly Mock<IIdentityModule> _access = new();
     private readonly Mock<ICurrentUserContext> _user = new();
     private readonly JournalRecorder _journal;
     private readonly Guid _caller = Guid.NewGuid();
@@ -56,18 +46,18 @@ public class MemberLevelConfirmationTests
         _user.SetupGet(u => u.UserId).Returns(_caller);
         _user.SetupGet(u => u.KurinKey).Returns(KurinKey);
         _journal = new JournalRecorder(_user.Object).Knows(_member.MemberKey, KurinKey, null, "Олена", "Старша", _member.UserKey);
-        CallerHolds(AccessScope.KurinWide, allowedHere: true);
+        CallerHolds(Scope.KurinWide, allowedHere: true);
     }
 
-    private void CallerHolds(AccessScope? scope, bool allowedHere)
+    private void CallerHolds(Scope? scope, bool allowedHere)
     {
-        _permissions.Setup(p => p.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, It.IsAny<CancellationToken>())).ReturnsAsync(scope);
+        _access.Setup(p => p.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, It.IsAny<CancellationToken>())).ReturnsAsync(scope);
         _access.Setup(a => a.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, _member.MemberKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(allowedHere ? ResourceAccessDecision.Allow() : ResourceAccessDecision.Deny("elsewhere"));
+            .ReturnsAsync(allowedHere ? ResourceAccessDecisionModel.Allow() : ResourceAccessDecisionModel.Deny("elsewhere"));
     }
 
     private PlastLevelConfirmationService Service() => new(
-        _unitOfWork.Object, _access.Object, _permissions.Object, _user.Object, _journal.Audit, new FixedClock(Now));
+        _unitOfWork.Object, _access.Object, _user.Object, _journal.Audit, new FixedClock(Now));
 
     [Fact]
     public async Task Confirm_ByTheZvyazkovyi_MakesTheLevelCount_AndJournalsIt()
@@ -82,7 +72,7 @@ public class MemberLevelConfirmationTests
         _waiting.ConfirmedAtUtc.Should().Be(Now);
         _member.LatestPlastLevel.Should().Be(PlastLevel.Starshoplastun);
         var entry = _journal.Entries.Single();
-        entry.Action.Should().Be(AuditActionNames.Member.LevelConfirmed);
+        entry.Action.Should().Be(JournalActionRules.Member.LevelConfirmed);
         entry.KurinKey.Should().Be(KurinKey);
         entry.Changes.Should().ContainSingle(change => change.Field == "plastLevels");
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -97,14 +87,14 @@ public class MemberLevelConfirmationTests
         result.Type.Should().Be(ResultType.Success);
         _member.PlastLevelHistory.Should().Equal(_skob);
         _member.LatestPlastLevel.Should().Be(PlastLevel.Skob);
-        _journal.Entries.Single().Action.Should().Be(AuditActionNames.Member.LevelRejected);
+        _journal.Entries.Single().Action.Should().Be(JournalActionRules.Member.LevelRejected);
     }
 
     [Theory]
-    [InlineData(AccessScope.OwnGroups, true)]
-    [InlineData(AccessScope.Own, true)]
-    [InlineData(AccessScope.KurinWide, false)]
-    public async Task Confirm_WithoutTheKurinWideRightWhereThePersonStands_IsRefused(AccessScope scope, bool allowedHere)
+    [InlineData(Scope.OwnGroups, true)]
+    [InlineData(Scope.Own, true)]
+    [InlineData(Scope.KurinWide, false)]
+    public async Task Confirm_WithoutTheKurinWideRightWhereThePersonStands_IsRefused(Scope scope, bool allowedHere)
     {
         CallerHolds(scope, allowedHere);
 

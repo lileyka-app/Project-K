@@ -46,4 +46,19 @@
     <EmbeddedResource Include="Security\RolePermissionRules.golden.json" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Namespaces at least a fifth of this project's files need; a file adds only the rarer ones. -->
+    <Using Include="MediatR" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Mvc" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Moq" />
+    <Using Include="ProjectK.API.Tests.TestHelpers" />
+    <Using Include="ProjectK.Common.Enums.IdentityModule" />
+    <Using Include="ProjectK.Common.Enums.Shared" />
+    <Using Include="ProjectK.Common.Models.Shared" />
+    <Using Include="ProjectK.Common.Rules.IdentityModule" />
+    <Using Include="System.Security.Claims" />
+  </ItemGroup>
+
 </Project>

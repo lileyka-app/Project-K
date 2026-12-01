@@ -1,5 +1,5 @@
 using FluentAssertions;
-using ProjectK.Infrastructure.Logging.TelegramDevAlerts;
+using ProjectK.Infrastructure.Integrations.Logging.TelegramDevAlerts;
 using Serilog;
 using Serilog.Context;
 using Serilog.Core;
@@ -49,7 +49,7 @@ public class TelegramAlertTests
         return capture.Events.Single();
     }
 
-    private static TelegramAlert Describe(LogEvent logEvent) => TelegramAlertRules.Describe(logEvent, "Production", "1.1.1", null);
+    private static TelegramAlertModel Describe(LogEvent logEvent) => TelegramAlertRules.Describe(logEvent, "Production", "1.1.1", null);
 
     [Fact]
     public void ASecurityEvent_ReadsAsWords_WithOnlyTheFieldsThatCarrySomething()
@@ -86,7 +86,7 @@ public class TelegramAlertTests
     [Fact]
     public void AScannersBurst_IsTheFirstMessage_AndOneDigestOfTheRest()
     {
-        var grouper = new TelegramAlertGrouper(TimeSpan.FromMinutes(5));
+        var grouper = new TelegramAlertGroupService(TimeSpan.FromMinutes(5));
         var paths = Enumerable.Range(0, 40).Select(i => $"/probe{i:00}/.git/config").ToList();
 
         var sent = paths.Select((path, i) => grouper.Offer(Describe(Security(path)), Now.AddSeconds(i))).Where(t => t is not null).ToList();
@@ -103,7 +103,7 @@ public class TelegramAlertTests
     [Fact]
     public void AnotherIp_IsItsOwnAlert()
     {
-        var grouper = new TelegramAlertGrouper(TimeSpan.FromMinutes(5));
+        var grouper = new TelegramAlertGroupService(TimeSpan.FromMinutes(5));
 
         grouper.Offer(Describe(Security("/.env", ip: "1.2.x.x")), Now).Should().NotBeNull();
         grouper.Offer(Describe(Security("/.env", ip: "5.6.x.x")), Now).Should().NotBeNull();
@@ -112,7 +112,7 @@ public class TelegramAlertTests
     [Fact]
     public void ALoneEvent_LeavesNoDigestBehind()
     {
-        var grouper = new TelegramAlertGrouper(TimeSpan.FromMinutes(5));
+        var grouper = new TelegramAlertGroupService(TimeSpan.FromMinutes(5));
         grouper.Offer(Describe(Security("/.env")), Now);
 
         grouper.Due(Now.AddMinutes(10), "Production").Should().BeEmpty();
@@ -152,7 +152,7 @@ public class TelegramAlertTests
         error.Text.Should().Contain("<b>Де:</b>").And.Contain("ProjectK.API.Tests.Services.TelegramAlertTests");
         error.Text.Should().Contain("<code>ExceptionHandlerMiddleware</code>");
 
-        var grouper = new TelegramAlertGrouper(TimeSpan.FromMinutes(5));
+        var grouper = new TelegramAlertGroupService(TimeSpan.FromMinutes(5));
         grouper.Offer(error, Now).Should().NotBeNull();
         grouper.Offer(Describe(capture.Events[1]), Now.AddMilliseconds(5)).Should().BeNull("the 500 of the same trace is the same failure");
     }

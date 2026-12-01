@@ -1,13 +1,7 @@
-using Microsoft.EntityFrameworkCore;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
-using ProjectK.Infrastructure.DbContexts;
-using ProjectK.Infrastructure.Persistence.Interceptors;
-using ProjectK.Infrastructure.Repositories.KurinModule;
+using ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
 namespace ProjectK.Infrastructure.Tests.KurinModule.RepositoryTests.Integration;
 
@@ -23,8 +17,8 @@ public class OfficesAreKurinScopedTests
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options);
 
-    private static readonly MemberOffice Vykhovnyk = new(LeadershipType.KV, LeadershipRole.Vykhovnyk);
-    private static readonly MemberOffice Zvyazkovyi = new(LeadershipType.KV, LeadershipRole.Zvyazkovyi);
+    private static readonly OfficeModel Vykhovnyk = new(LeadershipType.KV, OfficeRole.Vykhovnyk);
+    private static readonly OfficeModel Zvyazkovyi = new(LeadershipType.KV, OfficeRole.Zvyazkovyi);
 
     private sealed record Person(Guid MemberKey, Guid UserKey);
 
@@ -47,7 +41,7 @@ public class OfficesAreKurinScopedTests
         AppDbContext context,
         Person person,
         LeadershipType type,
-        LeadershipRole role,
+        OfficeRole role,
         Guid? kurinKey = null,
         Guid? groupKey = null)
     {
@@ -60,7 +54,7 @@ public class OfficesAreKurinScopedTests
             StartDate = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-1))
         };
         context.Leaderships.Add(office);
-        context.LeadershipHistories.Add(new LeadershipHistory
+        context.Offices.Add(new Office
         {
             LeadershipHistoryKey = Guid.NewGuid(),
             MemberKey = person.MemberKey,
@@ -79,7 +73,7 @@ public class OfficesAreKurinScopedTests
 
         var person = Belonging(context, whereTheyLead);
         Belonging(context, whereTheyJustBelong, who: person);
-        Seats(context, person, LeadershipType.KV, LeadershipRole.Vykhovnyk, kurinKey: whereTheyLead);
+        Seats(context, person, LeadershipType.KV, OfficeRole.Vykhovnyk, kurinKey: whereTheyLead);
         await context.SaveChangesAsync();
 
         var repository = new LeadershipRepository(context);
@@ -103,7 +97,7 @@ public class OfficesAreKurinScopedTests
 
         var person = Belonging(context, kurinKey, group.GroupKey);
         Belonging(context, otherKurin, who: person);
-        Seats(context, person, LeadershipType.KV, LeadershipRole.Vykhovnyk, groupKey: group.GroupKey);
+        Seats(context, person, LeadershipType.KV, OfficeRole.Vykhovnyk, groupKey: group.GroupKey);
         await context.SaveChangesAsync();
 
         var repository = new LeadershipRepository(context);
@@ -122,7 +116,7 @@ public class OfficesAreKurinScopedTests
         var person = new Person(Guid.NewGuid(), Guid.NewGuid());
 
         Belonging(context, kurinKey, who: person);
-        Seats(context, person, LeadershipType.KV, LeadershipRole.Zvyazkovyi, kurinKey: kurinKey);
+        Seats(context, person, LeadershipType.KV, OfficeRole.Zvyazkovyi, kurinKey: kurinKey);
         await context.SaveChangesAsync();
 
         var membership = context.Memberships.Single(ms => ms.MemberKey == person.MemberKey);
@@ -139,14 +133,14 @@ public class OfficesAreKurinScopedTests
         await using var context = NewContext();
         var kurinKey = Guid.NewGuid();
         var person = Belonging(context, kurinKey);
-        Seats(context, person, LeadershipType.KV, LeadershipRole.Zvyazkovyi, kurinKey: kurinKey);
+        Seats(context, person, LeadershipType.KV, OfficeRole.Zvyazkovyi, kurinKey: kurinKey);
         await context.SaveChangesAsync();
 
         var stillHolds = await new LeadershipRepository(context)
             .GetActiveOfficesForAccountInKurinAsync(person.UserKey, kurinKey);
         Assert.Equal(Zvyazkovyi, Assert.Single(stillHolds));
 
-        context.LeadershipHistories.Single().EndDate = DateOnly.FromDateTime(DateTime.UtcNow);
+        context.Offices.Single().EndDate = DateOnly.FromDateTime(DateTime.UtcNow);
         await context.SaveChangesAsync();
 
         Assert.Empty(await new LeadershipRepository(context)
@@ -186,7 +180,7 @@ public class OfficesAreKurinScopedTests
     }
 
     /// <summary>What the member module answers for an account in a kurin: its seats, with an assignment counted.</summary>
-    private static async Task<IReadOnlyList<MemberOffice>> OfficesInAsync(AppDbContext context, Person person, Guid kurinKey) =>
+    private static async Task<IReadOnlyList<OfficeModel>> OfficesInAsync(AppDbContext context, Person person, Guid kurinKey) =>
         MentorOfficeRules.WithAssignment(
             await new LeadershipRepository(context).GetActiveOfficesForAccountInKurinAsync(person.UserKey, kurinKey),
             await new MentorAssignmentRepository(context).HasActiveInKurinAsync(person.UserKey, kurinKey));
@@ -223,7 +217,7 @@ public class OfficesAreKurinScopedTests
         var person = new Person(Guid.NewGuid(), Guid.NewGuid());
 
         // Seated in the office but never made a member of the kurin — the office alone is not reach.
-        Seats(context, person, LeadershipType.KV, LeadershipRole.Zvyazkovyi, kurinKey: kurinKey);
+        Seats(context, person, LeadershipType.KV, OfficeRole.Zvyazkovyi, kurinKey: kurinKey);
         await context.SaveChangesAsync();
 
         Assert.Empty(await new LeadershipRepository(context)
@@ -240,7 +234,7 @@ public class OfficesAreKurinScopedTests
         var person = Belonging(context, whereTheyLead);
         Belonging(context, whereTheyJustBelong, who: person);
         context.Members.Add(new Member { MemberKey = person.MemberKey, UserKey = person.UserKey, FirstName = "Ірина", LastName = "Федорів", Email = "iryna@projectk.com", PhoneNumber = "0500000000" });
-        Seats(context, person, LeadershipType.Kurin, LeadershipRole.Pysar, kurinKey: whereTheyLead);
+        Seats(context, person, LeadershipType.Kurin, OfficeRole.Pysar, kurinKey: whereTheyLead);
         await context.SaveChangesAsync();
 
         var repository = new MembershipRepository(context);

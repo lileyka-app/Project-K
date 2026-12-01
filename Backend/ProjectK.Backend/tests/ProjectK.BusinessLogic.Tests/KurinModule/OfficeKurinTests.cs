@@ -1,0 +1,60 @@
+using ProjectK.BusinessLogic.Modules.KurinModule.Services;
+
+namespace ProjectK.BusinessLogic.Tests.KurinModule;
+
+/// <summary>
+/// A card carries offices from every kurin the person stands in; each says which kurin it is in,
+/// so the card shows it there only and names it by that kurin's own role names.
+/// </summary>
+public class OfficeKurinTests
+{
+    private static readonly Guid Person = Guid.NewGuid();
+
+    private static Office HeldIn(Leadership office) => new()
+    {
+        LeadershipHistoryKey = Guid.NewGuid(),
+        MemberKey = Person,
+        LeadershipKey = office.LeadershipKey,
+        Leadership = office,
+        Role = OfficeRole.Pysar,
+        StartDate = new DateOnly(2025, 9, 1)
+    };
+
+    private static OfficeService DirectoryHolding(Office history, params Group[] groups)
+    {
+        var leaderships = new Mock<ILeadershipRepository>();
+        leaderships.Setup(l => l.GetHistoriesForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([history]);
+        var groupRepository = new Mock<IGroupRepository>();
+        groupRepository
+            .Setup(g => g.GetByKeysIncludingDissolvedAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(groups);
+        var unitOfWork = new Mock<IUnitOfWork>();
+        unitOfWork.SetupGet(u => u.Leaderships).Returns(leaderships.Object);
+        unitOfWork.SetupGet(u => u.Groups).Returns(groupRepository.Object);
+        return new OfficeService(unitOfWork.Object);
+    }
+
+    [Fact]
+    public async Task AKurinOffice_SaysItsOwnKurin()
+    {
+        var kurinKey = Guid.NewGuid();
+        var office = new Leadership { LeadershipKey = Guid.NewGuid(), Type = LeadershipType.Kurin, KurinKey = kurinKey };
+
+        var held = Assert.Single(await DirectoryHolding(HeldIn(office)).GetHeldByMemberAsync(Person));
+
+        held.KurinKey.Should().Be(kurinKey);
+    }
+
+    [Fact]
+    public async Task AGroupOffice_SaysTheKurinItsGroupIsIn()
+    {
+        var kurinKey = Guid.NewGuid();
+        var group = new Group("Соколи", kurinKey);
+        var office = new Leadership { LeadershipKey = Guid.NewGuid(), Type = LeadershipType.Group, GroupKey = group.GroupKey };
+
+        var held = Assert.Single(await DirectoryHolding(HeldIn(office), group).GetHeldByMemberAsync(Person));
+
+        held.KurinKey.Should().Be(kurinKey);
+        held.GroupName.Should().Be("Соколи");
+    }
+}

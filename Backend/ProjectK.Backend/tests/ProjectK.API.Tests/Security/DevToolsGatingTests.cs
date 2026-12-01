@@ -2,9 +2,9 @@ using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Controllers;
-using ProjectK.API.Authorization;
 using ProjectK.API.Controllers.DevModule;
 using ProjectK.API.Hosting;
+using ProjectK.API.Security;
 
 namespace ProjectK.API.Tests.Security;
 

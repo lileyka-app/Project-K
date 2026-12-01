@@ -1,17 +1,7 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
-using ProjectK.API.Filters;
-using ProjectK.API.Models.Requests;
-using ProjectK.API.Uploads;
+using ProjectK.API.Requests;
 using ProjectK.BusinessLogic.Modules.MemberModule;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Dtos.MemberModule.Requests;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.API.Controllers.MemberModule;
@@ -22,18 +12,12 @@ namespace ProjectK.API.Controllers.MemberModule;
 /// </summary>
 [Route("api/member")]
 [ApiController]
-public class MemberController : ControllerBase
+public class MemberController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
+    /// <summary>A new member came without the гурток they join.</summary>
+    private const string GroupKeyRequired = "GroupKeyRequired";
 
-    public MemberController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
-    /// <summary>
-    /// Returns one member.
-    /// </summary>
+    /// <summary>Returns one member.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("{memberKey:guid}")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Read, "route:memberKey")]
@@ -42,7 +26,7 @@ public class MemberController : ControllerBase
     public async Task<IActionResult> GetByKey(Guid memberKey)
     {
         var request = new GetMemberByKeyQuery(memberKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -57,7 +41,7 @@ public class MemberController : ControllerBase
     [ProducesResponseType(typeof(MemberAbilitiesDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAbilities(Guid memberKey)
     {
-        var response = await _mediator.Send(new GetMemberAbilitiesQuery(memberKey));
+        var response = await mediator.Send(new GetMemberAbilitiesQuery(memberKey));
         return response.ToActionResult(this);
     }
 
@@ -75,13 +59,11 @@ public class MemberController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetDossier(Guid memberKey, [FromQuery] string? include)
     {
-        var response = await _mediator.Send(new GetMemberDossierQuery(memberKey, ParseInclude(include)));
+        var response = await mediator.Send(new GetMemberDossierQuery(memberKey, ParseInclude(include)));
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns one folder of a person's dossier and nothing else.
-    /// </summary>
+    /// <summary>Returns one folder of a person's dossier and nothing else.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("{memberKey:guid}/dossier/{folder}")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Read, "route:memberKey")]
@@ -90,7 +72,7 @@ public class MemberController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetDossierFolder(Guid memberKey, string folder)
     {
-        var response = await _mediator.Send(new GetMemberDossierQuery(memberKey, [folder]));
+        var response = await mediator.Send(new GetMemberDossierQuery(memberKey, [folder]));
         if (response.Type != ResultType.Success)
         {
             return response.ToActionResult(this);
@@ -99,12 +81,12 @@ public class MemberController : ControllerBase
         var dossier = response.Data!;
         return folder.ToLowerInvariant() switch
         {
-            MemberDossierFolderNames.Memberships => Ok(dossier.Memberships),
-            MemberDossierFolderNames.Offices => Ok(dossier.Offices),
-            MemberDossierFolderNames.Levels => Ok(dossier.Levels),
-            MemberDossierFolderNames.Awards => Ok(dossier.Awards),
-            MemberDossierFolderNames.Warnings => Ok(dossier.Warnings),
-            MemberDossierFolderNames.Progress => Ok(dossier.Progress),
+            MemberDossierFolderRules.Memberships => Ok(dossier.Memberships),
+            MemberDossierFolderRules.Offices => Ok(dossier.Offices),
+            MemberDossierFolderRules.Levels => Ok(dossier.Levels),
+            MemberDossierFolderRules.Awards => Ok(dossier.Awards),
+            MemberDossierFolderRules.Warnings => Ok(dossier.Warnings),
+            MemberDossierFolderRules.Progress => Ok(dossier.Progress),
             _ => Ok(dossier.Folders)
         };
     }
@@ -119,13 +101,11 @@ public class MemberController : ControllerBase
         }
 
         return string.Equals(include.Trim(), "all", StringComparison.OrdinalIgnoreCase)
-            ? MemberDossierFolderNames.All
+            ? MemberDossierFolderRules.All
             : [.. include.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
     }
 
-    /// <summary>
-    /// Creates a member in a group, with an optional photo.
-    /// </summary>
+    /// <summary>Creates a member in a group, with an optional photo.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost]
     [ResourceAuthorize(ResourceType.Group, ResourceAction.Create, "arg:request.GroupKey")]
@@ -139,7 +119,7 @@ public class MemberController : ControllerBase
     {
         if (!request.GroupKey.HasValue || request.GroupKey.Value == Guid.Empty)
         {
-            return this.Failure(ResultType.BadRequest, MemberErrors.GroupKeyRequired, "groupKey is required.");
+            return this.Failure(ResultType.BadRequest, GroupKeyRequired, "groupKey is required.");
         }
 
         if (this.RefuseImage(request.Blob) is { } refusal)
@@ -167,13 +147,11 @@ public class MemberController : ControllerBase
             BlobFileName = request.Blob?.FileName,
             BlobContentType = request.Blob?.ContentType
         }.WithParentsOf(request);
-        var response = await _mediator.Send(command, cancellationToken);
+        var response = await mediator.Send(command, cancellationToken);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Creates a member against a kurin rather than a specific group.
-    /// </summary>
+    /// <summary>Creates a member against a kurin rather than a specific group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("~/api/kurin/{kurinKey:guid}/members")]
     // Old address, kept for PWAs still on the previous build; drop in 1.5.
@@ -214,13 +192,11 @@ public class MemberController : ControllerBase
             BlobContentType = request.Blob?.ContentType
         }.WithParentsOf(request);
 
-        var response = await _mediator.Send(command, cancellationToken);
+        var response = await mediator.Send(command, cancellationToken);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Rewrites a member's record.
-    /// </summary>
+    /// <summary>Rewrites a member's record.</summary>
     /// <remarks>
     /// Members may edit their own profile; editing somebody else's needs rights over that member.
     /// </remarks>
@@ -264,13 +240,11 @@ public class MemberController : ControllerBase
             BlobFileName = request.Blob?.FileName,
             BlobContentType = request.Blob?.ContentType
         }.WithParentsOf(request);
-        var response = await _mediator.Send(command, cancellationToken);
+        var response = await mediator.Send(command, cancellationToken);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Sends a member whose account is not activated yet a fresh invitation.
-    /// </summary>
+    /// <summary>Sends a member whose account is not activated yet a fresh invitation.</summary>
     /// <remarks>
     /// Every invitation sent before stops working. The letter goes to the address on the member's
     /// record, which the account always shares while it waits to be claimed.
@@ -283,13 +257,11 @@ public class MemberController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ResendInvitation(Guid memberKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new ResendMemberInvitationCommand(memberKey), cancellationToken);
+        var response = await mediator.Send(new ResendMemberAccountInvitationCommand(memberKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Marks a member's profile checked by leadership.
-    /// </summary>
+    /// <summary>Marks a member's profile checked by leadership.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireGroupLeadership)]
     [HttpPut("{memberKey:guid}/profile-verification")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Update, "route:memberKey")]
@@ -303,16 +275,14 @@ public class MemberController : ControllerBase
         [FromBody] VerifyMemberProfileRequest? request,
         CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(
+        var response = await mediator.Send(
             new VerifyMemberProfileCommand(memberKey, request?.Note),
             cancellationToken);
 
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Withdraws that check, sending the profile back for review.
-    /// </summary>
+    /// <summary>Withdraws that check, sending the profile back for review.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireGroupLeadership)]
     [HttpDelete("{memberKey:guid}/profile-verification")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Update, "route:memberKey")]
@@ -325,16 +295,14 @@ public class MemberController : ControllerBase
         Guid memberKey,
         CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(
+        var response = await mediator.Send(
             new ResetMemberProfileVerificationCommand(memberKey),
             cancellationToken);
 
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Deletes a member.
-    /// </summary>
+    /// <summary>Deletes a member.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("{memberKey:guid}")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Delete, "route:memberKey")]
@@ -344,7 +312,7 @@ public class MemberController : ControllerBase
     public async Task<IActionResult> Delete(Guid memberKey)
     {
         var command = new DeleteMemberCommand(memberKey);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 }

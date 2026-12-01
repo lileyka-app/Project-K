@@ -1,10 +1,8 @@
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.MemberModule;
+using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
@@ -13,14 +11,14 @@ using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
 /// <summary>A person's card and its pieces as the client reads them, and the profile write onto the record.</summary>
-public static class MemberMapping
+internal static class MemberMapping
 {
     /// <summary>
     /// The person's own record. Where they stand, what they run, their account and their tags live
     /// elsewhere, so the read that knows them fills those afterwards; the mask fills the birthday.
     /// The offices they held come from the kurin module (<c>IOfficeDirectory.GetHeldByMemberAsync</c>).
     /// </summary>
-    public static MemberDto ToDto(this MemberEntity member, IBlobReadLinks links, IReadOnlyList<LeadershipHistoryDto> offices) => new()
+    public static MemberDto ToDto(this MemberEntity member, IBlobReadLinkService links, IReadOnlyList<OfficeDto> offices) => new()
     {
         MemberKey = member.MemberKey,
         PublicId = member.PublicId,
@@ -39,7 +37,7 @@ public static class MemberMapping
         FatherFirstName = member.FatherFirstName,
         FatherLastName = member.FatherLastName,
         FatherPhone = member.FatherPhone,
-        CardExtras = MemberCardExtraRules.Read(member.CardExtras),
+        CardExtras = KraiCardFieldRules.ReadExtras(member.CardExtras),
         LatestPlastLevel = LatestLevel(member.PlastLevelHistory, member.LatestPlastLevel),
         PlastLevelHistories = member.PlastLevelHistory.Select(ToDto).ToList(),
         LeadershipHistories = offices.ToList(),
@@ -59,12 +57,12 @@ public static class MemberMapping
         PlastLevel = history.PlastLevel,
         DateAchieved = history.DateAchieved,
         IsPlastunka = history.IsPlastunka,
-        CatalogId = PlastLevelDegreeRules.CatalogId(history.PlastLevel, history.IsPlastunka),
+        CatalogId = PlastLevelRules.CatalogId(history.PlastLevel, history.IsPlastunka),
         AwaitsConfirmation = history.AwaitsConfirmation
     };
 
     /// <summary>A person in a picker. Which office they hold is the reader's to say, so <c>UserRole</c> stays empty.</summary>
-    public static MemberLookupDto ToLookupDto(this MemberEntity member, IBlobReadLinks links) => new()
+    public static MemberLookupDto ToLookupDto(this MemberEntity member, IBlobReadLinkService links) => new()
     {
         MemberKey = member.MemberKey,
         UserKey = member.UserKey,
@@ -83,7 +81,7 @@ public static class MemberMapping
     /// Masks the person's data for the viewer and clears their public code unless it is their own:
     /// leadership that knew it could sign them into another kurin without ever asking them.
     /// </summary>
-    public static MemberDto MaskFor(this MemberDto member, MemberFieldMask mask, Guid? groupKey)
+    public static MemberDto MaskFor(this MemberDto member, MemberFieldMaskModel mask, Guid? groupKey)
     {
         mask.Apply(member, member.UserKey, groupKey);
         if (!mask.IsSelf(member.UserKey))

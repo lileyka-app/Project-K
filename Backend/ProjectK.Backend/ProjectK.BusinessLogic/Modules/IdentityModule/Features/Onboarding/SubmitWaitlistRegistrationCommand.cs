@@ -1,19 +1,14 @@
 using FluentValidation;
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.NotificationsModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KurinModule;
-using ProjectK.Common.Records.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
@@ -43,7 +38,7 @@ public sealed record SubmitWaitlistRegistrationCommand(
     int? UspNumber = null,
     int? UpsNumber = null) : IRequest<ServiceResult<Guid>>;
 
-public sealed class SubmitWaitlistRegistrationCommandValidator : AbstractValidator<SubmitWaitlistRegistrationCommand>
+internal sealed class SubmitWaitlistRegistrationCommandValidator : AbstractValidator<SubmitWaitlistRegistrationCommand>
 {
     private readonly IUnitOfWork _unitOfWork;
 
@@ -114,31 +109,15 @@ public sealed class SubmitWaitlistRegistrationCommandValidator : AbstractValidat
     }
 }
 
-public sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<SubmitWaitlistRegistrationCommand, ServiceResult<Guid>>
+internal sealed class SubmitWaitlistRegistrationCommandHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    UserManager<AppUser> userManager,
+    IEmailService emailService,
+    INotificationsModule notifications,
+    ILogger<SubmitWaitlistRegistrationCommandHandler> logger)
+    : IRequestHandler<SubmitWaitlistRegistrationCommand, ServiceResult<Guid>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IEmailService _emailService;
-    private readonly INotificationService _notifications;
-    private readonly ILogger<SubmitWaitlistRegistrationCommandHandler> _logger;
-
-    public SubmitWaitlistRegistrationCommandHandler(
-        IUnitOfWork unitOfWork,
-        IMemberDirectory members,
-        UserManager<AppUser> userManager,
-        IEmailService emailService,
-        INotificationService notifications,
-        ILogger<SubmitWaitlistRegistrationCommandHandler> logger)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _userManager = userManager;
-        _emailService = emailService;
-        _notifications = notifications;
-        _logger = logger;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(SubmitWaitlistRegistrationCommand request, CancellationToken cancellationToken)
     {
         // Input validation lives in SubmitWaitlistRegistrationCommandValidator (runs in the pipeline).
@@ -150,16 +129,16 @@ public sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<S
 
         // A rejected entry does not hold the address: the applicant may come back with a corrected
         // application, which then takes the old entry's place instead of waiting out its cleanup.
-        var existingEntry = await _unitOfWork.WaitlistEntries.GetByEmailAsync(request.Email, cancellationToken);
+        var existingEntry = await unitOfWork.WaitlistEntries.GetByEmailAsync(request.Email, cancellationToken);
         if (existingEntry != null && existingEntry.VerificationStatus != WaitlistVerificationStatus.Rejected)
         {
-            return ServiceResult<Guid>.Failure(ResultType.Conflict, IdentityErrors.WaitlistEntryExists, "Waitlist entry with this email already exists.");
+            return ServiceResult.Conflict(IdentityErrors.WaitlistEntryExists, "Waitlist entry with this email already exists.");
         }
 
         // Also check existing members just in case
-        if (await _members.ExistsByEmailAsync(request.Email, cancellationToken))
+        if (await members.ExistsByEmailAsync(request.Email, cancellationToken))
         {
-            return ServiceResult<Guid>.Failure(ResultType.Conflict, IdentityErrors.MemberEmailExists, "A member with this email already exists in the system.");
+            return ServiceResult.Conflict(IdentityErrors.MemberEmailExists, "A member with this email already exists in the system.");
         }
 
         var entry = existingEntry ?? new WaitlistEntry { WaitlistEntryKey = Guid.NewGuid() };
@@ -186,14 +165,14 @@ public sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<S
 
         if (existingEntry is null)
         {
-            _unitOfWork.WaitlistEntries.Create(entry, cancellationToken);
+            unitOfWork.WaitlistEntries.Create(entry, cancellationToken);
         }
         else
         {
-            _unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
+            unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         await NotifyAdministratorsAsync(entry, cancellationToken);
 
@@ -209,14 +188,14 @@ public sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<S
     {
         try
         {
-            var admins = await _userManager.GetUsersInRoleAsync(SystemRoleNames.Admin);
+            var admins = await userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
             var applicant = $"{entry.FirstName} {entry.LastName}";
             var kurin = entry.IsSeniorKurin
-                ? KurinBranchNames.DescribeSenior(entry.ClaimedSeniorBranches)
+                ? KurinUladRules.DescribeSenior(entry.ClaimedSeniorBranches)
                 : entry.IsPreparatoryKurin ? "підготовчий курінь"
                 : string.IsNullOrWhiteSpace(entry.ClaimedKurinNameOrNumber) ? null : $"курінь {entry.ClaimedKurinNameOrNumber}";
 
-            await _notifications.NotifyManyAsync(
+            await notifications.NotifyManyAsync(
                 admins.Select(admin => new NotificationRequest
                 {
                     RecipientUserKey = admin.Id,
@@ -233,12 +212,12 @@ public sealed class SubmitWaitlistRegistrationCommandHandler : IRequestHandler<S
 
             foreach (var admin in admins.Where(admin => !string.IsNullOrWhiteSpace(admin.Email)))
             {
-                await _emailService.SendWaitlistSubmittedEmailAsync(admin.Email!, applicant, kurin, cancellationToken);
+                await emailService.SendWaitlistSubmittedEmailAsync(admin.Email!, applicant, kurin, cancellationToken);
             }
         }
         catch (Exception exception)
         {
-            _logger.LogWarning(exception, "Waitlist entry {WaitlistEntryKey} saved, but administrators could not be told", entry.WaitlistEntryKey);
+            logger.LogWarning(exception, "Waitlist entry {WaitlistEntryKey} saved, but administrators could not be told", entry.WaitlistEntryKey);
         }
     }
 }

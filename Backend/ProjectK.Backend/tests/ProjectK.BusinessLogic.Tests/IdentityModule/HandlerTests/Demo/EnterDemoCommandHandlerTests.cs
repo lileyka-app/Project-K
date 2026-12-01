@@ -1,35 +1,23 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Hosting;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Demo;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Demo;
 
-/// <summary>
-/// The public demo's front door: a seat in kurin 1, no password, and only where the tier says Demo.
-/// </summary>
+/// <summary>The public demo's front door: a seat in kurin 1, no password, and only where the tier says Demo.</summary>
 public class EnterDemoCommandHandlerTests
 {
     private readonly Mock<IHostEnvironment> _environment = new();
     private readonly Mock<UserManager<AppUser>> _userManager;
     private readonly Mock<IKurinRepository> _kurins = new();
     private readonly Mock<ILeadershipRepository> _leaderships = new();
-    private readonly Mock<IMemberDirectory> _members = new();
-    private readonly Mock<IMembershipDirectory> _memberships = new();
+    private readonly Mock<IMemberModule> _members = new();
+    private readonly Mock<IKurinModule> _memberships = new();
     private readonly Mock<ILoginResponseService> _loginResponses = new();
-    private readonly Mock<IActivityLogger> _activityLogger = new();
+    private readonly Mock<IActivityLogService> _activityLogger = new();
     private readonly IUnitOfWork _unitOfWork;
     private readonly Kurin _demoKurin = new(1) { KurinKey = Guid.NewGuid() };
 
@@ -52,23 +40,23 @@ public class EnterDemoCommandHandlerTests
     }
 
     private EnterDemoCommandHandler Handler() => new(
-        _environment.Object, _userManager.Object, _unitOfWork, _members.Object, _memberships.Object,
+        _environment.Object, _userManager.Object, _unitOfWork, new DemoSeatService(_userManager.Object, _unitOfWork, _members.Object, _memberships.Object),
         _loginResponses.Object, _activityLogger.Object);
 
     private AppUser Account(string email)
     {
         var user = new AppUser { Id = Guid.NewGuid(), Email = email, OnboardingStatus = OnboardingStatus.Active };
         _userManager.Setup(m => m.FindByIdAsync(user.Id.ToString())).ReturnsAsync(user);
-        _userManager.Setup(m => m.IsInRoleAsync(user, SystemRoleNames.Admin)).ReturnsAsync(false);
+        _userManager.Setup(m => m.IsInRoleAsync(user, SystemRoleRules.Admin)).ReturnsAsync(false);
         return user;
     }
 
-    private void Holds(LeadershipRole role, AppUser account)
+    private void Holds(OfficeRole role, AppUser account)
     {
         var memberKey = Guid.NewGuid();
         _leaderships
             .Setup(r => r.GetActiveOfficeMemberKeysAsync(
-                It.Is<IReadOnlyCollection<LeadershipRole>>(roles => roles.Contains(role)), _demoKurin.KurinKey, null, It.IsAny<CancellationToken>()))
+                It.Is<IReadOnlyCollection<OfficeRole>>(roles => roles.Contains(role)), _demoKurin.KurinKey, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync([memberKey]);
         _members.Setup(d => d.FindAccountKeyAsync(memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(account.Id);
     }
@@ -77,7 +65,7 @@ public class EnterDemoCommandHandlerTests
     public async Task Handle_ShouldSignInAsTheSeatHolder_InTheDemoKurin()
     {
         var zvyazkovyi = Account("demo0@example.com");
-        Holds(LeadershipRole.Zvyazkovyi, zvyazkovyi);
+        Holds(OfficeRole.Zvyazkovyi, zvyazkovyi);
 
         var result = await Handler().Handle(new EnterDemoCommand(DemoSeat.Zvyazkovyi), CancellationToken.None);
 
@@ -92,7 +80,7 @@ public class EnterDemoCommandHandlerTests
     public async Task Handle_ShouldRefuse_OutsideTheDemoTier()
     {
         _environment.SetupGet(e => e.EnvironmentName).Returns("Production");
-        Holds(LeadershipRole.Zvyazkovyi, Account("demo0@example.com"));
+        Holds(OfficeRole.Zvyazkovyi, Account("demo0@example.com"));
 
         var result = await Handler().Handle(new EnterDemoCommand(DemoSeat.Zvyazkovyi), CancellationToken.None);
 
@@ -105,7 +93,7 @@ public class EnterDemoCommandHandlerTests
     public async Task Handle_ShouldSayWhenTheSeatIsEmpty()
     {
         _leaderships
-            .Setup(r => r.GetActiveOfficeMemberKeysAsync(It.IsAny<IReadOnlyCollection<LeadershipRole>>(), _demoKurin.KurinKey, null, It.IsAny<CancellationToken>()))
+            .Setup(r => r.GetActiveOfficeMemberKeysAsync(It.IsAny<IReadOnlyCollection<OfficeRole>>(), _demoKurin.KurinKey, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
 
         var result = await Handler().Handle(new EnterDemoCommand(DemoSeat.Vykhovnyk), CancellationToken.None);

@@ -1,19 +1,14 @@
 using FluentValidation;
-using MediatR;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Dtos.MemberModule.Requests;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Life;
 
 /// <summary>Writes a line of the life story; a <paramref name="Key"/> changes an existing one.</summary>
 public sealed record SaveMyLifeEntryCommand(Guid? Key, SaveLifeEntryRequest Entry) : IRequest<ServiceResult<MemberLifeEntryDto>>;
 
-public sealed class SaveMyLifeEntryCommandValidator : AbstractValidator<SaveMyLifeEntryCommand>
+internal sealed class SaveMyLifeEntryCommandValidator : AbstractValidator<SaveMyLifeEntryCommand>
 {
     public SaveMyLifeEntryCommandValidator()
     {
@@ -32,52 +27,46 @@ public sealed class SaveMyLifeEntryCommandValidator : AbstractValidator<SaveMyLi
     }
 }
 
-public sealed class SaveMyLifeEntryCommandHandler : IRequestHandler<SaveMyLifeEntryCommand, ServiceResult<MemberLifeEntryDto>>
+internal sealed class SaveMyLifeEntryCommandHandler(
+    ICurrentMember owner,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<SaveMyLifeEntryCommand, ServiceResult<MemberLifeEntryDto>>
 {
-    private readonly ICurrentMember _owner;
-    private readonly IMemberUnitOfWork _unitOfWork;
-
-    public SaveMyLifeEntryCommandHandler(ICurrentMember owner, IMemberUnitOfWork unitOfWork)
-    {
-        _owner = owner;
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<ServiceResult<MemberLifeEntryDto>> Handle(SaveMyLifeEntryCommand request, CancellationToken cancellationToken)
     {
-        if (await _owner.MemberKeyAsync(cancellationToken) is not { } memberKey)
+        if (await owner.MemberKeyAsync(cancellationToken) is not { } memberKey)
         {
-            return ServiceResult<MemberLifeEntryDto>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
+            return ServiceResult.Forbidden(MemberErrors.NoOwnCard, "No person stands behind this account.");
         }
 
         MemberLifeEntry entry;
         if (request.Key is { } key)
         {
             // Someone else's entry answers as missing: whether it exists is not the caller's to learn.
-            if (await _unitOfWork.MemberLifeEntries.GetOwnAsync(memberKey, key, cancellationToken) is not { } own)
+            if (await unitOfWork.MemberLifeEntries.GetOwnAsync(memberKey, key, cancellationToken) is not { } own)
             {
-                return ServiceResult<MemberLifeEntryDto>.Failure(ResultType.NotFound, MemberErrors.LifeEntryNotFound, "No such entry in your life story.");
+                return ServiceResult.NotFound(MemberErrors.LifeEntryNotFound, "No such entry in your life story.");
             }
 
             entry = own;
             LifeMapping.Apply(entry, request.Entry);
             entry.UpdatedDate = DateTime.UtcNow;
-            _unitOfWork.MemberLifeEntries.Update(entry, cancellationToken);
+            unitOfWork.MemberLifeEntries.Update(entry, cancellationToken);
         }
         else
         {
-            var count = (await _unitOfWork.MemberLifeEntries.GetForMemberAsync(memberKey, cancellationToken)).Count;
+            var count = (await unitOfWork.MemberLifeEntries.GetForMemberAsync(memberKey, cancellationToken)).Count;
             if (count >= LifeMapping.MaxPerPerson)
             {
-                return ServiceResult<MemberLifeEntryDto>.Failure(ResultType.BadRequest, MemberErrors.LifeStoryFull, "The life story holds no more entries.");
+                return ServiceResult.BadRequest(MemberErrors.LifeStoryFull, "The life story holds no more entries.");
             }
 
             entry = new MemberLifeEntry { MemberKey = memberKey };
             LifeMapping.Apply(entry, request.Entry);
-            _unitOfWork.MemberLifeEntries.Create(entry, cancellationToken);
+            unitOfWork.MemberLifeEntries.Create(entry, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<MemberLifeEntryDto>(ResultType.Success, LifeMapping.ToDto(entry));
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return LifeMapping.ToDto(entry);
     }
 }

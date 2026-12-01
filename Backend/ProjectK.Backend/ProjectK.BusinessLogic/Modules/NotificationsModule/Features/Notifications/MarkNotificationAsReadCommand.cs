@@ -1,38 +1,26 @@
-using MediatR;
+using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 
 public sealed record MarkNotificationAsReadCommand(Guid NotificationKey) : IRequest<ServiceResult<AppNotificationDto>>;
 
-public sealed class MarkNotificationAsReadCommandHandler
+internal sealed class MarkNotificationAsReadCommandHandler(
+    INotificationService notificationService,
+    ICurrentUserContext currentUserContext)
     : IRequestHandler<MarkNotificationAsReadCommand, ServiceResult<AppNotificationDto>>
 {
-    private readonly INotificationService _notificationService;
-    private readonly ICurrentUserContext _currentUserContext;
-
-    public MarkNotificationAsReadCommandHandler(
-        INotificationService notificationService,
-        ICurrentUserContext currentUserContext)
-    {
-        _notificationService = notificationService;
-        _currentUserContext = currentUserContext;
-    }
-
     public async Task<ServiceResult<AppNotificationDto>> Handle(
         MarkNotificationAsReadCommand request,
         CancellationToken cancellationToken)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
-            return ServiceResult<AppNotificationDto>.Failure(ResultType.Unauthorized, NotificationsErrors.Unauthorized, "No one is signed in.");
+            return ServiceResult.Unauthorized(NotificationsErrors.Unauthorized, "No one is signed in.");
         }
 
-        var notification = await _notificationService.MarkAsReadAsync(
+        var notification = await notificationService.MarkAsReadAsync(
             request.NotificationKey,
             cancellationToken);
 

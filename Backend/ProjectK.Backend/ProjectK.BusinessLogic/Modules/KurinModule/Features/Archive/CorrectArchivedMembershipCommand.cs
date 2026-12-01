@@ -1,17 +1,12 @@
 using FluentValidation;
-using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 
@@ -26,7 +21,7 @@ public sealed record CorrectArchivedMembershipCommand(
     DateOnly JoinedOn,
     DateOnly LeftOn) : IRequest<ServiceResult<Unit>>;
 
-public sealed class CorrectArchivedMembershipCommandValidator : AbstractValidator<CorrectArchivedMembershipCommand>
+internal sealed class CorrectArchivedMembershipCommandValidator : AbstractValidator<CorrectArchivedMembershipCommand>
 {
     public CorrectArchivedMembershipCommandValidator(TimeProvider time)
     {
@@ -37,76 +32,67 @@ public sealed class CorrectArchivedMembershipCommandValidator : AbstractValidato
     }
 }
 
-public sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<CorrectArchivedMembershipCommand, ServiceResult<Unit>>
+internal sealed class CorrectArchivedMembershipCommandHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    ArchiveService archive,
+    IJournalModule audit,
+    IDuesModule dues)
+    : IRequestHandler<CorrectArchivedMembershipCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
-    private readonly ArchiveReach _reach;
-    private readonly IKurinAudit _audit;
-    private readonly IDuesDirectory _dues;
-
-    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberDirectory members, ArchiveReach reach, IKurinAudit audit, IDuesDirectory dues)
-    {
-        _dues = dues;
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _reach = reach;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(CorrectArchivedMembershipCommand request, CancellationToken cancellationToken)
     {
-        if (await _reach.ResolveAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
+        if (await archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
         }
 
-        var membership = await _unitOfWork.Archive.FindMembershipAsync(request.KurinKey, request.MembershipKey, cancellationToken);
+        var membership = await unitOfWork.Archive.FindMembershipAsync(request.KurinKey, request.MembershipKey, cancellationToken);
         if (membership is null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such membership in this kurin.");
+            return ServiceResult.NotFound(KurinErrors.ArchiveRecordNotFound, "No such membership in this kurin.");
         }
 
         if (membership.LeftAtUtc is not { } leftAt)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.ArchiveRecordCurrent, "A current membership is changed on the card.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveRecordCurrent, "A current membership is changed on the card.");
         }
 
         if (reach.IsOwn(membership.MemberKey))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOwnRecord, "Nobody corrects their own record.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOwnRecord, "Nobody corrects their own record.");
         }
 
-        var groups = await _unitOfWork.Archive.GetStintGroupKeysAsync(membership.MembershipKey, cancellationToken);
+        var groups = await unitOfWork.Archive.GetPeriodGroupKeysAsync(membership.MembershipKey, cancellationToken);
         if (!reach.Reaches(groups.Select(group => (Guid?)group).Append(membership.GroupKey)))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The membership is outside your гуртки.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "The membership is outside your гуртки.");
         }
 
         var joinedOn = DateOnly.FromDateTime(membership.JoinedAtUtc);
         var leftOn = DateOnly.FromDateTime(leftAt);
-        var changes = AuditChangeRules.Of(
+        var changes = JournalChangeRules.Of(
             ("kind", membership.Kind, request.Kind),
             ("joinedOn", joinedOn, request.JoinedOn),
             ("leftOn", leftOn, request.LeftOn));
         if (changes.Count == 0)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         // The dues ledger reads kind and dates on every open: changing them would charge the past
         // again, and the old charges would not go.
-        if (await _dues.HasLedgerAsync(request.KurinKey, [membership.MembershipKey], cancellationToken))
+        if (await dues.HasLedgerAsync(request.KurinKey, [membership.MembershipKey], cancellationToken))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.ArchiveMembershipHasDues, "The membership carries dues; its kind and dates stay.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveMembershipHasDues, "The membership carries dues; its kind and dates stay.");
         }
 
         var newJoined = request.JoinedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var newLeft = request.LeftOn.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
-        var others = await _unitOfWork.Archive.GetOtherPeriodsAsync(membership.MemberKey, request.KurinKey, membership.MembershipKey, cancellationToken);
+        var others = await unitOfWork.Archive.GetOtherPeriodsAsync(membership.MemberKey, request.KurinKey, membership.MembershipKey, cancellationToken);
         if (others.Any(other => other.JoinedAtUtc <= newLeft && (other.LeftAtUtc ?? DateTime.MaxValue) >= newJoined))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.ArchiveMembershipOverlap, "The dates overlap another membership of theirs in this kurin.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveMembershipOverlap, "The dates overlap another membership of theirs in this kurin.");
         }
 
         // A date that did not change keeps its time of day; a corrected one is that day, and on the
@@ -120,21 +106,21 @@ public sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<Co
             leftAt = corrected < joinedAt ? joinedAt : corrected;
         }
 
-        await _unitOfWork.Archive.CorrectMembershipAsync(membership.MembershipKey, request.Kind, joinedAt, leftAt, cancellationToken);
+        await unitOfWork.Archive.CorrectMembershipAsync(membership.MembershipKey, request.Kind, joinedAt, leftAt, cancellationToken);
 
-        var person = (await _members.GetByKeysAsync([membership.MemberKey], cancellationToken)).FirstOrDefault()?.FullName ?? string.Empty;
-        await _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Membership,
-                AuditActionNames.Membership.Corrected,
+        var person = (await members.GetByKeysAsync([membership.MemberKey], cancellationToken)).FirstOrDefault()?.FullName ?? string.Empty;
+        await audit.RecordAsync(
+            new KurinJournalEntryModel(
+                JournalArea.Membership,
+                JournalActionRules.Membership.Corrected,
                 membership.MembershipKey,
                 person,
                 membership.MemberKey,
                 changes,
                 KurinKey: request.KurinKey),
             cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

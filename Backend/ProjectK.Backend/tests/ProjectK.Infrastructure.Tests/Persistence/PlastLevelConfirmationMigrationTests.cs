@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
-using ProjectK.Infrastructure.Migrations;
+using ProjectK.Infrastructure.Persistence.Migrations;
 
 namespace ProjectK.Infrastructure.Tests.Persistence;
 

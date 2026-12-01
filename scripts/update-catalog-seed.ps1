@@ -1,4 +1,4 @@
-# Refresh the catalogue copy built into the API (ProjectK.Infrastructure/Services/Catalog/Seed).
+# Refresh the catalogue copy built into the API (ProjectK.Infrastructure/Integrations/Catalog/Seed).
 # The API serves it only when the catalogue service does not answer and there is no copy on disk,
 # so it just has to be recent enough; rerun this before a release.
 #
@@ -7,7 +7,7 @@
 param([string]$BaseUrl = "https://catalog.lileyka.app")
 $ErrorActionPreference = "Stop"
 
-$target = Join-Path $PSScriptRoot "../Backend/ProjectK.Backend/ProjectK.Infrastructure/Services/Catalog/Seed/catalog.json"
+$target = Join-Path $PSScriptRoot "../Backend/ProjectK.Backend/ProjectK.Infrastructure/Integrations/Catalog/Seed/catalog.json"
 $temp = New-TemporaryFile
 try {
     Invoke-WebRequest -Uri "$($BaseUrl.TrimEnd('/'))/v1/catalog" -OutFile $temp -UseBasicParsing

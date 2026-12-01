@@ -1,0 +1,39 @@
+using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
+using ProjectK.BusinessLogic.Modules.DuesModule.Services;
+using ProjectK.BusinessLogic.Shared.Models;
+using ProjectK.Common.Contracts.DuesModule;
+using ProjectK.Common.Events.KurinModule;
+
+namespace ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
+
+/// <summary>
+/// Closes the вкладка of people who are gone. Charges and пільги are plain bookkeeping and go;
+/// money is never removed, so an entry of theirs is marked deleted with a trail event, the way a
+/// впорядник would delete it. Found live: a youth removed by an administrator stayed in his гурток's
+/// table as a nameless row, because nothing in the database ties a charge to a membership.
+/// </summary>
+internal sealed class DuesCleanupEventHandler(
+    IUnitOfWork dues,
+    TimeProvider time)
+    : INotificationHandler<DomainEventNotification<MembershipsRemoved>>
+{
+    public async Task Handle(DomainEventNotification<MembershipsRemoved> notification, CancellationToken cancellationToken)
+    {
+        var keys = notification.Event.MembershipKeys;
+        if (keys.Count == 0)
+        {
+            return;
+        }
+
+        await dues.DuesCharges.DeleteForMembershipsAsync(keys, cancellationToken);
+        await dues.DuesConcessions.DeleteForMembershipsAsync(keys, cancellationToken);
+        await dues.DuesConcessionGrants.DeleteForMembershipsAsync(keys, cancellationToken);
+
+        var now = time.GetUtcNow().UtcDateTime;
+        foreach (var entry in await dues.DuesEntries.GetForMembershipsAsync(keys, cancellationToken))
+        {
+            entry.DeletedAtUtc = now;
+            DuesEntryRules.Record(entry, DuesEntryRules.Deleted, actorUserKey: null, now);
+        }
+    }
+}

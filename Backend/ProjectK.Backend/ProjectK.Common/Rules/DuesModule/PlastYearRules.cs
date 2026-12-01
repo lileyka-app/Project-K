@@ -1,4 +1,4 @@
-using ProjectK.Common.Records.DuesModule;
+using ProjectK.Common.Models.DuesModule;
 
 namespace ProjectK.Common.Rules.DuesModule;
 
@@ -19,23 +19,23 @@ public static class PlastYearRules
     public const int OpeningQuarter = 4;
 
     /// <summary>The calendar year the пластовий рік starts in: 2025 for 25–26.</summary>
-    public static int Of(DuesQuarter quarter) =>
+    public static int Of(DuesQuarterModel quarter) =>
         quarter.Number >= OpeningQuarter ? quarter.Year : quarter.Year - 1;
 
     /// <summary>The calendar year the пластовий рік of that day starts in.</summary>
-    public static int Of(DateOnly date) => Of(DuesQuarter.Of(date));
+    public static int Of(DateOnly date) => Of(DuesQuarterModel.Of(date));
 
     /// <summary>The first day of the пластовий рік that starts in <paramref name="startYear"/>.</summary>
-    public static DateOnly FirstDay(int startYear) => new DuesQuarter(startYear, OpeningQuarter).FirstDay;
+    public static DateOnly FirstDay(int startYear) => new DuesQuarterModel(startYear, OpeningQuarter).FirstDay;
 
     /// <summary>Its last day, inclusive.</summary>
     public static DateOnly LastDay(int startYear) => FirstDay(startYear + 1).AddDays(-1);
 
     /// <summary>The four quarters of the пластовий рік that starts in <paramref name="startYear"/>.</summary>
-    public static IReadOnlyList<DuesQuarter> QuartersOf(int startYear)
+    public static IReadOnlyList<DuesQuarterModel> QuartersOf(int startYear)
     {
-        var first = new DuesQuarter(startYear, OpeningQuarter);
-        return [first, DuesQuarter.FromIndex(first.Index + 1), DuesQuarter.FromIndex(first.Index + 2), DuesQuarter.FromIndex(first.Index + 3)];
+        var first = new DuesQuarterModel(startYear, OpeningQuarter);
+        return [first, DuesQuarterModel.FromIndex(first.Index + 1), DuesQuarterModel.FromIndex(first.Index + 2), DuesQuarterModel.FromIndex(first.Index + 3)];
     }
 
     /// <summary>"25–26".</summary>

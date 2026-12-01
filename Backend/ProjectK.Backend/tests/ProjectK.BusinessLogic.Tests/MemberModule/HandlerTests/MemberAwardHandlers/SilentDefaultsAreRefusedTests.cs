@@ -1,7 +1,5 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Enums.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule.HandlerTests.MemberAwardHandlers;

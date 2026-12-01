@@ -1,11 +1,7 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 
@@ -14,7 +10,7 @@ public class SetKurinDuesSettingsTests
 {
     private static readonly Guid Kurin = Guid.NewGuid();
     private readonly Mock<IKurinDuesSettingsRepository> _settings = new();
-    private readonly Mock<IDuesUnitOfWork> _dues = new();
+    private readonly Mock<IUnitOfWork> _dues = new();
     private readonly Mock<ICurrentUserContext> _user = new();
 
     public SetKurinDuesSettingsTests()

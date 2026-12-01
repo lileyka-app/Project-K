@@ -1,11 +1,7 @@
 using FluentValidation;
-using MediatR;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 
@@ -15,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 /// </summary>
 public sealed record SetKurinDuesSettingsCommand(Guid KurinKey, DuesChargeTiming ChargeTiming) : IRequest<ServiceResult<Unit>>;
 
-public sealed class SetKurinDuesSettingsCommandValidator : AbstractValidator<SetKurinDuesSettingsCommand>
+internal sealed class SetKurinDuesSettingsCommandValidator : AbstractValidator<SetKurinDuesSettingsCommand>
 {
     public SetKurinDuesSettingsCommandValidator()
     {
@@ -24,35 +20,29 @@ public sealed class SetKurinDuesSettingsCommandValidator : AbstractValidator<Set
     }
 }
 
-public sealed class SetKurinDuesSettingsCommandHandler : IRequestHandler<SetKurinDuesSettingsCommand, ServiceResult<Unit>>
+internal sealed class SetKurinDuesSettingsCommandHandler(
+    IUnitOfWork dues,
+    ICurrentUserContext currentUser)
+    : IRequestHandler<SetKurinDuesSettingsCommand, ServiceResult<Unit>>
 {
-    private readonly IDuesUnitOfWork _dues;
-    private readonly ICurrentUserContext _currentUser;
-
-    public SetKurinDuesSettingsCommandHandler(IDuesUnitOfWork dues, ICurrentUserContext currentUser)
-    {
-        _dues = dues;
-        _currentUser = currentUser;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetKurinDuesSettingsCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.KurinKey != request.KurinKey)
+        if (currentUser.KurinKey != request.KurinKey)
         {
             return DuesErrors.Refused<Unit>();
         }
 
-        var settings = await _dues.KurinDuesSettings.GetForKurinAsync(request.KurinKey, cancellationToken);
+        var settings = await dues.KurinDuesSettings.GetForKurinAsync(request.KurinKey, cancellationToken);
         if (settings is null)
         {
             settings = new KurinDuesSettings { KurinKey = request.KurinKey };
-            _dues.KurinDuesSettings.Create(settings);
+            dues.KurinDuesSettings.Create(settings);
         }
 
         settings.ChargeTiming = request.ChargeTiming;
-        settings.SetByUserKey = _currentUser.UserId;
-        await _dues.SaveChangesAsync(cancellationToken);
+        settings.SetByUserKey = currentUser.UserId;
+        await dues.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

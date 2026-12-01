@@ -1,0 +1,85 @@
+using FluentValidation;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
+using ProjectK.Common.Contracts.ScoreModule;
+using ProjectK.Common.Dtos.ScoreModule;
+using ProjectK.Common.Enums.IdentityModule;
+
+namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Private;
+
+public sealed record GetKvBookQuery(Guid KurinKey, ScorePeriodRequest Period) : IRequest<ServiceResult<KvBookDto>>;
+
+internal sealed class GetKvBookQueryHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IUnitOfWork score)
+    : IRequestHandler<GetKvBookQuery, ServiceResult<KvBookDto>>
+{
+    public async Task<ServiceResult<KvBookDto>> Handle(GetKvBookQuery request, CancellationToken cancellationToken)
+    {
+        if (await access.RefusePrivateAsync<KvBookDto>(request.KurinKey, ResourceAction.Read, cancellationToken) is { } refused)
+        {
+            return refused;
+        }
+
+        var book = await books.OpenAsync(request.KurinKey, cancellationToken);
+        if (book.ResolvePeriod(request.Period) is not { } resolved)
+        {
+            return ScoreErrors.NotFound<KvBookDto>("There is no such stage.");
+        }
+
+        var criteria = await score.KvBookCriteria.GetForKurinAsync(request.KurinKey, cancellationToken);
+        var names = criteria.ToDictionary(c => c.PrivateScoreCriterionKey, c => c.Name);
+        var entries = (await score.KvBookEntries.GetForKurinAsync(request.KurinKey, cancellationToken))
+            .Where(e => resolved.Period.Contains(e.OccurredOn))
+            .ToList();
+        var publicTotals = book.Ledger.Members(resolved.Period).ToDictionary(p => p.MembershipKey, p => p.Total);
+        var byPerson = entries.ToLookup(e => e.MembershipKey);
+
+        var people = book.CurrentYouths()
+            .Select(y => new KvBookMemberDto
+            {
+                MembershipKey = y.Membership.MembershipKey,
+                MemberKey = y.Membership.MemberKey,
+                FullName = y.Person.FullName,
+                GroupKey = y.Membership.GroupKey,
+                GroupName = book.GroupName(y.Membership.GroupKey),
+                PublicTotal = publicTotals.GetValueOrDefault(y.Membership.MembershipKey),
+                PrivateTotal = byPerson[y.Membership.MembershipKey].Sum(e => e.Points),
+                ByCriterion = byPerson[y.Membership.MembershipKey]
+                    .Where(e => e.PrivateScoreCriterionKey.HasValue)
+                    .GroupBy(e => e.PrivateScoreCriterionKey!.Value)
+                    .ToDictionary(g => g.Key, g => g.Sum(e => e.Points)),
+                Uncategorised = byPerson[y.Membership.MembershipKey].Where(e => e.PrivateScoreCriterionKey is null).Sum(e => e.Points)
+            })
+            .OrderByDescending(p => p.PrivateTotal)
+            .ThenBy(p => p.FullName)
+            .ToList();
+
+        return new KvBookDto
+        {
+            KurinKey = request.KurinKey,
+            Period = resolved.Dto,
+            Periods = book.Periods(),
+            Criteria = criteria.Select(c => new KvBookCriterionDto { PrivateScoreCriterionKey = c.PrivateScoreCriterionKey, Name = c.Name, IsArchived = c.IsArchived }).ToList(),
+            People = people,
+            Entries = entries
+                .OrderByDescending(e => e.OccurredOn)
+                .ThenByDescending(e => e.CreatedDate)
+                .Select(e => new KvBookEntryDto
+                {
+                    PrivateScoreEntryKey = e.PrivateScoreEntryKey,
+                    MembershipKey = e.MembershipKey,
+                    MemberKey = book.MemberKeyOf(e.MembershipKey) ?? Guid.Empty,
+                    MemberName = book.NameOfMembership(e.MembershipKey),
+                    PrivateScoreCriterionKey = e.PrivateScoreCriterionKey,
+                    CriterionName = e.PrivateScoreCriterionKey is { } ck ? names.GetValueOrDefault(ck) : null,
+                    Points = e.Points,
+                    Note = e.Note,
+                    OccurredOn = e.OccurredOn,
+                    CreatedByName = book.NameOfAccount(e.CreatedByUserKey),
+                    CreatedAtUtc = DateTime.SpecifyKind(e.CreatedDate, DateTimeKind.Utc)
+                })
+                .ToList()
+        };
+    }
+}

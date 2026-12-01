@@ -1,20 +1,14 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
-using ProjectK.Common.Contracts.AuditModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
+using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.AuditModule;
+using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.ProbesAndBadgesModule;
-using ProjectK.Common.Records.AuditModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.Shared;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.JournalModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
@@ -33,37 +27,36 @@ public sealed class SubmitBadgeProgressCommand : IRequest<ServiceResult<BadgePro
     public string? Note { get; }
 }
 
-public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBadgeProgressCommand, ServiceResult<BadgeProgressDto>>
+internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBadgeProgressCommand, ServiceResult<BadgeProgressDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberDirectory _members;
-    private readonly IMembershipDirectory _memberships;
+    private readonly IMemberModule _members;
+    private readonly IKurinModule _kurin;
     private readonly ICurrentUserContext _currentUserContext;
     private readonly IDomainEventPublisher _events;
-    private readonly IKurinCatalog _kurinCatalog;
-    private readonly IKurinAudit _audit;
+    private readonly IKurinCatalogService _kurinCatalog;
+    private readonly IJournalModule _audit;
     private readonly IKurinJournalRepository _journal;
-    private readonly IBadgesCatalogReader _badges;
+    private readonly IBadgeCatalogService _badges;
 
     public SubmitBadgeProgressCommandHandler(
         IUnitOfWork unitOfWork,
-        IMemberDirectory members,
-        IMembershipDirectory memberships,
+        IMemberModule members,
+        IKurinModule memberships,
         ICurrentUserContext currentUserContext,
         IDomainEventPublisher events,
-        IKurinCatalog kurinCatalog,
-        IKurinAudit audit,
-        IAuditUnitOfWork journal,
-        IBadgesCatalogReader badges)
+        IKurinCatalogService kurinCatalog,
+        IJournalModule audit,
+        IBadgeCatalogService badges)
     {
         _unitOfWork = unitOfWork;
         _members = members;
-        _memberships = memberships;
+        _kurin = memberships;
         _currentUserContext = currentUserContext;
         _events = events;
         _kurinCatalog = kurinCatalog;
         _audit = audit;
-        _journal = journal.KurinJournal;
+        _journal = unitOfWork.KurinJournal;
         _badges = badges;
     }
 
@@ -71,18 +64,18 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
     {
         if (string.IsNullOrWhiteSpace(request.BadgeId))
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.BadgeIdRequired, "A badge id is required.");
+            return ServiceResult.BadRequest(ProbesAndBadgesErrors.BadgeIdRequired, "A badge id is required.");
         }
 
         // Someone who stands nowhere is still found, placed in an empty kurin: their вмілість goes on
         // being theirs, and a new one is turned away as not offered rather than as nobody's.
-        var member = await _memberships.FindInYouthKurinAsync(request.MemberKey, cancellationToken)
+        var member = await _kurin.FindInYouthKurinAsync(request.MemberKey, cancellationToken)
             ?? (await _members.FindAsync(request.MemberKey, cancellationToken) is { } person
-                ? new KurinPerson(person, Guid.Empty, null)
+                ? new KurinMemberModel(person, Guid.Empty, null)
                 : null);
         if (member is null)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
         }
 
         var progress = await _unitOfWork.BadgeProgresses
@@ -90,7 +83,7 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
 
         if (progress?.Status == BadgeProgressStatus.Confirmed)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.Conflict, ProbesAndBadgesErrors.BadgeAlreadyConfirmed, "The badge is already confirmed.");
+            return ServiceResult.Conflict(ProbesAndBadgesErrors.BadgeAlreadyConfirmed, "The badge is already confirmed.");
         }
 
         if (progress?.Status == BadgeProgressStatus.Submitted)
@@ -102,7 +95,7 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
         // member's even after the край's profile stops offering it.
         if (progress is null && !await IsOfferedAsync(member.KurinKey, request.BadgeId.Trim(), cancellationToken))
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.BadgeNotOffered, "The kurin's край does not offer this badge.");
+            return ServiceResult.BadRequest(ProbesAndBadgesErrors.BadgeNotOffered, "The kurin's край does not offer this badge.");
         }
 
         var now = DateTime.UtcNow;
@@ -134,20 +127,20 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
         }
 
         await _audit.RecordAsync(
-            new AuditRecord(
-                AuditArea.Badge,
-                previousStatus is null ? AuditActionNames.Badge.Submitted : AuditActionNames.Badge.Resubmitted,
+            new KurinJournalEntryModel(
+                JournalArea.Badge,
+                previousStatus is null ? JournalActionRules.Badge.Submitted : JournalActionRules.Badge.Resubmitted,
                 progress.BadgeProgressKey,
-                ProgressAuditNames.Badge(_badges, progress.BadgeId),
+                ProgressJournalRules.Badge(_badges.GetBadgeById(progress.BadgeId), progress.BadgeId),
                 request.MemberKey,
-                AuditChangeRules.Of(("status", previousStatus, progress.Status)),
+                JournalChangeRules.Of(("status", previousStatus, progress.Status)),
                 request.Note),
             cancellationToken);
 
         var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.InternalServerError, ProbesAndBadgesErrors.NotSaved, "The badge was not saved.");
+            return ServiceResult.InternalServerError(ProbesAndBadgesErrors.NotSaved, "The badge was not saved.");
         }
 
         await PublishSubmittedAsync(member, progress, cancellationToken);
@@ -158,7 +151,7 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
     private async Task<ServiceResult<BadgeProgressDto>> RespondAsync(BadgeProgress progress, CancellationToken cancellationToken)
     {
         var journal = await _journal.GetForSubjectsAsync([progress.BadgeProgressKey], cancellationToken);
-        return new ServiceResult<BadgeProgressDto>(ResultType.Success, BadgeMapping.ToDto(progress, journal));
+        return BadgeMapping.ToDto(progress, journal);
     }
 
     private async Task<bool> IsOfferedAsync(Guid kurinKey, string badgeId, CancellationToken cancellationToken)
@@ -168,7 +161,7 @@ public sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<SubmitBa
     }
 
     private async Task PublishSubmittedAsync(
-        KurinPerson member,
+        KurinMemberModel member,
         BadgeProgress progress,
         CancellationToken cancellationToken)
     {

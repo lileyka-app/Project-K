@@ -1,0 +1,89 @@
+using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
+using ProjectK.Common.Contracts.AgendaModule;
+using ProjectK.Common.Contracts.ScoreModule;
+using ProjectK.Common.Entities.ScoreModule;
+using ProjectK.Common.Enums.KurinModule;
+using ProjectK.Common.Enums.ScoreModule;
+using ProjectK.Common.Models.ScoreModule;
+using ProjectK.Common.Rules.MemberModule;
+
+namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
+
+/// <summary>Opens a kurin's <see cref="KurinScoreModel"/>: the one place that knows what a read needs.</summary>
+internal sealed class KurinScoreService(
+    IUnitOfWork score,
+    IAgendaModule agenda,
+    IKurinModule kurins,
+    IMemberModule members,
+    IScoreFactService facts,
+    TimeProvider time)
+{
+    public async Task<KurinScoreModel> OpenAsync(Guid kurinKey, CancellationToken cancellationToken)
+    {
+        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+        var settings = await score.KurinScoreSettings.GetForKurinAsync(kurinKey, cancellationToken);
+        var rules = await score.ScoreRules.GetForKurinAsync(kurinKey, cancellationToken);
+        var rates = await score.ScoreAttendanceRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var items = await score.ScoreItems.GetForKurinAsync(kurinKey, cancellationToken);
+        var stages = await score.ScoreStages.GetForKurinAsync(kurinKey, cancellationToken);
+        var moves = await score.ScoreGroupMoves.GetForKurinAsync(kurinKey, cancellationToken);
+        var attendances = await score.ScoreAttendances.GetForKurinAsync(kurinKey, cancellationToken);
+        var entries = await score.ScoreEntries.GetForKurinAsync(kurinKey, cancellationToken);
+        var kurinFacts = await facts.ForKurinAsync(kurinKey, cancellationToken);
+
+        var inKurin = (await kurins.GetInKurinAsync(kurinKey, cancellationToken)).ToDictionary(m => m.MembershipKey);
+        var current = (await kurins.GetMembersInKurinAsync(kurinKey, cancellationToken)).Select(p => p.Person).ToList();
+
+        // The kurin's people are those who stand in it now, but a youth who left still has a row in
+        // their гурток's table below; read them by key, or that row is named «—».
+        var currentKeys = current.Select(p => p.MemberKey).ToHashSet();
+        var leftKeys = inKurin.Values.Select(m => m.MemberKey).Where(key => !currentKeys.Contains(key)).Distinct().ToList();
+        var left = leftKeys.Count == 0
+            ? []
+            : await members.GetByKeysAsync(leftKeys, cancellationToken) ?? [];
+        var people = current.Concat(left).GroupBy(p => p.MemberKey).Select(g => g.First()).ToList();
+        var groupNames = await kurins.GetGroupNamesAsync(kurinKey, cancellationToken);
+
+        // The ledger prices a mark by its event's group, so every marked event's group is read at once.
+        var eventKeys = attendances.Select(a => a.AgendaItemKey).Distinct().ToList();
+        var eventCategories = await agenda.GetCategoryKeysAsync(eventKeys, cancellationToken);
+
+        var youths = inKurin.Values
+            .Where(m => m.Kind == MembershipKind.Youth)
+            // A youth who left keeps the гурток they left from: what they earned before leaving, and
+            // the days they were there, still count for it. LeftOn bounds the days.
+            .Select(m => new ScoreMemberModel(
+                m.MembershipKey,
+                m.GroupKey,
+                DateOnly.FromDateTime(m.JoinedAtUtc),
+                m.LeftAtUtc is { } left ? DateOnly.FromDateTime(left) : null))
+            .ToList();
+
+        var algorithm = settings?.Algorithm ?? ScoreAlgorithm.Average;
+        var ledger = new ScoreTotalsModel(algorithm, today, youths, moves, rules, rates, eventCategories, attendances, entries, kurinFacts);
+
+        var firstDay = attendances.Select(a => DateOnly.FromDateTime(a.OccurrenceStartUtc))
+            .Concat(entries.Select(e => e.OccurredOn))
+            .Concat(kurinFacts.Select(f => f.On))
+            .DefaultIfEmpty(today)
+            .Min();
+
+        return new KurinScoreModel(
+            kurinKey, today, algorithm, ledger, inKurin,
+            people.ToDictionary(p => p.MemberKey),
+            MemberSummaryRules.ByAccount(people),
+            groupNames, rules, rates, items, stages, entries, attendances, firstDay);
+    }
+
+    public async Task<ScoreAttendanceModel> OpenAttendanceAsync(Guid kurinKey, CancellationToken cancellationToken)
+    {
+        var rates = await score.ScoreAttendanceRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var attendances = await score.ScoreAttendances.GetForKurinAsync(kurinKey, cancellationToken);
+        var notHeld = await score.ScoreNotHeldOccurrences.GetForKurinAsync(kurinKey, cancellationToken);
+        return new ScoreAttendanceModel(rates, attendances, notHeld);
+    }
+
+    /// <summary>Whether one occurrence was said not to have taken place, and by whom; null when it was not.</summary>
+    public Task<ScoreNotHeldOccurrence?> NotHeldAsync(Guid agendaItemKey, DateTime occurrenceStartUtc, CancellationToken cancellationToken) =>
+        score.ScoreNotHeldOccurrences.FindAsync(agendaItemKey, occurrenceStartUtc, cancellationToken);
+}

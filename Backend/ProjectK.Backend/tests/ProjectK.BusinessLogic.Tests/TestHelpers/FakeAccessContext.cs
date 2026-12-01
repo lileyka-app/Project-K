@@ -1,7 +1,6 @@
-using Moq;
-using ProjectK.Common.Contracts.IdentityModule;
+using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Records.IdentityModule;
+using ProjectK.Common.Extensions;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
@@ -12,21 +11,21 @@ namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 /// </summary>
 internal static class FakeAccessContext
 {
-    internal static Mock<IAccessContextResolver> Resolver(params string[] roles)
+    internal static Mock<IAccessContextService> Resolver(params string[] roles)
     {
-        var mock = new Mock<IAccessContextResolver>();
-        var answer = roles.Length == 0 ? [SystemRoleNames.Member] : roles;
+        var mock = new Mock<IAccessContextService>();
+        var answer = roles.Length == 0 ? [SystemRoleRules.Member] : roles;
 
         mock.Setup(r => r.ResolveAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid userKey, CancellationToken _) =>
-                new AccessContext(userKey, null, answer));
+                new AccessContextModel(userKey, null, answer));
 
         mock.Setup(r => r.ResolveAsync(It.IsAny<AppUser>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((AppUser user, CancellationToken _) =>
-                new AccessContext(user.Id, user.ResolveScopeKurinKey(), answer));
+                new AccessContextModel(user.Id, user.ResolveScopeKurinKey(), answer));
 
         return mock;
     }
 
-    internal static IAccessContextResolver With(params string[] roles) => Resolver(roles).Object;
+    internal static IAccessContextService With(params string[] roles) => Resolver(roles).Object;
 }

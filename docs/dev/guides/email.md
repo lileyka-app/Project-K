@@ -8,12 +8,12 @@ sidebar:
 Абстракція — інтерфейс `IEmailService` у `ProjectK.Common`:
 
 - `SendEmailAsync(to, subject, body)` — довільний HTML-лист;
-- `SendInvitationEmailAsync(to, token)` — запрошення з посиланням `{BaseUrl}/activate/{token}`;
+- `SendAccountInvitationEmailAsync(to, token)` — запрошення з посиланням `{BaseUrl}/activate/{token}`;
 - `SendPasswordResetEmailAsync(to, token)` — відновлення пароля з посиланням на `/reset-password`;
 - `SendEmailChangeConfirmationEmailAsync(to, currentEmail, confirmationUrl)` — підтвердження нової
   адреси акаунта;
 - `SendWaitlistSubmittedEmailAsync(to, applicantName, claimedKurin)` — адміністраторам про нову
-  заявку куреня; разом із листом іде сповіщення в застосунку (`INotificationService`).
+  заявку куреня; разом із листом іде сповіщення в застосунку (`INotificationsModule`).
 
 ## Провайдери
 
@@ -57,7 +57,7 @@ sidebar:
 ## Де використовується
 
 - запрошення — `ProvisionMemberAccountCommandHandler` (новий учасник з акаунтом, імпорт складу),
-  `ApproveWaitlistEntryCommandHandler`, `ResendInvitationCommandHandler`;
+  `ApproveWaitlistEntryCommandHandler`, `ResendAccountInvitationCommandHandler`;
 - відновлення пароля — `RequestPasswordResetCommandHandler`;
 - зміна адреси акаунта — `UpdateAccountProfileCommandHandler`;
 - нова заявка куреня — `SubmitWaitlistRegistrationCommandHandler`, лист кожному адміністратору.

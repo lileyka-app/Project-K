@@ -1,12 +1,5 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Authorization;
-using ProjectK.API.Extensions;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Duties;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Dtos.IdentityModule.Requests;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.IdentityModule;
 
@@ -17,15 +10,8 @@ namespace ProjectK.API.Controllers.IdentityModule;
 [ApiController]
 [Route("api/me")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class MyDutiesController : ControllerBase
+public class MyDutiesController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MyDutiesController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// What waits on the person as провід, as a bare list, less what they hid. Kept in this shape for
     /// web tabs and phone bundles from before 1.2.3; current clients read <see cref="GetDutiesBoard"/>.
@@ -34,7 +20,7 @@ public class MyDutiesController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<MyDutyDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetDuties()
     {
-        var result = await _mediator.Send(new GetMyDutiesQuery());
+        var result = await mediator.Send(new GetMyDutiesQuery());
         return result.Type == ResultType.Success ? Ok(result.Data!.Items) : result.ToActionResult(this);
     }
 
@@ -43,7 +29,7 @@ public class MyDutiesController : ControllerBase
     [ProducesResponseType(typeof(MyDutiesDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetDutiesBoard()
     {
-        var result = await _mediator.Send(new GetMyDutiesQuery());
+        var result = await mediator.Send(new GetMyDutiesQuery());
         return result.ToActionResult(this);
     }
 
@@ -53,7 +39,7 @@ public class MyDutiesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> DismissDuty([FromBody] DismissDutyRequest request)
     {
-        var result = await _mediator.Send(new DismissDutyCommand(request.Key, request.Fingerprint));
+        var result = await mediator.Send(new DismissDutyCommand(request.Key, request.Fingerprint));
         return result.ToActionResult(this);
     }
 
@@ -62,7 +48,7 @@ public class MyDutiesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> RestoreDuties([FromQuery] string? key = null)
     {
-        var result = await _mediator.Send(new RestoreDutiesCommand(key));
+        var result = await mediator.Send(new RestoreDutiesCommand(key));
         return result.ToActionResult(this);
     }
 }

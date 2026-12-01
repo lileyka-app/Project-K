@@ -1,23 +1,14 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Dtos.AuditModule;
+using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.AgendaModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.AgendaModule;
-using ProjectK.Common.Records.KurinModule;
-using ProjectK.Common.Records.MemberModule;
-using ProjectK.Common.Rules.AuditModule;
+using ProjectK.Common.Models.AgendaModule;
+using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 
@@ -25,8 +16,8 @@ namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 public class ChangeAgendaTargetStatusHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uow = new();
-    private readonly Mock<IMembershipDirectory> _people = new();
-    private readonly Mock<IAgendaAccess> _access = new();
+    private readonly Mock<IKurinModule> _people = new();
+    private readonly Mock<IAgendaAccessService> _access = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IAgendaItemRepository> _agendaRepo = new();
     private readonly ChangeAgendaTargetStatusCommandHandler _handler;
@@ -56,18 +47,18 @@ public class ChangeAgendaTargetStatusHandlerTests
         _uow.Setup(u => u.AgendaItems).Returns(_agendaRepo.Object);
         _agendaRepo.Setup(r => r.GetByKeyWithAssignmentsAsync(_item.AgendaItemKey, It.IsAny<CancellationToken>())).ReturnsAsync(_item);
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
-        _people.Setup(d => d.GetPeopleInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(
+        _people.Setup(d => d.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             KurinPeople.Of(_hurtkovyi, _hurtkovyiUser, _kurinKey, _groupKey, "Богдан", "Гончар", "b@x", null),
             KurinPeople.Of(_youth, Guid.NewGuid(), _kurinKey, _groupKey, "Марта", "Мельник", "m@x", null)
         ]);
-        _people.Setup(d => d.GetPeopleInKurinAsync(_kurinKey, It.IsAny<MemberSelection>(), It.IsAny<CancellationToken>())).ReturnsAsync(
+        _people.Setup(d => d.GetMembersInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync(
         [
             KurinPeople.Of(_hurtkovyi, _hurtkovyiUser, _kurinKey, _groupKey, "Богдан", "Гончар", "b@x", null),
             KurinPeople.Of(_youth, Guid.NewGuid(), _kurinKey, _groupKey, "Марта", "Мельник", "m@x", null)
         ]);
         _access.Setup(a => a.BuildViewerAsync(_kurinKey, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new AgendaViewerContext(_kurinKey, _hurtkovyiUser, _hurtkovyi, _groupKey, [_groupKey], [], false, true, [_groupKey]));
+            .ReturnsAsync(new AgendaViewerContextModel(_kurinKey, _hurtkovyiUser, _hurtkovyi, _groupKey, [_groupKey], [], false, true, [_groupKey]));
 
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetAllAsync(_kurinKey, It.IsAny<CancellationToken>()))
@@ -77,7 +68,7 @@ public class ChangeAgendaTargetStatusHandlerTests
         _journal = new JournalRecorder(_currentUser.Object).Knows(_youth, _kurinKey, _groupKey, "Марта", "Мельник");
         var events = Mock.Of<IDomainEventPublisher>();
         _handler = new ChangeAgendaTargetStatusCommandHandler(
-            _uow.Object, _people.Object, new OfficeDirectory(_uow.Object), KurinDirectories.Over(_uow.Object), KurinDirectories.TagsOver(_uow.Object), _access.Object, _currentUser.Object, events, TimeProvider.System, _journal.Audit, new AgendaStatusWriter(_uow.Object, _journal.Audit, events));
+            _uow.Object, _access.Object, _currentUser.Object, TimeProvider.System, new AgendaStatusService(_uow.Object, _journal.Audit, events), new AgendaNameService(_uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), null!), new AgendaRosterService(KurinDirectories.Reads(_uow.Object, _people.Object)));
     }
 
     [Fact]
@@ -86,14 +77,14 @@ public class ChangeAgendaTargetStatusHandlerTests
         await _handler.Handle(new ChangeAgendaTargetStatusCommand(_item.AgendaItemKey, _target.AgendaAssignmentKey, AgendaItemStatus.Done, _youth), default);
 
         var entry = _journal.Entries.Should().ContainSingle().Subject;
-        entry.Action.Should().Be(AuditActionNames.Agenda.StatusChanged);
+        entry.Action.Should().Be(JournalActionRules.Agenda.StatusChanged);
         entry.SubjectLabel.Should().Be("Здати вкладку");
         entry.SubjectMemberKey.Should().Be(_youth);
         entry.SubjectMemberName.Should().Be("Марта Мельник");
         entry.SubjectGroupKey.Should().Be(_groupKey);
         entry.Changes.Should().Equal(
-            new AuditChange("status", "Todo", "Done"),
-            new AuditChange("taskStatus", "Todo", "InProgress"));
+            new JournalChangeDto("status", "Todo", "Done"),
+            new JournalChangeDto("taskStatus", "Todo", "InProgress"));
     }
 
     [Fact]
@@ -107,8 +98,8 @@ public class ChangeAgendaTargetStatusHandlerTests
         entry.SubjectLabel.Should().Be("Здати вкладку — Соколи");
         entry.SubjectMemberKey.Should().BeNull();
         entry.Changes.Should().Equal(
-            new AuditChange("status", "Todo", "Done"),
-            new AuditChange("taskStatus", "Todo", "Done"));
+            new JournalChangeDto("status", "Todo", "Done"),
+            new JournalChangeDto("taskStatus", "Todo", "Done"));
     }
 
     [Fact]

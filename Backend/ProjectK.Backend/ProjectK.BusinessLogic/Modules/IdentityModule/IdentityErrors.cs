@@ -1,6 +1,3 @@
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Records.Shared;
-
 namespace ProjectK.BusinessLogic.Modules.IdentityModule;
 
 /// <summary>
@@ -9,7 +6,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule;
 /// codes are shared on purpose: several failures answer with one code so that a caller cannot tell an
 /// unknown address from a wrong password. Keep it that way when adding a case.
 /// </summary>
-public static class IdentityErrors
+internal static class IdentityErrors
 {
     // Sessions and credentials
     /// <summary>The signed-in account is gone; answered through <see cref="AccountMissing{T}"/>.</summary>
@@ -29,9 +26,6 @@ public static class IdentityErrors
     public const string MfaDisableFailed = "MfaDisableFailed";
     public const string MfaResetFailed = "MfaResetFailed";
     public const string CannotResetPrivilegedMfa = "CannotResetPrivilegedMfa";
-
-    /// <summary>A privileged account without a second factor tried to change something.</summary>
-    public const string PrivilegedMfaRequired = "PrivilegedMfaRequired";
 
     // Access checks and kurin scope
     public const string Forbidden = "Forbidden";
@@ -86,8 +80,6 @@ public static class IdentityErrors
     public const string LayoutTooLarge = "LayoutTooLarge";
 
     // Account administration
-    /// <summary>The account role asked for is not one the system knows.</summary>
-    public const string InvalidRole = "InvalidRole";
     public const string AdminRoleNotGranted = "AdminRoleNotGranted";
     public const string AdminRoleNotRevoked = "AdminRoleNotRevoked";
     public const string UserNotDeleted = "UserNotDeleted";
@@ -96,8 +88,8 @@ public static class IdentityErrors
     public const string RestoreFailed = "RestoreFailed";
 
     /// <summary>The account an administrator acts on does not exist.</summary>
-    public static ServiceResult<T> TargetNotFound<T>() =>
-        ServiceResult<T>.Failure(ResultType.NotFound, UserNotFound, "Target user not found.");
+    public static ServiceResult.Failure TargetNotFound() =>
+        ServiceResult.NotFound(UserNotFound, "Target user not found.");
 
     /// <summary>
     /// The signed-in account could not be found. Answers as an expired sign-in rather than a missing
@@ -110,11 +102,11 @@ public static class IdentityErrors
     /// A kept session is gone, spent or belongs to an account that may not sign in. One answer for
     /// all of them, so a session cannot be probed for which it was.
     /// </summary>
-    public static ServiceResult<T> SessionEnded<T>() =>
-        ServiceResult<T>.Failure(ResultType.Unauthorized, Unauthorized, "Authentication is required or the credentials are invalid.");
+    public static ServiceResult.Failure SessionEnded() =>
+        ServiceResult.Unauthorized(Unauthorized, "Authentication is required or the credentials are invalid.");
 
     public const string NotSignedIn = "NotSignedIn";
 
-    public static ServiceResult<T> SignInRequired<T>() =>
-        ServiceResult<T>.Failure(ResultType.Unauthorized, NotSignedIn, "Not signed in.");
+    public static ServiceResult.Failure SignInRequired() =>
+        ServiceResult.Unauthorized(NotSignedIn, "Not signed in.");
 }
