@@ -69,9 +69,16 @@ public class LayoutRules
             }
 
             var name = SourceTree.SourceName(request);
-            var file = $"ProjectK.BusinessLogic/Modules/{match.Groups["module"].Value}/Features/{match.Groups["area"].Value}/{name}.cs";
-            var declared = SourceTree.Exists(file)
-                && Regex.IsMatch(SourceTree.Read(file), $@"\b(class|record|struct)\s+{Regex.Escape(name)}\b");
+            var folder = $"ProjectK.BusinessLogic/Modules/{match.Groups["module"].Value}/Features/{match.Groups["area"].Value}";
+            var file = $"{folder}/{name}.cs";
+            bool Declares(string candidate) => SourceTree.Exists(candidate)
+                && Regex.IsMatch(SourceTree.Read(candidate), $@"\b(class|record|struct)\s+{Regex.Escape(name)}\b");
+
+            // A command keeps its own file; the queries of one concept may share <Concept>Queries.cs in their area.
+            var declared = Declares(file)
+                || (name.EndsWith("Query", StringComparison.Ordinal)
+                    && SourceTree.Files(folder).Any(candidate => candidate.EndsWith("Queries.cs", StringComparison.Ordinal)
+                        && !candidate[(folder.Length + 1)..].Contains('/') && Declares(candidate)));
 
             if (!declared)
             {
@@ -79,7 +86,7 @@ public class LayoutRules
             }
         }
 
-        Baseline.None(offenders, $"Requests that do not have a file of their own name; one request, one file ({Slices}):");
+        Baseline.None(offenders, $"Requests away from their file: a command in the file of its name, a query there or in its area's <Concept>Queries.cs ({Slices}):");
     }
 
     [Fact]

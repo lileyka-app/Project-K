@@ -125,7 +125,7 @@ BusinessLogic/Modules/<M>/
     <M>Errors.cs                  коди помилок модуля
     Features/<Area>/
         <Verb><Thing>Command.cs   запит + валідатор + хендлер
-        Get<Thing>Query.cs        запит + хендлер
+        <Поняття>Queries.cs       квері одного поняття: запит + хендлер кожної
         <Area>Mapping.cs          ToDto / ApplyTo цієї області
     Services/                     …Service: логіка з залежностями для кількох сценаріїв
     Rules/                        …Rules: static-рішення, обчислення, підписи
