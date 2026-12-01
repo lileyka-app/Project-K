@@ -34,45 +34,28 @@ public sealed record UpdateAgendaItemCommand : IRequest<ServiceResult<Unit>>
     public List<AgendaTargetRequest> Targets { get; init; } = [];
 }
 
-internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAgendaItemCommand, ServiceResult<Unit>>
+internal sealed class UpdateAgendaItemCommandHandler(
+    IUnitOfWork uow,
+    IAgendaAccessService access,
+    ICurrentUserContext currentUser,
+    IDomainEventPublisher events,
+    IJournalModule audit,
+    AgendaNameService targetNames,
+    AgendaRosterService roster)
+    : IRequestHandler<UpdateAgendaItemCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IDomainEventPublisher _events;
-    private readonly IJournalModule _audit;
-    private readonly AgendaNameService _targetNames;
-    private readonly AgendaRosterService _roster;
-
-    public UpdateAgendaItemCommandHandler(
-        IUnitOfWork uow,
-        IKurinModule memberships,
-        IAgendaAccessService access,
-        ICurrentUserContext currentUser,
-        IDomainEventPublisher events,
-        IJournalModule audit, AgendaNameService targetNames, AgendaRosterService roster)
-    {
-        _uow = uow;
-        _kurin = memberships;
-        _access = access;
-        _currentUser = currentUser;
-        _events = events;
-        _audit = audit;
-        _targetNames = targetNames;
-        _roster = roster;
-    }
+    private readonly AgendaRosterService _roster = roster;
 
     public async Task<ServiceResult<Unit>> Handle(UpdateAgendaItemCommand request, CancellationToken cancellationToken)
     {
-        var item = await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
+        var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
             return AgendaErrors.NotFound<Unit>();
         }
 
-        var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
-        if (viewer.KurinKey != _currentUser.KurinKey)
+        var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
+        if (viewer.KurinKey != currentUser.KurinKey)
         {
             return AgendaErrors.OtherKurin<Unit>();
         }
@@ -87,7 +70,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
         var existingTargets = item.Assignments.Select(a => (a.TargetType, a.TargetKey)).ToHashSet();
         foreach (var target in request.Targets.Where(t => !existingTargets.Contains((t.TargetType, t.TargetKey))))
         {
-            var decision = await _access.AuthorizeTargetAsync(target, cancellationToken);
+            var decision = await access.AuthorizeTargetAsync(target, cancellationToken);
             if (!decision.IsAllowed)
             {
                 return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaTargetForbidden, decision.Reason);
@@ -143,7 +126,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
 
         await RecordChangesAsync(item, before, targetsBefore, statusBefore, cancellationToken);
 
-        await _uow.SaveChangesAsync(cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
         await PublishChangedAsync(item, viewer.ViewerUserKey ?? Guid.Empty, cancellationToken);
 
@@ -162,7 +145,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
         var changes = AgendaJournalRules.Between(before, AgendaJournalRules.Of(item)).ToList();
         if (!targetsBefore.ToHashSet().SetEquals(targetsAfter))
         {
-            var names = await _targetNames.LoadAsync(item.KurinKey, targetsBefore.Concat(targetsAfter), cancellationToken);
+            var names = await targetNames.LoadAsync(item.KurinKey, targetsBefore.Concat(targetsAfter), cancellationToken);
             changes.AddRange(JournalChangeRules.Of((AgendaJournalRules.Targets, names.Describe(targetsBefore), names.Describe(targetsAfter))));
         }
 
@@ -172,7 +155,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
             return;
         }
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(JournalArea.Agenda, JournalActionRules.Agenda.Changed, item.AgendaItemKey, item.Title, Changes: changes, KurinKey: item.KurinKey),
             cancellationToken);
     }
@@ -197,7 +180,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
             }
             else
             {
-                _uow.AgendaItems.RemoveAssignment(existing);
+                uow.AgendaItems.RemoveAssignment(existing);
                 item.Assignments.Remove(existing);
             }
         }
@@ -213,7 +196,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
                     TargetKey = target.TargetKey,
                     CompletionMode = requestedModes[(target.TargetType, target.TargetKey)]
                 };
-                _uow.AgendaItems.AddAssignment(assignment);
+                uow.AgendaItems.AddAssignment(assignment);
                 item.Assignments.Add(assignment);
             }
         }
@@ -223,7 +206,7 @@ internal sealed class UpdateAgendaItemCommandHandler : IRequestHandler<UpdateAge
     {
         var recipients = await _roster.RecipientsAsync(item, actorUserKey, cancellationToken);
 
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new AgendaItemChanged(
                 item.AgendaItemKey,
                 item.KurinKey,

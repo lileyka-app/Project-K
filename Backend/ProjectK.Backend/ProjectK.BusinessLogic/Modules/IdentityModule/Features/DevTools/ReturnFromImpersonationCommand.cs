@@ -12,50 +12,36 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 /// </summary>
 public sealed record ReturnFromImpersonationCommand(string Ticket, IReadOnlyList<string> RefreshTokens) : IRequest<ServiceResult<LoginUserDto>>;
 
-internal sealed class ReturnFromImpersonationCommandHandler : IRequestHandler<ReturnFromImpersonationCommand, ServiceResult<LoginUserDto>>
+internal sealed class ReturnFromImpersonationCommandHandler(
+    UserManager<AppUser> userManager,
+    IJwtService jwtService,
+    ISessionService refreshTokens,
+    ILoginResponseService loginResponseService,
+    IActivityLogService activityLogger)
+    : IRequestHandler<ReturnFromImpersonationCommand, ServiceResult<LoginUserDto>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IJwtService _jwtService;
-    private readonly ISessionService _refreshTokens;
-    private readonly ILoginResponseService _loginResponseService;
-    private readonly IActivityLogService _activityLogger;
-
-    public ReturnFromImpersonationCommandHandler(
-        UserManager<AppUser> userManager,
-        IJwtService jwtService,
-        ISessionService refreshTokens,
-        ILoginResponseService loginResponseService,
-        IActivityLogService activityLogger)
-    {
-        _userManager = userManager;
-        _jwtService = jwtService;
-        _refreshTokens = refreshTokens;
-        _loginResponseService = loginResponseService;
-        _activityLogger = activityLogger;
-    }
-
     public async Task<ServiceResult<LoginUserDto>> Handle(ReturnFromImpersonationCommand request, CancellationToken cancellationToken)
     {
-        var adminKey = string.IsNullOrWhiteSpace(request.Ticket) ? null : _jwtService.ReadDevReturnTicket(request.Ticket);
+        var adminKey = string.IsNullOrWhiteSpace(request.Ticket) ? null : jwtService.ReadDevReturnTicket(request.Ticket);
         if (adminKey is null)
         {
             return ServiceResult<LoginUserDto>.Failure(ResultType.Unauthorized, IdentityErrors.InvalidTicket, "The return ticket is missing, expired or not one.");
         }
 
-        var admin = await _userManager.FindByIdAsync(adminKey.Value.ToString());
-        if (admin is null || !await _userManager.IsInRoleAsync(admin, SystemRoleRules.Admin))
+        var admin = await userManager.FindByIdAsync(adminKey.Value.ToString());
+        if (admin is null || !await userManager.IsInRoleAsync(admin, SystemRoleRules.Admin))
         {
             return ServiceResult<LoginUserDto>.Failure(ResultType.Forbidden, IdentityErrors.NotAnAdministrator, "The ticket does not belong to an administrator.");
         }
 
         foreach (var token in request.RefreshTokens.Distinct(StringComparer.Ordinal))
         {
-            await _refreshTokens.RevokeAsync(token, cancellationToken);
+            await refreshTokens.RevokeAsync(token, cancellationToken);
         }
 
-        var login = await _loginResponseService.CreateAsync(admin, cancellationToken);
+        var login = await loginResponseService.CreateAsync(admin, cancellationToken);
 
-        _activityLogger.LogAudit(
+        activityLogger.LogAudit(
             action: "Dev.ImpersonateReturn",
             actorUserId: admin.Id,
             reason: "Dev role switcher: back to the administrator.");

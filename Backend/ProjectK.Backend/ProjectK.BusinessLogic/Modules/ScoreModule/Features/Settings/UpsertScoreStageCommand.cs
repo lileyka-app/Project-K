@@ -22,35 +22,26 @@ internal sealed class UpsertScoreStageCommandValidator : AbstractValidator<Upser
     }
 }
 
-internal sealed class UpsertScoreStageCommandHandler : IRequestHandler<UpsertScoreStageCommand, ServiceResult<Guid>>
+internal sealed class UpsertScoreStageCommandHandler(
+    ScoreAccessService access,
+    IUnitOfWork score,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    ScoreHistoryService trail)
+    : IRequestHandler<UpsertScoreStageCommand, ServiceResult<Guid>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly IUnitOfWork _score;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly ScoreHistoryService _trail;
-
-    public UpsertScoreStageCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
-    {
-        _access = access;
-        _score = score;
-        _currentUser = currentUser;
-        _time = time;
-        _trail = trail;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(UpsertScoreStageCommand request, CancellationToken cancellationToken)
     {
-        if (await _access.RefuseSettingsAsync<Guid>(request.KurinKey, cancellationToken) is { } refused)
+        if (await access.RefuseSettingsAsync<Guid>(request.KurinKey, cancellationToken) is { } refused)
         {
             return refused;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         ScoreStage stage;
         if (request.ScoreStageKey is { } key)
         {
-            var found = await _score.ScoreStages.GetByKeyAsync(key, cancellationToken);
+            var found = await score.ScoreStages.GetByKeyAsync(key, cancellationToken);
             if (found is null || found.KurinKey != request.KurinKey)
             {
                 return ScoreErrors.NotFound<Guid>("There is no such stage.");
@@ -61,17 +52,17 @@ internal sealed class UpsertScoreStageCommandHandler : IRequestHandler<UpsertSco
         else
         {
             stage = new ScoreStage { KurinKey = request.KurinKey, CreatedDate = now };
-            _score.ScoreStages.Create(stage, cancellationToken);
+            score.ScoreStages.Create(stage, cancellationToken);
         }
 
         stage.Name = request.Request.Name.Trim();
         stage.FromDate = request.Request.FromDate;
         stage.ToDate = request.Request.ToDate;
         stage.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreEntryRules.Stage, stage.ScoreStageKey, request.ScoreStageKey is null ? ScoreEntryRules.Created : ScoreEntryRules.Updated,
-            new { stage.Name, stage.FromDate, stage.ToDate }, _currentUser.UserId, now);
+        trail.Record(request.KurinKey, ScoreEntryRules.Stage, stage.ScoreStageKey, request.ScoreStageKey is null ? ScoreEntryRules.Created : ScoreEntryRules.Updated,
+            new { stage.Name, stage.FromDate, stage.ToDate }, currentUser.UserId, now);
 
-        await _score.SaveChangesAsync(cancellationToken);
+        await score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Guid>(request.ScoreStageKey is null ? ResultType.Created : ResultType.Success, stage.ScoreStageKey);
     }
 }

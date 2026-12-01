@@ -10,21 +10,14 @@ namespace ProjectK.API.Controllers.ScoreModule;
 [ApiController]
 [Route("api/kurin/{kurinKey:guid}/score/private")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class KvBookController : ControllerBase
+public class KvBookController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KvBookController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
     [ResourceAuthorize(ResourceType.KurinScorePrivate, ResourceAction.Read, "route:kurinKey")]
     [ProducesResponseType(typeof(KvBookDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(Guid kurinKey, [FromQuery] ScorePeriodRequest period)
     {
-        var result = await _mediator.Send(new GetKvBookQuery(kurinKey, period));
+        var result = await mediator.Send(new GetKvBookQuery(kurinKey, period));
         return result.ToActionResult(this);
     }
 
@@ -34,7 +27,7 @@ public class KvBookController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateEntry(Guid kurinKey, [FromBody] UpsertKvBookEntryRequest request)
     {
-        var result = await _mediator.Send(new CreateKvBookEntryCommand(kurinKey, request));
+        var result = await mediator.Send(new CreateKvBookEntryCommand(kurinKey, request));
         return result.ToActionResult(this);
     }
 
@@ -44,7 +37,7 @@ public class KvBookController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateEntry(Guid kurinKey, Guid entryKey, [FromBody] UpsertKvBookEntryRequest request)
     {
-        var result = await _mediator.Send(new UpdateKvBookEntryCommand(kurinKey, entryKey, request));
+        var result = await mediator.Send(new UpdateKvBookEntryCommand(kurinKey, entryKey, request));
         return result.ToActionResult(this);
     }
 
@@ -54,7 +47,7 @@ public class KvBookController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteEntry(Guid kurinKey, Guid entryKey)
     {
-        var result = await _mediator.Send(new DeleteKvBookEntryCommand(kurinKey, entryKey));
+        var result = await mediator.Send(new DeleteKvBookEntryCommand(kurinKey, entryKey));
         return result.ToActionResult(this);
     }
 
@@ -64,7 +57,7 @@ public class KvBookController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateCriterion(Guid kurinKey, [FromBody] UpsertKvBookCriterionRequest request)
     {
-        var result = await _mediator.Send(new UpsertKvBookCriterionCommand(kurinKey, null, request));
+        var result = await mediator.Send(new UpsertKvBookCriterionCommand(kurinKey, null, request));
         return result.ToActionResult(this);
     }
 
@@ -74,7 +67,7 @@ public class KvBookController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateCriterion(Guid kurinKey, Guid criterionKey, [FromBody] UpsertKvBookCriterionRequest request)
     {
-        var result = await _mediator.Send(new UpsertKvBookCriterionCommand(kurinKey, criterionKey, request));
+        var result = await mediator.Send(new UpsertKvBookCriterionCommand(kurinKey, criterionKey, request));
         return result.ToActionResult(this);
     }
 }

@@ -14,19 +14,8 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 /// Writes one move — a whole target or one person's part — and re-derives what it adds up to, so the
 /// target's and the task's stored states never lag behind the part that moved.
 /// </summary>
-internal sealed class AgendaStatusService
+internal sealed class AgendaStatusService(IUnitOfWork uow, IJournalModule audit, IDomainEventPublisher events)
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IJournalModule _audit;
-    private readonly IDomainEventPublisher _events;
-
-    public AgendaStatusService(IUnitOfWork uow, IJournalModule audit, IDomainEventPublisher events)
-    {
-        _uow = uow;
-        _audit = audit;
-        _events = events;
-    }
-
     public void Apply(
         AgendaItem item,
         AgendaAssignmentPartModel part,
@@ -46,7 +35,7 @@ internal sealed class AgendaStatusService
                     AgendaAssignmentKey = assignment.AgendaAssignmentKey,
                     MemberKey = memberKey
                 };
-                _uow.AgendaItems.AddProgress(progress);
+                uow.AgendaItems.AddProgress(progress);
                 // A tracked assignment picks the new row up by fix-up on Add; adding it again would count it twice.
                 if (!assignment.Progress.Contains(progress))
                 {
@@ -93,7 +82,7 @@ internal sealed class AgendaStatusService
             return Task.CompletedTask;
         }
 
-        return _audit.RecordAsync(
+        return audit.RecordAsync(
             new KurinJournalEntryModel(JournalArea.Agenda, JournalActionRules.Agenda.StatusChanged, item.AgendaItemKey, label, memberKey, changes, KurinKey: item.KurinKey),
             cancellationToken);
     }
@@ -106,7 +95,7 @@ internal sealed class AgendaStatusService
             return;
         }
 
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new AgendaItemStatusChanged(
                 item.AgendaItemKey,
                 item.KurinKey,

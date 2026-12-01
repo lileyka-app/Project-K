@@ -16,42 +16,24 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 /// </summary>
 public sealed record DeleteProbeProjectCommand(Guid MemberKey, string ProbeId, Guid ProjectKey) : IRequest<ServiceResult<ThirdProbeDto>>;
 
-internal sealed class DeleteProbeProjectCommandHandler : IRequestHandler<DeleteProbeProjectCommand, ServiceResult<ThirdProbeDto>>
+internal sealed class DeleteProbeProjectCommandHandler(
+    IUnitOfWork unitOfWork,
+    IPhotoService photos,
+    IJournalModule audit,
+    IProbeCatalogService probes,
+    IThirdProbeService reader,
+    ProbeProjectWriteService writes)
+    : IRequestHandler<DeleteProbeProjectCommand, ServiceResult<ThirdProbeDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccessService _access;
-    private readonly IPhotoService _photos;
-    private readonly IJournalModule _audit;
-    private readonly IProbeCatalogService _probes;
-    private readonly IThirdProbeService _reader;
-    private readonly ProbeProjectWriteService _writes;
-
-    public DeleteProbeProjectCommandHandler(
-        IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccessService access,
-        IPhotoService photos,
-        IJournalModule audit,
-        IProbeCatalogService probes,
-        IThirdProbeService reader, ProbeProjectWriteService writes)
-    {
-        _unitOfWork = unitOfWork;
-        _access = access;
-        _photos = photos;
-        _audit = audit;
-        _probes = probes;
-        _reader = reader;
-        _writes = writes;
-    }
-
     public async Task<ServiceResult<ThirdProbeDto>> Handle(DeleteProbeProjectCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await _writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }
 
-        var all = await _unitOfWork.ProbeProjects.GetForMemberProbeAsync(request.MemberKey, probeId, cancellationToken);
+        var all = await unitOfWork.ProbeProjects.GetForMemberProbeAsync(request.MemberKey, probeId, cancellationToken);
         var project = all.FirstOrDefault(p => p.ProbeProjectKey == request.ProjectKey);
         if (project is null)
         {
@@ -59,7 +41,7 @@ internal sealed class DeleteProbeProjectCommandHandler : IRequestHandler<DeleteP
         }
 
         var blobs = project.Images.Select(image => image.BlobName).ToList();
-        _unitOfWork.ProbeProjects.Delete(project, cancellationToken);
+        unitOfWork.ProbeProjects.Delete(project, cancellationToken);
         if (!project.IsSpare
             && all.FirstOrDefault(p => p.IsSpare) is { } spare
             && (!spare.IsShared
@@ -68,23 +50,23 @@ internal sealed class DeleteProbeProjectCommandHandler : IRequestHandler<DeleteP
             spare.IsSpare = false;
         }
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Probe,
                 JournalActionRules.Probe.ProjectRemoved,
                 project.ProbeProjectKey,
-                ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
+                ProgressJournalRules.Probe(probes.GetGroupedProbeById(probeId), probeId),
                 request.MemberKey,
                 JournalChangeRules.Removed(("project", project.Title))),
             cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         foreach (var blob in blobs)
         {
-            await _photos.DeletePhotoAsync(blob, cancellationToken);
+            await photos.DeletePhotoAsync(blob, cancellationToken);
         }
 
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await _reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
+        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
     }
 }

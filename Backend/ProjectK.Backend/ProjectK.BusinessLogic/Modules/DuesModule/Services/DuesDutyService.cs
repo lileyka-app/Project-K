@@ -9,17 +9,8 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// «Справи» from внески: money waiting on a скарбник — transfers the kurin's one has not acknowledged,
 /// and entries in each box, a гурток's or the kurin's own, that nobody has verified.
 /// </summary>
-internal sealed class DuesDutyService
+internal sealed class DuesDutyService(IUnitOfWork dues, IKurinModule kurins)
 {
-    private readonly IUnitOfWork _dues;
-    private readonly IKurinModule _kurin;
-
-    public DuesDutyService(IUnitOfWork dues, IKurinModule kurins)
-    {
-        _dues = dues;
-        _kurin = kurins;
-    }
-
     public async Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default)
     {
         var rights = viewer.Rights;
@@ -30,7 +21,7 @@ internal sealed class DuesDutyService
         }
 
         var duties = new List<PendingDutyModel>();
-        var entries = await _dues.DuesEntries.GetForKurinAsync(viewer.KurinKey, cancellationToken);
+        var entries = await dues.DuesEntries.GetForKurinAsync(viewer.KurinKey, cancellationToken);
 
         if (keepsKurinBox)
         {
@@ -57,7 +48,7 @@ internal sealed class DuesDutyService
             return duties;
         }
 
-        var groupNames = await _kurin.GetGroupNamesAsync(viewer.KurinKey, cancellationToken);
+        var groupNames = await kurins.GetGroupNamesAsync(viewer.KurinKey, cancellationToken);
         duties.AddRange(unverified.Select(group => new PendingDutyModel(
             MyDutyKind.EntriesToVerify,
             group.Count(),

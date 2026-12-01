@@ -9,21 +9,14 @@ using ProjectK.Common.Events.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-internal sealed class AgendaItemStatusChangedEventHandler
+internal sealed class AgendaItemStatusChangedEventHandler(INotificationService notifications)
     : INotificationHandler<DomainEventNotification<AgendaItemStatusChanged>>
 {
-    private readonly INotificationService _notifications;
-
-    public AgendaItemStatusChangedEventHandler(INotificationService notifications)
-    {
-        _notifications = notifications;
-    }
-
     public Task Handle(DomainEventNotification<AgendaItemStatusChanged> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
 
-        return _notifications.NotifyAsync(
+        return notifications.NotifyAsync(
             new NotificationRequest
             {
                 RecipientUserKey = raised.CreatorUserKey,

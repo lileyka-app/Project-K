@@ -15,41 +15,22 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// and a live zone of the caller's own, issued under the account's current security stamp; one deletion
 /// is counted off on the way out, and the zone that has none left ends there and then.
 /// </summary>
-internal sealed class ArchiveService
+internal sealed class ArchiveService(
+    ICurrentUserContext currentUser,
+    IIdentityModule identity,
+    ICurrentMember currentMember,
+    ArchiveDangerZoneStoreService zones,
+    IJwtService jwt,
+    IJournalModule audit,
+    TimeProvider time)
 {
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
     public const int Deletions = 10;
 
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IIdentityModule _identity;
-    private readonly ICurrentMember _currentMember;
-    private readonly ArchiveDangerZoneStoreService _zones;
-    private readonly IJwtService _jwt;
-    private readonly IJournalModule _audit;
-    private readonly TimeProvider _time;
-
-    public ArchiveService(
-        ICurrentUserContext currentUser,
-        IIdentityModule identity,
-        ICurrentMember currentMember,
-        ArchiveDangerZoneStoreService zones,
-        IJwtService jwt,
-        IJournalModule audit,
-        TimeProvider time)
-    {
-        _currentUser = currentUser;
-        _identity = identity;
-        _currentMember = currentMember;
-        _zones = zones;
-        _jwt = jwt;
-        _audit = audit;
-        _time = time;
-    }
-
     /// <summary>A deletion let through: how far the caller reaches and the zone it is counted off.</summary>
     public sealed record Pass(ArchiveScopeModel Reach, ArchiveDangerZoneEntryModel Zone);
 
-    private DateTime Now => _time.GetUtcNow().UtcDateTime;
+    private DateTime Now => time.GetUtcNow().UtcDateTime;
 
     /// <summary>
     /// The journal entry for a zone entered, refused or ended: about the account, in the kurin, with
@@ -64,24 +45,24 @@ internal sealed class ArchiveService
     /// <summary>How far the caller reaches into the kurin's archive for <paramref name="action"/>, or null.</summary>
     public async Task<ArchiveScopeModel?> ReachAsync(Guid kurinKey, ResourceAction action, CancellationToken cancellationToken)
     {
-        if (_currentUser.KurinKey != kurinKey || _currentUser.UserId is not { } userKey)
+        if (currentUser.KurinKey != kurinKey || currentUser.UserId is not { } userKey)
         {
             return null;
         }
 
-        var scope = await _identity.WidestScopeAsync(ResourceType.KurinArchive, action, cancellationToken);
+        var scope = await identity.WidestScopeAsync(ResourceType.KurinArchive, action, cancellationToken);
         if (scope is not (Scope.KurinWide or Scope.OwnGroups))
         {
             return null;
         }
 
-        var self = (await _currentMember.FindAsync(cancellationToken))?.MemberKey;
+        var self = (await currentMember.FindAsync(cancellationToken))?.MemberKey;
         if (scope == Scope.KurinWide)
         {
             return new ArchiveScopeModel(true, new HashSet<Guid>(), self);
         }
 
-        var led = await _identity.GetLedGroupKeysAsync(userKey, kurinKey, cancellationToken);
+        var led = await identity.GetLedGroupKeysAsync(userKey, kurinKey, cancellationToken);
         return led.Count == 0 ? null : new ArchiveScopeModel(false, led.ToHashSet(), self);
     }
 
@@ -89,19 +70,19 @@ internal sealed class ArchiveService
     public (string Ticket, ArchiveDangerZoneEntryModel Entry) OpenZone(Guid userKey, Guid kurinKey, string securityStamp)
     {
         var entry = new ArchiveDangerZoneEntryModel(Guid.NewGuid(), userKey, kurinKey, Now.Add(Lifetime), Deletions);
-        _zones.Open(entry, Now);
-        return (_jwt.GenerateArchiveDangerTicket(userKey, kurinKey, entry.TicketId, securityStamp, entry.ExpiresUtc), entry);
+        zones.Open(entry, Now);
+        return (jwt.GenerateArchiveDangerTicket(userKey, kurinKey, entry.TicketId, securityStamp, entry.ExpiresUtc), entry);
     }
 
     /// <summary>The caller's live zone in this kurin the ticket stands for, or null.</summary>
     public async Task<ArchiveDangerZoneEntryModel?> CheckZoneAsync(string? ticket, Guid kurinKey, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(ticket)
-            || _jwt.ReadArchiveDangerTicket(ticket) is not { } read
-            || read.UserId != _currentUser.UserId
+            || jwt.ReadArchiveDangerTicket(ticket) is not { } read
+            || read.UserId != currentUser.UserId
             || read.KurinKey != kurinKey
-            || _currentUser.KurinKey != kurinKey
-            || _zones.Find(read.TicketId) is not { } entry
+            || currentUser.KurinKey != kurinKey
+            || zones.Find(read.TicketId) is not { } entry
             || entry.UserKey != read.UserId
             || entry.ExpiresUtc <= Now
             || entry.DeletionsLeft <= 0)
@@ -109,14 +90,14 @@ internal sealed class ArchiveService
             return null;
         }
 
-        return await _identity.GetSecurityStampAsync(read.UserId, cancellationToken) == read.SecurityStamp
+        return await identity.GetSecurityStampAsync(read.UserId, cancellationToken) == read.SecurityStamp
             ? entry
             : null;
     }
 
     /// <summary>Ends the caller's zone in the kurin; whether it had run out of time, or null when there was none.</summary>
     public bool? CloseZone(Guid userKey, Guid kurinKey) =>
-        _zones.Close(userKey, kurinKey) is { } closed ? closed.ExpiresUtc <= Now : null;
+        zones.Close(userKey, kurinKey) is { } closed ? closed.ExpiresUtc <= Now : null;
 
     /// <summary>The pass for a deletion, or why there is none.</summary>
     public async Task<(Pass? Pass, ServiceResult<ArchiveDeletionDto>? Refusal)> PassAsync(Guid kurinKey, string? ticket, CancellationToken cancellationToken)
@@ -134,14 +115,14 @@ internal sealed class ArchiveService
     /// <summary>Counts the deletion off; null when the zone closed under the request.</summary>
     public async Task<int?> SpendAsync(Pass pass, Guid kurinKey, CancellationToken cancellationToken)
     {
-        if (_zones.Spend(pass.Zone.TicketId, Now) is not { } left)
+        if (zones.Spend(pass.Zone.TicketId, Now) is not { } left)
         {
             return null;
         }
 
-        if (left == 0 && _currentUser.UserId is { } userKey && CloseZone(userKey, kurinKey) is not null)
+        if (left == 0 && currentUser.UserId is { } userKey && CloseZone(userKey, kurinKey) is not null)
         {
-            await _audit.RecordAsync(
+            await audit.RecordAsync(
                 JournalEntry(JournalActionRules.Archive.DangerZoneEnded, userKey, kurinKey, "reason", "spent"),
                 cancellationToken);
         }

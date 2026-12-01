@@ -21,30 +21,18 @@ internal sealed class SetKurinScopeCommandValidator : AbstractValidator<SetKurin
     }
 }
 
-internal sealed class SetKurinScopeCommandHandler : IRequestHandler<SetKurinScopeCommand, ServiceResult<LoginUserDto>>
+internal sealed class SetKurinScopeCommandHandler(
+    UserManager<AppUser> userManager,
+    IUnitOfWork unitOfWork,
+    ILoginResponseService loginResponseService,
+    IKurinModule memberships)
+    : IRequestHandler<SetKurinScopeCommand, ServiceResult<LoginUserDto>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ILoginResponseService _loginResponseService;
-    private readonly IKurinModule _kurin;
-
-    public SetKurinScopeCommandHandler(
-        UserManager<AppUser> userManager,
-        IUnitOfWork unitOfWork,
-        ILoginResponseService loginResponseService,
-        IKurinModule memberships)
-    {
-        _userManager = userManager;
-        _unitOfWork = unitOfWork;
-        _loginResponseService = loginResponseService;
-        _kurin = memberships;
-    }
-
     public async Task<ServiceResult<LoginUserDto>> Handle(
         SetKurinScopeCommand request,
         CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindSignedInAsync(request.UserKey);
+        var user = await userManager.FindSignedInAsync(request.UserKey);
         if (user is null)
         {
             return IdentityErrors.AccountMissing<LoginUserDto>();
@@ -53,7 +41,7 @@ internal sealed class SetKurinScopeCommandHandler : IRequestHandler<SetKurinScop
         // Switching kurin is no longer an admin's privilege — it is what someone does when they
         // belong to more than one. An admin steps into any kurin, or out of all of them; everyone
         // else may only stand where they actually are, which is what their memberships say.
-        var isAdmin = await _userManager.IsInRoleAsync(user, SystemRoleRules.Admin);
+        var isAdmin = await userManager.IsInRoleAsync(user, SystemRoleRules.Admin);
 
         if (request.KurinKey is null)
         {
@@ -67,7 +55,7 @@ internal sealed class SetKurinScopeCommandHandler : IRequestHandler<SetKurinScop
         }
         else
         {
-            var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey.Value, cancellationToken);
+            var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey.Value, cancellationToken);
             if (kurin is null)
             {
                 return ServiceResult<LoginUserDto>.Failure(
@@ -78,7 +66,7 @@ internal sealed class SetKurinScopeCommandHandler : IRequestHandler<SetKurinScop
 
             if (!isAdmin)
             {
-                var belongsTo = await _kurin.GetKurinKeysForAccountAsync(user.Id, cancellationToken);
+                var belongsTo = await memberships.GetKurinKeysForAccountAsync(user.Id, cancellationToken);
                 if (!belongsTo.Contains(request.KurinKey.Value))
                 {
                     return ServiceResult<LoginUserDto>.Failure(
@@ -90,7 +78,7 @@ internal sealed class SetKurinScopeCommandHandler : IRequestHandler<SetKurinScop
         }
 
         user.ActiveKurinKey = request.KurinKey;
-        var update = await _userManager.UpdateAsync(user);
+        var update = await userManager.UpdateAsync(user);
         if (!update.Succeeded)
         {
             return ServiceResult<LoginUserDto>.Failure(
@@ -99,7 +87,7 @@ internal sealed class SetKurinScopeCommandHandler : IRequestHandler<SetKurinScop
                 "Kurin scope could not be saved.");
         }
 
-        var response = await _loginResponseService.CreateAsync(user, cancellationToken);
+        var response = await loginResponseService.CreateAsync(user, cancellationToken);
         return new ServiceResult<LoginUserDto>(ResultType.Success, response);
     }
 }

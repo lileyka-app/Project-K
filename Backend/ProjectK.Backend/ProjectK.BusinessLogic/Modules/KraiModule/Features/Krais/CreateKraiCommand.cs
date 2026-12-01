@@ -14,21 +14,13 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
 /// </summary>
 public sealed record CreateKraiCommand(string Code, string Name, KraiProfileDocumentDto? Document) : IRequest<ServiceResult<KraiDto>>;
 
-internal sealed class CreateKraiCommandHandler : IRequestHandler<CreateKraiCommand, ServiceResult<KraiDto>>
+internal sealed class CreateKraiCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUser,
+    IBackendCacheService cache,
+    ICatalogKraiNameService catalogNames)
+    : IRequestHandler<CreateKraiCommand, ServiceResult<KraiDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IBackendCacheService _cache;
-    private readonly ICatalogKraiNameService _catalogNames;
-
-    public CreateKraiCommandHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IBackendCacheService cache, ICatalogKraiNameService catalogNames)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
-        _cache = cache;
-        _catalogNames = catalogNames;
-    }
-
     public async Task<ServiceResult<KraiDto>> Handle(CreateKraiCommand request, CancellationToken cancellationToken)
     {
         var code = Krai.NormalizeCode(request.Code) ?? string.Empty;
@@ -42,12 +34,12 @@ internal sealed class CreateKraiCommandHandler : IRequestHandler<CreateKraiComma
             return KraiNameRules.Invalid();
         }
 
-        if (await _unitOfWork.Krais.ExistsAsync(code, cancellationToken))
+        if (await unitOfWork.Krais.ExistsAsync(code, cancellationToken))
         {
             return ServiceResult<KraiDto>.Failure(ResultType.Conflict, KraiErrors.KraiExists, $"Krai '{code}' already exists.");
         }
 
-        if (await KraiNameRules.TakenAsync(_unitOfWork, name, except: null, cancellationToken))
+        if (await KraiNameRules.TakenAsync(unitOfWork, name, except: null, cancellationToken))
         {
             return KraiNameRules.Taken(name);
         }
@@ -70,26 +62,26 @@ internal sealed class CreateKraiCommandHandler : IRequestHandler<CreateKraiComma
 
         var now = DateTime.UtcNow;
         var krai = new Krai { Code = code, Name = name, CreatedAtUtc = now };
-        _unitOfWork.Krais.Add(krai);
-        _unitOfWork.Krais.AddProfileRevision(new KraiProfileRevision
+        unitOfWork.Krais.Add(krai);
+        unitOfWork.Krais.AddProfileRevision(new KraiProfileRevision
         {
             KraiCode = code,
             Revision = 1,
             SchemaVersion = KraiProfileDocumentDto.CurrentSchemaVersion,
             Json = json,
             CreatedAtUtc = now,
-            CreatedByUserKey = _currentUser.UserId,
+            CreatedByUserKey = currentUser.UserId,
             Note = "Початковий профіль"
         });
 
-        if (await _unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
+        if (await unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
             return ServiceResult<KraiDto>.Failure(ResultType.InternalServerError, KraiErrors.NotSaved, "The krai was not saved.");
         }
 
         // A read of this code before it existed may have cached "no such край".
-        _cache.Invalidate(BackendCacheRules.KraiProfileReads);
-        _catalogNames.Name(code, name);
+        cache.Invalidate(BackendCacheRules.KraiProfileReads);
+        catalogNames.Name(code, name);
 
         return new ServiceResult<KraiDto>(ResultType.Success, krai.ToDto(kurinCount: 0));
     }

@@ -23,22 +23,15 @@ internal interface IKurinAccessPolicyService
 /// <see cref="BackendCacheRules.KurinAccessPolicyReads"/>. A document it cannot read gives the
 /// defaults and a warning in the log, never a failed request.
 /// </summary>
-internal sealed class KurinAccessPolicyService : IKurinAccessPolicyService
+internal sealed class KurinAccessPolicyService(
+    IUnitOfWork unitOfWork,
+    IBackendCacheService cache,
+    ILogger<KurinAccessPolicyService> logger)
+    : IKurinAccessPolicyService
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCacheService _cache;
-    private readonly ILogger<KurinAccessPolicyService> _logger;
-
-    public KurinAccessPolicyService(IUnitOfWork unitOfWork, IBackendCacheService cache, ILogger<KurinAccessPolicyService> logger)
-    {
-        _unitOfWork = unitOfWork;
-        _cache = cache;
-        _logger = logger;
-    }
-
     public Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        return _cache.GetOrCreateAsync(
+        return cache.GetOrCreateAsync(
             BackendCacheRules.KurinAccessPolicyReads,
             kurinKey.ToString(),
             token => ReadAsync(kurinKey, token),
@@ -47,14 +40,14 @@ internal sealed class KurinAccessPolicyService : IKurinAccessPolicyService
 
     public void Invalidate()
     {
-        _cache.Invalidate(BackendCacheRules.KurinAccessPolicyReads);
+        cache.Invalidate(BackendCacheRules.KurinAccessPolicyReads);
     }
 
     private async Task<KurinAccessPolicyModel> ReadAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
         return KurinAccessPolicyModel.Read(
             kurin?.AccessPolicy,
-            problem => _logger.LogWarning("Access policy of kurin {KurinKey}: {Problem}", kurinKey, problem));
+            problem => logger.LogWarning("Access policy of kurin {KurinKey}: {Problem}", kurinKey, problem));
     }
 }

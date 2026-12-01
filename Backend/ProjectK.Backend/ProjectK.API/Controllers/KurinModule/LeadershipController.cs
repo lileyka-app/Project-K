@@ -10,15 +10,8 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// </summary>
 [Route("api/leadership")]
 [ApiController]
-public class LeadershipController : ControllerBase
+public class LeadershipController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public LeadershipController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Returns the offices of one kurin or one group.
     /// </summary>
@@ -32,7 +25,7 @@ public class LeadershipController : ControllerBase
     public async Task<IActionResult> GetLeadershipByType(string leadershipType, Guid typeKey, CancellationToken cancellationToken)
     {
         var request = new GetLeadershipByTypeQuery(leadershipType, typeKey);
-        var response = await _mediator.Send(request, cancellationToken);
+        var response = await mediator.Send(request, cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -52,7 +45,7 @@ public class LeadershipController : ControllerBase
     public async Task<IActionResult> GetLeadershipByKey(Guid leadershipKey)
     {
         var request = new GetLeadershipByKeyQuery(leadershipKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -70,7 +63,7 @@ public class LeadershipController : ControllerBase
     public async Task<IActionResult> CreateLeadership([FromBody] UpsertLeadershipRequest dto)
     {
         var request = new UpsertLeadershipCommand(dto);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -84,7 +77,7 @@ public class LeadershipController : ControllerBase
     public async Task<IActionResult> UpdateLeadership(Guid leadershipKey, [FromBody] UpsertLeadershipRequest dto)
     {
         var request = new UpsertLeadershipCommand(dto, leadershipKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -98,7 +91,7 @@ public class LeadershipController : ControllerBase
     public async Task<IActionResult> GetOffices(Guid leadershipKey)
     {
         var request = new GetOfficesQuery(leadershipKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -114,7 +107,7 @@ public class LeadershipController : ControllerBase
     public async Task<IActionResult> GetKurinKvMembers(Guid kurinKey)
     {
         var request = new GetKurinKvMembersQuery(kurinKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 }

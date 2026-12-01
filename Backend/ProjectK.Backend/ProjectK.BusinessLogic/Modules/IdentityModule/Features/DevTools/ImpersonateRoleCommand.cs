@@ -16,47 +16,29 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 /// </summary>
 public sealed record ImpersonateRoleCommand(DevRole Role, Guid? KurinKey) : IRequest<ServiceResult<DevImpersonationDto>>;
 
-internal sealed class ImpersonateRoleCommandHandler : IRequestHandler<ImpersonateRoleCommand, ServiceResult<DevImpersonationDto>>
+internal sealed class ImpersonateRoleCommandHandler(
+    UserManager<AppUser> userManager,
+    IUnitOfWork unitOfWork,
+    DemoSeatService seats,
+    ILoginResponseService loginResponseService,
+    IJwtService jwtService,
+    ICurrentUserContext currentUser,
+    IActivityLogService activityLogger)
+    : IRequestHandler<ImpersonateRoleCommand, ServiceResult<DevImpersonationDto>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly DemoSeatService _seats;
-    private readonly ILoginResponseService _loginResponseService;
-    private readonly IJwtService _jwtService;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IActivityLogService _activityLogger;
-
-    public ImpersonateRoleCommandHandler(
-        UserManager<AppUser> userManager,
-        IUnitOfWork unitOfWork,
-        DemoSeatService seats,
-        ILoginResponseService loginResponseService,
-        IJwtService jwtService,
-        ICurrentUserContext currentUser,
-        IActivityLogService activityLogger)
-    {
-        _userManager = userManager;
-        _unitOfWork = unitOfWork;
-        _seats = seats;
-        _loginResponseService = loginResponseService;
-        _jwtService = jwtService;
-        _currentUser = currentUser;
-        _activityLogger = activityLogger;
-    }
-
     public async Task<ServiceResult<DevImpersonationDto>> Handle(ImpersonateRoleCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.UserId is not { } actorKey || !_currentUser.IsAdmin())
+        if (currentUser.UserId is not { } actorKey || !currentUser.IsAdmin())
         {
             return ServiceResult<DevImpersonationDto>.Failure(ResultType.Forbidden, IdentityErrors.AdminOnly, "Only an administrator can step into another role.");
         }
 
         // The kurin the admin is looking at, else the demo kurin: the tool is for testing a
         // feature quickly, and "the kurin on screen" is what a tester means.
-        var kurinKey = request.KurinKey ?? _currentUser.KurinKey;
+        var kurinKey = request.KurinKey ?? currentUser.KurinKey;
         if (kurinKey is null)
         {
-            var demoKurin = await _unitOfWork.Kurins.GetByNumberAsync(Krai.Ukraine, 1, cancellationToken);
+            var demoKurin = await unitOfWork.Kurins.GetByNumberAsync(Krai.Ukraine, 1, cancellationToken);
             kurinKey = demoKurin?.KurinKey;
         }
 
@@ -65,7 +47,7 @@ internal sealed class ImpersonateRoleCommandHandler : IRequestHandler<Impersonat
             return ServiceResult<DevImpersonationDto>.Failure(ResultType.NotFound, IdentityErrors.NoKurin, "There is no kurin to step into.");
         }
 
-        var target = await _seats
+        var target = await seats
             .FindAsync(request.Role, kurinKey.Value, actorKey, cancellationToken);
         if (target is null)
         {
@@ -77,12 +59,12 @@ internal sealed class ImpersonateRoleCommandHandler : IRequestHandler<Impersonat
 
         // Land them in this kurin even when the person belongs to several.
         target.ActiveKurinKey = kurinKey;
-        await _userManager.UpdateAsync(target);
+        await userManager.UpdateAsync(target);
 
-        var login = await _loginResponseService.CreateAsync(target, cancellationToken);
-        var ticket = _jwtService.GenerateDevReturnTicket(actorKey);
+        var login = await loginResponseService.CreateAsync(target, cancellationToken);
+        var ticket = jwtService.GenerateDevReturnTicket(actorKey);
 
-        _activityLogger.LogAudit(
+        activityLogger.LogAudit(
             action: "Dev.Impersonate",
             actorUserId: actorKey,
             targetUserId: target.Id,

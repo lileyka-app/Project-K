@@ -7,24 +7,15 @@ using ProjectK.Common.Events.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-internal sealed class MemberAwardSubmittedEventHandler
+internal sealed class MemberAwardSubmittedEventHandler(
+    INotificationService notifications,
+    IReviewNotificationRecipientService recipients)
     : INotificationHandler<DomainEventNotification<MemberAwardSubmitted>>
 {
-    private readonly INotificationService _notifications;
-    private readonly IReviewNotificationRecipientService _recipients;
-
-    public MemberAwardSubmittedEventHandler(
-        INotificationService notifications,
-        IReviewNotificationRecipientService recipients)
-    {
-        _notifications = notifications;
-        _recipients = recipients;
-    }
-
     public async Task Handle(DomainEventNotification<MemberAwardSubmitted> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
-        var recipientUserKeys = await _recipients.ResolveAsync(
+        var recipientUserKeys = await recipients.ResolveAsync(
             ReviewSubject.Award,
             raised.KurinKey,
             raised.GroupKey,
@@ -36,7 +27,7 @@ internal sealed class MemberAwardSubmittedEventHandler
             return;
         }
 
-        await _notifications.NotifyManyAsync(
+        await notifications.NotifyManyAsync(
             recipientUserKeys.Select(userKey => new NotificationRequest
             {
                 RecipientUserKey = userKey,

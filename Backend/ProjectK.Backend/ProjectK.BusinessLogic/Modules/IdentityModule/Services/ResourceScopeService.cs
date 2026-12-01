@@ -16,34 +16,21 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// ever refuses, on top of the ordinary check.
 /// </para>
 /// </summary>
-internal sealed class ResourceScopeService
+internal sealed class ResourceScopeService(
+    IResourceScopeRepository scopeRepository,
+    IResourceScopeReadService scopeReader,
+    ICurrentUserContext currentUserContext,
+    IBackendCacheService cache)
 {
-    private readonly IResourceScopeRepository _scopeRepository;
-    private readonly IResourceScopeReadService _scopeReader;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IBackendCacheService _cache;
-
-    public ResourceScopeService(
-        IResourceScopeRepository scopeRepository,
-        IResourceScopeReadService scopeReader,
-        ICurrentUserContext currentUserContext,
-        IBackendCacheService cache)
-    {
-        _scopeRepository = scopeRepository;
-        _scopeReader = scopeReader;
-        _currentUserContext = currentUserContext;
-        _cache = cache;
-    }
-
     /// <summary>True when the resource is the current user's own record.</summary>
     public async Task<bool> IsCallersOwnAsync(ResourceType resourceType, Guid resourceKey, CancellationToken cancellationToken)
     {
-        if (_currentUserContext.UserId is not { } userKey)
+        if (currentUserContext.UserId is not { } userKey)
         {
             return false;
         }
 
-        return await _scopeRepository.GetMemberAccountKeyAsync(resourceType, resourceKey, cancellationToken) == userKey;
+        return await scopeRepository.GetMemberAccountKeyAsync(resourceType, resourceKey, cancellationToken) == userKey;
     }
 
     /// <summary>
@@ -56,13 +43,13 @@ internal sealed class ResourceScopeService
         Guid scopeResourceKey,
         CancellationToken cancellationToken)
     {
-        var currentKurinKey = _currentUserContext.KurinKey;
+        var currentKurinKey = currentUserContext.KurinKey;
         if (currentKurinKey is null)
         {
             return ResourceAccessDecisionModel.Deny("Current user does not have kurin scope claim.");
         }
 
-        var scope = await _scopeRepository.GetScopeAsync(scopeResourceType, scopeResourceKey, currentKurinKey.Value, cancellationToken);
+        var scope = await scopeRepository.GetScopeAsync(scopeResourceType, scopeResourceKey, currentKurinKey.Value, cancellationToken);
         if (scope is null)
         {
             return ResourceAccessDecisionModel.Deny("Resource was not found or has no resolvable scope.");
@@ -110,7 +97,7 @@ internal sealed class ResourceScopeService
 
     private ResourceAccessDecisionModel ValidateOwnership(ResourceScopeModel scope)
     {
-        var currentUserId = _currentUserContext.UserId;
+        var currentUserId = currentUserContext.UserId;
         if (currentUserId is null)
         {
             return ResourceAccessDecisionModel.Deny("Current user id claim is missing.");
@@ -129,7 +116,7 @@ internal sealed class ResourceScopeService
         Guid currentKurinKey,
         CancellationToken cancellationToken)
     {
-        var currentUserId = _currentUserContext.UserId;
+        var currentUserId = currentUserContext.UserId;
         if (currentUserId is null)
         {
             return ResourceAccessDecisionModel.Deny("Current user id claim is missing.");
@@ -141,12 +128,12 @@ internal sealed class ResourceScopeService
             return ResourceAccessDecisionModel.Allow("Own record within group-scoped permission.");
         }
 
-        var ledGroupKeys = await _cache.GetOrCreateAsync(
+        var ledGroupKeys = await cache.GetOrCreateAsync(
             BackendCacheRules.MentorScopeReads,
             $"ledgroups:kurin:{currentKurinKey}",
-            token => _scopeReader.GetLedGroupKeysAsync(currentUserId.Value, currentKurinKey, token),
+            token => scopeReader.GetLedGroupKeysAsync(currentUserId.Value, currentKurinKey, token),
             cancellationToken,
-            CacheScopeContextModel.From(_currentUserContext));
+            CacheScopeContextModel.From(currentUserContext));
 
         if (ledGroupKeys.Count == 0)
         {
@@ -186,7 +173,7 @@ internal sealed class ResourceScopeService
         bool ownerMayChange,
         CancellationToken cancellationToken)
     {
-        if (!await _scopeReader.StandsInSeniorKurinAsync(scopeResourceType, scopeResourceKey, cancellationToken))
+        if (!await scopeReader.StandsInSeniorKurinAsync(scopeResourceType, scopeResourceKey, cancellationToken))
         {
             return null;
         }

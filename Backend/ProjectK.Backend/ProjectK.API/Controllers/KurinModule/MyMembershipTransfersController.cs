@@ -7,21 +7,14 @@ namespace ProjectK.API.Controllers.KurinModule;
 [ApiController]
 [Route("api/me")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class MyMembershipTransfersController : ControllerBase
+public class MyMembershipTransfersController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MyMembershipTransfersController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>Kurins waiting on the person's own answer to their invitation.</summary>
     [HttpGet("invitations")]
     [ProducesResponseType(typeof(IReadOnlyList<MyMembershipTransferDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetInvitations()
     {
-        var result = await _mediator.Send(new GetMyMembershipTransfersQuery());
+        var result = await mediator.Send(new GetMyMembershipTransfersQuery());
         return result.ToActionResult(this);
     }
 
@@ -32,7 +25,7 @@ public class MyMembershipTransfersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> AnswerInvitation(Guid membershipRequestKey, [FromBody] AnswerMembershipTransferRequest request)
     {
-        var result = await _mediator.Send(new AnswerMyMembershipTransferCommand(membershipRequestKey, request.Accept));
+        var result = await mediator.Send(new AnswerMyMembershipTransferCommand(membershipRequestKey, request.Accept));
         return result.ToActionResult(this);
     }
 }

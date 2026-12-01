@@ -31,39 +31,20 @@ public sealed record SetThirdProbeStagesCommand(Guid MemberKey, string ProbeId, 
         DateOnly? ArchivedOn);
 }
 
-internal sealed class SetThirdProbeStagesCommandHandler : IRequestHandler<SetThirdProbeStagesCommand, ServiceResult<ThirdProbeDto>>
+internal sealed class SetThirdProbeStagesCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentMember actors,
+    IJournalModule audit,
+    IProbeCatalogService probes,
+    IThirdProbeService reader,
+    ProbeProjectWriteService writes)
+    : IRequestHandler<SetThirdProbeStagesCommand, ServiceResult<ThirdProbeDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccessService _access;
-    private readonly ICurrentMember _actors;
-    private readonly IJournalModule _audit;
-    private readonly IProbeCatalogService _probes;
-    private readonly IThirdProbeService _reader;
-    private readonly ProbeProjectWriteService _writes;
-
-    public SetThirdProbeStagesCommandHandler(
-        IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccessService access,
-        ICurrentMember actors,
-        IJournalModule audit,
-        IProbeCatalogService probes,
-        IThirdProbeService reader,
-        ProbeProjectWriteService writes)
-    {
-        _unitOfWork = unitOfWork;
-        _access = access;
-        _actors = actors;
-        _audit = audit;
-        _probes = probes;
-        _reader = reader;
-        _writes = writes;
-    }
-
     public async Task<ServiceResult<ThirdProbeDto>> Handle(SetThirdProbeStagesCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
         var memberKey = request.MemberKey;
-        if (await _writes.RefuseAsync<ThirdProbeDto>(
+        if (await writes.RefuseAsync<ThirdProbeDto>(
 memberKey, probeId, cancellationToken, access => access.CanSignAsync(memberKey, cancellationToken))
             is { } refused)
         {
@@ -76,9 +57,9 @@ memberKey, probeId, cancellationToken, access => access.CanSignAsync(memberKey, 
             return ProbeProjectWriteRules.Refuse<ThirdProbeDto>(ProbesAndBadgesErrors.StagesOutOfOrder, message);
         }
 
-        var file = await _writes.GetOrAddFileAsync(memberKey, probeId, cancellationToken);
+        var file = await writes.GetOrAddFileAsync(memberKey, probeId, cancellationToken);
         var before = ThirdProbeService.Stages(file);
-        var actor = await _actors.AuthorAsync(cancellationToken);
+        var actor = await actors.AuthorAsync(cancellationToken);
         file.MotivationLetterOn = stages.MotivationLetterOn;
         file.SelfReflectionOn = stages.SelfReflectionOn;
         file.ApplicationSubmittedOn = stages.ApplicationSubmittedOn;
@@ -91,12 +72,12 @@ memberKey, probeId, cancellationToken, access => access.CanSignAsync(memberKey, 
         file.StagesUpdatedAtUtc = DateTime.UtcNow;
         file.StagesUpdatedByName = actor.Name;
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Probe,
                 JournalActionRules.Probe.StagesChanged,
                 file.ThirdProbeFileKey,
-                ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
+                ProgressJournalRules.Probe(probes.GetGroupedProbeById(probeId), probeId),
                 memberKey,
                 JournalChangeRules.Of(
                     ("motivationLetter", before.MotivationLetterOn, stages.MotivationLetterOn),
@@ -110,8 +91,8 @@ memberKey, probeId, cancellationToken, access => access.CanSignAsync(memberKey, 
                     ("archived", before.ArchivedOn, stages.ArchivedOn))),
             cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await _reader.ReadAsync(memberKey, probeId, cancellationToken));
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(memberKey, probeId, cancellationToken));
     }
 
     /// <summary>

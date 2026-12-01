@@ -21,26 +21,18 @@ internal sealed class SetMyEventResponseCommandValidator : AbstractValidator<Set
     }
 }
 
-internal sealed class SetMyEventResponseCommandHandler : IRequestHandler<SetMyEventResponseCommand, ServiceResult<Unit>>
+internal sealed class SetMyEventResponseCommandHandler(
+    AgendaViewerService scopes,
+    IUnitOfWork unitOfWork,
+    TimeProvider time,
+    IAgendaResponseService rsvps)
+    : IRequestHandler<SetMyEventResponseCommand, ServiceResult<Unit>>
 {
-    private readonly AgendaViewerService _scopes;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly TimeProvider _time;
-    private readonly IAgendaResponseService _rsvps;
-
-    public SetMyEventResponseCommandHandler(AgendaViewerService scopes, IUnitOfWork unitOfWork, TimeProvider time, IAgendaResponseService rsvps)
-    {
-        _scopes = scopes;
-        _unitOfWork = unitOfWork;
-        _time = time;
-        _rsvps = rsvps;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetMyEventResponseCommand request, CancellationToken cancellationToken)
     {
-        var viewers = (await _scopes.GetForCurrentAccountAsync(cancellationToken)).Select(context => context.Viewer).ToList();
-        var outcome = await _rsvps.AnswerAsync(
-            viewers, request.AgendaItemKey, request.OccurrenceStartUtc, request.Status, _time.GetUtcNow().UtcDateTime, cancellationToken);
+        var viewers = (await scopes.GetForCurrentAccountAsync(cancellationToken)).Select(context => context.Viewer).ToList();
+        var outcome = await rsvps.AnswerAsync(
+            viewers, request.AgendaItemKey, request.OccurrenceStartUtc, request.Status, time.GetUtcNow().UtcDateTime, cancellationToken);
 
         switch (outcome)
         {
@@ -52,7 +44,7 @@ internal sealed class SetMyEventResponseCommandHandler : IRequestHandler<SetMyEv
                 return ServiceResult<Unit>.Failure(ResultType.BadRequest, AgendaErrors.AgendaNotOccurrence, "The event has no occurrence starting at that time.");
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 }

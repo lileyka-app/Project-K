@@ -12,50 +12,35 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// The probe edition of some of a kurin's гуртки, with where each youth stands in it and whether the
 /// viewer may switch the гурток. Read for the kurin's settings (every гурток) and for one гурток's page.
 /// </summary>
-internal sealed class ProbeEditionStandingService
+internal sealed class ProbeEditionStandingService(
+    IProbesCatalogService catalog,
+    IProbesAndBadgesModule progress,
+    IMemberModule members,
+    IIdentityModule access,
+    IMembershipService memberships)
 {
-    private readonly IProbesCatalogService _catalog;
-    private readonly IProbesAndBadgesModule _progress;
-    private readonly IMemberModule _members;
-    private readonly IIdentityModule _identity;
-    private readonly IMembershipService _memberships;
-
-    public ProbeEditionStandingService(
-        IProbesCatalogService catalog,
-        IProbesAndBadgesModule progress,
-        IMemberModule members,
-        IIdentityModule access,
-        IMembershipService memberships)
-    {
-        _catalog = catalog;
-        _progress = progress;
-        _members = members;
-        _identity = access;
-        _memberships = memberships;
-    }
-
     /// <summary>The editions the catalogue offers the kurin's край, and <paramref name="groups"/> in name order.</summary>
     public async Task<KurinProbeEditionsDto> ReadAsync(Kurin kurin, IEnumerable<Group> groups, CancellationToken cancellationToken)
     {
-        var editions = OfferedProbeEditionRules.OfferedTo(_catalog, kurin.KraiCode);
+        var editions = OfferedProbeEditionRules.OfferedTo(catalog, kurin.KraiCode);
         var ordered = groups.OrderBy(group => group.Name, StringComparer.CurrentCulture).ToList();
         var shown = ordered.Select(group => group.GroupKey).ToHashSet();
 
-        var youthByGroup = (await _memberships.GetInKurinAsync(kurin.KurinKey, cancellationToken))
+        var youthByGroup = (await memberships.GetInKurinAsync(kurin.KurinKey, cancellationToken))
             .Where(membership => membership.LeftAtUtc is null && membership.Kind == MembershipKind.Youth
                 && membership.GroupKey is { } groupKey && shown.Contains(groupKey))
             .GroupBy(membership => membership.GroupKey!.Value)
             .ToDictionary(group => group.Key, group => group.Select(membership => membership.MemberKey).Distinct().ToList());
         var everyone = youthByGroup.Values.SelectMany(keys => keys).Distinct().ToList();
-        var placed = await _progress.GetMemberProbeEditionsAsync(everyone, cancellationToken);
+        var placed = await progress.GetMemberProbeEditionsAsync(everyone, cancellationToken);
         var names = everyone.Count == 0
             ? new Dictionary<Guid, string>()
-            : (await _members.GetByKeysAsync(everyone, cancellationToken)).ToDictionary(member => member.MemberKey, member => member.FullName);
+            : (await members.GetByKeysAsync(everyone, cancellationToken)).ToDictionary(member => member.MemberKey, member => member.FullName);
 
         var rows = new List<GroupProbeEditionDto>();
         foreach (var group in ordered)
         {
-            var canChange = (await _identity.CheckAccessAsync(
+            var canChange = (await access.CheckAccessAsync(
                 ResourceType.GroupProbeEdition, ResourceAction.Update, group.GroupKey, cancellationToken)).IsAllowed;
             var members = youthByGroup.GetValueOrDefault(group.GroupKey, [])
                 .Select(memberKey => Standing(memberKey, names.GetValueOrDefault(memberKey, string.Empty), placed.GetValueOrDefault(memberKey)))

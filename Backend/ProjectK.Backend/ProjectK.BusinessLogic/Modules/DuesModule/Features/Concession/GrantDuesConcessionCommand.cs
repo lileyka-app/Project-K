@@ -31,46 +31,31 @@ internal sealed class GrantDuesConcessionCommandValidator : AbstractValidator<Gr
     }
 }
 
-internal sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantDuesConcessionCommand, ServiceResult<Guid>>
+internal sealed class GrantDuesConcessionCommandHandler(
+    DuesAccessService access,
+    IUnitOfWork dues,
+    IKurinModule memberships,
+    IKraiModule profiles,
+    ICurrentUserContext currentUser,
+    DuesConcessionGrantService grants)
+    : IRequestHandler<GrantDuesConcessionCommand, ServiceResult<Guid>>
 {
-    private readonly DuesAccessService _access;
-    private readonly IUnitOfWork _dues;
-    private readonly IKurinModule _kurin;
-    private readonly IKraiModule _profiles;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly DuesConcessionGrantService _grants;
-
-    public GrantDuesConcessionCommandHandler(
-        DuesAccessService access,
-        IUnitOfWork dues,
-        IKurinModule memberships,
-        IKraiModule profiles,
-        ICurrentUserContext currentUser, DuesConcessionGrantService grants)
-    {
-        _access = access;
-        _dues = dues;
-        _kurin = memberships;
-        _profiles = profiles;
-        _currentUser = currentUser;
-        _grants = grants;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(GrantDuesConcessionCommand request, CancellationToken cancellationToken)
     {
-        var (group, failure) = await _access.OpenCashBoxAsync<Guid>(request.BoxKey, cancellationToken);
+        var (group, failure) = await access.OpenCashBoxAsync<Guid>(request.BoxKey, cancellationToken);
         if (group is null)
         {
             return failure!;
         }
 
-        var membership = (await _kurin.GetInKurinAsync(group.KurinKey, cancellationToken))
+        var membership = (await memberships.GetInKurinAsync(group.KurinKey, cancellationToken))
             .FirstOrDefault(m => m.MembershipKey == request.MembershipKey);
         if (membership is null || membership.GroupKey != group.GroupKey || membership.LeftAtUtc.HasValue)
         {
             return ServiceResult<Guid>.Failure(ResultType.NotFound, DuesErrors.NotInGroup, "They are not a youth of this гурток.");
         }
 
-        var profile = await _profiles.GetForKurinAsync(group.KurinKey, cancellationToken);
+        var profile = await profiles.GetForKurinAsync(group.KurinKey, cancellationToken);
         var rule = profile?.Dues.Concessions.FirstOrDefault(c => c.Key == request.Request.ConcessionKey.Trim());
         if (rule is null)
         {
@@ -85,7 +70,7 @@ internal sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantD
         }
 
         // The same пільга twice over the same quarters would only hide which one counts.
-        if (await _grants.OverlapsAsync(group.KurinKey, request.MembershipKey, rule.Key, from, to, null, cancellationToken))
+        if (await grants.OverlapsAsync(group.KurinKey, request.MembershipKey, rule.Key, from, to, null, cancellationToken))
         {
             return ServiceResult<Guid>.Failure(ResultType.Conflict, DuesErrors.ConcessionOverlaps, "This пільга already applies in those quarters.");
         }
@@ -102,10 +87,10 @@ internal sealed class GrantDuesConcessionCommandHandler : IRequestHandler<GrantD
             FromQuarter = from,
             ToQuarter = to,
             Reason = TextRules.TrimOrNull(request.Request.Reason),
-            SetByUserKey = _currentUser.UserId
+            SetByUserKey = currentUser.UserId
         };
-        _dues.DuesConcessionGrants.Create(grant, cancellationToken);
-        await _dues.SaveChangesAsync(cancellationToken);
+        dues.DuesConcessionGrants.Create(grant, cancellationToken);
+        await dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Guid>(ResultType.Created, grant.DuesConcessionGrantKey);
     }

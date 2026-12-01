@@ -14,18 +14,13 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// <summary>A kurin's archive rules, for its settings page.</summary>
 public sealed record GetAgendaArchivePolicyQuery(Guid KurinKey) : IRequest<ServiceResult<AgendaArchivePolicyDto>>;
 
-internal sealed class GetAgendaArchivePolicyQueryHandler : IRequestHandler<GetAgendaArchivePolicyQuery, ServiceResult<AgendaArchivePolicyDto>>
+internal sealed class GetAgendaArchivePolicyQueryHandler(
+    IKurinModule kurins)
+    : IRequestHandler<GetAgendaArchivePolicyQuery, ServiceResult<AgendaArchivePolicyDto>>
 {
-    private readonly IKurinModule _kurin;
-
-    public GetAgendaArchivePolicyQueryHandler(IKurinModule kurins)
-    {
-        _kurin = kurins;
-    }
-
     public async Task<ServiceResult<AgendaArchivePolicyDto>> Handle(GetAgendaArchivePolicyQuery request, CancellationToken cancellationToken)
     {
-        var policy = await _kurin.GetTaskArchivePolicyAsync(request.KurinKey, cancellationToken);
+        var policy = await kurins.GetTaskArchivePolicyAsync(request.KurinKey, cancellationToken);
         return policy is null
             ? ServiceResult<AgendaArchivePolicyDto>.Failure(ResultType.NotFound, AgendaErrors.KurinNotFound, "Kurin was not found.")
             : new ServiceResult<AgendaArchivePolicyDto>(ResultType.Success,
@@ -37,41 +32,32 @@ internal sealed class GetAgendaArchivePolicyQueryHandler : IRequestHandler<GetAg
 public sealed record GetAgendaArchiveQuery(Guid KurinKey, string? Search, int Skip, int Take)
     : IRequest<ServiceResult<AgendaArchivePageDto>>;
 
-internal sealed class GetAgendaArchiveQueryHandler : IRequestHandler<GetAgendaArchiveQuery, ServiceResult<AgendaArchivePageDto>>
+internal sealed class GetAgendaArchiveQueryHandler(
+    IUnitOfWork uow,
+    IKurinModule memberships,
+    IAgendaAccessService access,
+    AgendaNameService names,
+    AgendaRosterService roster)
+    : IRequestHandler<GetAgendaArchiveQuery, ServiceResult<AgendaArchivePageDto>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
-    private readonly UserManager<AppUser> _userManager;
-    private readonly AgendaNameService _names;
-    private readonly AgendaRosterService _roster;
-
-    public GetAgendaArchiveQueryHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaAccessService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaRosterService roster)
-    {
-        _uow = uow;
-        _kurin = memberships;
-        _access = access;
-        _userManager = userManager;
-        _names = names;
-        _roster = roster;
-    }
+    private readonly AgendaRosterService _roster = roster;
 
     public async Task<ServiceResult<AgendaArchivePageDto>> Handle(GetAgendaArchiveQuery request, CancellationToken cancellationToken)
     {
-        var policy = await _kurin.GetTaskArchivePolicyAsync(request.KurinKey, cancellationToken);
+        var policy = await memberships.GetTaskArchivePolicyAsync(request.KurinKey, cancellationToken);
         if (policy is null)
         {
             return ServiceResult<AgendaArchivePageDto>.Failure(ResultType.NotFound, AgendaErrors.KurinNotFound, "Kurin was not found.");
         }
 
-        var viewer = await _access.BuildViewerAsync(request.KurinKey, cancellationToken);
-        var items = (await _uow.AgendaItems.GetForViewerAsync(viewer.ToScope(), null, null, onlyDated: false, kind: AgendaItemKind.Task, cancellationToken, archived: true))
+        var viewer = await access.BuildViewerAsync(request.KurinKey, cancellationToken);
+        var items = (await uow.AgendaItems.GetForViewerAsync(viewer.ToScope(), null, null, onlyDated: false, kind: AgendaItemKind.Task, cancellationToken, archived: true))
             .OrderByDescending(item => item.ArchivedAtUtc)
             .ToList();
 
-        var lookups = await _names.LoadAsync(request.KurinKey, items, cancellationToken);
+        var lookups = await names.LoadAsync(request.KurinKey, items, cancellationToken);
         var roster = await _roster.LoadAsync(lookups.MemberGroups, items, cancellationToken);
-        var userNames = await _names.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
+        var userNames = await names.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
 
         var matching = items
             .Select(item => AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, userNames, lookups.TargetLabels, lookups.Categories, roster))
@@ -114,37 +100,24 @@ public sealed record GetAgendaBoardQuery(Guid KurinKey, GetAgendaBoardQuery.Boar
     }
 }
 
-internal sealed class GetAgendaBoardQueryHandler
+internal sealed class GetAgendaBoardQueryHandler(
+    IUnitOfWork uow,
+    IAgendaAccessService access,
+    AgendaNameService names,
+    AgendaRosterService roster)
     : IRequestHandler<GetAgendaBoardQuery, ServiceResult<AgendaBoardDto>>
 {
     private static readonly AgendaItemStatus[] Columns = [AgendaItemStatus.Todo, AgendaItemStatus.InProgress, AgendaItemStatus.Done];
-
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
-    private readonly UserManager<AppUser> _userManager;
-    private readonly AgendaNameService _names;
-    private readonly AgendaRosterService _roster;
-
-    public GetAgendaBoardQueryHandler(IUnitOfWork uow,
-        IKurinModule memberships, IAgendaAccessService access, UserManager<AppUser> userManager, AgendaNameService names, AgendaRosterService roster)
-    {
-        _uow = uow;
-        _kurin = memberships;
-        _access = access;
-        _userManager = userManager;
-        _names = names;
-        _roster = roster;
-    }
+    private readonly AgendaRosterService _roster = roster;
 
     public async Task<ServiceResult<AgendaBoardDto>> Handle(GetAgendaBoardQuery request, CancellationToken cancellationToken)
     {
         var filter = request.Filter ?? new GetAgendaBoardQuery.BoardFilter();
         var take = PagingRules.Take(filter.Take, AgendaBoardPagingRules.MaxTake);
         var skip = PagingRules.Skip(filter.Skip);
-        var viewer = await _access.BuildViewerAsync(request.KurinKey, cancellationToken);
+        var viewer = await access.BuildViewerAsync(request.KurinKey, cancellationToken);
 
-        var items = (await _uow.AgendaItems.GetForViewerAsync(
+        var items = (await uow.AgendaItems.GetForViewerAsync(
             viewer.ToScope(),
             fromUtc: null,
             toUtc: null,
@@ -152,9 +125,9 @@ internal sealed class GetAgendaBoardQueryHandler
             kind: AgendaItemKind.Task,
             cancellationToken)).ToList();
 
-        var lookups = await _names.LoadAsync(request.KurinKey, items, cancellationToken);
+        var lookups = await names.LoadAsync(request.KurinKey, items, cancellationToken);
         var roster = await _roster.LoadAsync(lookups.MemberGroups, items, cancellationToken);
-        var userNames = await _names.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
+        var userNames = await names.ResolveAsync(lookups.CreatorNames, items, cancellationToken);
 
         var all = items
             .Select(item => (Item: item, Response: AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, userNames, lookups.TargetLabels, lookups.Categories, roster)))
@@ -204,19 +177,12 @@ internal sealed class GetAgendaBoardQueryHandler
 public sealed record GetAgendaCategoriesQuery(Guid KurinKey, bool IncludeArchived)
     : IRequest<ServiceResult<IEnumerable<AgendaCategoryDto>>>;
 
-internal sealed class GetAgendaCategoriesQueryHandler
+internal sealed class GetAgendaCategoriesQueryHandler(IUnitOfWork uow)
     : IRequestHandler<GetAgendaCategoriesQuery, ServiceResult<IEnumerable<AgendaCategoryDto>>>
 {
-    private readonly IUnitOfWork _uow;
-
-    public GetAgendaCategoriesQueryHandler(IUnitOfWork uow)
-    {
-        _uow = uow;
-    }
-
     public async Task<ServiceResult<IEnumerable<AgendaCategoryDto>>> Handle(GetAgendaCategoriesQuery request, CancellationToken cancellationToken)
     {
-        var categories = await _uow.AgendaCategories.GetForKurinAsync(request.KurinKey, request.IncludeArchived, cancellationToken);
+        var categories = await uow.AgendaCategories.GetForKurinAsync(request.KurinKey, request.IncludeArchived, cancellationToken);
         var responses = categories.Select(category => category.ToDto()).ToList();
         return new ServiceResult<IEnumerable<AgendaCategoryDto>>(ResultType.Success, responses);
     }

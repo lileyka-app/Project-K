@@ -18,22 +18,14 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Services;
 /// Builds a край's profile: the values in code first, the край's latest saved revision over them.
 /// The values in code are how Lilejka worked before profiles, so an empty profile changes nothing.
 /// </summary>
-internal sealed class KraiProfileService
+internal sealed class KraiProfileService(
+    IUnitOfWork unitOfWork,
+    IBackendCacheService cache,
+    ILogger<KraiProfileService> logger)
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCacheService _cache;
-    private readonly ILogger<KraiProfileService> _logger;
-
-    public KraiProfileService(IUnitOfWork unitOfWork, IBackendCacheService cache, ILogger<KraiProfileService> logger)
-    {
-        _unitOfWork = unitOfWork;
-        _cache = cache;
-        _logger = logger;
-    }
-
     public Task<KraiProfileDto?> GetForKraiAsync(string kraiCode, CancellationToken cancellationToken = default)
     {
-        return _cache.GetOrCreateAsync(
+        return cache.GetOrCreateAsync(
             BackendCacheRules.KraiProfileReads,
             kraiCode,
             token => BuildAsync(kraiCode, token),
@@ -42,7 +34,7 @@ internal sealed class KraiProfileService
 
     public async Task<KraiProfileDto?> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
         if (kurin is null || await GetForKraiAsync(kurin.KraiCode, cancellationToken) is not { } profile)
         {
             return null;
@@ -55,13 +47,13 @@ internal sealed class KraiProfileService
 
     private async Task<KraiProfileDto?> BuildAsync(string kraiCode, CancellationToken cancellationToken)
     {
-        var krai = await _unitOfWork.Krais.GetAsync(kraiCode, cancellationToken);
+        var krai = await unitOfWork.Krais.GetAsync(kraiCode, cancellationToken);
         if (krai is null)
         {
             return null;
         }
 
-        var revision = await _unitOfWork.Krais.GetLatestProfileRevisionAsync(kraiCode, cancellationToken);
+        var revision = await unitOfWork.Krais.GetLatestProfileRevisionAsync(kraiCode, cancellationToken);
         return Resolve(krai, revision, Read(revision));
     }
 
@@ -83,7 +75,7 @@ internal sealed class KraiProfileService
         {
             // A broken profile must not take the kurins of its край down with it; they work on
             // the values in code until an admin saves a good one.
-            _logger.LogError(exception, "Profile revision {Revision} of край {Krai} is not valid JSON; using the defaults.", revision.Revision, revision.KraiCode);
+            logger.LogError(exception, "Profile revision {Revision} of край {Krai} is not valid JSON; using the defaults.", revision.Revision, revision.KraiCode);
             return new KraiProfileDocumentDto();
         }
     }

@@ -6,17 +6,10 @@ namespace ProjectK.BusinessLogic.Behaviors;
 /// returns, and any exception rolls the whole thing back. Requests without the marker
 /// (including all queries) pass straight through with no transaction.
 /// </summary>
-public sealed class TransactionBehavior<TRequest, TResponse>
+public sealed class TransactionBehavior<TRequest, TResponse>(IUnitOfWork unitOfWork)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public TransactionBehavior(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<TResponse> Handle(
         TRequest request,
         RequestHandlerDelegate<TResponse> next,
@@ -27,7 +20,7 @@ public sealed class TransactionBehavior<TRequest, TResponse>
             return await next(cancellationToken);
         }
 
-        await using var transaction = await _unitOfWork.BeginTransactionAsync(cancellationToken);
+        await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken);
 
         try
         {

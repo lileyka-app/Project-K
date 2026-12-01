@@ -8,16 +8,9 @@ namespace ProjectK.BusinessLogic.Shared.Services;
 /// replaced. When delivery has to survive the process, only this class changes — it writes to an
 /// outbox instead, and the handlers become broker subscribers.
 /// </summary>
-public sealed class DomainEventPublisherService : IDomainEventPublisher
+public sealed class DomainEventPublisherService(IPublisher publisher) : IDomainEventPublisher
 {
-    private readonly IPublisher _publisher;
-
-    public DomainEventPublisherService(IPublisher publisher)
-    {
-        _publisher = publisher;
-    }
-
     public Task PublishAsync<TEvent>(TEvent domainEvent, CancellationToken cancellationToken = default)
         where TEvent : IDomainEvent
-        => _publisher.Publish(new DomainEventNotification<TEvent>(domainEvent), cancellationToken);
+        => publisher.Publish(new DomainEventNotification<TEvent>(domainEvent), cancellationToken);
 }

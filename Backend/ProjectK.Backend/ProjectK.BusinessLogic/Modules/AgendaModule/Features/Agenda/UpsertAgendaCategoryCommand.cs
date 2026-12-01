@@ -23,15 +23,10 @@ public sealed record UpsertAgendaCategoryCommand : IRequest<ServiceResult<Agenda
     public bool IsKurinSchedule { get; init; }
 }
 
-internal sealed class UpsertAgendaCategoryCommandHandler : IRequestHandler<UpsertAgendaCategoryCommand, ServiceResult<AgendaCategoryDto>>
+internal sealed class UpsertAgendaCategoryCommandHandler(
+    IUnitOfWork uow)
+    : IRequestHandler<UpsertAgendaCategoryCommand, ServiceResult<AgendaCategoryDto>>
 {
-    private readonly IUnitOfWork _uow;
-
-    public UpsertAgendaCategoryCommandHandler(IUnitOfWork uow)
-    {
-        _uow = uow;
-    }
-
     public async Task<ServiceResult<AgendaCategoryDto>> Handle(UpsertAgendaCategoryCommand request, CancellationToken cancellationToken)
     {
         AgendaCategory category;
@@ -39,11 +34,11 @@ internal sealed class UpsertAgendaCategoryCommandHandler : IRequestHandler<Upser
         if (isNew)
         {
             category = new AgendaCategory { KurinKey = request.KurinKey };
-            _uow.AgendaCategories.Create(category, cancellationToken);
+            uow.AgendaCategories.Create(category, cancellationToken);
         }
         else
         {
-            var existing = await _uow.AgendaCategories.GetByKeyAsync(request.AgendaCategoryKey!.Value, cancellationToken);
+            var existing = await uow.AgendaCategories.GetByKeyAsync(request.AgendaCategoryKey!.Value, cancellationToken);
             if (existing is null)
             {
                 return ServiceResult<AgendaCategoryDto>.Failure(ResultType.NotFound, AgendaErrors.CategoryNotFound, "Event group was not found.");
@@ -55,7 +50,7 @@ internal sealed class UpsertAgendaCategoryCommandHandler : IRequestHandler<Upser
             }
 
             category = existing;
-            _uow.AgendaCategories.Update(category, cancellationToken);
+            uow.AgendaCategories.Update(category, cancellationToken);
         }
 
         category.Name = request.Name.Trim();
@@ -71,7 +66,7 @@ internal sealed class UpsertAgendaCategoryCommandHandler : IRequestHandler<Upser
         category.IsKurinSchedule = request.IsKurinSchedule;
         category.UpdatedDate = DateTime.UtcNow;
 
-        await _uow.SaveChangesAsync(cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<AgendaCategoryDto>(
             isNew ? ResultType.Created : ResultType.Success,

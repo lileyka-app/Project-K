@@ -8,19 +8,11 @@ using ProjectK.Common.Entities.KraiModule;
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Services;
 
 /// <summary>The one way a profile revision is written, so a save, an import and a restore check the same.</summary>
-internal sealed class KraiProfileRevisionService
+internal sealed class KraiProfileRevisionService(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUser,
+    IBackendCacheService cache)
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IBackendCacheService _cache;
-
-    public KraiProfileRevisionService(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, IBackendCacheService cache)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
-        _cache = cache;
-    }
-
     public static KraiProfileDocumentDto TryParse(string? json)
     {
         try
@@ -37,7 +29,7 @@ internal sealed class KraiProfileRevisionService
         string kraiCode, int baseRevision, KraiProfileDocumentDto document, string? note, CancellationToken cancellationToken)
     {
         var code = Krai.NormalizeCode(kraiCode) ?? string.Empty;
-        var krai = await _unitOfWork.Krais.GetAsync(code, cancellationToken);
+        var krai = await unitOfWork.Krais.GetAsync(code, cancellationToken);
         if (krai is null)
         {
             return KraiErrors.NotFound<KraiProfileEditorDto>();
@@ -57,7 +49,7 @@ internal sealed class KraiProfileRevisionService
         }
 
         // Two admins editing at once: the second save would silently undo the first one.
-        var latest = await _unitOfWork.Krais.GetLatestProfileRevisionAsync(code, cancellationToken);
+        var latest = await unitOfWork.Krais.GetLatestProfileRevisionAsync(code, cancellationToken);
         var current = latest?.Revision ?? 0;
         if (baseRevision != current)
         {
@@ -72,17 +64,17 @@ internal sealed class KraiProfileRevisionService
             SchemaVersion = KraiProfileDocumentDto.CurrentSchemaVersion,
             Json = json,
             CreatedAtUtc = DateTime.UtcNow,
-            CreatedByUserKey = _currentUser.UserId,
+            CreatedByUserKey = currentUser.UserId,
             Note = string.IsNullOrEmpty(trimmedNote) ? null : trimmedNote[..Math.Min(trimmedNote.Length, 500)]
         };
-        _unitOfWork.Krais.AddProfileRevision(revision);
+        unitOfWork.Krais.AddProfileRevision(revision);
 
-        if (await _unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
+        if (await unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
             return ServiceResult<KraiProfileEditorDto>.Failure(ResultType.InternalServerError, KraiErrors.NotSaved, "The profile was not saved.");
         }
 
-        _cache.Invalidate(BackendCacheRules.KraiProfileReads);
+        cache.Invalidate(BackendCacheRules.KraiProfileReads);
 
         return new ServiceResult<KraiProfileEditorDto>(ResultType.Success, krai.ToEditorDto(revision.Revision, normalized));
     }

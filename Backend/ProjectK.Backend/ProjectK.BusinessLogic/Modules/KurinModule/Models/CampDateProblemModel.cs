@@ -3,16 +3,13 @@ using ProjectK.Optimization.Scheduling;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Models;
 
-internal class CampDateProblemModel : BaseCampDateProblem
+internal class CampDateProblemModel(
+    DateTime searchStart,
+    DateTime searchEnd,
+    int durationDays,
+    List<PlanningParticipant> participants)
+    : BaseCampDateProblem(searchStart, searchEnd, durationDays)
 {
-    private readonly List<PlanningParticipant> _participants;
-
-    public CampDateProblemModel(DateTime searchStart, DateTime searchEnd, int durationDays, List<PlanningParticipant> participants)
-        : base(searchStart, searchEnd, durationDays)
-    {
-        _participants = participants;
-    }
-
     public override double CalculateFitness(double[] position)
     {
         DateTime proposedStart = PositionToDate(position);
@@ -20,7 +17,7 @@ internal class CampDateProblemModel : BaseCampDateProblem
 
         double totalPenalty = 0;
 
-        foreach (var participant in _participants)
+        foreach (var participant in participants)
         {
             bool isBusy = false;
             foreach (var range in participant.BusyRanges)

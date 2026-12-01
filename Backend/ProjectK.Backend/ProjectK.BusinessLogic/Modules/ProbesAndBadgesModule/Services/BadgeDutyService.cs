@@ -5,17 +5,8 @@ using ProjectK.Common.Models.IdentityModule;
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
 /// <summary>«Справи» from вмілості: those handed in by the youths whose progress the viewer may confirm.</summary>
-internal sealed class BadgeDutyService
+internal sealed class BadgeDutyService(IKurinModule memberships, MemberProgressService progress)
 {
-    private readonly IKurinModule _kurin;
-    private readonly MemberProgressService _progress;
-
-    public BadgeDutyService(IKurinModule memberships, MemberProgressService progress)
-    {
-        _kurin = memberships;
-        _progress = progress;
-    }
-
     public async Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default)
     {
         var rights = viewer.Rights;
@@ -24,11 +15,11 @@ internal sealed class BadgeDutyService
             return [];
         }
 
-        var people = (await _kurin.GetMembersInKurinAsync(viewer.KurinKey, cancellationToken))
+        var people = (await memberships.GetMembersInKurinAsync(viewer.KurinKey, cancellationToken))
             .Where(p => rights.ForGroup(ResourceType.BadgeProgress, ResourceAction.Update, p.GroupKey))
             .Select(p => p.MemberKey)
             .ToList();
-        var count = await _progress.CountSubmittedBadgesAsync(people, cancellationToken);
+        var count = await progress.CountSubmittedBadgesAsync(people, cancellationToken);
         return count > 0 ? [new PendingDutyModel(MyDutyKind.BadgesToReview, count)] : [];
     }
 }

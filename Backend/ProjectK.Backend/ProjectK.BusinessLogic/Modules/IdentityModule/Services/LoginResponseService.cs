@@ -8,27 +8,15 @@ internal interface ILoginResponseService
     Task<LoginUserDto> CreateAsync(AppUser user, CancellationToken cancellationToken);
 }
 
-internal sealed class LoginResponseService : ILoginResponseService
+internal sealed class LoginResponseService(
+    IAccessContextService access,
+    IJwtService jwtService,
+    IMemberModule members,
+    ISessionService refreshTokens,
+    IPermissionService permissions)
+    : ILoginResponseService
 {
-    private readonly IAccessContextService _access;
-    private readonly IJwtService _jwtService;
-    private readonly IMemberModule _members;
-    private readonly ISessionService _refreshTokens;
-    private readonly IPermissionService _permissions;
-
-    public LoginResponseService(
-        IAccessContextService access,
-        IJwtService jwtService,
-        IMemberModule members,
-        ISessionService refreshTokens,
-        IPermissionService permissions)
-    {
-        _access = access;
-        _jwtService = jwtService;
-        _members = members;
-        _refreshTokens = refreshTokens;
-        _permissions = permissions;
-    }
+    private readonly IAccessContextService _access = access;
 
     public async Task<LoginUserDto> CreateAsync(AppUser user, CancellationToken cancellationToken)
     {
@@ -38,17 +26,17 @@ internal sealed class LoginResponseService : ILoginResponseService
 
         var jwt = new JwtResponseDto
         {
-            AccessToken = _jwtService.GenerateAccessToken(user.Id.ToString(), user.Email!, access.Roles, access.KurinKey?.ToString(), user.TwoFactorEnabled),
-            RefreshToken = _jwtService.GenerateRefreshToken()
+            AccessToken = jwtService.GenerateAccessToken(user.Id.ToString(), user.Email!, access.Roles, access.KurinKey?.ToString(), user.TwoFactorEnabled),
+            RefreshToken = jwtService.GenerateRefreshToken()
         };
 
         // Adds a session rather than replacing the account's one token: signing in here must not
         // sign the same person out somewhere else.
-        await _refreshTokens.IssueAsync(user.Id, jwt.RefreshToken.Token, jwt.RefreshToken.Expires, cancellationToken);
+        await refreshTokens.IssueAsync(user.Id, jwt.RefreshToken.Token, jwt.RefreshToken.Expires, cancellationToken);
 
-        var member = await _members.FindByAccountAsync(user.Id, cancellationToken);
+        var member = await members.FindByAccountAsync(user.Id, cancellationToken);
 
-        var snapshot = await _permissions.CreateSnapshotAsync(access, cancellationToken);
+        var snapshot = await permissions.CreateSnapshotAsync(access, cancellationToken);
 
         return new LoginUserDto
         {

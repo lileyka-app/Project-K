@@ -12,17 +12,11 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 /// впорядник would delete it. Found live: a youth removed by an administrator stayed in his гурток's
 /// table as a nameless row, because nothing in the database ties a charge to a membership.
 /// </summary>
-internal sealed class DuesCleanupEventHandler : INotificationHandler<DomainEventNotification<MembershipsRemoved>>
+internal sealed class DuesCleanupEventHandler(
+    IUnitOfWork dues,
+    TimeProvider time)
+    : INotificationHandler<DomainEventNotification<MembershipsRemoved>>
 {
-    private readonly IUnitOfWork _dues;
-    private readonly TimeProvider _time;
-
-    public DuesCleanupEventHandler(IUnitOfWork dues, TimeProvider time)
-    {
-        _dues = dues;
-        _time = time;
-    }
-
     public async Task Handle(DomainEventNotification<MembershipsRemoved> notification, CancellationToken cancellationToken)
     {
         var keys = notification.Event.MembershipKeys;
@@ -31,12 +25,12 @@ internal sealed class DuesCleanupEventHandler : INotificationHandler<DomainEvent
             return;
         }
 
-        await _dues.DuesCharges.DeleteForMembershipsAsync(keys, cancellationToken);
-        await _dues.DuesConcessions.DeleteForMembershipsAsync(keys, cancellationToken);
-        await _dues.DuesConcessionGrants.DeleteForMembershipsAsync(keys, cancellationToken);
+        await dues.DuesCharges.DeleteForMembershipsAsync(keys, cancellationToken);
+        await dues.DuesConcessions.DeleteForMembershipsAsync(keys, cancellationToken);
+        await dues.DuesConcessionGrants.DeleteForMembershipsAsync(keys, cancellationToken);
 
-        var now = _time.GetUtcNow().UtcDateTime;
-        foreach (var entry in await _dues.DuesEntries.GetForMembershipsAsync(keys, cancellationToken))
+        var now = time.GetUtcNow().UtcDateTime;
+        foreach (var entry in await dues.DuesEntries.GetForMembershipsAsync(keys, cancellationToken))
         {
             entry.DeletedAtUtc = now;
             DuesEntryRules.Record(entry, DuesEntryRules.Deleted, actorUserKey: null, now);

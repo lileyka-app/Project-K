@@ -44,17 +44,8 @@ internal interface IAgendaResponseService
 }
 
 /// <inheritdoc />
-internal sealed class AgendaResponseService : IAgendaResponseService
+internal sealed class AgendaResponseService(IUnitOfWork unitOfWork, IKraiModule profiles) : IAgendaResponseService
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IKraiModule _profiles;
-
-    public AgendaResponseService(IUnitOfWork unitOfWork, IKraiModule profiles)
-    {
-        _unitOfWork = unitOfWork;
-        _profiles = profiles;
-    }
-
     public async Task<AgendaResponseOutcome> AnswerAsync(
         IReadOnlyCollection<AgendaViewerContextModel> viewers,
         Guid agendaItemKey,
@@ -63,7 +54,7 @@ internal sealed class AgendaResponseService : IAgendaResponseService
         DateTime nowUtc,
         CancellationToken cancellationToken)
     {
-        var item = await _unitOfWork.AgendaItems.GetByKeyWithAssignmentsAsync(agendaItemKey, cancellationToken);
+        var item = await unitOfWork.AgendaItems.GetByKeyWithAssignmentsAsync(agendaItemKey, cancellationToken);
         if (item is null || item.Kind != AgendaItemKind.Event)
         {
             return AgendaResponseOutcome.NoSuchEvent;
@@ -75,7 +66,7 @@ internal sealed class AgendaResponseService : IAgendaResponseService
             return AgendaResponseOutcome.NotVisible;
         }
 
-        var zone = await _profiles.ForKurinAsync(item.KurinKey, cancellationToken);
+        var zone = await profiles.ForKurinAsync(item.KurinKey, cancellationToken);
         if (!AgendaRecurrenceRules.TryResolveKey(item, occurrenceStartUtc, zone, out var occurrenceKey))
         {
             return AgendaResponseOutcome.NoSuchOccurrence;
@@ -87,10 +78,10 @@ internal sealed class AgendaResponseService : IAgendaResponseService
 
     public async Task UpsertAsync(Guid agendaItemKey, Guid userKey, DateTime? occurrenceKey, AgendaResponseStatus status, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        var existing = await _unitOfWork.AgendaResponses.GetForItemAndUserAsync(agendaItemKey, userKey, occurrenceKey, cancellationToken);
+        var existing = await unitOfWork.AgendaResponses.GetForItemAndUserAsync(agendaItemKey, userKey, occurrenceKey, cancellationToken);
         if (existing is null)
         {
-            _unitOfWork.AgendaResponses.Create(new AgendaResponse
+            unitOfWork.AgendaResponses.Create(new AgendaResponse
             {
                 AgendaItemKey = agendaItemKey,
                 UserKey = userKey,
@@ -106,7 +97,7 @@ internal sealed class AgendaResponseService : IAgendaResponseService
             existing.Status = status;
             existing.RespondedAtUtc = nowUtc;
             existing.UpdatedDate = nowUtc;
-            _unitOfWork.AgendaResponses.Update(existing, cancellationToken);
+            unitOfWork.AgendaResponses.Update(existing, cancellationToken);
         }
     }
 }

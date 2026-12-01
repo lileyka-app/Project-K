@@ -5,12 +5,8 @@ using ProjectK.Common.Enums.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
-public class GroupRepository : BaseEntityRepository<Group>, IGroupRepository
+public class GroupRepository(AppDbContext context) : BaseEntityRepository<Group>(context), IGroupRepository
 {
-    public GroupRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override void Create(Group group, CancellationToken cancellationToken = default)
     {
         Context.Groups.Add(group);
@@ -50,12 +46,10 @@ public class GroupRepository : BaseEntityRepository<Group>, IGroupRepository
     }
 }
 
-public class KurinCardSharingRepository : BaseEntityRepository<KurinCardSharing>, IKurinCardSharingRepository
+public class KurinCardSharingRepository(
+    AppDbContext context)
+    : BaseEntityRepository<KurinCardSharing>(context), IKurinCardSharingRepository
 {
-    public KurinCardSharingRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public Task<KurinCardSharing?> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => Set.FirstOrDefaultAsync(e => e.KurinKey == kurinKey, cancellationToken);
 
@@ -63,12 +57,8 @@ public class KurinCardSharingRepository : BaseEntityRepository<KurinCardSharing>
         => await Set.AsNoTracking().Where(e => kurinKeys.Contains(e.KurinKey)).ToListAsync(cancellationToken);
 }
 
-public class KurinRepository : BaseEntityRepository<Kurin>, IKurinRepository
+public class KurinRepository(AppDbContext context) : BaseEntityRepository<Kurin>(context), IKurinRepository
 {
-    public KurinRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override void Create(Kurin kurin, CancellationToken cancellationToken = default)
     {
         Context.Kurins.Add(kurin);
@@ -124,12 +114,8 @@ public class KurinRepository : BaseEntityRepository<Kurin>, IKurinRepository
     }
 }
 
-public class KurinTagRepository : BaseEntityRepository<KurinTag>, IKurinTagRepository
+public class KurinTagRepository(AppDbContext context) : BaseEntityRepository<KurinTag>(context), IKurinTagRepository
 {
-    public KurinTagRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<KurinTag>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
         await Context.KurinTags
             .Where(t => t.KurinKey == kurinKey)
@@ -219,12 +205,10 @@ public class KurinTagRepository : BaseEntityRepository<KurinTag>, IKurinTagRepos
     public void AddSettings(KurinTagSettings settings) => Context.KurinTagSettings.Add(settings);
 }
 
-public class MembershipTransferRepository : BaseEntityRepository<MembershipTransfer>, IMembershipTransferRepository
+public class MembershipTransferRepository(
+    AppDbContext context)
+    : BaseEntityRepository<MembershipTransfer>(context), IMembershipTransferRepository
 {
-    public MembershipTransferRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public Task<MembershipTransfer?> GetAsync(Guid membershipRequestKey, CancellationToken cancellationToken = default)
         => Set.FirstOrDefaultAsync(r => r.MembershipTransferKey == membershipRequestKey, cancellationToken);
 
@@ -258,12 +242,10 @@ public class MembershipTransferRepository : BaseEntityRepository<MembershipTrans
             .ToListAsync(cancellationToken);
 }
 
-public class PlanningSessionRepository : BaseEntityRepository<PlanningSession>, IPlanningSessionRepository
+public class PlanningSessionRepository(
+    AppDbContext context)
+    : BaseEntityRepository<PlanningSession>(context), IPlanningSessionRepository
 {
-    public PlanningSessionRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override async Task<bool> ExistsAsync(Guid entityKey, CancellationToken cancellationToken = default)
     {
         return await Context.PlanningSessions.AnyAsync(ps => ps.PlanningSessionKey == entityKey, cancellationToken);
@@ -291,12 +273,10 @@ public class PlanningSessionRepository : BaseEntityRepository<PlanningSession>, 
     }
 }
 
-public class UladChangeRepository : BaseEntityRepository<UladChange>, IUladChangeRepository
+public class UladChangeRepository(
+    AppDbContext context)
+    : BaseEntityRepository<UladChange>(context), IUladChangeRepository
 {
-    public UladChangeRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public Task<UladChange?> GetPendingForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => Context.UladChanges
             .FirstOrDefaultAsync(r => r.KurinKey == kurinKey && r.Status == UladChangeStatus.Pending, cancellationToken);

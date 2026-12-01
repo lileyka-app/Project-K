@@ -15,43 +15,29 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.SavedAccount;
 public sealed record GetSavedAccountsQuery(IReadOnlyList<string> SavedTokens, IReadOnlyList<string> ActiveTokens)
     : IRequest<ServiceResult<SavedAccountsModel>>;
 
-internal sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAccountsQuery, ServiceResult<SavedAccountsModel>>
+internal sealed class GetSavedAccountsQueryHandler(
+    ISavedSessionService saved,
+    ISessionService refreshTokens,
+    UserManager<AppUser> userManager,
+    IAccessContextService access,
+    IMemberModule members,
+    IBlobReadLinkService links)
+    : IRequestHandler<GetSavedAccountsQuery, ServiceResult<SavedAccountsModel>>
 {
-    private readonly ISavedSessionService _saved;
-    private readonly ISessionService _refreshTokens;
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IAccessContextService _access;
-    private readonly IMemberModule _members;
-    private readonly IBlobReadLinkService _links;
-
-    public GetSavedAccountsQueryHandler(
-        ISavedSessionService saved,
-        ISessionService refreshTokens,
-        UserManager<AppUser> userManager,
-        IAccessContextService access,
-        IMemberModule members,
-        IBlobReadLinkService links)
-    {
-        _saved = saved;
-        _refreshTokens = refreshTokens;
-        _userManager = userManager;
-        _access = access;
-        _members = members;
-        _links = links;
-    }
+    private readonly IAccessContextService _access = access;
 
     public async Task<ServiceResult<SavedAccountsModel>> Handle(GetSavedAccountsQuery request, CancellationToken cancellationToken)
     {
         var activeUsers = new HashSet<Guid>();
         foreach (var token in request.ActiveTokens.Distinct(StringComparer.Ordinal))
         {
-            if (await _refreshTokens.FindActiveAsync(token, cancellationToken) is { } session)
+            if (await refreshTokens.FindActiveAsync(token, cancellationToken) is { } session)
             {
                 activeUsers.Add(session.UserId);
             }
         }
 
-        var live = await _saved.ReadAsync(request.SavedTokens, cancellationToken);
+        var live = await saved.ReadAsync(request.SavedTokens, cancellationToken);
         var accounts = new List<SavedAccountDto>();
         var listed = new HashSet<Guid>(activeUsers);
 
@@ -63,21 +49,21 @@ internal sealed class GetSavedAccountsQueryHandler : IRequestHandler<GetSavedAcc
             }
 
             // A suspended account keeps its row until the session expires, but it cannot be switched to.
-            var user = await _userManager.FindByIdAsync(userKey.ToString());
+            var user = await userManager.FindByIdAsync(userKey.ToString());
             if (user is null || !user.CanSignIn())
             {
                 continue;
             }
 
             var access = await _access.ResolveAsync(user, cancellationToken);
-            var member = await _members.FindByAccountAsync(user.Id, cancellationToken);
+            var member = await members.FindByAccountAsync(user.Id, cancellationToken);
             accounts.Add(new SavedAccountDto
             {
                 UserKey = user.Id,
                 MemberKey = member?.MemberKey,
                 Email = user.Email ?? string.Empty,
                 FullName = member?.FullName ?? string.Empty,
-                ProfilePhotoUrl = _links.For(member?.ProfilePhotoBlobName),
+                ProfilePhotoUrl = links.For(member?.ProfilePhotoBlobName),
                 IsAdmin = access.IsAdmin,
                 Roles = [.. access.Roles]
             });

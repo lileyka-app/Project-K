@@ -6,20 +6,13 @@ using ProjectK.Common.Models.ProbesAndBadgesModule;
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 
 /// <inheritdoc />
-internal sealed class MemberProgressService
+internal sealed class MemberProgressService(IUnitOfWork unitOfWork)
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public MemberProgressService(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<KurinProgressFactsModel> GetFactsForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var badges = await _unitOfWork.BadgeProgresses.GetByKurinKeyAsync(kurinKey, cancellationToken);
-        var points = await _unitOfWork.ProbePointProgresses.GetSignedByKurinKeyAsync(kurinKey, cancellationToken);
-        var probes = await _unitOfWork.ProbeProgresses.GetByKurinKeyAsync(kurinKey, cancellationToken);
+        var badges = await unitOfWork.BadgeProgresses.GetByKurinKeyAsync(kurinKey, cancellationToken);
+        var points = await unitOfWork.ProbePointProgresses.GetSignedByKurinKeyAsync(kurinKey, cancellationToken);
+        var probes = await unitOfWork.ProbeProgresses.GetByKurinKeyAsync(kurinKey, cancellationToken);
 
         return new KurinProgressFactsModel(
             [.. badges
@@ -42,8 +35,8 @@ internal sealed class MemberProgressService
             return new Dictionary<Guid, MemberProgressDetailModel>();
         }
 
-        var probes = await _unitOfWork.ProbeProgresses.GetByMemberKeysAsync(memberKeys, cancellationToken);
-        var badges = await _unitOfWork.BadgeProgresses.GetByMemberKeysAsync(memberKeys, cancellationToken);
+        var probes = await unitOfWork.ProbeProgresses.GetByMemberKeysAsync(memberKeys, cancellationToken);
+        var badges = await unitOfWork.BadgeProgresses.GetByMemberKeysAsync(memberKeys, cancellationToken);
 
         var probesByMember = probes
             .GroupBy(p => p.MemberKey)
@@ -66,8 +59,8 @@ internal sealed class MemberProgressService
         Guid memberKey,
         CancellationToken cancellationToken = default)
     {
-        var probes = await _unitOfWork.ProbeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken);
-        var badges = await _unitOfWork.BadgeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken);
+        var probes = await unitOfWork.ProbeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken);
+        var badges = await unitOfWork.BadgeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken);
 
         return new MemberProgressDto(
             [.. probes
@@ -91,14 +84,14 @@ internal sealed class MemberProgressService
     public async Task<int> CountSubmittedBadgesAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default)
         => memberKeys.Count == 0
             ? 0
-            : (await _unitOfWork.BadgeProgresses.GetByMemberKeysAsync(memberKeys, cancellationToken)).Count(b => b.Status == BadgeProgressStatus.Submitted);
+            : (await unitOfWork.BadgeProgresses.GetByMemberKeysAsync(memberKeys, cancellationToken)).Count(b => b.Status == BadgeProgressStatus.Submitted);
 
     public async Task<IReadOnlyCollection<string>> GetSignedPointIdsAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default)
-        => [.. (await _unitOfWork.ProbePointProgresses.GetByMemberAndProbeAsync(memberKey, probeId, cancellationToken))
+        => [.. (await unitOfWork.ProbePointProgresses.GetByMemberAndProbeAsync(memberKey, probeId, cancellationToken))
             .Where(p => p.IsSigned)
             .Select(p => p.PointId)];
 
     public async Task<int> CountForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default)
-        => await _unitOfWork.ProbeProgresses.CountByMemberKeyAsync(memberKey, cancellationToken)
-           + await _unitOfWork.BadgeProgresses.CountByMemberKeyAsync(memberKey, cancellationToken);
+        => await unitOfWork.ProbeProgresses.CountByMemberKeyAsync(memberKey, cancellationToken)
+           + await unitOfWork.BadgeProgresses.CountByMemberKeyAsync(memberKey, cancellationToken);
 }

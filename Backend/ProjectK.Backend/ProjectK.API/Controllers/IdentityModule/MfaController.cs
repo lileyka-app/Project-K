@@ -10,15 +10,8 @@ namespace ProjectK.API.Controllers.IdentityModule;
 /// </summary>
 [Route("api/auth")]
 [ApiController]
-public class MfaController : ControllerBase
+public class MfaController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MfaController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Returns the shared secret and QR payload for enrolling an authenticator app.
     /// </summary>
@@ -37,7 +30,7 @@ public class MfaController : ControllerBase
         }
 
         var query = new GetMfaSetupQuery(userKey);
-        var response = await _mediator.Send(query);
+        var response = await mediator.Send(query);
         return response.ToActionResult(this);
     }
 
@@ -61,7 +54,7 @@ public class MfaController : ControllerBase
         }
 
         var command = new EnableMfaCommand(userKey, request.Code);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         if (response.Type == ResultType.Success && response.Data?.Tokens != null)
         {
             RefreshTokenCookie.Set(HttpContext, response.Data.Tokens.RefreshToken);
@@ -84,7 +77,7 @@ public class MfaController : ControllerBase
         }
 
         var command = new GenerateMfaRecoveryCodesCommand(userKey, request.CurrentPassword);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 
@@ -104,10 +97,10 @@ public class MfaController : ControllerBase
     public async Task<IActionResult> VerifyMfaLogin([FromBody] MfaLoginRequest request, [FromQuery] bool addAccount = false)
     {
         var command = new VerifyMfaLoginCommand(request.Email, request.Code, request.RememberMe, request.MfaToken);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         if (response.Type == ResultType.Success && response.Data.Tokens != null)
         {
-            await SavedSessionsCookie.KeepPreviousAsync(HttpContext, _mediator, addAccount, response.Data.UserKey);
+            await SavedSessionsCookie.KeepPreviousAsync(HttpContext, mediator, addAccount, response.Data.UserKey);
             RefreshTokenCookie.Set(HttpContext, response.Data.Tokens.RefreshToken);
         }
         if (response.Type == ResultType.Success && response.Data.MfaTrust is { } trust)
@@ -130,7 +123,7 @@ public class MfaController : ControllerBase
     [ProducesResponseType(typeof(MfaStatusDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMfaStatus()
     {
-        var response = await _mediator.Send(new GetMfaStatusQuery());
+        var response = await mediator.Send(new GetMfaStatusQuery());
         return response.ToActionResult(this);
     }
 }

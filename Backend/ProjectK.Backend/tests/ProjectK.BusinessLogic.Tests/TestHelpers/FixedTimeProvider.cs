@@ -5,11 +5,9 @@ namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 /// expiry, warning windows. Before <see cref="TimeProvider"/> was injected those branches could only
 /// be reached by constructing data relative to the real clock.
 /// </summary>
-public sealed class FixedTimeProvider : TimeProvider
+public sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
 {
-    private DateTimeOffset _utcNow;
-
-    public FixedTimeProvider(DateTimeOffset utcNow) => _utcNow = utcNow;
+    private DateTimeOffset _utcNow = utcNow;
 
     public override DateTimeOffset GetUtcNow() => _utcNow;
 

@@ -24,10 +24,8 @@ using ProjectK.Infrastructure.Persistence.Repositories.ScoreModule;
 
 namespace ProjectK.Infrastructure.Persistence;
 
-public class UnitOfWork : IUnitOfWork
+public class UnitOfWork(AppDbContext context) : IUnitOfWork
 {
-    private readonly AppDbContext _context;
-
     // Repositories are created on first access, since a request touches one or two of them. Plain
     // backing fields, not Lazy<T>: the UoW is scoped per request and used single-threaded, so no
     // synchronisation is needed.
@@ -88,77 +86,72 @@ public class UnitOfWork : IUnitOfWork
     private IKurinJournalRepository? _kurinJournal;
     private IKraiRepository _krais;
 
-    public IKraiRepository Krais => _krais ??= new KraiRepository(_context);
-    public IKurinRepository Kurins => _kurins ??= new KurinRepository(_context);
-    public IUladChangeRepository UladChanges => _uladChanges ??= new UladChangeRepository(_context);
-    public IGroupRepository Groups => _groups ??= new GroupRepository(_context);
-    public IMembershipRepository Memberships => _memberships ??= new MembershipRepository(_context);
-    public IMembershipTransferRepository MembershipTransfers => _membershipTransfers ??= new MembershipTransferRepository(_context);
-    public IMemberCardShareRepository MemberCardShares => _memberCardShares ??= new MemberCardShareRepository(_context);
-    public IKurinCardSharingRepository KurinCardSharing => _kurinCardSharing ??= new KurinCardSharingRepository(_context);
-    public IMemberRepository Members => _members ??= new MemberRepository(_context);
-    public IAppUserRepository Users => _users ??= new AppUserRepository(_context);
-    public ILeadershipRepository Leaderships => _leaderships ??= new LeadershipRepository(_context);
-    public IKurinArchiveRepository Archive => _archive ??= new KurinArchiveRepository(_context);
-    public IPlanningSessionRepository PlanningSessions => _planningSessions ??= new PlanningSessionRepository(_context);
-    public IAgendaItemRepository AgendaItems => _agendaItems ??= new AgendaItemRepository(_context);
-    public IAgendaCategoryRepository AgendaCategories => _agendaCategories ??= new AgendaCategoryRepository(_context);
-    public IKurinTagRepository KurinTags => _kurinTags ??= new KurinTagRepository(_context);
-    public IAgendaResponseRepository AgendaResponses => _agendaResponses ??= new AgendaResponseRepository(_context);
-    public IBadgeProgressRepository BadgeProgresses => _badgeProgresses ??= new BadgeProgressRepository(_context);
-    public IProbeProgressRepository ProbeProgresses => _probeProgresses ??= new ProbeProgressRepository(_context);
-    public IProbePointProgressRepository ProbePointProgresses => _probePointProgresses ??= new ProbePointProgressRepository(_context);
-    public IProbeProjectRepository ProbeProjects => _probeProjects ??= new ProbeProjectRepository(_context);
-    public IMentorAssignmentRepository MentorAssignments => _mentorAssignments ??= new MentorAssignmentRepository(_context);
-    public IMemberWarningRepository MemberWarnings => _memberWarnings ??= new MemberWarningRepository(_context);
-    public IMemberAwardRepository MemberAwards => _memberAwards ??= new MemberAwardRepository(_context);
-    public IMemberLifeEntryRepository MemberLifeEntries => _memberLifeEntries ??= new MemberLifeEntryRepository(_context);
-    public IWaitlistRepository WaitlistEntries => _waitlistEntries ??= new WaitlistRepository(_context);
-    public IAccountInvitationRepository AccountInvitations => _accountInvitations ??= new AccountInvitationRepository(_context);
-    public IAppNotificationRepository AppNotifications => _appNotifications ??= new AppNotificationRepository(_context);
-    public IWebPushSubscriptionRepository WebPushSubscriptions => _webPushSubscriptions ??= new WebPushSubscriptionRepository(_context);
-    public ISystemSettingRepository SystemSettings => _systemSettings ??= new SystemSettingRepository(_context);
-    public IUserTileLayoutRepository UserTileLayouts => _userTileLayouts ??= new UserTileLayoutRepository(_context);
-    public IDismissedDutyRepository DismissedDuties => _dismissedDuties ??= new DismissedDutyRepository(_context);
-    public IKurinDuesRateRepository KurinDuesRates => _kurinDuesRates ??= new KurinDuesRateRepository(_context);
-    public IGroupDuesRateRepository GroupDuesRates => _groupDuesRates ??= new GroupDuesRateRepository(_context);
-    public IDuesConcessionRepository DuesConcessions => _duesConcessions ??= new DuesConcessionRepository(_context);
-    public IDuesConcessionGrantRepository DuesConcessionGrants => _duesConcessionGrants ??= new DuesConcessionGrantRepository(_context);
-    public IDuesChargeRepository DuesCharges => _duesCharges ??= new DuesChargeRepository(_context);
-    public IDuesEntryRepository DuesEntries => _duesEntries ??= new DuesEntryRepository(_context);
-    public IKurinDuesSettingsRepository KurinDuesSettings => _kurinDuesSettings ??= new KurinDuesSettingsRepository(_context);
-    public IKurinScoreSettingsRepository KurinScoreSettings => _kurinScoreSettings ??= new KurinScoreSettingsRepository(_context);
-    public IScoreRuleRepository ScoreRules => _scoreRules ??= new ScoreRuleRepository(_context);
-    public IScoreAttendanceRateRepository ScoreAttendanceRates => _scoreAttendanceRates ??= new ScoreAttendanceRateRepository(_context);
-    public IScoreItemRepository ScoreItems => _scoreItems ??= new ScoreItemRepository(_context);
-    public IScoreStageRepository ScoreStages => _scoreStages ??= new ScoreStageRepository(_context);
-    public IScoreAttendanceRepository ScoreAttendances => _scoreAttendances ??= new ScoreAttendanceRepository(_context);
-    public IScoreNotHeldOccurrenceRepository ScoreNotHeldOccurrences => _scoreNotHeldOccurrences ??= new ScoreNotHeldOccurrenceRepository(_context);
-    public IScoreEntryRepository ScoreEntries => _scoreEntries ??= new ScoreEntryRepository(_context);
-    public IScoreGroupMoveRepository ScoreGroupMoves => _scoreGroupMoves ??= new ScoreGroupMoveRepository(_context);
-    public IScoreHistoryRepository ScoreHistory => _scoreHistory ??= new ScoreHistoryRepository(_context);
-    public IKvBookCriterionRepository KvBookCriteria => _kvBookCriteria ??= new KvBookCriterionRepository(_context);
-    public IKvBookEntryRepository KvBookEntries => _kvBookEntries ??= new KvBookEntryRepository(_context);
-    public IResourceScopeRepository ResourceScopes => _resourceScopes ??= new ResourceScopeRepository(_context);
-    public IKurinReportRepository KurinReports => _kurinReports ??= new KurinReportRepository(_context);
-    public IKurinJournalEntryRepository KurinJournalEntries => _kurinJournalEntries ??= new KurinJournalEntryRepository(_context);
-    public IKurinJournalRepository KurinJournal => _kurinJournal ??= new KurinJournalRepository(_context);
-
-    public UnitOfWork(AppDbContext context)
-    {
-        _context = context;
-    }
+    public IKraiRepository Krais => _krais ??= new KraiRepository(context);
+    public IKurinRepository Kurins => _kurins ??= new KurinRepository(context);
+    public IUladChangeRepository UladChanges => _uladChanges ??= new UladChangeRepository(context);
+    public IGroupRepository Groups => _groups ??= new GroupRepository(context);
+    public IMembershipRepository Memberships => _memberships ??= new MembershipRepository(context);
+    public IMembershipTransferRepository MembershipTransfers => _membershipTransfers ??= new MembershipTransferRepository(context);
+    public IMemberCardShareRepository MemberCardShares => _memberCardShares ??= new MemberCardShareRepository(context);
+    public IKurinCardSharingRepository KurinCardSharing => _kurinCardSharing ??= new KurinCardSharingRepository(context);
+    public IMemberRepository Members => _members ??= new MemberRepository(context);
+    public IAppUserRepository Users => _users ??= new AppUserRepository(context);
+    public ILeadershipRepository Leaderships => _leaderships ??= new LeadershipRepository(context);
+    public IKurinArchiveRepository Archive => _archive ??= new KurinArchiveRepository(context);
+    public IPlanningSessionRepository PlanningSessions => _planningSessions ??= new PlanningSessionRepository(context);
+    public IAgendaItemRepository AgendaItems => _agendaItems ??= new AgendaItemRepository(context);
+    public IAgendaCategoryRepository AgendaCategories => _agendaCategories ??= new AgendaCategoryRepository(context);
+    public IKurinTagRepository KurinTags => _kurinTags ??= new KurinTagRepository(context);
+    public IAgendaResponseRepository AgendaResponses => _agendaResponses ??= new AgendaResponseRepository(context);
+    public IBadgeProgressRepository BadgeProgresses => _badgeProgresses ??= new BadgeProgressRepository(context);
+    public IProbeProgressRepository ProbeProgresses => _probeProgresses ??= new ProbeProgressRepository(context);
+    public IProbePointProgressRepository ProbePointProgresses => _probePointProgresses ??= new ProbePointProgressRepository(context);
+    public IProbeProjectRepository ProbeProjects => _probeProjects ??= new ProbeProjectRepository(context);
+    public IMentorAssignmentRepository MentorAssignments => _mentorAssignments ??= new MentorAssignmentRepository(context);
+    public IMemberWarningRepository MemberWarnings => _memberWarnings ??= new MemberWarningRepository(context);
+    public IMemberAwardRepository MemberAwards => _memberAwards ??= new MemberAwardRepository(context);
+    public IMemberLifeEntryRepository MemberLifeEntries => _memberLifeEntries ??= new MemberLifeEntryRepository(context);
+    public IWaitlistRepository WaitlistEntries => _waitlistEntries ??= new WaitlistRepository(context);
+    public IAccountInvitationRepository AccountInvitations => _accountInvitations ??= new AccountInvitationRepository(context);
+    public IAppNotificationRepository AppNotifications => _appNotifications ??= new AppNotificationRepository(context);
+    public IWebPushSubscriptionRepository WebPushSubscriptions => _webPushSubscriptions ??= new WebPushSubscriptionRepository(context);
+    public ISystemSettingRepository SystemSettings => _systemSettings ??= new SystemSettingRepository(context);
+    public IUserTileLayoutRepository UserTileLayouts => _userTileLayouts ??= new UserTileLayoutRepository(context);
+    public IDismissedDutyRepository DismissedDuties => _dismissedDuties ??= new DismissedDutyRepository(context);
+    public IKurinDuesRateRepository KurinDuesRates => _kurinDuesRates ??= new KurinDuesRateRepository(context);
+    public IGroupDuesRateRepository GroupDuesRates => _groupDuesRates ??= new GroupDuesRateRepository(context);
+    public IDuesConcessionRepository DuesConcessions => _duesConcessions ??= new DuesConcessionRepository(context);
+    public IDuesConcessionGrantRepository DuesConcessionGrants => _duesConcessionGrants ??= new DuesConcessionGrantRepository(context);
+    public IDuesChargeRepository DuesCharges => _duesCharges ??= new DuesChargeRepository(context);
+    public IDuesEntryRepository DuesEntries => _duesEntries ??= new DuesEntryRepository(context);
+    public IKurinDuesSettingsRepository KurinDuesSettings => _kurinDuesSettings ??= new KurinDuesSettingsRepository(context);
+    public IKurinScoreSettingsRepository KurinScoreSettings => _kurinScoreSettings ??= new KurinScoreSettingsRepository(context);
+    public IScoreRuleRepository ScoreRules => _scoreRules ??= new ScoreRuleRepository(context);
+    public IScoreAttendanceRateRepository ScoreAttendanceRates => _scoreAttendanceRates ??= new ScoreAttendanceRateRepository(context);
+    public IScoreItemRepository ScoreItems => _scoreItems ??= new ScoreItemRepository(context);
+    public IScoreStageRepository ScoreStages => _scoreStages ??= new ScoreStageRepository(context);
+    public IScoreAttendanceRepository ScoreAttendances => _scoreAttendances ??= new ScoreAttendanceRepository(context);
+    public IScoreNotHeldOccurrenceRepository ScoreNotHeldOccurrences => _scoreNotHeldOccurrences ??= new ScoreNotHeldOccurrenceRepository(context);
+    public IScoreEntryRepository ScoreEntries => _scoreEntries ??= new ScoreEntryRepository(context);
+    public IScoreGroupMoveRepository ScoreGroupMoves => _scoreGroupMoves ??= new ScoreGroupMoveRepository(context);
+    public IScoreHistoryRepository ScoreHistory => _scoreHistory ??= new ScoreHistoryRepository(context);
+    public IKvBookCriterionRepository KvBookCriteria => _kvBookCriteria ??= new KvBookCriterionRepository(context);
+    public IKvBookEntryRepository KvBookEntries => _kvBookEntries ??= new KvBookEntryRepository(context);
+    public IResourceScopeRepository ResourceScopes => _resourceScopes ??= new ResourceScopeRepository(context);
+    public IKurinReportRepository KurinReports => _kurinReports ??= new KurinReportRepository(context);
+    public IKurinJournalEntryRepository KurinJournalEntries => _kurinJournalEntries ??= new KurinJournalEntryRepository(context);
+    public IKurinJournalRepository KurinJournal => _kurinJournal ??= new KurinJournalRepository(context);
 
     public async Task<int> SaveChangesAsync(CancellationToken token = default)
     {
         try
         {
-            return await _context.SaveChangesAsync(token);
+            return await context.SaveChangesAsync(token);
         }
         catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 2601 or 2627 })
         {
             // The whole save rolled back; rows it tried to add must not ride along on the next save.
-            foreach (var added in _context.ChangeTracker.Entries().Where(e => e.State == EntityState.Added).ToList())
+            foreach (var added in context.ChangeTracker.Entries().Where(e => e.State == EntityState.Added).ToList())
             {
                 added.State = EntityState.Detached;
             }
@@ -173,6 +166,6 @@ public class UnitOfWork : IUnitOfWork
 
     public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken token = default)
     {
-        return new UnitOfWorkTransactionService(await _context.Database.BeginTransactionAsync(token));
+        return new UnitOfWorkTransactionService(await context.Database.BeginTransactionAsync(token));
     }
 }

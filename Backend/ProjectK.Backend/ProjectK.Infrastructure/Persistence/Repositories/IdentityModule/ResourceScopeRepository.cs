@@ -7,15 +7,8 @@ using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
 
-public class ResourceScopeRepository : IResourceScopeRepository
+public class ResourceScopeRepository(AppDbContext context) : IResourceScopeRepository
 {
-    private readonly AppDbContext _context;
-
-    public ResourceScopeRepository(AppDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task<ResourceScopeModel?> GetScopeAsync(
         ResourceType resourceType,
         Guid resourceKey,
@@ -37,43 +30,43 @@ public class ResourceScopeRepository : IResourceScopeRepository
             ResourceType.KurinJournal => await GetJournalScopeAsync(resourceKey, cancellationToken),
 
             // A tag is the kurin's; addressed by its own key when an agenda item is aimed at it.
-            ResourceType.MemberTag => await _context.KurinTags
+            ResourceType.MemberTag => await context.KurinTags
                 .Where(t => t.KurinTagKey == resourceKey)
                 .Select(t => new ResourceScopeModel(t.KurinKey, null, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
-            ResourceType.Group => await _context.Groups
+            ResourceType.Group => await context.Groups
                 .Where(g => g.GroupKey == resourceKey)
                 .Select(g => new ResourceScopeModel(g.KurinKey, g.GroupKey, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
-            ResourceType.Kurin => await _context.Kurins
+            ResourceType.Kurin => await context.Kurins
                 .Where(k => k.KurinKey == resourceKey)
                 .Select(k => new ResourceScopeModel(k.KurinKey, null, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
             // A box is addressed by what owns it: a гурток's by the гурток, the kurin's by the kurin.
-            ResourceType.GroupDues => await _context.Groups
+            ResourceType.GroupDues => await context.Groups
                 .Where(g => g.GroupKey == resourceKey)
                 .Select(g => new ResourceScopeModel(g.KurinKey, g.GroupKey, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
-            ResourceType.GroupScore or ResourceType.GroupProbeEdition => await _context.Groups
+            ResourceType.GroupScore or ResourceType.GroupProbeEdition => await context.Groups
                 .Where(g => g.GroupKey == resourceKey)
                 .Select(g => new ResourceScopeModel(g.KurinKey, g.GroupKey, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
-            ResourceType.KurinScore or ResourceType.KurinScorePrivate or ResourceType.KurinSettings => await _context.Kurins
+            ResourceType.KurinScore or ResourceType.KurinScorePrivate or ResourceType.KurinSettings => await context.Kurins
                 .Where(k => k.KurinKey == resourceKey)
                 .Select(k => new ResourceScopeModel(k.KurinKey, null, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
-            ResourceType.KurinDues => await _context.Kurins
+            ResourceType.KurinDues => await context.Kurins
                 .Where(k => k.KurinKey == resourceKey)
                 .Select(k => new ResourceScopeModel(k.KurinKey, null, null))
                 .FirstOrDefaultAsync(cancellationToken),
 
-            ResourceType.PlanningSession => await _context.PlanningSessions
+            ResourceType.PlanningSession => await context.PlanningSessions
                 .Where(p => p.PlanningSessionKey == resourceKey)
                 .Select(p => new ResourceScopeModel(p.KurinKey, null, p.CreatedByUserKey))
                 .FirstOrDefaultAsync(cancellationToken),
@@ -85,14 +78,14 @@ public class ResourceScopeRepository : IResourceScopeRepository
             // Progress belongs to a person; the rules about it are the rules about them, so it
             // resolves through the same membership.
             ResourceType.ProbeProgress => await ProgressScopeAsync(
-                _context.ProbeProgresses
+                context.ProbeProgresses
                     .Where(p => p.ProbeProgressKey == resourceKey)
                     .Select(p => p.MemberKey),
                 inKurinKey,
                 cancellationToken),
 
             ResourceType.BadgeProgress => await ProgressScopeAsync(
-                _context.BadgeProgresses
+                context.BadgeProgresses
                     .Where(b => b.BadgeProgressKey == resourceKey)
                     .Select(b => b.MemberKey),
                 inKurinKey,
@@ -113,9 +106,9 @@ public class ResourceScopeRepository : IResourceScopeRepository
         }
 
         return await (
-                from membership in _context.Memberships
+                from membership in context.Memberships
                 where membership.MemberKey == memberKey && membership.LeftAtUtc == null
-                join branch in _context.Set<UladNumber>() on membership.KurinKey equals branch.KurinKey
+                join branch in context.Set<UladNumber>() on membership.KurinKey equals branch.KurinKey
                 select new MembershipUladRowModel(membership.Kind, branch.Branch))
             .ToListAsync(cancellationToken);
     }
@@ -132,7 +125,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
 
         // From the memberships, closed ones included, like every other access answer: a person
         // released from their last kurin still has the rows that say whose account they were.
-        return await _context.Memberships
+        return await context.Memberships
             .Where(ms => ms.MemberKey == memberKey && ms.UserKey != null)
             .Select(ms => ms.UserKey)
             .FirstOrDefaultAsync(cancellationToken);
@@ -146,11 +139,11 @@ public class ResourceScopeRepository : IResourceScopeRepository
             ResourceType.Member or ResourceType.MemberContacts or ResourceType.MemberBirthDate
                 or ResourceType.MemberBirthday or ResourceType.MemberAddress or ResourceType.MemberParents
                 or ResourceType.MemberExtras => resourceKey,
-            ResourceType.ProbeProgress => await _context.ProbeProgresses
+            ResourceType.ProbeProgress => await context.ProbeProgresses
                 .Where(p => p.ProbeProgressKey == resourceKey)
                 .Select(p => (Guid?)p.MemberKey)
                 .FirstOrDefaultAsync(cancellationToken),
-            ResourceType.BadgeProgress => await _context.BadgeProgresses
+            ResourceType.BadgeProgress => await context.BadgeProgresses
                 .Where(b => b.BadgeProgressKey == resourceKey)
                 .Select(b => (Guid?)b.MemberKey)
                 .FirstOrDefaultAsync(cancellationToken),
@@ -162,7 +155,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
         Guid memberKey,
         Guid inKurinKey,
         CancellationToken cancellationToken)
-        => _context.Memberships
+        => context.Memberships
             .Where(ms => ms.MemberKey == memberKey
                          && ms.KurinKey == inKurinKey
                          && ms.LeftAtUtc == null)
@@ -185,15 +178,15 @@ public class ResourceScopeRepository : IResourceScopeRepository
         Guid kurinKey,
         CancellationToken cancellationToken = default)
     {
-        var officeGroups = await _context.Offices
+        var officeGroups = await context.Offices
             .Where(h => h.EndDate == null)
             .Join(
-                _context.Leaderships.Where(l => l.Type == LeadershipType.Group && l.GroupKey != null),
+                context.Leaderships.Where(l => l.Type == LeadershipType.Group && l.GroupKey != null),
                 h => h.LeadershipKey,
                 l => l.LeadershipKey,
                 (h, l) => new { h.MemberKey, GroupKey = l.GroupKey!.Value })
             .Join(
-                _context.Memberships.Where(ms => ms.UserKey == userKey
+                context.Memberships.Where(ms => ms.UserKey == userKey
                                                  && ms.KurinKey == kurinKey
                                                  && ms.LeftAtUtc == null),
                 x => x.MemberKey,
@@ -201,12 +194,12 @@ public class ResourceScopeRepository : IResourceScopeRepository
                 (x, ms) => x.GroupKey)
             .ToListAsync(cancellationToken);
 
-        var assigned = await _context.MentorAssignments
+        var assigned = await context.MentorAssignments
             .Where(a => a.MentorUserKey == userKey && a.RevokedAtUtc == null)
             .Select(a => a.GroupKey)
             .ToListAsync(cancellationToken);
 
-        var ownGroupKey = await _context.Memberships
+        var ownGroupKey = await context.Memberships
             .Where(ms => ms.KurinKey == kurinKey
                          && ms.UserKey == userKey
                          && ms.LeftAtUtc == null
@@ -223,7 +216,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
     /// </summary>
     private async Task<ResourceScopeModel?> GetAgendaItemScopeAsync(Guid agendaItemKey, CancellationToken cancellationToken)
     {
-        var item = await _context.AgendaItems
+        var item = await context.AgendaItems
             .Where(a => a.AgendaItemKey == agendaItemKey)
             .Select(a => new { a.KurinKey, a.CreatedByUserKey })
             .FirstOrDefaultAsync(cancellationToken);
@@ -233,7 +226,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
             return null;
         }
 
-        var groupKeys = await _context.AgendaAssignments
+        var groupKeys = await context.AgendaAssignments
             .Where(a => a.AgendaItemKey == agendaItemKey && a.TargetType == AgendaTargetType.Group)
             .Select(a => a.TargetKey)
             .Distinct()
@@ -249,12 +242,12 @@ public class ResourceScopeRepository : IResourceScopeRepository
     /// </summary>
     private async Task<ResourceScopeModel?> GetJournalScopeAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
-        if (!await _context.Kurins.AnyAsync(k => k.KurinKey == kurinKey, cancellationToken))
+        if (!await context.Kurins.AnyAsync(k => k.KurinKey == kurinKey, cancellationToken))
         {
             return null;
         }
 
-        var groupKeys = await _context.Groups
+        var groupKeys = await context.Groups
             .Where(g => g.KurinKey == kurinKey)
             .Select(g => g.GroupKey)
             .ToListAsync(cancellationToken);
@@ -264,7 +257,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
 
     private async Task<ResourceScopeModel?> GetLeadershipScopeAsync(Guid leadershipKey, CancellationToken cancellationToken)
     {
-        var leadership = await _context.Leaderships
+        var leadership = await context.Leaderships
             .Where(l => l.LeadershipKey == leadershipKey)
             .Select(l => new { l.KurinKey, l.GroupKey })
             .FirstOrDefaultAsync(cancellationToken);
@@ -284,7 +277,7 @@ public class ResourceScopeRepository : IResourceScopeRepository
             return null;
         }
 
-        return await _context.Groups
+        return await context.Groups
             .Where(g => g.GroupKey == leadership.GroupKey.Value)
             .Select(g => new ResourceScopeModel(g.KurinKey, g.GroupKey, null))
             .FirstOrDefaultAsync(cancellationToken);

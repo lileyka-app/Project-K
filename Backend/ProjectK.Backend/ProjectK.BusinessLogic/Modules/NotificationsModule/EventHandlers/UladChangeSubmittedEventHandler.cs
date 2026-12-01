@@ -16,34 +16,21 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 /// the bell in the app and a letter. Neither may fail the request — it is saved, and the kurin is not
 /// the one to tell about a mail outage.
 /// </summary>
-internal sealed class UladChangeSubmittedEventHandler
+internal sealed class UladChangeSubmittedEventHandler(
+    UserManager<AppUser> userManager,
+    INotificationService notifications,
+    IEmailService emailService,
+    ILogger<UladChangeSubmittedEventHandler> logger)
     : INotificationHandler<DomainEventNotification<UladChangeSubmitted>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly INotificationService _notifications;
-    private readonly IEmailService _emailService;
-    private readonly ILogger<UladChangeSubmittedEventHandler> _logger;
-
-    public UladChangeSubmittedEventHandler(
-        UserManager<AppUser> userManager,
-        INotificationService notifications,
-        IEmailService emailService,
-        ILogger<UladChangeSubmittedEventHandler> logger)
-    {
-        _userManager = userManager;
-        _notifications = notifications;
-        _emailService = emailService;
-        _logger = logger;
-    }
-
     public async Task Handle(DomainEventNotification<UladChangeSubmitted> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
         try
         {
-            var admins = await _userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
+            var admins = await userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
 
-            await _notifications.NotifyManyAsync(
+            await notifications.NotifyManyAsync(
                 admins.Select(admin => new NotificationRequest
                 {
                     RecipientUserKey = admin.Id,
@@ -60,12 +47,12 @@ internal sealed class UladChangeSubmittedEventHandler
 
             foreach (var admin in admins.Where(admin => !string.IsNullOrWhiteSpace(admin.Email)))
             {
-                await _emailService.SendUladChangeEmailAsync(admin.Email!, raised.Kurin, raised.Wanted, cancellationToken);
+                await emailService.SendUladChangeEmailAsync(admin.Email!, raised.Kurin, raised.Wanted, cancellationToken);
             }
         }
         catch (Exception exception)
         {
-            _logger.LogWarning(exception, "Kurin branch request {RequestKey} saved, but administrators could not be told", raised.KurinBranchRequestKey);
+            logger.LogWarning(exception, "Kurin branch request {RequestKey} saved, but administrators could not be told", raised.KurinBranchRequestKey);
         }
     }
 }

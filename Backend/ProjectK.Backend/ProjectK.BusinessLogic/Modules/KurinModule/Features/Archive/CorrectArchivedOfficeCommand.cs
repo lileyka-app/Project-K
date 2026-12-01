@@ -34,27 +34,20 @@ internal sealed class CorrectArchivedOfficeCommandValidator : AbstractValidator<
     }
 }
 
-internal sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<CorrectArchivedOfficeCommand, ServiceResult<Unit>>
+internal sealed class CorrectArchivedOfficeCommandHandler(
+    IUnitOfWork unitOfWork,
+    ArchiveService archive,
+    IJournalModule audit)
+    : IRequestHandler<CorrectArchivedOfficeCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveService _archive;
-    private readonly IJournalModule _audit;
-
-    public CorrectArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, ArchiveService archive, IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _archive = archive;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(CorrectArchivedOfficeCommand request, CancellationToken cancellationToken)
     {
-        if (await _archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
+        if (await archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
         }
 
-        var office = await _unitOfWork.Archive.FindOfficeAsync(request.KurinKey, request.HistoryKey, cancellationToken);
+        var office = await unitOfWork.Archive.FindOfficeAsync(request.KurinKey, request.HistoryKey, cancellationToken);
         if (office is null)
         {
             return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such holding in this kurin.");
@@ -80,7 +73,7 @@ internal sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<Corr
             return ServiceResult<Unit>.Failure(ResultType.BadRequest, KurinErrors.ArchiveInvalidRole, "The role does not belong to this провід.");
         }
 
-        var kurinNames = await _unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken);
+        var kurinNames = await unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken);
         var changes = JournalChangeRules.Of(
             ("role", KurinRoleRules.Label(office.Role, kurinNames), KurinRoleRules.Label(request.Role, kurinNames)),
             ("startDate", office.StartDate, request.StartDate),
@@ -90,9 +83,9 @@ internal sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<Corr
             return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
         }
 
-        await _unitOfWork.Archive.CorrectOfficeAsync(office.HistoryKey, request.Role, request.StartDate, request.EndDate, cancellationToken);
+        await unitOfWork.Archive.CorrectOfficeAsync(office.HistoryKey, request.Role, request.StartDate, request.EndDate, cancellationToken);
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Office,
                 JournalActionRules.Office.Corrected,
@@ -102,7 +95,7 @@ internal sealed class CorrectArchivedOfficeCommandHandler : IRequestHandler<Corr
                 changes,
                 KurinKey: request.KurinKey),
             cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

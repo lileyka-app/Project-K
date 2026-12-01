@@ -16,40 +16,24 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 /// </summary>
 public sealed record DeleteArchivedMembershipCommand(Guid KurinKey, Guid MembershipKey, string? Ticket) : IRequest<ServiceResult<ArchiveDeletionDto>>;
 
-internal sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<DeleteArchivedMembershipCommand, ServiceResult<ArchiveDeletionDto>>
+internal sealed class DeleteArchivedMembershipCommandHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    ArchiveService archive,
+    IJournalModule audit,
+    IDuesModule dues,
+    IDomainEventPublisher events)
+    : IRequestHandler<DeleteArchivedMembershipCommand, ServiceResult<ArchiveDeletionDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly ArchiveService _archive;
-    private readonly IJournalModule _audit;
-    private readonly IDuesModule _dues;
-    private readonly IDomainEventPublisher _events;
-
-    public DeleteArchivedMembershipCommandHandler(
-        IUnitOfWork unitOfWork,
-        IMemberModule members,
-        ArchiveService archive,
-        IJournalModule audit,
-        IDuesModule dues,
-        IDomainEventPublisher events)
-    {
-        _dues = dues;
-        _events = events;
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _archive = archive;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<ArchiveDeletionDto>> Handle(DeleteArchivedMembershipCommand request, CancellationToken cancellationToken)
     {
-        var (pass, refusal) = await _archive.PassAsync(request.KurinKey, request.Ticket, cancellationToken);
+        var (pass, refusal) = await archive.PassAsync(request.KurinKey, request.Ticket, cancellationToken);
         if (pass is null)
         {
             return refusal!;
         }
 
-        var membership = await _unitOfWork.Archive.FindMembershipAsync(request.KurinKey, request.MembershipKey, cancellationToken);
+        var membership = await unitOfWork.Archive.FindMembershipAsync(request.KurinKey, request.MembershipKey, cancellationToken);
         if (membership is null)
         {
             return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such membership in this kurin.");
@@ -66,30 +50,30 @@ internal sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<D
         }
 
         // Its money would stay under a key nobody has: a debt gone, a surplus the kurin's for good.
-        if (await _dues.HasLedgerAsync(request.KurinKey, [membership.MembershipKey], cancellationToken))
+        if (await dues.HasLedgerAsync(request.KurinKey, [membership.MembershipKey], cancellationToken))
         {
             return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Conflict, KurinErrors.ArchiveMembershipHasDues, "The membership carries dues; it stays.");
         }
 
         // Seated then and never ended: deleting the membership would take an office they hold today.
-        if (await _unitOfWork.Archive.HoldsOpenOfficeSinceAsync(membership.MemberKey, request.KurinKey, DateOnly.FromDateTime(leftAt), cancellationToken))
+        if (await unitOfWork.Archive.HoldsOpenOfficeSinceAsync(membership.MemberKey, request.KurinKey, DateOnly.FromDateTime(leftAt), cancellationToken))
         {
             return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Conflict, KurinErrors.ArchiveOpenOffice, "An office from that time is still held; end it on the провід first.");
         }
 
-        if (await _archive.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
+        if (await archive.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
         {
             return ArchiveService.Closed();
         }
 
-        var person = (await _members.GetByKeysAsync([membership.MemberKey], cancellationToken)).FirstOrDefault()?.FullName ?? string.Empty;
+        var person = (await members.GetByKeysAsync([membership.MemberKey], cancellationToken)).FirstOrDefault()?.FullName ?? string.Empty;
         var joinedOn = DateOnly.FromDateTime(membership.JoinedAtUtc);
         var leftOn = DateOnly.FromDateTime(leftAt);
-        var offices = await _unitOfWork.Archive.RemoveOfficesHeldAsync(membership.MemberKey, request.KurinKey, joinedOn, leftOn, cancellationToken);
-        await _unitOfWork.Archive.RemoveMembershipAsync(membership.MembershipKey, cancellationToken);
-        await _events.PublishAsync(new MembershipsRemoved([membership.MembershipKey]), cancellationToken);
+        var offices = await unitOfWork.Archive.RemoveOfficesHeldAsync(membership.MemberKey, request.KurinKey, joinedOn, leftOn, cancellationToken);
+        await unitOfWork.Archive.RemoveMembershipAsync(membership.MembershipKey, cancellationToken);
+        await events.PublishAsync(new MembershipsRemoved([membership.MembershipKey]), cancellationToken);
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Archive,
                 JournalActionRules.Archive.MembershipDeleted,
@@ -104,7 +88,7 @@ internal sealed class DeleteArchivedMembershipCommandHandler : IRequestHandler<D
                     ("offices", offices == 0 ? null : offices)),
                 KurinKey: request.KurinKey),
             cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<ArchiveDeletionDto>(ResultType.Success, new ArchiveDeletionDto(left));
     }

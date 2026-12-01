@@ -1,17 +1,10 @@
 namespace ProjectK.Infrastructure.Integrations.Blobs;
 
 /// <summary>The emblems senior kurins point at, so the orphan cleanup leaves them and sweeps the replaced ones.</summary>
-public sealed class KurinEmblemReferenceService : IPhotoReferenceService
+public sealed class KurinEmblemReferenceService(AppDbContext db) : IPhotoReferenceService
 {
-    private readonly AppDbContext _db;
-
-    public KurinEmblemReferenceService(AppDbContext db)
-    {
-        _db = db;
-    }
-
     public async Task<IReadOnlyCollection<string>> GetAllReferencedBlobNamesAsync(CancellationToken cancellationToken)
-        => await _db.Kurins
+        => await db.Kurins
             .AsNoTracking()
             .IgnoreAutoIncludes()
             .Where(k => k.EmblemBlobName != null && k.EmblemBlobName != "")

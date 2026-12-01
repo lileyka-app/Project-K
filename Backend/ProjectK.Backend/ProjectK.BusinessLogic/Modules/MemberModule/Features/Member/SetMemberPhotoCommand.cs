@@ -18,25 +18,17 @@ public sealed record SetMemberPhotoCommand(
     string? FileName,
     bool Remove) : IRequest<ServiceResult<string?>>;
 
-internal sealed class SetMemberPhotoCommandHandler
+internal sealed class SetMemberPhotoCommandHandler(
+    IUnitOfWork unitOfWork,
+    IPhotoService photoService,
+    IJournalModule audit)
     : IRequestHandler<SetMemberPhotoCommand, ServiceResult<string?>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IPhotoService _photoService;
-    private readonly IJournalModule _audit;
-
-    public SetMemberPhotoCommandHandler(IUnitOfWork unitOfWork, IPhotoService photoService, IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _photoService = photoService;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<string?>> Handle(
         SetMemberPhotoCommand request,
         CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
+        var member = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
             return ServiceResult<string?>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
@@ -49,7 +41,7 @@ internal sealed class SetMemberPhotoCommandHandler
             PhotoUploadModel upload;
             try
             {
-                upload = await _photoService.UploadPhotoAsync(request.Content, request.FileName, cancellationToken);
+                upload = await photoService.UploadPhotoAsync(request.Content, request.FileName, cancellationToken);
             }
             catch (InvalidOperationException)
             {
@@ -85,10 +77,10 @@ internal sealed class SetMemberPhotoCommandHandler
             member.ProfileVerificationStatus = MemberProfileVerificationStatus.VerifiedStale;
         }
 
-        _unitOfWork.Members.Update(member, cancellationToken);
+        unitOfWork.Members.Update(member, cancellationToken);
 
         // Where the photo is stored is not the journal's business: it says only that it changed.
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Member,
                 member.ProfilePhotoBlobName is null ? JournalActionRules.Member.PhotoRemoved : JournalActionRules.Member.PhotoChanged,
@@ -97,13 +89,13 @@ internal sealed class SetMemberPhotoCommandHandler
                 member.MemberKey,
                 JournalChangeRules.Of((MemberJournalRules.ProfileVerification, verificationBefore, member.ProfileVerificationStatus))),
             cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         // Only after the row no longer points at it — a blob deleted before the write would
         // leave a member pointing at nothing if the write then failed.
         if (previousBlobName is not null)
         {
-            await _photoService.DeletePhotoAsync(previousBlobName, cancellationToken);
+            await photoService.DeletePhotoAsync(previousBlobName, cancellationToken);
         }
 
         return new ServiceResult<string?>(ResultType.Success, member.ProfilePhotoBlobName);

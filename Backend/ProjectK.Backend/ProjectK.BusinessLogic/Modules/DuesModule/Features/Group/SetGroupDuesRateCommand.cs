@@ -20,51 +20,44 @@ internal sealed class SetGroupDuesRateCommandValidator : AbstractValidator<SetGr
     }
 }
 
-internal sealed class SetGroupDuesRateCommandHandler : IRequestHandler<SetGroupDuesRateCommand, ServiceResult<Unit>>
+internal sealed class SetGroupDuesRateCommandHandler(
+    DuesAccessService access,
+    IUnitOfWork dues,
+    ICurrentUserContext currentUser)
+    : IRequestHandler<SetGroupDuesRateCommand, ServiceResult<Unit>>
 {
-    private readonly DuesAccessService _access;
-    private readonly IUnitOfWork _dues;
-    private readonly ICurrentUserContext _currentUser;
-
-    public SetGroupDuesRateCommandHandler(DuesAccessService access, IUnitOfWork dues, ICurrentUserContext currentUser)
-    {
-        _access = access;
-        _dues = dues;
-        _currentUser = currentUser;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetGroupDuesRateCommand request, CancellationToken cancellationToken)
     {
-        var (group, failure) = await _access.OpenGroupAsync<Unit>(request.GroupKey, cancellationToken);
+        var (group, failure) = await access.OpenGroupAsync<Unit>(request.GroupKey, cancellationToken);
         if (group is null)
         {
             return failure!;
         }
 
         var from = new DuesQuarterModel(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
-        var existing = (await _dues.GroupDuesRates.GetForKurinAsync(group.KurinKey, cancellationToken))
+        var existing = (await dues.GroupDuesRates.GetForKurinAsync(group.KurinKey, cancellationToken))
             .FirstOrDefault(r => r.GroupKey == group.GroupKey && r.FromQuarter == from);
 
         if (existing is null)
         {
-            _dues.GroupDuesRates.Create(new GroupDuesRate
+            dues.GroupDuesRates.Create(new GroupDuesRate
             {
                 KurinKey = group.KurinKey,
                 GroupKey = group.GroupKey,
                 FromQuarter = from,
                 GroupShare = request.Request.GroupShare,
-                SetByUserKey = _currentUser.UserId
+                SetByUserKey = currentUser.UserId
             }, cancellationToken);
         }
         else
         {
             existing.GroupShare = request.Request.GroupShare;
-            existing.SetByUserKey = _currentUser.UserId;
+            existing.SetByUserKey = currentUser.UserId;
             existing.UpdatedDate = DateTime.UtcNow;
-            _dues.GroupDuesRates.Update(existing, cancellationToken);
+            dues.GroupDuesRates.Update(existing, cancellationToken);
         }
 
-        await _dues.SaveChangesAsync(cancellationToken);
+        await dues.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 }

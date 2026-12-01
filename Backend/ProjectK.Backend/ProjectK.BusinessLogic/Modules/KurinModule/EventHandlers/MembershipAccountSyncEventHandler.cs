@@ -8,17 +8,12 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.EventHandlers;
 /// copy is what lets an access decision be made from membership alone; if it went stale, someone
 /// invited today would be treated as belonging to no kurin at all.
 /// </summary>
-internal sealed class MembershipAccountSyncEventHandler : INotificationHandler<DomainEventNotification<MemberAccountLinked>>
+internal sealed class MembershipAccountSyncEventHandler(
+    IUnitOfWork unitOfWork)
+    : INotificationHandler<DomainEventNotification<MemberAccountLinked>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public MembershipAccountSyncEventHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public Task Handle(DomainEventNotification<MemberAccountLinked> notification, CancellationToken cancellationToken)
-        => _unitOfWork.Memberships.SyncAccountAsync(
+        => unitOfWork.Memberships.SyncAccountAsync(
             notification.Event.MemberKey,
             notification.Event.UserKey,
             cancellationToken);

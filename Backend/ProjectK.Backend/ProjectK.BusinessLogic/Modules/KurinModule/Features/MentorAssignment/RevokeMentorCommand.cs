@@ -11,31 +11,17 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MentorAssignment;
 
 public sealed record RevokeMentorCommand(Guid MentorUserKey, Guid GroupKey) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class RevokeMentorCommandHandler : IRequestHandler<RevokeMentorCommand, ServiceResult<Unit>>
+internal sealed class RevokeMentorCommandHandler(
+    IUnitOfWork unitOfWork,
+    IBackendCacheService cache,
+    IIdentityModule accessChanges,
+    IMemberModule members,
+    IJournalModule audit)
+    : IRequestHandler<RevokeMentorCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCacheService _cache;
-    private readonly IIdentityModule _identity;
-    private readonly IMemberModule _members;
-    private readonly IJournalModule _audit;
-
-    public RevokeMentorCommandHandler(
-        IUnitOfWork unitOfWork,
-        IBackendCacheService cache,
-        IIdentityModule accessChanges,
-        IMemberModule members,
-        IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _cache = cache;
-        _identity = accessChanges;
-        _members = members;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(RevokeMentorCommand request, CancellationToken cancellationToken)
     {
-        var existingAssignment = await _unitOfWork.MentorAssignments.GetSpecificAssignmentAsync(request.MentorUserKey, request.GroupKey, cancellationToken);
+        var existingAssignment = await unitOfWork.MentorAssignments.GetSpecificAssignmentAsync(request.MentorUserKey, request.GroupKey, cancellationToken);
 
         if (existingAssignment == null)
         {
@@ -48,11 +34,11 @@ internal sealed class RevokeMentorCommandHandler : IRequestHandler<RevokeMentorC
         }
 
         existingAssignment.RevokedAtUtc = DateTime.UtcNow;
-        _unitOfWork.MentorAssignments.Update(existingAssignment, cancellationToken);
+        unitOfWork.MentorAssignments.Update(existingAssignment, cancellationToken);
 
-        var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
-        var mentor = await _members.FindByAccountAsync(request.MentorUserKey, cancellationToken);
-        await _audit.RecordAsync(
+        var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
+        var mentor = await members.FindByAccountAsync(request.MentorUserKey, cancellationToken);
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Office,
                 JournalActionRules.Office.MentorRevoked,
@@ -63,12 +49,12 @@ internal sealed class RevokeMentorCommandHandler : IRequestHandler<RevokeMentorC
                 KurinKey: group?.KurinKey),
             cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         // Revocation must take effect at once, not after the TTL — otherwise the
         // mentor keeps write access to the group until the cached set expires.
-        _cache.Invalidate(BackendCacheRules.MentorScopeReads);
-        _identity.MarkUser(request.MentorUserKey);
+        cache.Invalidate(BackendCacheRules.MentorScopeReads);
+        accessChanges.MarkUser(request.MentorUserKey);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

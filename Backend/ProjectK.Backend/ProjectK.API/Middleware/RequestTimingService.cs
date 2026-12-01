@@ -6,23 +6,16 @@ namespace ProjectK.API.Middleware;
 /// network from whichever Cloudflare colo ran the cron: 150–670 ms while the server spent 0.3.
 /// Bounded in time and in count, so a burst cannot grow it.
 /// </summary>
-public sealed class RequestTimingService
+public sealed class RequestTimingService(TimeProvider time)
 {
     public static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
     private const int MaxSamples = 5000;
-
-    private readonly TimeProvider _time;
     private readonly Queue<(DateTimeOffset At, double Ms)> _samples = new();
     private readonly Lock _gate = new();
 
-    public RequestTimingService(TimeProvider time)
-    {
-        _time = time;
-    }
-
     public void Record(double milliseconds)
     {
-        var now = _time.GetUtcNow();
+        var now = time.GetUtcNow();
         lock (_gate)
         {
             _samples.Enqueue((now, milliseconds));
@@ -35,7 +28,7 @@ public sealed class RequestTimingService
         double[] durations;
         lock (_gate)
         {
-            Trim(_time.GetUtcNow());
+            Trim(time.GetUtcNow());
             durations = _samples.Select(s => s.Ms).ToArray();
         }
 

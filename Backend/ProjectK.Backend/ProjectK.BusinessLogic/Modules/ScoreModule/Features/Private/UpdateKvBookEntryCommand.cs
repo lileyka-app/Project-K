@@ -19,33 +19,23 @@ internal sealed class UpdateKvBookEntryCommandValidator : AbstractValidator<Upda
     }
 }
 
-internal sealed class UpdateKvBookEntryCommandHandler : IRequestHandler<UpdateKvBookEntryCommand, ServiceResult<Unit>>
+internal sealed class UpdateKvBookEntryCommandHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IUnitOfWork score,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    ScoreHistoryService trail)
+    : IRequestHandler<UpdateKvBookEntryCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly KurinScoreService _books;
-    private readonly IUnitOfWork _score;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly ScoreHistoryService _trail;
-
-    public UpdateKvBookEntryCommandHandler(ScoreAccessService access, KurinScoreService books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
-    {
-        _access = access;
-        _books = books;
-        _score = score;
-        _currentUser = currentUser;
-        _time = time;
-        _trail = trail;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(UpdateKvBookEntryCommand request, CancellationToken cancellationToken)
     {
-        if (await _access.RefusePrivateAsync<Unit>(request.KurinKey, ResourceAction.Update, cancellationToken) is { } refused)
+        if (await access.RefusePrivateAsync<Unit>(request.KurinKey, ResourceAction.Update, cancellationToken) is { } refused)
         {
             return refused;
         }
 
-        var entry = await _score.KvBookEntries.GetByKeyAsync(request.EntryKey, cancellationToken);
+        var entry = await score.KvBookEntries.GetByKeyAsync(request.EntryKey, cancellationToken);
         if (entry is null || entry.KurinKey != request.KurinKey || entry.IsDeleted)
         {
             return ScoreErrors.NotFound<Unit>("There is no such entry here.");
@@ -56,19 +46,19 @@ internal sealed class UpdateKvBookEntryCommandHandler : IRequestHandler<UpdateKv
             return ServiceResult<Unit>.Failure(ResultType.BadRequest, ScoreErrors.EntryTargetFixed, "An entry stays with whom it was written about; write a new one instead.");
         }
 
-        var book = await _books.OpenAsync(request.KurinKey, cancellationToken);
-        if (await KvBookEntryRules.CheckAsync<Unit>(_score, book, request.Request, cancellationToken) is { } problem)
+        var book = await books.OpenAsync(request.KurinKey, cancellationToken);
+        if (await KvBookEntryRules.CheckAsync<Unit>(score, book, request.Request, cancellationToken) is { } problem)
         {
             return problem;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         KvBookEntryRules.Apply(entry, request.Request);
         entry.UpdatedDate = now;
-        _score.KvBookEntries.Update(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreEntryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreEntryRules.Updated, KvBookEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        score.KvBookEntries.Update(entry, cancellationToken);
+        trail.Record(request.KurinKey, ScoreEntryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreEntryRules.Updated, KvBookEntryRules.Snapshot(entry), currentUser.UserId, now);
 
-        await _score.SaveChangesAsync(cancellationToken);
+        await score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 }

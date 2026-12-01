@@ -7,25 +7,16 @@ using ProjectK.Common.Rules.AgendaModule;
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
 /// <inheritdoc />
-internal sealed class AgendaReadService
+internal sealed class AgendaReadService(IUnitOfWork uow, AgendaRosterService roster)
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinModule _kurin;
-    private readonly AgendaRosterService _roster;
-
-    public AgendaReadService(IUnitOfWork uow, IKurinModule memberships, AgendaRosterService roster)
-    {
-        _uow = uow;
-        _kurin = memberships;
-        _roster = roster;
-    }
+    private readonly AgendaRosterService _roster = roster;
 
     public async Task<IReadOnlyList<AgendaViewerItemModel>> GetTasksForViewerAsync(
         AgendaViewerContextModel viewer,
         CancellationToken cancellationToken = default)
     {
         var scope = viewer.ToScope();
-        var items = (await _uow.AgendaItems.GetForViewerAsync(scope, null, null, onlyDated: false, kind: AgendaItemKind.Task, cancellationToken)).ToList();
+        var items = (await uow.AgendaItems.GetForViewerAsync(scope, null, null, onlyDated: false, kind: AgendaItemKind.Task, cancellationToken)).ToList();
         var roster = await _roster.LoadAsync(viewer.KurinKey, items, cancellationToken);
         return items.Select(item => ToViewerItem(item, viewer, scope, roster, [])).ToList();
     }
@@ -36,7 +27,7 @@ internal sealed class AgendaReadService
         CancellationToken cancellationToken = default)
     {
         var scope = viewer.ToScope();
-        var items = (await _uow.AgendaItems.GetForViewerAsync(
+        var items = (await uow.AgendaItems.GetForViewerAsync(
                 scope, window.FromUtc, window.ToUtc, onlyDated: true, kind: window.Kind,
                 cancellationToken, includeKurinSchedules: window.IncludeKurinSchedules))
             .ToList();
@@ -56,7 +47,7 @@ internal sealed class AgendaReadService
         if (window.WithAnswers && viewer.ViewerUserKey is { } userKey)
         {
             var eventKeys = items.Where(item => item.Kind == AgendaItemKind.Event).Select(item => item.AgendaItemKey).ToList();
-            answers = (await _uow.AgendaResponses.GetForUserAsync(userKey, eventKeys, window.FromUtc, window.ToUtc, cancellationToken))
+            answers = (await uow.AgendaResponses.GetForUserAsync(userKey, eventKeys, window.FromUtc, window.ToUtc, cancellationToken))
                 .ToDictionary(r => (r.AgendaItemKey, r.OccurrenceStartUtc), r => r.Status);
         }
 
@@ -78,17 +69,17 @@ internal sealed class AgendaReadService
         Guid kurinKey,
         bool includeArchived,
         CancellationToken cancellationToken = default)
-        => (await _uow.AgendaCategories.GetForKurinAsync(kurinKey, includeArchived, cancellationToken))
+        => (await uow.AgendaCategories.GetForKurinAsync(kurinKey, includeArchived, cancellationToken))
             .Select(ToSummary)
             .ToList();
 
     public async Task<AgendaCategorySummaryModel?> FindCategoryAsync(Guid agendaCategoryKey, CancellationToken cancellationToken = default)
-        => await _uow.AgendaCategories.GetByKeyAsync(agendaCategoryKey, cancellationToken) is { } category
+        => await uow.AgendaCategories.GetByKeyAsync(agendaCategoryKey, cancellationToken) is { } category
             ? ToSummary(category)
             : null;
 
     public async Task<AgendaEventSummaryModel?> FindEventAsync(Guid agendaItemKey, CancellationToken cancellationToken = default)
-        => await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(agendaItemKey, cancellationToken) is { Kind: AgendaItemKind.Event } item
+        => await uow.AgendaItems.GetByKeyWithAssignmentsAsync(agendaItemKey, cancellationToken) is { Kind: AgendaItemKind.Event } item
             ? ToEvent(item)
             : null;
 
@@ -99,7 +90,7 @@ internal sealed class AgendaReadService
         TimeZoneInfo zone,
         CancellationToken cancellationToken = default)
     {
-        var item = await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(agendaItemKey, cancellationToken);
+        var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(agendaItemKey, cancellationToken);
         if (item is null || item.KurinKey != kurinKey || item.Kind != AgendaItemKind.Event || !item.StartUtc.HasValue)
         {
             return null;
@@ -121,13 +112,13 @@ internal sealed class AgendaReadService
         Guid agendaItemKey,
         DateTime? occurrenceKey,
         CancellationToken cancellationToken = default)
-        => (await _uow.AgendaResponses.GetForItemAsync(agendaItemKey, occurrenceKey, cancellationToken))
+        => (await uow.AgendaResponses.GetForItemAsync(agendaItemKey, occurrenceKey, cancellationToken))
             .ToDictionary(r => r.UserKey, r => r.Status);
 
     public Task<IReadOnlyDictionary<Guid, Guid?>> GetCategoryKeysAsync(
         IReadOnlyCollection<Guid> agendaItemKeys,
         CancellationToken cancellationToken = default)
-        => _uow.AgendaItems.GetCategoryKeysAsync(agendaItemKeys, cancellationToken);
+        => uow.AgendaItems.GetCategoryKeysAsync(agendaItemKeys, cancellationToken);
 
     private static AgendaViewerItemModel ToViewerItem(
         AgendaItem item,

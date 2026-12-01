@@ -12,22 +12,15 @@ namespace ProjectK.API.Controllers.DuesModule;
 [ApiController]
 [Route("api/group/{groupKey:guid}/dues")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class GroupDuesController : ControllerBase
+public class GroupDuesController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public GroupDuesController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
     [ResourceAuthorize(ResourceType.GroupDues, ResourceAction.Read, "route:groupKey")]
     [ProducesResponseType(typeof(GroupDuesDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Get(Guid groupKey)
     {
-        var result = await _mediator.Send(new GetGroupDuesQuery(groupKey));
+        var result = await mediator.Send(new GetGroupDuesQuery(groupKey));
         return result.ToActionResult(this);
     }
 
@@ -37,7 +30,7 @@ public class GroupDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> SetRate(Guid groupKey, [FromBody] SetGroupDuesRateRequest request)
     {
-        var result = await _mediator.Send(new SetGroupDuesRateCommand(groupKey, request));
+        var result = await mediator.Send(new SetGroupDuesRateCommand(groupKey, request));
         return result.ToActionResult(this);
     }
 
@@ -47,7 +40,7 @@ public class GroupDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetConcession(Guid groupKey, Guid membershipKey, [FromBody] SetDuesConcessionRequest request)
     {
-        var result = await _mediator.Send(new SetDuesConcessionCommand(groupKey, membershipKey, request));
+        var result = await mediator.Send(new SetDuesConcessionCommand(groupKey, membershipKey, request));
         return result.ToActionResult(this);
     }
 
@@ -60,7 +53,7 @@ public class GroupDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> GrantConcession(Guid groupKey, Guid membershipKey, [FromBody] GrantDuesConcessionRequest request)
     {
-        var result = await _mediator.Send(new GrantDuesConcessionCommand(groupKey, membershipKey, request));
+        var result = await mediator.Send(new GrantDuesConcessionCommand(groupKey, membershipKey, request));
         return result.ToActionResult(this);
     }
 
@@ -72,7 +65,7 @@ public class GroupDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateConcessionGrant(Guid groupKey, Guid grantKey, [FromBody] UpdateDuesConcessionGrantRequest request)
     {
-        var result = await _mediator.Send(new UpdateDuesConcessionGrantCommand(groupKey, grantKey, request));
+        var result = await mediator.Send(new UpdateDuesConcessionGrantCommand(groupKey, grantKey, request));
         return result.ToActionResult(this);
     }
 
@@ -83,7 +76,7 @@ public class GroupDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteConcessionGrant(Guid groupKey, Guid grantKey)
     {
-        var result = await _mediator.Send(new DeleteDuesConcessionGrantCommand(groupKey, grantKey));
+        var result = await mediator.Send(new DeleteDuesConcessionGrantCommand(groupKey, grantKey));
         return result.ToActionResult(this);
     }
 
@@ -93,7 +86,7 @@ public class GroupDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateEntry(Guid groupKey, [FromBody] UpsertDuesEntryRequest request)
     {
-        var result = await _mediator.Send(new CreateDuesEntryCommand(groupKey, request));
+        var result = await mediator.Send(new CreateDuesEntryCommand(groupKey, request));
         return result.ToActionResult(this);
     }
 
@@ -104,7 +97,7 @@ public class GroupDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> UpdateEntry(Guid groupKey, Guid entryKey, [FromBody] UpsertDuesEntryRequest request)
     {
-        var result = await _mediator.Send(new UpdateDuesEntryCommand(groupKey, entryKey, request));
+        var result = await mediator.Send(new UpdateDuesEntryCommand(groupKey, entryKey, request));
         return result.ToActionResult(this);
     }
 
@@ -115,7 +108,7 @@ public class GroupDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> DeleteEntry(Guid groupKey, Guid entryKey)
     {
-        var result = await _mediator.Send(new DeleteDuesEntryCommand(groupKey, entryKey));
+        var result = await mediator.Send(new DeleteDuesEntryCommand(groupKey, entryKey));
         return result.ToActionResult(this);
     }
 
@@ -125,7 +118,7 @@ public class GroupDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetEntryVerified(Guid groupKey, Guid entryKey, [FromBody] SetDuesEntryVerifiedRequest request)
     {
-        var result = await _mediator.Send(new SetDuesEntryVerifiedCommand(groupKey, entryKey, request.IsVerified));
+        var result = await mediator.Send(new SetDuesEntryVerifiedCommand(groupKey, entryKey, request.IsVerified));
         return result.ToActionResult(this);
     }
 }

@@ -24,28 +24,18 @@ internal sealed class SetScoreAttendanceRateCommandValidator : AbstractValidator
     }
 }
 
-internal sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<SetScoreAttendanceRateCommand, ServiceResult<Unit>>
+internal sealed class SetScoreAttendanceRateCommandHandler(
+    ScoreAccessService access,
+    IUnitOfWork score,
+    IAgendaModule agenda,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    ScoreHistoryService trail)
+    : IRequestHandler<SetScoreAttendanceRateCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly IUnitOfWork _score;
-    private readonly IAgendaModule _agenda;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly ScoreHistoryService _trail;
-
-    public SetScoreAttendanceRateCommandHandler(ScoreAccessService access, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
-    {
-        _access = access;
-        _score = score;
-        _agenda = agenda;
-        _currentUser = currentUser;
-        _time = time;
-        _trail = trail;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetScoreAttendanceRateCommand request, CancellationToken cancellationToken)
     {
-        if (await _access.RefuseSettingsAsync<Unit>(request.KurinKey, cancellationToken) is { } refused)
+        if (await access.RefuseSettingsAsync<Unit>(request.KurinKey, cancellationToken) is { } refused)
         {
             return refused;
         }
@@ -56,19 +46,19 @@ internal sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<Set
             return missing;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
-        var found = (await _score.ScoreAttendanceRates.GetForKurinAsync(request.KurinKey, cancellationToken))
+        var now = time.GetUtcNow().UtcDateTime;
+        var found = (await score.ScoreAttendanceRates.GetForKurinAsync(request.KurinKey, cancellationToken))
             .FirstOrDefault(x => r.AgendaCategoryKey.HasValue ? x.AgendaCategoryKey == r.AgendaCategoryKey : x.AgendaItemKey == r.AgendaItemKey);
-        var rate = found is null ? null : await _score.ScoreAttendanceRates.GetByKeyAsync(found.ScoreAttendanceRateKey, cancellationToken);
+        var rate = found is null ? null : await score.ScoreAttendanceRates.GetByKeyAsync(found.ScoreAttendanceRateKey, cancellationToken);
 
         if (r.Points is null)
         {
             if (rate is not null)
             {
-                _score.ScoreAttendanceRates.Delete(rate, cancellationToken);
-                _trail.Record(request.KurinKey, ScoreEntryRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreEntryRules.Deleted,
-                    new { rate.AgendaCategoryKey, rate.AgendaItemKey, rate.Points }, _currentUser.UserId, now);
-                await _score.SaveChangesAsync(cancellationToken);
+                score.ScoreAttendanceRates.Delete(rate, cancellationToken);
+                trail.Record(request.KurinKey, ScoreEntryRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreEntryRules.Deleted,
+                    new { rate.AgendaCategoryKey, rate.AgendaItemKey, rate.Points }, currentUser.UserId, now);
+                await score.SaveChangesAsync(cancellationToken);
             }
 
             return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
@@ -77,16 +67,16 @@ internal sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<Set
         if (rate is null)
         {
             rate = new ScoreAttendanceRate { KurinKey = request.KurinKey, AgendaCategoryKey = r.AgendaCategoryKey, AgendaItemKey = r.AgendaItemKey, CreatedDate = now };
-            _score.ScoreAttendanceRates.Create(rate, cancellationToken);
+            score.ScoreAttendanceRates.Create(rate, cancellationToken);
         }
 
         rate.Points = r.Points.Value;
-        rate.SetByUserKey = _currentUser.UserId;
+        rate.SetByUserKey = currentUser.UserId;
         rate.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreEntryRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreEntryRules.Updated,
-            new { rate.AgendaCategoryKey, rate.AgendaItemKey, rate.Points }, _currentUser.UserId, now);
+        trail.Record(request.KurinKey, ScoreEntryRules.AttendanceRate, rate.ScoreAttendanceRateKey, ScoreEntryRules.Updated,
+            new { rate.AgendaCategoryKey, rate.AgendaItemKey, rate.Points }, currentUser.UserId, now);
 
-        await _score.SaveChangesAsync(cancellationToken);
+        await score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 
@@ -95,13 +85,13 @@ internal sealed class SetScoreAttendanceRateCommandHandler : IRequestHandler<Set
         var r = request.Request;
         if (r.AgendaCategoryKey is { } categoryKey)
         {
-            var category = await _agenda.FindCategoryAsync(categoryKey, cancellationToken);
+            var category = await agenda.FindCategoryAsync(categoryKey, cancellationToken);
             return category is null || category.KurinKey != request.KurinKey
                 ? ScoreErrors.NotFound<Unit>("There is no such group of events here.")
                 : null;
         }
 
-        var item = await _agenda.FindEventAsync(r.AgendaItemKey!.Value, cancellationToken);
+        var item = await agenda.FindEventAsync(r.AgendaItemKey!.Value, cancellationToken);
         return item is null || item.KurinKey != request.KurinKey
             ? ScoreErrors.NotFound<Unit>("There is no such event here.")
             : null;

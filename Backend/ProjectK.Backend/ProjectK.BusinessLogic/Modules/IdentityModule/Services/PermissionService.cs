@@ -29,28 +29,19 @@ internal interface IPermissionService
 }
 
 /// <inheritdoc />
-internal sealed class PermissionService : IPermissionService
+internal sealed class PermissionService(IKurinAccessPolicyService policies) : IPermissionService
 {
-    private readonly IKurinAccessPolicyService _policies;
-
-    public PermissionService(IKurinAccessPolicyService policies)
-    {
-        _policies = policies;
-    }
-
     public async Task<IReadOnlyCollection<PermissionModel>> ResolveAsync(
         IEnumerable<string> roles,
         Guid? kurinKey,
         CancellationToken cancellationToken = default)
     {
         var policy = kurinKey is { } key
-            ? await _policies.GetAsync(key, cancellationToken)
+            ? await policies.GetAsync(key, cancellationToken)
             : KurinAccessPolicyModel.Default;
 
         return RolePermissionRules.Resolve(roles, policy);
     }
-
-
 
     public async Task<AccessSnapshotDto> CreateSnapshotAsync(AccessContextModel access, CancellationToken cancellationToken = default)
     {

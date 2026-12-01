@@ -9,29 +9,17 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
 
 public sealed record ChangeUserRoleCommand(Guid TargetUserId, UserRole NewRole) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserRoleCommand, ServiceResult<Unit>>
+internal sealed class ChangeUserRoleCommandHandler(
+    UserManager<AppUser> userManager,
+    ICurrentUserContext currentUserContext,
+    IActivityLogService activityLogger,
+    IAccessChangeService accessChanges)
+    : IRequestHandler<ChangeUserRoleCommand, ServiceResult<Unit>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IActivityLogService _activityLogger;
-    private readonly IAccessChangeService _accessChanges;
-
-    public ChangeUserRoleCommandHandler(
-        UserManager<AppUser> userManager,
-        ICurrentUserContext currentUserContext,
-        IActivityLogService activityLogger,
-        IAccessChangeService accessChanges)
-    {
-        _userManager = userManager;
-        _currentUserContext = currentUserContext;
-        _activityLogger = activityLogger;
-        _accessChanges = accessChanges;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(ChangeUserRoleCommand request, CancellationToken cancellationToken)
     {
         // Get target user
-        var targetUser = await _userManager.FindByIdAsync(request.TargetUserId.ToString());
+        var targetUser = await userManager.FindByIdAsync(request.TargetUserId.ToString());
         if (targetUser == null)
         {
             return IdentityErrors.TargetNotFound<Unit>();
@@ -39,12 +27,12 @@ internal sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserR
 
         // Only admins manage the system Admin role. Kurin-level roles come from діловодські
         // offices (the Leadership screen) and are synced automatically, not set here.
-        if (!_currentUserContext.IsAdmin())
+        if (!currentUserContext.IsAdmin())
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, IdentityErrors.AdminOnly, "Only admins can change system roles.");
         }
 
-        var currentRoles = await _userManager.GetRolesAsync(targetUser);
+        var currentRoles = await userManager.GetRolesAsync(targetUser);
         var isCurrentlyAdmin = currentRoles.Contains(SystemRoleRules.Admin, StringComparer.OrdinalIgnoreCase);
 
         if (request.NewRole == UserRole.Admin)
@@ -54,7 +42,7 @@ internal sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserR
                 return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
             }
 
-            var addResult = await _userManager.AddToRoleAsync(targetUser, SystemRoleRules.Admin);
+            var addResult = await userManager.AddToRoleAsync(targetUser, SystemRoleRules.Admin);
             if (!addResult.Succeeded)
             {
                 return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.AdminRoleNotGranted, "Failed to grant admin role.");
@@ -64,7 +52,7 @@ internal sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserR
         {
             if (isCurrentlyAdmin)
             {
-                var removeResult = await _userManager.RemoveFromRoleAsync(targetUser, SystemRoleRules.Admin);
+                var removeResult = await userManager.RemoveFromRoleAsync(targetUser, SystemRoleRules.Admin);
                 if (!removeResult.Succeeded)
                 {
                     return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.AdminRoleNotRevoked, "Failed to revoke admin role.");
@@ -73,15 +61,15 @@ internal sealed class ChangeUserRoleCommandHandler : IRequestHandler<ChangeUserR
 
             if (!currentRoles.Contains(SystemRoleRules.Member, StringComparer.OrdinalIgnoreCase))
             {
-                await _userManager.AddToRoleAsync(targetUser, SystemRoleRules.Member);
+                await userManager.AddToRoleAsync(targetUser, SystemRoleRules.Member);
             }
         }
 
-        _accessChanges.MarkUser(targetUser.Id);
+        accessChanges.MarkUser(targetUser.Id);
 
-        _activityLogger.LogAudit(
+        activityLogger.LogAudit(
             action: "Admin.UserRoleChanged",
-            actorUserId: _currentUserContext.UserId,
+            actorUserId: currentUserContext.UserId,
             targetUserId: targetUser.Id,
             reason: $"System role changed to {request.NewRole}.");
 

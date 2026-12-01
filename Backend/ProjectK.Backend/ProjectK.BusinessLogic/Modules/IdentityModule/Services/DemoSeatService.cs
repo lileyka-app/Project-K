@@ -14,25 +14,12 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// Finds an account in a kurin that holds a given seat: an office, or none at all. Shared by the
 /// dev role switcher and the public demo, which answer the same question for different reasons.
 /// </summary>
-internal sealed class DemoSeatService
+internal sealed class DemoSeatService(
+    UserManager<AppUser> userManager,
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    IKurinModule memberships)
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly IKurinModule _kurin;
-
-    public DemoSeatService(
-        UserManager<AppUser> userManager,
-        IUnitOfWork unitOfWork,
-        IMemberModule members,
-        IKurinModule memberships)
-    {
-        _userManager = userManager;
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _kurin = memberships;
-    }
-
     /// <summary>Somebody who can sign in and holds <paramref name="role"/> in the kurin; never <paramref name="excludeAccountKey"/>.</summary>
     public async Task<AppUser?> FindAsync(DevRole role, Guid kurinKey, Guid? excludeAccountKey, CancellationToken cancellationToken)
     {
@@ -50,11 +37,11 @@ internal sealed class DemoSeatService
             _ => throw new ArgumentOutOfRangeException(nameof(role))
         };
 
-        IEnumerable<Guid> holders = await _unitOfWork.Leaderships.GetActiveOfficeMemberKeysAsync([office], kurinKey, cancellationToken: cancellationToken);
+        IEnumerable<Guid> holders = await unitOfWork.Leaderships.GetActiveOfficeMemberKeysAsync([office], kurinKey, cancellationToken: cancellationToken);
         if (role == DevRole.Vykhovnyk)
         {
             // The holders come in no set order; a виховник without a гурток shows an almost empty demo.
-            var leading = (await _unitOfWork.MentorAssignments.GetActiveMentorsInKurinAsync(kurinKey, cancellationToken))
+            var leading = (await unitOfWork.MentorAssignments.GetActiveMentorsInKurinAsync(kurinKey, cancellationToken))
                 .Select(mentor => mentor.MemberKey)
                 .ToHashSet();
             holders = holders.OrderByDescending(leading.Contains).ThenBy(memberKey => memberKey);
@@ -62,13 +49,13 @@ internal sealed class DemoSeatService
 
         foreach (var memberKey in holders)
         {
-            var accountKey = await _members.FindAccountKeyAsync(memberKey, cancellationToken);
+            var accountKey = await members.FindAccountKeyAsync(memberKey, cancellationToken);
             if (accountKey is null || accountKey == excludeAccountKey)
             {
                 continue;
             }
 
-            var user = await _userManager.FindByIdAsync(accountKey.Value.ToString());
+            var user = await userManager.FindByIdAsync(accountKey.Value.ToString());
             if (user is not null && user.CanSignIn())
             {
                 return user;
@@ -85,7 +72,7 @@ internal sealed class DemoSeatService
     /// </summary>
     private async Task<AppUser?> FindPlainMemberAsync(Guid kurinKey, Guid? excludeAccountKey, CancellationToken cancellationToken)
     {
-        var accounts = await _kurin.GetAccountKeysInKurinAsync(kurinKey, cancellationToken);
+        var accounts = await memberships.GetAccountKeysInKurinAsync(kurinKey, cancellationToken);
         foreach (var accountKey in accounts)
         {
             if (accountKey == excludeAccountKey)
@@ -94,15 +81,15 @@ internal sealed class DemoSeatService
             }
 
             var offices = MentorOfficeRules.WithAssignment(
-                await _unitOfWork.Leaderships.GetActiveOfficesForAccountInKurinAsync(accountKey, kurinKey, cancellationToken),
-                await _unitOfWork.MentorAssignments.HasActiveInKurinAsync(accountKey, kurinKey, cancellationToken));
+                await unitOfWork.Leaderships.GetActiveOfficesForAccountInKurinAsync(accountKey, kurinKey, cancellationToken),
+                await unitOfWork.MentorAssignments.HasActiveInKurinAsync(accountKey, kurinKey, cancellationToken));
             if (offices.Any(office => office.Type != LeadershipType.Group))
             {
                 continue;
             }
 
-            var user = await _userManager.FindByIdAsync(accountKey.ToString());
-            if (user is null || !user.CanSignIn() || await _userManager.IsInRoleAsync(user, SystemRoleRules.Admin))
+            var user = await userManager.FindByIdAsync(accountKey.ToString());
+            if (user is null || !user.CanSignIn() || await userManager.IsInRoleAsync(user, SystemRoleRules.Admin))
             {
                 continue;
             }

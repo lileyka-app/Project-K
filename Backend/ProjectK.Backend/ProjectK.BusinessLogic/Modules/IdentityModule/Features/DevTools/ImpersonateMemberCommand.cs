@@ -13,77 +13,59 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 /// </summary>
 public sealed record ImpersonateMemberCommand(Guid MemberKey) : IRequest<ServiceResult<DevImpersonationDto>>;
 
-internal sealed class ImpersonateMemberCommandHandler : IRequestHandler<ImpersonateMemberCommand, ServiceResult<DevImpersonationDto>>
+internal sealed class ImpersonateMemberCommandHandler(
+    UserManager<AppUser> userManager,
+    IMemberModule members,
+    IKurinModule memberships,
+    ILoginResponseService loginResponseService,
+    IJwtService jwtService,
+    ICurrentUserContext currentUser,
+    IActivityLogService activityLogger)
+    : IRequestHandler<ImpersonateMemberCommand, ServiceResult<DevImpersonationDto>>
 {
     /// <summary>What the answer calls the seat when it is a named person rather than an office.</summary>
     public const string PersonRole = "Person";
 
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IMemberModule _members;
-    private readonly IKurinModule _kurin;
-    private readonly ILoginResponseService _loginResponseService;
-    private readonly IJwtService _jwtService;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IActivityLogService _activityLogger;
-
-    public ImpersonateMemberCommandHandler(
-        UserManager<AppUser> userManager,
-        IMemberModule members,
-        IKurinModule memberships,
-        ILoginResponseService loginResponseService,
-        IJwtService jwtService,
-        ICurrentUserContext currentUser,
-        IActivityLogService activityLogger)
-    {
-        _userManager = userManager;
-        _members = members;
-        _kurin = memberships;
-        _loginResponseService = loginResponseService;
-        _jwtService = jwtService;
-        _currentUser = currentUser;
-        _activityLogger = activityLogger;
-    }
-
     public async Task<ServiceResult<DevImpersonationDto>> Handle(ImpersonateMemberCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.UserId is not { } actorKey || !_currentUser.IsAdmin())
+        if (currentUser.UserId is not { } actorKey || !currentUser.IsAdmin())
         {
             return ServiceResult<DevImpersonationDto>.Failure(ResultType.Forbidden, IdentityErrors.AdminOnly, "Only an administrator can step into another account.");
         }
 
-        var person = await _members.FindAsync(request.MemberKey, cancellationToken);
+        var person = await members.FindAsync(request.MemberKey, cancellationToken);
         if (person is null)
         {
             return ServiceResult<DevImpersonationDto>.Failure(ResultType.NotFound, IdentityErrors.NoSuchMember, "There is no such member.");
         }
 
-        var target = person.UserKey is { } accountKey ? await _userManager.FindByIdAsync(accountKey.ToString()) : null;
+        var target = person.UserKey is { } accountKey ? await userManager.FindByIdAsync(accountKey.ToString()) : null;
         if (target is null || !target.CanSignIn())
         {
             return ServiceResult<DevImpersonationDto>.Failure(ResultType.NotFound, IdentityErrors.NoAccountForMember, $"{person.FullName} has no account to sign in as.");
         }
 
-        if (target.Id == actorKey || await _userManager.IsInRoleAsync(target, SystemRoleRules.Admin))
+        if (target.Id == actorKey || await userManager.IsInRoleAsync(target, SystemRoleRules.Admin))
         {
             return ServiceResult<DevImpersonationDto>.Failure(ResultType.Conflict, IdentityErrors.AdminAccount, "That account is an administrator already.");
         }
 
         // Land where the tester is looking when the person stands there too; otherwise in the
         // person's own kurin, so the borrowed session opens on something rather than on a chooser.
-        var kurins = await _kurin.GetKurinKeysForAccountAsync(target.Id, cancellationToken);
-        var kurinKey = _currentUser.KurinKey is { } onScreen && kurins.Contains(onScreen)
+        var kurins = await memberships.GetKurinKeysForAccountAsync(target.Id, cancellationToken);
+        var kurinKey = currentUser.KurinKey is { } onScreen && kurins.Contains(onScreen)
             ? onScreen
             : kurins.Count > 0
                 ? kurins.First()
-                : (await _kurin.GetCurrentKurinKeysForMemberAsync(person.MemberKey, cancellationToken)).FirstOrDefault();
+                : (await memberships.GetCurrentKurinKeysForMemberAsync(person.MemberKey, cancellationToken)).FirstOrDefault();
 
         target.ActiveKurinKey = kurinKey;
-        await _userManager.UpdateAsync(target);
+        await userManager.UpdateAsync(target);
 
-        var login = await _loginResponseService.CreateAsync(target, cancellationToken);
-        var ticket = _jwtService.GenerateDevReturnTicket(actorKey);
+        var login = await loginResponseService.CreateAsync(target, cancellationToken);
+        var ticket = jwtService.GenerateDevReturnTicket(actorKey);
 
-        _activityLogger.LogAudit(
+        activityLogger.LogAudit(
             action: "Dev.Impersonate",
             actorUserId: actorKey,
             targetUserId: target.Id,

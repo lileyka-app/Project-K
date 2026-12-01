@@ -8,15 +8,8 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// </summary>
 [Route("api/kurin/{kurinKey:guid}/memberships")]
 [ApiController]
-public class KurinMembershipsController : ControllerBase
+public class KurinMembershipsController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KurinMembershipsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Takes a person into this kurin. They keep every other kurin they belong to and everything
     /// they have earned anywhere — this adds a membership, it does not move them.
@@ -30,7 +23,7 @@ public class KurinMembershipsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Join(Guid kurinKey, [FromBody] JoinKurinRequest request)
     {
-        var response = await _mediator.Send(
+        var response = await mediator.Send(
             new JoinKurinCommand(request.MemberKey, kurinKey, request.GroupKey, request.Kind, request.PublicId, OnlyIfStandingNowhere: true));
         return response.ToActionResult(this);
     }
@@ -51,7 +44,7 @@ public class KurinMembershipsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> FindCandidate(Guid kurinKey, [FromQuery] string publicId)
     {
-        var response = await _mediator.Send(new FindMemberByPublicIdQuery(kurinKey, publicId));
+        var response = await mediator.Send(new FindMemberByPublicIdQuery(kurinKey, publicId));
         return response.ToActionResult(this);
     }
 
@@ -70,7 +63,7 @@ public class KurinMembershipsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> FormerMembers(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetFormerMembersQuery(kurinKey));
+        var response = await mediator.Send(new GetFormerMembersQuery(kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -90,7 +83,7 @@ public class KurinMembershipsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Leave(Guid kurinKey, Guid memberKey)
     {
-        var response = await _mediator.Send(new LeaveKurinCommand(memberKey, kurinKey));
+        var response = await mediator.Send(new LeaveKurinCommand(memberKey, kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -110,7 +103,7 @@ public class KurinMembershipsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> MoveToGroup(Guid kurinKey, Guid memberKey, [FromBody] MoveToGroupRequest request)
     {
-        var response = await _mediator.Send(new MoveToGroupCommand(memberKey, kurinKey, request.GroupKey));
+        var response = await mediator.Send(new MoveToGroupCommand(memberKey, kurinKey, request.GroupKey));
         return response.ToActionResult(this);
     }
 }

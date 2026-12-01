@@ -135,7 +135,7 @@ public class DuesConcessionGrantHandlerTests
         await GrantAsync(_youth.MembershipKey, "sibling", (2026, 4));
         var first = _grants.Single(g => g.FromQuarter == new DuesQuarterModel(2026, 1).Index);
 
-        var result = await new UpdateDuesConcessionGrantCommandHandler(Access(), _dues.Object, Memberships(), _user.Object, new DuesConcessionGrantService(_dues.Object, Access(), Memberships()))
+        var result = await new UpdateDuesConcessionGrantCommandHandler(_dues.Object, _user.Object, new DuesConcessionGrantService(_dues.Object, Access(), Memberships()))
             .Handle(new UpdateDuesConcessionGrantCommand(_group.GroupKey, first.DuesConcessionGrantKey, new UpdateDuesConcessionGrantRequest()), CancellationToken.None);
 
         result.Type.Should().Be(ResultType.Conflict);
@@ -148,7 +148,7 @@ public class DuesConcessionGrantHandlerTests
         await GrantAsync(_youth.MembershipKey, "sibling", (2026, 1));
         var grant = _grants.Single();
 
-        var ended = await new UpdateDuesConcessionGrantCommandHandler(Access(), _dues.Object, Memberships(), _user.Object, new DuesConcessionGrantService(_dues.Object, Access(), Memberships()))
+        var ended = await new UpdateDuesConcessionGrantCommandHandler(_dues.Object, _user.Object, new DuesConcessionGrantService(_dues.Object, Access(), Memberships()))
             .Handle(new UpdateDuesConcessionGrantCommand(_group.GroupKey, grant.DuesConcessionGrantKey, new UpdateDuesConcessionGrantRequest
             {
                 ToQuarter = new QuarterRequest { Year = 2026, Number = 2 },
@@ -159,7 +159,7 @@ public class DuesConcessionGrantHandlerTests
         grant.ToQuarter.Should().Be(new DuesQuarterModel(2026, 2).Index);
         grant.Reason.Should().Be("переїхали");
 
-        var deleted = await new DeleteDuesConcessionGrantCommandHandler(Access(), _dues.Object, Memberships(), new DuesConcessionGrantService(_dues.Object, Access(), Memberships()))
+        var deleted = await new DeleteDuesConcessionGrantCommandHandler(_dues.Object, new DuesConcessionGrantService(_dues.Object, Access(), Memberships()))
             .Handle(new DeleteDuesConcessionGrantCommand(_group.GroupKey, grant.DuesConcessionGrantKey), CancellationToken.None);
 
         deleted.Type.Should().Be(ResultType.Success);

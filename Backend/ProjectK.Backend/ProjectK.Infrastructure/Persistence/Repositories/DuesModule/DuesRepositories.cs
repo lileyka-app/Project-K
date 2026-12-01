@@ -3,12 +3,10 @@ using ProjectK.Common.Entities.DuesModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.DuesModule;
 
-public class DuesChargeRepository : BaseEntityRepository<DuesCharge>, IDuesChargeRepository
+public class DuesChargeRepository(
+    AppDbContext context)
+    : BaseEntityRepository<DuesCharge>(context), IDuesChargeRepository
 {
-    public DuesChargeRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<DuesCharge>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -45,12 +43,10 @@ public class DuesChargeRepository : BaseEntityRepository<DuesCharge>, IDuesCharg
             .ToListAsync(cancellationToken));
 }
 
-public class DuesConcessionGrantRepository : BaseEntityRepository<DuesConcessionGrant>, IDuesConcessionGrantRepository
+public class DuesConcessionGrantRepository(
+    AppDbContext context)
+    : BaseEntityRepository<DuesConcessionGrant>(context), IDuesConcessionGrantRepository
 {
-    public DuesConcessionGrantRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<DuesConcessionGrant>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -72,12 +68,10 @@ public class DuesConcessionGrantRepository : BaseEntityRepository<DuesConcession
     }
 }
 
-public class DuesConcessionRepository : BaseEntityRepository<DuesConcession>, IDuesConcessionRepository
+public class DuesConcessionRepository(
+    AppDbContext context)
+    : BaseEntityRepository<DuesConcession>(context), IDuesConcessionRepository
 {
-    public DuesConcessionRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<DuesConcession>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -96,12 +90,8 @@ public class DuesConcessionRepository : BaseEntityRepository<DuesConcession>, ID
     }
 }
 
-public class DuesEntryRepository : BaseEntityRepository<DuesEntry>, IDuesEntryRepository
+public class DuesEntryRepository(AppDbContext context) : BaseEntityRepository<DuesEntry>(context), IDuesEntryRepository
 {
-    public DuesEntryRepository(AppDbContext context) : base(context)
-    {
-    }
-
     /// <summary>Tracked, with its trail, so a change and its event are written together.</summary>
     public override Task<DuesEntry?> GetByKeyAsync(Guid entityKey, CancellationToken cancellationToken = default)
         => Set
@@ -129,12 +119,10 @@ public class DuesEntryRepository : BaseEntityRepository<DuesEntry>, IDuesEntryRe
         => throw new InvalidOperationException("Dues entries are marked deleted, never removed.");
 }
 
-public class GroupDuesRateRepository : BaseEntityRepository<GroupDuesRate>, IGroupDuesRateRepository
+public class GroupDuesRateRepository(
+    AppDbContext context)
+    : BaseEntityRepository<GroupDuesRate>(context), IGroupDuesRateRepository
 {
-    public GroupDuesRateRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<GroupDuesRate>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -143,12 +131,10 @@ public class GroupDuesRateRepository : BaseEntityRepository<GroupDuesRate>, IGro
             .ToListAsync(cancellationToken);
 }
 
-public class KurinDuesRateRepository : BaseEntityRepository<KurinDuesRate>, IKurinDuesRateRepository
+public class KurinDuesRateRepository(
+    AppDbContext context)
+    : BaseEntityRepository<KurinDuesRate>(context), IKurinDuesRateRepository
 {
-    public KurinDuesRateRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<KurinDuesRate>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -157,12 +143,10 @@ public class KurinDuesRateRepository : BaseEntityRepository<KurinDuesRate>, IKur
             .ToListAsync(cancellationToken);
 }
 
-public class KurinDuesSettingsRepository : BaseEntityRepository<KurinDuesSettings>, IKurinDuesSettingsRepository
+public class KurinDuesSettingsRepository(
+    AppDbContext context)
+    : BaseEntityRepository<KurinDuesSettings>(context), IKurinDuesSettingsRepository
 {
-    public KurinDuesSettingsRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public Task<KurinDuesSettings?> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => Set.FirstOrDefaultAsync(e => e.KurinKey == kurinKey, cancellationToken);
 }

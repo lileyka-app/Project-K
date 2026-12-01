@@ -21,31 +21,24 @@ internal sealed class DismissDutyCommandValidator : AbstractValidator<DismissDut
     }
 }
 
-internal sealed class DismissDutyCommandHandler : IRequestHandler<DismissDutyCommand, ServiceResult<Unit>>
+internal sealed class DismissDutyCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUser,
+    TimeProvider time)
+    : IRequestHandler<DismissDutyCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-
-    public DismissDutyCommandHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, TimeProvider time)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
-        _time = time;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(DismissDutyCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.UserId is not { } userKey || userKey == Guid.Empty)
+        if (currentUser.UserId is not { } userKey || userKey == Guid.Empty)
         {
             return IdentityErrors.SignInRequired<Unit>();
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
-        var standing = (await _unitOfWork.DismissedDuties.GetToChangeAsync(userKey, request.Key, cancellationToken)).FirstOrDefault();
+        var now = time.GetUtcNow().UtcDateTime;
+        var standing = (await unitOfWork.DismissedDuties.GetToChangeAsync(userKey, request.Key, cancellationToken)).FirstOrDefault();
         if (standing is null)
         {
-            _unitOfWork.DismissedDuties.Create(new DismissedDuty
+            unitOfWork.DismissedDuties.Create(new DismissedDuty
             {
                 UserKey = userKey,
                 DutyKey = request.Key,
@@ -57,12 +50,12 @@ internal sealed class DismissDutyCommandHandler : IRequestHandler<DismissDutyCom
         {
             standing.Fingerprint = request.Fingerprint;
             standing.DismissedAtUtc = now;
-            _unitOfWork.DismissedDuties.Update(standing, cancellationToken);
+            unitOfWork.DismissedDuties.Update(standing, cancellationToken);
         }
 
         try
         {
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
         }
         catch (DuplicateRowException)
         {

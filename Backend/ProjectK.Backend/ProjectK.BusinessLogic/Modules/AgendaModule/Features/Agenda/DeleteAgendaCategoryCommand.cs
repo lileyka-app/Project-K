@@ -6,18 +6,13 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// </summary>
 public sealed record DeleteAgendaCategoryCommand(Guid AgendaCategoryKey, Guid KurinKey) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class DeleteAgendaCategoryCommandHandler : IRequestHandler<DeleteAgendaCategoryCommand, ServiceResult<Unit>>
+internal sealed class DeleteAgendaCategoryCommandHandler(
+    IUnitOfWork uow)
+    : IRequestHandler<DeleteAgendaCategoryCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _uow;
-
-    public DeleteAgendaCategoryCommandHandler(IUnitOfWork uow)
-    {
-        _uow = uow;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(DeleteAgendaCategoryCommand request, CancellationToken cancellationToken)
     {
-        var category = await _uow.AgendaCategories.GetByKeyAsync(request.AgendaCategoryKey, cancellationToken);
+        var category = await uow.AgendaCategories.GetByKeyAsync(request.AgendaCategoryKey, cancellationToken);
         if (category is null)
         {
             return ServiceResult<Unit>.Failure(ResultType.NotFound, AgendaErrors.CategoryNotFound, "Event group was not found.");
@@ -29,10 +24,10 @@ internal sealed class DeleteAgendaCategoryCommandHandler : IRequestHandler<Delet
         }
 
         // The item→category FK is NoAction, so detach any events from this group before removing it.
-        await _uow.AgendaItems.ClearCategoryAsync(category.AgendaCategoryKey, cancellationToken);
+        await uow.AgendaItems.ClearCategoryAsync(category.AgendaCategoryKey, cancellationToken);
 
-        _uow.AgendaCategories.Delete(category, cancellationToken);
-        await _uow.SaveChangesAsync(cancellationToken);
+        uow.AgendaCategories.Delete(category, cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

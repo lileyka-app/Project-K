@@ -34,7 +34,7 @@ public class CreateAgendaItemHandlerTests
         _uow.Setup(u => u.Groups).Returns(Mock.Of<IGroupRepository>());
         _access.Setup(a => a.CanAuthorAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _journal = new JournalRecorder(_currentUser.Object);
-        _handler = new CreateAgendaItemCommandHandler(_uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), _access.Object, _currentUser.Object, _events.Object, _journal.Audit, new AgendaNameService(_uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), null!), new AgendaRosterService(KurinDirectories.Reads(_uow.Object, _people.Object)));
+        _handler = new CreateAgendaItemCommandHandler(_uow.Object, _access.Object, _currentUser.Object, _events.Object, _journal.Audit, new AgendaNameService(_uow.Object, KurinDirectories.Reads(_uow.Object, _people.Object), null!), new AgendaRosterService(KurinDirectories.Reads(_uow.Object, _people.Object)));
     }
 
     private static CreateAgendaItemCommand CommandWith(Guid kurinKey, params AgendaTargetRequest[] targets) => new()

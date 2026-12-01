@@ -10,35 +10,28 @@ namespace ProjectK.API.Middleware;
 /// policy demands one. Answered from the access token's <c>amr</c> claim: it used to look the
 /// account up on every such request for one bit, and the token already knows.
 /// </summary>
-public class PrivilegedMfaEnforcementMiddleware
+public class PrivilegedMfaEnforcementMiddleware(RequestDelegate next)
 {
     /// <summary>A privileged account without a second factor tried to change something.</summary>
     private const string PrivilegedMfaRequired = "PrivilegedMfaRequired";
-
-    private readonly RequestDelegate _next;
-
-    public PrivilegedMfaEnforcementMiddleware(RequestDelegate next)
-    {
-        _next = next;
-    }
 
     public async Task InvokeAsync(HttpContext context, IIdentityModule identity)
     {
         if (!RequiresMfaEnforcement(context))
         {
-            await _next(context);
+            await next(context);
             return;
         }
 
         if (!await identity.IsPrivilegedMfaRequiredAsync(context.RequestAborted))
         {
-            await _next(context);
+            await next(context);
             return;
         }
 
         if (context.User.HasSecondFactor())
         {
-            await _next(context);
+            await next(context);
             return;
         }
 

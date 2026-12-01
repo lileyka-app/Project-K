@@ -7,24 +7,15 @@ using ProjectK.Common.Events.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-internal sealed class BadgeProgressSubmittedEventHandler
+internal sealed class BadgeProgressSubmittedEventHandler(
+    INotificationService notifications,
+    IReviewNotificationRecipientService recipients)
     : INotificationHandler<DomainEventNotification<BadgeProgressSubmitted>>
 {
-    private readonly INotificationService _notifications;
-    private readonly IReviewNotificationRecipientService _recipients;
-
-    public BadgeProgressSubmittedEventHandler(
-        INotificationService notifications,
-        IReviewNotificationRecipientService recipients)
-    {
-        _notifications = notifications;
-        _recipients = recipients;
-    }
-
     public async Task Handle(DomainEventNotification<BadgeProgressSubmitted> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
-        var recipientUserKeys = await _recipients.ResolveAsync(
+        var recipientUserKeys = await recipients.ResolveAsync(
             ReviewSubject.Badge,
             raised.KurinKey,
             raised.GroupKey,
@@ -36,7 +27,7 @@ internal sealed class BadgeProgressSubmittedEventHandler
             return;
         }
 
-        await _notifications.NotifyManyAsync(
+        await notifications.NotifyManyAsync(
             recipientUserKeys.Select(userKey => new NotificationRequest
             {
                 RecipientUserKey = userKey,

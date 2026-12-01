@@ -5,21 +5,15 @@ using ProjectK.BusinessLogic.Shared.Models;
 
 namespace ProjectK.BusinessLogic.Shared.Services;
 
-public sealed class MemoryBackendCacheService : IBackendCacheService
+public sealed class MemoryBackendCacheService(
+    IMemoryCache cache,
+    ILogger<MemoryBackendCacheService> logger)
+    : IBackendCacheService
 {
     private const string KeyVersion = "v1";
-
-    private readonly IMemoryCache _cache;
-    private readonly ILogger<MemoryBackendCacheService> _logger;
     private readonly ConcurrentDictionary<string, byte> _knownKeys = new();
     private readonly ConcurrentDictionary<string, long> _prefixGenerations = new();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _keyLocks = new();
-
-    public MemoryBackendCacheService(IMemoryCache cache, ILogger<MemoryBackendCacheService> logger)
-    {
-        _cache = cache;
-        _logger = logger;
-    }
 
     public async Task<T> GetOrCreateAsync<T>(
         CachePolicyModel policy,
@@ -30,9 +24,9 @@ public sealed class MemoryBackendCacheService : IBackendCacheService
     {
         var cacheKey = BuildCacheKey(policy, key, scopeContext);
 
-        if (_cache.TryGetValue(cacheKey, out T? cachedValue))
+        if (cache.TryGetValue(cacheKey, out T? cachedValue))
         {
-            _logger.LogDebug(
+            logger.LogDebug(
                 "Cache Hit: PolicyPrefix={PolicyPrefix}, Scope={Scope}, NormalizedKey={NormalizedKey}",
                 policy.Prefix, policy.Scope, cacheKey);
             return cachedValue!;
@@ -42,20 +36,20 @@ public sealed class MemoryBackendCacheService : IBackendCacheService
         await keyLock.WaitAsync(cancellationToken);
         try
         {
-            if (_cache.TryGetValue(cacheKey, out cachedValue))
+            if (cache.TryGetValue(cacheKey, out cachedValue))
             {
-                _logger.LogDebug(
+                logger.LogDebug(
                     "Cache Hit: PolicyPrefix={PolicyPrefix}, Scope={Scope}, NormalizedKey={NormalizedKey}",
                     policy.Prefix, policy.Scope, cacheKey);
                 return cachedValue!;
             }
 
-            _logger.LogDebug(
+            logger.LogDebug(
                 "Cache Miss: PolicyPrefix={PolicyPrefix}, Scope={Scope}, NormalizedKey={NormalizedKey}",
                 policy.Prefix, policy.Scope, cacheKey);
 
             var value = await factory(cancellationToken);
-            _cache.Set(
+            cache.Set(
                 cacheKey,
                 value,
                 new MemoryCacheEntryOptions
@@ -94,12 +88,12 @@ public sealed class MemoryBackendCacheService : IBackendCacheService
 
         foreach (var key in _knownKeys.Keys.Where(key => key.StartsWith(cachePrefix, StringComparison.Ordinal)))
         {
-            _cache.Remove(key);
+            cache.Remove(key);
             ForgetKey(key);
             invalidatedCount++;
         }
 
-        _logger.LogDebug(
+        logger.LogDebug(
             "Cache Invalidate: Prefix={Prefix}, NormalizedPrefix={NormalizedPrefix}, Generation={Generation}, InvalidatedCount={InvalidatedCount}",
             prefix, normalizedPrefix, _prefixGenerations[normalizedPrefix], invalidatedCount);
     }

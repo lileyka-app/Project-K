@@ -11,20 +11,12 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 public sealed record FindMemberByPublicIdQuery(Guid KurinKey, string PublicId)
     : IRequest<ServiceResult<MembershipCandidateDto>>;
 
-internal sealed class FindMemberByPublicIdQueryHandler
+internal sealed class FindMemberByPublicIdQueryHandler(
+    IMemberModule members,
+    IUnitOfWork kurinData,
+    MembershipMoveService moves)
     : IRequestHandler<FindMemberByPublicIdQuery, ServiceResult<MembershipCandidateDto>>
 {
-    private readonly IMemberModule _members;
-    private readonly IUnitOfWork _kurinData;
-    private readonly MembershipMoveService _moves;
-
-    public FindMemberByPublicIdQueryHandler(IMemberModule members, IUnitOfWork kurinData, MembershipMoveService moves)
-    {
-        _members = members;
-        _kurinData = kurinData;
-        _moves = moves;
-    }
-
     public async Task<ServiceResult<MembershipCandidateDto>> Handle(
         FindMemberByPublicIdQuery request,
         CancellationToken cancellationToken)
@@ -35,7 +27,7 @@ internal sealed class FindMemberByPublicIdQueryHandler
                 ResultType.BadRequest, KurinErrors.PublicIdRequired, "A public code is required.");
         }
 
-        var card = await _members.FindByPublicIdAsync(request.PublicId, cancellationToken);
+        var card = await members.FindByPublicIdAsync(request.PublicId, cancellationToken);
         if (card is null)
         {
             // The same answer whether the code is malformed or simply nobody's — a lookup that
@@ -44,11 +36,11 @@ internal sealed class FindMemberByPublicIdQueryHandler
                 ResultType.NotFound, KurinErrors.NoSuchCode, "No one has that code.");
         }
 
-        var standing = await _kurinData.Memberships.GetActiveForMemberAsync(card.MemberKey, cancellationToken);
+        var standing = await kurinData.Memberships.GetActiveForMemberAsync(card.MemberKey, cancellationToken);
         var elsewhere = new List<MembershipTransferKurinDto>();
         foreach (var membership in standing.Where(m => m.KurinKey != request.KurinKey))
         {
-            var kurin = await _kurinData.Kurins.GetByKeyAsync(membership.KurinKey, cancellationToken);
+            var kurin = await kurinData.Kurins.GetByKeyAsync(membership.KurinKey, cancellationToken);
             elsewhere.Add(kurin.ToRequestKurinDto(membership.KurinKey));
         }
 
@@ -58,7 +50,7 @@ internal sealed class FindMemberByPublicIdQueryHandler
                 card.ToCandidateDto(standing.Count),
                 standing.Any(m => m.KurinKey == request.KurinKey),
                 elsewhere,
-                await _moves.TransferOptionsAsync(card.MemberKey, request.KurinKey, cancellationToken)));
+                await moves.TransferOptionsAsync(card.MemberKey, request.KurinKey, cancellationToken)));
     }
 }
 
@@ -75,16 +67,9 @@ internal sealed class FindMemberByPublicIdQueryHandler
 public sealed record GetFormerMembersQuery(Guid KurinKey)
     : IRequest<ServiceResult<IReadOnlyCollection<FormerMemberDto>>>;
 
-internal sealed class GetFormerMembersQueryHandler
+internal sealed class GetFormerMembersQueryHandler(IUnitOfWork unitOfWork)
     : IRequestHandler<GetFormerMembersQuery, ServiceResult<IReadOnlyCollection<FormerMemberDto>>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public GetFormerMembersQueryHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<ServiceResult<IReadOnlyCollection<FormerMemberDto>>> Handle(
         GetFormerMembersQuery request,
         CancellationToken cancellationToken)
@@ -95,14 +80,14 @@ internal sealed class GetFormerMembersQueryHandler
                 ResultType.BadRequest, KurinErrors.KurinKeyRequired, "A kurin is required.");
         }
 
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return ServiceResult<IReadOnlyCollection<FormerMemberDto>>.Failure(
                 ResultType.NotFound, KurinErrors.KurinNotFound, "No such kurin.");
         }
 
-        var former = await _unitOfWork.Memberships.GetFormerInKurinAsync(request.KurinKey, cancellationToken);
+        var former = await unitOfWork.Memberships.GetFormerInKurinAsync(request.KurinKey, cancellationToken);
 
         return new ServiceResult<IReadOnlyCollection<FormerMemberDto>>(ResultType.Success, former);
     }

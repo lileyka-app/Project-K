@@ -14,63 +14,38 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 public sealed record GetKurinDuesQuery(Guid KurinKey) : IRequest<ServiceResult<KurinDuesDto>>;
 
 /// <summary>The kurin's box in one read, charges brought up to date first.</summary>
-internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQuery, ServiceResult<KurinDuesDto>>
+internal sealed class GetKurinDuesQueryHandler(
+    DuesAccessService access,
+    IUnitOfWork unitOfWork,
+    IDuesChargeService accrual,
+    IIdentityModule resourceAccess,
+    TimeProvider time,
+    IKraiModule krai,
+    IDuesKurinService shape,
+    DuesAccountRowService rows,
+    DuesReadService reads)
+    : IRequestHandler<GetKurinDuesQuery, ServiceResult<KurinDuesDto>>
 {
-    private readonly DuesAccessService _access;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IDuesChargeService _accrual;
-    private readonly IKurinModule _kurin;
-    private readonly IMemberModule _members;
-    private readonly IIdentityModule _identity;
-    private readonly TimeProvider _time;
-    private readonly IKraiModule _krai;
-    private readonly IDuesKurinService _shape;
-    private readonly DuesAccountRowService _rows;
-    private readonly DuesReadService _reads;
-
-    public GetKurinDuesQueryHandler(
-        DuesAccessService access,
-        IUnitOfWork unitOfWork,
-        IDuesChargeService accrual,
-        IKurinModule memberships,
-        IMemberModule members,
-        IIdentityModule resourceAccess,
-        TimeProvider time,
-        IKraiModule krai,
-        IDuesKurinService shape,
-        DuesAccountRowService rows, DuesReadService reads)
-    {
-        _access = access;
-        _unitOfWork = unitOfWork;
-        _accrual = accrual;
-        _kurin = memberships;
-        _members = members;
-        _identity = resourceAccess;
-        _time = time;
-        _krai = krai;
-        _shape = shape;
-        _rows = rows;
-        _reads = reads;
-    }
+    private readonly IKraiModule _krai = krai;
 
     public async Task<ServiceResult<KurinDuesDto>> Handle(GetKurinDuesQuery request, CancellationToken cancellationToken)
     {
-        if (_access.Refuse<KurinDuesDto>(request.KurinKey) is { } refused)
+        if (access.Refuse<KurinDuesDto>(request.KurinKey) is { } refused)
         {
             return refused;
         }
 
         var kurinKey = request.KurinKey;
-        await _accrual.ChargeKurinAsync(kurinKey, cancellationToken);
+        await accrual.ChargeKurinAsync(kurinKey, cancellationToken);
 
-        var rates = await _unitOfWork.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
-        var groupRates = await _unitOfWork.GroupDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
-        var concessions = await _unitOfWork.DuesConcessions.GetForKurinAsync(kurinKey, cancellationToken);
-        var charges = await _unitOfWork.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
-        var entries = await _unitOfWork.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
-        var grants = await _unitOfWork.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken);
-        var names = await _reads.NamesAsync(kurinKey, cancellationToken);
-        var groupNames = (await _unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
+        var rates = await unitOfWork.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var groupRates = await unitOfWork.GroupDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var concessions = await unitOfWork.DuesConcessions.GetForKurinAsync(kurinKey, cancellationToken);
+        var charges = await unitOfWork.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
+        var entries = await unitOfWork.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
+        var grants = await unitOfWork.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken);
+        var names = await reads.NamesAsync(kurinKey, cancellationToken);
+        var groupNames = (await unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
             .ToDictionary(g => g.GroupKey, g => g.Name);
 
         var ledger = new KurinDuesModel(rates, groupRates, concessions, charges, entries, grants);
@@ -78,9 +53,9 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
         var accounts = ledger.Accounts().Where(a => names.Memberships.ContainsKey(a.MembershipKey)).ToList();
         var kurinBox = ledger.KurinCashBox(accounts);
         var krai = (await _krai.GetForKurinAsync(kurinKey, cancellationToken)).ToDuesKrai();
-        var current = krai.QuarterOf(_time.GetUtcNow());
-        var isSenior = await _shape.IsSeniorAsync(kurinKey, cancellationToken);
-        var tags = await _rows.TagsAsync(kurinKey, cancellationToken);
+        var current = krai.QuarterOf(time.GetUtcNow());
+        var isSenior = await shape.IsSeniorAsync(kurinKey, cancellationToken);
+        var tags = await rows.TagsAsync(kurinKey, cancellationToken);
 
         var transfers = entries
             .Where(e => e.GroupKey.HasValue && e.Kind == DuesEntryKind.TransferToKurin)
@@ -116,9 +91,9 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
             .OrderBy(g => g.GroupName)
             .ToList();
 
-        var canKeep = await _identity.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Create, kurinKey, cancellationToken);
-        var canVerify = await _identity.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Manage, kurinKey, cancellationToken);
-        var canSetRates = await _identity.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Update, kurinKey, cancellationToken);
+        var canKeep = await resourceAccess.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Create, kurinKey, cancellationToken);
+        var canVerify = await resourceAccess.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Manage, kurinKey, cancellationToken);
+        var canSetRates = await resourceAccess.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Update, kurinKey, cancellationToken);
 
         var first = entries.Select(e => DuesQuarterModel.Of(e.OccurredOn).Index)
             .Concat(charges.Select(c => c.Quarter))
@@ -132,7 +107,7 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
             NumberLocale = krai.NumberLocale,
             Upstream = krai.Dues.Upstream,
             CurrentQuarter = current.ToDto(),
-            ChargeTiming = (await _unitOfWork.KurinDuesSettings.GetForKurinAsync(kurinKey, cancellationToken))?.ChargeTiming ?? DuesChargeTiming.InAdvance,
+            ChargeTiming = (await unitOfWork.KurinDuesSettings.GetForKurinAsync(kurinKey, cancellationToken))?.ChargeTiming ?? DuesChargeTiming.InAdvance,
             Years = DuesMapping.Years(DuesQuarterModel.FromIndex(first), current),
             // With tags off, everyone pays the rate for everyone: the tags' rates stand idle and are not shown.
             Rates = rates.Where(r => r.TagKey is null || tags.All.Count > 0).Select(r => r.ToDto()).ToList(),
@@ -224,30 +199,23 @@ internal sealed class GetKurinDuesQueryHandler : IRequestHandler<GetKurinDuesQue
 /// </summary>
 public sealed record GetReadableDuesGroupsQuery(Guid KurinKey) : IRequest<ServiceResult<IReadOnlyList<DuesGroupLinkDto>>>;
 
-internal sealed class GetReadableDuesGroupsQueryHandler : IRequestHandler<GetReadableDuesGroupsQuery, ServiceResult<IReadOnlyList<DuesGroupLinkDto>>>
+internal sealed class GetReadableDuesGroupsQueryHandler(
+    IUnitOfWork unitOfWork,
+    IIdentityModule resourceAccess,
+    ICurrentUserContext currentUser)
+    : IRequestHandler<GetReadableDuesGroupsQuery, ServiceResult<IReadOnlyList<DuesGroupLinkDto>>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _identity;
-    private readonly ICurrentUserContext _currentUser;
-
-    public GetReadableDuesGroupsQueryHandler(IUnitOfWork unitOfWork, IIdentityModule resourceAccess, ICurrentUserContext currentUser)
-    {
-        _unitOfWork = unitOfWork;
-        _identity = resourceAccess;
-        _currentUser = currentUser;
-    }
-
     public async Task<ServiceResult<IReadOnlyList<DuesGroupLinkDto>>> Handle(GetReadableDuesGroupsQuery request, CancellationToken cancellationToken)
     {
-        if (_currentUser.KurinKey != request.KurinKey)
+        if (currentUser.KurinKey != request.KurinKey)
         {
             return DuesErrors.Refused<IReadOnlyList<DuesGroupLinkDto>>();
         }
 
         var links = new List<DuesGroupLinkDto>();
-        foreach (var group in (await _unitOfWork.Groups.GetAllAsync(request.KurinKey, cancellationToken)).OrderBy(g => g.Name))
+        foreach (var group in (await unitOfWork.Groups.GetAllAsync(request.KurinKey, cancellationToken)).OrderBy(g => g.Name))
         {
-            var decision = await _identity.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, group.GroupKey, cancellationToken);
+            var decision = await resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, group.GroupKey, cancellationToken);
             if (decision.IsAllowed)
             {
                 links.Add(new DuesGroupLinkDto { GroupKey = group.GroupKey, GroupName = group.Name });

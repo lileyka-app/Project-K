@@ -5,19 +5,11 @@ using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
-internal sealed class ResourceAccessInstrumentationService : IResourceAccessService
+internal sealed class ResourceAccessInstrumentationService(
+    IResourceAccessService inner,
+    ILogger<ResourceAccessInstrumentationService> logger)
+    : IResourceAccessService
 {
-    private readonly IResourceAccessService _inner;
-    private readonly ILogger<ResourceAccessInstrumentationService> _logger;
-
-    public ResourceAccessInstrumentationService(
-        IResourceAccessService inner,
-        ILogger<ResourceAccessInstrumentationService> logger)
-    {
-        _inner = inner;
-        _logger = logger;
-    }
-
     public Task<ResourceAccessDecisionModel> CheckAccessAsync(
         ResourceType resourceType,
         ResourceAction action,
@@ -36,12 +28,12 @@ internal sealed class ResourceAccessInstrumentationService : IResourceAccessServ
 
         // Note: query-count instrumentation would ideally sit at the UnitOfWork/DbContext level;
         // this baseline logs the high-level latency per resource type.
-        var decision = await _inner.CheckAccessAsync(
+        var decision = await inner.CheckAccessAsync(
             resourceType, action, scopeResourceType, scopeResourceKey, cancellationToken);
 
         sw.Stop();
 
-        _logger.LogInformation(
+        logger.LogInformation(
             "Access check for {ResourceType} {Action} scoped by {ScopeResourceType} {ResourceKey} took {ElapsedMs}ms. Decision: {IsAllowed}. Reason: {Reason}",
             resourceType, action, scopeResourceType, scopeResourceKey, sw.ElapsedMilliseconds, decision.IsAllowed, decision.Reason);
 
@@ -55,10 +47,10 @@ internal sealed class ResourceAccessInstrumentationService : IResourceAccessServ
         CancellationToken cancellationToken = default)
     {
         var sw = Stopwatch.StartNew();
-        var decision = await _inner.CheckCapabilityAsync(capability, scopeResourceType, scopeResourceKey, cancellationToken);
+        var decision = await inner.CheckCapabilityAsync(capability, scopeResourceType, scopeResourceKey, cancellationToken);
         sw.Stop();
 
-        _logger.LogInformation(
+        logger.LogInformation(
             "Capability check for {Capability} scoped by {ScopeResourceType} {ResourceKey} took {ElapsedMs}ms. Decision: {IsAllowed}. Reason: {Reason}",
             capability, scopeResourceType, scopeResourceKey, sw.ElapsedMilliseconds, decision.IsAllowed, decision.Reason);
 
@@ -72,11 +64,11 @@ internal sealed class ResourceAccessInstrumentationService : IResourceAccessServ
         bool ownerMayChange = false,
         CancellationToken cancellationToken = default,
         KurinCapability? capability = null)
-        => _inner.CheckSeniorYouthRecordAsync(resourceType, action, memberKey, ownerMayChange, cancellationToken, capability);
+        => inner.CheckSeniorYouthRecordAsync(resourceType, action, memberKey, ownerMayChange, cancellationToken, capability);
 
     public Task<IReadOnlySet<KurinCapability>> ReachableCapabilitiesAsync(
         ResourceType scopeResourceType,
         Guid scopeResourceKey,
         CancellationToken cancellationToken = default)
-        => _inner.ReachableCapabilitiesAsync(scopeResourceType, scopeResourceKey, cancellationToken);
+        => inner.ReachableCapabilitiesAsync(scopeResourceType, scopeResourceKey, cancellationToken);
 }

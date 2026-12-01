@@ -7,20 +7,13 @@ namespace ProjectK.Infrastructure.Persistence;
 /// Adapts EF Core's transaction to <see cref="IUnitOfWorkTransaction"/>, so the provider type stays
 /// inside Infrastructure.
 /// </summary>
-internal sealed class UnitOfWorkTransactionService : IUnitOfWorkTransaction
+internal sealed class UnitOfWorkTransactionService(IDbContextTransaction transaction) : IUnitOfWorkTransaction
 {
-    private readonly IDbContextTransaction _transaction;
-
-    public UnitOfWorkTransactionService(IDbContextTransaction transaction)
-    {
-        _transaction = transaction;
-    }
-
     public Task CommitAsync(CancellationToken cancellationToken = default)
-        => _transaction.CommitAsync(cancellationToken);
+        => transaction.CommitAsync(cancellationToken);
 
     public Task RollbackAsync(CancellationToken cancellationToken = default)
-        => _transaction.RollbackAsync(cancellationToken);
+        => transaction.RollbackAsync(cancellationToken);
 
-    public ValueTask DisposeAsync() => _transaction.DisposeAsync();
+    public ValueTask DisposeAsync() => transaction.DisposeAsync();
 }

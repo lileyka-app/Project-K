@@ -16,17 +16,11 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.EventHandlers;
 /// since a subscription that stops updating says nothing by itself. The store commits on its own,
 /// and so does the notification.
 /// </summary>
-internal sealed class AccountSessionsEndedEventHandler : INotificationHandler<DomainEventNotification<AccountSessionsEnded>>
+internal sealed class AccountSessionsEndedEventHandler(
+    ICalendarFeedService calendarFeeds,
+    INotificationsModule notifications)
+    : INotificationHandler<DomainEventNotification<AccountSessionsEnded>>
 {
-    private readonly ICalendarFeedService _calendarFeeds;
-    private readonly INotificationsModule _notifications;
-
-    public AccountSessionsEndedEventHandler(ICalendarFeedService calendarFeeds, INotificationsModule notifications)
-    {
-        _calendarFeeds = calendarFeeds;
-        _notifications = notifications;
-    }
-
     public async Task Handle(DomainEventNotification<AccountSessionsEnded> notification, CancellationToken cancellationToken)
     {
         var userKey = notification.Event.UserKey;
@@ -34,12 +28,12 @@ internal sealed class AccountSessionsEndedEventHandler : INotificationHandler<Do
             ? CalendarFeedRevokeReason.Suspended
             : CalendarFeedRevokeReason.SecurityChange;
 
-        if (!await _calendarFeeds.RevokeActiveAsync(userKey, reason, cancellationToken))
+        if (!await calendarFeeds.RevokeActiveAsync(userKey, reason, cancellationToken))
         {
             return;
         }
 
-        await _notifications.NotifyAsync(new NotificationRequest
+        await notifications.NotifyAsync(new NotificationRequest
         {
             RecipientUserKey = userKey,
             Type = AppNotificationType.CalendarFeedRevoked,

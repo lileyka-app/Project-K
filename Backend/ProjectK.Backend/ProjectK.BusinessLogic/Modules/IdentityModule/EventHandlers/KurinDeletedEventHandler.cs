@@ -9,15 +9,10 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.EventHandlers;
 /// would keep signing in to a key that no longer exists — shown a kurin, offered no way out of it
 /// (STAB-05). The change stays on the request's unit of work and commits with the deletion.
 /// </summary>
-internal sealed class KurinDeletedEventHandler : INotificationHandler<DomainEventNotification<KurinDeleted>>
+internal sealed class KurinDeletedEventHandler(
+    IUnitOfWork unitOfWork)
+    : INotificationHandler<DomainEventNotification<KurinDeleted>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public KurinDeletedEventHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public Task Handle(DomainEventNotification<KurinDeleted> notification, CancellationToken cancellationToken) =>
-        _unitOfWork.Users.DetachFromKurinAsync(notification.Event.KurinKey, cancellationToken);
+        unitOfWork.Users.DetachFromKurinAsync(notification.Event.KurinKey, cancellationToken);
 }

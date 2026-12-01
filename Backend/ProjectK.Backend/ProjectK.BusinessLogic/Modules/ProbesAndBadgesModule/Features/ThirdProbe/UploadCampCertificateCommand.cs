@@ -18,30 +18,17 @@ public sealed record UploadCampCertificateCommand(
     string FileName,
     bool IsPdf) : IRequest<ServiceResult<ThirdProbeDto>>, ITransactionalRequest;
 
-internal sealed class UploadCampCertificateCommandHandler
+internal sealed class UploadCampCertificateCommandHandler(
+    IUnitOfWork unitOfWork,
+    IPhotoService photos,
+    IThirdProbeService reader,
+    ProbeProjectWriteService writes)
     : IRequestHandler<UploadCampCertificateCommand, ServiceResult<ThirdProbeDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IPhotoService _photos;
-    private readonly IThirdProbeService _reader;
-    private readonly ProbeProjectWriteService _writes;
-
-    public UploadCampCertificateCommandHandler(
-        IUnitOfWork unitOfWork,
-        IPhotoService photos,
-        IThirdProbeService reader,
-        ProbeProjectWriteService writes)
-    {
-        _unitOfWork = unitOfWork;
-        _photos = photos;
-        _reader = reader;
-        _writes = writes;
-    }
-
     public async Task<ServiceResult<ThirdProbeDto>> Handle(UploadCampCertificateCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await _writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }
@@ -51,9 +38,9 @@ internal sealed class UploadCampCertificateCommandHandler
             return ProbeProjectWriteRules.Refuse<ThirdProbeDto>(ProbesAndBadgesErrors.CertificateTooLarge, "The посвідка must be 2 MB or smaller.");
         }
 
-        await _unitOfWork.ProbeProjects.LockAsync(request.MemberKey, probeId, cancellationToken);
-        var existing = await _unitOfWork.ProbeProjects.GetFileAsync(request.MemberKey, probeId, cancellationToken);
-        var storedElsewhere = await _unitOfWork.ProbeProjects.GetStoredBytesAsync(request.MemberKey, probeId, cancellationToken)
+        await unitOfWork.ProbeProjects.LockAsync(request.MemberKey, probeId, cancellationToken);
+        var existing = await unitOfWork.ProbeProjects.GetFileAsync(request.MemberKey, probeId, cancellationToken);
+        var storedElsewhere = await unitOfWork.ProbeProjects.GetStoredBytesAsync(request.MemberKey, probeId, cancellationToken)
                               - (existing?.CampCertificateBytes ?? 0);
         if (storedElsewhere >= ProbeProjectRules.MaxStoredBytes)
         {
@@ -64,7 +51,7 @@ internal sealed class UploadCampCertificateCommandHandler
         PhotoUploadModel upload;
         try
         {
-            upload = await _photos.UploadPhotoAsync(request.Content, request.FileName, context, cancellationToken);
+            upload = await photos.UploadPhotoAsync(request.Content, request.FileName, context, cancellationToken);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
@@ -74,29 +61,29 @@ internal sealed class UploadCampCertificateCommandHandler
 
         if (storedElsewhere + upload.Bytes > ProbeProjectRules.MaxStoredBytes)
         {
-            await _photos.DeletePhotoAsync(upload.BlobName, cancellationToken);
+            await photos.DeletePhotoAsync(upload.BlobName, cancellationToken);
             return ProbeProjectWriteRules.StorageFull();
         }
 
-        var file = await _writes.GetOrAddFileAsync(request.MemberKey, probeId, cancellationToken);
+        var file = await writes.GetOrAddFileAsync(request.MemberKey, probeId, cancellationToken);
         var previous = file.CampCertificateBlobName;
         file.CampCertificateBlobName = upload.BlobName;
         file.CampCertificateContentType = context.ContentType;
         file.CampCertificateBytes = upload.Bytes;
         file.CampCertificateFileName = Path.GetFileName(request.FileName) is { Length: > 0 and <= ProbeProjectRules.MaxShortTextLength } name ? name : null;
 
-        await _writes.RecordCertificateAsync(JournalActionRules.Probe.CertificateAttached, file, request.MemberKey, probeId, cancellationToken);
-        if (await _unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
+        await writes.RecordCertificateAsync(JournalActionRules.Probe.CertificateAttached, file, request.MemberKey, probeId, cancellationToken);
+        if (await unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
-            await _photos.DeletePhotoAsync(upload.BlobName, cancellationToken);
+            await photos.DeletePhotoAsync(upload.BlobName, cancellationToken);
             return ServiceResult<ThirdProbeDto>.Failure(ResultType.InternalServerError, ProbesAndBadgesErrors.NotSaved, "The third probe was not saved.");
         }
 
         if (previous is not null)
         {
-            await _photos.DeletePhotoAsync(previous, cancellationToken);
+            await photos.DeletePhotoAsync(previous, cancellationToken);
         }
 
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await _reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
+        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
     }
 }

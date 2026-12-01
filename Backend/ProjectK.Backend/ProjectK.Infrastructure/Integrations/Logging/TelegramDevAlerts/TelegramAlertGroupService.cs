@@ -9,17 +9,11 @@ namespace ProjectK.Infrastructure.Integrations.Logging.TelegramDevAlerts;
 /// request-log line whose trace already raised an alert is dropped.
 /// </para>
 /// </summary>
-public sealed class TelegramAlertGroupService
+public sealed class TelegramAlertGroupService(TimeSpan window)
 {
-    private readonly TimeSpan _window;
     private readonly object _lock = new();
     private readonly Dictionary<string, Group> _groups = new(StringComparer.Ordinal);
     private readonly Dictionary<string, DateTimeOffset> _alertedTraces = new(StringComparer.Ordinal);
-
-    public TelegramAlertGroupService(TimeSpan window)
-    {
-        _window = window;
-    }
 
     /// <summary>The text to send now, or null when the event only joins a group already announced.</summary>
     public string? Offer(TelegramAlertModel alert, DateTimeOffset now)
@@ -32,7 +26,7 @@ public sealed class TelegramAlertGroupService
                 return null;
             }
 
-            if (_groups.TryGetValue(alert.GroupKey, out var group) && now - group.StartedAt < _window)
+            if (_groups.TryGetValue(alert.GroupKey, out var group) && now - group.StartedAt < window)
             {
                 group.More++;
                 if (alert.Path is { } path && group.Paths.Count < MaxTrackedPaths)
@@ -59,14 +53,14 @@ public sealed class TelegramAlertGroupService
             var digests = new List<string>();
             foreach (var (key, group) in _groups.ToList())
             {
-                if (!flushAll && now - group.StartedAt < _window)
+                if (!flushAll && now - group.StartedAt < window)
                 {
                     continue;
                 }
 
                 if (group.More > 0)
                 {
-                    digests.Add(TelegramAlertRules.Digest(environmentName, group.First, group.More, group.Paths, _window));
+                    digests.Add(TelegramAlertRules.Digest(environmentName, group.First, group.More, group.Paths, window));
                 }
                 _groups.Remove(key);
             }

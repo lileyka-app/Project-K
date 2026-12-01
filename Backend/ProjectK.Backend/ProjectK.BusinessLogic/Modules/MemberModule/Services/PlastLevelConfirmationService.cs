@@ -18,28 +18,13 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 /// senior's youth record. Nobody confirms their own. Each answer is written to the kurin's journal with
 /// the card's ступені as they were and as they are.
 /// </summary>
-internal sealed class PlastLevelConfirmationService
+internal sealed class PlastLevelConfirmationService(
+    IUnitOfWork unitOfWork,
+    IIdentityModule access,
+    ICurrentUserContext currentUser,
+    IJournalModule audit,
+    TimeProvider time)
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _identity;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IJournalModule _audit;
-    private readonly TimeProvider _time;
-
-    public PlastLevelConfirmationService(
-        IUnitOfWork unitOfWork,
-        IIdentityModule access,
-        ICurrentUserContext currentUser,
-        IJournalModule audit,
-        TimeProvider time)
-    {
-        _unitOfWork = unitOfWork;
-        _identity = access;
-        _currentUser = currentUser;
-        _audit = audit;
-        _time = time;
-    }
-
     /// <summary>Makes the waiting ступінь count: for the улад, the highest ступінь and the latest one.</summary>
     public async Task<ServiceResult<PlastLevelHistoryDto>> ConfirmAsync(Guid memberKey, Guid levelKey, CancellationToken cancellationToken)
     {
@@ -51,8 +36,8 @@ internal sealed class PlastLevelConfirmationService
 
         var before = MemberJournalRules.Of(member!);
         level!.AwaitsConfirmation = false;
-        level.ConfirmedByUserKey = _currentUser.UserId;
-        level.ConfirmedAtUtc = _time.GetUtcNow().UtcDateTime;
+        level.ConfirmedByUserKey = currentUser.UserId;
+        level.ConfirmedAtUtc = time.GetUtcNow().UtcDateTime;
         member!.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(member.PlastLevelHistory);
         member.UpdatedDate = level.ConfirmedAtUtc.Value;
 
@@ -72,7 +57,7 @@ internal sealed class PlastLevelConfirmationService
         var before = MemberJournalRules.Of(member!);
         member!.PlastLevelHistory.Remove(level!);
         member.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(member.PlastLevelHistory);
-        member.UpdatedDate = _time.GetUtcNow().UtcDateTime;
+        member.UpdatedDate = time.GetUtcNow().UtcDateTime;
 
         await SaveAsync(JournalActionRules.Member.LevelRejected, member, before, cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
@@ -83,7 +68,7 @@ internal sealed class PlastLevelConfirmationService
         Guid levelKey,
         CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
+        var member = await unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
         if (member is null)
         {
             return (null, null, ServiceResult<T>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member."));
@@ -113,18 +98,18 @@ internal sealed class PlastLevelConfirmationService
 
     private async Task<bool> MayAnswerAsync(MemberEntity member, CancellationToken cancellationToken)
     {
-        if (member.UserKey is { } owner && owner == _currentUser.UserId)
+        if (member.UserKey is { } owner && owner == currentUser.UserId)
         {
             return false;
         }
 
-        return await _identity.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, cancellationToken) == Scope.KurinWide
-               && (await _identity.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, member.MemberKey, cancellationToken)).IsAllowed;
+        return await access.WidestScopeAsync(ResourceType.Member, ResourceAction.Update, cancellationToken) == Scope.KurinWide
+               && (await access.CheckAccessAsync(ResourceType.Member, ResourceAction.Update, member.MemberKey, cancellationToken)).IsAllowed;
     }
 
     private async Task SaveAsync(string action, MemberEntity member, (string Field, object? Value)[] before, CancellationToken cancellationToken)
     {
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Member,
                 action,
@@ -134,7 +119,7 @@ internal sealed class PlastLevelConfirmationService
                 MemberJournalRules.Between(before, MemberJournalRules.Of(member))),
             cancellationToken);
 
-        _unitOfWork.Members.Update(member, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        unitOfWork.Members.Update(member, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

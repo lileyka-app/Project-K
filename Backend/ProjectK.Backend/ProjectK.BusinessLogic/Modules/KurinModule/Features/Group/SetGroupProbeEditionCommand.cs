@@ -17,22 +17,15 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 /// <param name="Edition">Null or empty for the unnamed edition.</param>
 public sealed record SetGroupProbeEditionCommand(Guid GroupKey, string? Edition) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class SetGroupProbeEditionCommandHandler : IRequestHandler<SetGroupProbeEditionCommand, ServiceResult<Unit>>
+internal sealed class SetGroupProbeEditionCommandHandler(
+    IUnitOfWork unitOfWork,
+    IProbesCatalogService catalog,
+    IJournalModule audit)
+    : IRequestHandler<SetGroupProbeEditionCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesCatalogService _catalog;
-    private readonly IJournalModule _audit;
-
-    public SetGroupProbeEditionCommandHandler(IUnitOfWork unitOfWork, IProbesCatalogService catalog, IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _catalog = catalog;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetGroupProbeEditionCommand request, CancellationToken cancellationToken)
     {
-        var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
+        var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
         if (group is null)
         {
             return KurinErrors.GroupMissing<Unit>();
@@ -44,8 +37,8 @@ internal sealed class SetGroupProbeEditionCommandHandler : IRequestHandler<SetGr
             return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
         }
 
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(group.KurinKey, cancellationToken);
-        var offered = OfferedProbeEditionRules.OfferedTo(_catalog, kurin?.KraiCode ?? string.Empty);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(group.KurinKey, cancellationToken);
+        var offered = OfferedProbeEditionRules.OfferedTo(catalog, kurin?.KraiCode ?? string.Empty);
         if (!offered.Any(offer => offer.Id == edition))
         {
             return ServiceResult<Unit>.Failure(
@@ -54,7 +47,7 @@ internal sealed class SetGroupProbeEditionCommandHandler : IRequestHandler<SetGr
                 "The catalogue offers this kurin no such edition of the probe programme.");
         }
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Settings,
                 JournalActionRules.Settings.GroupProbeEditionChanged,
@@ -65,7 +58,7 @@ internal sealed class SetGroupProbeEditionCommandHandler : IRequestHandler<SetGr
             cancellationToken);
 
         group.ProbeEdition = edition;
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

@@ -15,15 +15,8 @@ namespace ProjectK.API.Controllers.AgendaModule;
 /// </summary>
 [Route("api/agenda")]
 [ApiController]
-public class AgendaController : ControllerBase
+public class AgendaController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public AgendaController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Returns agenda items in a date range, narrowed to what the caller may see.
     /// </summary>
@@ -37,7 +30,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(typeof(IEnumerable<AgendaItemDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetCalendar(Guid kurinKey, [FromQuery] DateTime? fromUtc, [FromQuery] DateTime? toUtc, [FromQuery] bool includeSchedules = false)
     {
-        var response = await _mediator.Send(new GetAgendaItemsQuery(kurinKey, fromUtc, toUtc, includeSchedules));
+        var response = await mediator.Send(new GetAgendaItemsQuery(kurinKey, fromUtc, toUtc, includeSchedules));
         return response.ToActionResult(this);
     }
 
@@ -60,7 +53,7 @@ public class AgendaController : ControllerBase
         [FromQuery] int skip = 0,
         [FromQuery] int take = AgendaBoardPagingRules.DefaultTake)
     {
-        var response = await _mediator.Send(new GetAgendaBoardQuery(kurinKey, new GetAgendaBoardQuery.BoardFilter
+        var response = await mediator.Send(new GetAgendaBoardQuery(kurinKey, new GetAgendaBoardQuery.BoardFilter
         {
             Search = search,
             TargetType = targetType,
@@ -81,7 +74,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(typeof(AgendaArchivePageDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetArchive(Guid kurinKey, [FromQuery] string? search, [FromQuery] int skip = 0, [FromQuery] int take = AgendaBoardPagingRules.DefaultTake)
     {
-        var response = await _mediator.Send(new GetAgendaArchiveQuery(kurinKey, search, skip, take));
+        var response = await mediator.Send(new GetAgendaArchiveQuery(kurinKey, search, skip, take));
         return response.ToActionResult(this);
     }
 
@@ -92,7 +85,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(typeof(AgendaArchivePolicyDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetArchivePolicy(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetAgendaArchivePolicyQuery(kurinKey));
+        var response = await mediator.Send(new GetAgendaArchivePolicyQuery(kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -103,7 +96,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> SetArchivePolicy(Guid kurinKey, [FromBody] AgendaArchivePolicyDto request)
     {
-        var response = await _mediator.Send(new SetAgendaArchivePolicyCommand(kurinKey, request.AutoArchiveAfterDays, request.PurgeAfterDays));
+        var response = await mediator.Send(new SetAgendaArchivePolicyCommand(kurinKey, request.AutoArchiveAfterDays, request.PurgeAfterDays));
         return response.ToActionResult(this);
     }
 
@@ -114,7 +107,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetItem(Guid agendaItemKey)
     {
-        var response = await _mediator.Send(new GetAgendaItemQuery(agendaItemKey));
+        var response = await mediator.Send(new GetAgendaItemQuery(agendaItemKey));
         return response.ToActionResult(this);
     }
 
@@ -126,7 +119,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetArchived(Guid agendaItemKey, [FromBody] SetAgendaArchivedRequest request)
     {
-        var response = await _mediator.Send(new SetAgendaItemArchivedCommand(agendaItemKey, request.Archived));
+        var response = await mediator.Send(new SetAgendaItemArchivedCommand(agendaItemKey, request.Archived));
         return response.ToActionResult(this);
     }
 
@@ -141,7 +134,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> GetAssignTargets(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetAssignTargetsQuery(kurinKey));
+        var response = await mediator.Send(new GetAssignTargetsQuery(kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -156,7 +149,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Create([FromBody] CreateAgendaItemCommand request)
     {
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -173,7 +166,7 @@ public class AgendaController : ControllerBase
     public async Task<IActionResult> Update(Guid agendaItemKey, [FromBody] UpdateAgendaItemCommand request)
     {
         // The route key wins so a mismatched body cannot retarget another item.
-        var response = await _mediator.Send(request with { AgendaItemKey = agendaItemKey });
+        var response = await mediator.Send(request with { AgendaItemKey = agendaItemKey });
         return response.ToActionResult(this);
     }
 
@@ -190,7 +183,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ChangeStatus(Guid agendaItemKey, [FromBody] ChangeAgendaStatusRequest request)
     {
-        var response = await _mediator.Send(new ChangeAgendaItemStatusCommand(agendaItemKey, request.Status));
+        var response = await mediator.Send(new ChangeAgendaItemStatusCommand(agendaItemKey, request.Status));
         return response.ToActionResult(this);
     }
 
@@ -206,7 +199,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ChangeTargetStatus(Guid agendaItemKey, Guid assignmentKey, [FromBody] ChangeAgendaTargetStatusRequest request)
     {
-        var response = await _mediator.Send(new ChangeAgendaTargetStatusCommand(agendaItemKey, assignmentKey, request.Status, request.MemberKey));
+        var response = await mediator.Send(new ChangeAgendaTargetStatusCommand(agendaItemKey, assignmentKey, request.Status, request.MemberKey));
         return response.ToActionResult(this);
     }
 
@@ -221,7 +214,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid agendaItemKey)
     {
-        var response = await _mediator.Send(new DeleteAgendaItemCommand(agendaItemKey));
+        var response = await mediator.Send(new DeleteAgendaItemCommand(agendaItemKey));
         return response.ToActionResult(this);
     }
 
@@ -236,7 +229,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(typeof(IEnumerable<AgendaCategoryDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetCategories(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetAgendaCategoriesQuery(kurinKey, IncludeArchived: false));
+        var response = await mediator.Send(new GetAgendaCategoriesQuery(kurinKey, IncludeArchived: false));
         return response.ToActionResult(this);
     }
 
@@ -249,7 +242,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(typeof(IEnumerable<AgendaCategoryDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetCategoriesForManagement(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetAgendaCategoriesQuery(kurinKey, IncludeArchived: true));
+        var response = await mediator.Send(new GetAgendaCategoriesQuery(kurinKey, IncludeArchived: true));
         return response.ToActionResult(this);
     }
 
@@ -264,7 +257,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> UpsertCategory([FromBody] UpsertAgendaCategoryCommand request)
     {
-        var response = await _mediator.Send(request with { AgendaCategoryKey = null });
+        var response = await mediator.Send(request with { AgendaCategoryKey = null });
         return response.ToActionResult(this);
     }
 
@@ -281,7 +274,7 @@ public class AgendaController : ControllerBase
     public async Task<IActionResult> UpdateCategory(Guid categoryKey, [FromBody] UpsertAgendaCategoryCommand request)
     {
         // The route key wins so a mismatched body cannot retarget another group.
-        var response = await _mediator.Send(request with { AgendaCategoryKey = categoryKey });
+        var response = await mediator.Send(request with { AgendaCategoryKey = categoryKey });
         return response.ToActionResult(this);
     }
 
@@ -296,7 +289,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteCategory(Guid kurinKey, Guid categoryKey)
     {
-        var response = await _mediator.Send(new DeleteAgendaCategoryCommand(categoryKey, kurinKey));
+        var response = await mediator.Send(new DeleteAgendaCategoryCommand(categoryKey, kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -313,7 +306,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetResponses(Guid agendaItemKey, [FromQuery] DateTime? occurrenceStartUtc = null)
     {
-        var response = await _mediator.Send(new GetAgendaResponsesQuery(agendaItemKey, occurrenceStartUtc));
+        var response = await mediator.Send(new GetAgendaResponsesQuery(agendaItemKey, occurrenceStartUtc));
         return response.ToActionResult(this);
     }
 
@@ -332,7 +325,7 @@ public class AgendaController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetResponse(Guid agendaItemKey, [FromBody] SetAgendaResponseRequest request)
     {
-        var response = await _mediator.Send(new SetAgendaResponseCommand(agendaItemKey, request.OccurrenceStartUtc, request.Status));
+        var response = await mediator.Send(new SetAgendaResponseCommand(agendaItemKey, request.OccurrenceStartUtc, request.Status));
         return response.ToActionResult(this);
     }
 }

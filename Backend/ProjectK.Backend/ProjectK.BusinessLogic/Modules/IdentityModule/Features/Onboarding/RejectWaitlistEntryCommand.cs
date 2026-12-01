@@ -4,20 +4,14 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
 public sealed record RejectWaitlistEntryCommand(Guid WaitlistEntryKey, string? Note) : IRequest<ServiceResult<Guid>>;
 
-internal sealed class RejectWaitlistEntryCommandHandler : IRequestHandler<RejectWaitlistEntryCommand, ServiceResult<Guid>>
+internal sealed class RejectWaitlistEntryCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUserContext)
+    : IRequestHandler<RejectWaitlistEntryCommand, ServiceResult<Guid>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUserContext;
-
-    public RejectWaitlistEntryCommandHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUserContext)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUserContext = currentUserContext;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(RejectWaitlistEntryCommand request, CancellationToken cancellationToken)
     {
-        var entry = await _unitOfWork.WaitlistEntries.GetByKeyAsync(request.WaitlistEntryKey, cancellationToken);
+        var entry = await unitOfWork.WaitlistEntries.GetByKeyAsync(request.WaitlistEntryKey, cancellationToken);
         if (entry == null)
         {
             return ServiceResult<Guid>.Failure(ResultType.NotFound, IdentityErrors.WaitlistEntryNotFound, "Waitlist entry not found.");
@@ -25,11 +19,11 @@ internal sealed class RejectWaitlistEntryCommandHandler : IRequestHandler<Reject
 
         entry.VerificationStatus = WaitlistVerificationStatus.Rejected;
         entry.ReviewedAtUtc = DateTime.UtcNow;
-        entry.ReviewedByUserKey = _currentUserContext.UserId;
+        entry.ReviewedByUserKey = currentUserContext.UserId;
         entry.VerificationNote = request.Note;
 
-        _unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Guid>(ResultType.Success, entry.WaitlistEntryKey);
     }

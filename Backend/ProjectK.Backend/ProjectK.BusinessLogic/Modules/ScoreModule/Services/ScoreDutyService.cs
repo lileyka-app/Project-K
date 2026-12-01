@@ -13,37 +13,27 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 /// present — the sheet nobody opened — unless someone said that occurrence did not take place. Only
 /// for someone who scores at least one гурток there, and never in a kurin that switched точкування off.
 /// </summary>
-internal sealed class ScoreDutyService
+internal sealed class ScoreDutyService(
+    KurinScoreService books,
+    IAgendaModule agenda,
+    IKraiModule profiles,
+    IKurinModule kurins,
+    TimeProvider time)
 {
     private const int AttendanceWindowDays = 14;
-
-    private readonly KurinScoreService _books;
-    private readonly IAgendaModule _agenda;
-    private readonly IKraiModule _profiles;
-    private readonly IKurinModule _kurin;
-    private readonly TimeProvider _time;
-
-    public ScoreDutyService(KurinScoreService books, IAgendaModule agenda, IKraiModule profiles, IKurinModule kurins, TimeProvider time)
-    {
-        _books = books;
-        _agenda = agenda;
-        _profiles = profiles;
-        _kurin = kurins;
-        _time = time;
-    }
 
     public async Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default)
     {
         if (!viewer.Rights.ForAnyGroup(ResourceType.GroupScore, ResourceAction.Create)
-            || !await _kurin.IsScoreEnabledAsync(viewer.KurinKey, cancellationToken))
+            || !await kurins.IsScoreEnabledAsync(viewer.KurinKey, cancellationToken))
         {
             return [];
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         var from = now.AddDays(-AttendanceWindowDays);
-        var book = await _books.OpenAttendanceAsync(viewer.KurinKey, cancellationToken);
-        var zone = await _profiles.ForKurinAsync(viewer.KurinKey, cancellationToken);
+        var book = await books.OpenAttendanceAsync(viewer.KurinKey, cancellationToken);
+        var zone = await profiles.ForKurinAsync(viewer.KurinKey, cancellationToken);
         var settled = book.Attendances
             .Where(a => a.RemovedAtUtc is null)
             .Select(a => (a.AgendaItemKey, a.OccurrenceStartUtc))
@@ -51,7 +41,7 @@ internal sealed class ScoreDutyService
         // An occurrence said not to have taken place has no sheet to fill.
         settled.UnionWith(book.NotHeld.Select(n => (n.AgendaItemKey, n.OccurrenceStartUtc)));
 
-        var items = await _agenda.GetInWindowForViewerAsync(
+        var items = await agenda.GetInWindowForViewerAsync(
             viewer.Agenda, new AgendaWindowModel(from, now, zone, AgendaItemKind.Event), cancellationToken);
 
         return items

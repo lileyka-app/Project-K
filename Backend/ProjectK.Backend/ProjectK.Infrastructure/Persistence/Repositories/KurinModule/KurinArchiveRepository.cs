@@ -5,25 +5,18 @@ using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
-public class KurinArchiveRepository : IKurinArchiveRepository
+public class KurinArchiveRepository(AppDbContext context) : IKurinArchiveRepository
 {
-    private readonly AppDbContext _context;
-
-    public KurinArchiveRepository(AppDbContext context)
-    {
-        _context = context;
-    }
-
     /// <summary>Every гурток of the kurin, dissolved ones included.</summary>
     private IQueryable<Group> AllGroupsOf(Guid kurinKey) =>
-        _context.Groups.IgnoreQueryFilters().Where(group => group.KurinKey == kurinKey);
+        context.Groups.IgnoreQueryFilters().Where(group => group.KurinKey == kurinKey);
 
     public async Task<IReadOnlyList<ArchivedOfficeModel>> GetOfficesAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
         var groups = AllGroupsOf(kurinKey);
         return await (
-                from history in _context.Offices
-                join leadership in _context.Leaderships on history.LeadershipKey equals leadership.LeadershipKey
+                from history in context.Offices
+                join leadership in context.Leaderships on history.LeadershipKey equals leadership.LeadershipKey
                 join groupRow in groups on leadership.GroupKey equals groupRow.GroupKey into inGroup
                 from groupRow in inGroup.DefaultIfEmpty()
                 where leadership.KurinKey == kurinKey || groupRow != null
@@ -45,7 +38,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
 
     public async Task<IReadOnlyList<ArchivedMembershipModel>> GetFormerMembershipsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var memberships = await _context.Memberships
+        var memberships = await context.Memberships
             .Where(membership => membership.KurinKey == kurinKey && membership.LeftAtUtc != null)
             .OrderByDescending(membership => membership.LeftAtUtc)
             .AsNoTracking()
@@ -57,7 +50,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
 
         var keys = memberships.Select(membership => membership.MembershipKey).ToList();
         var stints = await (
-                from stint in _context.MembershipGroupPeriods.Where(stint => keys.Contains(stint.MembershipKey))
+                from stint in context.MembershipGroupPeriods.Where(stint => keys.Contains(stint.MembershipKey))
                 join groupRow in AllGroupsOf(kurinKey) on stint.GroupKey equals groupRow.GroupKey into inGroup
                 from groupRow in inGroup.DefaultIfEmpty()
                 select new { stint.MembershipKey, Stint = new ArchivedGroupPeriodModel(stint.GroupKey, groupRow == null ? null : groupRow.Name, stint.FromUtc, stint.ToUtc) })
@@ -86,14 +79,14 @@ public class KurinArchiveRepository : IKurinArchiveRepository
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyDictionary<OfficeRole, string>> GetRoleNamesAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        KurinRoleRules.Read(await _context.Kurins
+        KurinRoleRules.Read(await context.Kurins
             .Where(kurin => kurin.KurinKey == kurinKey)
             .Select(kurin => kurin.RoleNames)
             .FirstOrDefaultAsync(cancellationToken));
 
     public async Task<ArchivedOfficeModel?> FindOfficeAsync(Guid kurinKey, Guid historyKey, CancellationToken cancellationToken = default)
     {
-        var history = await _context.Offices
+        var history = await context.Offices
             .Include(found => found.Leadership)
             .FirstOrDefaultAsync(found => found.LeadershipHistoryKey == historyKey, cancellationToken);
         if (history is null)
@@ -103,7 +96,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
 
         var leadership = history.Leadership;
         var group = leadership.GroupKey is { } groupKey
-            ? await _context.Groups.IgnoreQueryFilters().FirstOrDefaultAsync(found => found.GroupKey == groupKey, cancellationToken)
+            ? await context.Groups.IgnoreQueryFilters().FirstOrDefaultAsync(found => found.GroupKey == groupKey, cancellationToken)
             : null;
         if ((leadership.KurinKey ?? group?.KurinKey) != kurinKey)
         {
@@ -125,7 +118,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
 
     public async Task<MembershipPeriodModel?> FindMembershipAsync(Guid kurinKey, Guid membershipKey, CancellationToken cancellationToken = default)
     {
-        var membership = await _context.Memberships.FirstOrDefaultAsync(found => found.MembershipKey == membershipKey, cancellationToken);
+        var membership = await context.Memberships.FirstOrDefaultAsync(found => found.MembershipKey == membershipKey, cancellationToken);
         return membership is null || membership.KurinKey != kurinKey
             ? null
             : new MembershipPeriodModel(
@@ -138,7 +131,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
     }
 
     public async Task<IReadOnlyList<Guid>> GetPeriodGroupKeysAsync(Guid membershipKey, CancellationToken cancellationToken = default) =>
-        await _context.MembershipGroupPeriods
+        await context.MembershipGroupPeriods
             .Where(stint => stint.MembershipKey == membershipKey)
             .Select(stint => stint.GroupKey)
             .Distinct()
@@ -153,12 +146,12 @@ public class KurinArchiveRepository : IKurinArchiveRepository
     }
 
     private Task<Group?> FindDissolvedGroupRowAsync(Guid groupKey, CancellationToken cancellationToken) =>
-        _context.Groups.IgnoreQueryFilters()
+        context.Groups.IgnoreQueryFilters()
             .FirstOrDefaultAsync(group => group.GroupKey == groupKey && group.DissolvedAtUtc != null, cancellationToken);
 
     public async Task CorrectOfficeAsync(Guid historyKey, OfficeRole role, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default)
     {
-        if (await _context.Offices.FindAsync([historyKey], cancellationToken) is not { } history)
+        if (await context.Offices.FindAsync([historyKey], cancellationToken) is not { } history)
         {
             return;
         }
@@ -170,9 +163,9 @@ public class KurinArchiveRepository : IKurinArchiveRepository
 
     public async Task RemoveOfficeAsync(Guid historyKey, CancellationToken cancellationToken = default)
     {
-        if (await _context.Offices.FindAsync([historyKey], cancellationToken) is { } history)
+        if (await context.Offices.FindAsync([historyKey], cancellationToken) is { } history)
         {
-            _context.Offices.Remove(history);
+            context.Offices.Remove(history);
         }
     }
 
@@ -184,7 +177,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
         CancellationToken cancellationToken = default)
     {
         var groupKeys = AllGroupsOf(kurinKey).Select(group => (Guid?)group.GroupKey);
-        var held = await _context.Offices
+        var held = await context.Offices
             .Include(history => history.Leadership)
             .Where(history => history.MemberKey == memberKey
                               && (history.Leadership.KurinKey == kurinKey || groupKeys.Contains(history.Leadership.GroupKey))
@@ -193,14 +186,14 @@ public class KurinArchiveRepository : IKurinArchiveRepository
                               && history.EndDate >= from)
             .ToListAsync(cancellationToken);
 
-        _context.Offices.RemoveRange(held);
+        context.Offices.RemoveRange(held);
         return held.Count;
     }
 
     public async Task<bool> HoldsOpenOfficeSinceAsync(Guid memberKey, Guid kurinKey, DateOnly before, CancellationToken cancellationToken = default)
     {
         var groupKeys = AllGroupsOf(kurinKey).Select(group => (Guid?)group.GroupKey);
-        return await _context.Offices
+        return await context.Offices
             .AnyAsync(history => history.MemberKey == memberKey
                                  && history.EndDate == null
                                  && history.StartDate <= before
@@ -214,7 +207,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
         Guid exceptMembershipKey,
         CancellationToken cancellationToken = default)
     {
-        var periods = await _context.Memberships
+        var periods = await context.Memberships
             .Where(membership => membership.MemberKey == memberKey && membership.KurinKey == kurinKey && membership.MembershipKey != exceptMembershipKey)
             .Select(membership => new { membership.JoinedAtUtc, membership.LeftAtUtc })
             .ToListAsync(cancellationToken);
@@ -228,7 +221,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
         DateTime leftAtUtc,
         CancellationToken cancellationToken = default)
     {
-        if (await _context.Memberships.FindAsync([membershipKey], cancellationToken) is not { } membership)
+        if (await context.Memberships.FindAsync([membershipKey], cancellationToken) is not { } membership)
         {
             return;
         }
@@ -239,7 +232,7 @@ public class KurinArchiveRepository : IKurinArchiveRepository
         membership.JoinedAtUtc = joinedAtUtc;
         membership.LeftAtUtc = leftAtUtc;
 
-        foreach (var stint in await _context.MembershipGroupPeriods.Where(stint => stint.MembershipKey == membershipKey).ToListAsync(cancellationToken))
+        foreach (var stint in await context.MembershipGroupPeriods.Where(stint => stint.MembershipKey == membershipKey).ToListAsync(cancellationToken))
         {
             if (stint.FromUtc == joinedWas)
             {
@@ -255,9 +248,9 @@ public class KurinArchiveRepository : IKurinArchiveRepository
 
     public async Task RemoveMembershipAsync(Guid membershipKey, CancellationToken cancellationToken = default)
     {
-        if (await _context.Memberships.FindAsync([membershipKey], cancellationToken) is { } membership)
+        if (await context.Memberships.FindAsync([membershipKey], cancellationToken) is { } membership)
         {
-            _context.Memberships.Remove(membership);
+            context.Memberships.Remove(membership);
         }
     }
 
@@ -268,23 +261,23 @@ public class KurinArchiveRepository : IKurinArchiveRepository
             return 0;
         }
 
-        var leaderships = await _context.Leaderships
+        var leaderships = await context.Leaderships
             .Include(leadership => leadership.LeadershipHistories)
             .Where(leadership => leadership.GroupKey == group.GroupKey)
             .ToListAsync(cancellationToken);
         var holdings = leaderships.Sum(leadership => leadership.LeadershipHistories.Count);
-        _context.Leaderships.RemoveRange(leaderships);
+        context.Leaderships.RemoveRange(leaderships);
 
-        _context.MembershipGroupPeriods.RemoveRange(
-            await _context.MembershipGroupPeriods.Where(stint => stint.GroupKey == group.GroupKey).ToListAsync(cancellationToken));
+        context.MembershipGroupPeriods.RemoveRange(
+            await context.MembershipGroupPeriods.Where(stint => stint.GroupKey == group.GroupKey).ToListAsync(cancellationToken));
 
         // Membership.Group is NO ACTION; dissolving detached them, this is for any that slipped back.
-        foreach (var membership in await _context.Memberships.Where(membership => membership.GroupKey == group.GroupKey).ToListAsync(cancellationToken))
+        foreach (var membership in await context.Memberships.Where(membership => membership.GroupKey == group.GroupKey).ToListAsync(cancellationToken))
         {
             membership.GroupKey = null;
         }
 
-        _context.Groups.Remove(group);
+        context.Groups.Remove(group);
         return holdings;
     }
 }

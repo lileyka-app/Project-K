@@ -7,17 +7,11 @@ namespace ProjectK.BusinessLogic.Behaviors;
 /// Logs how long each MediatR request takes end to end. Applies to every request
 /// (no opt-in), and is registered outermost so the measured time includes the other behaviours.
 /// </summary>
-public sealed class RequestTimingBehavior<TRequest, TResponse>
+public sealed class RequestTimingBehavior<TRequest, TResponse>(
+    ILogger<RequestTimingBehavior<TRequest, TResponse>> logger)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
 {
-    private readonly ILogger<RequestTimingBehavior<TRequest, TResponse>> _logger;
-
-    public RequestTimingBehavior(ILogger<RequestTimingBehavior<TRequest, TResponse>> logger)
-    {
-        _logger = logger;
-    }
-
     public async Task<TResponse> Handle(
         TRequest request,
         RequestHandlerDelegate<TResponse> next,
@@ -31,7 +25,7 @@ public sealed class RequestTimingBehavior<TRequest, TResponse>
         finally
         {
             stopwatch.Stop();
-            _logger.LogInformation(
+            logger.LogInformation(
                 "{RequestName} handled in {ElapsedMilliseconds} ms",
                 typeof(TRequest).Name,
                 stopwatch.ElapsedMilliseconds);

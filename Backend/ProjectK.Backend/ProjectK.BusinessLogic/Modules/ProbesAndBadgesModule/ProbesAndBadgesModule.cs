@@ -7,65 +7,51 @@ using ProjectK.Common.Models.ProbesAndBadgesModule;
 namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule;
 
 /// <summary>The door of проби й вмілості: forwards to the module's progress, catalogue and duty services.</summary>
-internal sealed class ProbesAndBadgesModule : IProbesAndBadgesModule
+internal sealed class ProbesAndBadgesModule(
+    MemberProgressService progress,
+    IProbeCatalogService probes,
+    IBadgeCatalogService badges,
+    MemberProbeSequenceService lines,
+    BadgeDutyService duties)
+    : IProbesAndBadgesModule
 {
-    private readonly MemberProgressService _progress;
-    private readonly IProbeCatalogService _probes;
-    private readonly IBadgeCatalogService _badges;
-    private readonly MemberProbeSequenceService _lines;
-    private readonly BadgeDutyService _duties;
-
-    public ProbesAndBadgesModule(
-        MemberProgressService progress,
-        IProbeCatalogService probes,
-        IBadgeCatalogService badges,
-        MemberProbeSequenceService lines,
-        BadgeDutyService duties)
-    {
-        _progress = progress;
-        _probes = probes;
-        _badges = badges;
-        _lines = lines;
-        _duties = duties;
-    }
-
     public Task<MemberProgressDto> GetForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
-        _progress.GetForMemberAsync(memberKey, cancellationToken);
+        progress.GetForMemberAsync(memberKey, cancellationToken);
 
     public Task<int> CountSubmittedBadgesAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default) =>
-        _progress.CountSubmittedBadgesAsync(memberKeys, cancellationToken);
+        progress.CountSubmittedBadgesAsync(memberKeys, cancellationToken);
 
     public Task<IReadOnlyCollection<string>> GetSignedPointIdsAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default) =>
-        _progress.GetSignedPointIdsAsync(memberKey, probeId, cancellationToken);
+        progress.GetSignedPointIdsAsync(memberKey, probeId, cancellationToken);
 
     public Task<int> CountForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default) =>
-        _progress.CountForMemberAsync(memberKey, cancellationToken);
+        progress.CountForMemberAsync(memberKey, cancellationToken);
 
     public Task<KurinProgressFactsModel> GetFactsForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        _progress.GetFactsForKurinAsync(kurinKey, cancellationToken);
+        progress.GetFactsForKurinAsync(kurinKey, cancellationToken);
 
     public Task<IReadOnlyDictionary<Guid, MemberProgressDetailModel>> GetDetailsForMembersAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default) =>
-        _progress.GetDetailsForMembersAsync(memberKeys, cancellationToken);
+        progress.GetDetailsForMembersAsync(memberKeys, cancellationToken);
 
-    public IReadOnlyList<ProbeSummaryDto> GetProbeSummaries() => _probes.GetProbeSummaries();
+    public IReadOnlyList<ProbeSummaryDto> GetProbeSummaries() => probes.GetProbeSummaries();
 
-    public GroupedProbeDto? GetGroupedProbeById(string probeId) => _probes.GetGroupedProbeById(probeId);
+    public GroupedProbeDto? GetGroupedProbeById(string probeId) => probes.GetGroupedProbeById(probeId);
 
-    public BadgesMetadataDto GetBadgesMetadata() => _badges.GetBadgesMetadata();
+    public BadgesMetadataDto GetBadgesMetadata() => badges.GetBadgesMetadata();
 
-    public IReadOnlyList<BadgeDto> GetBadges(int take) => _badges.GetBadges(take);
+    public IReadOnlyList<BadgeDto> GetBadges(int take) => badges.GetBadges(take);
 
-    public BadgeDto? GetBadgeById(string id) => _badges.GetBadgeById(id);
+    public BadgeDto? GetBadgeById(string id) => badges.GetBadgeById(id);
 
     public Task<IReadOnlyDictionary<Guid, MemberProbeEditionModel>> GetMemberProbeEditionsAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken = default) =>
-        _lines.GetMemberProbeEditionsAsync(memberKeys, cancellationToken);
+        lines.GetMemberProbeEditionsAsync(memberKeys, cancellationToken);
 
-    public IReadOnlyList<CatalogProbeModel> GetCatalogProbes() => _probes.GetCatalogProbes();
+    public IReadOnlyList<CatalogProbeModel> GetCatalogProbes() => probes.GetCatalogProbes();
 
-    public IReadOnlyList<string> GetBadgeIds() => _probes.GetBadgeIds();
+    public IReadOnlyList<string> GetBadgeIds() => probes.GetBadgeIds();
 
-    public string GetBadgeTitle(string badgeId) => _probes.GetBadgeTitle(badgeId);
+    public string GetBadgeTitle(string badgeId) => probes.GetBadgeTitle(badgeId);
 
     public Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default) =>
-        _duties.GetDutiesAsync(viewer, cancellationToken);
+        duties.GetDutiesAsync(viewer, cancellationToken);
 }

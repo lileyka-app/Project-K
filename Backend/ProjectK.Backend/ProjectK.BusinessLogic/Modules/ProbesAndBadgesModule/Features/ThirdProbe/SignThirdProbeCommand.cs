@@ -39,38 +39,20 @@ public sealed record SignThirdProbeCommand(
     }
 }
 
-internal sealed class SignThirdProbeCommandHandler : IRequestHandler<SignThirdProbeCommand, ServiceResult<ThirdProbeDto>>
+internal sealed class SignThirdProbeCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentMember actors,
+    IJournalModule audit,
+    IProbeCatalogService probes,
+    IThirdProbeService reader,
+    ProbeProjectWriteService writes)
+    : IRequestHandler<SignThirdProbeCommand, ServiceResult<ThirdProbeDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccessService _access;
-    private readonly ICurrentMember _actors;
-    private readonly IJournalModule _audit;
-    private readonly IProbeCatalogService _probes;
-    private readonly IThirdProbeService _reader;
-    private readonly ProbeProjectWriteService _writes;
-
-    public SignThirdProbeCommandHandler(
-        IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccessService access,
-        ICurrentMember actors,
-        IJournalModule audit,
-        IProbeCatalogService probes,
-        IThirdProbeService reader, ProbeProjectWriteService writes)
-    {
-        _unitOfWork = unitOfWork;
-        _access = access;
-        _actors = actors;
-        _audit = audit;
-        _probes = probes;
-        _reader = reader;
-        _writes = writes;
-    }
-
     public async Task<ServiceResult<ThirdProbeDto>> Handle(SignThirdProbeCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
         var memberKey = request.MemberKey;
-        if (await _writes.RefuseAsync<ThirdProbeDto>(
+        if (await writes.RefuseAsync<ThirdProbeDto>(
 memberKey, probeId, cancellationToken, access => request.Sign ? access.CanSignAsync(memberKey, cancellationToken) : access.CanUnsignAsync(memberKey, cancellationToken))
             is { } refused)
         {
@@ -83,7 +65,7 @@ memberKey, probeId, cancellationToken, access => request.Sign ? access.CanSignAs
             return ProbeProjectWriteRules.Refuse<ThirdProbeDto>(ProbesAndBadgesErrors.FieldTooLong, $"A comment holds at most {ProbeProjectRules.MaxCommentLength} characters.");
         }
 
-        var actor = await _actors.AuthorAsync(cancellationToken);
+        var actor = await actors.AuthorAsync(cancellationToken);
         var at = request.Sign ? DateTime.UtcNow : (DateTime?)null;
         var by = request.Sign ? actor.UserKey : null;
         var name = request.Sign ? actor.Name : null;
@@ -92,7 +74,7 @@ memberKey, probeId, cancellationToken, access => request.Sign ? access.CanSignAs
 
         if (request.Part == SignThirdProbeCommand.ThirdProbeSignPart.Reflection)
         {
-            var file = await _unitOfWork.ProbeProjects.GetFileAsync(memberKey, probeId, cancellationToken);
+            var file = await unitOfWork.ProbeProjects.GetFileAsync(memberKey, probeId, cancellationToken);
             if (request.Sign && file?.ReflectionOn is null)
             {
                 return ProbeProjectWriteRules.Refuse<ThirdProbeDto>(ProbesAndBadgesErrors.NothingToConfirm, "Write down when the reflection took place first.");
@@ -108,7 +90,7 @@ memberKey, probeId, cancellationToken, access => request.Sign ? access.CanSignAs
         }
         else
         {
-            var project = request.ProjectKey is { } key ? await _unitOfWork.ProbeProjects.GetWithImagesAsync(key, cancellationToken) : null;
+            var project = request.ProjectKey is { } key ? await unitOfWork.ProbeProjects.GetWithImagesAsync(key, cancellationToken) : null;
             if (project is null || project.MemberKey != memberKey || project.ProbeId != probeId)
             {
                 return ServiceResult<ThirdProbeDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
@@ -128,19 +110,19 @@ memberKey, probeId, cancellationToken, access => request.Sign ? access.CanSignAs
             subject = project.Title;
         }
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Probe,
                 JournalActionRules.Probe.ThirdProbe(request.Part.ToString(), request.Sign),
                 subjectKey,
-                ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
+                ProgressJournalRules.Probe(probes.GetGroupedProbeById(probeId), probeId),
                 memberKey,
                 request.Sign ? JournalChangeRules.Added((Field(request.Part), subject)) : JournalChangeRules.Removed((Field(request.Part), subject)),
                 comment),
             cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await _reader.ReadAsync(memberKey, probeId, cancellationToken));
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(memberKey, probeId, cancellationToken));
     }
 
     private static string Field(SignThirdProbeCommand.ThirdProbeSignPart part) => part == SignThirdProbeCommand.ThirdProbeSignPart.Reflection ? "reflection" : "project";

@@ -15,14 +15,11 @@ public sealed record AddSavedAccountCommand(
     IReadOnlyList<string> PreviousTokens,
     Guid SignedInUserKey) : IRequest<ServiceResult<IReadOnlyList<SavedSessionModel>>>;
 
-internal sealed class AddSavedAccountCommandHandler : IRequestHandler<AddSavedAccountCommand, ServiceResult<IReadOnlyList<SavedSessionModel>>>
+internal sealed class AddSavedAccountCommandHandler(
+    ISavedSessionService saved)
+    : IRequestHandler<AddSavedAccountCommand, ServiceResult<IReadOnlyList<SavedSessionModel>>>
 {
-    private readonly ISavedSessionService _saved;
-
-    public AddSavedAccountCommandHandler(ISavedSessionService saved)
-    {
-        _saved = saved;
-    }
+    private readonly ISavedSessionService _saved = saved;
 
     public async Task<ServiceResult<IReadOnlyList<SavedSessionModel>>> Handle(AddSavedAccountCommand request, CancellationToken cancellationToken)
     {

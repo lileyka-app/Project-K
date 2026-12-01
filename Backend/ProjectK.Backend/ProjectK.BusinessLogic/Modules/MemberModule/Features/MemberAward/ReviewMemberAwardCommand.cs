@@ -23,34 +23,18 @@ public sealed class ReviewMemberAwardCommand : IRequest<ServiceResult<MemberAwar
     public bool? IsApproved { get; set; }
 }
 
-internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMemberAwardCommand, ServiceResult<MemberAwardDto>>
+internal sealed class ReviewMemberAwardCommandHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    ICurrentUserContext currentUserContext,
+    IDomainEventPublisher events,
+    IIdentityModule access,
+    IJournalModule audit)
+    : IRequestHandler<ReviewMemberAwardCommand, ServiceResult<MemberAwardDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IDomainEventPublisher _events;
-    private readonly IIdentityModule _identity;
-    private readonly IJournalModule _audit;
-
-    public ReviewMemberAwardCommandHandler(
-        IUnitOfWork unitOfWork,
-        IMemberModule members,
-        ICurrentUserContext currentUserContext,
-        IDomainEventPublisher events,
-        IIdentityModule access,
-        IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _identity = access;
-        _audit = audit;
-        _currentUserContext = currentUserContext;
-        _events = events;
-    }
-
     public async Task<ServiceResult<MemberAwardDto>> Handle(ReviewMemberAwardCommand request, CancellationToken cancellationToken)
     {
-        var award = await _unitOfWork.MemberAwards.GetByKeyAsync(request.MemberAwardKey, cancellationToken);
+        var award = await unitOfWork.MemberAwards.GetByKeyAsync(request.MemberAwardKey, cancellationToken);
         // The resource check authorized the route's member, not the award's: anyone else's award
         // answers as missing.
         if (award is null || award.MemberKey != request.MemberKey)
@@ -65,14 +49,14 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
             return ServiceResult<MemberAwardDto>.Failure(ResultType.Conflict, MemberErrors.AwardNotSubmitted, "Only a submitted youth award is reviewed.");
         }
 
-        if (await _identity.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Update, award.MemberKey, cancellationToken: cancellationToken, capability: KurinCapabilityRules.ConfirmAward(awardLevel)) is { IsAllowed: false } senior)
+        if (await access.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Update, award.MemberKey, cancellationToken: cancellationToken, capability: KurinCapabilityRules.ConfirmAward(awardLevel)) is { IsAllowed: false } senior)
         {
             return ServiceResult<MemberAwardDto>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
         }
 
         // The permission at the endpoint is shared by every level; which levels this person may
         // confirm is the kurin's policy.
-        var level = await _identity.CheckCapabilityAsync(
+        var level = await access.CheckCapabilityAsync(
             KurinCapabilityRules.ConfirmAward(awardLevel), ResourceType.Member, award.MemberKey, cancellationToken);
         if (!level.IsAllowed)
         {
@@ -87,12 +71,12 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
 
         award.Status = approved ? BadgeProgressStatus.Confirmed : BadgeProgressStatus.Rejected;
         award.ReviewedAtUtc = DateTime.UtcNow;
-        award.ReviewedByUserKey = _currentUserContext.UserId;
+        award.ReviewedByUserKey = currentUserContext.UserId;
         award.UpdatedDate = DateTime.UtcNow;
 
-        _unitOfWork.MemberAwards.Update(award, cancellationToken);
+        unitOfWork.MemberAwards.Update(award, cancellationToken);
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Award,
                 approved ? JournalActionRules.Award.Confirmed : JournalActionRules.Award.Rejected,
@@ -102,7 +86,7 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
                 JournalChangeRules.Of(("status", fromStatus, award.Status))),
             cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         await NotifyMemberOwnerAsync(award, approved, cancellationToken);
 
@@ -114,19 +98,19 @@ internal sealed class ReviewMemberAwardCommandHandler : IRequestHandler<ReviewMe
         bool isApproved,
         CancellationToken cancellationToken)
     {
-        var ownerUserKey = await _members.FindAccountKeyAsync(award.MemberKey, cancellationToken);
+        var ownerUserKey = await members.FindAccountKeyAsync(award.MemberKey, cancellationToken);
         if (ownerUserKey is null)
         {
             return;
         }
 
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new MemberAwardReviewed(
                 award.MemberAwardKey,
                 award.MemberKey,
                 ownerUserKey.Value,
                 isApproved,
-                _currentUserContext.UserId),
+                currentUserContext.UserId),
             cancellationToken);
     }
 }

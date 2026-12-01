@@ -8,16 +8,9 @@ using ProjectK.Common.Events.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-internal sealed class AgendaItemRemovedEventHandler
+internal sealed class AgendaItemRemovedEventHandler(INotificationService notifications)
     : INotificationHandler<DomainEventNotification<AgendaItemRemoved>>
 {
-    private readonly INotificationService _notifications;
-
-    public AgendaItemRemovedEventHandler(INotificationService notifications)
-    {
-        _notifications = notifications;
-    }
-
     public async Task Handle(DomainEventNotification<AgendaItemRemoved> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
@@ -26,7 +19,7 @@ internal sealed class AgendaItemRemovedEventHandler
             return;
         }
 
-        await _notifications.NotifyManyAsync(
+        await notifications.NotifyManyAsync(
             raised.RecipientUserKeys.Select(userKey => new NotificationRequest
             {
                 RecipientUserKey = userKey,

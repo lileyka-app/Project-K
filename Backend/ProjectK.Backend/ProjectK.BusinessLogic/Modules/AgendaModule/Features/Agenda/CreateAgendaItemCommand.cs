@@ -33,44 +33,25 @@ public sealed record CreateAgendaItemCommand : IRequest<ServiceResult<Guid>>
     public List<AgendaTargetRequest> Targets { get; init; } = [];
 }
 
-internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAgendaItemCommand, ServiceResult<Guid>>
+internal sealed class CreateAgendaItemCommandHandler(
+    IUnitOfWork uow,
+    IAgendaAccessService access,
+    ICurrentUserContext currentUser,
+    IDomainEventPublisher events,
+    IJournalModule audit,
+    AgendaNameService targetNames,
+    AgendaRosterService roster)
+    : IRequestHandler<CreateAgendaItemCommand, ServiceResult<Guid>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IDomainEventPublisher _events;
-    private readonly IJournalModule _audit;
-    private readonly AgendaNameService _targetNames;
-    private readonly AgendaRosterService _roster;
-
-    public CreateAgendaItemCommandHandler(
-        IUnitOfWork uow,
-        IKurinModule memberships,
-        IAgendaAccessService access,
-        ICurrentUserContext currentUser,
-        IDomainEventPublisher events,
-        IJournalModule audit, AgendaNameService targetNames, AgendaRosterService roster)
-    {
-        _uow = uow;
-        _kurin = memberships;
-        _access = access;
-        _currentUser = currentUser;
-        _events = events;
-        _audit = audit;
-        _targetNames = targetNames;
-        _roster = roster;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(CreateAgendaItemCommand request, CancellationToken cancellationToken)
     {
-        var actorUserKey = _currentUser.UserId;
+        var actorUserKey = currentUser.UserId;
         if (actorUserKey is null)
         {
             return ServiceResult<Guid>.Failure(ResultType.Unauthorized, AgendaErrors.AgendaNoActor, "Current user could not be resolved.");
         }
 
-        if (!await _access.CanAuthorAsync(cancellationToken))
+        if (!await access.CanAuthorAsync(cancellationToken))
         {
             return ServiceResult<Guid>.Failure(ResultType.Forbidden, AgendaErrors.AgendaAuthorForbidden, "The kurin's policy lets this user assign nothing.");
         }
@@ -79,7 +60,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
         // past what the kurin gave them even if the client sends a wider selection.
         foreach (var target in request.Targets)
         {
-            var decision = await _access.AuthorizeTargetAsync(target, cancellationToken);
+            var decision = await access.AuthorizeTargetAsync(target, cancellationToken);
             if (!decision.IsAllowed)
             {
                 return ServiceResult<Guid>.Failure(ResultType.Forbidden, AgendaErrors.AgendaTargetForbidden, decision.Reason);
@@ -109,11 +90,11 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
                 .ToList()
         };
 
-        _uow.AgendaItems.Create(item, cancellationToken);
+        uow.AgendaItems.Create(item, cancellationToken);
 
         var targets = AgendaJournalRules.TargetsOf(item);
-        var names = await _targetNames.LoadAsync(item.KurinKey, targets, cancellationToken);
-        await _audit.RecordAsync(
+        var names = await targetNames.LoadAsync(item.KurinKey, targets, cancellationToken);
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Agenda,
                 JournalActionRules.Agenda.Created,
@@ -123,7 +104,7 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
                 KurinKey: item.KurinKey),
             cancellationToken);
 
-        await _uow.SaveChangesAsync(cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
         await PublishAssignedAsync(item, actorUserKey.Value, cancellationToken);
 
@@ -132,9 +113,9 @@ internal sealed class CreateAgendaItemCommandHandler : IRequestHandler<CreateAge
 
     private async Task PublishAssignedAsync(AgendaItem item, Guid actorUserKey, CancellationToken cancellationToken)
     {
-        var recipients = await _roster.RecipientsAsync(item, actorUserKey, cancellationToken);
+        var recipients = await roster.RecipientsAsync(item, actorUserKey, cancellationToken);
 
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new AgendaItemAssigned(
                 item.AgendaItemKey,
                 item.KurinKey,

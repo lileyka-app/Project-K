@@ -17,40 +17,26 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.UladChanges;
 /// </summary>
 public sealed record ReviewUladChangeCommand(Guid KurinBranchRequestKey, bool Approve) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class ReviewUladChangeCommandHandler : IRequestHandler<ReviewUladChangeCommand, ServiceResult<Unit>>
+internal sealed class ReviewUladChangeCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUser,
+    IJournalModule audit,
+    IDomainEventPublisher events,
+    IBackendCacheService cache)
+    : IRequestHandler<ReviewUladChangeCommand, ServiceResult<Unit>>
 {
     /// <summary>What the kurin's journal calls the change.</summary>
     public const string Label = "Улади й числа";
 
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IJournalModule _audit;
-    private readonly IDomainEventPublisher _events;
-    private readonly IBackendCacheService _cache;
-
-    public ReviewUladChangeCommandHandler(
-        IUnitOfWork unitOfWork,
-        ICurrentUserContext currentUser,
-        IJournalModule audit,
-        IDomainEventPublisher events,
-        IBackendCacheService cache)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
-        _audit = audit;
-        _events = events;
-        _cache = cache;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(ReviewUladChangeCommand request, CancellationToken cancellationToken)
     {
-        var pending = await _unitOfWork.UladChanges.GetByKeyAsync(request.KurinBranchRequestKey, cancellationToken);
+        var pending = await unitOfWork.UladChanges.GetByKeyAsync(request.KurinBranchRequestKey, cancellationToken);
         if (pending is null || pending.Status != UladChangeStatus.Pending)
         {
             return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.KurinBranchRequestNotFound, "There is no such request waiting.");
         }
 
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(pending.KurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(pending.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.KurinNotFound, "Kurin not found.");
@@ -58,14 +44,14 @@ internal sealed class ReviewUladChangeCommandHandler : IRequestHandler<ReviewUla
 
         // The settlement and the change it makes commit together; disposing the transaction without a
         // commit takes both back.
-        await using var transaction = await _unitOfWork.BeginTransactionAsync(cancellationToken);
+        await using var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken);
         var status = request.Approve ? UladChangeStatus.Approved : UladChangeStatus.Rejected;
 
         if (request.Approve)
         {
             foreach (var numbering in pending.WantedUlads)
             {
-                if (await _unitOfWork.Kurins.IsNumberTakenAsync(kurin.KraiCode, numbering.Branch, numbering.Number!.Value, kurin.KurinKey, cancellationToken))
+                if (await unitOfWork.Kurins.IsNumberTakenAsync(kurin.KraiCode, numbering.Branch, numbering.Number!.Value, kurin.KurinKey, cancellationToken))
                 {
                     return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.KurinNumberTaken, "A kurin with this number already exists in this край.");
                 }
@@ -73,8 +59,8 @@ internal sealed class ReviewUladChangeCommandHandler : IRequestHandler<ReviewUla
 
             var before = KurinUladRules.DescribeSenior(kurin.Numbering);
             kurin.SetUlads(pending.WantedUlads);
-            _unitOfWork.Kurins.Update(kurin, cancellationToken);
-            await _audit.RecordAsync(
+            unitOfWork.Kurins.Update(kurin, cancellationToken);
+            await audit.RecordAsync(
                 new KurinJournalEntryModel(
                     JournalArea.Settings,
                     JournalActionRules.Settings.KurinChanged,
@@ -85,28 +71,28 @@ internal sealed class ReviewUladChangeCommandHandler : IRequestHandler<ReviewUla
                 cancellationToken);
         }
 
-        if (!await _unitOfWork.UladChanges.TrySettleAsync(pending.UladChangeKey, status, _currentUser.UserId, DateTime.UtcNow, cancellationToken))
+        if (!await unitOfWork.UladChanges.TrySettleAsync(pending.UladChangeKey, status, currentUser.UserId, DateTime.UtcNow, cancellationToken))
         {
             return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.KurinBranchRequestAlreadySettled, "Someone settled this request a moment ago.");
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         pending.Status = status;
 
         if (request.Approve)
         {
-            _cache.Invalidate(BackendCacheRules.KurinReads);
+            cache.Invalidate(BackendCacheRules.KurinReads);
         }
 
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new UladChangeReviewed(
                 pending.UladChangeKey,
                 kurin.KurinKey,
                 request.Approve,
                 KurinUladRules.DescribeSenior(request.Approve ? kurin.Numbering : pending.WantedUlads),
                 pending.RequestedByUserKey,
-                _currentUser.UserId),
+                currentUser.UserId),
             cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

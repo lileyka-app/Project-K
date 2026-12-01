@@ -16,16 +16,10 @@ namespace ProjectK.Infrastructure.Persistence.Seeding;
 /// single-holder, so it cannot be added to the demo kurin which already has one.
 /// </para>
 /// </summary>
-public sealed class E2eFixtureSeeder
+public sealed class E2eFixtureSeeder(AppDbContext dbContext, UserManager<AppUser> userManager)
 {
-    private readonly AppDbContext _dbContext;
-    private readonly UserManager<AppUser> _userManager;
-
-    public E2eFixtureSeeder(AppDbContext dbContext, UserManager<AppUser> userManager)
-    {
-        _dbContext = dbContext;
-        _userManager = userManager;
-    }
+    private readonly AppDbContext _dbContext = dbContext;
+    private readonly UserManager<AppUser> _userManager = userManager;
 
     private const int KurinNumber = 2;
 

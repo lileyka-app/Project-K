@@ -84,7 +84,7 @@ sequenceDiagram
     A->>A: політика AuthorizationPolicies.*
     A->>A: ResourceAuthorize → IResourceAccessService (Own · OwnGroups · KurinWide)
     A->>C: 403, якщо будь-який крок відмовив
-    C->>P: _mediator.Send(команда)
+    C->>P: mediator.Send(команда)
     P->>P: RequestTiming → Validation (400 ValidationFailed) → Transaction
     P->>H: команда пройшла валідацію
     H->>R: читання й зміни через фасади UoW і контракти модулів
@@ -96,7 +96,7 @@ sequenceDiagram
     C-->>B: ToActionResult → JSON, 204 для Unit, або { error, message }
 ```
 
-Контролер не приймає рішень: усе, що він робить, — `_mediator.Send(...)` і переклад
+Контролер не приймає рішень: усе, що він робить, — `mediator.Send(...)` і переклад
 `ServiceResult<T>` у HTTP в одному місці, `ServiceResultExtensions.ToActionResult`. Код помилки
 хендлер бере з каталогу свого модуля (`<Module>Errors`).
 

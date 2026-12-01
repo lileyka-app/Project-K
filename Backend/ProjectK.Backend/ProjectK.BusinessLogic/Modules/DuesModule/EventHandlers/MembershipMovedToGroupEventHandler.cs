@@ -8,21 +8,14 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 /// Charges the quarters a person spent in the гурток they are leaving to that гурток, before the
 /// membership forgets it. Without this, the next read would charge them to the new one.
 /// </summary>
-internal sealed class MembershipMovedToGroupEventHandler
+internal sealed class MembershipMovedToGroupEventHandler(IDuesChargeService accrual)
     : INotificationHandler<DomainEventNotification<MembershipMovedToGroup>>
 {
-    private readonly IDuesChargeService _accrual;
-
-    public MembershipMovedToGroupEventHandler(IDuesChargeService accrual)
-    {
-        _accrual = accrual;
-    }
-
     public Task Handle(DomainEventNotification<MembershipMovedToGroup> notification, CancellationToken cancellationToken)
     {
         var moved = notification.Event;
         return moved.FromGroupKey is { } fromGroupKey && fromGroupKey != moved.ToGroupKey
-            ? _accrual.ChargeMembershipAsync(moved.KurinKey, moved.MembershipKey, fromGroupKey, cancellationToken)
+            ? accrual.ChargeMembershipAsync(moved.KurinKey, moved.MembershipKey, fromGroupKey, cancellationToken)
             : Task.CompletedTask;
     }
 }

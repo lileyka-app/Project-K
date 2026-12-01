@@ -10,25 +10,16 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 public sealed record GenerateMfaRecoveryCodesCommand(Guid UserKey, string CurrentPassword)
     : IRequest<ServiceResult<MfaRecoveryCodesResponseDto>>;
 
-internal sealed class GenerateMfaRecoveryCodesCommandHandler
+internal sealed class GenerateMfaRecoveryCodesCommandHandler(
+    UserManager<AppUser> userManager,
+    IActivityLogService activityLogger)
     : IRequestHandler<GenerateMfaRecoveryCodesCommand, ServiceResult<MfaRecoveryCodesResponseDto>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IActivityLogService _activityLogger;
-
-    public GenerateMfaRecoveryCodesCommandHandler(
-        UserManager<AppUser> userManager,
-        IActivityLogService activityLogger)
-    {
-        _userManager = userManager;
-        _activityLogger = activityLogger;
-    }
-
     public async Task<ServiceResult<MfaRecoveryCodesResponseDto>> Handle(
         GenerateMfaRecoveryCodesCommand request,
         CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindSignedInAsync(request.UserKey);
+        var user = await userManager.FindSignedInAsync(request.UserKey);
         if (user == null)
         {
             return IdentityErrors.AccountMissing<MfaRecoveryCodesResponseDto>();
@@ -40,14 +31,14 @@ internal sealed class GenerateMfaRecoveryCodesCommandHandler
         }
 
         if (string.IsNullOrWhiteSpace(request.CurrentPassword)
-            || !await _userManager.CheckPasswordAsync(user, request.CurrentPassword))
+            || !await userManager.CheckPasswordAsync(user, request.CurrentPassword))
         {
             return ServiceResult<MfaRecoveryCodesResponseDto>.Failure(ResultType.Unauthorized, IdentityErrors.InvalidCredentials, "Invalid credentials.");
         }
 
-        var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
+        var recoveryCodes = await userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
 
-        _activityLogger.LogAudit(
+        activityLogger.LogAudit(
             action: "Account.MfaRecoveryCodesRotated",
             actorUserId: user.Id,
             targetUserId: user.Id,

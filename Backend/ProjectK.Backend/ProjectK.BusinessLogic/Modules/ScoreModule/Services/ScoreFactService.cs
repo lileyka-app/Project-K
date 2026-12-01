@@ -24,32 +24,20 @@ internal interface IScoreFactService
 /// kurin on that day, or their latest one here when the day falls outside every stay. Nothing is
 /// kept — a пересторога revoked or a вмілість taken back is simply not here next time.
 /// </remarks>
-internal sealed class ScoreFactService : IScoreFactService
+internal sealed class ScoreFactService(
+    IKurinModule memberships,
+    IProbesAndBadgesModule progress,
+    IMemberModule members,
+    IDuesModule dues,
+    TimeProvider time)
+    : IScoreFactService
 {
-    private readonly IKurinModule _kurin;
-    private readonly IProbesAndBadgesModule _progress;
-    private readonly IMemberModule _members;
-    private readonly IDuesModule _dues;
-    private readonly TimeProvider _time;
-
-    public ScoreFactService(
-        IKurinModule memberships,
-        IProbesAndBadgesModule progress,
-        IMemberModule members,
-        IDuesModule dues,
-        TimeProvider time)
-    {
-        _kurin = memberships;
-        _progress = progress;
-        _members = members;
-        _dues = dues;
-        _time = time;
-    }
+    private readonly IProbesAndBadgesModule _progress = progress;
 
     public async Task<IReadOnlyList<ScoreFactModel>> ForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var now = _time.GetUtcNow().UtcDateTime;
-        var stays = (await _kurin.GetInKurinAsync(kurinKey, cancellationToken))
+        var now = time.GetUtcNow().UtcDateTime;
+        var stays = (await memberships.GetInKurinAsync(kurinKey, cancellationToken))
             .Where(m => m.Kind == MembershipKind.Youth)
             .ToLookup(m => m.MemberKey);
 
@@ -71,12 +59,12 @@ internal sealed class ScoreFactService : IScoreFactService
             Add(facts, stays, probe.MemberKey, ScoreSource.Probe, 0, probe.ClosedAtUtc);
         }
 
-        foreach (var warning in await _members.GetActiveWarningsInKurinAsync(kurinKey, now, cancellationToken))
+        foreach (var warning in await members.GetActiveWarningsInKurinAsync(kurinKey, now, cancellationToken))
         {
             Add(facts, stays, warning.MemberKey, ScoreSource.Warning, (int)warning.Level, warning.IssuedAtUtc);
         }
 
-        foreach (var quarter in await _dues.GetPaidQuartersAsync(kurinKey, cancellationToken))
+        foreach (var quarter in await dues.GetPaidQuartersAsync(kurinKey, cancellationToken))
         {
             facts.Add(new ScoreFactModel(quarter.MembershipKey, ScoreSource.Dues, 0, quarter.LastDay));
         }

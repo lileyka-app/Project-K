@@ -15,52 +15,29 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 public sealed record ChangeAgendaTargetStatusCommand(Guid AgendaItemKey, Guid AgendaAssignmentKey, AgendaItemStatus Status, Guid? MemberKey)
     : IRequest<ServiceResult<Unit>>;
 
-internal sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<ChangeAgendaTargetStatusCommand, ServiceResult<Unit>>
+internal sealed class ChangeAgendaTargetStatusCommandHandler(
+    IUnitOfWork uow,
+    IAgendaAccessService access,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    AgendaStatusService statuses,
+    AgendaNameService targetNames,
+    AgendaRosterService roster)
+    : IRequestHandler<ChangeAgendaTargetStatusCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IDomainEventPublisher _events;
-    private readonly TimeProvider _time;
-    private readonly IJournalModule _audit;
-    private readonly AgendaStatusService _statuses;
-    private readonly AgendaNameService _targetNames;
-    private readonly AgendaRosterService _roster;
-
-    public ChangeAgendaTargetStatusCommandHandler(
-        IUnitOfWork uow,
-        IKurinModule memberships,
-        IAgendaAccessService access,
-        ICurrentUserContext currentUser,
-        IDomainEventPublisher events,
-        TimeProvider time,
-        IJournalModule audit,
-        AgendaStatusService statuses, AgendaNameService targetNames, AgendaRosterService roster)
-    {
-        _uow = uow;
-        _kurin = memberships;
-        _access = access;
-        _currentUser = currentUser;
-        _events = events;
-        _time = time;
-        _audit = audit;
-        _statuses = statuses;
-        _targetNames = targetNames;
-        _roster = roster;
-    }
+    private readonly AgendaRosterService _roster = roster;
 
     public async Task<ServiceResult<Unit>> Handle(ChangeAgendaTargetStatusCommand request, CancellationToken cancellationToken)
     {
-        var item = await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
+        var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         var assignment = item?.Assignments.FirstOrDefault(a => a.AgendaAssignmentKey == request.AgendaAssignmentKey);
         if (item is null || assignment is null)
         {
             return ServiceResult<Unit>.Failure(ResultType.NotFound, AgendaErrors.AgendaNotFound, "Agenda item or target was not found.");
         }
 
-        var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
-        if (viewer.KurinKey != _currentUser.KurinKey)
+        var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
+        if (viewer.KurinKey != currentUser.KurinKey)
         {
             return AgendaErrors.OtherKurin<Unit>();
         }
@@ -94,23 +71,23 @@ internal sealed class ChangeAgendaTargetStatusCommandHandler : IRequestHandler<C
         var actor = viewer.ViewerUserKey ?? Guid.Empty;
         var part = new AgendaAssignmentPartModel(assignment, request.MemberKey);
         var movedFrom = AgendaCompletionRules.StatusOf(part);
-        _statuses.Apply(item, part, request.Status, actor, roster, _time.GetUtcNow().UtcDateTime);
+        statuses.Apply(item, part, request.Status, actor, roster, time.GetUtcNow().UtcDateTime);
 
         // A person's part names the person; a shared target is named in the label instead.
         var label = item.Title;
         if (request.MemberKey is null)
         {
             (AgendaTargetType, Guid)[] target = [(assignment.TargetType, assignment.TargetKey)];
-            var names = await _targetNames.LoadAsync(item.KurinKey, target, cancellationToken);
+            var names = await targetNames.LoadAsync(item.KurinKey, target, cancellationToken);
             label = $"{item.Title} — {names.Describe(target)}";
         }
 
-        await _statuses.RecordAsync(item, label, request.MemberKey, movedFrom, request.Status, before, cancellationToken);
-        await _uow.SaveChangesAsync(cancellationToken);
+        await statuses.RecordAsync(item, label, request.MemberKey, movedFrom, request.Status, before, cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
         if (item.Status != before)
         {
-            await _statuses.PublishAsync(item, actor, cancellationToken);
+            await statuses.PublishAsync(item, actor, cancellationToken);
         }
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

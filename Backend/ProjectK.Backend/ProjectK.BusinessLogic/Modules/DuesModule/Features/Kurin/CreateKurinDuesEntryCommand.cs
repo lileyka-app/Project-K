@@ -18,42 +18,33 @@ internal sealed class CreateKurinDuesEntryCommandValidator : AbstractValidator<C
     }
 }
 
-internal sealed class CreateKurinDuesEntryCommandHandler : IRequestHandler<CreateKurinDuesEntryCommand, ServiceResult<Guid>>
+internal sealed class CreateKurinDuesEntryCommandHandler(
+    DuesAccessService access,
+    DuesEntryService writer,
+    IUnitOfWork dues,
+    ICurrentUserContext currentUser,
+    TimeProvider time)
+    : IRequestHandler<CreateKurinDuesEntryCommand, ServiceResult<Guid>>
 {
-    private readonly DuesAccessService _access;
-    private readonly DuesEntryService _writer;
-    private readonly IUnitOfWork _dues;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-
-    public CreateKurinDuesEntryCommandHandler(DuesAccessService access, DuesEntryService writer, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
-    {
-        _access = access;
-        _writer = writer;
-        _dues = dues;
-        _currentUser = currentUser;
-        _time = time;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(CreateKurinDuesEntryCommand request, CancellationToken cancellationToken)
     {
-        if (_access.Refuse<Guid>(request.KurinKey) is { } refused)
+        if (access.Refuse<Guid>(request.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        if (await _writer.CheckForKurinAsync<Guid>(request.KurinKey, request.Request, cancellationToken) is { } problem)
+        if (await writer.CheckForKurinAsync<Guid>(request.KurinKey, request.Request, cancellationToken) is { } problem)
         {
             return problem;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
-        var entry = new DuesEntry { KurinKey = request.KurinKey, GroupKey = null, CreatedByUserKey = _currentUser.UserId, CreatedDate = now };
+        var now = time.GetUtcNow().UtcDateTime;
+        var entry = new DuesEntry { KurinKey = request.KurinKey, GroupKey = null, CreatedByUserKey = currentUser.UserId, CreatedDate = now };
         DuesEntryService.Apply(entry, request.Request);
-        DuesEntryRules.Record(entry, DuesEntryRules.Created, _currentUser.UserId, now);
+        DuesEntryRules.Record(entry, DuesEntryRules.Created, currentUser.UserId, now);
 
-        _dues.DuesEntries.Create(entry, cancellationToken);
-        await _dues.SaveChangesAsync(cancellationToken);
+        dues.DuesEntries.Create(entry, cancellationToken);
+        await dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Guid>(ResultType.Created, entry.DuesEntryKey);
     }

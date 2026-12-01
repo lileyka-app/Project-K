@@ -68,38 +68,24 @@ internal interface IAccountProvisioningService
 }
 
 /// <inheritdoc />
-internal sealed class AccountProvisioningService : IAccountProvisioningService
+internal sealed class AccountProvisioningService(
+    UserManager<AppUser> userManager,
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider,
+    ICurrentUserContext currentUserContext,
+    RefreshTokenInvalidationService sessions)
+    : IAccountProvisioningService
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly TimeProvider _timeProvider;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly RefreshTokenInvalidationService _sessions;
-
-    public AccountProvisioningService(
-        UserManager<AppUser> userManager,
-        IUnitOfWork unitOfWork,
-        TimeProvider timeProvider,
-        ICurrentUserContext currentUserContext,
-        RefreshTokenInvalidationService sessions)
-    {
-        _userManager = userManager;
-        _unitOfWork = unitOfWork;
-        _timeProvider = timeProvider;
-        _currentUserContext = currentUserContext;
-        _sessions = sessions;
-    }
-
     public async Task<AccountAvailability> CheckAvailabilityAsync(
         string email,
         CancellationToken cancellationToken = default)
     {
-        if (await _userManager.FindByEmailAsync(email) is not null)
+        if (await userManager.FindByEmailAsync(email) is not null)
         {
             return AccountAvailability.EmailTaken;
         }
 
-        if (await _unitOfWork.WaitlistEntries.GetByEmailAsync(email, cancellationToken) is not null)
+        if (await unitOfWork.WaitlistEntries.GetByEmailAsync(email, cancellationToken) is not null)
         {
             return AccountAvailability.WaitlistPending;
         }
@@ -121,7 +107,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
             OnboardingStatus = OnboardingStatus.PendingActivation
         };
 
-        var created = await _userManager.CreateAsync(user);
+        var created = await userManager.CreateAsync(user);
         if (!created.Succeeded)
         {
             var errors = string.Join(", ", created.Errors.Select(error => error.Description));
@@ -139,10 +125,10 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
             Token = Guid.NewGuid().ToString("N"),
             WaitlistEntryKey = waitlistEntryKey,
             TargetUserKey = user.Id,
-            ExpiresAtUtc = _timeProvider.GetUtcNow().UtcDateTime.AddDays(OnboardingRules.InvitationLifetimeDays)
+            ExpiresAtUtc = timeProvider.GetUtcNow().UtcDateTime.AddDays(OnboardingRules.InvitationLifetimeDays)
         };
 
-        _unitOfWork.AccountInvitations.Create(invitation, cancellationToken);
+        unitOfWork.AccountInvitations.Create(invitation, cancellationToken);
 
         return new ServiceResult<AccountProvisioningModel>(
             ResultType.Success,
@@ -151,7 +137,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
 
     public async Task<AccountSnapshotModel?> FindAsync(Guid userKey, CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userKey.ToString());
+        var user = await userManager.FindByIdAsync(userKey.ToString());
         return user is null ? null : new AccountSnapshotModel(user.Id, user.Email ?? string.Empty, user.OnboardingStatus);
     }
 
@@ -160,7 +146,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
         string email,
         CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userKey.ToString());
+        var user = await userManager.FindByIdAsync(userKey.ToString());
         if (user is null)
         {
             return ServiceResult<AccountProvisioningModel>.Failure(ResultType.NotFound, IdentityErrors.AccountNotFound, "Account not found.");
@@ -176,7 +162,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
         // before the account moves and then moved along with it — otherwise the old address would
         // keep holding a place in the queue and a resend by address would never find this person.
         var previousEmail = user.Email ?? string.Empty;
-        var entry = await _unitOfWork.WaitlistEntries.GetByEmailAsync(previousEmail, cancellationToken);
+        var entry = await unitOfWork.WaitlistEntries.GetByEmailAsync(previousEmail, cancellationToken);
 
         if (!string.Equals(previousEmail, email, StringComparison.OrdinalIgnoreCase))
         {
@@ -196,7 +182,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
             }
         }
 
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         Guid entryKey;
         if (entry is null)
         {
@@ -208,16 +194,16 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
         {
             entry.Email = email;
             entry.InvitationSentAtUtc = now;
-            _unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
+            unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
             entryKey = entry.WaitlistEntryKey;
         }
 
         // Revoked by account, not by entry: older tokens may hang off an entry this one replaced.
-        var live = await _unitOfWork.AccountInvitations.GetActiveForTargetUserAsync(user.Id, cancellationToken);
+        var live = await unitOfWork.AccountInvitations.GetActiveForTargetUserAsync(user.Id, cancellationToken);
         foreach (var stale in live)
         {
             stale.IsRevoked = true;
-            _unitOfWork.AccountInvitations.Update(stale, cancellationToken);
+            unitOfWork.AccountInvitations.Update(stale, cancellationToken);
         }
 
         var invitation = new AccountInvitation
@@ -229,7 +215,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
             ExpiresAtUtc = now.AddDays(OnboardingRules.InvitationLifetimeDays)
         };
 
-        _unitOfWork.AccountInvitations.Create(invitation, cancellationToken);
+        unitOfWork.AccountInvitations.Create(invitation, cancellationToken);
 
         return new ServiceResult<AccountProvisioningModel>(
             ResultType.Success,
@@ -241,7 +227,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
         string email,
         CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userKey.ToString());
+        var user = await userManager.FindByIdAsync(userKey.ToString());
         if (user is null)
         {
             return ServiceResult<Guid>.Failure(ResultType.NotFound, IdentityErrors.AccountNotFound, "Account not found.");
@@ -252,7 +238,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
             return new ServiceResult<Guid>(ResultType.Success, user.Id);
         }
 
-        var holder = await _userManager.FindByEmailAsync(email);
+        var holder = await userManager.FindByEmailAsync(email);
         if (holder is not null && holder.Id != user.Id)
         {
             return ServiceResult<Guid>.Failure(ResultType.Conflict, IdentityErrors.EmailTaken, "This email is already used by another account.");
@@ -267,7 +253,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
 
         // The address is what a password reset goes to, so a session opened under the old one
         // must not outlive the change.
-        await _sessions.RevokeRefreshTokenAsync(user, cancellationToken);
+        await sessions.RevokeRefreshTokenAsync(user, cancellationToken);
         return new ServiceResult<Guid>(ResultType.Success, user.Id);
     }
 
@@ -276,7 +262,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
     {
         user.Email = email;
         user.UserName = email;
-        return _userManager.UpdateAsync(user);
+        return userManager.UpdateAsync(user);
     }
 
     /// <summary>
@@ -285,7 +271,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
     /// </summary>
     private Guid OpenApprovedWaitlistEntry(AccountProvisioningRequestModel request, CancellationToken cancellationToken)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         var entry = new WaitlistEntry
         {
             WaitlistEntryKey = Guid.NewGuid(),
@@ -300,11 +286,11 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
             RequestedAtUtc = now,
             ReviewedAtUtc = now,
             ApprovedAtUtc = now,
-            ReviewedByUserKey = _currentUserContext.UserId,
+            ReviewedByUserKey = currentUserContext.UserId,
             InvitationSentAtUtc = now
         };
 
-        _unitOfWork.WaitlistEntries.Create(entry, cancellationToken);
+        unitOfWork.WaitlistEntries.Create(entry, cancellationToken);
         return entry.WaitlistEntryKey;
     }
 
@@ -317,7 +303,7 @@ internal sealed class AccountProvisioningService : IAccountProvisioningService
         }
 
         var wanted = userKeys.ToHashSet();
-        return (await _unitOfWork.Users.GetAllAsync(cancellationToken))
+        return (await unitOfWork.Users.GetAllAsync(cancellationToken))
             .Where(user => wanted.Contains(user.Id))
             .ToDictionary(user => user.Id, user => NameRules.FirstLast(user.FirstName, user.LastName) is { Length: > 0 } name ? name : user.Email ?? string.Empty);
     }

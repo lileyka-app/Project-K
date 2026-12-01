@@ -46,6 +46,19 @@ public partial class FileRules
     [GeneratedRegex(@"<Using Include=""([^""]+)""")]
     private static partial Regex ProjectUsing();
 
+    [GeneratedRegex(@"^\s*(?:public|internal|protected)\s+\w+\([^)]*\)\s*(?:\{(?:\s*(?:this\.)?_\w+\s*=\s*\w+;)+\s*\}|=>\s*(?:this\.)?_\w+\s*=\s*\w+;)", RegexOptions.Multiline)]
+    private static partial Regex CopyingConstructor();
+
+    [Fact]
+    public void Constructors_ShouldNotOnlyCopyParameters()
+    {
+        var offenders = AllProjects
+            .SelectMany(SourceTree.Files)
+            .Where(file => CopyingConstructor().IsMatch(SourceTree.Read(file)));
+
+        Baseline.None(offenders, $"Constructors that only copy parameters into fields; take them in a primary constructor ({Composition}):");
+    }
+
     [Fact]
     public void Files_ShouldNotRepeatProjectUsings()
     {

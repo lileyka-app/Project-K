@@ -6,29 +6,21 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 
 public sealed record DeleteKurinDuesEntryCommand(Guid KurinKey, Guid EntryKey) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class DeleteKurinDuesEntryCommandHandler : IRequestHandler<DeleteKurinDuesEntryCommand, ServiceResult<Unit>>
+internal sealed class DeleteKurinDuesEntryCommandHandler(
+    DuesAccessService access,
+    IUnitOfWork dues,
+    ICurrentUserContext currentUser,
+    TimeProvider time)
+    : IRequestHandler<DeleteKurinDuesEntryCommand, ServiceResult<Unit>>
 {
-    private readonly DuesAccessService _access;
-    private readonly IUnitOfWork _dues;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-
-    public DeleteKurinDuesEntryCommandHandler(DuesAccessService access, IUnitOfWork dues, ICurrentUserContext currentUser, TimeProvider time)
-    {
-        _access = access;
-        _dues = dues;
-        _currentUser = currentUser;
-        _time = time;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(DeleteKurinDuesEntryCommand request, CancellationToken cancellationToken)
     {
-        if (_access.Refuse<Unit>(request.KurinKey) is { } refused)
+        if (access.Refuse<Unit>(request.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        var entry = await _access.OwnEntryAsync(request.KurinKey, request.EntryKey, cancellationToken);
+        var entry = await access.OwnEntryAsync(request.KurinKey, request.EntryKey, cancellationToken);
         if (entry is null)
         {
             return DuesErrors.NoEntry<Unit>();
@@ -39,11 +31,11 @@ internal sealed class DeleteKurinDuesEntryCommandHandler : IRequestHandler<Delet
             return DuesErrors.Locked<Unit>("Звʼязковий");
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         entry.DeletedAtUtc = now;
-        entry.DeletedByUserKey = _currentUser.UserId;
-        DuesEntryRules.Record(entry, DuesEntryRules.Deleted, _currentUser.UserId, now);
-        await _dues.SaveChangesAsync(cancellationToken);
+        entry.DeletedByUserKey = currentUser.UserId;
+        DuesEntryRules.Record(entry, DuesEntryRules.Deleted, currentUser.UserId, now);
+        await dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

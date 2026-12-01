@@ -16,42 +16,32 @@ internal interface IBadgeCatalogService
     BadgeDto? GetBadgeById(string id);
 }
 
-internal sealed class BadgeCatalogService : IBadgeCatalogService
+internal sealed class BadgeCatalogService(
+    IBadgesCatalogService badgesCatalog,
+    IMemoryCache cache,
+    ILogger<BadgeCatalogService> logger)
+    : IBadgeCatalogService
 {
     // Every key carries the catalogue's version: the catalogue changes under this cache (a new
     // fetch, a renamed край), and a six-hour entry would keep serving the old one.
     private static readonly TimeSpan CatalogCacheTtl = TimeSpan.FromHours(6);
 
-    private readonly IBadgesCatalogService _badgesCatalog;
-    private readonly IMemoryCache _cache;
-    private readonly ILogger<BadgeCatalogService> _logger;
-
-    public BadgeCatalogService(
-        IBadgesCatalogService badgesCatalog,
-        IMemoryCache cache,
-        ILogger<BadgeCatalogService> logger)
-    {
-        _badgesCatalog = badgesCatalog;
-        _cache = cache;
-        _logger = logger;
-    }
-
     public BadgesMetadataDto GetBadgesMetadata()
     {
-        var cacheKey = $"catalog:badges:metadata:{_badgesCatalog.Version}";
+        var cacheKey = $"catalog:badges:metadata:{badgesCatalog.Version}";
 
-        if (_cache.TryGetValue(cacheKey, out BadgesMetadataDto? cachedMetadata))
+        if (cache.TryGetValue(cacheKey, out BadgesMetadataDto? cachedMetadata))
         {
-            _logger.LogDebug("Badges cache hit. Key={CacheKey}", cacheKey);
+            logger.LogDebug("Badges cache hit. Key={CacheKey}", cacheKey);
             return cachedMetadata!;
         }
 
-        _logger.LogDebug("Badges cache miss. Key={CacheKey}", cacheKey);
+        logger.LogDebug("Badges cache miss. Key={CacheKey}", cacheKey);
 
-        var metadata = _badgesCatalog.Metadata;
-        _cache.Set(cacheKey, metadata, CatalogCacheTtl);
+        var metadata = badgesCatalog.Metadata;
+        cache.Set(cacheKey, metadata, CatalogCacheTtl);
 
-        _logger.LogDebug(
+        logger.LogDebug(
             "Badges cache set. Key={CacheKey}, TtlMinutes={TtlMinutes}",
             cacheKey,
             CatalogCacheTtl.TotalMinutes);
@@ -62,26 +52,26 @@ internal sealed class BadgeCatalogService : IBadgeCatalogService
     public IReadOnlyList<BadgeDto> GetBadges(int take)
     {
         var safeTake = PagingRules.Take(take, 1000);
-        var cacheKey = $"catalog:badges:list:{_badgesCatalog.Version}:{safeTake}";
+        var cacheKey = $"catalog:badges:list:{badgesCatalog.Version}:{safeTake}";
 
-        if (_cache.TryGetValue(cacheKey, out IReadOnlyList<BadgeDto>? cachedBadges))
+        if (cache.TryGetValue(cacheKey, out IReadOnlyList<BadgeDto>? cachedBadges))
         {
-            _logger.LogDebug(
+            logger.LogDebug(
                 "Badges cache hit. Key={CacheKey}, Take={Take}",
                 cacheKey,
                 safeTake);
             return cachedBadges!;
         }
 
-        _logger.LogDebug(
+        logger.LogDebug(
             "Badges cache miss. Key={CacheKey}, Take={Take}",
             cacheKey,
             safeTake);
 
-        var badges = _badgesCatalog.GetAll().Take(safeTake).ToList().AsReadOnly();
-        _cache.Set(cacheKey, badges, CatalogCacheTtl);
+        var badges = badgesCatalog.GetAll().Take(safeTake).ToList().AsReadOnly();
+        cache.Set(cacheKey, badges, CatalogCacheTtl);
 
-        _logger.LogDebug(
+        logger.LogDebug(
             "Badges cache set. Key={CacheKey}, Take={Take}, TtlMinutes={TtlMinutes}",
             cacheKey,
             safeTake,
@@ -92,21 +82,21 @@ internal sealed class BadgeCatalogService : IBadgeCatalogService
 
     public BadgeDto? GetBadgeById(string id)
     {
-        var cacheKey = $"catalog:badges:by-id:{_badgesCatalog.Version}:{id}";
+        var cacheKey = $"catalog:badges:by-id:{badgesCatalog.Version}:{id}";
 
-        if (_cache.TryGetValue(cacheKey, out BadgeDto? cachedBadge))
+        if (cache.TryGetValue(cacheKey, out BadgeDto? cachedBadge))
         {
-            _logger.LogDebug("Badges cache hit. Key={CacheKey}, Id={BadgeId}", cacheKey, id);
+            logger.LogDebug("Badges cache hit. Key={CacheKey}, Id={BadgeId}", cacheKey, id);
             return cachedBadge;
         }
 
-        _logger.LogDebug("Badges cache miss. Key={CacheKey}, Id={BadgeId}", cacheKey, id);
+        logger.LogDebug("Badges cache miss. Key={CacheKey}, Id={BadgeId}", cacheKey, id);
 
-        var badge = _badgesCatalog.GetById(id);
+        var badge = badgesCatalog.GetById(id);
         if (badge is not null)
         {
-            _cache.Set(cacheKey, badge, CatalogCacheTtl);
-            _logger.LogDebug(
+            cache.Set(cacheKey, badge, CatalogCacheTtl);
+            logger.LogDebug(
                 "Badges cache set. Key={CacheKey}, Id={BadgeId}, TtlMinutes={TtlMinutes}",
                 cacheKey,
                 id,
@@ -114,7 +104,7 @@ internal sealed class BadgeCatalogService : IBadgeCatalogService
         }
         else
         {
-            _logger.LogDebug("Badges cache skip. Key={CacheKey}, Id={BadgeId}, Reason=NotFound", cacheKey, id);
+            logger.LogDebug("Badges cache skip. Key={CacheKey}, Id={BadgeId}, Reason=NotFound", cacheKey, id);
         }
 
         return badge;

@@ -24,22 +24,12 @@ internal interface INotificationService
     Task<string> KurinNameAsync(Guid kurinKey, CancellationToken cancellationToken);
 }
 
-internal sealed class NotificationService : INotificationService
+internal sealed class NotificationService(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUserContext,
+    IPushQueueService pushQueue)
+    : INotificationService
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IPushQueueService _pushQueue;
-
-    public NotificationService(
-        IUnitOfWork unitOfWork,
-        ICurrentUserContext currentUserContext,
-        IPushQueueService pushQueue)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUserContext = currentUserContext;
-        _pushQueue = pushQueue;
-    }
-
     private const int DefaultTake = 50;
     private const int MaxTake = 100;
 
@@ -56,7 +46,7 @@ internal sealed class NotificationService : INotificationService
         AppNotification? notification = null;
         if (!string.IsNullOrWhiteSpace(deduplicationKey))
         {
-            notification = await _unitOfWork.AppNotifications.GetUnreadByDeduplicationKeyAsync(
+            notification = await unitOfWork.AppNotifications.GetUnreadByDeduplicationKeyAsync(
                 request.RecipientUserKey,
                 deduplicationKey,
                 now,
@@ -73,12 +63,12 @@ internal sealed class NotificationService : INotificationService
                 CreatedDate = now
             };
 
-            _unitOfWork.AppNotifications.Create(notification, cancellationToken);
+            unitOfWork.AppNotifications.Create(notification, cancellationToken);
         }
 
         ApplyRequest(notification, request, now, deduplicationKey);
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
             return null;
@@ -88,7 +78,7 @@ internal sealed class NotificationService : INotificationService
         // Only a new entry reaches the phone: a repeat folded into an unread one must not buzz again.
         if (isNew)
         {
-            _pushQueue.Enqueue(saved);
+            pushQueue.Enqueue(saved);
         }
 
         return saved;
@@ -115,14 +105,14 @@ internal sealed class NotificationService : INotificationService
         NotificationListRequest query,
         CancellationToken cancellationToken = default)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return [];
         }
 
         var take = NormalizeTake(query.Take);
-        var notifications = await _unitOfWork.AppNotifications.GetInboxAsync(
-            _currentUserContext.UserId.Value,
+        var notifications = await unitOfWork.AppNotifications.GetInboxAsync(
+            currentUserContext.UserId.Value,
             query.UnreadOnly,
             take,
             DateTime.UtcNow,
@@ -133,26 +123,26 @@ internal sealed class NotificationService : INotificationService
 
     public async Task<int> GetUnreadCountAsync(CancellationToken cancellationToken = default)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return 0;
         }
 
-        return await _unitOfWork.AppNotifications.GetUnreadCountAsync(
-            _currentUserContext.UserId.Value,
+        return await unitOfWork.AppNotifications.GetUnreadCountAsync(
+            currentUserContext.UserId.Value,
             DateTime.UtcNow,
             cancellationToken);
     }
 
     public async Task<AppNotificationDto?> MarkAsReadAsync(Guid notificationKey, CancellationToken cancellationToken = default)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return null;
         }
 
-        var notification = await _unitOfWork.AppNotifications.GetByRecipientAndKeyAsync(
-            _currentUserContext.UserId.Value,
+        var notification = await unitOfWork.AppNotifications.GetByRecipientAndKeyAsync(
+            currentUserContext.UserId.Value,
             notificationKey,
             cancellationToken);
 
@@ -166,8 +156,8 @@ internal sealed class NotificationService : INotificationService
             var now = DateTime.UtcNow;
             notification.ReadAtUtc = now;
             notification.UpdatedDate = now;
-            _unitOfWork.AppNotifications.Update(notification, cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            unitOfWork.AppNotifications.Update(notification, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         return notification.ToDto();
@@ -175,13 +165,13 @@ internal sealed class NotificationService : INotificationService
 
     public async Task<int> MarkAllAsReadAsync(CancellationToken cancellationToken = default)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return 0;
         }
 
-        return await _unitOfWork.AppNotifications.MarkAllAsReadAsync(
-            _currentUserContext.UserId.Value,
+        return await unitOfWork.AppNotifications.MarkAllAsReadAsync(
+            currentUserContext.UserId.Value,
             DateTime.UtcNow,
             cancellationToken);
     }
@@ -240,7 +230,7 @@ internal sealed class NotificationService : INotificationService
     public async Task<IReadOnlyCollection<Guid>> ZvyazkoviAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
         var office = new OfficeModel(LeadershipType.KV, OfficeRole.Zvyazkovyi);
-        return (await _unitOfWork.Leaderships.GetOfficeHoldersAsync(kurinKey, LeadershipType.KV, cancellationToken))
+        return (await unitOfWork.Leaderships.GetOfficeHoldersAsync(kurinKey, LeadershipType.KV, cancellationToken))
             .Where(holder => holder.UserKey.HasValue && holder.Office == office)
             .Select(holder => holder.UserKey!.Value)
             .Distinct()
@@ -250,7 +240,7 @@ internal sealed class NotificationService : INotificationService
     /// <summary>The kurin as a notice names it.</summary>
     public async Task<string> KurinNameAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
         return kurin is null ? "інший курінь" : KurinUladRules.InText(kurin);
     }
 }

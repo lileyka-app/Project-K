@@ -368,7 +368,7 @@ HTTP
   ↓  гейт MFA для проводу читає клейм amr з токена, не акаунт (PrivilegedMfaEnforcementMiddleware)
   ↓  політика авторизації   AuthorizationPolicies.*   — «якого рівня має бути викликач»
   ↓  ResourceAuthorize      ResourceAuthorizeFilter → IIdentityModule — «чи саме цей об'єкт йому доступний»
-  ↓  контролер API/Controllers/<Module>/<Resource>Controller: жодних рішень, лише _mediator.Send(...)
+  ↓  контролер API/Controllers/<Module>/<Resource>Controller: жодних рішень, лише mediator.Send(...)
   ↓  поведінки MediatR (BusinessLogic/Behaviors), ззовні всередину:
   ↓     RequestTimingBehavior → ValidationBehavior (FluentValidation; невдача — 400 ValidationFailed,
   ↓     хендлер не викликається) → TransactionBehavior (лише для ITransactionalRequest)

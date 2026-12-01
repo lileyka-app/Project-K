@@ -3,18 +3,11 @@ using ProjectK.Common.Contracts.NotificationsModule;
 
 namespace ProjectK.Infrastructure.Integrations.Email;
 
-public class MockEmailService : IEmailService
+public class MockEmailService(ILogger<MockEmailService> logger) : IEmailService
 {
-    private readonly ILogger<MockEmailService> _logger;
-
-    public MockEmailService(ILogger<MockEmailService> logger)
-    {
-        _logger = logger;
-    }
-
     public Task SendEmailAsync(string to, string subject, string body, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("[MOCK EMAIL] To: {To}, Subject: {Subject}, Body: {Body}", to, subject, body);
+        logger.LogInformation("[MOCK EMAIL] To: {To}, Subject: {Subject}, Body: {Body}", to, subject, body);
         return Task.CompletedTask;
     }
 

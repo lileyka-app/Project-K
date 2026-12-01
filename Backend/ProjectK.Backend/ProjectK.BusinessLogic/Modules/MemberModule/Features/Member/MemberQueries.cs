@@ -13,7 +13,9 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// <summary>What the caller may do to one member under the kurin's policy, level by level.</summary>
 public sealed record GetMemberAbilitiesQuery(Guid MemberKey) : IRequest<ServiceResult<MemberAbilitiesDto>>;
 
-internal sealed class GetMemberAbilitiesQueryHandler : IRequestHandler<GetMemberAbilitiesQuery, ServiceResult<MemberAbilitiesDto>>
+internal sealed class GetMemberAbilitiesQueryHandler(
+    IIdentityModule access)
+    : IRequestHandler<GetMemberAbilitiesQuery, ServiceResult<MemberAbilitiesDto>>
 {
     private static readonly (KurinCapability Capability, int Level)[] WarningLevels =
     [
@@ -26,19 +28,12 @@ internal sealed class GetMemberAbilitiesQueryHandler : IRequestHandler<GetMember
         (KurinCapability.ConfirmAward3, 3), (KurinCapability.ConfirmAward4, 4)
     ];
 
-    private readonly IIdentityModule _identity;
-
-    public GetMemberAbilitiesQueryHandler(IIdentityModule access)
-    {
-        _identity = access;
-    }
-
     public async Task<ServiceResult<MemberAbilitiesDto>> Handle(GetMemberAbilitiesQuery request, CancellationToken cancellationToken)
     {
-        var reachable = await _identity.ReachableCapabilitiesAsync(ResourceType.Member, request.MemberKey, cancellationToken);
+        var reachable = await access.ReachableCapabilitiesAsync(ResourceType.Member, request.MemberKey, cancellationToken);
 
         var give = Levels(WarningLevels, reachable);
-        var dues = await _identity.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, ResourceType.Member, request.MemberKey, cancellationToken);
+        var dues = await access.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, ResourceType.Member, request.MemberKey, cancellationToken);
 
         // The issuer may take back what they gave while they could still give it, so anyone who may
         // give some level may cancel at least their own.
@@ -165,31 +160,17 @@ public sealed record GetMemberDossierQuery(
 /// have earned — are asked for through those modules' contracts and never joined to. That is the
 /// whole point of the shape: the same composition works when those modules answer over a network.
 /// </summary>
-internal sealed class GetMemberDossierQueryHandler
+internal sealed class GetMemberDossierQueryHandler(
+    IUnitOfWork unitOfWork,
+    IKurinModule memberships,
+    IProbesAndBadgesModule progress,
+    IBlobReadLinkService links,
+    IIdentityModule fieldAccess,
+    ICurrentUserContext currentUser)
     : IRequestHandler<GetMemberDossierQuery, ServiceResult<MemberDossierDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinModule _kurin;
-    private readonly IProbesAndBadgesModule _progress;
-    private readonly IBlobReadLinkService _links;
-    private readonly IIdentityModule _identity;
-    private readonly ICurrentUserContext _currentUser;
-
-    public GetMemberDossierQueryHandler(
-        IUnitOfWork unitOfWork,
-        IKurinModule memberships,
-        IProbesAndBadgesModule progress,
-        IBlobReadLinkService links,
-        IIdentityModule fieldAccess,
-        ICurrentUserContext currentUser)
-    {
-        _unitOfWork = unitOfWork;
-        _kurin = memberships;
-        _progress = progress;
-        _links = links;
-        _identity = fieldAccess;
-        _currentUser = currentUser;
-    }
+    private readonly IKurinModule _kurin = memberships;
+    private readonly IProbesAndBadgesModule _progress = progress;
 
     public async Task<ServiceResult<MemberDossierDto>> Handle(
         GetMemberDossierQuery request,
@@ -215,7 +196,7 @@ internal sealed class GetMemberDossierQueryHandler
                 $"No such folder: {string.Join(", ", unknown)}. Known folders: {string.Join(", ", MemberDossierFolderRules.All)}.");
         }
 
-        var person = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
+        var person = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (person is null)
         {
             return ServiceResult<MemberDossierDto>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
@@ -224,7 +205,7 @@ internal sealed class GetMemberDossierQueryHandler
         // The person's own record already carries everything the member module keeps about them,
         // and mapping it reuses the profile's own photo and history mapping rather than repeating it.
         var offices = await _kurin.GetHeldByMemberAsync(person.MemberKey, cancellationToken);
-        var mapped = person.ToDto(_links, offices);
+        var mapped = person.ToDto(links, offices);
 
         var wants = new HashSet<string>(request.Include, StringComparer.OrdinalIgnoreCase);
 
@@ -232,7 +213,7 @@ internal sealed class GetMemberDossierQueryHandler
             ? await _kurin.GetForMemberAsync(request.MemberKey, cancellationToken)
             : null;
 
-        var mask = await _identity.ForViewerAsync(cancellationToken);
+        var mask = await fieldAccess.ForViewerAsync(cancellationToken);
         var isSelf = mask.IsSelf(person.UserKey);
         // Where they stand is read only when it can change the answer.
         var showsBirthDate = mask.Shows(MemberDataGroup.BirthDate, person.UserKey, null)
@@ -308,6 +289,6 @@ internal sealed class GetMemberDossierQueryHandler
         CancellationToken cancellationToken)
     {
         memberships ??= await _kurin.GetForMemberAsync(memberKey, cancellationToken);
-        return memberships.FirstOrDefault(m => m.IsCurrent && m.KurinKey == _currentUser.KurinKey)?.GroupKey;
+        return memberships.FirstOrDefault(m => m.IsCurrent && m.KurinKey == currentUser.KurinKey)?.GroupKey;
     }
 }

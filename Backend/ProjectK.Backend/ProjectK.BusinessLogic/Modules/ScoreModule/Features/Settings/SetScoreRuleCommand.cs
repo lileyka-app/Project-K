@@ -30,33 +30,24 @@ internal sealed class SetScoreRuleCommandValidator : AbstractValidator<SetScoreR
     }
 }
 
-internal sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleCommand, ServiceResult<Unit>>
+internal sealed class SetScoreRuleCommandHandler(
+    ScoreAccessService access,
+    IUnitOfWork score,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    ScoreHistoryService trail)
+    : IRequestHandler<SetScoreRuleCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly IUnitOfWork _score;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly ScoreHistoryService _trail;
-
-    public SetScoreRuleCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
-    {
-        _access = access;
-        _score = score;
-        _currentUser = currentUser;
-        _time = time;
-        _trail = trail;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetScoreRuleCommand request, CancellationToken cancellationToken)
     {
-        if (await _access.RefuseSettingsAsync<Unit>(request.KurinKey, cancellationToken) is { } refused)
+        if (await access.RefuseSettingsAsync<Unit>(request.KurinKey, cancellationToken) is { } refused)
         {
             return refused;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         var r = request.Request;
-        var history = (await _score.ScoreRules.GetForKurinAsync(request.KurinKey, cancellationToken))
+        var history = (await score.ScoreRules.GetForKurinAsync(request.KurinKey, cancellationToken))
             .Where(x => x.Source == r.Source && x.Variant == r.Variant)
             .OrderBy(x => x.FromDate)
             .ToList();
@@ -67,13 +58,13 @@ internal sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleC
         if (sameDay is not null)
         {
             // A rule already starts that day: this is its new rate.
-            rule = (await _score.ScoreRules.GetByKeyAsync(sameDay.ScoreRuleKey, cancellationToken))!;
+            rule = (await score.ScoreRules.GetByKeyAsync(sameDay.ScoreRuleKey, cancellationToken))!;
         }
         else if (latest is null || (r.Points != latest.Points && r.FromDate > latest.FromDate))
         {
             // A different rate from a later day: the rule in force stays for what was earned before it.
             rule = new ScoreRule { KurinKey = request.KurinKey, Source = r.Source, Variant = r.Variant, FromDate = r.FromDate, CreatedDate = now };
-            _score.ScoreRules.Create(rule, cancellationToken);
+            score.ScoreRules.Create(rule, cancellationToken);
         }
         else
         {
@@ -91,19 +82,19 @@ internal sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleC
                     "The rule cannot start on or before the day the previous one did.");
             }
 
-            rule = (await _score.ScoreRules.GetByKeyAsync(latest.ScoreRuleKey, cancellationToken))!;
+            rule = (await score.ScoreRules.GetByKeyAsync(latest.ScoreRuleKey, cancellationToken))!;
             rule.FromDate = r.FromDate;
         }
 
         rule.Points = r.Points;
-        rule.SetByUserKey = _currentUser.UserId;
+        rule.SetByUserKey = currentUser.UserId;
         rule.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreEntryRules.Rule, rule.ScoreRuleKey, ScoreEntryRules.Updated,
-            new { rule.Source, rule.Variant, rule.FromDate, rule.Points }, _currentUser.UserId, now);
+        trail.Record(request.KurinKey, ScoreEntryRules.Rule, rule.ScoreRuleKey, ScoreEntryRules.Updated,
+            new { rule.Source, rule.Variant, rule.FromDate, rule.Points }, currentUser.UserId, now);
 
         await DropRulesThatChangeNothingAsync(request.KurinKey, history, rule, now, cancellationToken);
 
-        await _score.SaveChangesAsync(cancellationToken);
+        await score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 
@@ -129,10 +120,10 @@ internal sealed class SetScoreRuleCommandHandler : IRequestHandler<SetScoreRuleC
         {
             if (rateBefore == points)
             {
-                var redundant = key == changed.ScoreRuleKey ? changed : (await _score.ScoreRules.GetByKeyAsync(key, cancellationToken))!;
-                _score.ScoreRules.Delete(redundant, cancellationToken);
-                _trail.Record(kurinKey, ScoreEntryRules.Rule, key, ScoreEntryRules.Deleted,
-                    new { redundant.Source, redundant.Variant, FromDate = fromDate, Points = points, Reason = "SameRateAsBefore" }, _currentUser.UserId, now);
+                var redundant = key == changed.ScoreRuleKey ? changed : (await score.ScoreRules.GetByKeyAsync(key, cancellationToken))!;
+                score.ScoreRules.Delete(redundant, cancellationToken);
+                trail.Record(kurinKey, ScoreEntryRules.Rule, key, ScoreEntryRules.Deleted,
+                    new { redundant.Source, redundant.Variant, FromDate = fromDate, Points = points, Reason = "SameRateAsBefore" }, currentUser.UserId, now);
                 continue;
             }
 

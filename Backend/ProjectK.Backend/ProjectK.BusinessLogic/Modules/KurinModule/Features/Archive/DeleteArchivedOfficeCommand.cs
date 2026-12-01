@@ -14,30 +14,22 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 /// </summary>
 public sealed record DeleteArchivedOfficeCommand(Guid KurinKey, Guid HistoryKey, string? Ticket) : IRequest<ServiceResult<ArchiveDeletionDto>>;
 
-internal sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<DeleteArchivedOfficeCommand, ServiceResult<ArchiveDeletionDto>>
+internal sealed class DeleteArchivedOfficeCommandHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    ArchiveService archive,
+    IJournalModule audit)
+    : IRequestHandler<DeleteArchivedOfficeCommand, ServiceResult<ArchiveDeletionDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly ArchiveService _archive;
-    private readonly IJournalModule _audit;
-
-    public DeleteArchivedOfficeCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveService archive, IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _archive = archive;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<ArchiveDeletionDto>> Handle(DeleteArchivedOfficeCommand request, CancellationToken cancellationToken)
     {
-        var (pass, refusal) = await _archive.PassAsync(request.KurinKey, request.Ticket, cancellationToken);
+        var (pass, refusal) = await archive.PassAsync(request.KurinKey, request.Ticket, cancellationToken);
         if (pass is null)
         {
             return refusal!;
         }
 
-        var office = await _unitOfWork.Archive.FindOfficeAsync(request.KurinKey, request.HistoryKey, cancellationToken);
+        var office = await unitOfWork.Archive.FindOfficeAsync(request.KurinKey, request.HistoryKey, cancellationToken);
         if (office is null)
         {
             return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such holding in this kurin.");
@@ -53,16 +45,16 @@ internal sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<Delet
             return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOwnRecord, "Nobody deletes their own record.");
         }
 
-        if (await _archive.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
+        if (await archive.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
         {
             return ArchiveService.Closed();
         }
 
-        var role = KurinRoleRules.Label(office.Role, await _unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken));
-        var holder = (await _members.GetByKeysAsync([office.MemberKey], cancellationToken)).FirstOrDefault()?.FullName;
+        var role = KurinRoleRules.Label(office.Role, await unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken));
+        var holder = (await members.GetByKeysAsync([office.MemberKey], cancellationToken)).FirstOrDefault()?.FullName;
 
-        await _unitOfWork.Archive.RemoveOfficeAsync(office.HistoryKey, cancellationToken);
-        await _audit.RecordAsync(
+        await unitOfWork.Archive.RemoveOfficeAsync(office.HistoryKey, cancellationToken);
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Archive,
                 JournalActionRules.Archive.OfficeDeleted,
@@ -77,7 +69,7 @@ internal sealed class DeleteArchivedOfficeCommandHandler : IRequestHandler<Delet
                     ("endDate", office.EndDate)),
                 KurinKey: request.KurinKey),
             cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<ArchiveDeletionDto>(ResultType.Success, new ArchiveDeletionDto(left));
     }

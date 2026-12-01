@@ -37,38 +37,19 @@ public sealed record SaveThirdProbeFileCommand(Guid MemberKey, string ProbeId, S
         string? Resume);
 }
 
-internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThirdProbeFileCommand, ServiceResult<ThirdProbeDto>>
+internal sealed class SaveThirdProbeFileCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentMember actors,
+    IJournalModule audit,
+    IProbeCatalogService probes,
+    IThirdProbeService reader,
+    ProbeProjectWriteService writes)
+    : IRequestHandler<SaveThirdProbeFileCommand, ServiceResult<ThirdProbeDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccessService _access;
-    private readonly ICurrentMember _actors;
-    private readonly IJournalModule _audit;
-    private readonly IProbeCatalogService _probes;
-    private readonly IThirdProbeService _reader;
-    private readonly ProbeProjectWriteService _writes;
-
-    public SaveThirdProbeFileCommandHandler(
-        IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccessService access,
-        ICurrentMember actors,
-        IJournalModule audit,
-        IProbeCatalogService probes,
-        IThirdProbeService reader,
-        ProbeProjectWriteService writes)
-    {
-        _unitOfWork = unitOfWork;
-        _access = access;
-        _actors = actors;
-        _audit = audit;
-        _probes = probes;
-        _reader = reader;
-        _writes = writes;
-    }
-
     public async Task<ServiceResult<ThirdProbeDto>> Handle(SaveThirdProbeFileCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await _writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }
@@ -84,7 +65,7 @@ internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThi
             return ProbeProjectWriteRules.Refuse<ThirdProbeDto>(ProbesAndBadgesErrors.BadgeNotHeld, "The вмілість must be one the person holds, confirmed.");
         }
 
-        var file = await _writes.GetOrAddFileAsync(request.MemberKey, probeId, cancellationToken);
+        var file = await writes.GetOrAddFileAsync(request.MemberKey, probeId, cancellationToken);
         if (file.ReflectionOn != input.ReflectionOn || file.ReflectionWith != input.ReflectionWith)
         {
             file.ReflectionConfirmedAtUtc = null;
@@ -92,7 +73,7 @@ internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThi
             file.ReflectionConfirmedByName = null;
         }
 
-        var actor = await _actors.AuthorAsync(cancellationToken);
+        var actor = await actors.AuthorAsync(cancellationToken);
         file.MentorZvyazkovyi = input.MentorZvyazkovyi;
         file.MentorVporiadnyk = input.MentorVporiadnyk;
         file.MentorReferent = input.MentorReferent;
@@ -108,22 +89,22 @@ internal sealed class SaveThirdProbeFileCommandHandler : IRequestHandler<SaveThi
         file.UpdatedByUserKey = actor.UserKey;
         file.UpdatedByName = actor.Name;
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Probe,
                 JournalActionRules.Probe.FileEdited,
                 file.ThirdProbeFileKey,
-                ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
+                ProgressJournalRules.Probe(probes.GetGroupedProbeById(probeId), probeId),
                 request.MemberKey),
             cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await _reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
     }
 
     private async Task<bool> HoldsAsync(Guid memberKey, string badgeId, CancellationToken cancellationToken)
     {
-        var progress = await _unitOfWork.BadgeProgresses.GetByMemberAndBadgeIdAsync(memberKey, badgeId, cancellationToken);
+        var progress = await unitOfWork.BadgeProgresses.GetByMemberAndBadgeIdAsync(memberKey, badgeId, cancellationToken);
         return progress?.Status == BadgeProgressStatus.Confirmed;
     }
 

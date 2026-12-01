@@ -22,37 +22,25 @@ internal sealed class UpdateScoreEntryCommandValidator : AbstractValidator<Updat
     }
 }
 
-internal sealed class UpdateScoreEntryCommandHandler : IRequestHandler<UpdateScoreEntryCommand, ServiceResult<Unit>>
+internal sealed class UpdateScoreEntryCommandHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IUnitOfWork score,
+    IAgendaModule agenda,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    IKraiModule profiles,
+    ScoreHistoryService trail)
+    : IRequestHandler<UpdateScoreEntryCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly KurinScoreService _books;
-    private readonly IUnitOfWork _score;
-    private readonly IAgendaModule _agenda;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly IKraiModule _profiles;
-    private readonly ScoreHistoryService _trail;
-
-    public UpdateScoreEntryCommandHandler(ScoreAccessService access, KurinScoreService books, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, ScoreHistoryService trail)
-    {
-        _access = access;
-        _books = books;
-        _score = score;
-        _agenda = agenda;
-        _currentUser = currentUser;
-        _time = time;
-        _profiles = profiles;
-        _trail = trail;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(UpdateScoreEntryCommand request, CancellationToken cancellationToken)
     {
-        if (_access.Refuse<Unit>(request.KurinKey) is { } refused)
+        if (access.Refuse<Unit>(request.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        var entry = await _score.ScoreEntries.GetByKeyAsync(request.EntryKey, cancellationToken);
+        var entry = await score.ScoreEntries.GetByKeyAsync(request.EntryKey, cancellationToken);
         if (entry is null || entry.KurinKey != request.KurinKey || entry.IsDeleted)
         {
             return ScoreErrors.NotFound<Unit>("There is no such entry here.");
@@ -63,21 +51,21 @@ internal sealed class UpdateScoreEntryCommandHandler : IRequestHandler<UpdateSco
             return ServiceResult<Unit>.Failure(ResultType.BadRequest, ScoreErrors.EntryTargetFixed, "An entry stays with whom it was given to; give a new one instead.");
         }
 
-        var book = await _books.OpenAsync(request.KurinKey, cancellationToken);
-        if (await ScoreEntryRules.CheckAsync<Unit>(_access, _agenda, _profiles, book, request.Request, entry.ScoreEntryKey, cancellationToken) is { } problem)
+        var book = await books.OpenAsync(request.KurinKey, cancellationToken);
+        if (await ScoreEntryRules.CheckAsync<Unit>(access, agenda, profiles, book, request.Request, entry.ScoreEntryKey, cancellationToken) is { } problem)
         {
             return problem;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         ScoreEntryRules.Apply(entry, request.Request, book);
         entry.UpdatedDate = now;
-        _score.ScoreEntries.Update(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreEntryRules.Entry, entry.ScoreEntryKey, ScoreEntryRules.Updated, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        score.ScoreEntries.Update(entry, cancellationToken);
+        trail.Record(request.KurinKey, ScoreEntryRules.Entry, entry.ScoreEntryKey, ScoreEntryRules.Updated, ScoreEntryRules.Snapshot(entry), currentUser.UserId, now);
 
         try
         {
-            await _score.SaveChangesAsync(cancellationToken);
+            await score.SaveChangesAsync(cancellationToken);
         }
         catch (DuplicateRowException)
         {

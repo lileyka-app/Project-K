@@ -10,16 +10,13 @@ public sealed class ExistsGroupByKeyQuery(Guid groupKey) : IRequest<ServiceResul
     public Guid GroupKey { get; set; } = groupKey;
 }
 
-internal sealed class ExistsGroupByKeyQueryHandler : IRequestHandler<ExistsGroupByKeyQuery, ServiceResult<bool>>
+internal sealed class ExistsGroupByKeyQueryHandler(
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<ExistsGroupByKeyQuery, ServiceResult<bool>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    public ExistsGroupByKeyQueryHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
     public async Task<ServiceResult<bool>> Handle(ExistsGroupByKeyQuery request, CancellationToken cancellationToken)
     {
-        var exists = await _unitOfWork.Groups.ExistsAsync(request.GroupKey, cancellationToken);
+        var exists = await unitOfWork.Groups.ExistsAsync(request.GroupKey, cancellationToken);
         return new ServiceResult<bool>(Common.Enums.Shared.ResultType.Success, exists);
     }
 }
@@ -33,33 +30,27 @@ public sealed class GetGroupByKeyQuery : IRequest<ServiceResult<GroupDto>>
     }
 }
 
-internal sealed class GetGroupByKeyQueryHandler : IRequestHandler<GetGroupByKeyQuery, ServiceResult<GroupDto>>
+internal sealed class GetGroupByKeyQueryHandler(
+    IUnitOfWork unitOfWork,
+    IBlobReadLinkService links,
+    IBackendCacheService cache)
+    : IRequestHandler<GetGroupByKeyQuery, ServiceResult<GroupDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinkService _links;
-    private readonly IBackendCacheService _cache;
-    public GetGroupByKeyQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache)
-    {
-        _unitOfWork = unitOfWork;
-        _links = links;
-        _cache = cache;
-    }
-
     public async Task<ServiceResult<GroupDto>> Handle(GetGroupByKeyQuery request, CancellationToken cancellationToken)
     {
-        return await _cache.GetOrCreateAsync(
+        return await cache.GetOrCreateAsync(
             BackendCacheRules.GroupReads,
             $"by-key:{request.GroupKey}",
             async token =>
             {
-                var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey, token);
+                var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, token);
 
                 if (group is null)
                 {
                     return KurinErrors.GroupMissing<GroupDto>();
                 }
 
-                var response = group.ToDto(_links);
+                var response = group.ToDto(links);
 
                 return new ServiceResult<GroupDto>(ResultType.Success, response);
             },
@@ -73,27 +64,21 @@ internal sealed class GetGroupByKeyQueryHandler : IRequestHandler<GetGroupByKeyQ
 /// </summary>
 public sealed record GetGroupProbeEditionsQuery(Guid GroupKey) : IRequest<ServiceResult<KurinProbeEditionsDto>>;
 
-internal sealed class GetGroupProbeEditionsQueryHandler : IRequestHandler<GetGroupProbeEditionsQuery, ServiceResult<KurinProbeEditionsDto>>
+internal sealed class GetGroupProbeEditionsQueryHandler(
+    IUnitOfWork unitOfWork,
+    ProbeEditionStandingService standings)
+    : IRequestHandler<GetGroupProbeEditionsQuery, ServiceResult<KurinProbeEditionsDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ProbeEditionStandingService _standings;
-
-    public GetGroupProbeEditionsQueryHandler(IUnitOfWork unitOfWork, ProbeEditionStandingService standings)
-    {
-        _unitOfWork = unitOfWork;
-        _standings = standings;
-    }
-
     public async Task<ServiceResult<KurinProbeEditionsDto>> Handle(GetGroupProbeEditionsQuery request, CancellationToken cancellationToken)
     {
-        var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
-        var kurin = group is null ? null : await _unitOfWork.Kurins.GetByKeyAsync(group.KurinKey, cancellationToken);
+        var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
+        var kurin = group is null ? null : await unitOfWork.Kurins.GetByKeyAsync(group.KurinKey, cancellationToken);
         if (group is null || kurin is null)
         {
             return KurinErrors.GroupMissing<KurinProbeEditionsDto>();
         }
 
-        return new ServiceResult<KurinProbeEditionsDto>(ResultType.Success, await _standings.ReadAsync(kurin, [group], cancellationToken));
+        return new ServiceResult<KurinProbeEditionsDto>(ResultType.Success, await standings.ReadAsync(kurin, [group], cancellationToken));
     }
 }
 
@@ -106,28 +91,21 @@ public sealed class GetGroupsQuery : IRequest<ServiceResult<IEnumerable<GroupDto
     }
 }
 
-internal sealed class GetGroupsQueryHandler : IRequestHandler<GetGroupsQuery, ServiceResult<IEnumerable<GroupDto>>>
+internal sealed class GetGroupsQueryHandler(
+    IUnitOfWork unitOfWork,
+    IBlobReadLinkService links,
+    IBackendCacheService cache)
+    : IRequestHandler<GetGroupsQuery, ServiceResult<IEnumerable<GroupDto>>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinkService _links;
-    private readonly IBackendCacheService _cache;
-
-    public GetGroupsQueryHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache)
-    {
-        _unitOfWork = unitOfWork;
-        _links = links;
-        _cache = cache;
-    }
-
     public async Task<ServiceResult<IEnumerable<GroupDto>>> Handle(GetGroupsQuery request, CancellationToken cancellationToken)
     {
-        return await _cache.GetOrCreateAsync(
+        return await cache.GetOrCreateAsync(
             BackendCacheRules.GroupReads,
             $"list:kurin:{request.KurinKey}",
             async token =>
             {
-                var groups = await _unitOfWork.Groups.GetAllAsync(request.KurinKey, token);
-                var response = groups.Select(item => item.ToDto(_links)).ToList();
+                var groups = await unitOfWork.Groups.GetAllAsync(request.KurinKey, token);
+                var response = groups.Select(item => item.ToDto(links)).ToList();
                 return new ServiceResult<IEnumerable<GroupDto>>(ResultType.Success, response);
             },
             cancellationToken);
@@ -140,27 +118,21 @@ internal sealed class GetGroupsQueryHandler : IRequestHandler<GetGroupsQuery, Se
 /// </summary>
 public sealed record GetKurinProbeEditionsQuery(Guid KurinKey) : IRequest<ServiceResult<KurinProbeEditionsDto>>;
 
-internal sealed class GetKurinProbeEditionsQueryHandler : IRequestHandler<GetKurinProbeEditionsQuery, ServiceResult<KurinProbeEditionsDto>>
+internal sealed class GetKurinProbeEditionsQueryHandler(
+    IUnitOfWork unitOfWork,
+    ProbeEditionStandingService standings)
+    : IRequestHandler<GetKurinProbeEditionsQuery, ServiceResult<KurinProbeEditionsDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ProbeEditionStandingService _standings;
-
-    public GetKurinProbeEditionsQueryHandler(IUnitOfWork unitOfWork, ProbeEditionStandingService standings)
-    {
-        _unitOfWork = unitOfWork;
-        _standings = standings;
-    }
-
     public async Task<ServiceResult<KurinProbeEditionsDto>> Handle(GetKurinProbeEditionsQuery request, CancellationToken cancellationToken)
     {
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return KurinErrors.NotFound<KurinProbeEditionsDto>();
         }
 
-        var groups = await _unitOfWork.Groups.GetAllAsync(kurin.KurinKey, cancellationToken);
-        return new ServiceResult<KurinProbeEditionsDto>(ResultType.Success, await _standings.ReadAsync(kurin, groups, cancellationToken));
+        var groups = await unitOfWork.Groups.GetAllAsync(kurin.KurinKey, cancellationToken);
+        return new ServiceResult<KurinProbeEditionsDto>(ResultType.Success, await standings.ReadAsync(kurin, groups, cancellationToken));
     }
 }
 
@@ -173,30 +145,16 @@ internal sealed class GetKurinProbeEditionsQueryHandler : IRequestHandler<GetKur
 /// </summary>
 public sealed record GetMyGroupsQuery : IRequest<ServiceResult<IReadOnlyList<MyGroupDto>>>;
 
-internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery, ServiceResult<IReadOnlyList<MyGroupDto>>>
+internal sealed class GetMyGroupsQueryHandler(
+    ICurrentMember me,
+    IOfficeService offices,
+    IUnitOfWork unitOfWork,
+    IBlobReadLinkService links,
+    ICurrentUserContext currentUser,
+    IIdentityModule scopeReader)
+    : IRequestHandler<GetMyGroupsQuery, ServiceResult<IReadOnlyList<MyGroupDto>>>
 {
-    private readonly ICurrentMember _me;
-    private readonly IIdentityModule _identity;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinkService _links;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IOfficeService _offices;
-
-    public GetMyGroupsQueryHandler(
-        ICurrentMember me,
-        IOfficeService offices,
-        IUnitOfWork unitOfWork,
-        IBlobReadLinkService links,
-        ICurrentUserContext currentUser,
-        IIdentityModule scopeReader)
-    {
-        _me = me;
-        _offices = offices;
-        _identity = scopeReader;
-        _unitOfWork = unitOfWork;
-        _links = links;
-        _currentUser = currentUser;
-    }
+    private readonly ICurrentMember _me = me;
 
     public async Task<ServiceResult<IReadOnlyList<MyGroupDto>>> Handle(GetMyGroupsQuery request, CancellationToken cancellationToken)
     {
@@ -209,17 +167,17 @@ internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery
         var rows = new List<MyGroupDto>();
         foreach (var membership in me.Memberships)
         {
-            var holdsOffice = (await _offices.GetForAccountInKurinAsync(me.UserKey, membership.KurinKey, cancellationToken)).Count > 0;
+            var holdsOffice = (await offices.GetForAccountInKurinAsync(me.UserKey, membership.KurinKey, cancellationToken)).Count > 0;
             var led = holdsOffice
-                ? (await _identity.GetLedGroupKeysAsync(me.UserKey, membership.KurinKey, cancellationToken)).ToHashSet()
+                ? (await scopeReader.GetLedGroupKeysAsync(me.UserKey, membership.KurinKey, cancellationToken)).ToHashSet()
                 : new HashSet<Guid>();
             if (led.Count == 0 && membership.GroupKey is null)
             {
                 continue;
             }
 
-            var kurin = MyKurinRefDto.Of(membership, _currentUser.KurinKey);
-            var groups = await _unitOfWork.Groups.GetAllAsync(membership.KurinKey, cancellationToken);
+            var kurin = MyKurinRefDto.Of(membership, currentUser.KurinKey);
+            var groups = await unitOfWork.Groups.GetAllAsync(membership.KurinKey, cancellationToken);
             rows.AddRange(groups
                 .Where(g => g.GroupKey == membership.GroupKey || led.Contains(g.GroupKey))
                 .OrderBy(g => g.GroupKey == membership.GroupKey ? 0 : 1)
@@ -229,7 +187,7 @@ internal sealed class GetMyGroupsQueryHandler : IRequestHandler<GetMyGroupsQuery
                     GroupKey = g.GroupKey,
                     Kurin = kurin,
                     Name = g.Name,
-                    SilhouetteUrl = _links.For(g.SilhouetteBlobName),
+                    SilhouetteUrl = links.For(g.SilhouetteBlobName),
                     IsOwn = g.GroupKey == membership.GroupKey,
                     IsLed = led.Contains(g.GroupKey)
                 }));

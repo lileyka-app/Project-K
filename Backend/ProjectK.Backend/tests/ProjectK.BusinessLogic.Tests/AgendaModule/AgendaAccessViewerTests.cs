@@ -74,6 +74,6 @@ public class AgendaAccessViewerTests
         var scopes = ScopeFacts.Repository();
         var permissions = new CurrentPermissionsService(user.Object, new FixedKurinAccessPolicyProvider());
         var resourceAccess = new ResourceAccessService(UnitOfWorks.WithScopes(scopes.Object), user.Object, new PassThroughBackendCache(), permissions);
-        return new AgendaAccessService(user.Object, UnitOfWorks.WithScopes(scopes.Object), _memberships.Object, IdentityDoor.Over(access: resourceAccess, permissions: permissions, scopes: ScopeFacts.Reader(scopes.Object)));
+        return new AgendaAccessService(user.Object, _memberships.Object, IdentityDoor.Over(access: resourceAccess, permissions: permissions, scopes: ScopeFacts.Reader(scopes.Object)));
     }
 }

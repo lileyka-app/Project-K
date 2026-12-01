@@ -5,15 +5,10 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 
 public sealed record ResetMemberProfileVerificationCommand(Guid MemberKey) : IRequest<ServiceResult<MemberDto>>;
 
-internal sealed class ResetMemberProfileVerificationCommandHandler : IRequestHandler<ResetMemberProfileVerificationCommand, ServiceResult<MemberDto>>
+internal sealed class ResetMemberProfileVerificationCommandHandler(
+    IMemberProfileVerificationService service)
+    : IRequestHandler<ResetMemberProfileVerificationCommand, ServiceResult<MemberDto>>
 {
-    private readonly IMemberProfileVerificationService _service;
-
-    public ResetMemberProfileVerificationCommandHandler(IMemberProfileVerificationService service)
-    {
-        _service = service;
-    }
-
     public Task<ServiceResult<MemberDto>> Handle(ResetMemberProfileVerificationCommand request, CancellationToken cancellationToken)
-        => _service.ResetAsync(request.MemberKey, cancellationToken);
+        => service.ResetAsync(request.MemberKey, cancellationToken);
 }

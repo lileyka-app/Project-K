@@ -7,20 +7,13 @@ using ProjectK.Common.Events.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-internal sealed class MemberAwardReviewedEventHandler
+internal sealed class MemberAwardReviewedEventHandler(INotificationService notifications)
     : INotificationHandler<DomainEventNotification<MemberAwardReviewed>>
 {
-    private readonly INotificationService _notifications;
-
-    public MemberAwardReviewedEventHandler(INotificationService notifications)
-    {
-        _notifications = notifications;
-    }
-
     public Task Handle(DomainEventNotification<MemberAwardReviewed> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
-        return _notifications.NotifyAsync(
+        return notifications.NotifyAsync(
             new NotificationRequest
             {
                 RecipientUserKey = raised.MemberUserKey,

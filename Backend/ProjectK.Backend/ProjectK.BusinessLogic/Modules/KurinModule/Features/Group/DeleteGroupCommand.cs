@@ -16,31 +16,15 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Group;
 /// </summary>
 public sealed record DeleteGroupCommand(Guid GroupKey) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCommand, ServiceResult<Unit>>
+internal sealed class DeleteGroupCommandHandler(
+    IUnitOfWork unitOfWork,
+    IBackendCacheService cache,
+    IJournalModule audit,
+    TimeProvider time,
+    IDuesModule dues,
+    IDomainEventPublisher events)
+    : IRequestHandler<DeleteGroupCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCacheService _cache;
-    private readonly IJournalModule _audit;
-    private readonly TimeProvider _time;
-    private readonly IDuesModule _dues;
-    private readonly IDomainEventPublisher _events;
-
-    public DeleteGroupCommandHandler(
-        IUnitOfWork unitOfWork,
-        IBackendCacheService cache,
-        IJournalModule audit,
-        TimeProvider time,
-        IDuesModule dues,
-        IDomainEventPublisher events)
-    {
-        _dues = dues;
-        _events = events;
-        _unitOfWork = unitOfWork;
-        _cache = cache;
-        _audit = audit;
-        _time = time;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(DeleteGroupCommand request, CancellationToken cancellationToken)
     {
         if (request.GroupKey == Guid.Empty)
@@ -50,7 +34,7 @@ internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCom
                 KurinErrors.GroupKeyEmpty,
                 "GroupKey cannot be empty.");
         }
-        var existing = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
+        var existing = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
         if (existing is null)
         {
             return ServiceResult<Unit>.Failure(
@@ -60,7 +44,7 @@ internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCom
         }
 
         // A dissolved гурток's box is no longer read anywhere: money left in it would be stuck.
-        if (!await _dues.IsGroupCashBoxSettledAsync(existing.KurinKey, existing.GroupKey, cancellationToken))
+        if (!await dues.IsGroupCashBoxSettledAsync(existing.KurinKey, existing.GroupKey, cancellationToken))
         {
             return ServiceResult<Unit>.Failure(
                 ResultType.Conflict,
@@ -68,19 +52,19 @@ internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCom
                 "The гурток's box still holds money, owes the kurin or has accounts in debt.");
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
 
         // The people stay, and stay in the kurin — they are simply no longer in a гурток. Its проводи
         // close and its впорядники lead nothing, and tasks aimed at it lose that target; the member and agenda
         // modules do that on this unit of work.
-        await _events.PublishAsync(new GroupDissolved(existing.KurinKey, existing.GroupKey, now), cancellationToken);
+        await events.PublishAsync(new GroupDissolved(existing.KurinKey, existing.GroupKey, now), cancellationToken);
 
         existing.DissolvedAtUtc = now;
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(JournalArea.Archive, JournalActionRules.Archive.GroupDissolved, existing.GroupKey, existing.Name, KurinKey: existing.KurinKey),
             cancellationToken);
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
             return ServiceResult<Unit>.Failure(
@@ -88,8 +72,8 @@ internal sealed class DeleteGroupCommandHandler : IRequestHandler<DeleteGroupCom
                 KurinErrors.GroupDeleteFailed,
                 "Failed to delete Group due to internal error.");
         }
-        _cache.Invalidate(BackendCacheRules.GroupReads);
-        _cache.Invalidate(BackendCacheRules.MentorScopeReads);
+        cache.Invalidate(BackendCacheRules.GroupReads);
+        cache.Invalidate(BackendCacheRules.MentorScopeReads);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

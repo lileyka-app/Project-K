@@ -23,7 +23,13 @@ public sealed class AssignMemberWarningCommand : IRequest<ServiceResult<MemberWa
     public MemberWarningLevel Level { get; }
 }
 
-internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<AssignMemberWarningCommand, ServiceResult<MemberWarningDto>>
+internal sealed class AssignMemberWarningCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUserContext,
+    IDomainEventPublisher events,
+    IIdentityModule access,
+    IJournalModule audit)
+    : IRequestHandler<AssignMemberWarningCommand, ServiceResult<MemberWarningDto>>
 {
     private static readonly IReadOnlyDictionary<MemberWarningLevel, int> LevelDurationsInMonths =
         new Dictionary<MemberWarningLevel, int>
@@ -33,26 +39,6 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
             [MemberWarningLevel.Level3] = 12
         };
 
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IDomainEventPublisher _events;
-    private readonly IIdentityModule _identity;
-    private readonly IJournalModule _audit;
-
-    public AssignMemberWarningCommandHandler(
-        IUnitOfWork unitOfWork,
-        ICurrentUserContext currentUserContext,
-        IDomainEventPublisher events,
-        IIdentityModule access,
-        IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUserContext = currentUserContext;
-        _events = events;
-        _identity = access;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<MemberWarningDto>> Handle(AssignMemberWarningCommand request, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(typeof(MemberWarningLevel), request.Level))
@@ -60,12 +46,12 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
             return ServiceResult<MemberWarningDto>.Failure(ResultType.BadRequest, MemberErrors.InvalidWarningLevel, "No such warning level.");
         }
 
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return ServiceResult<MemberWarningDto>.Failure(ResultType.Unauthorized, MemberErrors.Unauthorized, "The access token carries no readable user identity.");
         }
 
-        var member = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
+        var member = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
             return ServiceResult<MemberWarningDto>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
@@ -73,7 +59,7 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
 
         // The permission at the endpoint covers every level; which levels this person may give is
         // the kurin's policy.
-        var level = await _identity.CheckCapabilityAsync(
+        var level = await access.CheckCapabilityAsync(
             KurinCapabilityRules.GiveWarning(request.Level), ResourceType.Member, request.MemberKey, cancellationToken);
         if (!level.IsAllowed)
         {
@@ -84,7 +70,7 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
         }
 
         var now = DateTime.UtcNow;
-        var activeWarnings = await _unitOfWork.MemberWarnings
+        var activeWarnings = await unitOfWork.MemberWarnings
             .GetActiveByMemberKeyAsync(request.MemberKey, now, cancellationToken);
 
         var activeLevels = activeWarnings.Select(w => w.Level).ToHashSet();
@@ -99,17 +85,17 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
         var warningEntity = new Common.Entities.MemberModule.MemberWarning
         {
             MemberKey = request.MemberKey,
-            KurinKey = _currentUserContext.KurinKey ?? Guid.Empty,
+            KurinKey = currentUserContext.KurinKey ?? Guid.Empty,
             Level = request.Level,
             IssuedAtUtc = now,
             ExpiresAtUtc = expiresAtUtc,
-            IssuedByUserKey = _currentUserContext.UserId.Value,
+            IssuedByUserKey = currentUserContext.UserId.Value,
             UpdatedDate = now
         };
 
-        _unitOfWork.MemberWarnings.Create(warningEntity, cancellationToken);
+        unitOfWork.MemberWarnings.Create(warningEntity, cancellationToken);
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Warning,
                 JournalActionRules.Warning.Given,
@@ -121,7 +107,7 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
                     ("expiresAtUtc", warningEntity.ExpiresAtUtc))),
             cancellationToken);
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
             return ServiceResult<MemberWarningDto>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The warning could not be saved.");
@@ -154,13 +140,13 @@ internal sealed class AssignMemberWarningCommandHandler : IRequestHandler<Assign
             return;
         }
 
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new MemberWarningAssigned(
                 warning.MemberWarningKey,
                 member.MemberKey,
                 member.UserKey.Value,
                 warning.Level,
-                _currentUserContext.UserId),
+                currentUserContext.UserId),
             cancellationToken);
     }
 }

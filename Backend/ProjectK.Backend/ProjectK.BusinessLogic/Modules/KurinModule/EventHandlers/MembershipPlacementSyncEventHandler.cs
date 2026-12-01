@@ -12,17 +12,12 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.EventHandlers;
 /// the join itself writes and there is nothing to mirror.
 /// </para>
 /// </summary>
-internal sealed class MembershipPlacementSyncEventHandler : INotificationHandler<DomainEventNotification<MemberPlaced>>
+internal sealed class MembershipPlacementSyncEventHandler(
+    IUnitOfWork unitOfWork)
+    : INotificationHandler<DomainEventNotification<MemberPlaced>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public MembershipPlacementSyncEventHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public Task Handle(DomainEventNotification<MemberPlaced> notification, CancellationToken cancellationToken)
-        => _unitOfWork.Memberships.PlaceAsync(
+        => unitOfWork.Memberships.PlaceAsync(
             notification.Event.MemberKey,
             notification.Event.UserKey,
             notification.Event.KurinKey,

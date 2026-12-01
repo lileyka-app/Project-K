@@ -30,36 +30,24 @@ public sealed record ExportRegistryQuery(Guid KurinKey, IReadOnlyList<string> Co
 /// would be a way around it.
 /// </para>
 /// </summary>
-internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistryQuery, ServiceResult<RegistryFileModel>>
+internal sealed class ExportRegistryQueryHandler(
+    ISender sender,
+    IUnitOfWork unitOfWork,
+    ISpreadsheetWriteService spreadsheet,
+    TimeProvider timeProvider)
+    : IRequestHandler<ExportRegistryQuery, ServiceResult<RegistryFileModel>>
 {
-    private readonly ISender _sender;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ISpreadsheetWriteService _spreadsheet;
-    private readonly TimeProvider _timeProvider;
-
-    public ExportRegistryQueryHandler(
-        ISender sender,
-        IUnitOfWork unitOfWork,
-        ISpreadsheetWriteService spreadsheet,
-        TimeProvider timeProvider)
-    {
-        _sender = sender;
-        _unitOfWork = unitOfWork;
-        _spreadsheet = spreadsheet;
-        _timeProvider = timeProvider;
-    }
-
     public async Task<ServiceResult<RegistryFileModel>> Handle(
         ExportRegistryQuery request,
         CancellationToken cancellationToken)
     {
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return KurinErrors.NotFound<RegistryFileModel>();
         }
 
-        var listed = await _sender.Send(new GetMembersQuery(Guid.Empty, request.KurinKey), cancellationToken);
+        var listed = await sender.Send(new GetMembersQuery(Guid.Empty, request.KurinKey), cancellationToken);
         if (listed.Type != ResultType.Success)
         {
             return new ServiceResult<RegistryFileModel>(listed.Type) { ErrorCode = listed.ErrorCode, ErrorMessage = listed.ErrorMessage };
@@ -76,7 +64,7 @@ internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistr
             .ToList();
 
         // The people carry only the tags the caller may see; these are just their names.
-        var tagNames = (await _unitOfWork.KurinTags.GetForKurinAsync(request.KurinKey, cancellationToken))
+        var tagNames = (await unitOfWork.KurinTags.GetForKurinAsync(request.KurinKey, cancellationToken))
             .ToDictionary(tag => tag.KurinTagKey, tag => tag.Name);
 
         var youth = people.Where(member => !member.IsStaff).ToList();
@@ -95,8 +83,8 @@ internal sealed class ExportRegistryQueryHandler : IRequestHandler<ExportRegistr
                 Tally(kurin.Branch, youth)
             };
 
-        var content = _spreadsheet.Write(sheets);
-        var stamp = _timeProvider.GetUtcNow().UtcDateTime.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
+        var content = spreadsheet.Write(sheets);
+        var stamp = timeProvider.GetUtcNow().UtcDateTime.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
 
         return new ServiceResult<RegistryFileModel>(
             ResultType.Success,
@@ -177,35 +165,23 @@ public sealed class GetMembersQuery : IRequest<ServiceResult<IEnumerable<MemberD
     }
 }
 
-internal sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, ServiceResult<IEnumerable<MemberDto>>>
+internal sealed class GetMembersQueryHandler(
+    IUnitOfWork unitOfWork,
+    IBlobReadLinkService links,
+    IIdentityModule fieldAccess,
+    IKurinTagVisibilityService tagVisibility)
+    : IRequestHandler<GetMembersQuery, ServiceResult<IEnumerable<MemberDto>>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IBlobReadLinkService _links;
-    private readonly IIdentityModule _identity;
-    private readonly IKurinTagVisibilityService _tagVisibility;
-
-    public GetMembersQueryHandler(
-        IUnitOfWork unitOfWork,
-        IBlobReadLinkService links,
-        IIdentityModule fieldAccess,
-        IKurinTagVisibilityService tagVisibility)
-    {
-        _unitOfWork = unitOfWork;
-        _links = links;
-        _identity = fieldAccess;
-        _tagVisibility = tagVisibility;
-    }
-
     public async Task<ServiceResult<IEnumerable<MemberDto>>> Handle(GetMembersQuery request, CancellationToken cancellationToken)
     {
         IReadOnlyList<MemberListRowModel> rows;
         if (request.KurinKey == Guid.Empty)
         {
-            rows = await _unitOfWork.Memberships.GetRosterRowsByGroupAsync(request.GroupKey, cancellationToken);
+            rows = await unitOfWork.Memberships.GetRosterRowsByGroupAsync(request.GroupKey, cancellationToken);
         }
         else if (request.GroupKey == Guid.Empty)
         {
-            rows = await _unitOfWork.Memberships.GetRosterRowsByKurinAsync(request.KurinKey, cancellationToken);
+            rows = await unitOfWork.Memberships.GetRosterRowsByKurinAsync(request.KurinKey, cancellationToken);
         }
         else
         {
@@ -214,16 +190,16 @@ internal sealed class GetMembersQueryHandler : IRequestHandler<GetMembersQuery, 
 
         // Read whole and masked here, row by row: the registry export reads through this query too,
         // so whatever a viewer may not see never reaches a sheet either.
-        var mask = await _identity.ForViewerAsync(cancellationToken);
+        var mask = await fieldAccess.ForViewerAsync(cancellationToken);
         var response = new List<MemberDto>(rows.Count);
         foreach (var row in rows)
         {
-            var member = row.ToDto(_links);
+            var member = row.ToDto(links);
             mask.Apply(member, member.UserKey, row.GroupKey);
             response.Add(member);
         }
 
-        await _tagVisibility.FillAsync(request.KurinKey, response, cancellationToken);
+        await tagVisibility.FillAsync(request.KurinKey, response, cancellationToken);
         return new ServiceResult<IEnumerable<MemberDto>>(ResultType.Success, response);
     }
 }

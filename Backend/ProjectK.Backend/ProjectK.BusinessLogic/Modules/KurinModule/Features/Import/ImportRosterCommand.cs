@@ -35,33 +35,19 @@ public sealed record ImportRosterCommand(
 /// the rules that could disagree with it.
 /// </para>
 /// </summary>
-internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterCommand, ServiceResult<RosterImportReportDto>>
+internal sealed class ImportRosterCommandHandler(
+    IUnitOfWork kurinData,
+    IMemberModule members,
+    IMemberModule people,
+    ISender sender,
+    MembershipMoveService moves)
+    : IRequestHandler<ImportRosterCommand, ServiceResult<RosterImportReportDto>>
 {
-    private readonly IUnitOfWork _kurinData;
-    private readonly IMemberModule _members;
-    private readonly IMemberModule _people;
-    private readonly ISender _sender;
-    private readonly MembershipMoveService _moves;
-
-    public ImportRosterCommandHandler(
-        IUnitOfWork kurinData,
-        IMemberModule members,
-        IMemberModule people,
-        ISender sender,
-        MembershipMoveService moves)
-    {
-        _moves = moves;
-        _kurinData = kurinData;
-        _members = members;
-        _people = people;
-        _sender = sender;
-    }
-
     public async Task<ServiceResult<RosterImportReportDto>> Handle(
         ImportRosterCommand request,
         CancellationToken cancellationToken)
     {
-        var kurin = await _kurinData.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var kurin = await kurinData.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return KurinErrors.NotFound<RosterImportReportDto>();
@@ -74,7 +60,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
         var rows = request.Rows.Select(row => RosterEntryModel.From(row, request.Mapping)).ToList();
 
         List<GroupEntity> groups = placesInGroups
-            ? [.. await _kurinData.Groups.GetAllAsync(request.KurinKey, cancellationToken)]
+            ? [.. await kurinData.Groups.GetAllAsync(request.KurinKey, cancellationToken)]
             : [];
         var groupsByName = groups.ToDictionary(
             group => group.Name.Trim(),
@@ -95,7 +81,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
             .Select(row => row.Number)
             .ToList();
 
-        var candidates = await _members.FindPossibleMatchesAsync(
+        var candidates = await members.FindPossibleMatchesAsync(
             usable.Where(row => row.Email is not null).Select(row => row.Email!).ToList(),
             usable.Where(row => row.PhoneNumber is not null).Select(row => row.PhoneNumber!).ToList(),
             usable.Select(row => row.LastName!).ToList(),
@@ -111,11 +97,11 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
             foreach (var name in missingGroups)
             {
                 var group = new GroupEntity(name, request.KurinKey);
-                _kurinData.Groups.Create(group, cancellationToken);
+                kurinData.Groups.Create(group, cancellationToken);
                 groupsByName[name] = group.GroupKey;
             }
 
-            await _kurinData.SaveChangesAsync(cancellationToken);
+            await kurinData.SaveChangesAsync(cancellationToken);
         }
 
         var results = new List<RosterImportEntryDto>(rows.Count);
@@ -206,7 +192,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
 
     private async Task<string?> SeniorRefusalAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken)
     {
-        var route = await _moves.RouteAsync(memberKey, kurinKey, cancellationToken);
+        var route = await moves.RouteAsync(memberKey, kurinKey, cancellationToken);
         if (route.StillYouth)
         {
             return "Людина ще в УПЮ.";
@@ -218,11 +204,11 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
     private const string StandsElsewhere = "Людина стоїть в іншому курені: попроси її в «Переходах».";
 
     private async Task<bool> StandsElsewhereAsync(Guid memberKey, CancellationToken cancellationToken)
-        => (await _kurinData.Memberships.GetActiveForMemberAsync(memberKey, cancellationToken)).Count > 0;
+        => (await kurinData.Memberships.GetActiveForMemberAsync(memberKey, cancellationToken)).Count > 0;
 
     private async Task<HashSet<Guid>> MemberKeysInKurinAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var memberships = await _kurinData.Memberships.GetRecordsInKurinAsync(kurinKey, cancellationToken);
+        var memberships = await kurinData.Memberships.GetRecordsInKurinAsync(kurinKey, cancellationToken);
         return memberships.Where(membership => membership.LeftAtUtc is null).Select(membership => membership.MemberKey).ToHashSet();
     }
 
@@ -266,7 +252,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
         Action<Guid> created,
         CancellationToken cancellationToken)
     {
-        var memberKey = await _people.CreateImportedAsync(new ImportedMemberModel(
+        var memberKey = await people.CreateImportedAsync(new ImportedMemberModel(
             kurinKey,
             groupKey == Guid.Empty ? null : groupKey,
             row.FirstName!,
@@ -300,7 +286,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
     /// </summary>
     private async Task<SentAccountInvitation> InviteAsync(Guid memberKey, CancellationToken cancellationToken)
     {
-        var result = await _people.InviteImportedAsync(memberKey, cancellationToken);
+        var result = await people.InviteImportedAsync(memberKey, cancellationToken);
         return result.Type switch
         {
             ResultType.Success or ResultType.Created when result.Data is { Sent: false } =>
@@ -317,7 +303,7 @@ internal sealed class ImportRosterCommandHandler : IRequestHandler<ImportRosterC
         Guid groupKey,
         CancellationToken cancellationToken)
     {
-        var result = await _sender.Send(
+        var result = await sender.Send(
             new JoinKurinCommand(person.MemberKey, kurinKey, groupKey == Guid.Empty ? null : groupKey),
             cancellationToken);
 

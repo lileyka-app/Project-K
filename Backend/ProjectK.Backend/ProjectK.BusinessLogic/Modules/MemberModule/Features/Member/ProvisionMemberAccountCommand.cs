@@ -14,34 +14,19 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// </summary>
 public sealed record ProvisionMemberAccountCommand(Guid MemberKey) : IRequest<ServiceResult<MemberAccountInvitationModel>>;
 
-internal sealed class ProvisionMemberAccountCommandHandler
+internal sealed class ProvisionMemberAccountCommandHandler(
+    IUnitOfWork unitOfWork,
+    IIdentityModule accountProvisioning,
+    IDomainEventPublisher events,
+    IEmailService emailService,
+    ILogger<ProvisionMemberAccountCommandHandler> logger)
     : IRequestHandler<ProvisionMemberAccountCommand, ServiceResult<MemberAccountInvitationModel>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _identity;
-    private readonly IDomainEventPublisher _events;
-    private readonly IEmailService _emailService;
-    private readonly ILogger<ProvisionMemberAccountCommandHandler> _logger;
-
-    public ProvisionMemberAccountCommandHandler(
-        IUnitOfWork unitOfWork,
-        IIdentityModule accountProvisioning,
-        IDomainEventPublisher events,
-        IEmailService emailService,
-        ILogger<ProvisionMemberAccountCommandHandler> logger)
-    {
-        _logger = logger;
-        _unitOfWork = unitOfWork;
-        _identity = accountProvisioning;
-        _events = events;
-        _emailService = emailService;
-    }
-
     public async Task<ServiceResult<MemberAccountInvitationModel>> Handle(
         ProvisionMemberAccountCommand request,
         CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
+        var member = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
             return ServiceResult<MemberAccountInvitationModel>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
@@ -52,13 +37,13 @@ internal sealed class ProvisionMemberAccountCommandHandler
             return ServiceResult<MemberAccountInvitationModel>.Failure(ResultType.Conflict, MemberErrors.AccountAlreadyLinked, "This member already has an account.");
         }
 
-        var availability = await _identity.CheckAvailabilityAsync(member.Email, cancellationToken);
+        var availability = await accountProvisioning.CheckAvailabilityAsync(member.Email, cancellationToken);
         if (availability != AccountAvailability.Available)
         {
             return ServiceResult<MemberAccountInvitationModel>.Failure(ResultType.Conflict, MemberErrors.AccountEmailTaken, "This email is already used by another account or registration.");
         }
 
-        var provisioned = await _identity.ProvisionAsync(
+        var provisioned = await accountProvisioning.ProvisionAsync(
             new AccountProvisioningRequestModel(
                 member.Email,
                 member.FirstName,
@@ -77,12 +62,12 @@ internal sealed class ProvisionMemberAccountCommandHandler
         }
 
         member.UserKey = provisioned.Data.UserKey;
-        _unitOfWork.Members.Update(member, cancellationToken);
-        await _events.PublishAsync(
+        unitOfWork.Members.Update(member, cancellationToken);
+        await events.PublishAsync(
             new MemberAccountLinked(member.MemberKey, provisioned.Data.UserKey),
             cancellationToken);
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
             return ServiceResult<MemberAccountInvitationModel>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The account link could not be saved.");
@@ -94,14 +79,14 @@ internal sealed class ProvisionMemberAccountCommandHandler
         // sent, and it can be sent again from the member.
         try
         {
-            await _emailService.SendAccountInvitationEmailAsync(
+            await emailService.SendAccountInvitationEmailAsync(
                 member.Email,
                 provisioned.Data.InvitationToken,
                 cancellationToken);
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "An account was opened for a member, but the invitation letter could not be sent.");
+            logger.LogError(exception, "An account was opened for a member, but the invitation letter could not be sent.");
             return new ServiceResult<MemberAccountInvitationModel>(
                 ResultType.Success,
                 new MemberAccountInvitationModel(provisioned.Data.UserKey, Sent: false));

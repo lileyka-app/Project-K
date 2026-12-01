@@ -22,24 +22,17 @@ internal interface ISavedSessionService
         CancellationToken cancellationToken);
 }
 
-internal sealed class SavedSessionService : ISavedSessionService
+internal sealed class SavedSessionService(ISessionService refreshTokens) : ISavedSessionService
 {
     /// <summary>Enough for a work account and an admin one with room to spare; keeps the cookie small.</summary>
     public const int MaxAccounts = 5;
-
-    private readonly ISessionService _refreshTokens;
-
-    public SavedSessionService(ISessionService refreshTokens)
-    {
-        _refreshTokens = refreshTokens;
-    }
 
     public async Task<IReadOnlyList<SavedSessionModel>> ReadAsync(IEnumerable<string> tokens, CancellationToken cancellationToken)
     {
         var sessions = new List<SavedSessionModel>();
         foreach (var token in tokens.Where(token => !string.IsNullOrWhiteSpace(token)).Distinct(StringComparer.Ordinal))
         {
-            var session = await _refreshTokens.FindActiveAsync(token, cancellationToken);
+            var session = await refreshTokens.FindActiveAsync(token, cancellationToken);
             if (session is not null)
             {
                 sessions.Add(new SavedSessionModel(session.Token, session.UserId, session.ExpiresAtUtc));
@@ -67,7 +60,7 @@ internal sealed class SavedSessionService : ISavedSessionService
                 continue;
             }
 
-            await _refreshTokens.RevokeAsync(session.Token, cancellationToken);
+            await refreshTokens.RevokeAsync(session.Token, cancellationToken);
         }
 
         kept.Reverse();

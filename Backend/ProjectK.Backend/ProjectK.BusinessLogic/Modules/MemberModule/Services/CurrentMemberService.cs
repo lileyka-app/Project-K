@@ -7,24 +7,19 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 
 /// <inheritdoc />
 /// <remarks>Scoped: the cache lives as long as the request.</remarks>
-internal sealed class CurrentMemberService : ICurrentMember
+internal sealed class CurrentMemberService(
+    ICurrentUserContext currentUser,
+    IMemberModule members,
+    IKurinModule memberships)
+    : ICurrentMember
 {
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IMemberModule _members;
-    private readonly IKurinModule _kurin;
+    private readonly IKurinModule _kurin = memberships;
 
     private bool _personRead;
     private MemberSummaryModel? _person;
     private JournalAuthorModel? _actor;
 
-    public CurrentMemberService(ICurrentUserContext currentUser, IMemberModule members, IKurinModule memberships)
-    {
-        _currentUser = currentUser;
-        _members = members;
-        _kurin = memberships;
-    }
-
-    public Guid? UserKey => _currentUser.UserId;
+    public Guid? UserKey => currentUser.UserId;
 
     public async Task<MemberSummaryModel?> FindAsync(CancellationToken cancellationToken = default)
     {
@@ -34,7 +29,7 @@ internal sealed class CurrentMemberService : ICurrentMember
         }
 
         _person = UserKey is { } userKey
-            ? await _members.FindByAccountAsync(userKey, cancellationToken)
+            ? await members.FindByAccountAsync(userKey, cancellationToken)
             : null;
         _personRead = true;
         return _person;
@@ -52,11 +47,11 @@ internal sealed class CurrentMemberService : ICurrentMember
             return null;
         }
 
-        var levels = (await _members.GetLevelsAsync(person.MemberKey, cancellationToken)).ToList();
+        var levels = (await members.GetLevelsAsync(person.MemberKey, cancellationToken)).ToList();
         var memberships = (await _kurin.GetCurrentForAccountAsync(userKey, cancellationToken))
             .OrderBy(m => m.KurinNumber)
             .ToList();
-        var born = await _members.GetDateOfBirthAsync(person.MemberKey, cancellationToken);
+        var born = await members.GetDateOfBirthAsync(person.MemberKey, cancellationToken);
 
         return new CurrentMemberModel(userKey, person, levels, memberships, born);
     }
@@ -109,12 +104,12 @@ internal sealed class CurrentMemberService : ICurrentMember
     /// </summary>
     private string ActorRole()
     {
-        if (_currentUser.IsInRole(SystemRoleRules.Admin))
+        if (currentUser.IsInRole(SystemRoleRules.Admin))
         {
             return SystemRoleRules.Admin;
         }
 
-        var office = (_currentUser.Roles ?? [])
+        var office = (currentUser.Roles ?? [])
             .Where(role => !string.Equals(role, SystemRoleRules.Member, StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(role => RolePermissionRules.WidestScope(
                 RolePermissionRules.Resolve(new[] { role }),

@@ -9,41 +9,30 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// </summary>
 public sealed record MoveMemberAccountEmailCommand(Guid MemberKey) : IRequest<ServiceResult<Guid>>;
 
-internal sealed class MoveMemberAccountEmailCommandHandler
+internal sealed class MoveMemberAccountEmailCommandHandler(
+    IMediator mediator,
+    IUnitOfWork unitOfWork,
+    IIdentityModule accounts)
     : IRequestHandler<MoveMemberAccountEmailCommand, ServiceResult<Guid>>
 {
-    private readonly IMediator _mediator;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _identity;
-
-    public MoveMemberAccountEmailCommandHandler(
-        IMediator mediator,
-        IUnitOfWork unitOfWork,
-        IIdentityModule accounts)
-    {
-        _mediator = mediator;
-        _unitOfWork = unitOfWork;
-        _identity = accounts;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(
         MoveMemberAccountEmailCommand request,
         CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
+        var member = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member?.UserKey is not { } userKey)
         {
             return ServiceResult<Guid>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member with an account.");
         }
 
-        var account = await _identity.FindAsync(userKey, cancellationToken);
+        var account = await accounts.FindAsync(userKey, cancellationToken);
         if (account is null)
         {
             return ServiceResult<Guid>.Failure(ResultType.NotFound, MemberErrors.AccountNotFound, "The member's account does not exist.");
         }
 
         return account.Status == OnboardingStatus.PendingActivation
-            ? await _mediator.Send(new ResendMemberAccountInvitationCommand(member.MemberKey), cancellationToken)
-            : await _identity.ChangeEmailAsync(userKey, member.Email, cancellationToken);
+            ? await mediator.Send(new ResendMemberAccountInvitationCommand(member.MemberKey), cancellationToken)
+            : await accounts.ChangeEmailAsync(userKey, member.Email, cancellationToken);
     }
 }

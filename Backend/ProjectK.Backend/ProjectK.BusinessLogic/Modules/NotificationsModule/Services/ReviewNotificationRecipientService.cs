@@ -32,27 +32,17 @@ internal interface IReviewNotificationRecipientService
 /// <c>Member:Update</c>. Derived, never listed, because a hardcoded list here kept notifying
 /// Курінний and Гуртковий after the офіс model took their member rights away.
 /// </summary>
-internal sealed class ReviewNotificationRecipientService : IReviewNotificationRecipientService
+internal sealed class ReviewNotificationRecipientService(
+    IUnitOfWork unitOfWork,
+    IKurinModule memberships,
+    IIdentityModule policies)
+    : IReviewNotificationRecipientService
 {
     private static readonly KurinCapability[] AwardCapabilities =
     [
         KurinCapability.ConfirmAward1, KurinCapability.ConfirmAward2,
         KurinCapability.ConfirmAward3, KurinCapability.ConfirmAward4
     ];
-
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinModule _kurin;
-    private readonly IIdentityModule _identity;
-
-    public ReviewNotificationRecipientService(
-        IUnitOfWork unitOfWork,
-        IKurinModule memberships,
-        IIdentityModule policies)
-    {
-        _unitOfWork = unitOfWork;
-        _kurin = memberships;
-        _identity = policies;
-    }
 
     public async Task<IReadOnlyCollection<Guid>> ResolveAsync(
         ReviewSubject subject,
@@ -61,7 +51,7 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
         Guid? excludedUserKey,
         CancellationToken cancellationToken = default)
     {
-        var policy = await _identity.GetAsync(kurinKey, cancellationToken);
+        var policy = await policies.GetAsync(kurinKey, cancellationToken);
         var reviewers = new HashSet<Guid>();
 
         await AddKurinOfficeHoldersAsync(reviewers, subject, policy, kurinKey, groupKey, cancellationToken);
@@ -89,10 +79,10 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
         CancellationToken cancellationToken)
     {
         var kv = MentorOfficeRules.KvWithMentors(
-            await _unitOfWork.Leaderships.GetOfficeHoldersAsync(kurinKey, LeadershipType.KV, cancellationToken),
-            await _unitOfWork.MentorAssignments.GetActiveMentorsInKurinAsync(kurinKey, cancellationToken));
+            await unitOfWork.Leaderships.GetOfficeHoldersAsync(kurinKey, LeadershipType.KV, cancellationToken),
+            await unitOfWork.MentorAssignments.GetActiveMentorsInKurinAsync(kurinKey, cancellationToken));
         var holders = kv
-            .Concat(await _unitOfWork.Leaderships.GetOfficeHoldersAsync(kurinKey, LeadershipType.Kurin, cancellationToken))
+            .Concat(await unitOfWork.Leaderships.GetOfficeHoldersAsync(kurinKey, LeadershipType.Kurin, cancellationToken))
             .Where(holder => holder.UserKey.HasValue && holder.Office is not null)
             .Select(holder => (UserKey: holder.UserKey!.Value, Reach: ReachOf(subject, policy, SystemRoleRules.ForOffice(holder.Office!.Type, holder.Office.Role))))
             .ToList();
@@ -105,7 +95,7 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
             return;
         }
 
-        var mentors = await _unitOfWork.MentorAssignments.GetByGroupKeyAsync(groupKey.Value, cancellationToken);
+        var mentors = await unitOfWork.MentorAssignments.GetByGroupKeyAsync(groupKey.Value, cancellationToken);
         reviewers.UnionWith(mentors
             .Where(assignment => assignment.RevokedAtUtc is null && groupReach.Contains(assignment.MentorUserKey))
             .Select(assignment => assignment.MentorUserKey));
@@ -132,16 +122,16 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
         var memberKeys = new List<Guid>();
         if (wholeKurin.Count > 0)
         {
-            foreach (var group in await _unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
+            foreach (var group in await unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
             {
-                memberKeys.AddRange(await _unitOfWork.Leaderships.GetActiveOfficeMemberKeysAsync(
+                memberKeys.AddRange(await unitOfWork.Leaderships.GetActiveOfficeMemberKeysAsync(
                     wholeKurin, groupKey: group.GroupKey, cancellationToken: cancellationToken));
             }
         }
 
         if (groupKey.HasValue && ownGroup.Count > 0)
         {
-            memberKeys.AddRange(await _unitOfWork.Leaderships.GetActiveOfficeMemberKeysAsync(
+            memberKeys.AddRange(await unitOfWork.Leaderships.GetActiveOfficeMemberKeysAsync(
                 ownGroup, groupKey: groupKey, cancellationToken: cancellationToken));
         }
 
@@ -150,7 +140,7 @@ internal sealed class ReviewNotificationRecipientService : IReviewNotificationRe
             return;
         }
 
-        var memberToUser = (await _kurin.GetLookupByKurinAsync(kurinKey, cancellationToken))
+        var memberToUser = (await memberships.GetLookupByKurinAsync(kurinKey, cancellationToken))
             .Where(candidate => candidate.UserKey.HasValue)
             .GroupBy(candidate => candidate.MemberKey)
             .ToDictionary(group => group.Key, group => group.First().UserKey!.Value);

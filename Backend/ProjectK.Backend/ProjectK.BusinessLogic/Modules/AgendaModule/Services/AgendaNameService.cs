@@ -16,40 +16,29 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 /// creators, the names a task's targets need for the journal, and the authors who have no member
 /// record in the kurin. Only the people the items name are read, never the whole kurin.
 /// </summary>
-internal sealed class AgendaNameService
+internal sealed class AgendaNameService(IUnitOfWork unitOfWork, IKurinModule kurin, UserManager<AppUser> userManager)
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinModule _kurin;
-    private readonly UserManager<AppUser> _userManager;
-
-    public AgendaNameService(IUnitOfWork unitOfWork, IKurinModule kurin, UserManager<AppUser> userManager)
-    {
-        _unitOfWork = unitOfWork;
-        _kurin = kurin;
-        _userManager = userManager;
-    }
-
     /// <summary>The names a page of <paramref name="items"/> labels its assignments and creators with.</summary>
     public async Task<AgendaNamesModel> LoadAsync(Guid kurinKey, IEnumerable<AgendaItem> items, CancellationToken cancellationToken)
     {
-        var groupNames = await _kurin.GetGroupNamesAsync(kurinKey, cancellationToken);
-        var members = await _kurin.ReadMembersAsync(kurinKey, AgendaMemberSelectionRules.ToLabel(items), cancellationToken);
+        var groupNames = await kurin.GetGroupNamesAsync(kurinKey, cancellationToken);
+        var members = await kurin.ReadMembersAsync(kurinKey, AgendaMemberSelectionRules.ToLabel(items), cancellationToken);
         var memberNames = members.ToDictionary(m => m.MemberKey, m => m.Person.FullName);
         // Creators are app users; resolve their display name through the linked member record.
         var creatorNames = AgendaNameRules.FromMembers(members.Select(m => m.Person));
-        var leadershipRefs = await _kurin.GetLeadershipsInKurinAsync(kurinKey, cancellationToken);
+        var leadershipRefs = await kurin.GetLeadershipsInKurinAsync(kurinKey, cancellationToken);
 
         // Проводи and tags are named by the kurin, not by a person or a гурток; one table labels both.
         var targetLabels = leadershipRefs.ToDictionary(
             r => r.LeadershipKey,
             r => AgendaNameRules.LabelFor(r.Type, r.GroupKey, groupNames));
-        foreach (var tag in await _kurin.GetTagsAsync(kurinKey, cancellationToken))
+        foreach (var tag in await kurin.GetTagsAsync(kurinKey, cancellationToken))
         {
             targetLabels[tag.KurinTagKey] = AgendaNameRules.TagLabel(tag.Name);
         }
 
         // Include archived groups so historical items still resolve their colour/icon.
-        var categories = (await _unitOfWork.AgendaCategories.GetForKurinAsync(kurinKey, includeArchived: true, cancellationToken))
+        var categories = (await unitOfWork.AgendaCategories.GetForKurinAsync(kurinKey, includeArchived: true, cancellationToken))
             .ToDictionary(c => c.AgendaCategoryKey);
         var memberGroups = members.GroupBy(m => m.MemberKey).ToDictionary(g => g.Key, g => g.First().GroupKey);
 
@@ -70,7 +59,7 @@ internal sealed class AgendaNameService
         IReadOnlyDictionary<Guid, string> groups = new Dictionary<Guid, string>();
         if (list.Any(target => target.Type is AgendaTargetType.Group or AgendaTargetType.Leadership))
         {
-            groups = await _kurin.GetGroupNamesAsync(kurinKey, cancellationToken);
+            groups = await kurin.GetGroupNamesAsync(kurinKey, cancellationToken);
         }
 
         IReadOnlyDictionary<Guid, string> members = new Dictionary<Guid, string>();
@@ -78,20 +67,20 @@ internal sealed class AgendaNameService
         if (memberKeys.Count > 0)
         {
             members = MemberSummaryRules.ByMember((
-                await _kurin.GetMembersInKurinAsync(kurinKey, new MemberSelectionModel(memberKeys, [], []), cancellationToken)).Select(person => person.Person));
+                await kurin.GetMembersInKurinAsync(kurinKey, new MemberSelectionModel(memberKeys, [], []), cancellationToken)).Select(person => person.Person));
         }
 
         IReadOnlyDictionary<Guid, string> leaderships = new Dictionary<Guid, string>();
         if (list.Any(target => target.Type == AgendaTargetType.Leadership))
         {
-            leaderships = (await _kurin.GetLeadershipsInKurinAsync(kurinKey, cancellationToken))
+            leaderships = (await kurin.GetLeadershipsInKurinAsync(kurinKey, cancellationToken))
                 .ToDictionary(found => found.LeadershipKey, found => AgendaNameRules.LabelFor(found.Type, found.GroupKey, groups));
         }
 
         IReadOnlyDictionary<Guid, string> tags = new Dictionary<Guid, string>();
         if (list.Any(target => target.Type == AgendaTargetType.Tag))
         {
-            tags = (await _kurin.GetTagsAsync(kurinKey, cancellationToken))
+            tags = (await kurin.GetTagsAsync(kurinKey, cancellationToken))
                 .ToDictionary(tag => tag.KurinTagKey, tag => AgendaNameRules.TagLabel(tag.Name));
         }
 
@@ -111,7 +100,7 @@ internal sealed class AgendaNameService
         foreach (var key in AgendaNameRules.AccountsNamedBy(items).Where(key => !names.ContainsKey(key)))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var user = await _userManager.FindByIdAsync(key.ToString());
+            var user = await userManager.FindByIdAsync(key.ToString());
             if (user is null)
             {
                 continue;

@@ -36,19 +36,14 @@ internal sealed class GetKraiNamesQueryHandler : IRequestHandler<GetKraiNamesQue
 /// <summary>The краї this instance knows, with how many kurins each holds.</summary>
 public sealed record GetKraisQuery : IRequest<ServiceResult<IReadOnlyList<KraiDto>>>;
 
-internal sealed class GetKraisQueryHandler : IRequestHandler<GetKraisQuery, ServiceResult<IReadOnlyList<KraiDto>>>
+internal sealed class GetKraisQueryHandler(
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<GetKraisQuery, ServiceResult<IReadOnlyList<KraiDto>>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public GetKraisQueryHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<ServiceResult<IReadOnlyList<KraiDto>>> Handle(GetKraisQuery request, CancellationToken cancellationToken)
     {
-        var krais = await _unitOfWork.Krais.GetAllAsync(cancellationToken);
-        var kurins = await _unitOfWork.Kurins.GetAllAsync(cancellationToken);
+        var krais = await unitOfWork.Krais.GetAllAsync(cancellationToken);
+        var kurins = await unitOfWork.Kurins.GetAllAsync(cancellationToken);
         var counts = kurins.GroupBy(k => k.KraiCode).ToDictionary(g => g.Key, g => g.Count());
 
         IReadOnlyList<KraiDto> response = krais

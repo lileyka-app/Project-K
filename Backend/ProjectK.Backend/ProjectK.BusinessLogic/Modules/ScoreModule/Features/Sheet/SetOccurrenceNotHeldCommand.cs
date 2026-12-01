@@ -20,57 +20,37 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 public sealed record SetOccurrenceNotHeldCommand(Guid KurinKey, Guid AgendaItemKey, DateTime OccurrenceStartUtc, bool NotHeld)
     : IRequest<ServiceResult<Unit>>;
 
-internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOccurrenceNotHeldCommand, ServiceResult<Unit>>
+internal sealed class SetOccurrenceNotHeldCommandHandler(
+    ScoreAccessService access,
+    IUnitOfWork score,
+    IAgendaModule agenda,
+    IKurinModule kurins,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    IKraiModule profiles,
+    IJournalModule audit)
+    : IRequestHandler<SetOccurrenceNotHeldCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly IUnitOfWork _score;
-    private readonly IAgendaModule _agenda;
-    private readonly IKurinModule _kurin;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly IKraiModule _profiles;
-    private readonly IJournalModule _audit;
-
-    public SetOccurrenceNotHeldCommandHandler(
-        ScoreAccessService access,
-        IUnitOfWork score,
-        IAgendaModule agenda,
-        IKurinModule kurins,
-        ICurrentUserContext currentUser,
-        TimeProvider time,
-        IKraiModule profiles,
-        IJournalModule audit)
-    {
-        _access = access;
-        _score = score;
-        _agenda = agenda;
-        _kurin = kurins;
-        _currentUser = currentUser;
-        _time = time;
-        _profiles = profiles;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetOccurrenceNotHeldCommand request, CancellationToken cancellationToken)
     {
-        if (_access.Refuse<Unit>(request.KurinKey) is { } refused)
+        if (access.Refuse<Unit>(request.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        var occurrence = await EventOccurrenceModel.LoadAsync(_agenda, _profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
+        var occurrence = await EventOccurrenceModel.LoadAsync(agenda, profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
         if (occurrence is null)
         {
             return ScoreErrors.NotFound<Unit>("There is no such event, or it does not meet that day.");
         }
 
-        var groupKeys = (await _kurin.GetGroupNamesAsync(request.KurinKey, cancellationToken)).Keys;
-        if (!await _access.MayMarkAnyoneAsync(request.KurinKey, groupKeys, cancellationToken))
+        var groupKeys = (await kurins.GetGroupNamesAsync(request.KurinKey, cancellationToken)).Keys;
+        if (!await access.MayMarkAnyoneAsync(request.KurinKey, groupKeys, cancellationToken))
         {
             return ScoreErrors.Refused<Unit>();
         }
 
-        var standing = await _score.ScoreNotHeldOccurrences.FindAsync(request.AgendaItemKey, occurrence.StartUtc, cancellationToken);
+        var standing = await score.ScoreNotHeldOccurrences.FindAsync(request.AgendaItemKey, occurrence.StartUtc, cancellationToken);
         if (request.NotHeld == standing is not null)
         {
             return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
@@ -78,18 +58,18 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
 
         if (request.NotHeld)
         {
-            if (await _score.ScoreAttendances.AnyAtOccurrenceAsync(request.AgendaItemKey, occurrence.StartUtc, cancellationToken))
+            if (await score.ScoreAttendances.AnyAtOccurrenceAsync(request.AgendaItemKey, occurrence.StartUtc, cancellationToken))
             {
                 return ServiceResult<Unit>.Failure(ResultType.Conflict, ScoreErrors.OccurrenceHasAttendance, "Someone is marked present at this occurrence, so it took place.");
             }
 
-            var now = _time.GetUtcNow().UtcDateTime;
-            _score.ScoreNotHeldOccurrences.Create(new ScoreNotHeldOccurrence
+            var now = time.GetUtcNow().UtcDateTime;
+            score.ScoreNotHeldOccurrences.Create(new ScoreNotHeldOccurrence
             {
                 KurinKey = request.KurinKey,
                 AgendaItemKey = request.AgendaItemKey,
                 OccurrenceStartUtc = occurrence.StartUtc,
-                MarkedByUserKey = _currentUser.UserId,
+                MarkedByUserKey = currentUser.UserId,
                 MarkedAtUtc = now,
                 CreatedDate = now,
                 UpdatedDate = now
@@ -97,13 +77,13 @@ internal sealed class SetOccurrenceNotHeldCommandHandler : IRequestHandler<SetOc
         }
         else
         {
-            _score.ScoreNotHeldOccurrences.Delete(standing!, cancellationToken);
+            score.ScoreNotHeldOccurrences.Delete(standing!, cancellationToken);
         }
 
-        await RecordAsync(_audit, request.KurinKey, occurrence, request.NotHeld, cancellationToken);
+        await RecordAsync(audit, request.KurinKey, occurrence, request.NotHeld, cancellationToken);
         try
         {
-            await _score.SaveChangesAsync(cancellationToken);
+            await score.SaveChangesAsync(cancellationToken);
         }
         catch (DuplicateRowException)
         {

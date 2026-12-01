@@ -14,15 +14,8 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// </summary>
 [Route("api/kurin")]
 [ApiController]
-public class KurinController : ControllerBase
+public class KurinController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KurinController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Lists badge submissions across the kurin that are waiting on a decision: all of them, or those
     /// of the гуртки the caller leads, as far as the kurin lets them review.
@@ -33,7 +26,7 @@ public class KurinController : ControllerBase
     [ProducesResponseType(typeof(IEnumerable<BadgeProgressDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetBadgeReviewQueue(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetBadgeReviewQueueQuery(kurinKey));
+        var response = await mediator.Send(new GetBadgeReviewQueueQuery(kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -48,7 +41,7 @@ public class KurinController : ControllerBase
     public async Task<IActionResult> GetByKey(Guid kurinKey)
     {
         var request = new GetKurinByKeyQuery(kurinKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -75,7 +68,7 @@ public class KurinController : ControllerBase
         [FromQuery] string? timeZone,
         CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new ExportKurinReportPdfQuery(kurinKey, timeZone), cancellationToken);
+        var response = await mediator.Send(new ExportKurinReportPdfQuery(kurinKey, timeZone), cancellationToken);
         if (response.Type != ResultType.Success || response.Data is null)
         {
             return response.ToActionResult(this);
@@ -96,7 +89,7 @@ public class KurinController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var request = new GetKurinsQuery();
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -111,7 +104,7 @@ public class KurinController : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateKurinRequest body)
     {
         var request = new UpsertKurinCommand(body.Number, body.KraiCode);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -126,7 +119,7 @@ public class KurinController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetProfile(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetKurinProfileQuery(kurinKey));
+        var response = await mediator.Send(new GetKurinProfileQuery(kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -141,7 +134,7 @@ public class KurinController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> SetKrai(Guid kurinKey, [FromBody] SetKurinKraiRequest body)
     {
-        var response = await _mediator.Send(new SetKurinKraiCommand(kurinKey, body.KraiCode));
+        var response = await mediator.Send(new SetKurinKraiCommand(kurinKey, body.KraiCode));
         return response.ToActionResult(this);
     }
 
@@ -169,7 +162,7 @@ public class KurinController : ControllerBase
             ScoreEnabled = request.ScoreEnabled,
             RoleNames = request.RoleNames
         };
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 
@@ -186,7 +179,7 @@ public class KurinController : ControllerBase
     public async Task<IActionResult> Delete(Guid kurinKey)
     {
         var request = new DeleteKurinCommand(kurinKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 }

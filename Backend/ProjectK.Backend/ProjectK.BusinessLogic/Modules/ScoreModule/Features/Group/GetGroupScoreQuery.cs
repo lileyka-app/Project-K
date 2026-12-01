@@ -12,19 +12,12 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Group;
 /// </summary>
 public sealed record GetGroupScoreQuery(Guid GroupKey, ScorePeriodRequest Period) : IRequest<ServiceResult<GroupScoreDto>>;
 
-internal sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQuery, ServiceResult<GroupScoreDto>>
+internal sealed class GetGroupScoreQueryHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<GetGroupScoreQuery, ServiceResult<GroupScoreDto>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly KurinScoreService _books;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public GetGroupScoreQueryHandler(ScoreAccessService access, KurinScoreService books, IUnitOfWork unitOfWork)
-    {
-        _access = access;
-        _books = books;
-        _unitOfWork = unitOfWork;
-    }
-
     private static string StandingOf(KurinMembershipModel membership, Guid groupKey)
     {
         if (membership.LeftAtUtc is not null)
@@ -37,18 +30,18 @@ internal sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQ
 
     public async Task<ServiceResult<GroupScoreDto>> Handle(GetGroupScoreQuery request, CancellationToken cancellationToken)
     {
-        var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
+        var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
         if (group is null)
         {
             return ScoreErrors.NotFound<GroupScoreDto>("There is no such гурток.");
         }
 
-        if (_access.Refuse<GroupScoreDto>(group.KurinKey) is { } refused)
+        if (access.Refuse<GroupScoreDto>(group.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        var book = await _books.OpenAsync(group.KurinKey, cancellationToken);
+        var book = await books.OpenAsync(group.KurinKey, cancellationToken);
         if (book.ResolvePeriod(request.Period) is not { } resolved)
         {
             return ScoreErrors.NotFound<GroupScoreDto>("There is no such stage.");
@@ -56,7 +49,7 @@ internal sealed class GetGroupScoreQueryHandler : IRequestHandler<GetGroupScoreQ
 
         var table = book.Ledger.Groups(resolved.Period, book.GroupNames.Keys);
         var place = table.Select((t, i) => (t.GroupKey, i)).First(x => x.GroupKey == group.GroupKey).i + 1;
-        var canScore = await _access.MayScoreAsync(group.KurinKey, group.GroupKey, ResourceAction.Create, cancellationToken);
+        var canScore = await access.MayScoreAsync(group.KurinKey, group.GroupKey, ResourceAction.Create, cancellationToken);
 
         var scored = book.Ledger.Members(resolved.Period, group.GroupKey).ToDictionary(p => p.MembershipKey);
         var listed = book.CurrentYouths()

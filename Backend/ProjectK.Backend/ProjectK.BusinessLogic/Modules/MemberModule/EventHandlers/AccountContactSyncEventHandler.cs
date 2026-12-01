@@ -7,38 +7,31 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.EventHandlers;
 /// Carries a contact change from the account to the member linked to it, and commits it. Does nothing
 /// when the account has no member. The account is the source of truth for contact details.
 /// </summary>
-internal sealed class AccountContactSyncEventHandler :
+internal sealed class AccountContactSyncEventHandler(IUnitOfWork unitOfWork) :
     INotificationHandler<DomainEventNotification<AccountEmailChanged>>,
     INotificationHandler<DomainEventNotification<AccountPhoneChanged>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public AccountContactSyncEventHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task Handle(DomainEventNotification<AccountEmailChanged> notification, CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetTrackedByUserKeyAsync(notification.Event.UserKey, cancellationToken);
+        var member = await unitOfWork.Members.GetTrackedByUserKeyAsync(notification.Event.UserKey, cancellationToken);
         if (member is null)
         {
             return;
         }
 
         member.Email = notification.Event.Email;
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     public async Task Handle(DomainEventNotification<AccountPhoneChanged> notification, CancellationToken cancellationToken)
     {
-        var member = await _unitOfWork.Members.GetTrackedByUserKeyAsync(notification.Event.UserKey, cancellationToken);
+        var member = await unitOfWork.Members.GetTrackedByUserKeyAsync(notification.Event.UserKey, cancellationToken);
         if (member is null)
         {
             return;
         }
 
         member.PhoneNumber = notification.Event.PhoneNumber;
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

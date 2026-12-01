@@ -14,54 +14,36 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer
 public sealed record DecideMembershipTransferCommand(Guid KurinKey, Guid MembershipRequestKey, bool Approve)
     : IRequest<ServiceResult<Unit>>;
 
-internal sealed class DecideMembershipTransferCommandHandler : IRequestHandler<DecideMembershipTransferCommand, ServiceResult<Unit>>
+internal sealed class DecideMembershipTransferCommandHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    MembershipMoveService moves,
+    IDomainEventPublisher events,
+    ICurrentUserContext currentUser,
+    IIdentityModule accessChanges,
+    TimeProvider time)
+    : IRequestHandler<DecideMembershipTransferCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly MembershipMoveService _moves;
-    private readonly IDomainEventPublisher _events;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IIdentityModule _identity;
-    private readonly TimeProvider _time;
-
-    public DecideMembershipTransferCommandHandler(
-        IUnitOfWork unitOfWork,
-        IMemberModule members,
-        MembershipMoveService moves,
-        IDomainEventPublisher events,
-        ICurrentUserContext currentUser,
-        IIdentityModule accessChanges,
-        TimeProvider time)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _moves = moves;
-        _events = events;
-        _currentUser = currentUser;
-        _identity = accessChanges;
-        _time = time;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(DecideMembershipTransferCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.KurinKey != request.KurinKey)
+        if (currentUser.KurinKey != request.KurinKey)
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
         }
 
-        var asked = await _unitOfWork.MembershipTransfers.GetAsync(request.MembershipRequestKey, cancellationToken);
+        var asked = await unitOfWork.MembershipTransfers.GetAsync(request.MembershipRequestKey, cancellationToken);
         if (asked is null || asked.FromKurinKey != request.KurinKey)
         {
             return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.RequestNotFound, "No such request to this kurin.");
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         if (!asked.IsOpen(now))
         {
             return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
         }
 
-        var person = await _members.FindAsync(asked.MemberKey, cancellationToken);
+        var person = await members.FindAsync(asked.MemberKey, cancellationToken);
         if (person is null)
         {
             return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.MemberNotFound, "No such member.");
@@ -71,20 +53,20 @@ internal sealed class DecideMembershipTransferCommandHandler : IRequestHandler<D
         {
             // Someone who has left since the request was sent — let go to another kurin, or released —
             // is no longer this kurin's to give.
-            var here = await _unitOfWork.Memberships.GetActiveAsync(asked.MemberKey, request.KurinKey, cancellationToken);
+            var here = await unitOfWork.Memberships.GetActiveAsync(asked.MemberKey, request.KurinKey, cancellationToken);
             if (here is null)
             {
                 asked.Lapse(now);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+                await unitOfWork.SaveChangesAsync(cancellationToken);
                 return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.MemberNotHere, "They no longer stand in this kurin.");
             }
 
             // A senior kurin takes nobody still in УПЮ — asked before that rule, or a ступінь withdrawn since.
-            var route = await _moves.RouteAsync(asked.MemberKey, asked.ToKurinKey, cancellationToken);
+            var route = await moves.RouteAsync(asked.MemberKey, asked.ToKurinKey, cancellationToken);
             if (route.StillYouth)
             {
                 asked.Lapse(now);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+                await unitOfWork.SaveChangesAsync(cancellationToken);
                 return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.PersonStillYouth, "The person is still in УПЮ; a senior kurin does not take them.");
             }
 
@@ -92,12 +74,12 @@ internal sealed class DecideMembershipTransferCommandHandler : IRequestHandler<D
             if (asked.Kind == MembershipTransferKind.AlsoJoin && !route.AlongsideAllowed)
             {
                 asked.Lapse(now);
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+                await unitOfWork.SaveChangesAsync(cancellationToken);
                 return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.SecondSeniorKurin, "They already stand in a senior kurin; only a transfer takes them.");
             }
 
             if (asked.Kind == MembershipTransferKind.Move
-                && await _moves.OwedToLeaveAsync(asked.MemberKey, request.KurinKey, cancellationToken) > 0)
+                && await moves.OwedToLeaveAsync(asked.MemberKey, request.KurinKey, cancellationToken) > 0)
             {
                 return ServiceResult<Unit>.Failure(
                     ResultType.Conflict,
@@ -105,33 +87,33 @@ internal sealed class DecideMembershipTransferCommandHandler : IRequestHandler<D
                     "They owe this kurin dues; «перевести» waits until they are paid in full.");
             }
 
-            asked.Close(MembershipTransferStatus.Approved, now, _currentUser.UserId);
+            asked.Close(MembershipTransferStatus.Approved, now, currentUser.UserId);
 
             if (asked.Kind == MembershipTransferKind.Move)
             {
-                await _moves.CloseAsync(here, person.FullName, cancellationToken);
+                await moves.CloseAsync(here, person.FullName, cancellationToken);
             }
 
-            if (await _unitOfWork.Memberships.GetActiveAsync(asked.MemberKey, asked.ToKurinKey, cancellationToken) is null)
+            if (await unitOfWork.Memberships.GetActiveAsync(asked.MemberKey, asked.ToKurinKey, cancellationToken) is null)
             {
-                await _moves.OpenAsync(person, asked.ToKurinKey, asked.MembershipKind, cancellationToken);
+                await moves.OpenAsync(person, asked.ToKurinKey, asked.MembershipKind, cancellationToken);
             }
         }
         else
         {
-            asked.Close(MembershipTransferStatus.Declined, now, _currentUser.UserId);
+            asked.Close(MembershipTransferStatus.Declined, now, currentUser.UserId);
         }
 
         // The notices save as they are written, so a second answer given at the same time is
         // refused on whichever save comes first, before anyone hears of it.
         try
         {
-            await _events.PublishAsync(
+            await events.PublishAsync(
                 new MembershipTransferDecided(
                     asked.MembershipTransferKey, asked.Kind, asked.MemberKey, person.UserKey, person.FullName,
-                    asked.FromKurinKey, asked.ToKurinKey, request.Approve, _currentUser.UserId),
+                    asked.FromKurinKey, asked.ToKurinKey, request.Approve, currentUser.UserId),
                 cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
         }
         catch (StaleRowException)
         {
@@ -140,7 +122,7 @@ internal sealed class DecideMembershipTransferCommandHandler : IRequestHandler<D
 
         if (request.Approve && person.UserKey is { } userKey)
         {
-            _identity.MarkUser(userKey);
+            accessChanges.MarkUser(userKey);
         }
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

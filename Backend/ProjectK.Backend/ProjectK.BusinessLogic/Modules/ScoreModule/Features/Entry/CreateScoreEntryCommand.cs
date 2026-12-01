@@ -21,59 +21,47 @@ internal sealed class CreateScoreEntryCommandValidator : AbstractValidator<Creat
     }
 }
 
-internal sealed class CreateScoreEntryCommandHandler : IRequestHandler<CreateScoreEntryCommand, ServiceResult<Guid>>
+internal sealed class CreateScoreEntryCommandHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IUnitOfWork score,
+    IAgendaModule agenda,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    IKraiModule profiles,
+    ScoreHistoryService trail)
+    : IRequestHandler<CreateScoreEntryCommand, ServiceResult<Guid>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly KurinScoreService _books;
-    private readonly IUnitOfWork _score;
-    private readonly IAgendaModule _agenda;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly IKraiModule _profiles;
-    private readonly ScoreHistoryService _trail;
-
-    public CreateScoreEntryCommandHandler(ScoreAccessService access, KurinScoreService books, IUnitOfWork score, IAgendaModule agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles, ScoreHistoryService trail)
-    {
-        _access = access;
-        _books = books;
-        _score = score;
-        _agenda = agenda;
-        _currentUser = currentUser;
-        _time = time;
-        _profiles = profiles;
-        _trail = trail;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(CreateScoreEntryCommand request, CancellationToken cancellationToken)
     {
-        if (_access.Refuse<Guid>(request.KurinKey) is { } refused)
+        if (access.Refuse<Guid>(request.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        var book = await _books.OpenAsync(request.KurinKey, cancellationToken);
-        if (await ScoreEntryRules.CheckAsync<Guid>(_access, _agenda, _profiles, book, request.Request, null, cancellationToken) is { } problem)
+        var book = await books.OpenAsync(request.KurinKey, cancellationToken);
+        if (await ScoreEntryRules.CheckAsync<Guid>(access, agenda, profiles, book, request.Request, null, cancellationToken) is { } problem)
         {
             return problem;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         var entry = new ScoreEntry
         {
             KurinKey = request.KurinKey,
             MembershipKey = request.Request.MembershipKey,
             GroupKey = request.Request.GroupKey,
-            CreatedByUserKey = _currentUser.UserId,
+            CreatedByUserKey = currentUser.UserId,
             CreatedDate = now,
             UpdatedDate = now
         };
         ScoreEntryRules.Apply(entry, request.Request, book);
-        _score.ScoreEntries.Create(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreEntryRules.Entry, entry.ScoreEntryKey, ScoreEntryRules.Created, ScoreEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        score.ScoreEntries.Create(entry, cancellationToken);
+        trail.Record(request.KurinKey, ScoreEntryRules.Entry, entry.ScoreEntryKey, ScoreEntryRules.Created, ScoreEntryRules.Snapshot(entry), currentUser.UserId, now);
 
         try
         {
-            await _score.SaveChangesAsync(cancellationToken);
+            await score.SaveChangesAsync(cancellationToken);
         }
         catch (DuplicateRowException)
         {

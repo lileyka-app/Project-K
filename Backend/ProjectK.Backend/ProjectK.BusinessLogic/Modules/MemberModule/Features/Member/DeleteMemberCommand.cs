@@ -15,20 +15,13 @@ public sealed class DeleteMemberCommand : IRequest<ServiceResult<Unit>>
     }
 }
 
-internal sealed class DeleteMemberCommandHandler : IRequestHandler<DeleteMemberCommand, ServiceResult<Unit>>
+internal sealed class DeleteMemberCommandHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    IJournalModule audit,
+    IDomainEventPublisher events)
+    : IRequestHandler<DeleteMemberCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly IJournalModule _audit;
-    private readonly IDomainEventPublisher _events;
-    public DeleteMemberCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IJournalModule audit, IDomainEventPublisher events)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _audit = audit;
-        _events = events;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(DeleteMemberCommand request, CancellationToken cancellationToken)
     {
         if (request.MemberKey == Guid.Empty)
@@ -38,7 +31,7 @@ internal sealed class DeleteMemberCommandHandler : IRequestHandler<DeleteMemberC
                 MemberErrors.MemberKeyRequired,
                 "MemberKey cannot be empty.");
         }
-        var exists = await _members.ExistsAsync(request.MemberKey, cancellationToken);
+        var exists = await members.ExistsAsync(request.MemberKey, cancellationToken);
         if (!exists)
         {
             return ServiceResult<Unit>.Failure(
@@ -47,8 +40,8 @@ internal sealed class DeleteMemberCommandHandler : IRequestHandler<DeleteMemberC
                 $"Member with key {request.MemberKey} not found.");
         }
         // Recorded while the person can still be named and placed; their card goes with them.
-        var person = await _members.FindAsync(request.MemberKey, cancellationToken);
-        await _audit.RecordAsync(
+        var person = await members.FindAsync(request.MemberKey, cancellationToken);
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Member,
                 JournalActionRules.Member.Deleted,
@@ -58,13 +51,13 @@ internal sealed class DeleteMemberCommandHandler : IRequestHandler<DeleteMemberC
                 JournalChangeRules.Removed(("firstName", person?.FirstName), ("lastName", person?.LastName))),
             cancellationToken);
 
-        if (await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken) is { } member)
+        if (await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken) is { } member)
         {
-            _unitOfWork.Members.Delete(member, cancellationToken);
-            await _events.PublishAsync(new MembersRemoved([request.MemberKey]), cancellationToken);
+            unitOfWork.Members.Delete(member, cancellationToken);
+            await events.PublishAsync(new MembersRemoved([request.MemberKey]), cancellationToken);
         }
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
             return ServiceResult<Unit>.Failure(

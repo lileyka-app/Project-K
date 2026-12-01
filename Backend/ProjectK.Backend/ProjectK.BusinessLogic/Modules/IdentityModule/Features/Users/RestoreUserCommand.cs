@@ -9,25 +9,15 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Users;
 /// <summary>Lets a suspended account sign in again. Sessions are not restored; the person signs in anew.</summary>
 public sealed record RestoreUserCommand(Guid TargetUserKey) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class RestoreUserCommandHandler : IRequestHandler<RestoreUserCommand, ServiceResult<Unit>>
+internal sealed class RestoreUserCommandHandler(
+    UserManager<AppUser> userManager,
+    ICurrentUserContext currentUserContext,
+    IActivityLogService activityLogger)
+    : IRequestHandler<RestoreUserCommand, ServiceResult<Unit>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IActivityLogService _activityLogger;
-
-    public RestoreUserCommandHandler(
-        UserManager<AppUser> userManager,
-        ICurrentUserContext currentUserContext,
-        IActivityLogService activityLogger)
-    {
-        _userManager = userManager;
-        _currentUserContext = currentUserContext;
-        _activityLogger = activityLogger;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(RestoreUserCommand request, CancellationToken cancellationToken)
     {
-        var target = await _userManager.FindByIdAsync(request.TargetUserKey.ToString());
+        var target = await userManager.FindByIdAsync(request.TargetUserKey.ToString());
         if (target is null)
         {
             return IdentityErrors.TargetNotFound<Unit>();
@@ -39,15 +29,15 @@ internal sealed class RestoreUserCommandHandler : IRequestHandler<RestoreUserCom
         }
 
         target.OnboardingStatus = OnboardingStatus.Active;
-        var update = await _userManager.UpdateAsync(target);
+        var update = await userManager.UpdateAsync(target);
         if (!update.Succeeded)
         {
             return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.RestoreFailed, "Failed to restore the account.");
         }
 
-        _activityLogger.LogAudit(
+        activityLogger.LogAudit(
             action: "Admin.UserRestored",
-            actorUserId: _currentUserContext.UserId,
+            actorUserId: currentUserContext.UserId,
             targetUserId: target.Id,
             reason: "Administrator restored a suspended account.");
 

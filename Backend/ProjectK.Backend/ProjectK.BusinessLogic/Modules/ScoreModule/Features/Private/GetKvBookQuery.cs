@@ -8,35 +8,28 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Private;
 
 public sealed record GetKvBookQuery(Guid KurinKey, ScorePeriodRequest Period) : IRequest<ServiceResult<KvBookDto>>;
 
-internal sealed class GetKvBookQueryHandler : IRequestHandler<GetKvBookQuery, ServiceResult<KvBookDto>>
+internal sealed class GetKvBookQueryHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IUnitOfWork score)
+    : IRequestHandler<GetKvBookQuery, ServiceResult<KvBookDto>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly KurinScoreService _books;
-    private readonly IUnitOfWork _score;
-
-    public GetKvBookQueryHandler(ScoreAccessService access, KurinScoreService books, IUnitOfWork score)
-    {
-        _access = access;
-        _books = books;
-        _score = score;
-    }
-
     public async Task<ServiceResult<KvBookDto>> Handle(GetKvBookQuery request, CancellationToken cancellationToken)
     {
-        if (await _access.RefusePrivateAsync<KvBookDto>(request.KurinKey, ResourceAction.Read, cancellationToken) is { } refused)
+        if (await access.RefusePrivateAsync<KvBookDto>(request.KurinKey, ResourceAction.Read, cancellationToken) is { } refused)
         {
             return refused;
         }
 
-        var book = await _books.OpenAsync(request.KurinKey, cancellationToken);
+        var book = await books.OpenAsync(request.KurinKey, cancellationToken);
         if (book.ResolvePeriod(request.Period) is not { } resolved)
         {
             return ScoreErrors.NotFound<KvBookDto>("There is no such stage.");
         }
 
-        var criteria = await _score.KvBookCriteria.GetForKurinAsync(request.KurinKey, cancellationToken);
+        var criteria = await score.KvBookCriteria.GetForKurinAsync(request.KurinKey, cancellationToken);
         var names = criteria.ToDictionary(c => c.PrivateScoreCriterionKey, c => c.Name);
-        var entries = (await _score.KvBookEntries.GetForKurinAsync(request.KurinKey, cancellationToken))
+        var entries = (await score.KvBookEntries.GetForKurinAsync(request.KurinKey, cancellationToken))
             .Where(e => resolved.Period.Contains(e.OccurredOn))
             .ToList();
         var publicTotals = book.Ledger.Members(resolved.Period).ToDictionary(p => p.MembershipKey, p => p.Total);

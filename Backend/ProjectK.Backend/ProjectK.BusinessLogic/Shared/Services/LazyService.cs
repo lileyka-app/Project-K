@@ -7,11 +7,7 @@ namespace ProjectK.BusinessLogic.Shared.Services;
 /// The kurin and identity doors ask each other (offices decide rights, rights decide what a tag shows),
 /// so a door that built its services eagerly would close a cycle the container refuses.
 /// </summary>
-internal sealed class LazyService<T> : Lazy<T>
+internal sealed class LazyService<T>(IServiceProvider services) : Lazy<T>(services.GetRequiredService<T>)
     where T : notnull
 {
-    public LazyService(IServiceProvider services)
-        : base(services.GetRequiredService<T>)
-    {
-    }
 }

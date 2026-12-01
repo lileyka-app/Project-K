@@ -5,16 +5,9 @@ using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Security;
 
-public sealed class CurrentUserContextService : ICurrentUserContext
+public sealed class CurrentUserContextService(IHttpContextAccessor httpContextAccessor) : ICurrentUserContext
 {
-    private readonly IHttpContextAccessor _httpContextAccessor;
-
-    public CurrentUserContextService(IHttpContextAccessor httpContextAccessor)
-    {
-        _httpContextAccessor = httpContextAccessor;
-    }
-
-    private ClaimsPrincipal? Principal => _httpContextAccessor.HttpContext?.User;
+    private ClaimsPrincipal? Principal => httpContextAccessor.HttpContext?.User;
 
     public bool IsAuthenticated => Principal?.Identity?.IsAuthenticated ?? false;
 

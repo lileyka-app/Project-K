@@ -10,17 +10,8 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// leading to their card. The member module does not know the kurin, so the kurin reads its own people
 /// and asks for their waiting ступені in one call. Nobody is shown their own: they cannot confirm it.
 /// </summary>
-internal sealed class PlastLevelDutyService
+internal sealed class PlastLevelDutyService(IMembershipService memberships, IMemberModule members)
 {
-    private readonly IMembershipService _memberships;
-    private readonly IMemberModule _members;
-
-    public PlastLevelDutyService(IMembershipService memberships, IMemberModule members)
-    {
-        _memberships = memberships;
-        _members = members;
-    }
-
     public async Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default)
     {
         if (!viewer.Rights.WholeKurin(ResourceType.Member, ResourceAction.Update))
@@ -28,7 +19,7 @@ internal sealed class PlastLevelDutyService
             return [];
         }
 
-        var people = (await _memberships.GetMembersInKurinAsync(viewer.KurinKey, cancellationToken))
+        var people = (await memberships.GetMembersInKurinAsync(viewer.KurinKey, cancellationToken))
             .Where(person => person.MemberKey != viewer.Agenda.ViewerMemberKey
                 && (person.UserKey is null || person.UserKey != viewer.Agenda.ViewerUserKey))
             .GroupBy(person => person.MemberKey)
@@ -38,7 +29,7 @@ internal sealed class PlastLevelDutyService
             return [];
         }
 
-        var waiting = await _members.GetWaitingLevelsAsync(people.Keys.ToList(), cancellationToken);
+        var waiting = await members.GetWaitingLevelsAsync(people.Keys.ToList(), cancellationToken);
         return waiting
             .GroupBy(level => level.MemberKey)
             .Where(group => people.ContainsKey(group.Key))

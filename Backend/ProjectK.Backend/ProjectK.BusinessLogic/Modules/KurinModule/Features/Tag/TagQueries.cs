@@ -8,18 +8,13 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 /// <summary>The kurin's tag switches for its settings page. Gated as kurin settings.</summary>
 public sealed record GetKurinTagSettingsQuery(Guid KurinKey) : IRequest<ServiceResult<KurinTagSettingsDto>>;
 
-internal sealed class GetKurinTagSettingsQueryHandler : IRequestHandler<GetKurinTagSettingsQuery, ServiceResult<KurinTagSettingsDto>>
+internal sealed class GetKurinTagSettingsQueryHandler(
+    IKurinTagVisibilityService visibility)
+    : IRequestHandler<GetKurinTagSettingsQuery, ServiceResult<KurinTagSettingsDto>>
 {
-    private readonly IKurinTagVisibilityService _visibility;
-
-    public GetKurinTagSettingsQueryHandler(IKurinTagVisibilityService visibility)
-    {
-        _visibility = visibility;
-    }
-
     public async Task<ServiceResult<KurinTagSettingsDto>> Handle(GetKurinTagSettingsQuery request, CancellationToken cancellationToken)
     {
-        var settings = await _visibility.SettingsAsync(request.KurinKey, cancellationToken);
+        var settings = await visibility.SettingsAsync(request.KurinKey, cancellationToken);
         return settings is null
             ? KurinErrors.NotFound<KurinTagSettingsDto>()
             : new ServiceResult<KurinTagSettingsDto>(ResultType.Success,
@@ -33,20 +28,14 @@ internal sealed class GetKurinTagSettingsQueryHandler : IRequestHandler<GetKurin
 /// </summary>
 public sealed record GetKurinTagsQuery(Guid KurinKey) : IRequest<ServiceResult<KurinTagsDto>>;
 
-internal sealed class GetKurinTagsQueryHandler : IRequestHandler<GetKurinTagsQuery, ServiceResult<KurinTagsDto>>
+internal sealed class GetKurinTagsQueryHandler(
+    IUnitOfWork uow,
+    IKurinTagVisibilityService visibility)
+    : IRequestHandler<GetKurinTagsQuery, ServiceResult<KurinTagsDto>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinTagVisibilityService _visibility;
-
-    public GetKurinTagsQueryHandler(IUnitOfWork uow, IKurinTagVisibilityService visibility)
-    {
-        _uow = uow;
-        _visibility = visibility;
-    }
-
     public async Task<ServiceResult<KurinTagsDto>> Handle(GetKurinTagsQuery request, CancellationToken cancellationToken)
     {
-        var settings = await _visibility.SettingsAsync(request.KurinKey, cancellationToken);
+        var settings = await visibility.SettingsAsync(request.KurinKey, cancellationToken);
         if (settings is null)
         {
             return KurinErrors.NotFound<KurinTagsDto>();
@@ -58,13 +47,13 @@ internal sealed class GetKurinTagsQueryHandler : IRequestHandler<GetKurinTagsQue
                 new KurinTagsDto(false, false, KurinTagRules.MaxTagsPerMember, KurinTagRules.Palette, []));
         }
 
-        var canManage = await _visibility.CanManageAsync(request.KurinKey, cancellationToken);
-        var tags = await _uow.KurinTags.GetForKurinAsync(request.KurinKey, cancellationToken);
+        var canManage = await visibility.CanManageAsync(request.KurinKey, cancellationToken);
+        var tags = await uow.KurinTags.GetForKurinAsync(request.KurinKey, cancellationToken);
 
         IReadOnlyDictionary<Guid, int> counts = new Dictionary<Guid, int>();
         if (canManage)
         {
-            counts = (await _uow.KurinTags.GetAssignmentsAsync(request.KurinKey, cancellationToken))
+            counts = (await uow.KurinTags.GetAssignmentsAsync(request.KurinKey, cancellationToken))
                 .GroupBy(a => a.KurinTagKey)
                 .ToDictionary(g => g.Key, g => g.Count());
         }

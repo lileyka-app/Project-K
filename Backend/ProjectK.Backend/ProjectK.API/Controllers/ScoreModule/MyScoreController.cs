@@ -7,21 +7,14 @@ namespace ProjectK.API.Controllers.ScoreModule;
 [ApiController]
 [Route("api/me")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class MyScoreController : ControllerBase
+public class MyScoreController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MyScoreController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>Own points this пластовий рік, per kurin where the person is a youth in a гурток.</summary>
     [HttpGet("score")]
     [ProducesResponseType(typeof(IReadOnlyList<MyScoreDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetScore()
     {
-        var result = await _mediator.Send(new GetMyScoreQuery());
+        var result = await mediator.Send(new GetMyScoreQuery());
         return result.ToActionResult(this);
     }
 }

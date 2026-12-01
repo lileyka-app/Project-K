@@ -8,34 +8,20 @@ namespace ProjectK.Infrastructure.Persistence.Repositories.JournalModule;
 /// Tracks an entry on the request's <see cref="AppDbContext"/> — the same instance every unit of
 /// work of the request saves through — and leaves the saving to the handler.
 /// </summary>
-public sealed class KurinJournalEntryRepository : IKurinJournalEntryRepository
+public sealed class KurinJournalEntryRepository(AppDbContext context) : IKurinJournalEntryRepository
 {
-    private readonly AppDbContext _context;
-
-    public KurinJournalEntryRepository(AppDbContext context)
-    {
-        _context = context;
-    }
-
-    public void Add(KurinJournalEntry entry) => _context.KurinJournalEntries.Add(entry);
+    public void Add(KurinJournalEntry entry) => context.KurinJournalEntries.Add(entry);
 }
 
-public sealed class KurinJournalRepository : IKurinJournalRepository
+public sealed class KurinJournalRepository(AppDbContext context) : IKurinJournalRepository
 {
-    private readonly AppDbContext _context;
-
-    public KurinJournalRepository(AppDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task<IReadOnlyList<KurinJournalEntry>> ReadAsync(
         KurinJournalFilterModel filter,
         int skip,
         int take,
         CancellationToken cancellationToken = default)
     {
-        var query = _context.KurinJournalEntries
+        var query = context.KurinJournalEntries
             .AsNoTracking()
             .Where(entry => entry.KurinKey == filter.KurinKey);
 
@@ -91,7 +77,7 @@ public sealed class KurinJournalRepository : IKurinJournalRepository
         }
 
         var keys = subjectKeys.Distinct().ToList();
-        return await _context.KurinJournalEntries
+        return await context.KurinJournalEntries
             .AsNoTracking()
             .Where(entry => keys.Contains(entry.SubjectKey))
             .OrderBy(entry => entry.OccurredAtUtc)

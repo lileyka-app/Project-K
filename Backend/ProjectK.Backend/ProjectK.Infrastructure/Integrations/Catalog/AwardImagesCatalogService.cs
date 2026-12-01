@@ -9,23 +9,17 @@ namespace ProjectK.Infrastructure.Integrations.Catalog;
 /// Відзначення pictures, fetched from the catalogue once and kept. Their URLs carry a content hash,
 /// so a URL never changes what it points at and the cache needs no expiry.
 /// </summary>
-internal sealed class AwardImagesCatalogService : IAwardImagesCatalogService
+internal sealed class AwardImagesCatalogService(
+    CatalogService store,
+    IHttpClientFactory httpClients,
+    ILogger<AwardImagesCatalogService> logger)
+    : IAwardImagesCatalogService
 {
-    private readonly CatalogService _store;
-    private readonly IHttpClientFactory _httpClients;
-    private readonly ILogger<AwardImagesCatalogService> _logger;
     private readonly ConcurrentDictionary<string, CatalogImageModel> _cache = new();
-
-    public AwardImagesCatalogService(CatalogService store, IHttpClientFactory httpClients, ILogger<AwardImagesCatalogService> logger)
-    {
-        _store = store;
-        _httpClients = httpClients;
-        _logger = logger;
-    }
 
     public async Task<CatalogImageModel?> GetAwardImageAsync(int level, bool colored, CancellationToken cancellationToken = default)
     {
-        if (!_store.State.AwardImages.TryGetValue(level, out var images))
+        if (!store.State.AwardImages.TryGetValue(level, out var images))
         {
             return null;
         }
@@ -43,7 +37,7 @@ internal sealed class AwardImagesCatalogService : IAwardImagesCatalogService
 
         try
         {
-            using var response = await _httpClients.CreateClient(CatalogDownloadService.HttpClientName).GetAsync(url, cancellationToken);
+            using var response = await httpClients.CreateClient(CatalogDownloadService.HttpClientName).GetAsync(url, cancellationToken);
             response.EnsureSuccessStatusCode();
             var image = new CatalogImageModel(
                 await response.Content.ReadAsByteArrayAsync(cancellationToken),
@@ -52,7 +46,7 @@ internal sealed class AwardImagesCatalogService : IAwardImagesCatalogService
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            _logger.LogWarning(ex, "Could not fetch the award image {Url}.", url);
+            logger.LogWarning(ex, "Could not fetch the award image {Url}.", url);
             return null;
         }
     }

@@ -12,21 +12,14 @@ namespace ProjectK.API.Controllers.DuesModule;
 [ApiController]
 [Route("api/kurin/{kurinKey:guid}/dues")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class KurinDuesController : ControllerBase
+public class KurinDuesController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KurinDuesController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
     [ResourceAuthorize(ResourceType.KurinDues, ResourceAction.Read, "route:kurinKey")]
     [ProducesResponseType(typeof(KurinDuesDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(Guid kurinKey)
     {
-        var result = await _mediator.Send(new GetKurinDuesQuery(kurinKey));
+        var result = await mediator.Send(new GetKurinDuesQuery(kurinKey));
         return result.ToActionResult(this);
     }
 
@@ -36,7 +29,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<DuesGroupLinkDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetReadableGroups(Guid kurinKey)
     {
-        var result = await _mediator.Send(new GetReadableDuesGroupsQuery(kurinKey));
+        var result = await mediator.Send(new GetReadableDuesGroupsQuery(kurinKey));
         return result.ToActionResult(this);
     }
 
@@ -46,7 +39,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> SetRate(Guid kurinKey, [FromBody] SetKurinDuesRateRequest request)
     {
-        var result = await _mediator.Send(new SetKurinDuesRateCommand(kurinKey, request));
+        var result = await mediator.Send(new SetKurinDuesRateCommand(kurinKey, request));
         return result.ToActionResult(this);
     }
 
@@ -57,7 +50,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> SetSettings(Guid kurinKey, [FromBody] SetKurinDuesSettingsRequest request)
     {
-        var result = await _mediator.Send(new SetKurinDuesSettingsCommand(kurinKey, request.ChargeTiming));
+        var result = await mediator.Send(new SetKurinDuesSettingsCommand(kurinKey, request.ChargeTiming));
         return result.ToActionResult(this);
     }
 
@@ -67,7 +60,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetTransferReceived(Guid kurinKey, Guid entryKey, [FromBody] SetDuesTransferReceivedRequest request)
     {
-        var result = await _mediator.Send(new SetDuesTransferReceivedCommand(kurinKey, entryKey, request.IsReceived));
+        var result = await mediator.Send(new SetDuesTransferReceivedCommand(kurinKey, entryKey, request.IsReceived));
         return result.ToActionResult(this);
     }
 
@@ -77,7 +70,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateEntry(Guid kurinKey, [FromBody] UpsertDuesEntryRequest request)
     {
-        var result = await _mediator.Send(new CreateKurinDuesEntryCommand(kurinKey, request));
+        var result = await mediator.Send(new CreateKurinDuesEntryCommand(kurinKey, request));
         return result.ToActionResult(this);
     }
 
@@ -88,7 +81,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> UpdateEntry(Guid kurinKey, Guid entryKey, [FromBody] UpsertDuesEntryRequest request)
     {
-        var result = await _mediator.Send(new UpdateKurinDuesEntryCommand(kurinKey, entryKey, request));
+        var result = await mediator.Send(new UpdateKurinDuesEntryCommand(kurinKey, entryKey, request));
         return result.ToActionResult(this);
     }
 
@@ -99,7 +92,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> DeleteEntry(Guid kurinKey, Guid entryKey)
     {
-        var result = await _mediator.Send(new DeleteKurinDuesEntryCommand(kurinKey, entryKey));
+        var result = await mediator.Send(new DeleteKurinDuesEntryCommand(kurinKey, entryKey));
         return result.ToActionResult(this);
     }
 
@@ -109,7 +102,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetEntryVerified(Guid kurinKey, Guid entryKey, [FromBody] SetDuesEntryVerifiedRequest request)
     {
-        var result = await _mediator.Send(new SetKurinDuesEntryVerifiedCommand(kurinKey, entryKey, request.IsVerified));
+        var result = await mediator.Send(new SetKurinDuesEntryVerifiedCommand(kurinKey, entryKey, request.IsVerified));
         return result.ToActionResult(this);
     }
 
@@ -120,7 +113,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetConcession(Guid kurinKey, Guid membershipKey, [FromBody] SetDuesConcessionRequest request)
     {
-        var result = await _mediator.Send(new SetDuesConcessionCommand(kurinKey, membershipKey, request));
+        var result = await mediator.Send(new SetDuesConcessionCommand(kurinKey, membershipKey, request));
         return result.ToActionResult(this);
     }
 
@@ -133,7 +126,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> GrantConcession(Guid kurinKey, Guid membershipKey, [FromBody] GrantDuesConcessionRequest request)
     {
-        var result = await _mediator.Send(new GrantDuesConcessionCommand(kurinKey, membershipKey, request));
+        var result = await mediator.Send(new GrantDuesConcessionCommand(kurinKey, membershipKey, request));
         return result.ToActionResult(this);
     }
 
@@ -144,7 +137,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateConcessionGrant(Guid kurinKey, Guid grantKey, [FromBody] UpdateDuesConcessionGrantRequest request)
     {
-        var result = await _mediator.Send(new UpdateDuesConcessionGrantCommand(kurinKey, grantKey, request));
+        var result = await mediator.Send(new UpdateDuesConcessionGrantCommand(kurinKey, grantKey, request));
         return result.ToActionResult(this);
     }
 
@@ -154,7 +147,7 @@ public class KurinDuesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteConcessionGrant(Guid kurinKey, Guid grantKey)
     {
-        var result = await _mediator.Send(new DeleteDuesConcessionGrantCommand(kurinKey, grantKey));
+        var result = await mediator.Send(new DeleteDuesConcessionGrantCommand(kurinKey, grantKey));
         return result.ToActionResult(this);
     }
 }

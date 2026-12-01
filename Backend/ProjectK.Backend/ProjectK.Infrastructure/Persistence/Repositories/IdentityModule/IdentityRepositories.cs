@@ -4,13 +4,10 @@ using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
 
-public class AccountInvitationRepository : BaseEntityRepository<AccountInvitation>, IAccountInvitationRepository
+public class AccountInvitationRepository(
+    AppDbContext context)
+    : BaseEntityRepository<AccountInvitation>(context), IAccountInvitationRepository
 {
-
-    public AccountInvitationRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<AccountInvitation?> GetByTokenAsync(string token, CancellationToken cancellationToken = default)
     {
         return await Context.AccountInvitations.FirstOrDefaultAsync(e => e.Token == token && !e.IsRevoked && e.UsedAtUtc == null, cancellationToken);
@@ -31,20 +28,13 @@ public class AccountInvitationRepository : BaseEntityRepository<AccountInvitatio
 
 }
 
-public sealed class AppUserRepository : IAppUserRepository
+public sealed class AppUserRepository(AppDbContext context) : IAppUserRepository
 {
-    private readonly AppDbContext _context;
-
-    public AppUserRepository(AppDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task<IReadOnlyList<AppUser>> GetAllAsync(CancellationToken cancellationToken = default)
-        => await _context.Users.AsNoTracking().ToListAsync(cancellationToken);
+        => await context.Users.AsNoTracking().ToListAsync(cancellationToken);
 
     public Task<AppUser?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
-        => _context.Users.FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
+        => context.Users.FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
 
     public Task<int> CountActiveAsync(
         IReadOnlyCollection<Guid> userKeys,
@@ -56,14 +46,14 @@ public sealed class AppUserRepository : IAppUserRepository
         }
 
         var keys = userKeys.Distinct().ToList();
-        return _context.Users.CountAsync(
+        return context.Users.CountAsync(
             user => keys.Contains(user.Id) && user.OnboardingStatus == OnboardingStatus.Active,
             cancellationToken);
     }
 
     public async Task DetachFromKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var scoped = await _context.Users
+        var scoped = await context.Users
             .Where(user => user.ActiveKurinKey == kurinKey)
             .ToListAsync(cancellationToken);
 
@@ -74,19 +64,17 @@ public sealed class AppUserRepository : IAppUserRepository
     }
 
     public Task<Guid?> GetActiveKurinKeyAsync(Guid userKey, CancellationToken cancellationToken = default)
-        => _context.Users
+        => context.Users
             .AsNoTracking()
             .Where(user => user.Id == userKey)
             .Select(user => user.ActiveKurinKey)
             .FirstOrDefaultAsync(cancellationToken);
 }
 
-public class DismissedDutyRepository : BaseEntityRepository<DismissedDuty>, IDismissedDutyRepository
+public class DismissedDutyRepository(
+    AppDbContext context)
+    : BaseEntityRepository<DismissedDuty>(context), IDismissedDutyRepository
 {
-    public DismissedDutyRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<DismissedDuty>> GetForUserAsync(Guid userKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -99,13 +87,10 @@ public class DismissedDutyRepository : BaseEntityRepository<DismissedDuty>, IDis
             .ToListAsync(cancellationToken);
 }
 
-public class SystemSettingRepository : BaseEntityRepository<SystemSetting>, ISystemSettingRepository
+public class SystemSettingRepository(
+    AppDbContext context)
+    : BaseEntityRepository<SystemSetting>(context), ISystemSettingRepository
 {
-
-    public SystemSettingRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override Task<bool> ExistsAsync(Guid entityKey, CancellationToken cancellationToken = default)
     {
         throw new NotSupportedException("SystemSetting uses a string key, not a Guid.");
@@ -126,13 +111,10 @@ public class SystemSettingRepository : BaseEntityRepository<SystemSetting>, ISys
 
 }
 
-public class UserTileLayoutRepository : BaseEntityRepository<UserTileLayout>, IUserTileLayoutRepository
+public class UserTileLayoutRepository(
+    AppDbContext context)
+    : BaseEntityRepository<UserTileLayout>(context), IUserTileLayoutRepository
 {
-
-    public UserTileLayoutRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override async Task<bool> ExistsAsync(Guid entityKey, CancellationToken cancellationToken = default)
     {
         return await Context.UserTileLayouts
@@ -162,13 +144,10 @@ public class UserTileLayoutRepository : BaseEntityRepository<UserTileLayout>, IU
 
 }
 
-public class WaitlistRepository : BaseEntityRepository<WaitlistEntry>, IWaitlistRepository
+public class WaitlistRepository(
+    AppDbContext context)
+    : BaseEntityRepository<WaitlistEntry>(context), IWaitlistRepository
 {
-
-    public WaitlistRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<WaitlistEntry?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         return await Context.WaitlistEntries.FirstOrDefaultAsync(e => e.Email == email, cancellationToken);

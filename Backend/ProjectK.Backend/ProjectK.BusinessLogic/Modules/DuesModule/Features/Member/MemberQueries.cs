@@ -16,47 +16,30 @@ public sealed record GetMemberDuesQuery(Guid MemberKey) : IRequest<ServiceResult
 /// A person's вкладка in the kurin the caller acts in. The person may hold several accounts here —
 /// one per гурток they were charged in — and the card adds them up.
 /// </summary>
-internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQuery, ServiceResult<MemberDuesDto>>
+internal sealed class GetMemberDuesQueryHandler(
+    DuesReadService reads,
+    IUnitOfWork unitOfWork,
+    IKurinModule memberships,
+    IMemberModule members,
+    IIdentityModule resourceAccess,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    IKraiModule krai)
+    : IRequestHandler<GetMemberDuesQuery, ServiceResult<MemberDuesDto>>
 {
     private const int RecentEntries = 8;
-    private readonly DuesReadService _reads;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinModule _kurin;
-    private readonly IMemberModule _members;
-    private readonly IIdentityModule _identity;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly IKraiModule _krai;
-
-    public GetMemberDuesQueryHandler(
-        DuesReadService reads,
-        IUnitOfWork unitOfWork,
-        IKurinModule memberships,
-        IMemberModule members,
-        IIdentityModule resourceAccess,
-        ICurrentUserContext currentUser,
-        TimeProvider time,
-        IKraiModule krai)
-    {
-        _reads = reads;
-        _unitOfWork = unitOfWork;
-        _kurin = memberships;
-        _members = members;
-        _identity = resourceAccess;
-        _currentUser = currentUser;
-        _time = time;
-        _krai = krai;
-    }
+    private readonly IKurinModule _kurin = memberships;
+    private readonly IKraiModule _krai = krai;
 
     public async Task<ServiceResult<MemberDuesDto>> Handle(GetMemberDuesQuery request, CancellationToken cancellationToken)
     {
-        if (_currentUser.KurinKey is not { } kurinKey)
+        if (currentUser.KurinKey is not { } kurinKey)
         {
             return DuesErrors.Refused<MemberDuesDto>();
         }
 
         var krai = (await _krai.GetForKurinAsync(kurinKey, cancellationToken)).ToDuesKrai();
-        var current = krai.QuarterOf(_time.GetUtcNow());
+        var current = krai.QuarterOf(time.GetUtcNow());
         var everywhere = await _kurin.GetForMemberAsync(request.MemberKey, cancellationToken);
         var elsewhere = await ElsewhereAsync(request.MemberKey, kurinKey, everywhere, cancellationToken);
         var memberships = everywhere
@@ -67,9 +50,9 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
             return new ServiceResult<MemberDuesDto>(ResultType.Success, NoAccount(kurinKey, krai, current, elsewhere));
         }
 
-        var ledger = await _reads.OpenAsync(kurinKey, cancellationToken);
-        var entries = await _unitOfWork.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
-        var groupNames = (await _unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
+        var ledger = await reads.OpenAsync(kurinKey, cancellationToken);
+        var entries = await unitOfWork.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken);
+        var groupNames = (await unitOfWork.Groups.GetAllAsync(kurinKey, cancellationToken))
             .ToDictionary(g => g.GroupKey, g => g.Name);
 
         var mine = memberships.Select(m => m.MembershipKey).ToHashSet();
@@ -88,9 +71,9 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
             ? ledger.AmountFor(standing.MembershipKey, currentGroup, current, ledger.RateTagOf(standing.MembershipKey, current))
             : null;
 
-        var names = await _reads.NamesAsync(kurinKey, cancellationToken);
+        var names = await reads.NamesAsync(kurinKey, cancellationToken);
         var canOpenGroup = currentGroup is { } groupKey
-            && (await _identity.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, groupKey, cancellationToken)).IsAllowed;
+            && (await resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, groupKey, cancellationToken)).IsAllowed;
 
         return new ServiceResult<MemberDuesDto>(ResultType.Success, new MemberDuesDto
         {
@@ -151,17 +134,17 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
     {
         var others = everywhere.Where(m => m.IsCurrent && m.KurinKey != kurinKey).ToList();
         if (others.Count == 0
-            || _currentUser.UserId is not { } caller
-            || await _members.FindAccountKeyAsync(memberKey, cancellationToken) != caller)
+            || currentUser.UserId is not { } caller
+            || await members.FindAccountKeyAsync(memberKey, cancellationToken) != caller)
         {
             return [];
         }
 
-        var levels = await _members.GetLevelsAsync(memberKey, cancellationToken);
+        var levels = await members.GetLevelsAsync(memberKey, cancellationToken);
         var result = new List<MemberDuesElsewhereDto>();
         foreach (var kurin in others.GroupBy(m => m.KurinKey))
         {
-            var ledger = await _reads.OpenAsync(kurin.Key, cancellationToken);
+            var ledger = await reads.OpenAsync(kurin.Key, cancellationToken);
             // Every stretch in that kurin, closed ones too: a debt from before a move is still owed there.
             var mine = everywhere.Where(m => m.KurinKey == kurin.Key).Select(m => m.MembershipKey).ToHashSet();
             var accounts = ledger.Accounts().Where(a => mine.Contains(a.MembershipKey)).ToList();
@@ -219,22 +202,16 @@ internal sealed class GetMemberDuesQueryHandler : IRequestHandler<GetMemberDuesQ
 /// </summary>
 public sealed record GetMyDuesQuery : IRequest<ServiceResult<IReadOnlyList<MyDuesDto>>>;
 
-internal sealed class GetMyDuesQueryHandler : IRequestHandler<GetMyDuesQuery, ServiceResult<IReadOnlyList<MyDuesDto>>>
+internal sealed class GetMyDuesQueryHandler(
+    ICurrentMember me,
+    DuesReadService reads,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    IKraiModule krai)
+    : IRequestHandler<GetMyDuesQuery, ServiceResult<IReadOnlyList<MyDuesDto>>>
 {
-    private readonly ICurrentMember _me;
-    private readonly DuesReadService _reads;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly IKraiModule _krai;
-
-    public GetMyDuesQueryHandler(ICurrentMember me, DuesReadService reads, ICurrentUserContext currentUser, TimeProvider time, IKraiModule krai)
-    {
-        _me = me;
-        _reads = reads;
-        _currentUser = currentUser;
-        _time = time;
-        _krai = krai;
-    }
+    private readonly ICurrentMember _me = me;
+    private readonly IKraiModule _krai = krai;
 
     public async Task<ServiceResult<IReadOnlyList<MyDuesDto>>> Handle(GetMyDuesQuery request, CancellationToken cancellationToken)
     {
@@ -249,8 +226,8 @@ internal sealed class GetMyDuesQueryHandler : IRequestHandler<GetMyDuesQuery, Se
         foreach (var membership in me.Memberships)
         {
             var krai = (await _krai.GetForKurinAsync(membership.KurinKey, cancellationToken)).ToDuesKrai();
-            var quarter = krai.QuarterOf(_time.GetUtcNow());
-            var ledger = await _reads.OpenAsync(membership.KurinKey, cancellationToken);
+            var quarter = krai.QuarterOf(time.GetUtcNow());
+            var ledger = await reads.OpenAsync(membership.KurinKey, cancellationToken);
             var accounts = ledger.Accounts().Where(a => a.MembershipKey == membership.MembershipKey).ToList();
             if (accounts.Count == 0)
             {
@@ -265,7 +242,7 @@ internal sealed class GetMyDuesQueryHandler : IRequestHandler<GetMyDuesQuery, Se
 
             rows.Add(new MyDuesDto
             {
-                Kurin = MyKurinRefDto.Of(membership, _currentUser.KurinKey),
+                Kurin = MyKurinRefDto.Of(membership, currentUser.KurinKey),
                 GroupName = membership.GroupName,
                 Currency = krai.Currency,
                 NumberLocale = krai.NumberLocale,

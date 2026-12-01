@@ -24,21 +24,15 @@ internal interface IReauthenticationService
 /// <see cref="ILoginThrottleService"/> like a sign-in's, so a session left open is no way around the
 /// pause; a code is the authenticator's or a recovery code, as on <c>mfa/login-verify</c>.
 /// </summary>
-internal sealed class ReauthenticationService : IReauthenticationService
+internal sealed class ReauthenticationService(
+    UserManager<AppUser> userManager,
+    ILoginThrottleService throttle)
+    : IReauthenticationService
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly ILoginThrottleService _throttle;
-
-    public ReauthenticationService(UserManager<AppUser> userManager, ILoginThrottleService throttle)
-    {
-        _userManager = userManager;
-        _throttle = throttle;
-    }
-
     public async Task<ReauthenticationModel> VerifyAsync(Guid userKey, string? password, string? code, CancellationToken cancellationToken = default)
     {
         var method = string.IsNullOrWhiteSpace(code) ? ReauthenticationMethod.Password : ReauthenticationMethod.Code;
-        var user = await _userManager.FindByIdAsync(userKey.ToString());
+        var user = await userManager.FindByIdAsync(userKey.ToString());
         if (user is null)
         {
             return new ReauthenticationModel(ReauthenticationOutcome.Wrong, method);
@@ -46,7 +40,7 @@ internal sealed class ReauthenticationService : IReauthenticationService
 
         // Codes count towards the same pause: six digits are guessed faster than a password.
         var email = user.Email ?? user.Id.ToString();
-        if (_throttle.IsPaused(email))
+        if (throttle.IsPaused(email))
         {
             return new ReauthenticationModel(ReauthenticationOutcome.Paused, method);
         }
@@ -56,21 +50,21 @@ internal sealed class ReauthenticationService : IReauthenticationService
             : await VerifyCodeAsync(user, code!);
         if (result.Outcome == ReauthenticationOutcome.Wrong)
         {
-            _throttle.RecordFailure(email);
+            throttle.RecordFailure(email);
         }
         else if (result.Succeeded && method == ReauthenticationMethod.Password)
         {
-            _throttle.Reset(email);
+            throttle.Reset(email);
         }
 
         return result;
     }
 
     public async Task<string?> GetSecurityStampAsync(Guid userKey, CancellationToken cancellationToken = default) =>
-        (await _userManager.FindByIdAsync(userKey.ToString()))?.SecurityStamp;
+        (await userManager.FindByIdAsync(userKey.ToString()))?.SecurityStamp;
 
     private async Task<ReauthenticationModel> VerifyPasswordAsync(AppUser user, string? password) =>
-        string.IsNullOrEmpty(password) || !await _userManager.CheckPasswordAsync(user, password)
+        string.IsNullOrEmpty(password) || !await userManager.CheckPasswordAsync(user, password)
             ? new ReauthenticationModel(ReauthenticationOutcome.Wrong, ReauthenticationMethod.Password)
             : new ReauthenticationModel(ReauthenticationOutcome.Verified, ReauthenticationMethod.Password, user.SecurityStamp ?? string.Empty, NameOf(user));
 
@@ -82,8 +76,8 @@ internal sealed class ReauthenticationService : IReauthenticationService
         }
 
         var verificationCode = code.Replace(" ", string.Empty).Replace("-", string.Empty);
-        var valid = await _userManager.VerifyTwoFactorTokenAsync(user, _userManager.Options.Tokens.AuthenticatorTokenProvider, verificationCode)
-                    || (await _userManager.RedeemTwoFactorRecoveryCodeAsync(user, code.Trim())).Succeeded;
+        var valid = await userManager.VerifyTwoFactorTokenAsync(user, userManager.Options.Tokens.AuthenticatorTokenProvider, verificationCode)
+                    || (await userManager.RedeemTwoFactorRecoveryCodeAsync(user, code.Trim())).Succeeded;
 
         return valid
             ? new ReauthenticationModel(ReauthenticationOutcome.Verified, ReauthenticationMethod.Code, user.SecurityStamp ?? string.Empty, NameOf(user))

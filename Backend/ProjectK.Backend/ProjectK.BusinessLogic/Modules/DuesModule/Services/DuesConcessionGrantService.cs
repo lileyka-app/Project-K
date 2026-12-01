@@ -3,24 +3,16 @@ using ProjectK.Common.Entities.DuesModule;
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 
 /// <summary>The checks every change to a granted пільга makes before it touches the grant.</summary>
-internal sealed class DuesConcessionGrantService
+internal sealed class DuesConcessionGrantService(
+    IUnitOfWork unitOfWork,
+    DuesAccessService access,
+    IKurinModule memberships)
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly DuesAccessService _access;
-    private readonly IKurinModule _kurin;
-
-    public DuesConcessionGrantService(IUnitOfWork unitOfWork, DuesAccessService access, IKurinModule memberships)
-    {
-        _unitOfWork = unitOfWork;
-        _access = access;
-        _kurin = memberships;
-    }
-
     /// <summary>Whether the person already holds this пільга in any of the quarters from..to, leaving out one grant.</summary>
     public async Task<bool> OverlapsAsync(
         Guid kurinKey, Guid membershipKey, string concessionKey, int from, int? to, Guid? except, CancellationToken cancellationToken)
     {
-        return (await _unitOfWork.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken))
+        return (await unitOfWork.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken))
             .Any(g => g.MembershipKey == membershipKey
                 && g.ConcessionKey == concessionKey
                 && g.DuesConcessionGrantKey != except
@@ -34,16 +26,16 @@ internal sealed class DuesConcessionGrantService
         Guid grantKey,
         CancellationToken cancellationToken)
     {
-        var (group, failure) = await _access.OpenCashBoxAsync<Unit>(boxKey, cancellationToken);
+        var (group, failure) = await access.OpenCashBoxAsync<Unit>(boxKey, cancellationToken);
         if (group is null)
         {
             return (null, failure);
         }
 
-        var grant = await _unitOfWork.DuesConcessionGrants.GetForUpdateAsync(grantKey, cancellationToken);
+        var grant = await unitOfWork.DuesConcessionGrants.GetForUpdateAsync(grantKey, cancellationToken);
         var membership = grant is null || grant.KurinKey != group.KurinKey
             ? null
-            : (await _kurin.GetInKurinAsync(group.KurinKey, cancellationToken)).FirstOrDefault(m => m.MembershipKey == grant.MembershipKey);
+            : (await memberships.GetInKurinAsync(group.KurinKey, cancellationToken)).FirstOrDefault(m => m.MembershipKey == grant.MembershipKey);
         if (grant is null || membership is null || membership.GroupKey != group.GroupKey)
         {
             return (null, ServiceResult<Unit>.Failure(ResultType.NotFound, DuesErrors.GrantNotFound, "There is no such пільга in this гурток."));

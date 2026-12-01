@@ -10,46 +10,29 @@ using ProjectK.Common.Rules.MemberModule;
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 
 /// <summary>Opens a kurin's <see cref="KurinScoreModel"/>: the one place that knows what a read needs.</summary>
-internal sealed class KurinScoreService
+internal sealed class KurinScoreService(
+    IUnitOfWork score,
+    IAgendaModule agenda,
+    IKurinModule kurins,
+    IMemberModule members,
+    IScoreFactService facts,
+    TimeProvider time)
 {
-    private readonly IUnitOfWork _score;
-    private readonly IAgendaModule _agenda;
-    private readonly IKurinModule _kurin;
-    private readonly IMemberModule _members;
-    private readonly IScoreFactService _facts;
-    private readonly TimeProvider _time;
-
-    public KurinScoreService(
-        IUnitOfWork score,
-        IAgendaModule agenda,
-        IKurinModule kurins,
-        IMemberModule members,
-        IScoreFactService facts,
-        TimeProvider time)
-    {
-        _score = score;
-        _agenda = agenda;
-        _kurin = kurins;
-        _members = members;
-        _facts = facts;
-        _time = time;
-    }
-
     public async Task<KurinScoreModel> OpenAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime);
-        var settings = await _score.KurinScoreSettings.GetForKurinAsync(kurinKey, cancellationToken);
-        var rules = await _score.ScoreRules.GetForKurinAsync(kurinKey, cancellationToken);
-        var rates = await _score.ScoreAttendanceRates.GetForKurinAsync(kurinKey, cancellationToken);
-        var items = await _score.ScoreItems.GetForKurinAsync(kurinKey, cancellationToken);
-        var stages = await _score.ScoreStages.GetForKurinAsync(kurinKey, cancellationToken);
-        var moves = await _score.ScoreGroupMoves.GetForKurinAsync(kurinKey, cancellationToken);
-        var attendances = await _score.ScoreAttendances.GetForKurinAsync(kurinKey, cancellationToken);
-        var entries = await _score.ScoreEntries.GetForKurinAsync(kurinKey, cancellationToken);
-        var kurinFacts = await _facts.ForKurinAsync(kurinKey, cancellationToken);
+        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+        var settings = await score.KurinScoreSettings.GetForKurinAsync(kurinKey, cancellationToken);
+        var rules = await score.ScoreRules.GetForKurinAsync(kurinKey, cancellationToken);
+        var rates = await score.ScoreAttendanceRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var items = await score.ScoreItems.GetForKurinAsync(kurinKey, cancellationToken);
+        var stages = await score.ScoreStages.GetForKurinAsync(kurinKey, cancellationToken);
+        var moves = await score.ScoreGroupMoves.GetForKurinAsync(kurinKey, cancellationToken);
+        var attendances = await score.ScoreAttendances.GetForKurinAsync(kurinKey, cancellationToken);
+        var entries = await score.ScoreEntries.GetForKurinAsync(kurinKey, cancellationToken);
+        var kurinFacts = await facts.ForKurinAsync(kurinKey, cancellationToken);
 
-        var inKurin = (await _kurin.GetInKurinAsync(kurinKey, cancellationToken)).ToDictionary(m => m.MembershipKey);
-        var current = (await _kurin.GetMembersInKurinAsync(kurinKey, cancellationToken)).Select(p => p.Person).ToList();
+        var inKurin = (await kurins.GetInKurinAsync(kurinKey, cancellationToken)).ToDictionary(m => m.MembershipKey);
+        var current = (await kurins.GetMembersInKurinAsync(kurinKey, cancellationToken)).Select(p => p.Person).ToList();
 
         // The kurin's people are those who stand in it now, but a youth who left still has a row in
         // their гурток's table below; read them by key, or that row is named «—».
@@ -57,13 +40,13 @@ internal sealed class KurinScoreService
         var leftKeys = inKurin.Values.Select(m => m.MemberKey).Where(key => !currentKeys.Contains(key)).Distinct().ToList();
         var left = leftKeys.Count == 0
             ? []
-            : await _members.GetByKeysAsync(leftKeys, cancellationToken) ?? [];
+            : await members.GetByKeysAsync(leftKeys, cancellationToken) ?? [];
         var people = current.Concat(left).GroupBy(p => p.MemberKey).Select(g => g.First()).ToList();
-        var groupNames = await _kurin.GetGroupNamesAsync(kurinKey, cancellationToken);
+        var groupNames = await kurins.GetGroupNamesAsync(kurinKey, cancellationToken);
 
         // The ledger prices a mark by its event's group, so every marked event's group is read at once.
         var eventKeys = attendances.Select(a => a.AgendaItemKey).Distinct().ToList();
-        var eventCategories = await _agenda.GetCategoryKeysAsync(eventKeys, cancellationToken);
+        var eventCategories = await agenda.GetCategoryKeysAsync(eventKeys, cancellationToken);
 
         var youths = inKurin.Values
             .Where(m => m.Kind == MembershipKind.Youth)
@@ -94,13 +77,13 @@ internal sealed class KurinScoreService
 
     public async Task<ScoreAttendanceModel> OpenAttendanceAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var rates = await _score.ScoreAttendanceRates.GetForKurinAsync(kurinKey, cancellationToken);
-        var attendances = await _score.ScoreAttendances.GetForKurinAsync(kurinKey, cancellationToken);
-        var notHeld = await _score.ScoreNotHeldOccurrences.GetForKurinAsync(kurinKey, cancellationToken);
+        var rates = await score.ScoreAttendanceRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var attendances = await score.ScoreAttendances.GetForKurinAsync(kurinKey, cancellationToken);
+        var notHeld = await score.ScoreNotHeldOccurrences.GetForKurinAsync(kurinKey, cancellationToken);
         return new ScoreAttendanceModel(rates, attendances, notHeld);
     }
 
     /// <summary>Whether one occurrence was said not to have taken place, and by whom; null when it was not.</summary>
     public Task<ScoreNotHeldOccurrence?> NotHeldAsync(Guid agendaItemKey, DateTime occurrenceStartUtc, CancellationToken cancellationToken) =>
-        _score.ScoreNotHeldOccurrences.FindAsync(agendaItemKey, occurrenceStartUtc, cancellationToken);
+        score.ScoreNotHeldOccurrences.FindAsync(agendaItemKey, occurrenceStartUtc, cancellationToken);
 }

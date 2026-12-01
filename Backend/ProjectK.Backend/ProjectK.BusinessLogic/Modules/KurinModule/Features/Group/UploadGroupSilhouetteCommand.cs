@@ -19,28 +19,16 @@ public sealed class UploadGroupSilhouetteCommand : IRequest<ServiceResult<GroupD
     }
 }
 
-internal sealed class UploadGroupSilhouetteCommandHandler : IRequestHandler<UploadGroupSilhouetteCommand, ServiceResult<GroupDto>>
+internal sealed class UploadGroupSilhouetteCommandHandler(
+    IUnitOfWork unitOfWork,
+    IPhotoService photoService,
+    IBlobReadLinkService links,
+    IBackendCacheService cache)
+    : IRequestHandler<UploadGroupSilhouetteCommand, ServiceResult<GroupDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IPhotoService _photoService;
-    private readonly IBlobReadLinkService _links;
-    private readonly IBackendCacheService _cache;
-
-    public UploadGroupSilhouetteCommandHandler(
-        IUnitOfWork unitOfWork,
-        IPhotoService photoService,
-        IBlobReadLinkService links,
-        IBackendCacheService cache)
-    {
-        _unitOfWork = unitOfWork;
-        _photoService = photoService;
-        _links = links;
-        _cache = cache;
-    }
-
     public async Task<ServiceResult<GroupDto>> Handle(UploadGroupSilhouetteCommand request, CancellationToken cancellationToken)
     {
-        var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
+        var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
         if (group == null)
         {
             return KurinErrors.GroupMissing<GroupDto>();
@@ -51,7 +39,7 @@ internal sealed class UploadGroupSilhouetteCommandHandler : IRequestHandler<Uplo
 
         try
         {
-            upload = await _photoService.UploadPhotoAsync(
+            upload = await photoService.UploadPhotoAsync(
                 request.BlobContent,
                 request.BlobFileName,
                 BlobUploadContextModel.GroupSilhouette,
@@ -66,21 +54,21 @@ internal sealed class UploadGroupSilhouetteCommandHandler : IRequestHandler<Uplo
         }
 
         group.SilhouetteBlobName = upload.BlobName;
-        _unitOfWork.Groups.Update(group, cancellationToken);
+        unitOfWork.Groups.Update(group, cancellationToken);
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            await _photoService.DeletePhotoAsync(upload.BlobName, cancellationToken);
+            await photoService.DeletePhotoAsync(upload.BlobName, cancellationToken);
             return ServiceResult<GroupDto>.Failure(ResultType.InternalServerError, KurinErrors.GroupSaveFailed, "The group was not saved.");
         }
 
         if (!string.IsNullOrWhiteSpace(oldBlobName) && oldBlobName != upload.BlobName)
         {
-            await _photoService.DeletePhotoAsync(oldBlobName, cancellationToken);
+            await photoService.DeletePhotoAsync(oldBlobName, cancellationToken);
         }
 
-        _cache.Invalidate(BackendCacheRules.GroupReads);
-        return new ServiceResult<GroupDto>(ResultType.Success, group.ToDto(_links));
+        cache.Invalidate(BackendCacheRules.GroupReads);
+        return new ServiceResult<GroupDto>(ResultType.Success, group.ToDto(links));
     }
 }

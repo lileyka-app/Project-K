@@ -6,13 +6,10 @@ using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
 
-public class AgendaCategoryRepository : BaseEntityRepository<AgendaCategory>, IAgendaCategoryRepository
+public class AgendaCategoryRepository(
+    AppDbContext context)
+    : BaseEntityRepository<AgendaCategory>(context), IAgendaCategoryRepository
 {
-
-    public AgendaCategoryRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<AgendaCategory>> GetForKurinAsync(Guid kurinKey, bool includeArchived, CancellationToken cancellationToken = default)
     {
         var query = Context.AgendaCategories.Where(c => c.KurinKey == kurinKey);
@@ -28,13 +25,10 @@ public class AgendaCategoryRepository : BaseEntityRepository<AgendaCategory>, IA
     }
 }
 
-public class AgendaItemRepository : BaseEntityRepository<AgendaItem>, IAgendaItemRepository
+public class AgendaItemRepository(
+    AppDbContext context)
+    : BaseEntityRepository<AgendaItem>(context), IAgendaItemRepository
 {
-
-    public AgendaItemRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<AgendaItem?> GetByKeyWithAssignmentsAsync(Guid agendaItemKey, CancellationToken token = default)
     {
         return await Context.AgendaItems
@@ -159,13 +153,10 @@ public class AgendaItemRepository : BaseEntityRepository<AgendaItem>, IAgendaIte
     }
 }
 
-public class AgendaResponseRepository : BaseEntityRepository<AgendaResponse>, IAgendaResponseRepository
+public class AgendaResponseRepository(
+    AppDbContext context)
+    : BaseEntityRepository<AgendaResponse>(context), IAgendaResponseRepository
 {
-
-    public AgendaResponseRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override async Task<AgendaResponse?> GetByKeyAsync(Guid entityKey, CancellationToken cancellationToken = default) =>
         await Context.AgendaResponses.FirstOrDefaultAsync(r => r.AgendaResponseKey == entityKey, cancellationToken);
 

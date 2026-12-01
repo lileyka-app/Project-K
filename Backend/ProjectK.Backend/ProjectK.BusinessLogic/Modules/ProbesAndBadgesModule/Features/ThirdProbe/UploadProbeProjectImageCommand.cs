@@ -17,32 +17,17 @@ public sealed record UploadProbeProjectImageCommand(
     byte[] Content,
     string FileName) : IRequest<ServiceResult<ProbeProjectImageDto>>, ITransactionalRequest;
 
-internal sealed class UploadProbeProjectImageCommandHandler
+internal sealed class UploadProbeProjectImageCommandHandler(
+    IUnitOfWork unitOfWork,
+    IPhotoService photos,
+    IBlobReadLinkService links,
+    ProbeProjectWriteService writes)
     : IRequestHandler<UploadProbeProjectImageCommand, ServiceResult<ProbeProjectImageDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccessService _access;
-    private readonly IPhotoService _photos;
-    private readonly IBlobReadLinkService _links;
-    private readonly ProbeProjectWriteService _writes;
-
-    public UploadProbeProjectImageCommandHandler(
-        IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccessService access,
-        IPhotoService photos,
-        IBlobReadLinkService links, ProbeProjectWriteService writes)
-    {
-        _unitOfWork = unitOfWork;
-        _access = access;
-        _photos = photos;
-        _links = links;
-        _writes = writes;
-    }
-
     public async Task<ServiceResult<ProbeProjectImageDto>> Handle(UploadProbeProjectImageCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await _writes.RefuseAsync<ProbeProjectImageDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await writes.RefuseAsync<ProbeProjectImageDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }
@@ -53,8 +38,8 @@ internal sealed class UploadProbeProjectImageCommandHandler
                 ResultType.BadRequest, ProbesAndBadgesErrors.ImageTooLarge, "Image file must be 1 MB or smaller.");
         }
 
-        await _unitOfWork.ProbeProjects.LockAsync(request.MemberKey, probeId, cancellationToken);
-        var project = await _unitOfWork.ProbeProjects.GetWithImagesAsync(request.ProjectKey, cancellationToken);
+        await unitOfWork.ProbeProjects.LockAsync(request.MemberKey, probeId, cancellationToken);
+        var project = await unitOfWork.ProbeProjects.GetWithImagesAsync(request.ProjectKey, cancellationToken);
         if (project is null || project.MemberKey != request.MemberKey || project.ProbeId != probeId)
         {
             return ServiceResult<ProbeProjectImageDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
@@ -68,7 +53,7 @@ internal sealed class UploadProbeProjectImageCommandHandler
                 ResultType.BadRequest, ProbesAndBadgesErrors.TooManyImages, $"A project holds at most {ProbeProjectRules.MaxImagesPerProject} pictures.");
         }
 
-        var stored = await _unitOfWork.ProbeProjects.GetStoredBytesAsync(request.MemberKey, probeId, cancellationToken);
+        var stored = await unitOfWork.ProbeProjects.GetStoredBytesAsync(request.MemberKey, probeId, cancellationToken);
         if (stored >= ProbeProjectRules.MaxStoredBytes)
         {
             return StorageFull();
@@ -77,7 +62,7 @@ internal sealed class UploadProbeProjectImageCommandHandler
         PhotoUploadModel upload;
         try
         {
-            upload = await _photos.UploadPhotoAsync(
+            upload = await photos.UploadPhotoAsync(
                 request.Content, request.FileName, BlobUploadContextModel.ProbeProjectImage, cancellationToken);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
@@ -89,20 +74,20 @@ internal sealed class UploadProbeProjectImageCommandHandler
         // Counted as stored: the picture is re-encoded, and that, not the upload, is what is paid for.
         if (stored + upload.Bytes > ProbeProjectRules.MaxStoredBytes)
         {
-            await _photos.DeletePhotoAsync(upload.BlobName, cancellationToken);
+            await photos.DeletePhotoAsync(upload.BlobName, cancellationToken);
             return StorageFull();
         }
 
         var image = new ProbeProjectImage { ProbeProjectKey = project.ProbeProjectKey, BlobName = upload.BlobName, Bytes = upload.Bytes };
-        _unitOfWork.ProbeProjects.AddImage(image);
+        unitOfWork.ProbeProjects.AddImage(image);
 
-        if (await _unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
+        if (await unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
-            await _photos.DeletePhotoAsync(upload.BlobName, cancellationToken);
+            await photos.DeletePhotoAsync(upload.BlobName, cancellationToken);
             return ServiceResult<ProbeProjectImageDto>.Failure(ResultType.InternalServerError, ProbesAndBadgesErrors.NotSaved, "The third probe was not saved.");
         }
 
-        return new ServiceResult<ProbeProjectImageDto>(ResultType.Success, ThirdProbeMapping.ToDto(image, _links));
+        return new ServiceResult<ProbeProjectImageDto>(ResultType.Success, ThirdProbeMapping.ToDto(image, links));
     }
 
     private static ServiceResult<ProbeProjectImageDto> StorageFull() =>

@@ -9,55 +9,45 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 public sealed record UnmarkAttendanceCommand(Guid KurinKey, Guid AgendaItemKey, DateTime OccurrenceStartUtc, Guid MembershipKey)
     : IRequest<ServiceResult<Unit>>;
 
-internal sealed class UnmarkAttendanceCommandHandler : IRequestHandler<UnmarkAttendanceCommand, ServiceResult<Unit>>
+internal sealed class UnmarkAttendanceCommandHandler(
+    ScoreAccessService access,
+    IUnitOfWork score,
+    IKurinModule memberships,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    ScoreHistoryService trail)
+    : IRequestHandler<UnmarkAttendanceCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly IUnitOfWork _score;
-    private readonly IKurinModule _kurin;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly ScoreHistoryService _trail;
-
-    public UnmarkAttendanceCommandHandler(ScoreAccessService access, IUnitOfWork score, IKurinModule memberships, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
-    {
-        _access = access;
-        _score = score;
-        _kurin = memberships;
-        _currentUser = currentUser;
-        _time = time;
-        _trail = trail;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(UnmarkAttendanceCommand request, CancellationToken cancellationToken)
     {
-        if (_access.Refuse<Unit>(request.KurinKey) is { } refused)
+        if (access.Refuse<Unit>(request.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        var mark = await _score.ScoreAttendances.GetStandingAsync(
+        var mark = await score.ScoreAttendances.GetStandingAsync(
             request.MembershipKey, request.AgendaItemKey, DateTime.SpecifyKind(request.OccurrenceStartUtc, DateTimeKind.Utc), cancellationToken);
         if (mark is null || mark.KurinKey != request.KurinKey)
         {
             return ScoreErrors.NotFound<Unit>("Nobody is marked here.");
         }
 
-        var membership = (await _kurin.GetInKurinAsync(request.KurinKey, cancellationToken))
+        var membership = (await memberships.GetInKurinAsync(request.KurinKey, cancellationToken))
             .FirstOrDefault(m => m.MembershipKey == request.MembershipKey);
-        if (!await _access.MayScoreAsync(request.KurinKey, membership?.LeftAtUtc is null ? membership?.GroupKey : null, ResourceAction.Delete, cancellationToken))
+        if (!await access.MayScoreAsync(request.KurinKey, membership?.LeftAtUtc is null ? membership?.GroupKey : null, ResourceAction.Delete, cancellationToken))
         {
             return ScoreErrors.Refused<Unit>();
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         mark.RemovedAtUtc = now;
-        mark.RemovedByUserKey = _currentUser.UserId;
+        mark.RemovedByUserKey = currentUser.UserId;
         mark.UpdatedDate = now;
-        _score.ScoreAttendances.Update(mark, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreEntryRules.Attendance, mark.ScoreAttendanceKey, ScoreEntryRules.Deleted,
-            MarkAttendanceCommandHandler.Snapshot(mark), _currentUser.UserId, now);
+        score.ScoreAttendances.Update(mark, cancellationToken);
+        trail.Record(request.KurinKey, ScoreEntryRules.Attendance, mark.ScoreAttendanceKey, ScoreEntryRules.Deleted,
+            MarkAttendanceCommandHandler.Snapshot(mark), currentUser.UserId, now);
 
-        await _score.SaveChangesAsync(cancellationToken);
+        await score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 }

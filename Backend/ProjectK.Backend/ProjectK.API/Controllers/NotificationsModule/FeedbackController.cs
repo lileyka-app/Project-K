@@ -12,15 +12,8 @@ namespace ProjectK.API.Controllers.NotificationsModule;
 /// </summary>
 [ApiController]
 [Route("api/feedback")]
-public class FeedbackController : ControllerBase
+public class FeedbackController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public FeedbackController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Files a problem report. The browser's user agent is read from the request, not trusted from the body.
     /// </summary>
@@ -43,7 +36,7 @@ public class FeedbackController : ControllerBase
             Request.Headers.UserAgent.ToString(),
             request.ScreenshotUrls);
 
-        var response = await _mediator.Send(command, cancellationToken);
+        var response = await mediator.Send(command, cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -67,7 +60,7 @@ public class FeedbackController : ControllerBase
         }
 
         await using var content = file!.OpenReadStream();
-        var response = await _mediator.Send(new UploadFeedbackScreenshotCommand(content, file.FileName), cancellationToken);
+        var response = await mediator.Send(new UploadFeedbackScreenshotCommand(content, file.FileName), cancellationToken);
         if (response.Type != ResultType.Success || response.Data is null)
         {
             return response.ToActionResult(this);

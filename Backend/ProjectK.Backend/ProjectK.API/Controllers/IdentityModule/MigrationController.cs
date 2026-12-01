@@ -10,15 +10,8 @@ namespace ProjectK.API.Controllers.IdentityModule;
 [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
 [Route("api/auth/migration")]
 [ApiController]
-public class MigrationController : ControllerBase
+public class MigrationController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MigrationController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Reports what the legacy role migration would change, without changing anything.
     /// </summary>
@@ -27,7 +20,7 @@ public class MigrationController : ControllerBase
     public async Task<IActionResult> GetPreflightReport()
     {
         var query = new GetMigrationPreflightReportQuery();
-        var response = await _mediator.Send(query);
+        var response = await mediator.Send(query);
         return response.ToActionResult(this);
     }
 }

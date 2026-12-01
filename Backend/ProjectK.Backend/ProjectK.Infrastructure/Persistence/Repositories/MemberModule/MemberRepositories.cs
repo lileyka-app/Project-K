@@ -5,13 +5,10 @@ using ProjectK.Common.Models.MemberModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.MemberModule;
 
-public class MemberAwardRepository : BaseEntityRepository<MemberAward>, IMemberAwardRepository
+public class MemberAwardRepository(
+    AppDbContext context)
+    : BaseEntityRepository<MemberAward>(context), IMemberAwardRepository
 {
-
-    public MemberAwardRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override async Task<MemberAward?> GetByKeyAsync(Guid entityKey, CancellationToken cancellationToken = default)
     {
         return await Context.MemberAwards
@@ -45,12 +42,10 @@ public class MemberAwardRepository : BaseEntityRepository<MemberAward>, IMemberA
     }
 }
 
-public class MemberCardShareRepository : BaseEntityRepository<MemberCardShare>, IMemberCardShareRepository
+public class MemberCardShareRepository(
+    AppDbContext context)
+    : BaseEntityRepository<MemberCardShare>(context), IMemberCardShareRepository
 {
-    public MemberCardShareRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public Task<MemberCardShare?> GetForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => Set.FirstOrDefaultAsync(e => e.MemberKey == memberKey, cancellationToken);
 
@@ -58,12 +53,10 @@ public class MemberCardShareRepository : BaseEntityRepository<MemberCardShare>, 
         => Set.AsNoTracking().FirstOrDefaultAsync(e => e.LinkToken == linkToken, cancellationToken);
 }
 
-public class MemberLifeEntryRepository : BaseEntityRepository<MemberLifeEntry>, IMemberLifeEntryRepository
+public class MemberLifeEntryRepository(
+    AppDbContext context)
+    : BaseEntityRepository<MemberLifeEntry>(context), IMemberLifeEntryRepository
 {
-    public MemberLifeEntryRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<MemberLifeEntry>> GetForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -76,12 +69,9 @@ public class MemberLifeEntryRepository : BaseEntityRepository<MemberLifeEntry>, 
         => Set.FirstOrDefaultAsync(e => e.MemberKey == memberKey && e.MemberLifeEntryKey == entryKey, cancellationToken);
 }
 
-public class MemberRepository : BaseEntityRepository<Member>, IMemberRepository
+public class MemberRepository(AppDbContext context) : BaseEntityRepository<Member>(context), IMemberRepository
 {
     private readonly string memberMessage = "Member not found.";
-    public MemberRepository(AppDbContext context) : base(context)
-    {
-    }
 
     public override void Create(Member member, CancellationToken cancellationToken = default)
     {
@@ -244,13 +234,10 @@ public class MemberRepository : BaseEntityRepository<Member>, IMemberRepository
     #endregion
 }
 
-public class MemberWarningRepository : BaseEntityRepository<MemberWarning>, IMemberWarningRepository
+public class MemberWarningRepository(
+    AppDbContext context)
+    : BaseEntityRepository<MemberWarning>(context), IMemberWarningRepository
 {
-
-    public MemberWarningRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override async Task<MemberWarning?> GetByKeyAsync(Guid entityKey, CancellationToken cancellationToken = default)
     {
         return await Context.MemberWarnings

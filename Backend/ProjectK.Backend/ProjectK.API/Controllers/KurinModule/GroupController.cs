@@ -11,15 +11,8 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// </summary>
 [Route("api/group")]
 [ApiController]
-public class GroupController : ControllerBase
+public class GroupController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public GroupController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Returns one group.
     /// </summary>
@@ -31,7 +24,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> GetByKey(Guid groupKey)
     {
         var request = new GetGroupByKeyQuery(groupKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -46,7 +39,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> Exists(Guid groupKey)
     {
         var request = new ExistsGroupByKeyQuery(groupKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -61,7 +54,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> GetAll(Guid kurinKey)
     {
         var request = new GetGroupsQuery(kurinKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -84,7 +77,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateGroupRequest request)
     {
         var command = new UpsertGroupCommand(request.Name, request.KurinKey, request.Description);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 
@@ -101,7 +94,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> Update(Guid groupKey, [FromBody] UpdateGroupRequest request)
     {
         var command = new UpsertGroupCommand(groupKey, request.Name, request.Description);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 
@@ -120,7 +113,7 @@ public class GroupController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetProbeEditions(Guid groupKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetGroupProbeEditionsQuery(groupKey), cancellationToken);
+        var response = await mediator.Send(new GetGroupProbeEditionsQuery(groupKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -139,7 +132,7 @@ public class GroupController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SetProbeEdition(Guid groupKey, [FromBody] SetGroupProbeEditionRequest request)
     {
-        var response = await _mediator.Send(new SetGroupProbeEditionCommand(groupKey, request.Edition));
+        var response = await mediator.Send(new SetGroupProbeEditionCommand(groupKey, request.Edition));
         return response.ToActionResult(this);
     }
 
@@ -157,7 +150,7 @@ public class GroupController : ControllerBase
     public Task<IActionResult> UploadSilhouette(Guid groupKey, [FromForm] UploadImageRequest form, CancellationToken cancellationToken) =>
         this.SendImageAsync(
             form.File,
-            (bytes, fileName) => _mediator.Send(new UploadGroupSilhouetteCommand(groupKey, bytes, fileName), cancellationToken),
+            (bytes, fileName) => mediator.Send(new UploadGroupSilhouetteCommand(groupKey, bytes, fileName), cancellationToken),
             cancellationToken);
 
     /// <summary>
@@ -171,7 +164,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> DeleteSilhouette(Guid groupKey, CancellationToken cancellationToken)
     {
         var command = new DeleteGroupSilhouetteCommand(groupKey);
-        var response = await _mediator.Send(command, cancellationToken);
+        var response = await mediator.Send(command, cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -188,7 +181,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> Delete(Guid groupKey)
     {
         var command = new DeleteGroupCommand(groupKey);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 
@@ -202,7 +195,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> GetMentors(Guid groupKey)
     {
         var query = new GetGroupMentorsQuery(groupKey);
-        var response = await _mediator.Send(query);
+        var response = await mediator.Send(query);
         return response.ToActionResult(this);
     }
 
@@ -218,7 +211,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> GetKurinMentorAssignments(Guid kurinKey)
     {
         var query = new GetKurinMentorAssignmentsQuery(kurinKey);
-        var response = await _mediator.Send(query);
+        var response = await mediator.Send(query);
         return response.ToActionResult(this);
     }
 
@@ -232,7 +225,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> AssignMentor(Guid groupKey, Guid mentorUserKey)
     {
         var command = new AssignMentorCommand(mentorUserKey, groupKey);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 
@@ -246,7 +239,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> RevokeMentor(Guid groupKey, Guid mentorUserKey)
     {
         var command = new RevokeMentorCommand(mentorUserKey, groupKey);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 
@@ -262,7 +255,7 @@ public class GroupController : ControllerBase
     public async Task<IActionResult> GetKurinMentorCandidates(Guid kurinKey)
     {
         var request = new GetKurinMentorCandidatesQuery(kurinKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 }

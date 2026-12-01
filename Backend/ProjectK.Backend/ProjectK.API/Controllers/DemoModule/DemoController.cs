@@ -13,15 +13,8 @@ namespace ProjectK.API.Controllers.DemoModule;
 /// </summary>
 [ApiController]
 [Route("api/demo")]
-public class DemoController : ControllerBase
+public class DemoController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public DemoController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Signs the visitor into the demo kurin as the chosen seat. No password; the same strict
     /// limit as a password sign-in, so the demo cannot be used to mint sessions in bulk.
@@ -34,7 +27,7 @@ public class DemoController : ControllerBase
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> Enter([FromBody] EnterDemoRequest request, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new EnterDemoCommand(request.Seat), cancellationToken);
+        var response = await mediator.Send(new EnterDemoCommand(request.Seat), cancellationToken);
         if (response.Type == ResultType.Success && response.Data?.Tokens is { } tokens)
         {
             RefreshTokenCookie.Set(HttpContext, tokens.RefreshToken);

@@ -15,7 +15,7 @@ namespace ProjectK.Infrastructure.Integrations.Blobs;
 /// scenario wants it (JPEG or PNG), or a PDF let in by its signature. Nothing but what this returns is
 /// ever written to the container.
 /// </summary>
-internal sealed class PhotoEncodingService
+internal sealed class PhotoEncodingService(ILogger? logger = null)
 {
     /// <summary>
     /// Decodes only what <c>ImageUploadRules</c> accepts. The format is told by the bytes, not the
@@ -35,13 +35,6 @@ internal sealed class PhotoEncodingService
     /// binned output with room to spare, about 160 MB once decoded.
     /// </summary>
     internal const long MaxDecodedPixels = 40_000_000;
-
-    private readonly ILogger? _logger;
-
-    public PhotoEncodingService(ILogger? logger = null)
-    {
-        _logger = logger;
-    }
 
     internal async Task<PreparedBlobUploadModel> PrepareUploadAsync(
         Stream photoStream,
@@ -105,7 +98,7 @@ internal sealed class PhotoEncodingService
 
             byte[] processedBytes = msCompressed.ToArray();
 
-            _logger?.LogInformation("Image {FileName} compressed to {CompressedSize} bytes", fileName, processedBytes.Length);
+            logger?.LogInformation("Image {FileName} compressed to {CompressedSize} bytes", fileName, processedBytes.Length);
 
             return new PreparedBlobUploadModel(processedBytes, ".jpg", uploadContext.ContentType); // Force extension to jpg since we encoded as jpeg
         }
@@ -114,7 +107,7 @@ internal sealed class PhotoEncodingService
             // Nothing but a decoded image is ever written. A file that failed to decode used to be
             // stored under its own extension and content type — while the container was public, an
             // .html or .svg upload became a page served from the storage domain.
-            _logger?.LogWarning(ex, "Uploaded file {FileName} is not a decodable image.", fileName);
+            logger?.LogWarning(ex, "Uploaded file {FileName} is not a decodable image.", fileName);
             throw new InvalidOperationException("Uploaded file is not a valid image.", ex);
         }
     }
@@ -178,7 +171,7 @@ internal sealed class PhotoEncodingService
             await image.SaveAsync(msPng, new PngEncoder(), cancellationToken).ConfigureAwait(false);
 
             var processedBytes = msPng.ToArray();
-            _logger?.LogInformation(
+            logger?.LogInformation(
                 "Image {FileName} encoded as PNG: {ProcessedSize} bytes",
                 fileName,
                 processedBytes.Length);
@@ -187,7 +180,7 @@ internal sealed class PhotoEncodingService
         }
         catch (Exception ex)
         {
-            _logger?.LogWarning(ex, "Failed to encode image {FileName} as PNG.", fileName);
+            logger?.LogWarning(ex, "Failed to encode image {FileName} as PNG.", fileName);
             throw new InvalidOperationException("Uploaded file is not a valid image.", ex);
         }
     }

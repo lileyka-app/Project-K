@@ -12,15 +12,8 @@ namespace ProjectK.API.Controllers.DevModule;
 /// </summary>
 [Route("api/dev")]
 [ApiController]
-public class DevToolsController : ControllerBase
+public class DevToolsController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public DevToolsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Signs the administrator in as somebody holding the role in the current kurin. Administrators only.
     /// </summary>
@@ -34,7 +27,7 @@ public class DevToolsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Impersonate([FromBody] ImpersonateRoleRequest request)
     {
-        var response = await _mediator.Send(new ImpersonateRoleCommand(request.Role, request.KurinKey));
+        var response = await mediator.Send(new ImpersonateRoleCommand(request.Role, request.KurinKey));
         if (response.Type == ResultType.Success && response.Data?.Login.Tokens is { } tokens)
         {
             RefreshTokenCookie.Set(HttpContext, tokens.RefreshToken);
@@ -53,7 +46,7 @@ public class DevToolsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ImpersonateMember([FromBody] ImpersonateMemberRequest request)
     {
-        var response = await _mediator.Send(new ImpersonateMemberCommand(request.MemberKey));
+        var response = await mediator.Send(new ImpersonateMemberCommand(request.MemberKey));
         if (response.Type == ResultType.Success && response.Data?.Login.Tokens is { } tokens)
         {
             RefreshTokenCookie.Set(HttpContext, tokens.RefreshToken);
@@ -75,7 +68,7 @@ public class DevToolsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Return([FromBody] ReturnFromImpersonationRequest request)
     {
-        var response = await _mediator.Send(new ReturnFromImpersonationCommand(request.Ticket, RefreshTokenCookie.Read(Request)));
+        var response = await mediator.Send(new ReturnFromImpersonationCommand(request.Ticket, RefreshTokenCookie.Read(Request)));
         if (response.Type == ResultType.Success && response.Data?.Tokens is { } tokens)
         {
             RefreshTokenCookie.Set(HttpContext, tokens.RefreshToken);

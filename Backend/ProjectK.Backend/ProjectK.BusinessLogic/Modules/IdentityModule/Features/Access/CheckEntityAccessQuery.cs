@@ -13,15 +13,10 @@ public sealed class CheckEntityAccessQuery : IRequest<ServiceResult<bool>>
     public string? ActiveKurinKey { get; set; }
 }
 
-internal sealed class CheckEntityAccessQueryHandler : IRequestHandler<CheckEntityAccessQuery, ServiceResult<bool>>
+internal sealed class CheckEntityAccessQueryHandler(
+    IResourceAccessService resourceAccessService)
+    : IRequestHandler<CheckEntityAccessQuery, ServiceResult<bool>>
 {
-    private readonly IResourceAccessService _resourceAccessService;
-
-    public CheckEntityAccessQueryHandler(IResourceAccessService resourceAccessService)
-    {
-        _resourceAccessService = resourceAccessService;
-    }
-
     public async Task<ServiceResult<bool>> Handle(CheckEntityAccessQuery request, CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(request.EntityKey, out var parsedEntityKey))
@@ -39,7 +34,7 @@ internal sealed class CheckEntityAccessQueryHandler : IRequestHandler<CheckEntit
             return ServiceResult<bool>.Failure(ResultType.BadRequest, IdentityErrors.InvalidResourceAction, actionError);
         }
 
-        var decision = await _resourceAccessService.CheckAccessAsync(
+        var decision = await resourceAccessService.CheckAccessAsync(
             resourceType,
             action,
             parsedEntityKey,

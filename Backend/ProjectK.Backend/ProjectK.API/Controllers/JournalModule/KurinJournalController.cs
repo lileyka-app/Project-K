@@ -10,15 +10,8 @@ namespace ProjectK.API.Controllers.JournalModule;
 /// </summary>
 [ApiController]
 [Route("api/kurin/{kurinKey:guid}/journal")]
-public class KurinJournalController : ControllerBase
+public class KurinJournalController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KurinJournalController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// A page of entries, newest first, filtered by area, person, actor and period
     /// (<paramref name="fromUtc"/> inclusive, <paramref name="toUtc"/> exclusive); at most 50 per page.
@@ -39,7 +32,7 @@ public class KurinJournalController : ControllerBase
         [FromQuery] int take = 20,
         CancellationToken cancellationToken = default)
     {
-        var result = await _mediator.Send(
+        var result = await mediator.Send(
             new GetKurinJournalQuery(kurinKey, area, memberKey, actorUserKey, fromUtc, toUtc, skip, take),
             cancellationToken);
         return result.ToActionResult(this);

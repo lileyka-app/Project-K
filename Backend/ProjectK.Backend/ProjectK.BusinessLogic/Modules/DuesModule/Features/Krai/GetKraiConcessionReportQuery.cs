@@ -17,22 +17,13 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Krai;
 public sealed record GetKraiConcessionReportQuery(string KraiCode, int? Year = null, int? Number = null)
     : IRequest<ServiceResult<KraiConcessionReportDto>>;
 
-internal sealed class GetKraiConcessionReportQueryHandler
+internal sealed class GetKraiConcessionReportQueryHandler(
+    IUnitOfWork unitOfWork,
+    DuesReadService reads,
+    IKraiModule profiles,
+    TimeProvider time)
     : IRequestHandler<GetKraiConcessionReportQuery, ServiceResult<KraiConcessionReportDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly DuesReadService _reads;
-    private readonly IKraiModule _profiles;
-    private readonly TimeProvider _time;
-
-    public GetKraiConcessionReportQueryHandler(IUnitOfWork unitOfWork, DuesReadService reads, IKraiModule profiles, TimeProvider time)
-    {
-        _unitOfWork = unitOfWork;
-        _reads = reads;
-        _profiles = profiles;
-        _time = time;
-    }
-
     public async Task<ServiceResult<KraiConcessionReportDto>> Handle(GetKraiConcessionReportQuery request, CancellationToken cancellationToken)
     {
         if ((request.Year is null) != (request.Number is null) || request.Number is < 1 or > 4 || request.Year is < 2000 or > 2100)
@@ -41,7 +32,7 @@ internal sealed class GetKraiConcessionReportQueryHandler
         }
 
         var code = request.KraiCode.Trim().ToLowerInvariant();
-        var profile = await _profiles.GetForKraiAsync(code, cancellationToken);
+        var profile = await profiles.GetForKraiAsync(code, cancellationToken);
         if (profile is null)
         {
             return ServiceResult<KraiConcessionReportDto>.Failure(ResultType.NotFound, DuesErrors.KraiNotFound, "Krai not found.");
@@ -49,16 +40,16 @@ internal sealed class GetKraiConcessionReportQueryHandler
 
         var quarter = request is { Year: int year, Number: int number }
             ? new DuesQuarterModel(year, number)
-            : profile.ToDuesKrai().QuarterOf(_time.GetUtcNow());
+            : profile.ToDuesKrai().QuarterOf(time.GetUtcNow());
 
         // Each ledger is opened in turn: they share one DbContext, and opening one brings its
         // charges up to the running quarter, as every read of the вкладка does.
-        var kurins = await _unitOfWork.Kurins.GetInKraiAsync(code, cancellationToken);
+        var kurins = await unitOfWork.Kurins.GetInKraiAsync(code, cancellationToken);
 
         var rows = new Dictionary<string, ReportRow>(StringComparer.Ordinal);
         foreach (var kurin in kurins)
         {
-            var ledger = await _reads.OpenAsync(kurin.KurinKey, cancellationToken);
+            var ledger = await reads.OpenAsync(kurin.KurinKey, cancellationToken);
             foreach (var account in ledger.Accounts())
             {
                 if (account.Quarters.FirstOrDefault(q => q.Quarter == quarter) is not { } charged)

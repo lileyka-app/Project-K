@@ -11,30 +11,21 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 /// </summary>
 public sealed record GetRosterImportTemplateQuery(Guid KurinKey) : IRequest<ServiceResult<RegistryFileModel>>;
 
-internal sealed class GetRosterImportTemplateQueryHandler
+internal sealed class GetRosterImportTemplateQueryHandler(IUnitOfWork kurinData, ISpreadsheetWriteService spreadsheet)
     : IRequestHandler<GetRosterImportTemplateQuery, ServiceResult<RegistryFileModel>>
 {
-    private readonly IUnitOfWork _kurinData;
-    private readonly ISpreadsheetWriteService _spreadsheet;
-
-    public GetRosterImportTemplateQueryHandler(IUnitOfWork kurinData, ISpreadsheetWriteService spreadsheet)
-    {
-        _kurinData = kurinData;
-        _spreadsheet = spreadsheet;
-    }
-
     public async Task<ServiceResult<RegistryFileModel>> Handle(
         GetRosterImportTemplateQuery request,
         CancellationToken cancellationToken)
     {
-        var kurin = await _kurinData.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var kurin = await kurinData.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return KurinErrors.NotFound<RegistryFileModel>();
         }
 
         var headings = RosterImportRules.TemplateColumnsFor(kurin.Branch).Select(column => column.Heading).ToList();
-        var content = _spreadsheet.Write([new SheetTableModel("Склад", headings, [])]);
+        var content = spreadsheet.Write([new SheetTableModel("Склад", headings, [])]);
 
         return new ServiceResult<RegistryFileModel>(
             ResultType.Success,
@@ -45,7 +36,7 @@ internal sealed class GetRosterImportTemplateQueryHandler
 /// <summary>Reads an uploaded roster and says what it looks like. Writes nothing.</summary>
 public sealed record PreviewRosterImportQuery(Guid KurinKey, Stream Content) : IRequest<ServiceResult<RosterImportPreviewDto>>;
 
-internal sealed class PreviewRosterImportQueryHandler
+internal sealed class PreviewRosterImportQueryHandler(ISpreadsheetReadService reader, IUnitOfWork kurinData)
     : IRequestHandler<PreviewRosterImportQuery, ServiceResult<RosterImportPreviewDto>>
 {
     /// <summary>
@@ -54,20 +45,11 @@ internal sealed class PreviewRosterImportQueryHandler
     /// </summary>
     private const int MaxRows = 2_000;
 
-    private readonly ISpreadsheetReadService _reader;
-    private readonly IUnitOfWork _kurinData;
-
-    public PreviewRosterImportQueryHandler(ISpreadsheetReadService reader, IUnitOfWork kurinData)
-    {
-        _reader = reader;
-        _kurinData = kurinData;
-    }
-
     public async Task<ServiceResult<RosterImportPreviewDto>> Handle(
         PreviewRosterImportQuery request,
         CancellationToken cancellationToken)
     {
-        var kurin = await _kurinData.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var kurin = await kurinData.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return KurinErrors.NotFound<RosterImportPreviewDto>();
@@ -76,7 +58,7 @@ internal sealed class PreviewRosterImportQueryHandler
         IReadOnlyList<SheetRowDto> rows;
         try
         {
-            rows = _reader.Read(request.Content, MaxRows + 1);
+            rows = reader.Read(request.Content, MaxRows + 1);
         }
         catch (Exception)
         {

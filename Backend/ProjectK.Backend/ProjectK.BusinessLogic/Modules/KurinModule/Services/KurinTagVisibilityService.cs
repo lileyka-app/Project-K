@@ -39,35 +39,23 @@ internal interface IKurinTagVisibilityService
 /// reaching the whole kurin or the гуртки they lead, and their own tags when the kurin shows people
 /// theirs. Whoever may manage tags sees them all. Every read that hands tags out goes through here.
 /// </summary>
-internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
+internal sealed class KurinTagVisibilityService(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUser,
+    IIdentityModule permissions,
+    IBackendCacheService cache)
+    : IKurinTagVisibilityService
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IIdentityModule _identity;
-    private readonly IBackendCacheService _cache;
-
-    public KurinTagVisibilityService(
-        IUnitOfWork unitOfWork,
-        ICurrentUserContext currentUser,
-        IIdentityModule permissions,
-        IBackendCacheService cache)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
-        _identity = permissions;
-        _cache = cache;
-    }
-
     /// <summary>The kurin's switches with its defaults filled in; null when there is no such kurin.</summary>
     public async Task<KurinTagSettingsStateModel?> SettingsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
         if (kurin is null)
         {
             return null;
         }
 
-        var stored = await _unitOfWork.KurinTags.GetSettingsAsync(kurinKey, cancellationToken);
+        var stored = await unitOfWork.KurinTags.GetSettingsAsync(kurinKey, cancellationToken);
         var byDefault = KurinTagRules.EnabledByDefault(kurin.Branch);
         return new KurinTagSettingsStateModel(stored?.Enabled ?? byDefault, byDefault, stored?.OwnTagsVisible ?? true);
     }
@@ -83,8 +71,8 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
             return true;
         }
 
-        return _currentUser.KurinKey == kurinKey
-            && await _identity.GetCapabilityScopeAsync(KurinCapability.ManageTags, cancellationToken) == CapabilityScope.Kurin;
+        return currentUser.KurinKey == kurinKey
+            && await permissions.GetCapabilityScopeAsync(KurinCapability.ManageTags, cancellationToken) == CapabilityScope.Kurin;
     }
 
     /// <summary>
@@ -101,7 +89,7 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
 
         if (kurinKey == Guid.Empty)
         {
-            kurinKey = _currentUser.KurinKey ?? Guid.Empty;
+            kurinKey = currentUser.KurinKey ?? Guid.Empty;
         }
 
         if (rows.Count == 0 || kurinKey == Guid.Empty)
@@ -122,7 +110,7 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
             return;
         }
 
-        var assignments = await _unitOfWork.KurinTags.GetAssignmentsAsync(
+        var assignments = await unitOfWork.KurinTags.GetAssignmentsAsync(
             kurinKey,
             visibleRows.Select(row => row.MemberKey).Distinct().ToList(),
             cancellationToken);
@@ -153,8 +141,8 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
             return CapabilityScope.Kurin;
         }
 
-        return _currentUser.KurinKey == kurinKey
-            ? await _identity.GetCapabilityScopeAsync(KurinCapability.SeeTags, cancellationToken)
+        return currentUser.KurinKey == kurinKey
+            ? await permissions.GetCapabilityScopeAsync(KurinCapability.SeeTags, cancellationToken)
             : CapabilityScope.None;
     }
 
@@ -166,26 +154,26 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
             return (_, _) => true;
         }
 
-        var viewer = _currentUser.UserId;
+        var viewer = currentUser.UserId;
         bool IsSelf(Guid? userKey) => ownVisible && userKey.HasValue && userKey == viewer;
 
-        if (_currentUser.KurinKey != kurinKey || viewer is null)
+        if (currentUser.KurinKey != kurinKey || viewer is null)
         {
             return (userKey, _) => IsSelf(userKey);
         }
 
-        switch (await _identity.GetCapabilityScopeAsync(KurinCapability.SeeTags, cancellationToken))
+        switch (await permissions.GetCapabilityScopeAsync(KurinCapability.SeeTags, cancellationToken))
         {
             case CapabilityScope.Kurin:
                 return (_, _) => true;
 
             case CapabilityScope.OwnGroup:
-                var ledGroups = await _cache.GetOrCreateAsync(
+                var ledGroups = await cache.GetOrCreateAsync(
                     BackendCacheRules.MentorScopeReads,
                     $"ledgroups:kurin:{kurinKey}",
-                    token => _identity.GetLedGroupKeysAsync(viewer.Value, kurinKey, token),
+                    token => permissions.GetLedGroupKeysAsync(viewer.Value, kurinKey, token),
                     cancellationToken,
-                    CacheScopeContextModel.From(_currentUser));
+                    CacheScopeContextModel.From(currentUser));
                 return (userKey, groupKey) => IsSelf(userKey) || (groupKey.HasValue && ledGroups.Contains(groupKey.Value));
 
             default:
@@ -193,5 +181,5 @@ internal sealed class KurinTagVisibilityService : IKurinTagVisibilityService
         }
     }
 
-    private bool IsUnscopedAdmin() => _currentUser.IsInRole(SystemRoleRules.Admin) && _currentUser.KurinKey is null;
+    private bool IsUnscopedAdmin() => currentUser.IsInRole(SystemRoleRules.Admin) && currentUser.KurinKey is null;
 }

@@ -36,58 +36,39 @@ internal sealed class CreateMembershipTransferCommandValidator : AbstractValidat
     }
 }
 
-internal sealed class CreateMembershipTransferCommandHandler
+internal sealed class CreateMembershipTransferCommandHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    MembershipMoveService moves,
+    IDomainEventPublisher events,
+    ICurrentUserContext currentUser,
+    IIdentityModule accessChanges,
+    TimeProvider time)
     : IRequestHandler<CreateMembershipTransferCommand, ServiceResult<MembershipTransferSentDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly MembershipMoveService _moves;
-    private readonly IDomainEventPublisher _events;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IIdentityModule _identity;
-    private readonly TimeProvider _time;
-
-    public CreateMembershipTransferCommandHandler(
-        IUnitOfWork unitOfWork,
-        IMemberModule members,
-        MembershipMoveService moves,
-        IDomainEventPublisher events,
-        ICurrentUserContext currentUser,
-        IIdentityModule accessChanges,
-        TimeProvider time)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _moves = moves;
-        _events = events;
-        _currentUser = currentUser;
-        _identity = accessChanges;
-        _time = time;
-    }
-
     public async Task<ServiceResult<MembershipTransferSentDto>> Handle(CreateMembershipTransferCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.KurinKey != request.ToKurinKey)
+        if (currentUser.KurinKey != request.ToKurinKey)
         {
             return ServiceResult<MembershipTransferSentDto>.Failure(ResultType.Forbidden, KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
         }
 
         var memberKey = await ResolveAsync(request, cancellationToken);
-        var person = memberKey is { } key ? await _members.FindAsync(key, cancellationToken) : null;
+        var person = memberKey is { } key ? await members.FindAsync(key, cancellationToken) : null;
         if (person is null)
         {
             return ServiceResult<MembershipTransferSentDto>.Failure(
                 ResultType.NotFound, KurinErrors.NoSuchCode, "No one has that code.");
         }
 
-        var standing = await _unitOfWork.Memberships.GetActiveForMemberAsync(person.MemberKey, cancellationToken);
+        var standing = await unitOfWork.Memberships.GetActiveForMemberAsync(person.MemberKey, cancellationToken);
         if (standing.Any(m => m.KurinKey == request.ToKurinKey))
         {
             return ServiceResult<MembershipTransferSentDto>.Failure(
                 ResultType.Conflict, KurinErrors.AlreadyAMember, "They already belong to this kurin.");
         }
 
-        var route = await _moves.RouteAsync(person.MemberKey, request.ToKurinKey, cancellationToken);
+        var route = await moves.RouteAsync(person.MemberKey, request.ToKurinKey, cancellationToken);
         if (route.StillYouth)
         {
             return ServiceResult<MembershipTransferSentDto>.Failure(
@@ -102,11 +83,11 @@ internal sealed class CreateMembershipTransferCommandHandler
 
         if (route.JoinsAtOnce)
         {
-            var joined = await _moves.OpenAsync(person, request.ToKurinKey, request.MembershipKind, cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            var joined = await moves.OpenAsync(person, request.ToKurinKey, request.MembershipKind, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
             if (joined.UserKey is { } userKey)
             {
-                _identity.MarkUser(userKey);
+                accessChanges.MarkUser(userKey);
             }
 
             return new ServiceResult<MembershipTransferSentDto>(ResultType.Created, new MembershipTransferSentDto(null, Joined: true));
@@ -152,8 +133,8 @@ internal sealed class CreateMembershipTransferCommandHandler
             }
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
-        var pending = await _unitOfWork.MembershipTransfers.GetPendingAsync(person.MemberKey, request.ToKurinKey, cancellationToken);
+        var now = time.GetUtcNow().UtcDateTime;
+        var pending = await unitOfWork.MembershipTransfers.GetPendingAsync(person.MemberKey, request.ToKurinKey, cancellationToken);
         if (pending.Any(r => r.IsOpen(now)))
         {
             return ServiceResult<MembershipTransferSentDto>.Failure(
@@ -168,17 +149,17 @@ internal sealed class CreateMembershipTransferCommandHandler
             ToKurinKey = request.ToKurinKey,
             MembershipKind = request.MembershipKind,
             CreatedAtUtc = now,
-            CreatedByUserKey = _currentUser.UserId,
+            CreatedByUserKey = currentUser.UserId,
             ExpiresAtUtc = now + RequestEntity.Lifetime
         };
-        _unitOfWork.MembershipTransfers.Create(created);
+        unitOfWork.MembershipTransfers.Create(created);
 
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new MembershipTransferOpened(
                 created.MembershipTransferKey, created.Kind, person.MemberKey, person.UserKey, person.FullName,
-                fromKurinKey, request.ToKurinKey, _currentUser.UserId),
+                fromKurinKey, request.ToKurinKey, currentUser.UserId),
             cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<MembershipTransferSentDto>(ResultType.Created, new MembershipTransferSentDto(created.MembershipTransferKey, Joined: false, route.PersonAnswers));
     }
@@ -191,11 +172,11 @@ internal sealed class CreateMembershipTransferCommandHandler
     {
         if (!string.IsNullOrWhiteSpace(request.PublicId))
         {
-            return (await _members.FindByPublicIdAsync(request.PublicId, cancellationToken))?.MemberKey;
+            return (await members.FindByPublicIdAsync(request.PublicId, cancellationToken))?.MemberKey;
         }
 
         var memberKey = request.MemberKey!.Value;
-        var stoodHere = (await _unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
+        var stoodHere = (await unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
             .Any(m => m.KurinKey == request.ToKurinKey);
         return stoodHere ? memberKey : null;
     }

@@ -16,15 +16,8 @@ namespace ProjectK.API.Controllers.IdentityModule;
 /// </summary>
 [Route("api/auth/onboarding")]
 [ApiController]
-public class OnboardingController : ControllerBase
+public class OnboardingController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public OnboardingController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Records a request for an account. Open to anyone.
     /// </summary>
@@ -37,7 +30,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     public async Task<IActionResult> SubmitWaitlistRegistration([FromBody] SubmitWaitlistRegistrationCommand command)
     {
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 
@@ -49,7 +42,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(typeof(KurinNumberRangeDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetKurinNumberRange()
     {
-        var response = await _mediator.Send(new GetKurinNumberRangeQuery());
+        var response = await mediator.Send(new GetKurinNumberRangeQuery());
         return response.ToActionResult(this);
     }
 
@@ -61,7 +54,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<KraiNameDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetKraiNames()
     {
-        var response = await _mediator.Send(new GetKraiNamesQuery());
+        var response = await mediator.Send(new GetKraiNamesQuery());
         return response.ToActionResult(this);
     }
 
@@ -78,7 +71,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ApproveWaitlistEntry(Guid key, [FromBody] ApproveWaitlistEntryRequest? request)
     {
-        var response = await _mediator.Send(new ApproveWaitlistEntryCommand(key, request?.KraiCode));
+        var response = await mediator.Send(new ApproveWaitlistEntryCommand(key, request?.KraiCode));
         return response.ToActionResult(this);
     }
 
@@ -93,7 +86,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     public async Task<IActionResult> ResendInvitation(Guid key)
     {
-        var response = await _mediator.Send(new ResendAccountInvitationCommand(key));
+        var response = await mediator.Send(new ResendAccountInvitationCommand(key));
         return response.ToActionResult(this);
     }
 
@@ -107,7 +100,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     public async Task<IActionResult> ResendInvitationByEmail([FromBody] ResendAccountInvitationByEmailCommand command)
     {
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.Type == ResultType.Success
             ? Accepted()
             : response.ToActionResult(this);
@@ -121,7 +114,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     public async Task<IActionResult> RejectWaitlistEntry(Guid key, [FromBody] string? note)
     {
-        var response = await _mediator.Send(new RejectWaitlistEntryCommand(key, note));
+        var response = await mediator.Send(new RejectWaitlistEntryCommand(key, note));
         return response.ToActionResult(this);
     }
 
@@ -133,7 +126,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(typeof(IEnumerable<WaitlistEntry>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetWaitlistEntries()
     {
-        var response = await _mediator.Send(new GetWaitlistEntriesQuery());
+        var response = await mediator.Send(new GetWaitlistEntriesQuery());
         return response.ToActionResult(this);
     }
 
@@ -149,7 +142,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(typeof(AccountInvitationValidationDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> ValidateInvitationToken(string token)
     {
-        var response = await _mediator.Send(new ValidateAccountInvitationTokenQuery(token));
+        var response = await mediator.Send(new ValidateAccountInvitationTokenQuery(token));
         return response.ToActionResult(this);
     }
 
@@ -165,7 +158,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(typeof(LoginUserDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> ActivateAccount([FromBody] ActivateAccountCommand command)
     {
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         if (response.Type == ResultType.Success && response.Data?.Tokens is { } tokens)
         {
             RefreshTokenCookie.Set(HttpContext, tokens.RefreshToken);
@@ -187,7 +180,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RequestPasswordReset([FromBody] RequestPasswordResetCommand command)
     {
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 
@@ -204,7 +197,7 @@ public class OnboardingController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordCommand command)
     {
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 }

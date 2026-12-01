@@ -27,14 +27,9 @@ public class CompositePhotoReferenceProviderTests
             result);
     }
 
-    private sealed class StaticPhotoReferenceProvider : IPhotoReferenceService
+    private sealed class StaticPhotoReferenceProvider(params string[] references) : IPhotoReferenceService
     {
-        private readonly IReadOnlyCollection<string> _references;
-
-        public StaticPhotoReferenceProvider(params string[] references)
-        {
-            _references = references;
-        }
+        private readonly IReadOnlyCollection<string> _references = references;
 
         public Task<IReadOnlyCollection<string>> GetAllReferencedBlobNamesAsync(CancellationToken cancellationToken)
             => Task.FromResult(_references);

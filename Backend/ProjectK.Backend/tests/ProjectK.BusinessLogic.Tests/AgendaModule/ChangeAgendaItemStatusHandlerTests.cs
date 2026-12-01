@@ -35,7 +35,7 @@ public class ChangeAgendaItemStatusHandlerTests
         _people.Setup(d => d.GetMembersInKurinAsync(_kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _people.Setup(d => d.GetMembersInKurinAsync(_kurinKey, It.IsAny<MemberSelectionModel>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _journal = new JournalRecorder(_currentUser.Object);
-        _handler = new ChangeAgendaItemStatusCommandHandler(_uow.Object, _people.Object, _access.Object, _currentUser.Object, _events.Object, TimeProvider.System, _journal.Audit, new AgendaStatusService(_uow.Object, _journal.Audit, _events.Object), new AgendaRosterService(_people.Object));
+        _handler = new ChangeAgendaItemStatusCommandHandler(_uow.Object, _access.Object, _currentUser.Object, TimeProvider.System, new AgendaStatusService(_uow.Object, _journal.Audit, _events.Object), new AgendaRosterService(_people.Object));
     }
 
     private AgendaItem TaskAssignedToMember(Guid? createdBy = null)

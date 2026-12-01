@@ -16,29 +16,15 @@ namespace ProjectK.API.Controllers.TestModule;
 [ApiController]
 [AllowAnonymous]
 [Route("api/test/e2e")]
-public sealed class E2ETestController : ControllerBase
+public sealed class E2ETestController(
+    IWebHostEnvironment environment,
+    IConfiguration configuration,
+    IServiceProvider services,
+    AppDbContext dbContext,
+    ILogger<E2ETestController> logger)
+    : ControllerBase
 {
     private const string ResetTokenHeader = "X-E2E-Reset-Token";
-
-    private readonly IWebHostEnvironment _environment;
-    private readonly IConfiguration _configuration;
-    private readonly IServiceProvider _services;
-    private readonly AppDbContext _dbContext;
-    private readonly ILogger<E2ETestController> _logger;
-
-    public E2ETestController(
-        IWebHostEnvironment environment,
-        IConfiguration configuration,
-        IServiceProvider services,
-        AppDbContext dbContext,
-        ILogger<E2ETestController> logger)
-    {
-        _environment = environment;
-        _configuration = configuration;
-        _services = services;
-        _dbContext = dbContext;
-        _logger = logger;
-    }
 
     /// <summary>
     /// Returns the database to the seeded fixture state.
@@ -58,9 +44,9 @@ public sealed class E2ETestController : ControllerBase
             return guard;
         }
 
-        await _dbContext.Database.EnsureDeletedAsync(cancellationToken);
-        await _dbContext.Database.MigrateAsync(cancellationToken);
-        using (var seeding = _services.CreateScope())
+        await dbContext.Database.EnsureDeletedAsync(cancellationToken);
+        await dbContext.Database.MigrateAsync(cancellationToken);
+        using (var seeding = services.CreateScope())
         {
             await seeding.ServiceProvider.GetRequiredService<DataSeeder>().SeedAsync();
         }
@@ -68,7 +54,7 @@ public sealed class E2ETestController : ControllerBase
         return Ok(new
         {
             status = "reset",
-            environment = _environment.EnvironmentName,
+            environment = environment.EnvironmentName,
             users = new
             {
                 admin = "admin@projectk.com",
@@ -98,7 +84,7 @@ public sealed class E2ETestController : ControllerBase
         }
 
         var normalizedEmail = email.Trim().ToUpperInvariant();
-        var invitation = await _dbContext.AccountInvitations
+        var invitation = await dbContext.AccountInvitations
             .AsNoTracking()
             .Include(item => item.WaitlistEntry)
             .Include(item => item.TargetUser)
@@ -129,16 +115,16 @@ public sealed class E2ETestController : ControllerBase
 
     private IActionResult? ValidateE2ERequest()
     {
-        if (!_environment.IsEnvironment("E2E"))
+        if (!environment.IsEnvironment("E2E"))
         {
             // Deliberately bare: a structured error would confirm the endpoint exists outside E2E.
             return NotFound();
         }
 
-        var expectedToken = _configuration["E2E:ResetToken"];
+        var expectedToken = configuration["E2E:ResetToken"];
         if (string.IsNullOrWhiteSpace(expectedToken))
         {
-            _logger.LogWarning("E2E endpoint requested, but E2E:ResetToken is not configured.");
+            logger.LogWarning("E2E endpoint requested, but E2E:ResetToken is not configured.");
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "E2E reset is not configured." });
         }
 

@@ -20,34 +20,28 @@ internal sealed class SetKurinDuesSettingsCommandValidator : AbstractValidator<S
     }
 }
 
-internal sealed class SetKurinDuesSettingsCommandHandler : IRequestHandler<SetKurinDuesSettingsCommand, ServiceResult<Unit>>
+internal sealed class SetKurinDuesSettingsCommandHandler(
+    IUnitOfWork dues,
+    ICurrentUserContext currentUser)
+    : IRequestHandler<SetKurinDuesSettingsCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _dues;
-    private readonly ICurrentUserContext _currentUser;
-
-    public SetKurinDuesSettingsCommandHandler(IUnitOfWork dues, ICurrentUserContext currentUser)
-    {
-        _dues = dues;
-        _currentUser = currentUser;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetKurinDuesSettingsCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.KurinKey != request.KurinKey)
+        if (currentUser.KurinKey != request.KurinKey)
         {
             return DuesErrors.Refused<Unit>();
         }
 
-        var settings = await _dues.KurinDuesSettings.GetForKurinAsync(request.KurinKey, cancellationToken);
+        var settings = await dues.KurinDuesSettings.GetForKurinAsync(request.KurinKey, cancellationToken);
         if (settings is null)
         {
             settings = new KurinDuesSettings { KurinKey = request.KurinKey };
-            _dues.KurinDuesSettings.Create(settings);
+            dues.KurinDuesSettings.Create(settings);
         }
 
         settings.ChargeTiming = request.ChargeTiming;
-        settings.SetByUserKey = _currentUser.UserId;
-        await _dues.SaveChangesAsync(cancellationToken);
+        settings.SetByUserKey = currentUser.UserId;
+        await dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

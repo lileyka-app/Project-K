@@ -13,7 +13,7 @@ using ProjectK.Common.Entities.ScoreModule;
 
 namespace ProjectK.Infrastructure.Persistence;
 
-public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
+public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<AppUser, AppRole, Guid>(options)
 {
     public DbSet<Krai> Krais { get; set; }
     public DbSet<KraiProfileRevision> KraiProfileRevisions { get; set; }
@@ -84,10 +84,6 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     public DbSet<SystemSetting> SystemSettings { get; set; }
     public DbSet<UserTileLayout> UserTileLayouts { get; set; }
     public DbSet<DismissedDuty> DismissedDuties { get; set; }
-
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
-    {
-    }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

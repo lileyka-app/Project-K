@@ -10,34 +10,25 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.EventHandlers;
 /// nothing in the database follows them out; left behind, it reaches nobody. Every change stays on the
 /// request's unit of work and commits with the save of whoever announced the event.
 /// </summary>
-internal sealed class AgendaTargetCleanupEventHandler :
+internal sealed class AgendaTargetCleanupEventHandler(IUnitOfWork unitOfWork, IKurinModule offices) :
     INotificationHandler<DomainEventNotification<MembersRemoved>>,
     INotificationHandler<DomainEventNotification<GroupDissolved>>,
     INotificationHandler<DomainEventNotification<KurinTagRemoved>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinModule _kurin;
-
-    public AgendaTargetCleanupEventHandler(IUnitOfWork unitOfWork, IKurinModule offices)
-    {
-        _unitOfWork = unitOfWork;
-        _kurin = offices;
-    }
-
     public Task Handle(DomainEventNotification<MembersRemoved> notification, CancellationToken cancellationToken)
-        => _unitOfWork.AgendaItems.RemoveAssignmentsForTargetsAsync(notification.Event.MemberKeys, cancellationToken);
+        => unitOfWork.AgendaItems.RemoveAssignmentsForTargetsAsync(notification.Event.MemberKeys, cancellationToken);
 
     /// <summary>Neither the гурток nor its проводи can be a target any more.</summary>
     public async Task Handle(DomainEventNotification<GroupDissolved> notification, CancellationToken cancellationToken)
     {
         var (kurinKey, groupKey, _) = notification.Event;
-        var leadershipKeys = (await _kurin.GetLeadershipsInKurinAsync(kurinKey, cancellationToken))
+        var leadershipKeys = (await offices.GetLeadershipsInKurinAsync(kurinKey, cancellationToken))
             .Where(leadership => leadership.GroupKey == groupKey)
             .Select(leadership => leadership.LeadershipKey);
 
-        await _unitOfWork.AgendaItems.RemoveAssignmentsForTargetsAsync([groupKey, .. leadershipKeys], cancellationToken);
+        await unitOfWork.AgendaItems.RemoveAssignmentsForTargetsAsync([groupKey, .. leadershipKeys], cancellationToken);
     }
 
     public Task Handle(DomainEventNotification<KurinTagRemoved> notification, CancellationToken cancellationToken)
-        => _unitOfWork.AgendaItems.RemoveAssignmentsForTargetsAsync([notification.Event.KurinTagKey], cancellationToken);
+        => unitOfWork.AgendaItems.RemoveAssignmentsForTargetsAsync([notification.Event.KurinTagKey], cancellationToken);
 }

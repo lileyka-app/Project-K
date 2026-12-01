@@ -12,29 +12,21 @@ namespace ProjectK.Infrastructure.Integrations.WebPush;
 /// no longer knows (404/410) — a phone that dropped the app or was reset. Other failures are logged
 /// and left: the next notification tries again, with no retry loop of its own.
 /// </summary>
-public sealed class WebPushDispatchService
+public sealed class WebPushDispatchService(
+    IUnitOfWork unitOfWork,
+    WebPushSendService sender,
+    ILogger<WebPushDispatchService> logger)
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly WebPushSendService _sender;
-    private readonly ILogger<WebPushDispatchService> _logger;
-
-    public WebPushDispatchService(IUnitOfWork unitOfWork, WebPushSendService sender, ILogger<WebPushDispatchService> logger)
-    {
-        _unitOfWork = unitOfWork;
-        _sender = sender;
-        _logger = logger;
-    }
-
     public async Task DeliverAsync(AppNotificationDto notification, CancellationToken cancellationToken)
     {
-        var devices = await _unitOfWork.WebPushSubscriptions.GetByUserAsync(notification.RecipientUserKey, cancellationToken);
+        var devices = await unitOfWork.WebPushSubscriptions.GetByUserAsync(notification.RecipientUserKey, cancellationToken);
         if (devices.Count == 0)
         {
             return;
         }
 
         var activeKurin = PushRouteRules.NeedsActiveKurin(notification)
-            ? await _unitOfWork.Users.GetActiveKurinKeyAsync(notification.RecipientUserKey, cancellationToken)
+            ? await unitOfWork.Users.GetActiveKurinKeyAsync(notification.RecipientUserKey, cancellationToken)
             : null;
         var payload = WebPushPayloadRules.Build(notification, PushRouteRules.For(notification, activeKurin));
 
@@ -44,15 +36,15 @@ public sealed class WebPushDispatchService
             var outcome = await SendAsync(device, payload, cancellationToken);
             if (outcome == WebPushOutcome.Gone)
             {
-                _unitOfWork.WebPushSubscriptions.Delete(device, cancellationToken);
+                unitOfWork.WebPushSubscriptions.Delete(device, cancellationToken);
                 gone++;
             }
         }
 
         if (gone > 0)
         {
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-            _logger.LogInformation("Web push: forgot {Count} device(s) the push service no longer knows.", gone);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Web push: forgot {Count} device(s) the push service no longer knows.", gone);
         }
     }
 
@@ -63,10 +55,10 @@ public sealed class WebPushDispatchService
     {
         try
         {
-            var outcome = await _sender.SendAsync(device, payload, cancellationToken);
+            var outcome = await sender.SendAsync(device, payload, cancellationToken);
             if (outcome == WebPushOutcome.Failed)
             {
-                _logger.LogWarning("Web push to {Host} was refused.", HostOf(device.Endpoint));
+                logger.LogWarning("Web push to {Host} was refused.", HostOf(device.Endpoint));
             }
 
             return outcome;
@@ -74,12 +66,12 @@ public sealed class WebPushDispatchService
         catch (Exception ex) when (ex is FormatException or ArgumentException or CryptographicException)
         {
             // Keys that cannot be read will never work; the device subscribes again when it opens the app.
-            _logger.LogWarning(ex, "Web push: the device's keys are unusable; forgetting it.");
+            logger.LogWarning(ex, "Web push: the device's keys are unusable; forgetting it.");
             return WebPushOutcome.Gone;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
-            _logger.LogWarning(ex, "Web push to {Host} did not go through.", HostOf(device.Endpoint));
+            logger.LogWarning(ex, "Web push to {Host} did not go through.", HostOf(device.Endpoint));
             return WebPushOutcome.Failed;
         }
     }

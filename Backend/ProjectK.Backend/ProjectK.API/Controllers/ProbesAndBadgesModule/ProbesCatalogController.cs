@@ -9,15 +9,8 @@ namespace ProjectK.API.Controllers.ProbesAndBadgesModule;
 [Route("api/catalog/probes")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
 [ApiController]
-public class ProbesCatalogController : ControllerBase
+public class ProbesCatalogController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public ProbesCatalogController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Lists probe definitions.
     /// </summary>
@@ -25,7 +18,7 @@ public class ProbesCatalogController : ControllerBase
     [ProducesResponseType(typeof(IEnumerable<ProbeSummaryDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll()
     {
-        var response = await _mediator.Send(new GetProbesQuery());
+        var response = await mediator.Send(new GetProbesQuery());
         return response.ToActionResult(this);
     }
 
@@ -37,7 +30,7 @@ public class ProbesCatalogController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetGroupedById(string probeId)
     {
-        var response = await _mediator.Send(new GetGroupedProbeQuery(probeId));
+        var response = await mediator.Send(new GetGroupedProbeQuery(probeId));
         return response.ToActionResult(this);
     }
 }

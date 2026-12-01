@@ -11,39 +11,29 @@ namespace ProjectK.Infrastructure.BackgroundServices;
 /// configured. A failure is logged and the next notification goes on; nothing here can reach back
 /// into the request that raised it.
 /// </summary>
-public sealed class WebPushBackgroundService : BackgroundService
+public sealed class WebPushBackgroundService(
+    ChannelPushQueueService queue,
+    IServiceProvider serviceProvider,
+    ILogger<WebPushBackgroundService> logger)
+    : BackgroundService
 {
-    private readonly ChannelPushQueueService _queue;
-    private readonly IServiceProvider _serviceProvider;
-    private readonly ILogger<WebPushBackgroundService> _logger;
-
-    public WebPushBackgroundService(
-        ChannelPushQueueService queue,
-        IServiceProvider serviceProvider,
-        ILogger<WebPushBackgroundService> logger)
-    {
-        _queue = queue;
-        _serviceProvider = serviceProvider;
-        _logger = logger;
-    }
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Web push is on.");
+        logger.LogInformation("Web push is on.");
 
         try
         {
-            await foreach (var notification in _queue.Reader.ReadAllAsync(stoppingToken))
+            await foreach (var notification in queue.Reader.ReadAllAsync(stoppingToken))
             {
                 try
                 {
-                    using var scope = _serviceProvider.CreateScope();
+                    using var scope = serviceProvider.CreateScope();
                     var dispatcher = scope.ServiceProvider.GetRequiredService<WebPushDispatchService>();
                     await dispatcher.DeliverAsync(notification, stoppingToken);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    _logger.LogError(ex, "Web push for notification {NotificationKey} failed.", notification.NotificationKey);
+                    logger.LogError(ex, "Web push for notification {NotificationKey} failed.", notification.NotificationKey);
                 }
             }
         }

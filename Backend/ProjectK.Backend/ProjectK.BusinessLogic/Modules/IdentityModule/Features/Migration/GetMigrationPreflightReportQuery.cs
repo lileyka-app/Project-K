@@ -4,23 +4,17 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Migration;
 
 public sealed record GetMigrationPreflightReportQuery : IRequest<ServiceResult<MigrationPreflightReportDto>>;
 
-internal sealed class GetMigrationPreflightReportQueryHandler : IRequestHandler<GetMigrationPreflightReportQuery, ServiceResult<MigrationPreflightReportDto>>
+internal sealed class GetMigrationPreflightReportQueryHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members)
+    : IRequestHandler<GetMigrationPreflightReportQuery, ServiceResult<MigrationPreflightReportDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-
-    public GetMigrationPreflightReportQueryHandler(
-        IUnitOfWork unitOfWork,
-        IMemberModule members)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-    }
+    private readonly IMemberModule _members = members;
 
     public async Task<ServiceResult<MigrationPreflightReportDto>> Handle(GetMigrationPreflightReportQuery request, CancellationToken cancellationToken)
     {
         var members = (await _members.GetAllAsync(cancellationToken)).ToList();
-        var users = await _unitOfWork.Users.GetAllAsync(cancellationToken);
+        var users = await unitOfWork.Users.GetAllAsync(cancellationToken);
 
         // Identity keeps account addresses unique, so only members can share one.
         var duplicateEmails = members.GroupBy(m => m.Email.ToLowerInvariant())

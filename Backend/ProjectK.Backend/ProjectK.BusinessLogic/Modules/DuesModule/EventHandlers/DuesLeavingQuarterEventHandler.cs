@@ -14,18 +14,13 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 /// quarter, so it is not theirs to pay; whatever part they did pay stays on the account as a surplus,
 /// because money is never removed.
 /// </summary>
-internal sealed class DuesLeavingQuarterEventHandler : INotificationHandler<DomainEventNotification<MembershipLeft>>
+internal sealed class DuesLeavingQuarterEventHandler(
+    IUnitOfWork dues,
+    DuesReadService reads,
+    IKraiModule krai)
+    : INotificationHandler<DomainEventNotification<MembershipLeft>>
 {
-    private readonly IUnitOfWork _dues;
-    private readonly DuesReadService _reads;
-    private readonly IKraiModule _krai;
-
-    public DuesLeavingQuarterEventHandler(IUnitOfWork dues, DuesReadService reads, IKraiModule krai)
-    {
-        _dues = dues;
-        _reads = reads;
-        _krai = krai;
-    }
+    private readonly IKraiModule _krai = krai;
 
     public async Task Handle(DomainEventNotification<MembershipLeft> notification, CancellationToken cancellationToken)
     {
@@ -33,7 +28,7 @@ internal sealed class DuesLeavingQuarterEventHandler : INotificationHandler<Doma
         var krai = (await _krai.GetForKurinAsync(left.KurinKey, cancellationToken)).ToDuesKrai();
         var quarter = krai.QuarterOf(left.LeftAtUtc);
 
-        var ledger = await _reads.OpenAsync(left.KurinKey, cancellationToken);
+        var ledger = await reads.OpenAsync(left.KurinKey, cancellationToken);
         var paidInFull = ledger.Accounts()
             .Where(account => account.MembershipKey == left.MembershipKey)
             .SelectMany(account => account.Quarters)
@@ -44,6 +39,6 @@ internal sealed class DuesLeavingQuarterEventHandler : INotificationHandler<Doma
             return;
         }
 
-        await _dues.DuesCharges.DeleteFromQuarterAsync(left.MembershipKey, quarter.Index, cancellationToken);
+        await dues.DuesCharges.DeleteFromQuarterAsync(left.MembershipKey, quarter.Index, cancellationToken);
     }
 }

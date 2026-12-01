@@ -15,7 +15,14 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Demo;
 /// </summary>
 public sealed record EnterDemoCommand(DemoSeat Seat) : IRequest<ServiceResult<LoginUserDto>>;
 
-internal sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand, ServiceResult<LoginUserDto>>
+internal sealed class EnterDemoCommandHandler(
+    IHostEnvironment environment,
+    UserManager<AppUser> userManager,
+    IUnitOfWork unitOfWork,
+    DemoSeatService seats,
+    ILoginResponseService loginResponseService,
+    IActivityLogService activityLogger)
+    : IRequestHandler<EnterDemoCommand, ServiceResult<LoginUserDto>>
 {
     /// <summary>The only environment where a password-less sign-in is a feature rather than a hole.</summary>
     public const string Environment = "Demo";
@@ -23,39 +30,16 @@ internal sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand
     /// <summary>The demo kurin is the one the seeder numbers first.</summary>
     private const int DemoKurinNumber = 1;
 
-    private readonly IHostEnvironment _environment;
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly DemoSeatService _seats;
-    private readonly ILoginResponseService _loginResponseService;
-    private readonly IActivityLogService _activityLogger;
-
-    public EnterDemoCommandHandler(
-        IHostEnvironment environment,
-        UserManager<AppUser> userManager,
-        IUnitOfWork unitOfWork,
-        DemoSeatService seats,
-        ILoginResponseService loginResponseService,
-        IActivityLogService activityLogger)
-    {
-        _environment = environment;
-        _userManager = userManager;
-        _unitOfWork = unitOfWork;
-        _seats = seats;
-        _loginResponseService = loginResponseService;
-        _activityLogger = activityLogger;
-    }
-
     public async Task<ServiceResult<LoginUserDto>> Handle(EnterDemoCommand request, CancellationToken cancellationToken)
     {
         // The controller is absent outside Demo; this is the second line, for a host built without
         // that provider.
-        if (!string.Equals(_environment.EnvironmentName, Environment, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(environment.EnvironmentName, Environment, StringComparison.OrdinalIgnoreCase))
         {
             return ServiceResult<LoginUserDto>.Failure(ResultType.NotFound, IdentityErrors.NotDemo, "There is no demo here.");
         }
 
-        var kurin = await _unitOfWork.Kurins.GetByNumberAsync(Krai.Ukraine, DemoKurinNumber, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByNumberAsync(Krai.Ukraine, DemoKurinNumber, cancellationToken);
         if (kurin is null)
         {
             return ServiceResult<LoginUserDto>.Failure(ResultType.NotFound, IdentityErrors.NoDemoKurin, "The demo kurin is not seeded.");
@@ -69,18 +53,18 @@ internal sealed class EnterDemoCommandHandler : IRequestHandler<EnterDemoCommand
             _ => throw new ArgumentOutOfRangeException(nameof(request))
         };
 
-        var account = await _seats.FindAsync(role, kurin.KurinKey, excludeAccountKey: null, cancellationToken);
+        var account = await seats.FindAsync(role, kurin.KurinKey, excludeAccountKey: null, cancellationToken);
         if (account is null)
         {
             return ServiceResult<LoginUserDto>.Failure(ResultType.NotFound, IdentityErrors.NoAccountForSeat, $"Nobody in the demo kurin holds {request.Seat}.");
         }
 
         account.ActiveKurinKey = kurin.KurinKey;
-        await _userManager.UpdateAsync(account);
+        await userManager.UpdateAsync(account);
 
-        var login = await _loginResponseService.CreateAsync(account, cancellationToken);
+        var login = await loginResponseService.CreateAsync(account, cancellationToken);
 
-        _activityLogger.LogAudit(
+        activityLogger.LogAudit(
             action: "Demo.Enter",
             targetUserId: account.Id,
             reason: $"Demo seat {request.Seat} in kurin {kurin.KurinKey}.");

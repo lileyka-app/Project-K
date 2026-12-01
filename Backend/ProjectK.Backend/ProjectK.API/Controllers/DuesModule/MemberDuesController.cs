@@ -10,21 +10,14 @@ namespace ProjectK.API.Controllers.DuesModule;
 [ApiController]
 [Route("api/member/{memberKey:guid}/dues")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class MemberDuesController : ControllerBase
+public class MemberDuesController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MemberDuesController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
     [ResourceAuthorize(ResourceType.GroupDues, ResourceAction.Read, "route:memberKey", ResourceType.Member)]
     [ProducesResponseType(typeof(MemberDuesDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(Guid memberKey)
     {
-        var result = await _mediator.Send(new GetMemberDuesQuery(memberKey));
+        var result = await mediator.Send(new GetMemberDuesQuery(memberKey));
         return result.ToActionResult(this);
     }
 }

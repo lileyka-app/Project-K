@@ -20,21 +20,13 @@ internal interface IMemberProbeSequenceService
     Task<ProbeStart> CanStartAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default);
 }
 
-internal sealed class MemberProbeSequenceService : IMemberProbeSequenceService
+internal sealed class MemberProbeSequenceService(
+    IUnitOfWork unitOfWork,
+    IProbeCatalogService catalog,
+    IKurinModule memberships)
+    : IMemberProbeSequenceService
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbeCatalogService _catalog;
-    private readonly IKurinModule _kurin;
-
-    public MemberProbeSequenceService(
-        IUnitOfWork unitOfWork,
-        IProbeCatalogService catalog,
-        IKurinModule memberships)
-    {
-        _unitOfWork = unitOfWork;
-        _catalog = catalog;
-        _kurin = memberships;
-    }
+    private readonly IProbeCatalogService _catalog = catalog;
 
     public async Task<IReadOnlyList<ProbeSummaryDto>> ForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default)
     {
@@ -74,7 +66,7 @@ internal sealed class MemberProbeSequenceService : IMemberProbeSequenceService
         }
 
         var catalog = _catalog.GetProbeSummaries();
-        var rows = await _unitOfWork.ProbeProgresses.GetByMemberKeysAsync(memberKeys, cancellationToken);
+        var rows = await unitOfWork.ProbeProgresses.GetByMemberKeysAsync(memberKeys, cancellationToken);
 
         var standings = new Dictionary<Guid, MemberProbeEditionModel>();
         foreach (var person in rows.GroupBy(row => row.MemberKey))
@@ -103,13 +95,13 @@ internal sealed class MemberProbeSequenceService : IMemberProbeSequenceService
         Guid memberKey,
         CancellationToken cancellationToken)
     {
-        if ((await _kurin.FindInYouthKurinAsync(memberKey, cancellationToken))?.KurinKey is not { } kurinKey)
+        if ((await memberships.FindInYouthKurinAsync(memberKey, cancellationToken))?.KurinKey is not { } kurinKey)
         {
             return null;
         }
 
-        var progress = Statuses(await _unitOfWork.ProbeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken));
-        var groupEdition = await _kurin.ForMemberAsync(memberKey, kurinKey, cancellationToken);
+        var progress = Statuses(await unitOfWork.ProbeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken));
+        var groupEdition = await memberships.ForMemberAsync(memberKey, kurinKey, cancellationToken);
 
         return (ProbeSequenceRules.Of(_catalog.GetProbeSummaries(), progress, groupEdition), progress);
     }

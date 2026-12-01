@@ -13,19 +13,13 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 public sealed record SetAgendaArchivePolicyCommand(Guid KurinKey, int? AutoArchiveAfterDays, int? PurgeAfterDays)
     : IRequest<ServiceResult<AgendaArchivePolicyDto>>;
 
-internal sealed class SetAgendaArchivePolicyCommandHandler : IRequestHandler<SetAgendaArchivePolicyCommand, ServiceResult<AgendaArchivePolicyDto>>
+internal sealed class SetAgendaArchivePolicyCommandHandler(
+    IUnitOfWork uow,
+    IJournalModule audit)
+    : IRequestHandler<SetAgendaArchivePolicyCommand, ServiceResult<AgendaArchivePolicyDto>>
 {
     /// <summary>What the kurin's journal calls this setting.</summary>
     public const string Label = "Архів задач";
-
-    private readonly IUnitOfWork _uow;
-    private readonly IJournalModule _audit;
-
-    public SetAgendaArchivePolicyCommandHandler(IUnitOfWork uow, IJournalModule audit)
-    {
-        _uow = uow;
-        _audit = audit;
-    }
 
     public async Task<ServiceResult<AgendaArchivePolicyDto>> Handle(SetAgendaArchivePolicyCommand request, CancellationToken cancellationToken)
     {
@@ -34,7 +28,7 @@ internal sealed class SetAgendaArchivePolicyCommandHandler : IRequestHandler<Set
             return ServiceResult<AgendaArchivePolicyDto>.Failure(ResultType.BadRequest, KurinErrors.AgendaArchivePolicyRange, "A period is between 1 and 3650 days, or empty to switch it off.");
         }
 
-        var kurin = await _uow.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var kurin = await uow.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return KurinErrors.NotFound<AgendaArchivePolicyDto>();
@@ -48,12 +42,12 @@ internal sealed class SetAgendaArchivePolicyCommandHandler : IRequestHandler<Set
         kurin.TaskArchivePurgeAfterDays = request.PurgeAfterDays;
         if (changes.Count > 0)
         {
-            await _audit.RecordAsync(
+            await audit.RecordAsync(
                 new KurinJournalEntryModel(JournalArea.Settings, JournalActionRules.Settings.ArchivePolicyChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
                 cancellationToken);
         }
 
-        await _uow.SaveChangesAsync(cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<AgendaArchivePolicyDto>(ResultType.Success,
             new AgendaArchivePolicyDto { AutoArchiveAfterDays = kurin.TaskAutoArchiveAfterDays, PurgeAfterDays = kurin.TaskArchivePurgeAfterDays });

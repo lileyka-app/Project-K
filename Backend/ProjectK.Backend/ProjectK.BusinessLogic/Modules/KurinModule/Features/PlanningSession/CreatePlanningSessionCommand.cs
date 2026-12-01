@@ -15,22 +15,16 @@ public sealed class CreatePlanningSessionCommand : IRequest<ServiceResult<Guid>>
     public List<ParticipantRequest> Participants { get; set; } = [];
 }
 
-internal sealed class CreatePlanningSessionCommandHandler : IRequestHandler<CreatePlanningSessionCommand, ServiceResult<Guid>>
+internal sealed class CreatePlanningSessionCommandHandler(
+    IUnitOfWork uow,
+    IOptimizer optimizer,
+    ICurrentUserContext currentUserContext)
+    : IRequestHandler<CreatePlanningSessionCommand, ServiceResult<Guid>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IOptimizer _optimizer;
-    private readonly ICurrentUserContext _currentUserContext;
-    public CreatePlanningSessionCommandHandler(IUnitOfWork uow, IOptimizer optimizer, ICurrentUserContext currentUserContext)
-    {
-        _uow = uow;
-        _optimizer = optimizer;
-        _currentUserContext = currentUserContext;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(CreatePlanningSessionCommand request, CancellationToken cancellationToken)
     {
         var session = request.ToEntity();
-        session.CreatedByUserKey = _currentUserContext.UserId;
+        session.CreatedByUserKey = currentUserContext.UserId;
 
         var problem = new CampDateProblemModel(
             session.SearchStart,
@@ -39,7 +33,7 @@ internal sealed class CreatePlanningSessionCommandHandler : IRequestHandler<Crea
             session.Participants.ToList()
         );
 
-        var result = _optimizer.Solve(problem, wolves: 40, iterations: 100);
+        var result = optimizer.Solve(problem, wolves: 40, iterations: 100);
 
         var bestStartDate = problem.PositionToDate(result.BestPosition);
 
@@ -48,9 +42,9 @@ internal sealed class CreatePlanningSessionCommandHandler : IRequestHandler<Crea
         session.ConflictScore = result.BestFitness;
         session.IsCalculated = true;
 
-        _uow.PlanningSessions.Create(session, cancellationToken);
+        uow.PlanningSessions.Create(session, cancellationToken);
 
-        await _uow.SaveChangesAsync(cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Guid>(ResultType.Success, session.PlanningSessionKey);
     }

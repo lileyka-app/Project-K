@@ -5,35 +5,26 @@ using ProjectK.Common.Contracts.Shared;
 
 namespace ProjectK.API.Middleware;
 
-public sealed class SecurityHardeningMiddleware
+public sealed class SecurityHardeningMiddleware(RequestDelegate next, IOptions<SecurityPatchOptions> options)
 {
-    private readonly RequestDelegate _next;
-    private readonly IOptions<SecurityPatchOptions> _options;
-
-    public SecurityHardeningMiddleware(RequestDelegate next, IOptions<SecurityPatchOptions> options)
-    {
-        _next = next;
-        _options = options;
-    }
-
     public async Task InvokeAsync(HttpContext context, IGeoIPService geoIPService, IActivityLogService activityLogger)
     {
         var remoteIp = context.Connection.RemoteIpAddress?.ToString();
 
         if (remoteIp == null)
         {
-            await _next(context);
+            await next(context);
             return;
         }
 
         // 1. Geo-blocking (RU/BY check)
-        if (_options.Value.EnableGeoBlocking)
+        if (options.Value.EnableGeoBlocking)
         {
-            var headerName = _options.Value.GeoCountryHeader;
+            var headerName = options.Value.GeoCountryHeader;
             var forwardedCountry = context.Request.Headers[headerName].ToString();
 
             var countryCode = await geoIPService.GetCountryCodeAsync(forwardedCountry, remoteIp);
-            if (countryCode != null && _options.Value.BlockedCountries.Contains(countryCode, StringComparer.OrdinalIgnoreCase))
+            if (countryCode != null && options.Value.BlockedCountries.Contains(countryCode, StringComparer.OrdinalIgnoreCase))
             {
                 activityLogger.ReportGeoBlocked(remoteIp, countryCode);
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -46,6 +37,6 @@ public sealed class SecurityHardeningMiddleware
             }
         }
 
-        await _next(context);
+        await next(context);
     }
 }

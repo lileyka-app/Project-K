@@ -4,22 +4,12 @@ using ProjectK.Common.Entities.IdentityModule;
 namespace ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
 
 /// <inheritdoc />
-public sealed class SessionService : ISessionService
+public sealed class SessionService(
+    AppDbContext context,
+    DbContextOptions<AppDbContext> options,
+    TimeProvider timeProvider)
+    : ISessionService
 {
-    private readonly AppDbContext _context;
-    private readonly DbContextOptions<AppDbContext> _options;
-    private readonly TimeProvider _timeProvider;
-
-    public SessionService(
-        AppDbContext context,
-        DbContextOptions<AppDbContext> options,
-        TimeProvider timeProvider)
-    {
-        _context = context;
-        _options = options;
-        _timeProvider = timeProvider;
-    }
-
     /// <summary>
     /// Written through a context of its own.
     /// <para>
@@ -35,7 +25,7 @@ public sealed class SessionService : ISessionService
         DateTime expiresAtUtc,
         CancellationToken cancellationToken = default)
     {
-        await using var context = new AppDbContext(_options);
+        await using var context = new AppDbContext(options);
 
         context.Sessions.Add(new Session
         {
@@ -49,9 +39,9 @@ public sealed class SessionService : ISessionService
 
     public Task<Session?> FindActiveAsync(string token, CancellationToken cancellationToken = default)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
 
-        return _context.Sessions
+        return context.Sessions
             .FirstOrDefaultAsync(
                 session => session.Token == token
                     && session.RevokedAtUtc == null
@@ -61,11 +51,11 @@ public sealed class SessionService : ISessionService
 
     public async Task<bool> RevokeAsync(string token, CancellationToken cancellationToken = default)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
 
         // One statement, so the "still active?" test and the write cannot be separated: whoever the
         // database counts as having updated the row is the one that spent the token.
-        var revoked = await _context.Sessions
+        var revoked = await context.Sessions
             .Where(session => session.Token == token && session.RevokedAtUtc == null)
             .ExecuteUpdateAsync(
                 session => session.SetProperty(row => row.RevokedAtUtc, now),
@@ -76,9 +66,9 @@ public sealed class SessionService : ISessionService
 
     public async Task RevokeAllAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
 
-        await _context.Sessions
+        await context.Sessions
             .Where(session => session.UserId == userId && session.RevokedAtUtc == null)
             .ExecuteUpdateAsync(
                 session => session.SetProperty(row => row.RevokedAtUtc, now),

@@ -21,28 +21,14 @@ internal sealed class ResendAccountInvitationByEmailCommandValidator : AbstractV
     }
 }
 
-internal sealed class ResendAccountInvitationByEmailCommandHandler : IRequestHandler<ResendAccountInvitationByEmailCommand, ServiceResult<Unit>>
+internal sealed class ResendAccountInvitationByEmailCommandHandler(
+    UserManager<AppUser> userManager,
+    IUnitOfWork unitOfWork,
+    IEmailService emailService,
+    TimeProvider timeProvider,
+    ILogger<ResendAccountInvitationByEmailCommandHandler> logger)
+    : IRequestHandler<ResendAccountInvitationByEmailCommand, ServiceResult<Unit>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IEmailService _emailService;
-    private readonly TimeProvider _timeProvider;
-    private readonly ILogger<ResendAccountInvitationByEmailCommandHandler> _logger;
-
-    public ResendAccountInvitationByEmailCommandHandler(
-        UserManager<AppUser> userManager,
-        IUnitOfWork unitOfWork,
-        IEmailService emailService,
-        TimeProvider timeProvider,
-        ILogger<ResendAccountInvitationByEmailCommandHandler> logger)
-    {
-        _userManager = userManager;
-        _unitOfWork = unitOfWork;
-        _emailService = emailService;
-        _timeProvider = timeProvider;
-        _logger = logger;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(
         ResendAccountInvitationByEmailCommand request,
         CancellationToken cancellationToken)
@@ -55,21 +41,21 @@ internal sealed class ResendAccountInvitationByEmailCommandHandler : IRequestHan
         // This endpoint exists to refuse to tell a stranger whether an address is known, and
         // writing that same answer into the log would only move the disclosure, not avoid it.
         // The request's own trace id is what ties a line back to an attempt.
-        var user = await _userManager.FindByEmailAsync(request.Email);
+        var user = await userManager.FindByEmailAsync(request.Email);
         if (user is null)
         {
-            _logger.LogInformation("An invitation resend was asked for an address no account holds; nothing was sent.");
+            logger.LogInformation("An invitation resend was asked for an address no account holds; nothing was sent.");
             return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
         }
 
         if (user.OnboardingStatus != OnboardingStatus.PendingActivation)
         {
-            _logger.LogInformation("An invitation resend was asked for an account that is not awaiting activation; nothing was sent.");
+            logger.LogInformation("An invitation resend was asked for an account that is not awaiting activation; nothing was sent.");
             return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
         }
 
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
-        var entry = await _unitOfWork.WaitlistEntries.GetByEmailAsync(user.Email!, cancellationToken);
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var entry = await unitOfWork.WaitlistEntries.GetByEmailAsync(user.Email!, cancellationToken);
         var entryIsNew = entry is null;
 
         // An invitation hangs off a queue entry, and retention deleted that entry out from under
@@ -78,7 +64,7 @@ internal sealed class ResendAccountInvitationByEmailCommandHandler : IRequestHan
         entry ??= OpenApprovedWaitlistEntry(user, now);
         if (entryIsNew)
         {
-            _logger.LogWarning(
+            logger.LogWarning(
                 "An account awaiting activation had no waitlist entry for an invitation to hang off; one was rebuilt from the account.");
         }
 
@@ -96,42 +82,42 @@ internal sealed class ResendAccountInvitationByEmailCommandHandler : IRequestHan
         // no second live token is left behind for the next resend to pick between.
         try
         {
-            await _emailService.SendAccountInvitationEmailAsync(user.Email!, newInvitation.Token, cancellationToken);
+            await emailService.SendAccountInvitationEmailAsync(user.Email!, newInvitation.Token, cancellationToken);
         }
         catch (Exception exception)
         {
             // Answering differently here would say the address is one we know. The caller is told
             // the same thing an unknown address is told, and the failure is left in the log.
-            _logger.LogError(exception, "Could not send a replacement invitation; nothing was changed for the account.");
+            logger.LogError(exception, "Could not send a replacement invitation; nothing was changed for the account.");
 
             return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
         }
 
         if (entryIsNew)
         {
-            _unitOfWork.WaitlistEntries.Create(entry, cancellationToken);
+            unitOfWork.WaitlistEntries.Create(entry, cancellationToken);
         }
         else
         {
             entry.InvitationSentAtUtc = now;
-            _unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
+            unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
         }
 
         // One save: a person is never left holding two live invitations. Revoking by account
         // rather than by entry matters for anyone whose older tokens hang off an entry that is no
         // longer the one their address finds.
-        var live = await _unitOfWork.AccountInvitations.GetActiveForTargetUserAsync(user.Id, cancellationToken);
+        var live = await unitOfWork.AccountInvitations.GetActiveForTargetUserAsync(user.Id, cancellationToken);
         foreach (var invitation in live)
         {
             invitation.IsRevoked = true;
-            _unitOfWork.AccountInvitations.Update(invitation, cancellationToken);
+            unitOfWork.AccountInvitations.Update(invitation, cancellationToken);
         }
 
-        _unitOfWork.AccountInvitations.Create(newInvitation, cancellationToken);
+        unitOfWork.AccountInvitations.Create(newInvitation, cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        _logger.LogInformation("A replacement invitation was sent.");
+        logger.LogInformation("A replacement invitation was sent.");
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

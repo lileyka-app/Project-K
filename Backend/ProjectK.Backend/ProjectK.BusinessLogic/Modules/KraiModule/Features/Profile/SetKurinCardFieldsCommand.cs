@@ -14,28 +14,20 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 /// <summary>Which of them the kurin hides; a key it may not hide is dropped.</summary>
 public sealed record SetKurinCardFieldsCommand(Guid KurinKey, IReadOnlyCollection<string> Hidden) : IRequest<ServiceResult<IReadOnlyList<KurinCardFieldDto>>>;
 
-internal sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKurinCardFieldsCommand, ServiceResult<IReadOnlyList<KurinCardFieldDto>>>
+internal sealed class SetKurinCardFieldsCommandHandler(
+    IUnitOfWork unitOfWork,
+    KraiProfileService profiles,
+    IBackendCacheService cache,
+    IJournalModule audit)
+    : IRequestHandler<SetKurinCardFieldsCommand, ServiceResult<IReadOnlyList<KurinCardFieldDto>>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly KraiProfileService _profiles;
-    private readonly IBackendCacheService _cache;
-    private readonly IJournalModule _audit;
-
     /// <summary>What the kurin's journal calls this setting.</summary>
     public const string Label = "Поля картки";
 
-    public SetKurinCardFieldsCommandHandler(IUnitOfWork unitOfWork, KraiProfileService profiles, IBackendCacheService cache, IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _profiles = profiles;
-        _cache = cache;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<IReadOnlyList<KurinCardFieldDto>>> Handle(SetKurinCardFieldsCommand request, CancellationToken cancellationToken)
     {
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
-        var profile = kurin is null ? null : await _profiles.GetForKraiAsync(kurin.KraiCode, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var profile = kurin is null ? null : await profiles.GetForKraiAsync(kurin.KraiCode, cancellationToken);
         if (kurin is null || profile is null)
         {
             return ServiceResult<IReadOnlyList<KurinCardFieldDto>>.Failure(ResultType.NotFound, KraiErrors.KurinNotFound, "Kurin not found.");
@@ -44,7 +36,7 @@ internal sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKuri
         var hideable = profile.CardFields.Hideable().Select(field => field.Key).ToHashSet(StringComparer.Ordinal);
         var hiddenBefore = kurin.HiddenCardFields;
         kurin.HiddenCardFields = KraiCardFieldRules.WriteHidden(request.Hidden.Where(hideable.Contains));
-        _unitOfWork.Kurins.Update(kurin, cancellationToken);
+        unitOfWork.Kurins.Update(kurin, cancellationToken);
 
         // One change for the whole list: a card field's key can be the very name the journal
         // keeps private (address, school), and a field per key would be recorded without its values.
@@ -54,13 +46,13 @@ internal sealed class SetKurinCardFieldsCommandHandler : IRequestHandler<SetKuri
             HiddenLabels(profile.CardFields, kurin.HiddenCardFields)));
         if (changes.Count > 0)
         {
-            await _audit.RecordAsync(
+            await audit.RecordAsync(
                 new KurinJournalEntryModel(JournalArea.Settings, JournalActionRules.Settings.CardFieldsChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
                 cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        _cache.Invalidate(BackendCacheRules.KurinReads);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        cache.Invalidate(BackendCacheRules.KurinReads);
 
         return new ServiceResult<IReadOnlyList<KurinCardFieldDto>>(ResultType.Success, profile.CardFields.ToCardFieldDtos(kurin.HiddenCardFields));
     }

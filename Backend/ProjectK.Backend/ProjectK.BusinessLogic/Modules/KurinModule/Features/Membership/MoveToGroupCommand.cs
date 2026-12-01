@@ -13,31 +13,15 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 public sealed record MoveToGroupCommand(Guid MemberKey, Guid KurinKey, Guid? GroupKey)
     : IRequest<ServiceResult<Unit>>;
 
-internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCommand, ServiceResult<Unit>>
+internal sealed class MoveToGroupCommandHandler(
+    IUnitOfWork unitOfWork,
+    IDomainEventPublisher events,
+    IIdentityModule accessChanges,
+    IMemberModule members,
+    IJournalModule audit,
+    ICurrentUserContext currentUser)
+    : IRequestHandler<MoveToGroupCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _identity;
-    private readonly IDomainEventPublisher _events;
-    private readonly IMemberModule _members;
-    private readonly IJournalModule _audit;
-    private readonly ICurrentUserContext _currentUser;
-
-    public MoveToGroupCommandHandler(
-        IUnitOfWork unitOfWork,
-        IDomainEventPublisher events,
-        IIdentityModule accessChanges,
-        IMemberModule members,
-        IJournalModule audit,
-        ICurrentUserContext currentUser)
-    {
-        _currentUser = currentUser;
-        _unitOfWork = unitOfWork;
-        _identity = accessChanges;
-        _events = events;
-        _members = members;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(MoveToGroupCommand request, CancellationToken cancellationToken)
     {
         if (request.MemberKey == Guid.Empty || request.KurinKey == Guid.Empty)
@@ -48,7 +32,7 @@ internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCom
                 "Both a member and a kurin are required.");
         }
 
-        var membership = await _unitOfWork.Memberships.GetActiveAsync(
+        var membership = await unitOfWork.Memberships.GetActiveAsync(
             request.MemberKey, request.KurinKey, cancellationToken);
 
         if (membership is null)
@@ -57,7 +41,7 @@ internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCom
                 ResultType.NotFound, KurinErrors.NotAMember, "They do not currently belong to this kurin.");
         }
 
-        if (membership.UserKey is { } holder && holder == _currentUser.UserId)
+        if (membership.UserKey is { } holder && holder == currentUser.UserId)
         {
             return ServiceResult<Unit>.Failure(
                 ResultType.Forbidden, KurinErrors.OwnMembership, "Nobody moves themselves between гуртки.");
@@ -66,7 +50,7 @@ internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCom
         string? toGroup = null;
         if (request.GroupKey.HasValue)
         {
-            var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey.Value, cancellationToken);
+            var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey.Value, cancellationToken);
             if (group is null || group.KurinKey != request.KurinKey)
             {
                 return ServiceResult<Unit>.Failure(
@@ -79,10 +63,10 @@ internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCom
         if (membership.GroupKey != request.GroupKey)
         {
             var fromGroup = membership.GroupKey is { } fromKey
-                ? (await _unitOfWork.Groups.GetByKeyAsync(fromKey, cancellationToken))?.Name
+                ? (await unitOfWork.Groups.GetByKeyAsync(fromKey, cancellationToken))?.Name
                 : null;
-            var person = await _members.FindAsync(request.MemberKey, cancellationToken);
-            await _audit.RecordAsync(
+            var person = await members.FindAsync(request.MemberKey, cancellationToken);
+            await audit.RecordAsync(
                 new KurinJournalEntryModel(
                     JournalArea.Membership,
                     JournalActionRules.Membership.MovedToGroup,
@@ -96,17 +80,17 @@ internal sealed class MoveToGroupCommandHandler : IRequestHandler<MoveToGroupCom
 
         // Announced before the гурток is overwritten: whoever counts time spent in a гурток (the dues
         // ledger) has to do it while the old one is still known.
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new MembershipMovedToGroup(membership.MembershipKey, request.KurinKey, membership.GroupKey, request.GroupKey),
             cancellationToken);
 
         membership.GroupKey = request.GroupKey;
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         // What "own гурток" reaches moves with them.
         if (membership.UserKey is { } userKey)
         {
-            _identity.MarkUser(userKey);
+            accessChanges.MarkUser(userKey);
         }
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

@@ -7,13 +7,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
+using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.Infrastructure.Integrations.Jwt;
 
-public class JwtService : IJwtService
+public class JwtService(IConfiguration config, TimeProvider timeProvider) : IJwtService
 {
     private const string PurposeClaim = "purpose";
     private const string MfaChallengePurpose = "mfa-challenge";
@@ -32,21 +32,12 @@ public class JwtService : IJwtService
     private const string KurinClaim = "kurin";
     private const string TicketClaim = "ticket";
 
-    private readonly IConfiguration _config;
-    private readonly TimeProvider _timeProvider;
-
-    public JwtService(IConfiguration config, TimeProvider timeProvider)
-    {
-        _config = config;
-        _timeProvider = timeProvider;
-    }
-
     /// <summary>
     /// Генерує JWT access token
     /// </summary>
     public string GenerateAccessToken(string userId, string email, IEnumerable<string> roles, string? kurinKey, bool hasSecondFactor)
     {
-        var now = _timeProvider.GetUtcNow();
+        var now = timeProvider.GetUtcNow();
         var claims = new List<Claim>
         {
             new Claim(JwtRegisteredClaimNames.Sub, userId),
@@ -65,10 +56,10 @@ public class JwtService : IJwtService
         var creds = new SigningCredentials(SigningKey, SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
-            issuer: _config["Jwt:Issuer"],
-            audience: _config["Jwt:Audience"],
+            issuer: config["Jwt:Issuer"],
+            audience: config["Jwt:Audience"],
             claims: claims,
-            expires: now.UtcDateTime.AddMinutes(int.Parse(_config["Jwt:ExpiresInMinutes"])),
+            expires: now.UtcDateTime.AddMinutes(int.Parse(config["Jwt:ExpiresInMinutes"])),
             signingCredentials: creds
         );
 
@@ -87,7 +78,7 @@ public class JwtService : IJwtService
         return new RefreshTokenDto
         {
             Token = Convert.ToBase64String(randomBytes),
-            Expires = _timeProvider.GetUtcNow().UtcDateTime.AddDays(int.Parse(_config["Jwt:RefreshTokenExpiresInDays"])),
+            Expires = timeProvider.GetUtcNow().UtcDateTime.AddDays(int.Parse(config["Jwt:RefreshTokenExpiresInDays"])),
             Created = DateTime.UtcNow
         };
     }
@@ -108,7 +99,7 @@ public class JwtService : IJwtService
         GeneratePurposeToken(
             userId,
             ArchiveDangerPurpose,
-            expiresUtc - _timeProvider.GetUtcNow().UtcDateTime,
+            expiresUtc - timeProvider.GetUtcNow().UtcDateTime,
             [
                 new Claim(KurinClaim, kurinKey.ToString()),
                 new Claim(TicketClaim, ticketId.ToString()),
@@ -132,12 +123,12 @@ public class JwtService : IJwtService
 
     public MfaTrustGrantModel GenerateMfaTrustToken(Guid userId, string securityStamp)
     {
-        var days = int.TryParse(_config["Security:MfaTrustDays"], out var configured) && configured > 0
+        var days = int.TryParse(config["Security:MfaTrustDays"], out var configured) && configured > 0
             ? configured
             : DefaultMfaTrustDays;
         var lifetime = TimeSpan.FromDays(days);
         var token = GeneratePurposeToken(userId, MfaTrustPurpose, lifetime, [new Claim(SecurityStampClaim, securityStamp)]);
-        return new MfaTrustGrantModel(token, _timeProvider.GetUtcNow().UtcDateTime.Add(lifetime));
+        return new MfaTrustGrantModel(token, timeProvider.GetUtcNow().UtcDateTime.Add(lifetime));
     }
 
     public MfaTrustModel? ReadMfaTrust(string token)
@@ -171,10 +162,10 @@ public class JwtService : IJwtService
         }
 
         var token = new JwtSecurityToken(
-            issuer: _config["Jwt:Issuer"],
+            issuer: config["Jwt:Issuer"],
             audience: PurposeAudience(purpose),
             claims: claims,
-            expires: _timeProvider.GetUtcNow().UtcDateTime.Add(lifetime),
+            expires: timeProvider.GetUtcNow().UtcDateTime.Add(lifetime),
             signingCredentials: new SigningCredentials(SigningKey, SecurityAlgorithms.HmacSha256));
 
         return new JwtSecurityTokenHandler().WriteToken(token);
@@ -199,7 +190,7 @@ public class JwtService : IJwtService
             var principal = handler.ValidateToken(token, new TokenValidationParameters
             {
                 ValidateIssuer = true,
-                ValidIssuer = _config["Jwt:Issuer"],
+                ValidIssuer = config["Jwt:Issuer"],
                 ValidateAudience = true,
                 ValidAudience = PurposeAudience(purpose),
                 ValidateIssuerSigningKey = true,
@@ -220,7 +211,7 @@ public class JwtService : IJwtService
         }
     }
 
-    private SymmetricSecurityKey SigningKey => new(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
+    private SymmetricSecurityKey SigningKey => new(Encoding.UTF8.GetBytes(config["Jwt:Key"]!));
 
-    private string PurposeAudience(string purpose) => $"{_config["Jwt:Audience"]}:{purpose}";
+    private string PurposeAudience(string purpose) => $"{config["Jwt:Audience"]}:{purpose}";
 }

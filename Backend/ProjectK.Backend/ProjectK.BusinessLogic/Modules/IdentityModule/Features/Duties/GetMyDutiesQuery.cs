@@ -22,42 +22,24 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Duties;
 /// </summary>
 public sealed record GetMyDutiesQuery : IRequest<ServiceResult<MyDutiesDto>>;
 
-internal sealed class GetMyDutiesQueryHandler : IRequestHandler<GetMyDutiesQuery, ServiceResult<MyDutiesDto>>
+internal sealed class GetMyDutiesQueryHandler(
+    IAgendaModule viewers,
+    IDuesModule dues,
+    IScoreModule score,
+    IKurinModule kurins,
+    IProbesAndBadgesModule progress,
+    IPermissionService permissions,
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUser)
+    : IRequestHandler<GetMyDutiesQuery, ServiceResult<MyDutiesDto>>
 {
-    private readonly IAgendaModule _viewers;
-    private readonly IDuesModule _dues;
-    private readonly IScoreModule _score;
-    private readonly IKurinModule _kurin;
-    private readonly IProbesAndBadgesModule _progress;
-    private readonly IPermissionService _permissions;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUser;
-
-    public GetMyDutiesQueryHandler(
-        IAgendaModule viewers,
-        IDuesModule dues,
-        IScoreModule score,
-        IKurinModule kurins,
-        IProbesAndBadgesModule progress,
-        IPermissionService permissions,
-        IUnitOfWork unitOfWork,
-        ICurrentUserContext currentUser)
-    {
-        _viewers = viewers;
-        _dues = dues;
-        _score = score;
-        _kurin = kurins;
-        _progress = progress;
-        _permissions = permissions;
-        _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
-    }
+    private readonly IPermissionService _permissions = permissions;
 
     public async Task<ServiceResult<MyDutiesDto>> Handle(GetMyDutiesQuery request, CancellationToken cancellationToken)
     {
         var duties = new List<MyDutyDto>();
 
-        foreach (var context in await _viewers.GetForCurrentAccountAsync(cancellationToken))
+        foreach (var context in await viewers.GetForCurrentAccountAsync(cancellationToken))
         {
             if (context.Roles.Count == 0)
             {
@@ -67,20 +49,20 @@ internal sealed class GetMyDutiesQueryHandler : IRequestHandler<GetMyDutiesQuery
             var kurinKey = context.Membership.KurinKey;
             var permissions = await _permissions.ResolveAsync(context.Roles, kurinKey, cancellationToken);
             var viewer = new DutyViewerModel(kurinKey, context.Viewer, new DutyRightsModel(permissions, context.LedGroupKeys));
-            var kurin = MyKurinRefDto.Of(context.Membership, _currentUser.KurinKey);
+            var kurin = MyKurinRefDto.Of(context.Membership, currentUser.KurinKey);
 
             var found = new List<PendingDutyModel>();
-            found.AddRange(await _dues.GetDutiesAsync(viewer, cancellationToken));
-            found.AddRange(await _score.GetDutiesAsync(viewer, cancellationToken));
-            found.AddRange(await _kurin.GetDutiesAsync(viewer, cancellationToken));
-            found.AddRange(await _progress.GetDutiesAsync(viewer, cancellationToken));
+            found.AddRange(await dues.GetDutiesAsync(viewer, cancellationToken));
+            found.AddRange(await score.GetDutiesAsync(viewer, cancellationToken));
+            found.AddRange(await kurins.GetDutiesAsync(viewer, cancellationToken));
+            found.AddRange(await progress.GetDutiesAsync(viewer, cancellationToken));
 
             // By kind, not by the order the modules are asked in; OrderBy is stable, so a module's own order stays.
             duties.AddRange(found.OrderBy(duty => duty.Kind).Select(duty => ToDto(duty, kurin)));
         }
 
-        var dismissed = _currentUser.UserId is { } userKey && duties.Count > 0
-            ? (await _unitOfWork.DismissedDuties.GetForUserAsync(userKey, cancellationToken)).ToDictionary(d => d.DutyKey, StringComparer.Ordinal)
+        var dismissed = currentUser.UserId is { } userKey && duties.Count > 0
+            ? (await unitOfWork.DismissedDuties.GetForUserAsync(userKey, cancellationToken)).ToDictionary(d => d.DutyKey, StringComparer.Ordinal)
             : new Dictionary<string, DismissedDuty>(StringComparer.Ordinal);
         bool Hidden(MyDutyDto duty) => dismissed.TryGetValue(duty.Key, out var dismissal) && DutyDismissalRules.StillHidden(duty, dismissal);
 

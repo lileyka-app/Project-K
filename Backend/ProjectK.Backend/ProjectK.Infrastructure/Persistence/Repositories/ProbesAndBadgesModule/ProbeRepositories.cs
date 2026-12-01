@@ -3,13 +3,10 @@ using ProjectK.Common.Entities.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.ProbesAndBadgesModule;
 
-public class BadgeProgressRepository : BaseEntityRepository<BadgeProgress>, IBadgeProgressRepository
+public class BadgeProgressRepository(
+    AppDbContext context)
+    : BaseEntityRepository<BadgeProgress>(context), IBadgeProgressRepository
 {
-
-    public BadgeProgressRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override async Task<BadgeProgress?> GetByKeyAsync(Guid entityKey, CancellationToken cancellationToken = default)
     {
         return await Context.BadgeProgresses
@@ -84,13 +81,10 @@ public class BadgeProgressRepository : BaseEntityRepository<BadgeProgress>, IBad
     }
 }
 
-public class ProbePointProgressRepository : BaseEntityRepository<ProbePointProgress>, IProbePointProgressRepository
+public class ProbePointProgressRepository(
+    AppDbContext context)
+    : BaseEntityRepository<ProbePointProgress>(context), IProbePointProgressRepository
 {
-
-    public ProbePointProgressRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override async Task<ProbePointProgress?> GetByKeyAsync(Guid entityKey, CancellationToken cancellationToken = default)
     {
         return await Context.ProbePointProgresses
@@ -155,13 +149,10 @@ public class ProbePointProgressRepository : BaseEntityRepository<ProbePointProgr
     }
 }
 
-public class ProbeProgressRepository : BaseEntityRepository<ProbeProgress>, IProbeProgressRepository
+public class ProbeProgressRepository(
+    AppDbContext context)
+    : BaseEntityRepository<ProbeProgress>(context), IProbeProgressRepository
 {
-
-    public ProbeProgressRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override async Task<ProbeProgress?> GetByKeyAsync(Guid entityKey, CancellationToken cancellationToken = default)
     {
         return await Context.ProbeProgresses
@@ -236,12 +227,10 @@ public class ProbeProgressRepository : BaseEntityRepository<ProbeProgress>, IPro
     }
 }
 
-public class ProbeProjectRepository : BaseEntityRepository<ProbeProject>, IProbeProjectRepository
+public class ProbeProjectRepository(
+    AppDbContext context)
+    : BaseEntityRepository<ProbeProject>(context), IProbeProjectRepository
 {
-    public ProbeProjectRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<ProbeProject>> GetForMemberProbeAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default)
     {
         return await Context.ProbeProjects

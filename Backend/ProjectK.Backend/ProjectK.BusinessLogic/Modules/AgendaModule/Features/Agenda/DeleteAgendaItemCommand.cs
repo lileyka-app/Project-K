@@ -11,45 +11,26 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 
 public sealed record DeleteAgendaItemCommand(Guid AgendaItemKey) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAgendaItemCommand, ServiceResult<Unit>>
+internal sealed class DeleteAgendaItemCommandHandler(
+    IUnitOfWork uow,
+    IAgendaAccessService access,
+    ICurrentUserContext currentUser,
+    IDomainEventPublisher events,
+    IJournalModule audit,
+    AgendaNameService targetNames,
+    AgendaRosterService roster)
+    : IRequestHandler<DeleteAgendaItemCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IDomainEventPublisher _events;
-    private readonly IJournalModule _audit;
-    private readonly AgendaNameService _targetNames;
-    private readonly AgendaRosterService _roster;
-
-    public DeleteAgendaItemCommandHandler(
-        IUnitOfWork uow,
-        IKurinModule memberships,
-        IAgendaAccessService access,
-        ICurrentUserContext currentUser,
-        IDomainEventPublisher events,
-        IJournalModule audit, AgendaNameService targetNames, AgendaRosterService roster)
-    {
-        _uow = uow;
-        _kurin = memberships;
-        _access = access;
-        _currentUser = currentUser;
-        _events = events;
-        _audit = audit;
-        _targetNames = targetNames;
-        _roster = roster;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(DeleteAgendaItemCommand request, CancellationToken cancellationToken)
     {
-        var item = await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
+        var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
             return AgendaErrors.NotFound<Unit>();
         }
 
-        var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
-        if (viewer.KurinKey != _currentUser.KurinKey)
+        var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
+        if (viewer.KurinKey != currentUser.KurinKey)
         {
             return AgendaErrors.OtherKurin<Unit>();
         }
@@ -61,14 +42,14 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
 
         // Resolve who was assigned before the row (and its assignments) are gone.
         var actorUserKey = viewer.ViewerUserKey ?? Guid.Empty;
-        var recipients = await _roster.RecipientsAsync(item, actorUserKey, cancellationToken);
+        var recipients = await roster.RecipientsAsync(item, actorUserKey, cancellationToken);
         var title = item.Title;
         var kind = item.Kind;
         var kurinKey = item.KurinKey;
 
         var targets = AgendaJournalRules.TargetsOf(item);
-        var names = await _targetNames.LoadAsync(kurinKey, targets, cancellationToken);
-        await _audit.RecordAsync(
+        var names = await targetNames.LoadAsync(kurinKey, targets, cancellationToken);
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Agenda,
                 JournalActionRules.Agenda.Deleted,
@@ -79,10 +60,10 @@ internal sealed class DeleteAgendaItemCommandHandler : IRequestHandler<DeleteAge
             cancellationToken);
 
         // Assignments are removed by the cascade delete configured on the relationship.
-        _uow.AgendaItems.Delete(item, cancellationToken);
-        await _uow.SaveChangesAsync(cancellationToken);
+        uow.AgendaItems.Delete(item, cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new AgendaItemRemoved(
                 request.AgendaItemKey,
                 kurinKey,

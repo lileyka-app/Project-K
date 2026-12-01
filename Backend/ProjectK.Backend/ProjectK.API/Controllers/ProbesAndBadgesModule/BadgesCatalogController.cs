@@ -11,15 +11,8 @@ namespace ProjectK.API.Controllers.ProbesAndBadgesModule;
 [Route("api/catalog/badges")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
 [ApiController]
-public class BadgesCatalogController : ControllerBase
+public class BadgesCatalogController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public BadgesCatalogController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Returns the catalogue's categories and levels, for building filters.
     /// </summary>
@@ -27,7 +20,7 @@ public class BadgesCatalogController : ControllerBase
     [ProducesResponseType(typeof(BadgesMetadataDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMetadata()
     {
-        var response = await _mediator.Send(new GetBadgesMetadataQuery());
+        var response = await mediator.Send(new GetBadgesMetadataQuery());
         return response.ToActionResult(this);
     }
 
@@ -38,7 +31,7 @@ public class BadgesCatalogController : ControllerBase
     [ProducesResponseType(typeof(IEnumerable<BadgeDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll([FromQuery] int take = GetBadgesQuery.DefaultPage)
     {
-        var response = await _mediator.Send(new GetBadgesQuery(take));
+        var response = await mediator.Send(new GetBadgesQuery(take));
         return response.ToActionResult(this);
     }
 
@@ -50,7 +43,7 @@ public class BadgesCatalogController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(string id)
     {
-        var response = await _mediator.Send(new GetBadgeQuery(id));
+        var response = await mediator.Send(new GetBadgeQuery(id));
         return response.ToActionResult(this);
     }
 }

@@ -7,7 +7,10 @@ using ProjectK.Common.Enums.JournalModule;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 
-public class JournalCleanupBackgroundService : BackgroundService
+public class JournalCleanupBackgroundService(
+    IServiceProvider serviceProvider,
+    ILogger<JournalCleanupBackgroundService> logger)
+    : BackgroundService
 {
     private const int ReadNotificationRetentionDays = 7;
     private const int UnreadNotificationRetentionDays = 30;
@@ -34,20 +37,11 @@ public class JournalCleanupBackgroundService : BackgroundService
     /// once, and one statement over all of them would hold its locks for as long as it takes.
     /// </summary>
     internal const int JournalDeleteBatchSize = 5000;
-
-    private readonly IServiceProvider _serviceProvider;
-    private readonly ILogger<JournalCleanupBackgroundService> _logger;
     private readonly TimeSpan _checkInterval = TimeSpan.FromHours(24);
-
-    public JournalCleanupBackgroundService(IServiceProvider serviceProvider, ILogger<JournalCleanupBackgroundService> logger)
-    {
-        _serviceProvider = serviceProvider;
-        _logger = logger;
-    }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Audit Cleanup Service is starting.");
+        logger.LogInformation("Audit Cleanup Service is starting.");
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -57,18 +51,18 @@ public class JournalCleanupBackgroundService : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred executing Audit Cleanup Service.");
+                logger.LogError(ex, "Error occurred executing Audit Cleanup Service.");
             }
 
             await Task.Delay(_checkInterval, stoppingToken);
         }
 
-        _logger.LogInformation("Audit Cleanup Service is stopping.");
+        logger.LogInformation("Audit Cleanup Service is stopping.");
     }
 
     private async Task CleanupOldRecordsAsync(CancellationToken cancellationToken)
     {
-        using var scope = _serviceProvider.CreateScope();
+        using var scope = serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         var now = DateTime.UtcNow;
@@ -76,14 +70,14 @@ public class JournalCleanupBackgroundService : BackgroundService
         var readNotificationRetentionDate = now.AddDays(-ReadNotificationRetentionDays);
         var unreadNotificationRetentionDate = now.AddDays(-UnreadNotificationRetentionDays);
 
-        _logger.LogInformation("Starting database cleanup for records older than retention policies.");
+        logger.LogInformation("Starting database cleanup for records older than retention policies.");
 
         // 1. Cleanup Waitlist Entries (finished with, and > 30 days)
         var deletedWaitlistEntries = await SpentWaitlistEntries(dbContext, onboardingRetentionDate)
             .ExecuteDeleteAsync(cancellationToken);
 
         if (deletedWaitlistEntries > 0)
-            _logger.LogInformation("Cleaned up {Count} old WaitlistEntries.", deletedWaitlistEntries);
+            logger.LogInformation("Cleaned up {Count} old WaitlistEntries.", deletedWaitlistEntries);
 
         // 2. Cleanup expired/used Invitations (> 30 days)
         var deletedInvitations = await dbContext.AccountInvitations
@@ -93,7 +87,7 @@ public class JournalCleanupBackgroundService : BackgroundService
             .ExecuteDeleteAsync(cancellationToken);
 
         if (deletedInvitations > 0)
-            _logger.LogInformation("Cleaned up {Count} old Invitations.", deletedInvitations);
+            logger.LogInformation("Cleaned up {Count} old Invitations.", deletedInvitations);
 
         // 3. Cleanup read notifications (> 7 days after read)
         var deletedReadNotifications = await dbContext.AppNotifications
@@ -101,7 +95,7 @@ public class JournalCleanupBackgroundService : BackgroundService
             .ExecuteDeleteAsync(cancellationToken);
 
         if (deletedReadNotifications > 0)
-            _logger.LogInformation("Cleaned up {Count} old read AppNotifications.", deletedReadNotifications);
+            logger.LogInformation("Cleaned up {Count} old read AppNotifications.", deletedReadNotifications);
 
         // 4. Cleanup unread notifications (> 30 days after creation)
         var deletedUnreadNotifications = await dbContext.AppNotifications
@@ -109,7 +103,7 @@ public class JournalCleanupBackgroundService : BackgroundService
             .ExecuteDeleteAsync(cancellationToken);
 
         if (deletedUnreadNotifications > 0)
-            _logger.LogInformation("Cleaned up {Count} old unread AppNotifications.", deletedUnreadNotifications);
+            logger.LogInformation("Cleaned up {Count} old unread AppNotifications.", deletedUnreadNotifications);
 
         // 5. Cleanup ended sessions: revoked a while ago, or expired on their own. A live session
         // is never touched — only rows that can no longer authenticate anyone.
@@ -121,7 +115,7 @@ public class JournalCleanupBackgroundService : BackgroundService
             .ExecuteDeleteAsync(cancellationToken);
 
         if (deletedSessions > 0)
-            _logger.LogInformation("Cleaned up {Count} ended UserRefreshTokens.", deletedSessions);
+            logger.LogInformation("Cleaned up {Count} ended UserRefreshTokens.", deletedSessions);
 
         // 6. Cleanup revoked calendar links. Until then an old link answers with a notice that it is
         // off; after it, with 404, and a calendar app that still polls it gives up on its own.
@@ -131,14 +125,14 @@ public class JournalCleanupBackgroundService : BackgroundService
             .ExecuteDeleteAsync(cancellationToken);
 
         if (deletedCalendarFeeds > 0)
-            _logger.LogInformation("Cleaned up {Count} revoked CalendarFeeds.", deletedCalendarFeeds);
+            logger.LogInformation("Cleaned up {Count} revoked CalendarFeeds.", deletedCalendarFeeds);
 
         // 7. Cleanup the kurin's journal (> 365 days), a batch at a time.
         var deletedJournalEntries = await DeleteExpiredJournalAsync(
             dbContext, now.AddDays(-JournalRetentionDays), JournalDeleteBatchSize, cancellationToken);
 
         if (deletedJournalEntries > 0)
-            _logger.LogInformation("Cleaned up {Count} old KurinAuditEvents.", deletedJournalEntries);
+            logger.LogInformation("Cleaned up {Count} old KurinAuditEvents.", deletedJournalEntries);
 
         // 8. Cleanup duties people hid from their «Справи» (> 30 days)
         var deletedDismissals = await dbContext.DismissedDuties
@@ -146,7 +140,7 @@ public class JournalCleanupBackgroundService : BackgroundService
             .ExecuteDeleteAsync(cancellationToken);
 
         if (deletedDismissals > 0)
-            _logger.LogInformation("Cleaned up {Count} old DismissedDuties.", deletedDismissals);
+            logger.LogInformation("Cleaned up {Count} old DismissedDuties.", deletedDismissals);
 
         // 9. Cleanup requests between kurins closed or lapsed more than 30 days ago
         var membershipRequestRetentionDate = now.AddDays(-ClosedMembershipRequestRetentionDays);
@@ -157,7 +151,7 @@ public class JournalCleanupBackgroundService : BackgroundService
             .ExecuteDeleteAsync(cancellationToken);
 
         if (deletedRequests > 0)
-            _logger.LogInformation("Cleaned up {Count} closed MembershipRequests.", deletedRequests);
+            logger.LogInformation("Cleaned up {Count} closed MembershipRequests.", deletedRequests);
     }
 
     /// <summary>

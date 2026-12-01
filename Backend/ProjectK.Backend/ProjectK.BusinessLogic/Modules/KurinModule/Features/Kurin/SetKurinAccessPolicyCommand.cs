@@ -17,24 +17,14 @@ public sealed record SetKurinAccessPolicyCommand(
     Guid KurinKey,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, string?>> Grants) : IRequest<ServiceResult<KurinAccessPolicyDto>>;
 
-internal sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKurinAccessPolicyCommand, ServiceResult<KurinAccessPolicyDto>>
+internal sealed class SetKurinAccessPolicyCommandHandler(
+    IUnitOfWork unitOfWork,
+    IIdentityModule policies,
+    IJournalModule audit)
+    : IRequestHandler<SetKurinAccessPolicyCommand, ServiceResult<KurinAccessPolicyDto>>
 {
     /// <summary>What the kurin's journal calls this setting.</summary>
     public const string Label = "Права й видимість";
-
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _identity;
-    private readonly IJournalModule _audit;
-
-    public SetKurinAccessPolicyCommandHandler(
-        IUnitOfWork unitOfWork,
-        IIdentityModule policies,
-        IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _identity = policies;
-        _audit = audit;
-    }
 
     public async Task<ServiceResult<KurinAccessPolicyDto>> Handle(SetKurinAccessPolicyCommand request, CancellationToken cancellationToken)
     {
@@ -47,7 +37,7 @@ internal sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKu
                 string.Join(" ", errors));
         }
 
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return KurinErrors.NotFound<KurinAccessPolicyDto>();
@@ -56,19 +46,19 @@ internal sealed class SetKurinAccessPolicyCommandHandler : IRequestHandler<SetKu
         var before = KurinAccessPolicyModel.Read(kurin.AccessPolicy);
         var policy = KurinAccessPolicyModel.FromMatrix(request.Grants);
         kurin.AccessPolicy = policy.Write();
-        _unitOfWork.Kurins.Update(kurin, cancellationToken);
+        unitOfWork.Kurins.Update(kurin, cancellationToken);
 
         var changes = ChangedCells(before, policy);
         if (changes.Count > 0)
         {
-            await _audit.RecordAsync(
+            await audit.RecordAsync(
                 new KurinJournalEntryModel(JournalArea.Settings, JournalActionRules.Settings.AccessPolicyChanged, kurin.KurinKey, Label, Changes: changes, KurinKey: kurin.KurinKey),
                 cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        _identity.Invalidate();
-        _identity.MarkKurin(request.KurinKey);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        policies.Invalidate();
+        policies.MarkKurin(request.KurinKey);
 
         return new ServiceResult<KurinAccessPolicyDto>(ResultType.Success, policy.ToDto());
     }

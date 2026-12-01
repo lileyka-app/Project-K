@@ -8,15 +8,10 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.EventHandlers;
 /// point at a member by key alone — so the module that owns them listens for the departure instead of
 /// being asked by whoever did the removing.
 /// </summary>
-internal sealed class ProgressCleanupEventHandler : INotificationHandler<DomainEventNotification<MembersRemoved>>
+internal sealed class ProgressCleanupEventHandler(
+    IUnitOfWork unitOfWork)
+    : INotificationHandler<DomainEventNotification<MembersRemoved>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public ProgressCleanupEventHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task Handle(DomainEventNotification<MembersRemoved> notification, CancellationToken cancellationToken)
     {
         var memberKeys = notification.Event.MemberKeys;
@@ -25,9 +20,9 @@ internal sealed class ProgressCleanupEventHandler : INotificationHandler<DomainE
             return;
         }
 
-        await _unitOfWork.ProbeProgresses.DeleteForMembersAsync(memberKeys, cancellationToken);
-        await _unitOfWork.ProbePointProgresses.DeleteForMembersAsync(memberKeys, cancellationToken);
-        await _unitOfWork.BadgeProgresses.DeleteForMembersAsync(memberKeys, cancellationToken);
-        await _unitOfWork.ProbeProjects.DeleteForMembersAsync(memberKeys, cancellationToken);
+        await unitOfWork.ProbeProgresses.DeleteForMembersAsync(memberKeys, cancellationToken);
+        await unitOfWork.ProbePointProgresses.DeleteForMembersAsync(memberKeys, cancellationToken);
+        await unitOfWork.BadgeProgresses.DeleteForMembersAsync(memberKeys, cancellationToken);
+        await unitOfWork.ProbeProjects.DeleteForMembersAsync(memberKeys, cancellationToken);
     }
 }

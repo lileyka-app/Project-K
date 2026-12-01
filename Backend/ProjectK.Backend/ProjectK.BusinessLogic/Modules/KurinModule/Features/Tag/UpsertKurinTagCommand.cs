@@ -18,22 +18,15 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 public sealed record UpsertKurinTagCommand(Guid KurinKey, Guid? KurinTagKey, string Name, string ColorHex)
     : IRequest<ServiceResult<KurinTagDto>>;
 
-internal sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurinTagCommand, ServiceResult<KurinTagDto>>
+internal sealed class UpsertKurinTagCommandHandler(
+    IUnitOfWork uow,
+    IKurinTagVisibilityService visibility,
+    IJournalModule audit)
+    : IRequestHandler<UpsertKurinTagCommand, ServiceResult<KurinTagDto>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinTagVisibilityService _visibility;
-    private readonly IJournalModule _audit;
-
-    public UpsertKurinTagCommandHandler(IUnitOfWork uow, IKurinTagVisibilityService visibility, IJournalModule audit)
-    {
-        _uow = uow;
-        _visibility = visibility;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<KurinTagDto>> Handle(UpsertKurinTagCommand request, CancellationToken cancellationToken)
     {
-        var settings = await _visibility.SettingsAsync(request.KurinKey, cancellationToken);
+        var settings = await visibility.SettingsAsync(request.KurinKey, cancellationToken);
         if (settings is null)
         {
             return KurinErrors.NotFound<KurinTagDto>();
@@ -49,7 +42,7 @@ internal sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurin
         var color = KurinTagRules.Palette.First(c => c.Equals(request.ColorHex.Trim(), StringComparison.OrdinalIgnoreCase));
         var isNew = request.KurinTagKey is null || request.KurinTagKey == Guid.Empty;
 
-        if (await _uow.KurinTags.NameTakenAsync(request.KurinKey, name, isNew ? null : request.KurinTagKey, cancellationToken))
+        if (await uow.KurinTags.NameTakenAsync(request.KurinKey, name, isNew ? null : request.KurinTagKey, cancellationToken))
         {
             return ServiceResult<KurinTagDto>.Failure(ResultType.Conflict, KurinErrors.TagNameTaken, "The kurin already has a tag with this name.");
         }
@@ -58,15 +51,15 @@ internal sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurin
         if (isNew)
         {
             tag = new KurinTag { KurinKey = request.KurinKey, Name = name, ColorHex = color };
-            _uow.KurinTags.Create(tag, cancellationToken);
-            await _audit.RecordAsync(
+            uow.KurinTags.Create(tag, cancellationToken);
+            await audit.RecordAsync(
                 new KurinJournalEntryModel(JournalArea.Tag, JournalActionRules.Tag.Created, tag.KurinTagKey, name,
                     Changes: JournalChangeRules.Added(("name", name), ("color", color)), KurinKey: request.KurinKey),
                 cancellationToken);
         }
         else
         {
-            var existing = await _uow.KurinTags.GetByKeyAsync(request.KurinTagKey!.Value, cancellationToken);
+            var existing = await uow.KurinTags.GetByKeyAsync(request.KurinTagKey!.Value, cancellationToken);
             if (existing is null || existing.KurinKey != request.KurinKey)
             {
                 return ServiceResult<KurinTagDto>.Failure(ResultType.NotFound, KurinErrors.TagNotFound, "Tag was not found in this kurin.");
@@ -79,7 +72,7 @@ internal sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurin
             tag.UpdatedDate = DateTime.UtcNow;
             if (changes.Count > 0)
             {
-                await _audit.RecordAsync(
+                await audit.RecordAsync(
                     new KurinJournalEntryModel(JournalArea.Tag, JournalActionRules.Tag.Changed, tag.KurinTagKey, name, Changes: changes, KurinKey: request.KurinKey),
                     cancellationToken);
             }
@@ -87,7 +80,7 @@ internal sealed class UpsertKurinTagCommandHandler : IRequestHandler<UpsertKurin
 
         try
         {
-            await _uow.SaveChangesAsync(cancellationToken);
+            await uow.SaveChangesAsync(cancellationToken);
         }
         catch (DuplicateRowException)
         {

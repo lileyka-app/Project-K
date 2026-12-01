@@ -11,27 +11,14 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Models;
 /// The targets of a task or event named the way the calendar names them, for the kurin's journal;
 /// read by <c>AgendaNameService</c>.
 /// </summary>
-internal sealed class AgendaTargetNamesModel
+internal sealed class AgendaTargetNamesModel(
+    IReadOnlyDictionary<Guid, string> groups,
+    IReadOnlyDictionary<Guid, string> members,
+    IReadOnlyDictionary<Guid, string> leaderships,
+    IReadOnlyDictionary<Guid, string> tags)
 {
     private const string UnknownGroup = "Гурток";
     private const string UnknownMember = "Людина";
-
-    private readonly IReadOnlyDictionary<Guid, string> _groups;
-    private readonly IReadOnlyDictionary<Guid, string> _members;
-    private readonly IReadOnlyDictionary<Guid, string> _leaderships;
-    private readonly IReadOnlyDictionary<Guid, string> _tags;
-
-    public AgendaTargetNamesModel(
-        IReadOnlyDictionary<Guid, string> groups,
-        IReadOnlyDictionary<Guid, string> members,
-        IReadOnlyDictionary<Guid, string> leaderships,
-        IReadOnlyDictionary<Guid, string> tags)
-    {
-        _groups = groups;
-        _members = members;
-        _leaderships = leaderships;
-        _tags = tags;
-    }
 
     /// <summary>
     /// The targets as one line — the kurin first, then проводи, tags, гуртки and people, each by name —
@@ -53,10 +40,10 @@ internal sealed class AgendaTargetNamesModel
     private string NameOf(AgendaTargetType type, Guid key) => type switch
     {
         AgendaTargetType.Kurin => AgendaNameRules.KurinLabel,
-        AgendaTargetType.Group => _groups.GetValueOrDefault(key, UnknownGroup),
-        AgendaTargetType.Member => _members.GetValueOrDefault(key, UnknownMember),
-        AgendaTargetType.Leadership => _leaderships.GetValueOrDefault(key, AgendaNameRules.GroupLeadershipLabel),
-        AgendaTargetType.Tag => _tags.GetValueOrDefault(key, AgendaNameRules.TagLabel(null)),
+        AgendaTargetType.Group => groups.GetValueOrDefault(key, UnknownGroup),
+        AgendaTargetType.Member => members.GetValueOrDefault(key, UnknownMember),
+        AgendaTargetType.Leadership => leaderships.GetValueOrDefault(key, AgendaNameRules.GroupLeadershipLabel),
+        AgendaTargetType.Tag => tags.GetValueOrDefault(key, AgendaNameRules.TagLabel(null)),
         _ => type.ToString()
     };
 

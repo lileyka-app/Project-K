@@ -7,20 +7,13 @@ namespace ProjectK.API.Controllers.ProbesAndBadgesModule;
 [Route("api/catalog/honours")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
 [ApiController]
-public class AwardsCatalogController : ControllerBase
+public class AwardsCatalogController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public AwardsCatalogController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<CatalogAwardDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll()
     {
-        var response = await _mediator.Send(new GetCatalogAwardsQuery());
+        var response = await mediator.Send(new GetCatalogAwardsQuery());
         return response.ToActionResult(this);
     }
 }

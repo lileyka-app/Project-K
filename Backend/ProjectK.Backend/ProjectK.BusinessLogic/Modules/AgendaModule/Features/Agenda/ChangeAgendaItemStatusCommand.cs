@@ -13,56 +13,34 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 public sealed record ChangeAgendaItemStatusCommand(Guid AgendaItemKey, AgendaItemStatus Status)
     : IRequest<ServiceResult<Unit>>;
 
-internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<ChangeAgendaItemStatusCommand, ServiceResult<Unit>>
+internal sealed class ChangeAgendaItemStatusCommandHandler(
+    IUnitOfWork uow,
+    IAgendaAccessService access,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    AgendaStatusService statuses,
+    AgendaRosterService roster)
+    : IRequestHandler<ChangeAgendaItemStatusCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IDomainEventPublisher _events;
-    private readonly TimeProvider _time;
-    private readonly IJournalModule _audit;
-    private readonly AgendaStatusService _statuses;
-    private readonly AgendaRosterService _roster;
-
-    public ChangeAgendaItemStatusCommandHandler(
-        IUnitOfWork uow,
-        IKurinModule memberships,
-        IAgendaAccessService access,
-        ICurrentUserContext currentUser,
-        IDomainEventPublisher events,
-        TimeProvider time,
-        IJournalModule audit,
-        AgendaStatusService statuses, AgendaRosterService roster)
-    {
-        _uow = uow;
-        _kurin = memberships;
-        _access = access;
-        _currentUser = currentUser;
-        _events = events;
-        _time = time;
-        _audit = audit;
-        _statuses = statuses;
-        _roster = roster;
-    }
+    private readonly AgendaRosterService _roster = roster;
 
     public async Task<ServiceResult<Unit>> Handle(ChangeAgendaItemStatusCommand request, CancellationToken cancellationToken)
     {
-        var item = await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
+        var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
             return AgendaErrors.NotFound<Unit>();
         }
 
-        var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
-        if (viewer.KurinKey != _currentUser.KurinKey)
+        var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
+        if (viewer.KurinKey != currentUser.KurinKey)
         {
             return AgendaErrors.OtherKurin<Unit>();
         }
 
         var actor = viewer.ViewerUserKey ?? Guid.Empty;
         var before = item.Status;
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
 
         // An item without targets has no parts; its author and the whole kurin move it as one.
         if (item.Assignments.Count == 0)
@@ -74,7 +52,7 @@ internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Cha
 
             AgendaCompletionRules.SetItemStatus(item, request.Status, now);
             item.UpdatedDate = now;
-            await _statuses.RecordAsync(item, item.Title, null, null, request.Status, before, cancellationToken);
+            await statuses.RecordAsync(item, item.Title, null, null, request.Status, before, cancellationToken);
         }
         else
         {
@@ -88,20 +66,20 @@ internal sealed class ChangeAgendaItemStatusCommandHandler : IRequestHandler<Cha
             var roster = await _roster.LoadAsync(item.KurinKey, [item], cancellationToken);
             foreach (var part in moves)
             {
-                _statuses.Apply(item, part, request.Status, actor, roster, now);
+                statuses.Apply(item, part, request.Status, actor, roster, now);
             }
 
             var whosePart = moves.Count == 1 ? moves[0].MemberKey : null;
-            await _statuses.RecordAsync(item, item.Title, whosePart, movedFrom, request.Status, before, cancellationToken);
+            await statuses.RecordAsync(item, item.Title, whosePart, movedFrom, request.Status, before, cancellationToken);
         }
 
         // The item is tracked (loaded with assignments), so the change is persisted without an explicit
         // Update() — which would re-mark the client-keyed assignments and fight change tracking.
-        await _uow.SaveChangesAsync(cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
         if (item.Status != before)
         {
-            await _statuses.PublishAsync(item, actor, cancellationToken);
+            await statuses.PublishAsync(item, actor, cancellationToken);
         }
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

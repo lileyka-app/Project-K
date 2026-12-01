@@ -13,43 +13,36 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 /// </summary>
 public sealed record GetKurinArchiveQuery(Guid KurinKey) : IRequest<ServiceResult<KurinArchiveDto>>;
 
-internal sealed class GetKurinArchiveQueryHandler : IRequestHandler<GetKurinArchiveQuery, ServiceResult<KurinArchiveDto>>
+internal sealed class GetKurinArchiveQueryHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    ArchiveService archive)
+    : IRequestHandler<GetKurinArchiveQuery, ServiceResult<KurinArchiveDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly ArchiveService _archive;
-
-    public GetKurinArchiveQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveService archive)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _archive = archive;
-    }
-
     public async Task<ServiceResult<KurinArchiveDto>> Handle(GetKurinArchiveQuery request, CancellationToken cancellationToken)
     {
-        if (await _archive.ReachAsync(request.KurinKey, ResourceAction.Read, cancellationToken) is not { } reach)
+        if (await archive.ReachAsync(request.KurinKey, ResourceAction.Read, cancellationToken) is not { } reach)
         {
             return ServiceResult<KurinArchiveDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to read.");
         }
 
-        var correcting = await _archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken);
-        var deleting = await _archive.ReachAsync(request.KurinKey, ResourceAction.Delete, cancellationToken);
+        var correcting = await archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken);
+        var deleting = await archive.ReachAsync(request.KurinKey, ResourceAction.Delete, cancellationToken);
 
-        var offices = (await _unitOfWork.Archive.GetOfficesAsync(request.KurinKey, cancellationToken))
+        var offices = (await unitOfWork.Archive.GetOfficesAsync(request.KurinKey, cancellationToken))
             .Where(office => reach.Reaches([office.GroupKey]))
             .ToList();
-        var memberships = (await _unitOfWork.Archive.GetFormerMembershipsAsync(request.KurinKey, cancellationToken))
+        var memberships = (await unitOfWork.Archive.GetFormerMembershipsAsync(request.KurinKey, cancellationToken))
             .Where(membership => reach.Reaches(membership.GroupPeriods.Select(stint => (Guid?)stint.GroupKey)))
             .ToList();
-        var dissolved = (await _unitOfWork.Archive.GetDissolvedGroupsAsync(request.KurinKey, cancellationToken))
+        var dissolved = (await unitOfWork.Archive.GetDissolvedGroupsAsync(request.KurinKey, cancellationToken))
             .Where(group => reach.Reaches([group.GroupKey]))
             .ToList();
 
         var people = offices.Select(office => office.MemberKey).Concat(memberships.Select(membership => membership.MemberKey)).Distinct().ToList();
         var names = people.Count == 0
             ? new Dictionary<Guid, string>()
-            : MemberSummaryRules.ByMember(await _members.GetByKeysAsync(people, cancellationToken));
+            : MemberSummaryRules.ByMember(await members.GetByKeysAsync(people, cancellationToken));
 
         return new ServiceResult<KurinArchiveDto>(
             ResultType.Success,

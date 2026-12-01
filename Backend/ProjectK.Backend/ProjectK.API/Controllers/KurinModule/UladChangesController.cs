@@ -9,15 +9,8 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// </summary>
 [Route("api/kurin")]
 [ApiController]
-public class UladChangesController : ControllerBase
+public class UladChangesController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public UladChangesController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// The request a senior kurin is waiting on to change its гілки, or nothing. Read by its settings.
     /// </summary>
@@ -28,7 +21,7 @@ public class UladChangesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetBranchRequest(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetUladChangeQuery(kurinKey), cancellationToken);
+        var response = await mediator.Send(new GetUladChangeQuery(kurinKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -44,7 +37,7 @@ public class UladChangesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> SubmitBranchRequest(Guid kurinKey, [FromBody] SubmitUladChangeRequest body, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new SubmitUladChangeCommand(kurinKey, body.UspNumber, body.UpsNumber, body.Note), cancellationToken);
+        var response = await mediator.Send(new SubmitUladChangeCommand(kurinKey, body.UspNumber, body.UpsNumber, body.Note), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -54,7 +47,7 @@ public class UladChangesController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<UladChangeDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetBranchRequests(CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetUladChangesQuery(), cancellationToken);
+        var response = await mediator.Send(new GetUladChangesQuery(), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -66,7 +59,7 @@ public class UladChangesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ApproveBranchRequest(Guid requestKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new ReviewUladChangeCommand(requestKey, Approve: true), cancellationToken);
+        var response = await mediator.Send(new ReviewUladChangeCommand(requestKey, Approve: true), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -77,7 +70,7 @@ public class UladChangesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RejectBranchRequest(Guid requestKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new ReviewUladChangeCommand(requestKey, Approve: false), cancellationToken);
+        var response = await mediator.Send(new ReviewUladChangeCommand(requestKey, Approve: false), cancellationToken);
         return response.ToActionResult(this);
     }
 }

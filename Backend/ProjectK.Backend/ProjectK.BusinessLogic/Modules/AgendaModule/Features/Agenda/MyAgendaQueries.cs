@@ -21,36 +21,27 @@ internal sealed class GetMyEventsQueryValidator : AbstractValidator<GetMyEventsQ
     }
 }
 
-internal sealed class GetMyEventsQueryHandler : IRequestHandler<GetMyEventsQuery, ServiceResult<IReadOnlyList<MyEventDto>>>
+internal sealed class GetMyEventsQueryHandler(
+    AgendaViewerService scopes,
+    AgendaReadService agenda,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    IKraiModule profiles)
+    : IRequestHandler<GetMyEventsQuery, ServiceResult<IReadOnlyList<MyEventDto>>>
 {
-    private readonly AgendaViewerService _scopes;
-    private readonly AgendaReadService _agenda;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly IKraiModule _profiles;
-
-    public GetMyEventsQueryHandler(AgendaViewerService scopes, AgendaReadService agenda, ICurrentUserContext currentUser, TimeProvider time, IKraiModule profiles)
-    {
-        _scopes = scopes;
-        _agenda = agenda;
-        _currentUser = currentUser;
-        _time = time;
-        _profiles = profiles;
-    }
-
     public async Task<ServiceResult<IReadOnlyList<MyEventDto>>> Handle(GetMyEventsQuery request, CancellationToken cancellationToken)
     {
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         var until = now.AddDays(request.Days);
         var rows = new List<MyEventDto>();
 
-        foreach (var context in await _scopes.GetForCurrentAccountAsync(cancellationToken))
+        foreach (var context in await scopes.GetForCurrentAccountAsync(cancellationToken))
         {
-            var kurin = MyKurinRefDto.Of(context.Membership, _currentUser.KurinKey);
-            var zone = await _profiles.ForKurinAsync(context.Membership.KurinKey, cancellationToken);
-            var items = await _agenda.GetInWindowForViewerAsync(
+            var kurin = MyKurinRefDto.Of(context.Membership, currentUser.KurinKey);
+            var zone = await profiles.ForKurinAsync(context.Membership.KurinKey, cancellationToken);
+            var items = await agenda.GetInWindowForViewerAsync(
                 context.Viewer, new AgendaWindowModel(now, until, zone, AgendaItemKind.Event, WithAnswers: true), cancellationToken);
-            var categories = (await _agenda.GetCategoriesAsync(context.Membership.KurinKey, includeArchived: true, cancellationToken))
+            var categories = (await agenda.GetCategoriesAsync(context.Membership.KurinKey, includeArchived: true, cancellationToken))
                 .ToDictionary(c => c.AgendaCategoryKey);
 
             foreach (var item in items)
@@ -94,27 +85,20 @@ internal sealed class GetMyEventsQueryHandler : IRequestHandler<GetMyEventsQuery
 /// </summary>
 public sealed record GetMyTasksQuery : IRequest<ServiceResult<IReadOnlyList<MyTaskDto>>>;
 
-internal sealed class GetMyTasksQueryHandler : IRequestHandler<GetMyTasksQuery, ServiceResult<IReadOnlyList<MyTaskDto>>>
+internal sealed class GetMyTasksQueryHandler(
+    AgendaViewerService scopes,
+    ICurrentUserContext currentUser,
+    AgendaReadService agenda)
+    : IRequestHandler<GetMyTasksQuery, ServiceResult<IReadOnlyList<MyTaskDto>>>
 {
-    private readonly AgendaViewerService _scopes;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly AgendaReadService _agenda;
-
-    public GetMyTasksQueryHandler(AgendaViewerService scopes, ICurrentUserContext currentUser, AgendaReadService agenda)
-    {
-        _scopes = scopes;
-        _currentUser = currentUser;
-        _agenda = agenda;
-    }
-
     public async Task<ServiceResult<IReadOnlyList<MyTaskDto>>> Handle(GetMyTasksQuery request, CancellationToken cancellationToken)
     {
         var rows = new List<MyTaskDto>();
 
-        foreach (var context in await _scopes.GetForCurrentAccountAsync(cancellationToken))
+        foreach (var context in await scopes.GetForCurrentAccountAsync(cancellationToken))
         {
-            var kurin = MyKurinRefDto.Of(context.Membership, _currentUser.KurinKey);
-            foreach (var item in await _agenda.GetTasksForViewerAsync(context.Viewer, cancellationToken))
+            var kurin = MyKurinRefDto.Of(context.Membership, currentUser.KurinKey);
+            foreach (var item in await agenda.GetTasksForViewerAsync(context.Viewer, cancellationToken))
             {
                 if (item.ViewerStatus is not { } status || status == AgendaItemStatus.Done)
                 {

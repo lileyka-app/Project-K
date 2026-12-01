@@ -12,21 +12,12 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// What creating and editing an operation have in common: the checks that need the database, and
 /// copying the request onto the row.
 /// </summary>
-internal sealed class DuesEntryService
+internal sealed class DuesEntryService(
+    IUnitOfWork dues,
+    IKurinModule memberships,
+    IKraiModule krai,
+    IDuesKurinService shape)
 {
-    private readonly IUnitOfWork _dues;
-    private readonly IKurinModule _kurin;
-    private readonly IKraiModule _krai;
-    private readonly IDuesKurinService _shape;
-
-    public DuesEntryService(IUnitOfWork dues, IKurinModule memberships, IKraiModule krai, IDuesKurinService shape)
-    {
-        _dues = dues;
-        _kurin = memberships;
-        _krai = krai;
-        _shape = shape;
-    }
-
     /// <summary>
     /// Why the request cannot stand against this гурток, or null. A personal operation needs someone
     /// with an account here: a youth of the гурток today, or one who was charged here and moved on —
@@ -36,11 +27,11 @@ internal sealed class DuesEntryService
     {
         if (request.MembershipKey is { } membershipKey)
         {
-            var membership = (await _kurin.GetInKurinAsync(group.KurinKey, cancellationToken))
+            var membership = (await memberships.GetInKurinAsync(group.KurinKey, cancellationToken))
                 .FirstOrDefault(m => m.MembershipKey == membershipKey);
             var standsHere = membership is not null && membership.GroupKey == group.GroupKey && membership.LeftAtUtc is null;
             var chargedHere = membership is not null
-                && (await _dues.DuesCharges.GetForKurinAsync(group.KurinKey, cancellationToken))
+                && (await dues.DuesCharges.GetForKurinAsync(group.KurinKey, cancellationToken))
                     .Any(c => c.MembershipKey == membershipKey && c.GroupKey == group.GroupKey);
             if (!standsHere && !chargedHere)
             {
@@ -58,23 +49,23 @@ internal sealed class DuesEntryService
     /// </summary>
     public async Task<ServiceResult<T>?> CheckForKurinAsync<T>(Guid kurinKey, UpsertDuesEntryRequest request, CancellationToken cancellationToken)
     {
-        if (!(await _krai.GetForKurinAsync(kurinKey, cancellationToken)).ToDuesKrai().Takes(request.Kind))
+        if (!(await krai.GetForKurinAsync(kurinKey, cancellationToken)).ToDuesKrai().Takes(request.Kind))
         {
             return ServiceResult<T>.Failure(ResultType.BadRequest, DuesErrors.DuesTransferOff, "The край does not take вкладка that way.");
         }
 
         if (request.MembershipKey is { } membershipKey)
         {
-            if (!await _shape.IsSeniorAsync(kurinKey, cancellationToken))
+            if (!await shape.IsSeniorAsync(kurinKey, cancellationToken))
             {
                 return ServiceResult<T>.Failure(ResultType.BadRequest, DuesErrors.DuesPaidInGroup, "In this kurin people pay their гурток.");
             }
 
-            var membership = (await _kurin.GetInKurinAsync(kurinKey, cancellationToken))
+            var membership = (await memberships.GetInKurinAsync(kurinKey, cancellationToken))
                 .FirstOrDefault(m => m.MembershipKey == membershipKey);
             var standsHere = membership is not null && membership.LeftAtUtc is null;
             var chargedHere = membership is not null
-                && (await _dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken))
+                && (await dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken))
                     .Any(c => c.MembershipKey == membershipKey && c.GroupKey is null);
             if (!standsHere && !chargedHere)
             {
@@ -88,7 +79,7 @@ internal sealed class DuesEntryService
     private async Task<ServiceResult<T>?> CheckCollectorAsync<T>(Guid kurinKey, UpsertDuesEntryRequest request, CancellationToken cancellationToken)
     {
         if (request.CollectedByMemberKey is { } collector
-            && !(await _kurin.GetCurrentKurinKeysForMemberAsync(collector, cancellationToken)).Contains(kurinKey))
+            && !(await memberships.GetCurrentKurinKeysForMemberAsync(collector, cancellationToken)).Contains(kurinKey))
         {
             return ServiceResult<T>.Failure(ResultType.BadRequest, DuesErrors.CollectorNotInKurin, "Whoever collected it has to be of this kurin.");
         }

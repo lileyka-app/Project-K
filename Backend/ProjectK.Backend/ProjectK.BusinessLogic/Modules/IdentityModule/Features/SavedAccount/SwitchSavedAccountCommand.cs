@@ -16,24 +16,14 @@ public sealed record SwitchSavedAccountCommand(
     IReadOnlyList<string> SavedTokens,
     IReadOnlyList<string> ActiveTokens) : IRequest<ServiceResult<SwitchedAccountModel>>;
 
-internal sealed class SwitchSavedAccountCommandHandler : IRequestHandler<SwitchSavedAccountCommand, ServiceResult<SwitchedAccountModel>>
+internal sealed class SwitchSavedAccountCommandHandler(
+    ISavedSessionService saved,
+    ISessionService refreshTokens,
+    UserManager<AppUser> userManager,
+    ILoginResponseService loginResponses)
+    : IRequestHandler<SwitchSavedAccountCommand, ServiceResult<SwitchedAccountModel>>
 {
-    private readonly ISavedSessionService _saved;
-    private readonly ISessionService _refreshTokens;
-    private readonly UserManager<AppUser> _userManager;
-    private readonly ILoginResponseService _loginResponses;
-
-    public SwitchSavedAccountCommandHandler(
-        ISavedSessionService saved,
-        ISessionService refreshTokens,
-        UserManager<AppUser> userManager,
-        ILoginResponseService loginResponses)
-    {
-        _saved = saved;
-        _refreshTokens = refreshTokens;
-        _userManager = userManager;
-        _loginResponses = loginResponses;
-    }
+    private readonly ISavedSessionService _saved = saved;
 
     public async Task<ServiceResult<SwitchedAccountModel>> Handle(SwitchSavedAccountCommand request, CancellationToken cancellationToken)
     {
@@ -47,7 +37,7 @@ internal sealed class SwitchSavedAccountCommandHandler : IRequestHandler<SwitchS
                 "This browser holds no live session for that account.");
         }
 
-        var user = await _userManager.FindByIdAsync(target.UserKey.ToString());
+        var user = await userManager.FindByIdAsync(target.UserKey.ToString());
         if (user is null || !user.CanSignIn())
         {
             return IdentityErrors.SessionEnded<SwitchedAccountModel>();
@@ -55,12 +45,12 @@ internal sealed class SwitchSavedAccountCommandHandler : IRequestHandler<SwitchS
 
         // Spent before a new one is issued, and only by the call that spent it — the same race the
         // refresh guards against.
-        if (!await _refreshTokens.RevokeAsync(target.Token, cancellationToken))
+        if (!await refreshTokens.RevokeAsync(target.Token, cancellationToken))
         {
             return IdentityErrors.SessionEnded<SwitchedAccountModel>();
         }
 
-        var login = await _loginResponses.CreateAsync(user, cancellationToken);
+        var login = await loginResponses.CreateAsync(user, cancellationToken);
 
         var saved = await _saved.TidyAsync(
             request.SavedTokens.Where(token => token != target.Token).Concat(request.ActiveTokens),

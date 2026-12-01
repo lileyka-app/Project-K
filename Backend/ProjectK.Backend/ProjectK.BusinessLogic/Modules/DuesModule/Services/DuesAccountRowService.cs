@@ -13,34 +13,23 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 /// Each row carries the person's quarters, пільги, what the running quarter costs them, and the tags
 /// the viewer may see on them, so one screen component filters and exports both.
 /// </summary>
-internal sealed class DuesAccountRowService
+internal sealed class DuesAccountRowService(IUnitOfWork unitOfWork, IKurinModule tagVisibility, IDuesKurinService shape)
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinModule _kurin;
-    private readonly IDuesKurinService _shape;
-
-    public DuesAccountRowService(IUnitOfWork unitOfWork, IKurinModule tagVisibility, IDuesKurinService shape)
-    {
-        _unitOfWork = unitOfWork;
-        _kurin = tagVisibility;
-        _shape = shape;
-    }
-
     /// <summary>The kurin's tags and who carries them, cut to what the viewer may see; none with tags off.</summary>
     public async Task<DuesTagsModel> TagsAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
-        if (!await _shape.TagsOnAsync(kurinKey, cancellationToken))
+        if (!await shape.TagsOnAsync(kurinKey, cancellationToken))
         {
             return new DuesTagsModel([], new Dictionary<Guid, IReadOnlyCollection<Guid>>(), (_, _) => false);
         }
 
-        var shows = await _kurin.ShowsTagsOfAsync(kurinKey, cancellationToken);
-        var tags = (await _unitOfWork.KurinTags.GetForKurinAsync(kurinKey, cancellationToken))
+        var shows = await tagVisibility.ShowsTagsOfAsync(kurinKey, cancellationToken);
+        var tags = (await unitOfWork.KurinTags.GetForKurinAsync(kurinKey, cancellationToken))
             .Select(t => new DuesTagDto { TagKey = t.KurinTagKey, Name = t.Name, ColorHex = t.ColorHex })
             .ToList();
         var byMember = tags.Count == 0
             ? new Dictionary<Guid, IReadOnlyCollection<Guid>>()
-            : await _shape.TagsByMemberAsync(kurinKey, cancellationToken);
+            : await shape.TagsByMemberAsync(kurinKey, cancellationToken);
         return new DuesTagsModel(tags, byMember, shows);
     }
 

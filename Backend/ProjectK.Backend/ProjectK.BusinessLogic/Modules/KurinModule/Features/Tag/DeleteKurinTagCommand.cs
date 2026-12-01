@@ -14,39 +14,32 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 /// </summary>
 public sealed record DeleteKurinTagCommand(Guid KurinKey, Guid KurinTagKey) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class DeleteKurinTagCommandHandler : IRequestHandler<DeleteKurinTagCommand, ServiceResult<Unit>>
+internal sealed class DeleteKurinTagCommandHandler(
+    IUnitOfWork uow,
+    IJournalModule audit,
+    IDomainEventPublisher events)
+    : IRequestHandler<DeleteKurinTagCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IJournalModule _audit;
-    private readonly IDomainEventPublisher _events;
-
-    public DeleteKurinTagCommandHandler(IUnitOfWork uow, IJournalModule audit, IDomainEventPublisher events)
-    {
-        _uow = uow;
-        _audit = audit;
-        _events = events;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(DeleteKurinTagCommand request, CancellationToken cancellationToken)
     {
-        var tag = await _uow.KurinTags.GetWithMembersAsync(request.KurinTagKey, cancellationToken);
+        var tag = await uow.KurinTags.GetWithMembersAsync(request.KurinTagKey, cancellationToken);
         if (tag is null || tag.KurinKey != request.KurinKey)
         {
             return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.TagNotFound, "Tag was not found in this kurin.");
         }
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(JournalArea.Tag, JournalActionRules.Tag.Deleted, tag.KurinTagKey, tag.Name,
                 Changes: JournalChangeRules.Removed(("name", tag.Name), ("carriedBy", tag.Members.Count)),
                 KurinKey: request.KurinKey),
             cancellationToken);
 
         // Events and tasks aimed at the tag name it by key alone; the agenda drops them on this unit of work.
-        await _events.PublishAsync(new KurinTagRemoved(request.KurinKey, tag.KurinTagKey), cancellationToken);
-        _uow.KurinTags.Delete(tag, cancellationToken);
-        await _uow.SaveChangesAsync(cancellationToken);
+        await events.PublishAsync(new KurinTagRemoved(request.KurinKey, tag.KurinTagKey), cancellationToken);
+        uow.KurinTags.Delete(tag, cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
-        await _events.PublishAsync(new KurinTagDeleted(request.KurinKey, tag.KurinTagKey), cancellationToken);
+        await events.PublishAsync(new KurinTagDeleted(request.KurinKey, tag.KurinTagKey), cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

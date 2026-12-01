@@ -8,30 +8,21 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notificati
 
 public sealed record GetNotificationsQuery(bool UnreadOnly, int Take) : IRequest<ServiceResult<IReadOnlyList<AppNotificationDto>>>;
 
-internal sealed class GetNotificationsQueryHandler
+internal sealed class GetNotificationsQueryHandler(
+    INotificationService notificationService,
+    ICurrentUserContext currentUserContext)
     : IRequestHandler<GetNotificationsQuery, ServiceResult<IReadOnlyList<AppNotificationDto>>>
 {
-    private readonly INotificationService _notificationService;
-    private readonly ICurrentUserContext _currentUserContext;
-
-    public GetNotificationsQueryHandler(
-        INotificationService notificationService,
-        ICurrentUserContext currentUserContext)
-    {
-        _notificationService = notificationService;
-        _currentUserContext = currentUserContext;
-    }
-
     public async Task<ServiceResult<IReadOnlyList<AppNotificationDto>>> Handle(
         GetNotificationsQuery request,
         CancellationToken cancellationToken)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return ServiceResult<IReadOnlyList<AppNotificationDto>>.Failure(ResultType.Unauthorized, NotificationsErrors.Unauthorized, "No one is signed in.");
         }
 
-        var inbox = await _notificationService.GetInboxAsync(
+        var inbox = await notificationService.GetInboxAsync(
             new NotificationListRequest
             {
                 UnreadOnly = request.UnreadOnly,
@@ -65,30 +56,21 @@ internal sealed class GetPushPublicKeyQueryHandler
 
 public sealed record GetUnreadNotificationCountQuery : IRequest<ServiceResult<int>>;
 
-internal sealed class GetUnreadNotificationCountQueryHandler
+internal sealed class GetUnreadNotificationCountQueryHandler(
+    INotificationService notificationService,
+    ICurrentUserContext currentUserContext)
     : IRequestHandler<GetUnreadNotificationCountQuery, ServiceResult<int>>
 {
-    private readonly INotificationService _notificationService;
-    private readonly ICurrentUserContext _currentUserContext;
-
-    public GetUnreadNotificationCountQueryHandler(
-        INotificationService notificationService,
-        ICurrentUserContext currentUserContext)
-    {
-        _notificationService = notificationService;
-        _currentUserContext = currentUserContext;
-    }
-
     public async Task<ServiceResult<int>> Handle(
         GetUnreadNotificationCountQuery request,
         CancellationToken cancellationToken)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return ServiceResult<int>.Failure(ResultType.Unauthorized, NotificationsErrors.Unauthorized, "No one is signed in.");
         }
 
-        var count = await _notificationService.GetUnreadCountAsync(cancellationToken);
+        var count = await notificationService.GetUnreadCountAsync(cancellationToken);
         return new ServiceResult<int>(ResultType.Success, count);
     }
 }

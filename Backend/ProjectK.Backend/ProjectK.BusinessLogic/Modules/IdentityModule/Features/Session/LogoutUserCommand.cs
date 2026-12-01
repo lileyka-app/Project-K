@@ -33,17 +33,11 @@ public sealed class LogoutUserCommand : IRequest<ServiceResult<Unit>>
     }
 }
 
-internal sealed class LogoutUserCommandHandler : IRequestHandler<LogoutUserCommand, ServiceResult<Unit>>
+internal sealed class LogoutUserCommandHandler(
+    UserManager<AppUser> userManager,
+    ISessionService refreshTokens)
+    : IRequestHandler<LogoutUserCommand, ServiceResult<Unit>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly ISessionService _refreshTokens;
-
-    public LogoutUserCommandHandler(UserManager<AppUser> userManager, ISessionService refreshTokens)
-    {
-        _userManager = userManager;
-        _refreshTokens = refreshTokens;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(LogoutUserCommand request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(request.UserKey))
@@ -53,7 +47,7 @@ internal sealed class LogoutUserCommandHandler : IRequestHandler<LogoutUserComma
                 IdentityErrors.InvalidToken,
                 "Access token is missing or invalid.");
         }
-        var user = await _userManager.FindByIdAsync(request.UserKey);
+        var user = await userManager.FindByIdAsync(request.UserKey);
         if (user == null)
         {
             return ServiceResult<Unit>.Failure(
@@ -65,7 +59,7 @@ internal sealed class LogoutUserCommandHandler : IRequestHandler<LogoutUserComma
         // the whole point of a row per session.
         foreach (var refreshToken in request.RefreshTokens.Concat(request.SavedTokens).Distinct(StringComparer.Ordinal))
         {
-            await _refreshTokens.RevokeAsync(refreshToken, cancellationToken);
+            await refreshTokens.RevokeAsync(refreshToken, cancellationToken);
         }
 
         if (request.RefreshTokens.Count == 0)
@@ -73,13 +67,13 @@ internal sealed class LogoutUserCommandHandler : IRequestHandler<LogoutUserComma
             // Nothing named the session, so nothing can be ended precisely. Ending all of them is
             // what logout meant before sessions were rows, and it is the safe way to be wrong:
             // the alternative is answering "logged out" while leaving the session usable.
-            await _refreshTokens.RevokeAllAsync(user.Id, cancellationToken);
+            await refreshTokens.RevokeAllAsync(user.Id, cancellationToken);
         }
 
         // Otherwise the next sign-in lands the admin inside the kurin they last
         // stepped into, and /panel bounces them straight back out of it.
         user.ActiveKurinKey = null;
-        await _userManager.UpdateAsync(user);
+        await userManager.UpdateAsync(user);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 }

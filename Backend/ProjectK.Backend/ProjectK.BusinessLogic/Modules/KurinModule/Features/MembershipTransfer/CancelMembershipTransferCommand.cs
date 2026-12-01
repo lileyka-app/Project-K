@@ -6,42 +6,35 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer
 /// <summary>The asking kurin withdraws a request nobody has answered yet.</summary>
 public sealed record CancelMembershipTransferCommand(Guid KurinKey, Guid MembershipRequestKey) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class CancelMembershipTransferCommandHandler : IRequestHandler<CancelMembershipTransferCommand, ServiceResult<Unit>>
+internal sealed class CancelMembershipTransferCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUser,
+    TimeProvider time)
+    : IRequestHandler<CancelMembershipTransferCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-
-    public CancelMembershipTransferCommandHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUser, TimeProvider time)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
-        _time = time;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(CancelMembershipTransferCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.KurinKey != request.KurinKey)
+        if (currentUser.KurinKey != request.KurinKey)
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
         }
 
-        var asked = await _unitOfWork.MembershipTransfers.GetAsync(request.MembershipRequestKey, cancellationToken);
+        var asked = await unitOfWork.MembershipTransfers.GetAsync(request.MembershipRequestKey, cancellationToken);
         if (asked is null || asked.ToKurinKey != request.KurinKey)
         {
             return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.RequestNotFound, "No such request from this kurin.");
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         if (!asked.IsOpen(now))
         {
             return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
         }
 
-        asked.Close(MembershipTransferStatus.Cancelled, now, _currentUser.UserId);
+        asked.Close(MembershipTransferStatus.Cancelled, now, currentUser.UserId);
         try
         {
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
         }
         catch (StaleRowException)
         {

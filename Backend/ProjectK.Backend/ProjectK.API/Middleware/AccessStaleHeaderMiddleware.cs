@@ -11,16 +11,9 @@ namespace ProjectK.API.Middleware;
 /// instead of when the token runs out. The request itself is served as usual: every decision is
 /// made from the database anyway, the header only brings the client's menu and buttons up to date.
 /// </summary>
-public sealed class AccessStaleHeaderMiddleware
+public sealed class AccessStaleHeaderMiddleware(RequestDelegate next)
 {
     public const string HeaderName = "X-Access-Stale";
-
-    private readonly RequestDelegate _next;
-
-    public AccessStaleHeaderMiddleware(RequestDelegate next)
-    {
-        _next = next;
-    }
 
     public async Task InvokeAsync(HttpContext context, IIdentityModule signal)
     {
@@ -37,7 +30,7 @@ public sealed class AccessStaleHeaderMiddleware
             }
         }
 
-        await _next(context);
+        await next(context);
     }
 
     // A token minted before the claim existed says nothing here; it runs out on its own.

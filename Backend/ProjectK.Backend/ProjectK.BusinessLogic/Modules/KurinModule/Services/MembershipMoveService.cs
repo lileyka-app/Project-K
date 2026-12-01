@@ -21,31 +21,14 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// a request and which kurins it may ask. Nothing here saves — the caller saves once, so a transfer that
 /// closes one kurin and opens another commits as one change.
 /// </summary>
-internal sealed class MembershipMoveService
+internal sealed class MembershipMoveService(
+    IUnitOfWork unitOfWork,
+    IJournalModule audit,
+    IDomainEventPublisher events,
+    IDuesModule dues,
+    TimeProvider time,
+    IMemberModule members)
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IJournalModule _audit;
-    private readonly IDomainEventPublisher _events;
-    private readonly IDuesModule _dues;
-    private readonly TimeProvider _time;
-    private readonly IMemberModule _members;
-
-    public MembershipMoveService(
-        IUnitOfWork unitOfWork,
-        IJournalModule audit,
-        IDomainEventPublisher events,
-        IDuesModule dues,
-        TimeProvider time,
-        IMemberModule members)
-    {
-        _time = time;
-        _unitOfWork = unitOfWork;
-        _audit = audit;
-        _events = events;
-        _dues = dues;
-        _members = members;
-    }
-
     /// <summary>
     /// What keeps a person in a kurin: dues they still owe it for quarters already behind them, over
     /// every stretch of theirs there — an account from a гурток they stood in years ago included. Debt
@@ -53,11 +36,11 @@ internal sealed class MembershipMoveService
     /// </summary>
     public async Task<decimal> OwedToLeaveAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken)
     {
-        var stretchesHere = (await _unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
+        var stretchesHere = (await unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
             .Where(m => m.KurinKey == kurinKey)
             .Select(m => m.MembershipKey)
             .ToList();
-        return await _dues.GetOwedAsync(kurinKey, stretchesHere, cancellationToken);
+        return await dues.GetOwedAsync(kurinKey, stretchesHere, cancellationToken);
     }
 
     /// <summary>
@@ -66,20 +49,20 @@ internal sealed class MembershipMoveService
     /// </summary>
     public async Task CloseAsync(MembershipEntity membership, string personName, CancellationToken cancellationToken)
     {
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         membership.LeftAtUtc = now;
 
         // A request answered in this same unit of work is still pending in the database, not here.
-        foreach (var asked in (await _unitOfWork.MembershipTransfers.GetPendingFromAsync(membership.MemberKey, membership.KurinKey, cancellationToken))
+        foreach (var asked in (await unitOfWork.MembershipTransfers.GetPendingFromAsync(membership.MemberKey, membership.KurinKey, cancellationToken))
                      .Where(r => r.Status == MembershipTransferStatus.Pending))
         {
             asked.Lapse(now);
         }
 
         var group = membership.GroupKey is { } groupKey
-            ? await _unitOfWork.Groups.GetByKeyAsync(groupKey, cancellationToken)
+            ? await unitOfWork.Groups.GetByKeyAsync(groupKey, cancellationToken)
             : null;
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Membership,
                 JournalActionRules.Membership.Left,
@@ -92,7 +75,7 @@ internal sealed class MembershipMoveService
 
         // Announced before the save, so what the dues module settles for the quarter they left in
         // commits together with the closed membership.
-        await _events.PublishAsync(
+        await events.PublishAsync(
             new MembershipLeft(membership.MembershipKey, membership.KurinKey, membership.LeftAtUtc.Value),
             cancellationToken);
     }
@@ -106,11 +89,11 @@ internal sealed class MembershipMoveService
             UserKey = person.UserKey,
             KurinKey = kurinKey,
             Kind = kind,
-            JoinedAtUtc = _time.GetUtcNow().UtcDateTime
+            JoinedAtUtc = time.GetUtcNow().UtcDateTime
         };
 
-        _unitOfWork.Memberships.Open(membership);
-        await _audit.RecordAsync(
+        unitOfWork.Memberships.Open(membership);
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Membership,
                 JournalActionRules.Membership.Joined,
@@ -130,7 +113,7 @@ internal sealed class MembershipMoveService
         var kurins = new List<MembershipTransferKurinDto>(route.AskableKurinKeys.Count);
         foreach (var kurinKey in route.AskableKurinKeys)
         {
-            kurins.Add((await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken)).ToRequestKurinDto(kurinKey));
+            kurins.Add((await unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken)).ToRequestKurinDto(kurinKey));
         }
 
         return new MembershipTransferOptionsDto(route.ToSenior, route.JoinsAtOnce, route.PersonAnswers, route.TransferAllowed, kurins, route.StillYouth, route.AlongsideAllowed);
@@ -138,11 +121,11 @@ internal sealed class MembershipMoveService
 
     public async Task<MembershipTransferOptionsModel> RouteAsync(Guid memberKey, Guid toKurinKey, CancellationToken cancellationToken)
     {
-        var memberUserKey = (await _members.FindAsync(memberKey, cancellationToken))?.UserKey;
-        var toKurin = await _unitOfWork.Kurins.GetByKeyAsync(toKurinKey, cancellationToken);
+        var memberUserKey = (await members.FindAsync(memberKey, cancellationToken))?.UserKey;
+        var toKurin = await unitOfWork.Kurins.GetByKeyAsync(toKurinKey, cancellationToken);
         var toSenior = toKurin is not null && KurinUladRules.IsSenior(toKurin.Branch);
 
-        var open = (await _unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
+        var open = (await unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
             .Where(m => m.LeftAtUtc is null && m.KurinKey != toKurinKey)
             .ToList();
 
@@ -159,10 +142,10 @@ internal sealed class MembershipMoveService
         // stand in decide, as on their card. Moving up from УПЮ is a step of its own.
         // Someone who stands nowhere has no Звʼязковий to confirm the senior ступінь they entered for
         // themselves, so here it counts: otherwise no senior kurin could ever ask for them.
-        var levels = (await _members.GetLevelsAsync(memberKey, cancellationToken)).ToList();
+        var levels = (await members.GetLevelsAsync(memberKey, cancellationToken)).ToList();
         if (open.Count == 0)
         {
-            levels.AddRange((await _members.GetWaitingLevelsAsync([memberKey], cancellationToken)).Select(waiting => waiting.PlastLevel));
+            levels.AddRange((await members.GetWaitingLevelsAsync([memberKey], cancellationToken)).Select(waiting => waiting.PlastLevel));
         }
 
         return route with { StillYouth = UladRules.Of(levels, open.Select(m => m.Branch)) == Ulad.UPYu };

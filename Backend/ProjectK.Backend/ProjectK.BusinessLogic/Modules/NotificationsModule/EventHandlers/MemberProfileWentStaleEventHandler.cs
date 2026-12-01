@@ -17,37 +17,26 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 /// гурток and the kurin-wide reviewers — in every kurin where the person stands and verification is on.
 /// The person used to get it, and could do nothing with it.
 /// </summary>
-internal sealed class MemberProfileWentStaleEventHandler
+internal sealed class MemberProfileWentStaleEventHandler(
+    INotificationService notifications,
+    IReviewNotificationRecipientService recipients,
+    IUnitOfWork unitOfWork)
     : INotificationHandler<DomainEventNotification<MemberProfileWentStale>>
 {
-    private readonly INotificationService _notifications;
-    private readonly IReviewNotificationRecipientService _recipients;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public MemberProfileWentStaleEventHandler(
-        INotificationService notifications,
-        IReviewNotificationRecipientService recipients,
-        IUnitOfWork unitOfWork)
-    {
-        _notifications = notifications;
-        _recipients = recipients;
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task Handle(DomainEventNotification<MemberProfileWentStale> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
         var recipientUserKeys = new HashSet<Guid>();
 
-        foreach (var membership in await _unitOfWork.Memberships.GetActiveForMemberAsync(raised.MemberKey, cancellationToken))
+        foreach (var membership in await unitOfWork.Memberships.GetActiveForMemberAsync(raised.MemberKey, cancellationToken))
         {
-            var kurin = await _unitOfWork.Kurins.GetByKeyAsync(membership.KurinKey, cancellationToken);
+            var kurin = await unitOfWork.Kurins.GetByKeyAsync(membership.KurinKey, cancellationToken);
             if (kurin is null || !kurin.ProfileVerificationEnabled)
             {
                 continue;
             }
 
-            recipientUserKeys.UnionWith(await _recipients.ResolveAsync(
+            recipientUserKeys.UnionWith(await recipients.ResolveAsync(
                 ReviewSubject.Profile,
                 membership.KurinKey,
                 membership.GroupKey,
@@ -60,7 +49,7 @@ internal sealed class MemberProfileWentStaleEventHandler
             return;
         }
 
-        await _notifications.NotifyManyAsync(
+        await notifications.NotifyManyAsync(
             recipientUserKeys.Select(userKey => new NotificationRequest
             {
                 RecipientUserKey = userKey,

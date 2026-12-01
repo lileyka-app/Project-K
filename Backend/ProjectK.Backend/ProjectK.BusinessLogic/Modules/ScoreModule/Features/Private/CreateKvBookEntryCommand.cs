@@ -19,45 +19,35 @@ internal sealed class CreateKvBookEntryCommandValidator : AbstractValidator<Crea
     }
 }
 
-internal sealed class CreateKvBookEntryCommandHandler : IRequestHandler<CreateKvBookEntryCommand, ServiceResult<Guid>>
+internal sealed class CreateKvBookEntryCommandHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IUnitOfWork score,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    ScoreHistoryService trail)
+    : IRequestHandler<CreateKvBookEntryCommand, ServiceResult<Guid>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly KurinScoreService _books;
-    private readonly IUnitOfWork _score;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly ScoreHistoryService _trail;
-
-    public CreateKvBookEntryCommandHandler(ScoreAccessService access, KurinScoreService books, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
-    {
-        _access = access;
-        _books = books;
-        _score = score;
-        _currentUser = currentUser;
-        _time = time;
-        _trail = trail;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(CreateKvBookEntryCommand request, CancellationToken cancellationToken)
     {
-        if (await _access.RefusePrivateAsync<Guid>(request.KurinKey, ResourceAction.Create, cancellationToken) is { } refused)
+        if (await access.RefusePrivateAsync<Guid>(request.KurinKey, ResourceAction.Create, cancellationToken) is { } refused)
         {
             return refused;
         }
 
-        var book = await _books.OpenAsync(request.KurinKey, cancellationToken);
-        if (await KvBookEntryRules.CheckAsync<Guid>(_score, book, request.Request, cancellationToken) is { } problem)
+        var book = await books.OpenAsync(request.KurinKey, cancellationToken);
+        if (await KvBookEntryRules.CheckAsync<Guid>(score, book, request.Request, cancellationToken) is { } problem)
         {
             return problem;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
-        var entry = new KvBookEntry { KurinKey = request.KurinKey, MembershipKey = request.Request.MembershipKey, CreatedByUserKey = _currentUser.UserId, CreatedDate = now, UpdatedDate = now };
+        var now = time.GetUtcNow().UtcDateTime;
+        var entry = new KvBookEntry { KurinKey = request.KurinKey, MembershipKey = request.Request.MembershipKey, CreatedByUserKey = currentUser.UserId, CreatedDate = now, UpdatedDate = now };
         KvBookEntryRules.Apply(entry, request.Request);
-        _score.KvBookEntries.Create(entry, cancellationToken);
-        _trail.Record(request.KurinKey, ScoreEntryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreEntryRules.Created, KvBookEntryRules.Snapshot(entry), _currentUser.UserId, now);
+        score.KvBookEntries.Create(entry, cancellationToken);
+        trail.Record(request.KurinKey, ScoreEntryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreEntryRules.Created, KvBookEntryRules.Snapshot(entry), currentUser.UserId, now);
 
-        await _score.SaveChangesAsync(cancellationToken);
+        await score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Guid>(ResultType.Created, entry.PrivateScoreEntryKey);
     }
 }

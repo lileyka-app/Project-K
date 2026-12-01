@@ -9,15 +9,8 @@ namespace ProjectK.API.Controllers.NotificationsModule;
 /// </summary>
 [ApiController]
 [Route("api/notifications")]
-public class NotificationsController : ControllerBase
+public class NotificationsController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public NotificationsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Returns the caller's notifications, newest first.
     /// </summary>
@@ -30,7 +23,7 @@ public class NotificationsController : ControllerBase
         [FromQuery] int take = 50,
         CancellationToken cancellationToken = default)
     {
-        var response = await _mediator.Send(
+        var response = await mediator.Send(
             new GetNotificationsQuery(unreadOnly, take),
             cancellationToken);
 
@@ -46,7 +39,7 @@ public class NotificationsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetUnreadCount(CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetUnreadNotificationCountQuery(), cancellationToken);
+        var response = await mediator.Send(new GetUnreadNotificationCountQuery(), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -62,7 +55,7 @@ public class NotificationsController : ControllerBase
         Guid notificationKey,
         CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(
+        var response = await mediator.Send(
             new MarkNotificationAsReadCommand(notificationKey),
             cancellationToken);
 
@@ -78,7 +71,7 @@ public class NotificationsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> MarkAllAsRead(CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new MarkAllNotificationsAsReadCommand(), cancellationToken);
+        var response = await mediator.Send(new MarkAllNotificationsAsReadCommand(), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -92,7 +85,7 @@ public class NotificationsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetPushPublicKey(CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetPushPublicKeyQuery(), cancellationToken);
+        var response = await mediator.Send(new GetPushPublicKeyQuery(), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -109,7 +102,7 @@ public class NotificationsController : ControllerBase
         [FromBody] WebPushSubscriptionRequest request,
         CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(
+        var response = await mediator.Send(
             new SubscribeToPushCommand(
                 request.Endpoint ?? string.Empty,
                 request.Keys?.P256dh ?? string.Empty,
@@ -131,7 +124,7 @@ public class NotificationsController : ControllerBase
         [FromQuery] string endpoint,
         CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new UnsubscribeFromPushCommand(endpoint), cancellationToken);
+        var response = await mediator.Send(new UnsubscribeFromPushCommand(endpoint), cancellationToken);
         return response.ToActionResult(this);
     }
 }

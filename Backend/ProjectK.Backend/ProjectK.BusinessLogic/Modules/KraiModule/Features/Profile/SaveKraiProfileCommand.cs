@@ -7,17 +7,12 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 public sealed record SaveKraiProfileCommand(string KraiCode, int BaseRevision, KraiProfileDocumentDto Document, string? Note)
     : IRequest<ServiceResult<KraiProfileEditorDto>>;
 
-internal sealed class SaveKraiProfileCommandHandler : IRequestHandler<SaveKraiProfileCommand, ServiceResult<KraiProfileEditorDto>>
+internal sealed class SaveKraiProfileCommandHandler(
+    KraiProfileRevisionService editor)
+    : IRequestHandler<SaveKraiProfileCommand, ServiceResult<KraiProfileEditorDto>>
 {
-    private readonly KraiProfileRevisionService _editor;
-
-    public SaveKraiProfileCommandHandler(KraiProfileRevisionService editor)
-    {
-        _editor = editor;
-    }
-
     public Task<ServiceResult<KraiProfileEditorDto>> Handle(SaveKraiProfileCommand request, CancellationToken cancellationToken)
     {
-        return _editor.SaveAsync(request.KraiCode, request.BaseRevision, request.Document, request.Note, cancellationToken);
+        return editor.SaveAsync(request.KraiCode, request.BaseRevision, request.Document, request.Note, cancellationToken);
     }
 }

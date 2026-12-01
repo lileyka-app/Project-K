@@ -11,15 +11,8 @@ namespace ProjectK.API.Controllers.MemberModule;
 [Route("api/member/{memberKey:guid}/levels")]
 // Says what it means: authenticated. The scope check is the ResourceAuthorize filter on each action.
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class MemberLevelsController : ControllerBase
+public class MemberLevelsController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MemberLevelsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Confirms a waiting ступінь, so it counts for the person's улад and highest ступінь.
     /// </summary>
@@ -35,7 +28,7 @@ public class MemberLevelsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Confirm(Guid memberKey, Guid levelKey, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new ConfirmMemberLevelCommand(memberKey, levelKey), cancellationToken);
+        var result = await mediator.Send(new ConfirmMemberLevelCommand(memberKey, levelKey), cancellationToken);
         return result.ToActionResult(this);
     }
 
@@ -51,7 +44,7 @@ public class MemberLevelsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Reject(Guid memberKey, Guid levelKey, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new RejectMemberLevelCommand(memberKey, levelKey), cancellationToken);
+        var result = await mediator.Send(new RejectMemberLevelCommand(memberKey, levelKey), cancellationToken);
         return result.ToActionResult(this);
     }
 }

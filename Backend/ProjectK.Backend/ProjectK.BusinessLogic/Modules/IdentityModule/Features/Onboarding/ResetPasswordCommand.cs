@@ -19,31 +19,21 @@ internal sealed class ResetPasswordCommandValidator : AbstractValidator<ResetPas
     }
 }
 
-internal sealed class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand, ServiceResult<Unit>>
+internal sealed class ResetPasswordCommandHandler(
+    UserManager<AppUser> userManager,
+    IActivityLogService activityLogger,
+    RefreshTokenInvalidationService sessions)
+    : IRequestHandler<ResetPasswordCommand, ServiceResult<Unit>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IActivityLogService _activityLogger;
-    private readonly RefreshTokenInvalidationService _sessions;
-
-    public ResetPasswordCommandHandler(
-        UserManager<AppUser> userManager,
-        IActivityLogService activityLogger,
-        RefreshTokenInvalidationService sessions)
-    {
-        _userManager = userManager;
-        _activityLogger = activityLogger;
-        _sessions = sessions;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(ResetPasswordCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByEmailAsync(request.Email);
+        var user = await userManager.FindByEmailAsync(request.Email);
         if (user == null || user.OnboardingStatus != OnboardingStatus.Active)
         {
             return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.InvalidResetAttempt, "Invalid reset attempt. Please check your email or token.");
         }
 
-        var result = await _userManager.ResetPasswordAsync(user, request.Token, request.NewPassword);
+        var result = await userManager.ResetPasswordAsync(user, request.Token, request.NewPassword);
         if (!result.Succeeded)
         {
             return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.InvalidResetAttempt, "Invalid reset attempt. Please check your email or token.");
@@ -51,9 +41,9 @@ internal sealed class ResetPasswordCommandHandler : IRequestHandler<ResetPasswor
 
         // A reset is what someone does when they suspect the password is known: a session opened
         // with the old one must not outlive it, here as on every other password change.
-        await _sessions.RevokeRefreshTokenAsync(user, cancellationToken);
+        await sessions.RevokeRefreshTokenAsync(user, cancellationToken);
 
-        _activityLogger.LogAudit(
+        activityLogger.LogAudit(
             action: "Account.PasswordResetCompleted",
             actorUserId: user.Id,
             targetUserId: user.Id,

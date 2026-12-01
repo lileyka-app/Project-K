@@ -9,15 +9,8 @@ namespace ProjectK.API.Controllers.IdentityModule;
 /// </summary>
 [Route("api/settings")]
 [ApiController]
-public class SettingsController : ControllerBase
+public class SettingsController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public SettingsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Returns every stored setting as a key/value map.
     /// </summary>
@@ -26,7 +19,7 @@ public class SettingsController : ControllerBase
     [ProducesResponseType(typeof(Dictionary<string, string>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetSettings()
     {
-        var response = await _mediator.Send(new GetSystemSettingsQuery());
+        var response = await mediator.Send(new GetSystemSettingsQuery());
         return response.ToActionResult(this);
     }
 
@@ -38,7 +31,7 @@ public class SettingsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateSetting(string key, [FromBody] UpdateSettingRequest request)
     {
-        var response = await _mediator.Send(new UpdateSystemSettingCommand(key, request.Value));
+        var response = await mediator.Send(new UpdateSystemSettingCommand(key, request.Value));
         return response.ToActionResult(this);
     }
 }

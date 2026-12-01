@@ -7,46 +7,33 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 /// <summary>Takes the посвідка off, file included.</summary>
 public sealed record DeleteCampCertificateCommand(Guid MemberKey, string ProbeId) : IRequest<ServiceResult<ThirdProbeDto>>;
 
-internal sealed class DeleteCampCertificateCommandHandler
+internal sealed class DeleteCampCertificateCommandHandler(
+    IUnitOfWork unitOfWork,
+    IPhotoService photos,
+    IThirdProbeService reader,
+    ProbeProjectWriteService writes)
     : IRequestHandler<DeleteCampCertificateCommand, ServiceResult<ThirdProbeDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IPhotoService _photos;
-    private readonly IThirdProbeService _reader;
-    private readonly ProbeProjectWriteService _writes;
-
-    public DeleteCampCertificateCommandHandler(
-        IUnitOfWork unitOfWork,
-        IPhotoService photos,
-        IThirdProbeService reader,
-        ProbeProjectWriteService writes)
-    {
-        _unitOfWork = unitOfWork;
-        _photos = photos;
-        _reader = reader;
-        _writes = writes;
-    }
-
     public async Task<ServiceResult<ThirdProbeDto>> Handle(DeleteCampCertificateCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await _writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await writes.RefuseAsync<ThirdProbeDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }
 
-        var file = await _unitOfWork.ProbeProjects.GetFileAsync(request.MemberKey, probeId, cancellationToken);
+        var file = await unitOfWork.ProbeProjects.GetFileAsync(request.MemberKey, probeId, cancellationToken);
         if (file?.CampCertificateBlobName is { } blob)
         {
             file.CampCertificateBlobName = null;
             file.CampCertificateContentType = null;
             file.CampCertificateFileName = null;
             file.CampCertificateBytes = 0;
-            await _writes.RecordCertificateAsync(JournalActionRules.Probe.CertificateRemoved, file, request.MemberKey, probeId, cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-            await _photos.DeletePhotoAsync(blob, cancellationToken);
+            await writes.RecordCertificateAsync(JournalActionRules.Probe.CertificateRemoved, file, request.MemberKey, probeId, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            await photos.DeletePhotoAsync(blob, cancellationToken);
         }
 
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await _reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
+        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
     }
 }

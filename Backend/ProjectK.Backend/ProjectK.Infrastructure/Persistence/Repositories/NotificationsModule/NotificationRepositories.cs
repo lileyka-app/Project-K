@@ -3,13 +3,10 @@ using ProjectK.Common.Entities.NotificationsModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.NotificationsModule;
 
-public class AppNotificationRepository : BaseEntityRepository<AppNotification>, IAppNotificationRepository
+public class AppNotificationRepository(
+    AppDbContext context)
+    : BaseEntityRepository<AppNotification>(context), IAppNotificationRepository
 {
-
-    public AppNotificationRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public override async Task<AppNotification?> GetByKeyAsync(Guid entityKey, CancellationToken cancellationToken = default)
     {
         return await Context.AppNotifications
@@ -104,12 +101,10 @@ public class AppNotificationRepository : BaseEntityRepository<AppNotification>, 
     }
 }
 
-public class WebPushSubscriptionRepository : BaseEntityRepository<WebPushSubscription>, IWebPushSubscriptionRepository
+public class WebPushSubscriptionRepository(
+    AppDbContext context)
+    : BaseEntityRepository<WebPushSubscription>(context), IWebPushSubscriptionRepository
 {
-    public WebPushSubscriptionRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<WebPushSubscription?> GetByEndpointAsync(string endpoint, CancellationToken cancellationToken = default)
     {
         return await Context.WebPushSubscriptions

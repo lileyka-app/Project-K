@@ -14,16 +14,10 @@ namespace ProjectK.API.Controllers.IdentityModule;
 /// </summary>
 [Route("api/user")]
 [ApiController]
-public class UserController : ControllerBase
+public class UserController(IMediator mediator) : ControllerBase
 {
     /// <summary>The account role asked for is not one the system knows.</summary>
     private const string InvalidRole = "InvalidRole";
-
-    private readonly IMediator _mediator;
-    public UserController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
 
     /// <summary>
     /// Lists every account. Administrators only.
@@ -34,7 +28,7 @@ public class UserController : ControllerBase
     public async Task<IActionResult> GetAllUsers()
     {
         var request = new GetAllUsersQuery();
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -53,7 +47,7 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new GetAccountSettingsQuery(userKey));
+        var response = await mediator.Send(new GetAccountSettingsQuery(userKey));
         return response.ToActionResult(this);
     }
 
@@ -78,7 +72,7 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new UpdateAccountProfileCommand(userKey, request.Email, request.PhoneNumber, request.CurrentPassword));
+        var response = await mediator.Send(new UpdateAccountProfileCommand(userKey, request.Email, request.PhoneNumber, request.CurrentPassword));
         return response.ToActionResult(this);
     }
 
@@ -99,7 +93,7 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new ConfirmAccountEmailChangeCommand(userKey, request.Email, request.Token));
+        var response = await mediator.Send(new ConfirmAccountEmailChangeCommand(userKey, request.Email, request.Token));
         return response.ToActionResult(this);
     }
 
@@ -119,7 +113,7 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new ChangeOwnPasswordCommand(userKey, request.CurrentPassword, request.NewPassword));
+        var response = await mediator.Send(new ChangeOwnPasswordCommand(userKey, request.CurrentPassword, request.NewPassword));
         return response.ToActionResult(this);
     }
 
@@ -139,7 +133,7 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new ResetOwnMfaCommand(userKey, request.CurrentPassword));
+        var response = await mediator.Send(new ResetOwnMfaCommand(userKey, request.CurrentPassword));
         return response.ToActionResult(this);
     }
 
@@ -162,7 +156,7 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new DisableOwnMfaCommand(userKey, request.CurrentPassword));
+        var response = await mediator.Send(new DisableOwnMfaCommand(userKey, request.CurrentPassword));
         return response.ToActionResult(this);
     }
 
@@ -180,7 +174,7 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new GetTileLayoutsQuery(userKey));
+        var response = await mediator.Send(new GetTileLayoutsQuery(userKey));
         return response.ToActionResult(this);
     }
 
@@ -201,7 +195,7 @@ public class UserController : ControllerBase
 
         var tileKeys = request.TileKeys ?? new List<string>();
         var hiddenKeys = request.HiddenTileKeys ?? new List<string>();
-        var response = await _mediator.Send(new SaveTileLayoutCommand(userKey, boardKey, tileKeys, hiddenKeys, request.SchemaVersion));
+        var response = await mediator.Send(new SaveTileLayoutCommand(userKey, boardKey, tileKeys, hiddenKeys, request.SchemaVersion));
         return response.ToActionResult(this);
     }
 
@@ -219,7 +213,7 @@ public class UserController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new ResetTileLayoutCommand(userKey, boardKey));
+        var response = await mediator.Send(new ResetTileLayoutCommand(userKey, boardKey));
         return response.ToActionResult(this);
     }
 
@@ -237,7 +231,7 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ResetUserMfa(Guid userId)
     {
-        var response = await _mediator.Send(new ResetUserMfaCommand(userId));
+        var response = await mediator.Send(new ResetUserMfaCommand(userId));
         return response.ToActionResult(this);
     }
 
@@ -255,7 +249,7 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SuspendUser(Guid userId)
     {
-        var response = await _mediator.Send(new SuspendUserCommand(userId));
+        var response = await mediator.Send(new SuspendUserCommand(userId));
         return response.ToActionResult(this);
     }
 
@@ -268,7 +262,7 @@ public class UserController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RestoreUser(Guid userId)
     {
-        var response = await _mediator.Send(new RestoreUserCommand(userId));
+        var response = await mediator.Send(new RestoreUserCommand(userId));
         return response.ToActionResult(this);
     }
 
@@ -282,7 +276,7 @@ public class UserController : ControllerBase
     public async Task<IActionResult> DeleteUser(Guid userId)
     {
         var request = new DeleteUserCommand(userId);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -307,7 +301,7 @@ public class UserController : ControllerBase
         }
 
         var request = new ChangeUserRoleCommand(userId, newRole);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 }

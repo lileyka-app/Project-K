@@ -7,21 +7,14 @@ namespace ProjectK.API.Controllers.DuesModule;
 [ApiController]
 [Route("api/me")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class MyDuesController : ControllerBase
+public class MyDuesController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MyDuesController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>The вкладка in every kurin that charges the person.</summary>
     [HttpGet("dues")]
     [ProducesResponseType(typeof(IReadOnlyList<MyDuesDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetDues()
     {
-        var result = await _mediator.Send(new GetMyDuesQuery());
+        var result = await mediator.Send(new GetMyDuesQuery());
         return result.ToActionResult(this);
     }
 }

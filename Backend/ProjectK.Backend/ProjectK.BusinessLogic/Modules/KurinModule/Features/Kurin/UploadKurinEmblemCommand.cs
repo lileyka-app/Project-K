@@ -14,26 +14,17 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;
 public sealed record UploadKurinEmblemCommand(Guid KurinKey, byte[] BlobContent, string BlobFileName)
     : IRequest<ServiceResult<KurinDto>>;
 
-internal sealed class UploadKurinEmblemCommandHandler : IRequestHandler<UploadKurinEmblemCommand, ServiceResult<KurinDto>>
+internal sealed class UploadKurinEmblemCommandHandler(
+    IUnitOfWork unitOfWork,
+    IPhotoService photoService,
+    IBlobReadLinkService links,
+    IBackendCacheService cache,
+    IMembershipService memberships)
+    : IRequestHandler<UploadKurinEmblemCommand, ServiceResult<KurinDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IPhotoService _photoService;
-    private readonly IBlobReadLinkService _links;
-    private readonly IBackendCacheService _cache;
-    private readonly IMembershipService _memberships;
-
-    public UploadKurinEmblemCommandHandler(IUnitOfWork unitOfWork, IPhotoService photoService, IBlobReadLinkService links, IBackendCacheService cache, IMembershipService memberships)
-    {
-        _unitOfWork = unitOfWork;
-        _photoService = photoService;
-        _links = links;
-        _cache = cache;
-        _memberships = memberships;
-    }
-
     public async Task<ServiceResult<KurinDto>> Handle(UploadKurinEmblemCommand request, CancellationToken cancellationToken)
     {
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return KurinErrors.NotFound<KurinDto>();
@@ -48,7 +39,7 @@ internal sealed class UploadKurinEmblemCommandHandler : IRequestHandler<UploadKu
         PhotoUploadModel upload;
         try
         {
-            upload = await _photoService.UploadPhotoAsync(request.BlobContent, request.BlobFileName, BlobUploadContextModel.KurinEmblem, cancellationToken);
+            upload = await photoService.UploadPhotoAsync(request.BlobContent, request.BlobFileName, BlobUploadContextModel.KurinEmblem, cancellationToken);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
@@ -56,20 +47,20 @@ internal sealed class UploadKurinEmblemCommandHandler : IRequestHandler<UploadKu
         }
 
         kurin.EmblemBlobName = upload.BlobName;
-        _unitOfWork.Kurins.Update(kurin, cancellationToken);
-        if (await _unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
+        unitOfWork.Kurins.Update(kurin, cancellationToken);
+        if (await unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
-            await _photoService.DeletePhotoAsync(upload.BlobName, cancellationToken);
+            await photoService.DeletePhotoAsync(upload.BlobName, cancellationToken);
             return ServiceResult<KurinDto>.Failure(ResultType.InternalServerError, KurinErrors.KurinSaveFailed, "The kurin was not saved.");
         }
 
         // The replaced picture goes now; anything that slips through is the orphan cleanup's.
         if (!string.IsNullOrWhiteSpace(oldBlobName) && oldBlobName != upload.BlobName)
         {
-            await _photoService.DeletePhotoAsync(oldBlobName, cancellationToken);
+            await photoService.DeletePhotoAsync(oldBlobName, cancellationToken);
         }
 
-        _cache.Invalidate(BackendCacheRules.KurinReads);
-        return new ServiceResult<KurinDto>(ResultType.Success, kurin.ToDto(_links, await _memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken)));
+        cache.Invalidate(BackendCacheRules.KurinReads);
+        return new ServiceResult<KurinDto>(ResultType.Success, kurin.ToDto(links, await memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken)));
     }
 }

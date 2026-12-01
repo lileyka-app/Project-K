@@ -1,17 +1,10 @@
 namespace ProjectK.Infrastructure.Integrations.Blobs;
 
-public sealed class GroupSilhouetteReferenceService : IPhotoReferenceService
+public sealed class GroupSilhouetteReferenceService(AppDbContext db) : IPhotoReferenceService
 {
-    private readonly AppDbContext _db;
-
-    public GroupSilhouetteReferenceService(AppDbContext db)
-    {
-        _db = db;
-    }
-
     public async Task<IReadOnlyCollection<string>> GetAllReferencedBlobNamesAsync(CancellationToken cancellationToken)
     {
-        var silhouetteBlobNames = await _db.Groups
+        var silhouetteBlobNames = await db.Groups
             .AsNoTracking()
             .Where(g => g.SilhouetteBlobName != null && g.SilhouetteBlobName != "")
             .Select(g => g.SilhouetteBlobName!)

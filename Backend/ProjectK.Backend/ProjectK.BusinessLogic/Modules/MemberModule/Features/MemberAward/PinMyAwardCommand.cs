@@ -27,26 +27,20 @@ internal sealed class PinMyAwardCommandValidator : AbstractValidator<PinMyAwardC
     }
 }
 
-internal sealed class PinMyAwardCommandHandler : IRequestHandler<PinMyAwardCommand, ServiceResult<Unit>>
+internal sealed class PinMyAwardCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentMember currentMember)
+    : IRequestHandler<PinMyAwardCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentMember _currentMember;
-
-    public PinMyAwardCommandHandler(IUnitOfWork unitOfWork, ICurrentMember currentMember)
-    {
-        _unitOfWork = unitOfWork;
-        _currentMember = currentMember;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(PinMyAwardCommand request, CancellationToken cancellationToken)
     {
-        if (await _currentMember.FindAsync(cancellationToken) is not { } me)
+        if (await currentMember.FindAsync(cancellationToken) is not { } me)
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
         }
 
         var catalogId = request.CatalogId?.Trim();
-        var grants = (await _unitOfWork.MemberAwards.GetByMemberKeyAsync(me.MemberKey, cancellationToken))
+        var grants = (await unitOfWork.MemberAwards.GetByMemberKeyAsync(me.MemberKey, cancellationToken))
             .Where(award => request.Level is { } level ? award.Level == level : award.CatalogId == catalogId)
             .ToList();
         if (grants.Count == 0)
@@ -57,10 +51,10 @@ internal sealed class PinMyAwardCommandHandler : IRequestHandler<PinMyAwardComma
         foreach (var award in grants)
         {
             award.IsPinned = request.Pinned;
-            _unitOfWork.MemberAwards.Update(award, cancellationToken);
+            unitOfWork.MemberAwards.Update(award, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 }

@@ -4,12 +4,10 @@ using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
-public partial class MembershipRepository : BaseEntityRepository<Membership>, IMembershipRepository
+public partial class MembershipRepository(
+    AppDbContext context)
+    : BaseEntityRepository<Membership>(context), IMembershipRepository
 {
-    public MembershipRepository(AppDbContext context) : base(context)
-    {
-    }
-
     /// <summary>Every membership that is still open.</summary>
     private IQueryable<Membership> OpenMemberships => Context.Memberships.Where(ms => ms.LeftAtUtc == null);
 

@@ -13,15 +13,8 @@ namespace ProjectK.API.Controllers.IdentityModule;
 /// </summary>
 [Route("api/auth/setup")]
 [ApiController]
-public class SetupController : ControllerBase
+public class SetupController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public SetupController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Reports whether the instance has been initialised.
     /// </summary>
@@ -34,7 +27,7 @@ public class SetupController : ControllerBase
     [ProducesResponseType(typeof(SetupStatusDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetStatus()
     {
-        var response = await _mediator.Send(new GetSetupStatusQuery());
+        var response = await mediator.Send(new GetSetupStatusQuery());
         return response.ToActionResult(this);
     }
 
@@ -51,7 +44,7 @@ public class SetupController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Initialize([FromBody] InitializeSetupCommand command)
     {
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 }

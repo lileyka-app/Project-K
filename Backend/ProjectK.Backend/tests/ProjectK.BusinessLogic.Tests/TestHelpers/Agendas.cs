@@ -11,7 +11,7 @@ internal static class Agendas
     public static AgendaReadService Reads(IUnitOfWork unitOfWork, IKurinModule? memberships = null)
     {
         var people = memberships ?? Mock.Of<IKurinModule>();
-        return new AgendaReadService(unitOfWork, KurinDirectories.Reads(unitOfWork, people), new AgendaRosterService(people));
+        return new AgendaReadService(unitOfWork, new AgendaRosterService(people));
     }
 
     /// <summary>The agenda's door over the same reads, for another module; it sees no accounts.</summary>

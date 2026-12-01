@@ -5,28 +5,21 @@ using ProjectK.Common.Enums.AgendaModule;
 namespace ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
 
 /// <inheritdoc />
-public sealed class CalendarFeedService : ICalendarFeedService
+public sealed class CalendarFeedService(
+    AppDbContext context,
+    DbContextOptions<AppDbContext> options,
+    TimeProvider timeProvider)
+    : ICalendarFeedService
 {
     private static readonly TimeSpan FetchStampInterval = TimeSpan.FromHours(1);
 
-    private readonly AppDbContext _context;
-    private readonly DbContextOptions<AppDbContext> _options;
-    private readonly TimeProvider _timeProvider;
-
-    public CalendarFeedService(AppDbContext context, DbContextOptions<AppDbContext> options, TimeProvider timeProvider)
-    {
-        _context = context;
-        _options = options;
-        _timeProvider = timeProvider;
-    }
-
     public Task<CalendarFeed?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default) =>
-        _context.CalendarFeeds
+        context.CalendarFeeds
             .AsNoTracking()
             .FirstOrDefaultAsync(feed => feed.TokenHash == tokenHash, cancellationToken);
 
     public Task<CalendarFeed?> GetLatestForUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
-        _context.CalendarFeeds
+        context.CalendarFeeds
             .AsNoTracking()
             .Where(feed => feed.UserId == userId)
             .OrderBy(feed => feed.RevokedAtUtc == null ? 0 : 1)
@@ -41,7 +34,7 @@ public sealed class CalendarFeedService : ICalendarFeedService
     {
         await RevokeActiveAsync(userId, CalendarFeedRevokeReason.Reissued, cancellationToken);
 
-        await using var context = new AppDbContext(_options);
+        await using var context = new AppDbContext(options);
         context.CalendarFeeds.Add(new CalendarFeed
         {
             UserId = userId,
@@ -54,9 +47,9 @@ public sealed class CalendarFeedService : ICalendarFeedService
 
     public async Task<bool> UpdateOptionsAsync(Guid userId, bool includeSchedules, bool includeTasks, CancellationToken cancellationToken = default)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
 
-        var updated = await _context.CalendarFeeds
+        var updated = await context.CalendarFeeds
             .Where(feed => feed.UserId == userId && feed.RevokedAtUtc == null)
             .ExecuteUpdateAsync(
                 feed => feed
@@ -70,9 +63,9 @@ public sealed class CalendarFeedService : ICalendarFeedService
 
     public async Task<bool> RevokeActiveAsync(Guid userId, CalendarFeedRevokeReason reason, CancellationToken cancellationToken = default)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
 
-        var revoked = await _context.CalendarFeeds
+        var revoked = await context.CalendarFeeds
             .Where(feed => feed.UserId == userId && feed.RevokedAtUtc == null)
             .ExecuteUpdateAsync(
                 feed => feed
@@ -85,10 +78,10 @@ public sealed class CalendarFeedService : ICalendarFeedService
 
     public async Task MarkFetchedAsync(Guid calendarFeedKey, CancellationToken cancellationToken = default)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         var staleBefore = now - FetchStampInterval;
 
-        await _context.CalendarFeeds
+        await context.CalendarFeeds
             .Where(feed => feed.CalendarFeedKey == calendarFeedKey
                 && (feed.LastFetchedAtUtc == null || feed.LastFetchedAtUtc < staleBefore))
             .ExecuteUpdateAsync(feed => feed.SetProperty(row => row.LastFetchedAtUtc, now), cancellationToken);

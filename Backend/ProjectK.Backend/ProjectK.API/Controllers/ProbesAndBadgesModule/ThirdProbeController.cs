@@ -18,7 +18,7 @@ namespace ProjectK.API.Controllers.ProbesAndBadgesModule;
 /// </remarks>
 [ApiController]
 [Route("api/member/{memberKey:guid}/probes/{probeId}")]
-public class ThirdProbeController : ControllerBase
+public class ThirdProbeController(IMediator mediator) : ControllerBase
 {
     /// <summary>An upload came without a file, or with an empty one.</summary>
     private const string MissingFile = "MissingFile";
@@ -26,12 +26,6 @@ public class ThirdProbeController : ControllerBase
     private const string InvalidCertificate = "InvalidCertificate";
 
     private const string ReadProbes = "route:memberKey";
-    private readonly IMediator _mediator;
-
-    public ThirdProbeController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
 
     /// <summary>
     /// Returns the third-probe tab: file, projects, вмілості, what the viewer may do, and the limits.
@@ -41,7 +35,7 @@ public class ThirdProbeController : ControllerBase
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
     [ProducesResponseType(typeof(ThirdProbeDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetThirdProbe(Guid memberKey, string probeId, CancellationToken cancellationToken) =>
-        (await _mediator.Send(new GetThirdProbeQuery(memberKey, probeId), cancellationToken)).ToActionResult(this);
+        (await mediator.Send(new GetThirdProbeQuery(memberKey, probeId), cancellationToken)).ToActionResult(this);
 
     /// <summary>
     /// Writes the file: mentors, reflection, camp, the вмілість for тіловиховання, résumé.
@@ -61,7 +55,7 @@ public class ThirdProbeController : ControllerBase
         var input = new SaveThirdProbeFileCommand.ThirdProbeFileInput(
             request.MentorZvyazkovyi, request.MentorVporiadnyk, request.MentorReferent, request.ReflectionOn, request.ReflectionWith,
             request.CampKind, request.CampName, request.CampFrom, request.CampTo, request.PhysicalBadgeId, request.Resume);
-        return (await _mediator.Send(new SaveThirdProbeFileCommand(memberKey, probeId, input), cancellationToken)).ToActionResult(this);
+        return (await mediator.Send(new SaveThirdProbeFileCommand(memberKey, probeId, input), cancellationToken)).ToActionResult(this);
     }
 
     /// <summary>
@@ -106,7 +100,7 @@ public class ThirdProbeController : ControllerBase
         var stages = new SetThirdProbeStagesCommand.ThirdProbeStagesInput(
             request.MotivationLetterOn, request.SelfReflectionOn, request.ApplicationSubmittedOn, request.OpenedOn,
             request.RecommendedOn, request.ClosingSubmittedOn, request.NamedOn, request.FrozenOn, request.ArchivedOn);
-        return (await _mediator.Send(new SetThirdProbeStagesCommand(memberKey, probeId, stages), cancellationToken)).ToActionResult(this);
+        return (await mediator.Send(new SetThirdProbeStagesCommand(memberKey, probeId, stages), cancellationToken)).ToActionResult(this);
     }
 
     /// <summary>
@@ -119,7 +113,7 @@ public class ThirdProbeController : ControllerBase
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "route:kurinKey")]
     [ProducesResponseType(typeof(IReadOnlyList<ThirdProberStatusDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetThirdProbers(Guid kurinKey, CancellationToken cancellationToken) =>
-        (await _mediator.Send(new GetThirdProbersQuery(kurinKey), cancellationToken)).ToActionResult(this);
+        (await mediator.Send(new GetThirdProbersQuery(kurinKey), cancellationToken)).ToActionResult(this);
 
     /// <summary>
     /// Attaches the camp's посвідка: a picture (PNG, JPEG, WebP) or a PDF, 2 MB at most.
@@ -162,7 +156,7 @@ public class ThirdProbeController : ControllerBase
         }
 
         var command = new UploadCampCertificateCommand(memberKey, probeId, bytes, file.FileName, isPdf);
-        return (await _mediator.Send(command, cancellationToken)).ToActionResult(this);
+        return (await mediator.Send(command, cancellationToken)).ToActionResult(this);
     }
 
     /// <summary>
@@ -174,7 +168,7 @@ public class ThirdProbeController : ControllerBase
     [ProducesResponseType(typeof(ThirdProbeDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> DeleteCertificate(Guid memberKey, string probeId, CancellationToken cancellationToken) =>
-        (await _mediator.Send(new DeleteCampCertificateCommand(memberKey, probeId), cancellationToken)).ToActionResult(this);
+        (await mediator.Send(new DeleteCampCertificateCommand(memberKey, probeId), cancellationToken)).ToActionResult(this);
 
     /// <summary>
     /// Adds a project: a main one while there is room for five, then the spare.
@@ -190,7 +184,7 @@ public class ThirdProbeController : ControllerBase
         string probeId,
         [FromBody] SaveProbeProjectRequest request,
         CancellationToken cancellationToken) =>
-        (await _mediator.Send(new SaveProbeProjectCommand(memberKey, probeId, null, Input(request)), cancellationToken)).ToActionResult(this);
+        (await mediator.Send(new SaveProbeProjectCommand(memberKey, probeId, null, Input(request)), cancellationToken)).ToActionResult(this);
 
     /// <summary>
     /// Rewrites a project. Pictures the new texts leave out are deleted.
@@ -208,7 +202,7 @@ public class ThirdProbeController : ControllerBase
         Guid projectKey,
         [FromBody] SaveProbeProjectRequest request,
         CancellationToken cancellationToken) =>
-        (await _mediator.Send(new SaveProbeProjectCommand(memberKey, probeId, projectKey, Input(request)), cancellationToken)).ToActionResult(this);
+        (await mediator.Send(new SaveProbeProjectCommand(memberKey, probeId, projectKey, Input(request)), cancellationToken)).ToActionResult(this);
 
     /// <summary>
     /// Removes a project and its pictures; the spare takes a freed main place.
@@ -220,7 +214,7 @@ public class ThirdProbeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteProject(Guid memberKey, string probeId, Guid projectKey, CancellationToken cancellationToken) =>
-        (await _mediator.Send(new DeleteProbeProjectCommand(memberKey, probeId, projectKey), cancellationToken)).ToActionResult(this);
+        (await mediator.Send(new DeleteProbeProjectCommand(memberKey, probeId, projectKey), cancellationToken)).ToActionResult(this);
 
     /// <summary>
     /// Puts the spare project in a main one's place; the main one becomes the spare.
@@ -233,7 +227,7 @@ public class ThirdProbeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> SwapSpare(Guid memberKey, string probeId, Guid spareKey, Guid mainKey, CancellationToken cancellationToken) =>
-        (await _mediator.Send(new SwapSpareProjectCommand(memberKey, probeId, spareKey, mainKey), cancellationToken)).ToActionResult(this);
+        (await mediator.Send(new SwapSpareProjectCommand(memberKey, probeId, spareKey, mainKey), cancellationToken)).ToActionResult(this);
 
     /// <summary>
     /// «Дозвіл»: the project may go ahead.
@@ -309,7 +303,7 @@ public class ThirdProbeController : ControllerBase
         CancellationToken cancellationToken) =>
         this.SendImageAsync(
             form.File,
-            (bytes, fileName) => _mediator.Send(
+            (bytes, fileName) => mediator.Send(
                 new UploadProbeProjectImageCommand(memberKey, probeId, projectKey, bytes, fileName), cancellationToken),
             cancellationToken,
             ProbeProjectRules.MaxImageBytes);
@@ -322,7 +316,7 @@ public class ThirdProbeController : ControllerBase
         Guid? projectKey,
         string? comment,
         CancellationToken cancellationToken) =>
-        (await _mediator.Send(new SignThirdProbeCommand(memberKey, probeId, part, sign, projectKey, comment), cancellationToken)).ToActionResult(this);
+        (await mediator.Send(new SignThirdProbeCommand(memberKey, probeId, part, sign, projectKey, comment), cancellationToken)).ToActionResult(this);
 
     private static SaveProbeProjectCommand.ProbeProjectInput Input(SaveProbeProjectRequest request) => new(
         request.Title,

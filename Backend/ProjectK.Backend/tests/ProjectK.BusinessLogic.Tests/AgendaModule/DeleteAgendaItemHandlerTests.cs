@@ -36,7 +36,7 @@ public class DeleteAgendaItemHandlerTests
             .ReturnsAsync(Array.Empty<KurinMemberModel>());
         _currentUser.Setup(c => c.KurinKey).Returns(_kurinKey);
         _journal = new JournalRecorder(_currentUser.Object);
-        _handler = new DeleteAgendaItemCommandHandler(_uow.Object, _people.Object, _access.Object, _currentUser.Object, _events.Object, _journal.Audit, new AgendaNameService(_uow.Object, _people.Object, null!), new AgendaRosterService(_people.Object));
+        _handler = new DeleteAgendaItemCommandHandler(_uow.Object, _access.Object, _currentUser.Object, _events.Object, _journal.Audit, new AgendaNameService(_uow.Object, _people.Object, null!), new AgendaRosterService(_people.Object));
     }
 
     private AgendaItem Item() => new()

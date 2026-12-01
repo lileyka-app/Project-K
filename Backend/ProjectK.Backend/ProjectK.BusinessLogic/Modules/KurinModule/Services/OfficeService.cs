@@ -60,22 +60,15 @@ internal interface IOfficeService
 }
 
 /// <inheritdoc />
-internal sealed class OfficeService : IOfficeService
+internal sealed class OfficeService(IUnitOfWork unitOfWork) : IOfficeService
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public OfficeService(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<IReadOnlyList<OfficeDto>> GetHeldByMemberAsync(
         Guid memberKey,
         CancellationToken cancellationToken = default)
     {
-        var histories = await _unitOfWork.Leaderships.GetHistoriesForMemberAsync(memberKey, cancellationToken);
+        var histories = await unitOfWork.Leaderships.GetHistoriesForMemberAsync(memberKey, cancellationToken);
         // Dissolved гуртки too: a person's history still names the гурток they led.
-        var groups = (await _unitOfWork.Groups.GetByKeysIncludingDissolvedAsync(
+        var groups = (await unitOfWork.Groups.GetByKeysIncludingDissolvedAsync(
                 histories.Select(history => history.Leadership?.GroupKey).OfType<Guid>().Distinct().ToArray(),
                 cancellationToken))
             .ToDictionary(group => group.GroupKey);
@@ -105,18 +98,18 @@ internal sealed class OfficeService : IOfficeService
         Guid kurinKey,
         CancellationToken cancellationToken = default)
         => MentorOfficeRules.WithAssignment(
-            await _unitOfWork.Leaderships.GetActiveOfficesForAccountInKurinAsync(userKey, kurinKey, cancellationToken),
-            await _unitOfWork.MentorAssignments.HasActiveInKurinAsync(userKey, kurinKey, cancellationToken));
+            await unitOfWork.Leaderships.GetActiveOfficesForAccountInKurinAsync(userKey, kurinKey, cancellationToken),
+            await unitOfWork.MentorAssignments.HasActiveInKurinAsync(userKey, kurinKey, cancellationToken));
 
     public Task<IReadOnlyList<Guid>> GetLeadershipKeysForMemberAsync(
         Guid memberKey,
         CancellationToken cancellationToken = default)
-        => _unitOfWork.Leaderships.GetActiveLeadershipKeysForMemberAsync(memberKey, cancellationToken);
+        => unitOfWork.Leaderships.GetActiveLeadershipKeysForMemberAsync(memberKey, cancellationToken);
 
     public Task<IReadOnlyList<LeadershipRefModel>> GetLeadershipsInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default)
-        => _unitOfWork.Leaderships.GetLeadershipRefsForKurinAsync(kurinKey, cancellationToken);
+        => unitOfWork.Leaderships.GetLeadershipRefsForKurinAsync(kurinKey, cancellationToken);
 
     public async Task<IReadOnlyDictionary<Guid, IReadOnlyList<Guid>>> GetHolderMemberKeysAsync(
         IReadOnlyCollection<Guid> leadershipKeys,
@@ -125,7 +118,7 @@ internal sealed class OfficeService : IOfficeService
         var holders = new Dictionary<Guid, IReadOnlyList<Guid>>();
         foreach (var leadershipKey in leadershipKeys.Distinct())
         {
-            holders[leadershipKey] = await _unitOfWork.Leaderships.GetActiveMemberKeysForLeadershipAsync(leadershipKey, cancellationToken);
+            holders[leadershipKey] = await unitOfWork.Leaderships.GetActiveMemberKeysForLeadershipAsync(leadershipKey, cancellationToken);
         }
 
         return holders;
@@ -134,5 +127,5 @@ internal sealed class OfficeService : IOfficeService
     public Task<IReadOnlyList<Guid>> GetHolderAccountKeysAsync(
         Guid leadershipKey,
         CancellationToken cancellationToken = default)
-        => _unitOfWork.Leaderships.GetActiveMemberUserKeysForLeadershipAsync(leadershipKey, cancellationToken);
+        => unitOfWork.Leaderships.GetActiveMemberUserKeysForLeadershipAsync(leadershipKey, cancellationToken);
 }

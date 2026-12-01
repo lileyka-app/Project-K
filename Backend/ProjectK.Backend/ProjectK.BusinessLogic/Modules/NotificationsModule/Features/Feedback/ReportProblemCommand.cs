@@ -21,7 +21,11 @@ public sealed record ReportProblemCommand(
     string? UserAgent,
     IReadOnlyCollection<string>? ScreenshotUrls) : IRequest<ServiceResult<ProblemReportReceiptDto>>;
 
-internal sealed class ReportProblemCommandHandler
+internal sealed class ReportProblemCommandHandler(
+    IProblemReportService reporter,
+    ICurrentUserContext currentUser,
+    IActivityLogService activityLogger,
+    ILogger<ReportProblemCommandHandler> logger)
     : IRequestHandler<ReportProblemCommand, ServiceResult<ProblemReportReceiptDto>>
 {
     public const int MaxTitleLength = 120;
@@ -29,26 +33,9 @@ internal sealed class ReportProblemCommandHandler
     public const int MaxSecondaryLength = 4000;
     public const int MaxScreenshots = 5;
 
-    private readonly IProblemReportService _reporter;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IActivityLogService _activityLogger;
-    private readonly ILogger<ReportProblemCommandHandler> _logger;
-
-    public ReportProblemCommandHandler(
-        IProblemReportService reporter,
-        ICurrentUserContext currentUser,
-        IActivityLogService activityLogger,
-        ILogger<ReportProblemCommandHandler> logger)
-    {
-        _reporter = reporter;
-        _currentUser = currentUser;
-        _activityLogger = activityLogger;
-        _logger = logger;
-    }
-
     public async Task<ServiceResult<ProblemReportReceiptDto>> Handle(ReportProblemCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.UserId is not { } reporterKey)
+        if (currentUser.UserId is not { } reporterKey)
         {
             return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.Unauthorized, NotificationsErrors.SignInRequired, "Sign in to report a problem.");
         }
@@ -89,24 +76,24 @@ internal sealed class ReportProblemCommandHandler
             AppVersion: TextRules.TrimOrNull(request.AppVersion),
             UserAgent: TextRules.TrimOrNull(request.UserAgent),
             ReporterUserKey: reporterKey,
-            KurinKey: _currentUser.KurinKey,
-            Roles: _currentUser.Roles,
+            KurinKey: currentUser.KurinKey,
+            Roles: currentUser.Roles,
             ScreenshotUrls: screenshots);
 
         ProblemReportReceiptDto receipt;
         try
         {
-            receipt = await _reporter.ReportAsync(report, cancellationToken);
+            receipt = await reporter.ReportAsync(report, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // The text is not lost: it is in the log with the exception, and the person is told to
             // try again rather than shown a stack trace.
-            _logger.LogError(ex, "Problem report from {UserKey} could not be delivered. Title: {Title}", reporterKey, report.Title);
+            logger.LogError(ex, "Problem report from {UserKey} could not be delivered. Title: {Title}", reporterKey, report.Title);
             return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.InternalServerError, NotificationsErrors.ReportNotDelivered, "The report could not be delivered. Try again in a minute.");
         }
 
-        _activityLogger.LogAudit(
+        activityLogger.LogAudit(
             action: "Feedback.ProblemReported",
             actorUserId: reporterKey,
             reason: receipt.IssueUrl ?? "logged");

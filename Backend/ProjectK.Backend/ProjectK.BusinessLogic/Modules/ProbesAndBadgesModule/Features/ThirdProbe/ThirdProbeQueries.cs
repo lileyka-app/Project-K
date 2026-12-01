@@ -8,17 +8,12 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdPro
 /// <summary>The «Третя проба» tab of a person: their file, projects and вмілості.</summary>
 public sealed record GetThirdProbeQuery(Guid MemberKey, string ProbeId) : IRequest<ServiceResult<ThirdProbeDto>>;
 
-internal sealed class GetThirdProbeQueryHandler : IRequestHandler<GetThirdProbeQuery, ServiceResult<ThirdProbeDto>>
+internal sealed class GetThirdProbeQueryHandler(
+    IThirdProbeService reader)
+    : IRequestHandler<GetThirdProbeQuery, ServiceResult<ThirdProbeDto>>
 {
-    private readonly IThirdProbeService _reader;
-
-    public GetThirdProbeQueryHandler(IThirdProbeService reader)
-    {
-        _reader = reader;
-    }
-
     public async Task<ServiceResult<ThirdProbeDto>> Handle(GetThirdProbeQuery request, CancellationToken cancellationToken) =>
-        new(ResultType.Success, await _reader.ReadAsync(request.MemberKey, request.ProbeId.Trim(), cancellationToken));
+        new(ResultType.Success, await reader.ReadAsync(request.MemberKey, request.ProbeId.Trim(), cancellationToken));
 }
 
 /// <summary>
@@ -28,32 +23,25 @@ internal sealed class GetThirdProbeQueryHandler : IRequestHandler<GetThirdProbeQ
 /// </summary>
 public sealed record GetThirdProbersQuery(Guid KurinKey) : IRequest<ServiceResult<IReadOnlyList<ThirdProberStatusDto>>>;
 
-internal sealed class GetThirdProbersQueryHandler
+internal sealed class GetThirdProbersQueryHandler(
+    IUnitOfWork unitOfWork,
+    IKurinModule memberships,
+    IMemberProbeSequenceService line,
+    IProbesAndBadgesAccessService access)
     : IRequestHandler<GetThirdProbersQuery, ServiceResult<IReadOnlyList<ThirdProberStatusDto>>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinModule _kurin;
-    private readonly IMemberProbeSequenceService _line;
-    private readonly IProbesAndBadgesAccessService _access;
-
-    public GetThirdProbersQueryHandler(IUnitOfWork unitOfWork, IKurinModule memberships, IMemberProbeSequenceService line, IProbesAndBadgesAccessService access)
-    {
-        _unitOfWork = unitOfWork;
-        _kurin = memberships;
-        _line = line;
-        _access = access;
-    }
+    private readonly IMemberProbeSequenceService _line = line;
 
     public async Task<ServiceResult<IReadOnlyList<ThirdProberStatusDto>>> Handle(GetThirdProbersQuery request, CancellationToken cancellationToken)
     {
-        var people = await _kurin.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
+        var people = await memberships.GetMembersInKurinAsync(request.KurinKey, cancellationToken);
         var keys = people.Select(person => person.MemberKey).ToList();
-        var files = (await _unitOfWork.ProbeProjects.GetFilesForMembersAsync(keys, cancellationToken))
+        var files = (await unitOfWork.ProbeProjects.GetFilesForMembersAsync(keys, cancellationToken))
             .GroupBy(file => (file.MemberKey, file.ProbeId))
             .ToDictionary(group => group.Key, group => group.First());
-        var projects = await _unitOfWork.ProbeProjects.GetProjectsForMembersAsync(keys, cancellationToken);
-        var progress = (await _unitOfWork.ProbeProgresses.GetByMemberKeysAsync(keys, cancellationToken)).ToList();
-        var badges = (await _unitOfWork.BadgeProgresses.GetByMemberKeysAsync(keys, cancellationToken))
+        var projects = await unitOfWork.ProbeProjects.GetProjectsForMembersAsync(keys, cancellationToken);
+        var progress = (await unitOfWork.ProbeProgresses.GetByMemberKeysAsync(keys, cancellationToken)).ToList();
+        var badges = (await unitOfWork.BadgeProgresses.GetByMemberKeysAsync(keys, cancellationToken))
             .Where(badge => badge.Status == BadgeProgressStatus.Confirmed)
             .ToList();
 
@@ -78,7 +66,7 @@ internal sealed class GetThirdProbersQueryHandler
                 continue;
             }
 
-            if (!await _access.CanSignAsync(person.MemberKey, cancellationToken))
+            if (!await access.CanSignAsync(person.MemberKey, cancellationToken))
             {
                 continue;
             }

@@ -55,26 +55,20 @@ internal interface IDuesChargeService
 /// does any quarter of someone who has left: their tags no longer count, their debt stays what it was.
 /// </para>
 /// </remarks>
-internal sealed class DuesChargeService : IDuesChargeService
+internal sealed class DuesChargeService(
+    IUnitOfWork dues,
+    IKurinModule memberships,
+    TimeProvider time,
+    IKraiModule krai,
+    IDuesKurinService shape)
+    : IDuesChargeService
 {
-    private readonly IUnitOfWork _dues;
-    private readonly IKurinModule _kurin;
-    private readonly TimeProvider _time;
-    private readonly IKraiModule _krai;
-    private readonly IDuesKurinService _shape;
-
-    public DuesChargeService(IUnitOfWork dues, IKurinModule memberships, TimeProvider time, IKraiModule krai, IDuesKurinService shape)
-    {
-        _dues = dues;
-        _kurin = memberships;
-        _time = time;
-        _krai = krai;
-        _shape = shape;
-    }
+    private readonly IKurinModule _kurin = memberships;
+    private readonly IKraiModule _krai = krai;
 
     public async Task ChargeKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var rates = await _dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var rates = await dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
         if (rates.Count == 0)
         {
             return;
@@ -108,7 +102,7 @@ internal sealed class DuesChargeService : IDuesChargeService
 
     public async Task ChargeMembershipAsync(Guid kurinKey, Guid membershipKey, Guid groupKey, CancellationToken cancellationToken = default)
     {
-        var rates = await _dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var rates = await dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
         if (rates.Count == 0)
         {
             return;
@@ -134,7 +128,7 @@ internal sealed class DuesChargeService : IDuesChargeService
 
     public async Task RepriceKurinAsync(Guid kurinKey, DuesQuarterModel from, CancellationToken cancellationToken = default)
     {
-        var rates = await _dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
+        var rates = await dues.KurinDuesRates.GetForKurinAsync(kurinKey, cancellationToken);
         if (rates.Count == 0)
         {
             return;
@@ -163,7 +157,7 @@ internal sealed class DuesChargeService : IDuesChargeService
     {
         try
         {
-            await _dues.SaveChangesAsync(cancellationToken);
+            await dues.SaveChangesAsync(cancellationToken);
         }
         catch (DuplicateRowException)
         {
@@ -207,7 +201,7 @@ internal sealed class DuesChargeService : IDuesChargeService
         {
             if (charged.Add((membership.MembershipKey, quarter.Index)))
             {
-                _dues.DuesCharges.Create(new DuesCharge
+                dues.DuesCharges.Create(new DuesCharge
                 {
                     KurinKey = kurinKey,
                     GroupKey = groupKey,
@@ -264,7 +258,7 @@ internal sealed class DuesChargeService : IDuesChargeService
             return new HashSet<Guid>();
         }
 
-        var kept = (await _dues.DuesCharges.GetForMembershipsAsync(came.Select(c => c.Left).Distinct().ToList(), cancellationToken))
+        var kept = (await dues.DuesCharges.GetForMembershipsAsync(came.Select(c => c.Left).Distinct().ToList(), cancellationToken))
             .Select(c => (c.MembershipKey, c.Quarter))
             .ToHashSet();
         return came.Where(c => kept.Contains((c.Left, c.Quarter))).Select(c => c.Arriving).ToHashSet();
@@ -290,7 +284,7 @@ internal sealed class DuesChargeService : IDuesChargeService
             DuesQuarterModel.FromIndex(charge.Quarter));
 
         // Nearly every read finds nothing to change: the whole ledger is built only when something would.
-        var charges = await _dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
+        var charges = await dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
         if (!charges.Any(c => c.Quarter >= from.Index && members.ContainsKey(c.MembershipKey) && TagNow(c) != c.RateTagKey))
         {
             return false;
@@ -298,17 +292,17 @@ internal sealed class DuesChargeService : IDuesChargeService
 
         var ledger = new KurinDuesModel(
             pricing.Rates,
-            await _dues.GroupDuesRates.GetForKurinAsync(kurinKey, cancellationToken),
-            await _dues.DuesConcessions.GetForKurinAsync(kurinKey, cancellationToken),
+            await dues.GroupDuesRates.GetForKurinAsync(kurinKey, cancellationToken),
+            await dues.DuesConcessions.GetForKurinAsync(kurinKey, cancellationToken),
             charges,
-            await _dues.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken),
-            await _dues.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken));
+            await dues.DuesEntries.GetForKurinAsync(kurinKey, cancellationToken),
+            await dues.DuesConcessionGrants.GetForKurinAsync(kurinKey, cancellationToken));
         var unpaid = ledger.Accounts()
             .SelectMany(a => a.Quarters.Where(q => q.Balance < 0).Select(q => (a.MembershipKey, q.Quarter.Index)))
             .ToHashSet();
 
         var changed = false;
-        var tracked = await _dues.DuesCharges.GetTrackedFromQuarterAsync(kurinKey, from.Index, cancellationToken);
+        var tracked = await dues.DuesCharges.GetTrackedFromQuarterAsync(kurinKey, from.Index, cancellationToken);
         foreach (var charge in tracked.Where(c => members.ContainsKey(c.MembershipKey) && unpaid.Contains((c.MembershipKey, c.Quarter))))
         {
             var tag = TagNow(charge);
@@ -325,24 +319,24 @@ internal sealed class DuesChargeService : IDuesChargeService
     /// <summary>The kurin's rates and, in a senior kurin, its people's tags: what a new charge is priced by.</summary>
     private async Task<Pricing> PricingAsync(Guid kurinKey, IReadOnlyCollection<KurinDuesRate> rates, CancellationToken cancellationToken)
     {
-        var isSenior = await _shape.IsSeniorAsync(kurinKey, cancellationToken);
+        var isSenior = await shape.IsSeniorAsync(kurinKey, cancellationToken);
         var tags = isSenior
-            ? await _shape.TagsByMemberAsync(kurinKey, cancellationToken)
+            ? await shape.TagsByMemberAsync(kurinKey, cancellationToken)
             : new Dictionary<Guid, IReadOnlyCollection<Guid>>();
         return new Pricing(DuesQuarterModel.FromIndex(rates.Min(r => r.FromQuarter)), rates, isSenior, tags);
     }
 
     private async Task<HashSet<(Guid Membership, int Quarter)>> ChargedAsync(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var charges = await _dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
+        var charges = await dues.DuesCharges.GetForKurinAsync(kurinKey, cancellationToken);
         return charges.Select(c => (c.MembershipKey, c.Quarter)).ToHashSet();
     }
 
     /// <summary>The last quarter that has fallen due today, by the kurin's choice of when it pays.</summary>
     private async Task<DuesQuarterModel> LastDueQuarterAsync(Guid kurinKey, DuesKraiModel krai, CancellationToken cancellationToken)
     {
-        var current = krai.QuarterOf(_time.GetUtcNow());
-        var settings = await _dues.KurinDuesSettings.GetForKurinAsync(kurinKey, cancellationToken);
+        var current = krai.QuarterOf(time.GetUtcNow());
+        var settings = await dues.KurinDuesSettings.GetForKurinAsync(kurinKey, cancellationToken);
         return settings?.ChargeTiming == DuesChargeTiming.InArrears
             ? DuesQuarterModel.FromIndex(current.Index - 1)
             : current;

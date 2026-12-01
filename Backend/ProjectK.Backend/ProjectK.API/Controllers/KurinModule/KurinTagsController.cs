@@ -10,15 +10,8 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// by default); the switches are kurin settings.
 /// </summary>
 [ApiController]
-public class KurinTagsController : ControllerBase
+public class KurinTagsController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KurinTagsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>The kurin's tags, for anyone in it. Empty, with <c>enabled: false</c>, when the kurin has tags off.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("api/kurin/{kurinKey:guid}/tags")]
@@ -27,7 +20,7 @@ public class KurinTagsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetTags(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetKurinTagsQuery(kurinKey), cancellationToken);
+        var response = await mediator.Send(new GetKurinTagsQuery(kurinKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -40,7 +33,7 @@ public class KurinTagsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CreateTag(Guid kurinKey, [FromBody] UpsertKurinTagRequest body, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new UpsertKurinTagCommand(kurinKey, null, body.Name, body.ColorHex), cancellationToken);
+        var response = await mediator.Send(new UpsertKurinTagCommand(kurinKey, null, body.Name, body.ColorHex), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -58,7 +51,7 @@ public class KurinTagsController : ControllerBase
         [FromBody] UpsertKurinTagRequest body,
         CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new UpsertKurinTagCommand(kurinKey, tagKey, body.Name, body.ColorHex), cancellationToken);
+        var response = await mediator.Send(new UpsertKurinTagCommand(kurinKey, tagKey, body.Name, body.ColorHex), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -70,7 +63,7 @@ public class KurinTagsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteTag(Guid kurinKey, Guid tagKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new DeleteKurinTagCommand(kurinKey, tagKey), cancellationToken);
+        var response = await mediator.Send(new DeleteKurinTagCommand(kurinKey, tagKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -87,7 +80,7 @@ public class KurinTagsController : ControllerBase
         [FromBody] SetTagMembersRequest body,
         CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new SetTagMembersCommand(kurinKey, tagKey, body.MemberKeys), cancellationToken);
+        var response = await mediator.Send(new SetTagMembersCommand(kurinKey, tagKey, body.MemberKeys), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -99,7 +92,7 @@ public class KurinTagsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> SetMemberTags(Guid memberKey, [FromBody] SetMemberTagsRequest body, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new SetMemberTagsCommand(memberKey, body.TagKeys, body.KurinKey), cancellationToken);
+        var response = await mediator.Send(new SetMemberTagsCommand(memberKey, body.TagKeys, body.KurinKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -111,7 +104,7 @@ public class KurinTagsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetTagSettings(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetKurinTagSettingsQuery(kurinKey), cancellationToken);
+        var response = await mediator.Send(new GetKurinTagSettingsQuery(kurinKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -126,7 +119,7 @@ public class KurinTagsController : ControllerBase
         [FromBody] SetKurinTagSettingsRequest body,
         CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new SetKurinTagSettingsCommand(kurinKey, body.Enabled, body.OwnTagsVisible), cancellationToken);
+        var response = await mediator.Send(new SetKurinTagSettingsCommand(kurinKey, body.Enabled, body.OwnTagsVisible), cancellationToken);
         return response.ToActionResult(this);
     }
 }

@@ -13,25 +13,20 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 /// An answer reaches the asking kurin's Звʼязковий, and — when approved — the person, who now stands
 /// somewhere new.
 /// </summary>
-internal sealed class MembershipTransferDecidedEventHandler : INotificationHandler<DomainEventNotification<MembershipTransferDecided>>
+internal sealed class MembershipTransferDecidedEventHandler(
+    INotificationService notifications)
+    : INotificationHandler<DomainEventNotification<MembershipTransferDecided>>
 {
-    private readonly INotificationService _notifications;
-
-    public MembershipTransferDecidedEventHandler(INotificationService notifications)
-    {
-        _notifications = notifications;
-    }
-
     public async Task Handle(DomainEventNotification<MembershipTransferDecided> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
         var answeredByPerson = raised.FromKurinKey is null;
         var from = raised.FromKurinKey is { } fromKurinKey
-            ? await _notifications.KurinNameAsync(fromKurinKey, cancellationToken)
+            ? await notifications.KurinNameAsync(fromKurinKey, cancellationToken)
             : raised.MemberName;
-        var to = await _notifications.KurinNameAsync(raised.ToKurinKey, cancellationToken);
+        var to = await notifications.KurinNameAsync(raised.ToKurinKey, cancellationToken);
 
-        var requests = (await _notifications.ZvyazkoviAsync(raised.ToKurinKey, cancellationToken))
+        var requests = (await notifications.ZvyazkoviAsync(raised.ToKurinKey, cancellationToken))
             .Select(userKey => new NotificationRequest
             {
                 RecipientUserKey = userKey,
@@ -73,6 +68,6 @@ internal sealed class MembershipTransferDecidedEventHandler : INotificationHandl
             });
         }
 
-        await _notifications.NotifyManyAsync(requests, cancellationToken);
+        await notifications.NotifyManyAsync(requests, cancellationToken);
     }
 }

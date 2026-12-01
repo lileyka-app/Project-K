@@ -7,30 +7,22 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Account;
 
 public sealed record GetAccountSettingsQuery(Guid UserKey) : IRequest<ServiceResult<AccountSettingsDto>>;
 
-internal sealed class GetAccountSettingsQueryHandler : IRequestHandler<GetAccountSettingsQuery, ServiceResult<AccountSettingsDto>>
+internal sealed class GetAccountSettingsQueryHandler(
+    UserManager<AppUser> userManager,
+    IMemberModule members,
+    IAccessContextService access)
+    : IRequestHandler<GetAccountSettingsQuery, ServiceResult<AccountSettingsDto>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IMemberModule _members;
-
-    private readonly IAccessContextService _access;
-
-    public GetAccountSettingsQueryHandler(UserManager<AppUser> userManager, IMemberModule members, IAccessContextService access)
-    {
-        _userManager = userManager;
-        _members = members;
-        _access = access;
-    }
-
     public async Task<ServiceResult<AccountSettingsDto>> Handle(GetAccountSettingsQuery request, CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByIdAsync(request.UserKey.ToString());
+        var user = await userManager.FindByIdAsync(request.UserKey.ToString());
         if (user == null)
         {
             return ServiceResult<AccountSettingsDto>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "User not found.");
         }
 
-        var roles = (await _access.ResolveAsync(user, cancellationToken)).Roles;
-        var member = await _members.FindByAccountAsync(user.Id, cancellationToken);
+        var roles = (await access.ResolveAsync(user, cancellationToken)).Roles;
+        var member = await members.FindByAccountAsync(user.Id, cancellationToken);
 
         var dto = new AccountSettingsDto(
             user.Id,

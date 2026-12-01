@@ -22,7 +22,16 @@ public sealed record ExportMyLifePdfQuery(string? TimeZone) : IRequest<ServiceRe
 /// what they wrote themself, and lays it out oldest first. The dossier is the same one a card reads;
 /// for its own owner it hides nothing.
 /// </summary>
-internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLifePdfQuery, ServiceResult<LifeStoryPdfModel>>
+internal sealed class ExportMyLifePdfQueryHandler(
+    ICurrentMember owner,
+    ISender sender,
+    IUnitOfWork members,
+    IKurinModule kurins,
+    IAwardsCatalogService honours,
+    IProbesAndBadgesModule probesAndBadges,
+    ILifeStoryPdfService renderer,
+    TimeProvider time)
+    : IRequestHandler<ExportMyLifePdfQuery, ServiceResult<LifeStoryPdfModel>>
 {
     private static readonly IReadOnlyCollection<string> Folders =
     [
@@ -30,43 +39,14 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
         MemberDossierFolderRules.Awards, MemberDossierFolderRules.Progress
     ];
 
-    private readonly ICurrentMember _owner;
-    private readonly ISender _sender;
-    private readonly IUnitOfWork _members;
-    private readonly IKurinModule _kurin;
-    private readonly IAwardsCatalogService _honours;
-    private readonly IProbesAndBadgesModule _probesAndBadges;
-    private readonly ILifeStoryPdfService _renderer;
-    private readonly TimeProvider _time;
-
-    public ExportMyLifePdfQueryHandler(
-        ICurrentMember owner,
-        ISender sender,
-        IUnitOfWork members,
-        IKurinModule kurins,
-        IAwardsCatalogService honours,
-        IProbesAndBadgesModule probesAndBadges,
-        ILifeStoryPdfService renderer,
-        TimeProvider time)
-    {
-        _owner = owner;
-        _sender = sender;
-        _members = members;
-        _kurin = kurins;
-        _honours = honours;
-        _probesAndBadges = probesAndBadges;
-        _renderer = renderer;
-        _time = time;
-    }
-
     public async Task<ServiceResult<LifeStoryPdfModel>> Handle(ExportMyLifePdfQuery request, CancellationToken cancellationToken)
     {
-        if (await _owner.MemberKeyAsync(cancellationToken) is not { } memberKey)
+        if (await owner.MemberKeyAsync(cancellationToken) is not { } memberKey)
         {
             return ServiceResult<LifeStoryPdfModel>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
         }
 
-        var dossier = await _sender.Send(new GetMemberDossierQuery(memberKey, Folders), cancellationToken);
+        var dossier = await sender.Send(new GetMemberDossierQuery(memberKey, Folders), cancellationToken);
         if (dossier.Type != ResultType.Success || dossier.Data is not { } box)
         {
             return ServiceResult<LifeStoryPdfModel>.Failure(
@@ -76,7 +56,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
         }
 
         var memberships = box.Memberships ?? [];
-        var entries = await _members.MemberLifeEntries.GetForMemberAsync(memberKey, cancellationToken);
+        var entries = await members.MemberLifeEntries.GetForMemberAsync(memberKey, cancellationToken);
         var roleNames = await RoleNamesAsync(box.Offices ?? [], cancellationToken);
 
         var sections = new List<LifeStorySectionModel>
@@ -103,10 +83,10 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
 
         var profile = box.Profile;
         var fullName = NameRules.Full(profile.FirstName, profile.MiddleName, profile.LastName);
-        var now = _time.GetUtcNow();
+        var now = time.GetUtcNow();
         var story = new LifeStoryDataModel(fullName, now.UtcDateTime, sections.Where(s => s.Rows.Count > 0).ToList());
 
-        var bytes = _renderer.Render(story, request.TimeZone);
+        var bytes = renderer.Render(story, request.TimeZone);
         return new ServiceResult<LifeStoryPdfModel>(ResultType.Success, new LifeStoryPdfModel(bytes, $"zhyttiepys-{now:yyyyMMdd}.pdf"));
     }
 
@@ -117,7 +97,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
         var names = new Dictionary<Guid, IReadOnlyDictionary<OfficeRole, string>>();
         foreach (var kurinKey in offices.Select(o => o.KurinKey).OfType<Guid>().Distinct())
         {
-            if (await _kurin.GetRoleNamesAsync(kurinKey, cancellationToken) is { } own)
+            if (await kurins.GetRoleNamesAsync(kurinKey, cancellationToken) is { } own)
             {
                 names[kurinKey] = own;
             }
@@ -151,7 +131,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
     {
         // The day of joining has no ступінь of its own to name; the card calls it the same.
         var title = level.PlastLevel == PlastLevel.Entry ? "Вступ до Пласту"
-            : level.CatalogId is { } id && _honours.GetById(id) is { } honour ? honour.Title
+            : level.CatalogId is { } id && honours.GetById(id) is { } honour ? honour.Title
             : PlastLevelRules.Of(level.PlastLevel);
         if (level.PlastLevel == PlastLevel.Starshoplastun && carriedSkob is { } skob)
         {
@@ -176,14 +156,14 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
 
     private LifeStoryRowModel AwardRow(MemberAwardDto award)
     {
-        var title = KurinReportRules.Award(award.Level, award.CatalogId, id => _honours.GetById(id)?.Title);
+        var title = KurinReportRules.Award(award.Level, award.CatalogId, id => honours.GetById(id)?.Title);
         var line = award.Level is null ? "УСП/УПС" : "УПЮ";
         return new LifeStoryRowModel(Day(DateOnly.FromDateTime(award.DateAcquired)), title, Join([line, award.Note]));
     }
 
     private LifeStoryRowModel ProbeRow(ProbeProgressSummaryDto probe)
     {
-        var title = _probesAndBadges.GetGroupedProbeById(probe.ProbeId)?.Title is { Length: > 0 } named ? named : probe.ProbeId;
+        var title = probesAndBadges.GetGroupedProbeById(probe.ProbeId)?.Title is { Length: > 0 } named ? named : probe.ProbeId;
         var at = probe.VerifiedAtUtc ?? probe.CompletedAtUtc;
         return new LifeStoryRowModel(at is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title,
             probe.Status == ProbeProgressStatus.Verified ? "підтверджено" : "підписано");
@@ -191,7 +171,7 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
 
     private LifeStoryRowModel BadgeRow(BadgeProgressSummaryDto badge)
     {
-        var title = _probesAndBadges.GetBadgeById(badge.BadgeId)?.Title ?? badge.BadgeId;
+        var title = probesAndBadges.GetBadgeById(badge.BadgeId)?.Title ?? badge.BadgeId;
         return new LifeStoryRowModel(badge.ReviewedAtUtc is { } date ? Day(DateOnly.FromDateTime(date)) : "без дати", title, null);
     }
 
@@ -253,25 +233,19 @@ internal sealed class ExportMyLifePdfQueryHandler : IRequestHandler<ExportMyLife
 /// <summary>The вишколи, табори and заходи the person wrote into their life story.</summary>
 public sealed record GetMyLifeEntriesQuery : IRequest<ServiceResult<IReadOnlyList<MemberLifeEntryDto>>>;
 
-internal sealed class GetMyLifeEntriesQueryHandler : IRequestHandler<GetMyLifeEntriesQuery, ServiceResult<IReadOnlyList<MemberLifeEntryDto>>>
+internal sealed class GetMyLifeEntriesQueryHandler(
+    ICurrentMember owner,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<GetMyLifeEntriesQuery, ServiceResult<IReadOnlyList<MemberLifeEntryDto>>>
 {
-    private readonly ICurrentMember _owner;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public GetMyLifeEntriesQueryHandler(ICurrentMember owner, IUnitOfWork unitOfWork)
-    {
-        _owner = owner;
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<ServiceResult<IReadOnlyList<MemberLifeEntryDto>>> Handle(GetMyLifeEntriesQuery request, CancellationToken cancellationToken)
     {
-        if (await _owner.MemberKeyAsync(cancellationToken) is not { } memberKey)
+        if (await owner.MemberKeyAsync(cancellationToken) is not { } memberKey)
         {
             return ServiceResult<IReadOnlyList<MemberLifeEntryDto>>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
         }
 
-        var entries = await _unitOfWork.MemberLifeEntries.GetForMemberAsync(memberKey, cancellationToken);
+        var entries = await unitOfWork.MemberLifeEntries.GetForMemberAsync(memberKey, cancellationToken);
         return new ServiceResult<IReadOnlyList<MemberLifeEntryDto>>(ResultType.Success, entries.Select(LifeMapping.ToDto).ToList());
     }
 }

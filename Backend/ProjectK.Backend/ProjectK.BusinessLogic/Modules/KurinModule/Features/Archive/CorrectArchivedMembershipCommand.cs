@@ -32,31 +32,22 @@ internal sealed class CorrectArchivedMembershipCommandValidator : AbstractValida
     }
 }
 
-internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<CorrectArchivedMembershipCommand, ServiceResult<Unit>>
+internal sealed class CorrectArchivedMembershipCommandHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    ArchiveService archive,
+    IJournalModule audit,
+    IDuesModule dues)
+    : IRequestHandler<CorrectArchivedMembershipCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly ArchiveService _archive;
-    private readonly IJournalModule _audit;
-    private readonly IDuesModule _dues;
-
-    public CorrectArchivedMembershipCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, ArchiveService archive, IJournalModule audit, IDuesModule dues)
-    {
-        _dues = dues;
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _archive = archive;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(CorrectArchivedMembershipCommand request, CancellationToken cancellationToken)
     {
-        if (await _archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
+        if (await archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
         }
 
-        var membership = await _unitOfWork.Archive.FindMembershipAsync(request.KurinKey, request.MembershipKey, cancellationToken);
+        var membership = await unitOfWork.Archive.FindMembershipAsync(request.KurinKey, request.MembershipKey, cancellationToken);
         if (membership is null)
         {
             return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such membership in this kurin.");
@@ -72,7 +63,7 @@ internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOwnRecord, "Nobody corrects their own record.");
         }
 
-        var groups = await _unitOfWork.Archive.GetPeriodGroupKeysAsync(membership.MembershipKey, cancellationToken);
+        var groups = await unitOfWork.Archive.GetPeriodGroupKeysAsync(membership.MembershipKey, cancellationToken);
         if (!reach.Reaches(groups.Select(group => (Guid?)group).Append(membership.GroupKey)))
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The membership is outside your гуртки.");
@@ -91,14 +82,14 @@ internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<
 
         // The dues ledger reads kind and dates on every open: changing them would charge the past
         // again, and the old charges would not go.
-        if (await _dues.HasLedgerAsync(request.KurinKey, [membership.MembershipKey], cancellationToken))
+        if (await dues.HasLedgerAsync(request.KurinKey, [membership.MembershipKey], cancellationToken))
         {
             return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.ArchiveMembershipHasDues, "The membership carries dues; its kind and dates stay.");
         }
 
         var newJoined = request.JoinedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         var newLeft = request.LeftOn.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
-        var others = await _unitOfWork.Archive.GetOtherPeriodsAsync(membership.MemberKey, request.KurinKey, membership.MembershipKey, cancellationToken);
+        var others = await unitOfWork.Archive.GetOtherPeriodsAsync(membership.MemberKey, request.KurinKey, membership.MembershipKey, cancellationToken);
         if (others.Any(other => other.JoinedAtUtc <= newLeft && (other.LeftAtUtc ?? DateTime.MaxValue) >= newJoined))
         {
             return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.ArchiveMembershipOverlap, "The dates overlap another membership of theirs in this kurin.");
@@ -115,10 +106,10 @@ internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<
             leftAt = corrected < joinedAt ? joinedAt : corrected;
         }
 
-        await _unitOfWork.Archive.CorrectMembershipAsync(membership.MembershipKey, request.Kind, joinedAt, leftAt, cancellationToken);
+        await unitOfWork.Archive.CorrectMembershipAsync(membership.MembershipKey, request.Kind, joinedAt, leftAt, cancellationToken);
 
-        var person = (await _members.GetByKeysAsync([membership.MemberKey], cancellationToken)).FirstOrDefault()?.FullName ?? string.Empty;
-        await _audit.RecordAsync(
+        var person = (await members.GetByKeysAsync([membership.MemberKey], cancellationToken)).FirstOrDefault()?.FullName ?? string.Empty;
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Membership,
                 JournalActionRules.Membership.Corrected,
@@ -128,7 +119,7 @@ internal sealed class CorrectArchivedMembershipCommandHandler : IRequestHandler<
                 changes,
                 KurinKey: request.KurinKey),
             cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

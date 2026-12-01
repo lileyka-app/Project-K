@@ -11,27 +11,16 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 /// Puts tags on people and takes them off, for both ways of doing it — one person's tags, or one
 /// tag's people. Each change is one journal entry about the person, recorded before the handler saves.
 /// </summary>
-internal sealed class KurinTagAssignmentService
+internal sealed class KurinTagAssignmentService(IUnitOfWork uow, IJournalModule audit, IMembershipService memberships)
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IJournalModule _audit;
-    private readonly IMembershipService _memberships;
-
-    public KurinTagAssignmentService(IUnitOfWork uow, IJournalModule audit, IMembershipService memberships)
-    {
-        _uow = uow;
-        _audit = audit;
-        _memberships = memberships;
-    }
-
     /// <summary>
     /// Opens the transaction a change to these people's tags runs in and holds their tags in it, so the
     /// limit is counted against what stands and two changes cannot each add the tenth tag.
     /// </summary>
     public async Task<IUnitOfWorkTransaction> HoldAsync(IReadOnlyCollection<Guid> memberKeys, CancellationToken cancellationToken)
     {
-        var transaction = await _uow.BeginTransactionAsync(cancellationToken);
-        await _uow.KurinTags.HoldMembersAsync(memberKeys, cancellationToken);
+        var transaction = await uow.BeginTransactionAsync(cancellationToken);
+        await uow.KurinTags.HoldMembersAsync(memberKeys, cancellationToken);
         return transaction;
     }
 
@@ -46,7 +35,7 @@ internal sealed class KurinTagAssignmentService
             return [];
         }
 
-        var current = (await _memberships.GetInKurinAsync(kurinKey, cancellationToken))
+        var current = (await memberships.GetInKurinAsync(kurinKey, cancellationToken))
             .Where(record => record.LeftAtUtc is null)
             .Select(record => record.MemberKey)
             .ToHashSet();
@@ -67,14 +56,14 @@ internal sealed class KurinTagAssignmentService
             return [];
         }
 
-        var counts = await _uow.KurinTags.CountPerMemberAsync(kurinKey, gaining, cancellationToken);
+        var counts = await uow.KurinTags.CountPerMemberAsync(kurinKey, gaining, cancellationToken);
         return gaining.Where(key => counts.GetValueOrDefault(key) + 1 > KurinTagRules.MaxTagsPerMember).ToList();
     }
 
     public async Task PutAsync(KurinTag tag, Guid memberKey, CancellationToken cancellationToken)
     {
-        _uow.KurinTags.AddAssignment(new MemberTag { KurinTagKey = tag.KurinTagKey, MemberKey = memberKey });
-        await _audit.RecordAsync(
+        uow.KurinTags.AddAssignment(new MemberTag { KurinTagKey = tag.KurinTagKey, MemberKey = memberKey });
+        await audit.RecordAsync(
             new KurinJournalEntryModel(JournalArea.Tag, JournalActionRules.Tag.Put, tag.KurinTagKey, tag.Name,
                 SubjectMemberKey: memberKey, KurinKey: tag.KurinKey),
             cancellationToken);
@@ -82,8 +71,8 @@ internal sealed class KurinTagAssignmentService
 
     public async Task TakeOffAsync(KurinTag tag, MemberTag assignment, CancellationToken cancellationToken)
     {
-        _uow.KurinTags.RemoveAssignment(assignment);
-        await _audit.RecordAsync(
+        uow.KurinTags.RemoveAssignment(assignment);
+        await audit.RecordAsync(
             new KurinJournalEntryModel(JournalArea.Tag, JournalActionRules.Tag.TakenOff, tag.KurinTagKey, tag.Name,
                 SubjectMemberKey: assignment.MemberKey, KurinKey: tag.KurinKey),
             cancellationToken);

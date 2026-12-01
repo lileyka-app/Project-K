@@ -11,33 +11,25 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 /// </summary>
 public sealed record EndArchiveDangerZoneCommand(Guid KurinKey, ArchiveDangerZoneEnd Reason) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class EndArchiveDangerZoneCommandHandler : IRequestHandler<EndArchiveDangerZoneCommand, ServiceResult<Unit>>
+internal sealed class EndArchiveDangerZoneCommandHandler(
+    IUnitOfWork unitOfWork,
+    ArchiveService archive,
+    ICurrentUserContext currentUser,
+    IJournalModule audit)
+    : IRequestHandler<EndArchiveDangerZoneCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ArchiveService _archive;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IJournalModule _audit;
-
-    public EndArchiveDangerZoneCommandHandler(IUnitOfWork unitOfWork, ArchiveService archive, ICurrentUserContext currentUser, IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _archive = archive;
-        _currentUser = currentUser;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(EndArchiveDangerZoneCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.UserId is not { } userKey || _archive.CloseZone(userKey, request.KurinKey) is not { } timedOut)
+        if (currentUser.UserId is not { } userKey || archive.CloseZone(userKey, request.KurinKey) is not { } timedOut)
         {
             return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
         }
 
         var reason = timedOut ? "time" : request.Reason == ArchiveDangerZoneEnd.Left ? "left" : "manual";
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             ArchiveService.JournalEntry(JournalActionRules.Archive.DangerZoneEnded, userKey, request.KurinKey, "reason", reason),
             cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

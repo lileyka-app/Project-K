@@ -8,14 +8,8 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// </summary>
 [Route("api/planning")]
 [ApiController]
-public class PlanningController : ControllerBase
+public class PlanningController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-    public PlanningController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Creates a planning session.
     /// </summary>
@@ -25,7 +19,7 @@ public class PlanningController : ControllerBase
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     public async Task<IActionResult> CreatePlanningSession([FromBody] CreatePlanningSessionCommand request)
     {
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -44,7 +38,7 @@ public class PlanningController : ControllerBase
     public async Task<IActionResult> GetPlanningSessionByKey(Guid planningSessionKey)
     {
         var request = new GetPlanningSessionByKeyQuery(planningSessionKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -59,7 +53,7 @@ public class PlanningController : ControllerBase
     public async Task<IActionResult> GetPlanningSessions(Guid kurinKey)
     {
         var request = new GetPlanningSessionsQuery(kurinKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -78,7 +72,7 @@ public class PlanningController : ControllerBase
     public async Task<IActionResult> DeletePlanningSession(Guid planningSessionKey)
     {
         var request = new DeletePlanningSessionCommand(planningSessionKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 }

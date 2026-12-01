@@ -50,31 +50,15 @@ public sealed class UpsertLeadershipCommand : IRequest<ServiceResult<LeadershipD
     }
 }
 
-internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLeadershipCommand, ServiceResult<LeadershipDto>>
+internal sealed class UpsertLeadershipCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUserContext,
+    IMemberModule members,
+    IBackendCacheService cache,
+    IIdentityModule accessChanges,
+    IJournalModule audit)
+    : IRequestHandler<UpsertLeadershipCommand, ServiceResult<LeadershipDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IMemberModule _members;
-    private readonly IBackendCacheService _cache;
-    private readonly IIdentityModule _identity;
-    private readonly IJournalModule _audit;
-
-    public UpsertLeadershipCommandHandler(
-        IUnitOfWork unitOfWork,
-        ICurrentUserContext currentUserContext,
-        IMemberModule members,
-        IBackendCacheService cache,
-        IIdentityModule accessChanges,
-        IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUserContext = currentUserContext;
-        _members = members;
-        _cache = cache;
-        _identity = accessChanges;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<LeadershipDto>> Handle(UpsertLeadershipCommand request, CancellationToken cancellationToken)
     {
         LeadershipEntity? existing = null;
@@ -85,7 +69,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         if (request.LeadershipKey != null && request.LeadershipKey != Guid.Empty)
         {
-            existing = await _unitOfWork.Leaderships.GetByKeyAsync(request.LeadershipKey.Value, cancellationToken);
+            existing = await unitOfWork.Leaderships.GetByKeyAsync(request.LeadershipKey.Value, cancellationToken);
         }
 
         if (existing != null)
@@ -103,7 +87,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
             }
 
             officeChanges = ApplyOfficeChanges(existing, request.OfficeMembers, today);
-            _unitOfWork.Leaderships.Update(existing, cancellationToken);
+            unitOfWork.Leaderships.Update(existing, cancellationToken);
         }
         else
         {
@@ -123,7 +107,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
             }
 
             officeChanges = ApplyOfficeChanges(existing, request.OfficeMembers, today);
-            _unitOfWork.Leaderships.Add(existing, cancellationToken);
+            unitOfWork.Leaderships.Add(existing, cancellationToken);
             isCreated = true;
         }
 
@@ -136,10 +120,10 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
         }
         IReadOnlyCollection<MemberSummaryModel> holders = touchedHolders.Count == 0
             ? []
-            : await _members.GetByKeysAsync(touchedHolders, cancellationToken);
+            : await members.GetByKeysAsync(touchedHolders, cancellationToken);
         await RecordAsync(existing, officeChanges, holders, cancellationToken);
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (changes <= 0)
         {
@@ -151,11 +135,11 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
         // next request; the cached led-group sets are read from offices too and must not lag.
         if (touchedHolders.Count > 0)
         {
-            _cache.Invalidate(BackendCacheRules.MentorScopeReads);
+            cache.Invalidate(BackendCacheRules.MentorScopeReads);
             MarkHolders(holders);
         }
 
-        var response = existing.ToDto(heldBefore.Count == 0 ? new Dictionary<Guid, MemberLookupDto>() : await _members.GetLookupsAsync(heldBefore, cancellationToken));
+        var response = existing.ToDto(heldBefore.Count == 0 ? new Dictionary<Guid, MemberLookupDto>() : await members.GetLookupsAsync(heldBefore, cancellationToken));
 
         return isCreated
             ? new ServiceResult<LeadershipDto>(ResultType.Created, response, CreatedAtActionName: "GetLeadershipByKey", CreatedAtRouteValues: new { leadershipKey = response.LeadershipKey })
@@ -166,7 +150,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
     {
         foreach (var userKey in holders.Select(holder => holder.UserKey).OfType<Guid>().Distinct())
         {
-            _identity.MarkUser(userKey);
+            accessChanges.MarkUser(userKey);
         }
     }
 
@@ -187,14 +171,14 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
 
         var names = MemberSummaryRules.ByMember(holders);
         // The entry lands in the провід's kurin, or the acting one for a гурток's: name the role as that kurin does.
-        var kurinKey = leadership.KurinKey ?? _currentUserContext.KurinKey;
-        var kurin = kurinKey is { } key ? await _unitOfWork.Kurins.GetByKeyAsync(key, cancellationToken) : null;
+        var kurinKey = leadership.KurinKey ?? currentUserContext.KurinKey;
+        var kurin = kurinKey is { } key ? await unitOfWork.Kurins.GetByKeyAsync(key, cancellationToken) : null;
         var kurinNames = KurinRoleRules.Read(kurin?.RoleNames);
         foreach (var change in officeChanges)
         {
             var seated = change.Seated.Count > 0;
             var subject = seated ? change.Seated : change.Ended;
-            await _audit.RecordAsync(
+            await audit.RecordAsync(
                 new KurinJournalEntryModel(
                     JournalArea.Office,
                     seated ? JournalActionRules.Office.Assigned : JournalActionRules.Office.Ended,
@@ -236,7 +220,7 @@ internal sealed class UpsertLeadershipCommandHandler : IRequestHandler<UpsertLea
         IEnumerable<OfficeMemberDto> requestedHistories,
         LeadershipType type)
     {
-        var assignable = RolePermissionRules.AssignableOffices(_currentUserContext.Roles);
+        var assignable = RolePermissionRules.AssignableOffices(currentUserContext.Roles);
         var requested = ParseRequestedAssignments(requestedHistories);
         var active = leadership.LeadershipHistories
             .Where(history => history.EndDate == null)

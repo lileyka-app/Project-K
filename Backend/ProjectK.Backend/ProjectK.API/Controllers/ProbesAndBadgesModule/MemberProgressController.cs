@@ -10,15 +10,8 @@ namespace ProjectK.API.Controllers.ProbesAndBadgesModule;
 /// </summary>
 [ApiController]
 [Route("api/member/{memberKey:guid}")]
-public class MemberProgressController : ControllerBase
+public class MemberProgressController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MemberProgressController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Returns the member's progress on every badge they have started.
     /// </summary>
@@ -29,7 +22,7 @@ public class MemberProgressController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetBadgeProgresses(Guid memberKey)
     {
-        var response = await _mediator.Send(new GetBadgeProgressesQuery(memberKey));
+        var response = await mediator.Send(new GetBadgeProgressesQuery(memberKey));
         return response.ToActionResult(this);
     }
 
@@ -48,7 +41,7 @@ public class MemberProgressController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> SubmitBadgeProgress(Guid memberKey, string badgeId, [FromBody] SubmitBadgeProgressRequest request)
     {
-        var response = await _mediator.Send(new SubmitBadgeProgressCommand(memberKey, badgeId, request?.Note));
+        var response = await mediator.Send(new SubmitBadgeProgressCommand(memberKey, badgeId, request?.Note));
         return response.ToActionResult(this);
     }
 
@@ -64,7 +57,7 @@ public class MemberProgressController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ReviewBadgeProgress(Guid memberKey, string badgeId, [FromBody] ReviewBadgeProgressRequest request)
     {
-        var response = await _mediator.Send(new ReviewBadgeProgressCommand(memberKey, badgeId, request.IsApproved, request.Note));
+        var response = await mediator.Send(new ReviewBadgeProgressCommand(memberKey, badgeId, request.IsApproved, request.Note));
         return response.ToActionResult(this);
     }
 
@@ -81,7 +74,7 @@ public class MemberProgressController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<ProbeSummaryDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetProbeLine(Guid memberKey)
     {
-        var response = await _mediator.Send(new GetMemberProbeSequenceQuery(memberKey));
+        var response = await mediator.Send(new GetMemberProbeSequenceQuery(memberKey));
         return response.ToActionResult(this);
     }
 
@@ -96,7 +89,7 @@ public class MemberProgressController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetProbeProgress(Guid memberKey, string probeId)
     {
-        var response = await _mediator.Send(new GetProbeProgressQuery(memberKey, probeId));
+        var response = await mediator.Send(new GetProbeProgressQuery(memberKey, probeId));
         return response.ToActionResult(this);
     }
 
@@ -115,7 +108,7 @@ public class MemberProgressController : ControllerBase
         string probeId,
         [FromBody] UpdateProbeProgressStatusRequest request)
     {
-        var response = await _mediator.Send(new UpdateProbeProgressStatusCommand(memberKey, probeId, request.Status, request.Note));
+        var response = await mediator.Send(new UpdateProbeProgressStatusCommand(memberKey, probeId, request.Status, request.Note));
         return response.ToActionResult(this);
     }
 
@@ -137,7 +130,7 @@ public class MemberProgressController : ControllerBase
         string pointId,
         [FromBody] UpdateProbePointSignatureRequest? request)
     {
-        var response = await _mediator.Send(new UpdateProbePointSignatureCommand(memberKey, probeId, pointId, true, request?.Note));
+        var response = await mediator.Send(new UpdateProbePointSignatureCommand(memberKey, probeId, pointId, true, request?.Note));
         return response.ToActionResult(this);
     }
 
@@ -156,7 +149,7 @@ public class MemberProgressController : ControllerBase
         string pointId,
         [FromBody] UpdateProbePointSignatureRequest? request)
     {
-        var response = await _mediator.Send(new UpdateProbePointSignatureCommand(memberKey, probeId, pointId, false, request?.Note));
+        var response = await mediator.Send(new UpdateProbePointSignatureCommand(memberKey, probeId, pointId, false, request?.Note));
         return response.ToActionResult(this);
     }
 }

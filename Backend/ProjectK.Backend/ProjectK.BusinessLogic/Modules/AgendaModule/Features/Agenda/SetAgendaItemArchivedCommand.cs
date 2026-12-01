@@ -13,26 +13,17 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 /// </summary>
 public sealed record SetAgendaItemArchivedCommand(Guid AgendaItemKey, bool Archived) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetAgendaItemArchivedCommand, ServiceResult<Unit>>
+internal sealed class SetAgendaItemArchivedCommandHandler(
+    IUnitOfWork uow,
+    IAgendaAccessService access,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    IJournalModule audit)
+    : IRequestHandler<SetAgendaItemArchivedCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IAgendaAccessService _access;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly IJournalModule _audit;
-
-    public SetAgendaItemArchivedCommandHandler(IUnitOfWork uow, IAgendaAccessService access, ICurrentUserContext currentUser, TimeProvider time, IJournalModule audit)
-    {
-        _uow = uow;
-        _access = access;
-        _currentUser = currentUser;
-        _time = time;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetAgendaItemArchivedCommand request, CancellationToken cancellationToken)
     {
-        var item = await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
+        var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
             return AgendaErrors.NotFound<Unit>();
@@ -43,8 +34,8 @@ internal sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetA
             return ServiceResult<Unit>.Failure(ResultType.BadRequest, AgendaErrors.AgendaArchiveTasksOnly, "Only tasks are archived; events stay in the calendar.");
         }
 
-        var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
-        if (viewer.KurinKey != _currentUser.KurinKey)
+        var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
+        if (viewer.KurinKey != currentUser.KurinKey)
         {
             return AgendaErrors.OtherKurin<Unit>();
         }
@@ -59,7 +50,7 @@ internal sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetA
             return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         item.ArchivedAtUtc = request.Archived ? now : null;
         item.ArchivedByUserKey = request.Archived ? viewer.ViewerUserKey : null;
         // Taken back, a done task would otherwise be swept into the archive again the same night.
@@ -69,7 +60,7 @@ internal sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetA
         }
 
         item.UpdatedDate = now;
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Agenda,
                 request.Archived ? JournalActionRules.Agenda.Archived : JournalActionRules.Agenda.Restored,
@@ -77,7 +68,7 @@ internal sealed class SetAgendaItemArchivedCommandHandler : IRequestHandler<SetA
                 item.Title,
                 KurinKey: item.KurinKey),
             cancellationToken);
-        await _uow.SaveChangesAsync(cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 }

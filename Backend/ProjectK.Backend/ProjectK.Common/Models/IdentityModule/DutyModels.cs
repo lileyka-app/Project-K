@@ -10,33 +10,24 @@ namespace ProjectK.Common.Models.IdentityModule;
 /// duty appears for exactly the people the page it leads to would let in. The permissions are that
 /// kurin's own, its policy included (<c>IPermissionResolver</c>).
 /// </summary>
-public sealed class DutyRightsModel
+public sealed class DutyRightsModel(IReadOnlyCollection<PermissionModel> permissions, IReadOnlySet<Guid> ledGroupKeys)
 {
-    private readonly IReadOnlyCollection<PermissionModel> _permissions;
-    private readonly IReadOnlySet<Guid> _ledGroupKeys;
-
-    public DutyRightsModel(IReadOnlyCollection<PermissionModel> permissions, IReadOnlySet<Guid> ledGroupKeys)
-    {
-        _permissions = permissions;
-        _ledGroupKeys = ledGroupKeys;
-    }
-
     /// <summary>Whether (resource, action) is theirs over the whole kurin.</summary>
     public bool WholeKurin(ResourceType resource, ResourceAction action) =>
-        RolePermissionRules.WidestScope(_permissions, resource, action) == Scope.KurinWide;
+        RolePermissionRules.WidestScope(permissions, resource, action) == Scope.KurinWide;
 
     /// <summary>Whether (resource, action) is theirs for this гурток: kurin-wide, or a гурток they lead.</summary>
     public bool ForGroup(ResourceType resource, ResourceAction action, Guid? groupKey) =>
-        RolePermissionRules.WidestScope(_permissions, resource, action) switch
+        RolePermissionRules.WidestScope(permissions, resource, action) switch
         {
             Scope.KurinWide => true,
-            Scope.OwnGroups => groupKey is { } key && _ledGroupKeys.Contains(key),
+            Scope.OwnGroups => groupKey is { } key && ledGroupKeys.Contains(key),
             _ => false
         };
 
     /// <summary>Whether (resource, action) is theirs for at least one гурток.</summary>
     public bool ForAnyGroup(ResourceType resource, ResourceAction action) =>
-        WholeKurin(resource, action) || (_ledGroupKeys.Count > 0 && RolePermissionRules.WidestScope(_permissions, resource, action) == Scope.OwnGroups);
+        WholeKurin(resource, action) || (ledGroupKeys.Count > 0 && RolePermissionRules.WidestScope(permissions, resource, action) == Scope.OwnGroups);
 }
 
 /// <summary>The person in one kurin where they hold an office, as every duty source sees them.</summary>

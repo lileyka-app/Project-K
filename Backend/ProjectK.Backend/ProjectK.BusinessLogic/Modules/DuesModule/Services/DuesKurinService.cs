@@ -22,30 +22,23 @@ internal interface IDuesKurinService
 }
 
 /// <inheritdoc />
-internal sealed class DuesKurinService : IDuesKurinService
+internal sealed class DuesKurinService(IUnitOfWork unitOfWork) : IDuesKurinService
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public DuesKurinService(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<bool> IsSeniorAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
         return kurin is not null && KurinUladRules.IsSenior(kurin.Branch);
     }
 
     public async Task<bool> TagsOnAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
         if (kurin is null)
         {
             return false;
         }
 
-        var settings = await _unitOfWork.KurinTags.GetSettingsAsync(kurinKey, cancellationToken);
+        var settings = await unitOfWork.KurinTags.GetSettingsAsync(kurinKey, cancellationToken);
         return settings?.Enabled ?? KurinTagRules.EnabledByDefault(kurin.Branch);
     }
 
@@ -56,7 +49,7 @@ internal sealed class DuesKurinService : IDuesKurinService
             return new Dictionary<Guid, IReadOnlyCollection<Guid>>();
         }
 
-        return (await _unitOfWork.KurinTags.GetAssignmentsAsync(kurinKey, cancellationToken))
+        return (await unitOfWork.KurinTags.GetAssignmentsAsync(kurinKey, cancellationToken))
             .GroupBy(a => a.MemberKey)
             .ToDictionary(g => g.Key, g => (IReadOnlyCollection<Guid>)g.Select(a => a.KurinTagKey).ToList());
     }

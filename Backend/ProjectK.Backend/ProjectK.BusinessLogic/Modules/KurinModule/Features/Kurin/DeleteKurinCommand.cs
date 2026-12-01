@@ -13,17 +13,12 @@ public sealed class DeleteKurinCommand : IRequest<ServiceResult<Unit>>
     }
 }
 
-internal sealed class DeleteKurinCommandHandler : IRequestHandler<DeleteKurinCommand, ServiceResult<Unit>>
+internal sealed class DeleteKurinCommandHandler(
+    IUnitOfWork unitOfWork,
+    IBackendCacheService cache,
+    IDomainEventPublisher events)
+    : IRequestHandler<DeleteKurinCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IBackendCacheService _cache;
-    private readonly IDomainEventPublisher _events;
-    public DeleteKurinCommandHandler(IUnitOfWork unitOfWork, IBackendCacheService cache, IDomainEventPublisher events)
-    {
-        _unitOfWork = unitOfWork;
-        _cache = cache;
-        _events = events;
-    }
     public async Task<ServiceResult<Unit>> Handle(DeleteKurinCommand request, CancellationToken cancellationToken)
     {
         if (request.KurinKey == Guid.Empty)
@@ -34,7 +29,7 @@ internal sealed class DeleteKurinCommandHandler : IRequestHandler<DeleteKurinCom
                 "KurinKey cannot be empty.");
         }
 
-        var existing = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var existing = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
 
         if (existing is null)
         {
@@ -54,11 +49,11 @@ internal sealed class DeleteKurinCommandHandler : IRequestHandler<DeleteKurinCom
         // and its гуртки, and the гуртки's own cascade is refused while an office still points at
         // one, so the kurin module removes them, and the memberships with them. Everything else —
         // гуртки, agenda with its assignments, planning sessions, mentor assignments — cascades.
-        await _events.PublishAsync(new KurinDeleted(request.KurinKey), cancellationToken);
+        await events.PublishAsync(new KurinDeleted(request.KurinKey), cancellationToken);
 
-        _unitOfWork.Kurins.Delete(existing, cancellationToken);
+        unitOfWork.Kurins.Delete(existing, cancellationToken);
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (changes <= 0)
         {
@@ -68,8 +63,8 @@ internal sealed class DeleteKurinCommandHandler : IRequestHandler<DeleteKurinCom
                 "Failed to delete Kurin due to internal error.");
         }
 
-        _cache.Invalidate(BackendCacheRules.KurinReads);
-        _cache.Invalidate(BackendCacheRules.GroupReads);
+        cache.Invalidate(BackendCacheRules.KurinReads);
+        cache.Invalidate(BackendCacheRules.GroupReads);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

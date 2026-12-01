@@ -10,27 +10,21 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.EventHandlers;
 /// that address, otherwise opens a new one from what the account knows. The write is left on the
 /// request's unit of work, so it commits with the rest of the activation rather than half of it.
 /// </summary>
-internal sealed class AccountActivatedEventHandler : INotificationHandler<DomainEventNotification<AccountActivated>>
+internal sealed class AccountActivatedEventHandler(
+    IUnitOfWork unitOfWork,
+    IDomainEventPublisher events)
+    : INotificationHandler<DomainEventNotification<AccountActivated>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IDomainEventPublisher _events;
-
-    public AccountActivatedEventHandler(IUnitOfWork unitOfWork, IDomainEventPublisher events)
-    {
-        _unitOfWork = unitOfWork;
-        _events = events;
-    }
-
     public async Task Handle(DomainEventNotification<AccountActivated> notification, CancellationToken cancellationToken)
     {
         var details = notification.Event.Account;
 
-        var existing = await _unitOfWork.Members.GetByEmailAsync(details.Email, cancellationToken);
+        var existing = await unitOfWork.Members.GetByEmailAsync(details.Email, cancellationToken);
         if (existing is not null)
         {
             existing.UserKey = details.UserKey;
-            _unitOfWork.Members.Update(existing, cancellationToken);
-            await _events.PublishAsync(
+            unitOfWork.Members.Update(existing, cancellationToken);
+            await events.PublishAsync(
                 new MemberAccountLinked(existing.MemberKey, details.UserKey),
                 cancellationToken);
             return;
@@ -47,8 +41,8 @@ internal sealed class AccountActivatedEventHandler : INotificationHandler<Domain
             UserKey = details.UserKey
         };
 
-        _unitOfWork.Members.Create(member, cancellationToken);
-        await _events.PublishAsync(
+        unitOfWork.Members.Create(member, cancellationToken);
+        await events.PublishAsync(
             new MemberAccountLinked(member.MemberKey, details.UserKey),
             cancellationToken);
 
@@ -56,7 +50,7 @@ internal sealed class AccountActivatedEventHandler : INotificationHandler<Domain
         // the member record cannot name a kurin either, and that is where it fails.
         if (details.KurinKey != Guid.Empty)
         {
-            await _events.PublishAsync(
+            await events.PublishAsync(
                 new MemberPlaced(member.MemberKey, details.UserKey, details.KurinKey, null),
                 cancellationToken);
         }

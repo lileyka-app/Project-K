@@ -54,16 +54,11 @@ internal sealed partial class SaveTileLayoutCommandValidator : AbstractValidator
     private static partial Regex TileKeyPattern();
 }
 
-internal sealed class SaveTileLayoutCommandHandler : IRequestHandler<SaveTileLayoutCommand, ServiceResult<TileLayoutDto>>
+internal sealed class SaveTileLayoutCommandHandler(
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<SaveTileLayoutCommand, ServiceResult<TileLayoutDto>>
 {
     private const int MaxOrderJsonLength = 2000;
-
-    private readonly IUnitOfWork _unitOfWork;
-
-    public SaveTileLayoutCommandHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
 
     public async Task<ServiceResult<TileLayoutDto>> Handle(SaveTileLayoutCommand request, CancellationToken cancellationToken)
     {
@@ -73,7 +68,7 @@ internal sealed class SaveTileLayoutCommandHandler : IRequestHandler<SaveTileLay
             return ServiceResult<TileLayoutDto>.Failure(ResultType.BadRequest, IdentityErrors.LayoutTooLarge, "Tile layout is too large.");
         }
 
-        var existing = await _unitOfWork.UserTileLayouts.GetByBoardAsync(request.UserKey, request.BoardKey, cancellationToken);
+        var existing = await unitOfWork.UserTileLayouts.GetByBoardAsync(request.UserKey, request.BoardKey, cancellationToken);
 
         if (existing == null)
         {
@@ -84,15 +79,15 @@ internal sealed class SaveTileLayoutCommandHandler : IRequestHandler<SaveTileLay
                 BoardKey = request.BoardKey
             };
             request.ApplyTo(existing, DateTime.UtcNow);
-            _unitOfWork.UserTileLayouts.Create(existing, cancellationToken);
+            unitOfWork.UserTileLayouts.Create(existing, cancellationToken);
         }
         else
         {
             request.ApplyTo(existing, DateTime.UtcNow);
-            _unitOfWork.UserTileLayouts.Update(existing, cancellationToken);
+            unitOfWork.UserTileLayouts.Update(existing, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<TileLayoutDto>(ResultType.Success, existing.ToDto());
     }

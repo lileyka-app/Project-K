@@ -31,25 +31,17 @@ internal interface IAccessContextService
 }
 
 /// <inheritdoc />
-internal sealed class AccessContextService : IAccessContextService
+internal sealed class AccessContextService(
+    UserManager<AppUser> userManager,
+    IKurinModule offices,
+    IUnitOfWork unitOfWork)
+    : IAccessContextService
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IKurinModule _kurin;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public AccessContextService(
-        UserManager<AppUser> userManager,
-        IKurinModule offices,
-        IUnitOfWork unitOfWork)
-    {
-        _userManager = userManager;
-        _kurin = offices;
-        _unitOfWork = unitOfWork;
-    }
+    private readonly IKurinModule _kurin = offices;
 
     public async Task<AccessContextModel> ResolveAsync(Guid userKey, CancellationToken cancellationToken = default)
     {
-        var user = await _userManager.FindByIdAsync(userKey.ToString());
+        var user = await userManager.FindByIdAsync(userKey.ToString());
         return user is null
             ? AccessContextModel.None(userKey)
             : await ResolveAsync(user, cancellationToken);
@@ -65,7 +57,7 @@ internal sealed class AccessContextService : IAccessContextService
 
         // The identity store is down to one role that means anything: Admin is granted to a person,
         // not to a person-in-a-kurin, and is the only thing that outlives the kurin they are in.
-        if (await _userManager.IsInRoleAsync(user, SystemRoleRules.Admin))
+        if (await userManager.IsInRoleAsync(user, SystemRoleRules.Admin))
         {
             roles.Add(SystemRoleRules.Admin);
         }
@@ -76,7 +68,7 @@ internal sealed class AccessContextService : IAccessContextService
         // anyone but an admin, no way to step out (STAB-05). A choice that no longer exists is
         // treated as no choice at all.
         var chosen = user.ResolveScopeKurinKey();
-        if (chosen.HasValue && !await _unitOfWork.Kurins.ExistsAsync(chosen.Value, cancellationToken))
+        if (chosen.HasValue && !await unitOfWork.Kurins.ExistsAsync(chosen.Value, cancellationToken))
         {
             chosen = null;
         }

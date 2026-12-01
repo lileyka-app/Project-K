@@ -9,15 +9,10 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Level;
 /// </summary>
 public sealed record ConfirmMemberLevelCommand(Guid MemberKey, Guid PlastLevelHistoryKey) : IRequest<ServiceResult<PlastLevelHistoryDto>>;
 
-internal sealed class ConfirmMemberLevelCommandHandler : IRequestHandler<ConfirmMemberLevelCommand, ServiceResult<PlastLevelHistoryDto>>
+internal sealed class ConfirmMemberLevelCommandHandler(
+    PlastLevelConfirmationService confirmation)
+    : IRequestHandler<ConfirmMemberLevelCommand, ServiceResult<PlastLevelHistoryDto>>
 {
-    private readonly PlastLevelConfirmationService _confirmation;
-
-    public ConfirmMemberLevelCommandHandler(PlastLevelConfirmationService confirmation)
-    {
-        _confirmation = confirmation;
-    }
-
     public Task<ServiceResult<PlastLevelHistoryDto>> Handle(ConfirmMemberLevelCommand request, CancellationToken cancellationToken)
-        => _confirmation.ConfirmAsync(request.MemberKey, request.PlastLevelHistoryKey, cancellationToken);
+        => confirmation.ConfirmAsync(request.MemberKey, request.PlastLevelHistoryKey, cancellationToken);
 }

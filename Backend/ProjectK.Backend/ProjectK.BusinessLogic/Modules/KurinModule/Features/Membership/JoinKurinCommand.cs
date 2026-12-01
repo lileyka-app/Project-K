@@ -28,21 +28,13 @@ public sealed record JoinKurinCommand(
     string? PublicId = null,
     bool OnlyIfStandingNowhere = false) : IRequest<ServiceResult<Guid>>;
 
-internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand, ServiceResult<Guid>>
+internal sealed class JoinKurinCommandHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    IIdentityModule accessChanges,
+    IJournalModule audit)
+    : IRequestHandler<JoinKurinCommand, ServiceResult<Guid>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IIdentityModule _identity;
-    private readonly IMemberModule _members;
-    private readonly IJournalModule _audit;
-
-    public JoinKurinCommandHandler(IUnitOfWork unitOfWork, IMemberModule members, IIdentityModule accessChanges, IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _identity = accessChanges;
-        _members = members;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(JoinKurinCommand request, CancellationToken cancellationToken)
     {
         if (request.KurinKey == Guid.Empty
@@ -57,7 +49,7 @@ internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand
         var memberKey = request.MemberKey;
         if (memberKey == Guid.Empty)
         {
-            var card = await _members.FindByPublicIdAsync(request.PublicId!, cancellationToken);
+            var card = await members.FindByPublicIdAsync(request.PublicId!, cancellationToken);
             if (card is null)
             {
                 return ServiceResult<Guid>.Failure(
@@ -67,14 +59,14 @@ internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand
             memberKey = card.MemberKey;
         }
 
-        var person = await _members.FindAsync(memberKey, cancellationToken);
+        var person = await members.FindAsync(memberKey, cancellationToken);
         if (person is null)
         {
             return ServiceResult<Guid>.Failure(
                 ResultType.NotFound, KurinErrors.MemberNotFound, "No such member.");
         }
 
-        var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
             return ServiceResult<Guid>.Failure(
@@ -85,7 +77,7 @@ internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand
         string? groupName = null;
         if (request.GroupKey.HasValue)
         {
-            var group = await _unitOfWork.Groups.GetByKeyAsync(request.GroupKey.Value, cancellationToken);
+            var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey.Value, cancellationToken);
             groupName = group?.Name;
             if (group is null || group.KurinKey != request.KurinKey)
             {
@@ -94,7 +86,7 @@ internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand
             }
         }
 
-        var already = await _unitOfWork.Memberships.GetActiveAsync(
+        var already = await unitOfWork.Memberships.GetActiveAsync(
             memberKey, request.KurinKey, cancellationToken);
         if (already is not null)
         {
@@ -103,13 +95,13 @@ internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand
         }
 
         if (request.OnlyIfStandingNowhere
-            && (await _unitOfWork.Memberships.GetActiveForMemberAsync(memberKey, cancellationToken)).Count > 0)
+            && (await unitOfWork.Memberships.GetActiveForMemberAsync(memberKey, cancellationToken)).Count > 0)
         {
             return ServiceResult<Guid>.Failure(
                 ResultType.Conflict, KurinErrors.StandsInAnotherKurin, "They stand in another kurin; ask that kurin with a membership request.");
         }
 
-        var standsIn = (await _unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
+        var standsIn = (await unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
             .Where(m => m.LeftAtUtc is null)
             .Select(m => m.Branch);
         if (KurinUladRules.WouldStandInTwo(kurin.Branch, standsIn))
@@ -128,8 +120,8 @@ internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand
             JoinedAtUtc = DateTime.UtcNow
         };
 
-        _unitOfWork.Memberships.Open(membership);
-        await _audit.RecordAsync(
+        unitOfWork.Memberships.Open(membership);
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Membership,
                 JournalActionRules.Membership.Joined,
@@ -139,11 +131,11 @@ internal sealed class JoinKurinCommandHandler : IRequestHandler<JoinKurinCommand
                 JournalChangeRules.Added(("kind", request.Kind), ("group", groupName)),
                 KurinKey: request.KurinKey),
             cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (membership.UserKey is { } userKey)
         {
-            _identity.MarkUser(userKey);
+            accessChanges.MarkUser(userKey);
         }
 
         return new ServiceResult<Guid>(ResultType.Created, membership.MembershipKey);

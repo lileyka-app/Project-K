@@ -7,20 +7,13 @@ using ProjectK.Common.Events.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-internal sealed class MemberProfileVerifiedEventHandler
+internal sealed class MemberProfileVerifiedEventHandler(INotificationService notifications)
     : INotificationHandler<DomainEventNotification<MemberProfileVerified>>
 {
-    private readonly INotificationService _notifications;
-
-    public MemberProfileVerifiedEventHandler(INotificationService notifications)
-    {
-        _notifications = notifications;
-    }
-
     public Task Handle(DomainEventNotification<MemberProfileVerified> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
-        return _notifications.NotifyAsync(
+        return notifications.NotifyAsync(
             new NotificationRequest
             {
                 RecipientUserKey = raised.MemberUserKey,

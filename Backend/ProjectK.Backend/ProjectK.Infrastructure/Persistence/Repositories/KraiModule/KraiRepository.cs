@@ -3,43 +3,36 @@ using ProjectK.Common.Entities.KraiModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.KraiModule;
 
-public class KraiRepository : IKraiRepository
+public class KraiRepository(AppDbContext context) : IKraiRepository
 {
-    private readonly AppDbContext _context;
-
-    public KraiRepository(AppDbContext context)
-    {
-        _context = context;
-    }
-
     public async Task<IReadOnlyList<Krai>> GetAllAsync(CancellationToken token = default)
     {
-        return await _context.Krais.AsNoTracking().OrderBy(k => k.Code).ToListAsync(token);
+        return await context.Krais.AsNoTracking().OrderBy(k => k.Code).ToListAsync(token);
     }
 
     public Task<bool> ExistsAsync(string code, CancellationToken token = default)
     {
-        return _context.Krais.AnyAsync(k => k.Code == code, token);
+        return context.Krais.AnyAsync(k => k.Code == code, token);
     }
 
     public Task<Krai?> GetAsync(string code, CancellationToken token = default)
     {
-        return _context.Krais.AsNoTracking().FirstOrDefaultAsync(k => k.Code == code, token);
+        return context.Krais.AsNoTracking().FirstOrDefaultAsync(k => k.Code == code, token);
     }
 
     public Task<Krai?> GetForUpdateAsync(string code, CancellationToken token = default)
     {
-        return _context.Krais.FirstOrDefaultAsync(k => k.Code == code, token);
+        return context.Krais.FirstOrDefaultAsync(k => k.Code == code, token);
     }
 
     public void Add(Krai krai)
     {
-        _context.Krais.Add(krai);
+        context.Krais.Add(krai);
     }
 
     public Task<KraiProfileRevision?> GetLatestProfileRevisionAsync(string code, CancellationToken token = default)
     {
-        return _context.KraiProfileRevisions
+        return context.KraiProfileRevisions
             .AsNoTracking()
             .Where(r => r.KraiCode == code)
             .OrderByDescending(r => r.Revision)
@@ -48,14 +41,14 @@ public class KraiRepository : IKraiRepository
 
     public Task<KraiProfileRevision?> GetProfileRevisionAsync(string code, int revision, CancellationToken token = default)
     {
-        return _context.KraiProfileRevisions
+        return context.KraiProfileRevisions
             .AsNoTracking()
             .FirstOrDefaultAsync(r => r.KraiCode == code && r.Revision == revision, token);
     }
 
     public async Task<IReadOnlyList<KraiProfileRevision>> GetProfileRevisionsAsync(string code, CancellationToken token = default)
     {
-        return await _context.KraiProfileRevisions
+        return await context.KraiProfileRevisions
             .AsNoTracking()
             .Where(r => r.KraiCode == code)
             .OrderByDescending(r => r.Revision)
@@ -64,6 +57,6 @@ public class KraiRepository : IKraiRepository
 
     public void AddProfileRevision(KraiProfileRevision revision)
     {
-        _context.KraiProfileRevisions.Add(revision);
+        context.KraiProfileRevisions.Add(revision);
     }
 }

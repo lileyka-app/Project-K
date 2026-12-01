@@ -7,16 +7,9 @@ using ProjectK.Common.Events.ProbesAndBadgesModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-internal sealed class BadgeProgressReviewedEventHandler
+internal sealed class BadgeProgressReviewedEventHandler(INotificationService notifications)
     : INotificationHandler<DomainEventNotification<BadgeProgressReviewed>>
 {
-    private readonly INotificationService _notifications;
-
-    public BadgeProgressReviewedEventHandler(INotificationService notifications)
-    {
-        _notifications = notifications;
-    }
-
     public Task Handle(DomainEventNotification<BadgeProgressReviewed> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
@@ -31,7 +24,7 @@ internal sealed class BadgeProgressReviewedEventHandler
                 "Твою вмілість не зараховано. Переглянь зауваження й подай її знову.")
         };
 
-        return _notifications.NotifyAsync(
+        return notifications.NotifyAsync(
             new NotificationRequest
             {
                 RecipientUserKey = raised.MemberUserKey,

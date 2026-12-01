@@ -36,30 +36,21 @@ internal interface IKurinTagService
 }
 
 /// <inheritdoc />
-internal sealed class KurinTagService : IKurinTagService
+internal sealed class KurinTagService(IKurinTagVisibilityService visibility, IUnitOfWork unitOfWork) : IKurinTagService
 {
-    private readonly IKurinTagVisibilityService _visibility;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public KurinTagService(IKurinTagVisibilityService visibility, IUnitOfWork unitOfWork)
-    {
-        _visibility = visibility;
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<bool> IsEnabledAsync(Guid kurinKey, CancellationToken cancellationToken = default)
-        => (await _visibility.SettingsAsync(kurinKey, cancellationToken))?.Enabled == true;
+        => (await visibility.SettingsAsync(kurinKey, cancellationToken))?.Enabled == true;
 
     public Task<CapabilityScope> GetCarrierScopeAsync(Guid kurinKey, CancellationToken cancellationToken = default)
-        => _visibility.CarrierScopeAsync(kurinKey, cancellationToken);
+        => visibility.CarrierScopeAsync(kurinKey, cancellationToken);
 
     public async Task<IReadOnlyList<KurinTagSummaryModel>> GetTagsAsync(Guid kurinKey, CancellationToken cancellationToken = default)
-        => (await _unitOfWork.KurinTags.GetForKurinAsync(kurinKey, cancellationToken))
+        => (await unitOfWork.KurinTags.GetForKurinAsync(kurinKey, cancellationToken))
             .Select(tag => new KurinTagSummaryModel(tag.KurinTagKey, tag.Name, tag.ColorHex))
             .ToList();
 
     public async Task<IReadOnlyList<Guid>> GetTagKeysOfMemberAsync(Guid kurinKey, Guid memberKey, CancellationToken cancellationToken = default)
-        => (await _unitOfWork.KurinTags.GetAssignmentsAsync(kurinKey, [memberKey], cancellationToken))
+        => (await unitOfWork.KurinTags.GetAssignmentsAsync(kurinKey, [memberKey], cancellationToken))
             .Select(assignment => assignment.KurinTagKey)
             .ToList();
 
@@ -70,7 +61,7 @@ internal sealed class KurinTagService : IKurinTagService
         var carriers = new Dictionary<Guid, IReadOnlyList<Guid>>();
         foreach (var kurinTagKey in kurinTagKeys.Distinct())
         {
-            carriers[kurinTagKey] = await _unitOfWork.KurinTags.GetMemberKeysAsync(kurinTagKey, cancellationToken);
+            carriers[kurinTagKey] = await unitOfWork.KurinTags.GetMemberKeysAsync(kurinTagKey, cancellationToken);
         }
 
         return carriers;

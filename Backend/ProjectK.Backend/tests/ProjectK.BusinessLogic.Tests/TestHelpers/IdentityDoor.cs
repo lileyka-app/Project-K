@@ -44,22 +44,15 @@ internal static class IdentityDoor
         where T : class =>
         new(() => own ?? Face<T>(rest));
 
-    private sealed class Forward : IInterceptor
+    private sealed class Forward(IIdentityModule door) : IInterceptor
     {
-        private readonly IIdentityModule _door;
-
-        public Forward(IIdentityModule door)
-        {
-            _door = door;
-        }
-
         public void Intercept(Castle.DynamicProxy.IInvocation invocation)
         {
             var method = typeof(IIdentityModule).GetMethod(
                 invocation.Method.Name,
                 invocation.Method.GetParameters().Select(parameter => parameter.ParameterType).ToArray())
                 ?? throw new MissingMethodException(nameof(IIdentityModule), invocation.Method.Name);
-            invocation.ReturnValue = method.Invoke(_door, invocation.Arguments);
+            invocation.ReturnValue = method.Invoke(door, invocation.Arguments);
         }
     }
 }

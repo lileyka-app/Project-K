@@ -15,23 +15,18 @@ internal sealed class ResetTileLayoutCommandValidator : AbstractValidator<ResetT
     }
 }
 
-internal sealed class ResetTileLayoutCommandHandler : IRequestHandler<ResetTileLayoutCommand, ServiceResult<Unit>>
+internal sealed class ResetTileLayoutCommandHandler(
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<ResetTileLayoutCommand, ServiceResult<Unit>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public ResetTileLayoutCommandHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(ResetTileLayoutCommand request, CancellationToken cancellationToken)
     {
         // Board key validation lives in ResetTileLayoutCommandValidator (runs in the pipeline).
-        var existing = await _unitOfWork.UserTileLayouts.GetByBoardAsync(request.UserKey, request.BoardKey, cancellationToken);
+        var existing = await unitOfWork.UserTileLayouts.GetByBoardAsync(request.UserKey, request.BoardKey, cancellationToken);
         if (existing != null)
         {
-            _unitOfWork.UserTileLayouts.Delete(existing, cancellationToken);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            unitOfWork.UserTileLayouts.Delete(existing, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

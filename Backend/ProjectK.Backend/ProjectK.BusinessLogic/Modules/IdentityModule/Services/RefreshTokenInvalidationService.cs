@@ -19,23 +19,14 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 /// handlers of <see cref="AccountSessionsEnded"/>.
 /// </para>
 /// </summary>
-internal sealed class RefreshTokenInvalidationService
+internal sealed class RefreshTokenInvalidationService(ISessionService refreshTokens, IDomainEventPublisher events)
 {
-    private readonly ISessionService _refreshTokens;
-    private readonly IDomainEventPublisher _events;
-
-    public RefreshTokenInvalidationService(ISessionService refreshTokens, IDomainEventPublisher events)
-    {
-        _refreshTokens = refreshTokens;
-        _events = events;
-    }
-
     public Task RevokeRefreshTokenAsync(AppUser user, CancellationToken cancellationToken = default) =>
         RevokeRefreshTokenAsync(user, SessionEndReason.SecurityChange, cancellationToken);
 
     public async Task RevokeRefreshTokenAsync(AppUser user, SessionEndReason reason, CancellationToken cancellationToken = default)
     {
-        await _refreshTokens.RevokeAllAsync(user.Id, cancellationToken);
-        await _events.PublishAsync(new AccountSessionsEnded(user.Id, reason), cancellationToken);
+        await refreshTokens.RevokeAllAsync(user.Id, cancellationToken);
+        await events.PublishAsync(new AccountSessionsEnded(user.Id, reason), cancellationToken);
     }
 }

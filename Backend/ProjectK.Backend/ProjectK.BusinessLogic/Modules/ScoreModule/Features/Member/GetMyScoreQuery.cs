@@ -12,20 +12,14 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Member;
 /// </summary>
 public sealed record GetMyScoreQuery : IRequest<ServiceResult<IReadOnlyList<MyScoreDto>>>;
 
-internal sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, ServiceResult<IReadOnlyList<MyScoreDto>>>
+internal sealed class GetMyScoreQueryHandler(
+    ICurrentMember me,
+    KurinScoreService books,
+    ICurrentUserContext currentUser,
+    IKurinModule kurins)
+    : IRequestHandler<GetMyScoreQuery, ServiceResult<IReadOnlyList<MyScoreDto>>>
 {
-    private readonly ICurrentMember _me;
-    private readonly KurinScoreService _books;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IKurinModule _kurin;
-
-    public GetMyScoreQueryHandler(ICurrentMember me, KurinScoreService books, ICurrentUserContext currentUser, IKurinModule kurins)
-    {
-        _kurin = kurins;
-        _me = me;
-        _books = books;
-        _currentUser = currentUser;
-    }
+    private readonly ICurrentMember _me = me;
 
     public async Task<ServiceResult<IReadOnlyList<MyScoreDto>>> Handle(GetMyScoreQuery request, CancellationToken cancellationToken)
     {
@@ -39,12 +33,12 @@ internal sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, 
         foreach (var membership in me.Memberships.Where(m => m.Kind == MembershipKind.Youth && m.GroupKey.HasValue && me.HasYouthProgramIn(m)))
         {
             // Switched off, точкування keeps its records but shows nowhere.
-            if (!await _kurin.IsScoreEnabledAsync(membership.KurinKey, cancellationToken))
+            if (!await kurins.IsScoreEnabledAsync(membership.KurinKey, cancellationToken))
             {
                 continue;
             }
 
-            var book = await _books.OpenAsync(membership.KurinKey, cancellationToken);
+            var book = await books.OpenAsync(membership.KurinKey, cancellationToken);
             if (book.ResolvePeriod(new ScorePeriodRequest()) is not { } resolved)
             {
                 continue;
@@ -57,7 +51,7 @@ internal sealed class GetMyScoreQueryHandler : IRequestHandler<GetMyScoreQuery, 
 
             rows.Add(new MyScoreDto
             {
-                Kurin = MyKurinRefDto.Of(membership, _currentUser.KurinKey),
+                Kurin = MyKurinRefDto.Of(membership, currentUser.KurinKey),
                 GroupKey = groupKey,
                 GroupName = book.GroupName(groupKey),
                 PeriodLabel = resolved.Dto.Label,

@@ -5,19 +5,12 @@ using ProjectK.Common.Rules.Shared;
 namespace ProjectK.Infrastructure.Integrations.Telemetry;
 
 /// <summary>Reads the counts a ping carries. Nothing it returns names a person or a kurin.</summary>
-internal sealed partial class TelemetryReadService
+internal sealed partial class TelemetryReadService(AppDbContext db)
 {
-    private readonly AppDbContext _db;
-
-    public TelemetryReadService(AppDbContext db)
-    {
-        _db = db;
-    }
-
     /// <summary>The installation's random id: made once and kept in <c>SystemSettings</c>.</summary>
     public async Task<string> InstanceIdAsync(CancellationToken cancellationToken)
     {
-        var setting = await _db.SystemSettings.FirstOrDefaultAsync(s => s.Key == SystemSettingRules.TelemetryInstanceId, cancellationToken);
+        var setting = await db.SystemSettings.FirstOrDefaultAsync(s => s.Key == SystemSettingRules.TelemetryInstanceId, cancellationToken);
         if (setting is not null && Guid.TryParse(setting.Value, out var existing))
         {
             return existing.ToString();
@@ -26,7 +19,7 @@ internal sealed partial class TelemetryReadService
         var id = Guid.NewGuid().ToString();
         if (setting is null)
         {
-            _db.SystemSettings.Add(new SystemSetting { Key = SystemSettingRules.TelemetryInstanceId, Value = id, UpdatedAtUtc = DateTime.UtcNow });
+            db.SystemSettings.Add(new SystemSetting { Key = SystemSettingRules.TelemetryInstanceId, Value = id, UpdatedAtUtc = DateTime.UtcNow });
         }
         else
         {
@@ -34,7 +27,7 @@ internal sealed partial class TelemetryReadService
             setting.UpdatedAtUtc = DateTime.UtcNow;
         }
 
-        await _db.SaveChangesAsync(cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
         return id;
     }
 
@@ -47,15 +40,15 @@ internal sealed partial class TelemetryReadService
         DateTime nowUtc,
         CancellationToken cancellationToken)
     {
-        var krais = await _db.Kurins.Select(k => k.KraiCode).Distinct().ToListAsync(cancellationToken);
-        var kurins = await _db.Kurins.CountAsync(cancellationToken);
-        var members = await _db.Members.CountAsync(cancellationToken);
+        var krais = await db.Kurins.Select(k => k.KraiCode).Distinct().ToListAsync(cancellationToken);
+        var kurins = await db.Kurins.CountAsync(cancellationToken);
+        var members = await db.Members.CountAsync(cancellationToken);
 
         // A sign-in or a refresh mints a session row; a refresh rotates it on every call and ended
         // rows stay for 30 days (AuditCleanupBackgroundService), so the rows cover a month.
         var monthAgo = nowUtc.AddDays(-30);
         var weekAgo = nowUtc.AddDays(-7);
-        var sessions = _db.Sessions.Where(t => t.CreatedDate >= monthAgo);
+        var sessions = db.Sessions.Where(t => t.CreatedDate >= monthAgo);
         var active30 = await sessions.Select(t => t.UserId).Distinct().CountAsync(cancellationToken);
         var active7 = await sessions.Where(t => t.CreatedDate >= weekAgo).Select(t => t.UserId).Distinct().CountAsync(cancellationToken);
 

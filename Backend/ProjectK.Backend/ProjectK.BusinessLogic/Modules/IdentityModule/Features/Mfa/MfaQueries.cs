@@ -9,43 +9,37 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 
 public sealed record GetMfaSetupQuery(Guid UserKey) : IRequest<ServiceResult<MfaSetupResponseDto>>;
 
-internal sealed class GetMfaSetupQueryHandler : IRequestHandler<GetMfaSetupQuery, ServiceResult<MfaSetupResponseDto>>
+internal sealed class GetMfaSetupQueryHandler(
+    UserManager<AppUser> userManager,
+    IQrCodeService qrCodes,
+    UrlEncoder urlEncoder)
+    : IRequestHandler<GetMfaSetupQuery, ServiceResult<MfaSetupResponseDto>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IQrCodeService _qrCodes;
-    private readonly UrlEncoder _urlEncoder;
     private const string AuthenticatorUriFormat = "otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6";
-
-    public GetMfaSetupQueryHandler(UserManager<AppUser> userManager, IQrCodeService qrCodes, UrlEncoder urlEncoder)
-    {
-        _userManager = userManager;
-        _qrCodes = qrCodes;
-        _urlEncoder = urlEncoder;
-    }
 
     public async Task<ServiceResult<MfaSetupResponseDto>> Handle(GetMfaSetupQuery request, CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByIdAsync(request.UserKey.ToString());
+        var user = await userManager.FindByIdAsync(request.UserKey.ToString());
         if (user == null)
         {
             return ServiceResult<MfaSetupResponseDto>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "User not found.");
         }
 
-        var unformattedKey = await _userManager.GetAuthenticatorKeyAsync(user);
+        var unformattedKey = await userManager.GetAuthenticatorKeyAsync(user);
         if (string.IsNullOrEmpty(unformattedKey))
         {
-            await _userManager.ResetAuthenticatorKeyAsync(user);
-            unformattedKey = await _userManager.GetAuthenticatorKeyAsync(user);
+            await userManager.ResetAuthenticatorKeyAsync(user);
+            unformattedKey = await userManager.GetAuthenticatorKeyAsync(user);
         }
 
-        var email = await _userManager.GetEmailAsync(user);
+        var email = await userManager.GetEmailAsync(user);
         var authenticatorUri = string.Format(
             AuthenticatorUriFormat,
-            _urlEncoder.Encode("Project-K"),
-            _urlEncoder.Encode(email!),
+            urlEncoder.Encode("Project-K"),
+            urlEncoder.Encode(email!),
             unformattedKey);
 
-        var qrCodeBase64 = _qrCodes.ToPngDataUrl(authenticatorUri);
+        var qrCodeBase64 = qrCodes.ToPngDataUrl(authenticatorUri);
 
         return new ServiceResult<MfaSetupResponseDto>(
             ResultType.Success,
@@ -60,37 +54,27 @@ internal sealed class GetMfaSetupQueryHandler : IRequestHandler<GetMfaSetupQuery
 /// </summary>
 public sealed record GetMfaStatusQuery : IRequest<ServiceResult<MfaStatusDto>>;
 
-internal sealed class GetMfaStatusQueryHandler : IRequestHandler<GetMfaStatusQuery, ServiceResult<MfaStatusDto>>
+internal sealed class GetMfaStatusQueryHandler(
+    ICurrentUserContext currentUser,
+    UserManager<AppUser> userManager,
+    MfaEnforcementService policy)
+    : IRequestHandler<GetMfaStatusQuery, ServiceResult<MfaStatusDto>>
 {
-    private readonly ICurrentUserContext _currentUser;
-    private readonly UserManager<AppUser> _userManager;
-    private readonly MfaEnforcementService _policy;
-
-    public GetMfaStatusQueryHandler(
-        ICurrentUserContext currentUser,
-        UserManager<AppUser> userManager,
-        MfaEnforcementService policy)
-    {
-        _currentUser = currentUser;
-        _userManager = userManager;
-        _policy = policy;
-    }
-
     public async Task<ServiceResult<MfaStatusDto>> Handle(GetMfaStatusQuery request, CancellationToken cancellationToken)
     {
-        if (_currentUser.UserId is not { } userKey)
+        if (currentUser.UserId is not { } userKey)
         {
             return IdentityErrors.AccountMissing<MfaStatusDto>();
         }
 
-        var user = await _userManager.FindByIdAsync(userKey.ToString());
+        var user = await userManager.FindByIdAsync(userKey.ToString());
         if (user is null)
         {
             return ServiceResult<MfaStatusDto>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "User not found.");
         }
 
-        var isPrivileged = RolePermissionRules.GrantsWholeKurinManagement(_currentUser.Roles ?? []);
-        var isMfaRequired = isPrivileged && await _policy.IsPrivilegedMfaRequiredAsync(cancellationToken);
+        var isPrivileged = RolePermissionRules.GrantsWholeKurinManagement(currentUser.Roles ?? []);
+        var isMfaRequired = isPrivileged && await policy.IsPrivilegedMfaRequiredAsync(cancellationToken);
 
         return new ServiceResult<MfaStatusDto>(
             ResultType.Success,

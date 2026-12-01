@@ -12,7 +12,7 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// </summary>
 [Route("api/kurin/{kurinKey:guid}")]
 [ApiController]
-public class KurinRosterController : ControllerBase
+public class KurinRosterController(IMediator mediator) : ControllerBase
 {
     /// <summary>The import came without a file, or with an empty one.</summary>
     private const string NoFile = "NoFile";
@@ -24,13 +24,6 @@ public class KurinRosterController : ControllerBase
     private const long MaxRosterBytes = 5 * 1024 * 1024;
 
     private const string SpreadsheetContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
-    private readonly IMediator _mediator;
-
-    public KurinRosterController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
 
     /// <summary>
     /// Reads an uploaded roster and answers with its columns, a guess at what each one means, and
@@ -53,7 +46,7 @@ public class KurinRosterController : ControllerBase
         }
 
         await using var content = request.File.OpenReadStream();
-        var result = await _mediator.Send(new PreviewRosterImportQuery(kurinKey, content), cancellationToken);
+        var result = await mediator.Send(new PreviewRosterImportQuery(kurinKey, content), cancellationToken);
         return result.ToActionResult(this);
     }
 
@@ -67,7 +60,7 @@ public class KurinRosterController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetRosterImportTemplate(Guid kurinKey, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new GetRosterImportTemplateQuery(kurinKey), cancellationToken);
+        var result = await mediator.Send(new GetRosterImportTemplateQuery(kurinKey), cancellationToken);
         if (result.Type != ResultType.Success || result.Data is null)
         {
             return result.ToActionResult(this);
@@ -93,7 +86,7 @@ public class KurinRosterController : ControllerBase
         [FromBody] ApplyRosterRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(
+        var result = await mediator.Send(
             new ImportRosterCommand(
                 kurinKey,
                 request.Rows,
@@ -122,7 +115,7 @@ public class KurinRosterController : ControllerBase
         [FromBody] ExportRegistryRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(
+        var result = await mediator.Send(
             new ExportRegistryQuery(kurinKey, request.Columns ?? []),
             cancellationToken);
 
@@ -147,7 +140,7 @@ public class KurinRosterController : ControllerBase
     public async Task<IActionResult> GetAllByGroup(Guid groupKey)
     {
         var request = new GetMembersQuery(groupKey, Guid.Empty);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -164,7 +157,7 @@ public class KurinRosterController : ControllerBase
     public async Task<IActionResult> GetAllByKurin(Guid kurinKey)
     {
         var request = new GetMembersQuery(Guid.Empty, kurinKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 }

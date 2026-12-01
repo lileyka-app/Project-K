@@ -3,22 +3,18 @@ using ProjectK.Common.Entities.ScoreModule;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.ScoreModule;
 
-public class KurinScoreSettingsRepository : BaseEntityRepository<KurinScoreSettings>, IKurinScoreSettingsRepository
+public class KurinScoreSettingsRepository(
+    AppDbContext context)
+    : BaseEntityRepository<KurinScoreSettings>(context), IKurinScoreSettingsRepository
 {
-    public KurinScoreSettingsRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public Task<KurinScoreSettings?> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => Set.FirstOrDefaultAsync(e => e.KurinKey == kurinKey, cancellationToken);
 }
 
-public class KvBookCriterionRepository : BaseEntityRepository<KvBookCriterion>, IKvBookCriterionRepository
+public class KvBookCriterionRepository(
+    AppDbContext context)
+    : BaseEntityRepository<KvBookCriterion>(context), IKvBookCriterionRepository
 {
-    public KvBookCriterionRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<KvBookCriterion>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -27,12 +23,10 @@ public class KvBookCriterionRepository : BaseEntityRepository<KvBookCriterion>, 
             .ToListAsync(cancellationToken);
 }
 
-public class KvBookEntryRepository : BaseEntityRepository<KvBookEntry>, IKvBookEntryRepository
+public class KvBookEntryRepository(
+    AppDbContext context)
+    : BaseEntityRepository<KvBookEntry>(context), IKvBookEntryRepository
 {
-    public KvBookEntryRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<KvBookEntry>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -46,12 +40,10 @@ public class KvBookEntryRepository : BaseEntityRepository<KvBookEntry>, IKvBookE
         => throw new InvalidOperationException("Private score entries are marked deleted, never removed.");
 }
 
-public class ScoreAttendanceRateRepository : BaseEntityRepository<ScoreAttendanceRate>, IScoreAttendanceRateRepository
+public class ScoreAttendanceRateRepository(
+    AppDbContext context)
+    : BaseEntityRepository<ScoreAttendanceRate>(context), IScoreAttendanceRateRepository
 {
-    public ScoreAttendanceRateRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<ScoreAttendanceRate>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -59,12 +51,10 @@ public class ScoreAttendanceRateRepository : BaseEntityRepository<ScoreAttendanc
             .ToListAsync(cancellationToken);
 }
 
-public class ScoreAttendanceRepository : BaseEntityRepository<ScoreAttendance>, IScoreAttendanceRepository
+public class ScoreAttendanceRepository(
+    AppDbContext context)
+    : BaseEntityRepository<ScoreAttendance>(context), IScoreAttendanceRepository
 {
-    public ScoreAttendanceRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<ScoreAttendance>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -92,12 +82,10 @@ public class ScoreAttendanceRepository : BaseEntityRepository<ScoreAttendance>, 
         => throw new InvalidOperationException("Attendance is marked removed, never deleted.");
 }
 
-public class ScoreEntryRepository : BaseEntityRepository<ScoreEntry>, IScoreEntryRepository
+public class ScoreEntryRepository(
+    AppDbContext context)
+    : BaseEntityRepository<ScoreEntry>(context), IScoreEntryRepository
 {
-    public ScoreEntryRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<ScoreEntry>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -111,12 +99,10 @@ public class ScoreEntryRepository : BaseEntityRepository<ScoreEntry>, IScoreEntr
         => throw new InvalidOperationException("Score entries are marked deleted, never removed.");
 }
 
-public class ScoreGroupMoveRepository : BaseEntityRepository<ScoreGroupMove>, IScoreGroupMoveRepository
+public class ScoreGroupMoveRepository(
+    AppDbContext context)
+    : BaseEntityRepository<ScoreGroupMove>(context), IScoreGroupMoveRepository
 {
-    public ScoreGroupMoveRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<ScoreGroupMove>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -125,24 +111,17 @@ public class ScoreGroupMoveRepository : BaseEntityRepository<ScoreGroupMove>, IS
             .ToListAsync(cancellationToken);
 }
 
-public class ScoreHistoryRepository : BaseEntityRepository<ScoreHistory>, IScoreHistoryRepository
+public class ScoreHistoryRepository(
+    AppDbContext context)
+    : BaseEntityRepository<ScoreHistory>(context), IScoreHistoryRepository
 {
-    public ScoreHistoryRepository(AppDbContext context) : base(context)
-    {
-    }
-
-
     /// <summary>The trail is append-only.</summary>
     public override void Delete(ScoreHistory entity, CancellationToken cancellationToken = default)
         => throw new InvalidOperationException("The score trail is never deleted from.");
 }
 
-public class ScoreItemRepository : BaseEntityRepository<ScoreItem>, IScoreItemRepository
+public class ScoreItemRepository(AppDbContext context) : BaseEntityRepository<ScoreItem>(context), IScoreItemRepository
 {
-    public ScoreItemRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<ScoreItem>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -151,12 +130,10 @@ public class ScoreItemRepository : BaseEntityRepository<ScoreItem>, IScoreItemRe
             .ToListAsync(cancellationToken);
 }
 
-public class ScoreNotHeldOccurrenceRepository : BaseEntityRepository<ScoreNotHeldOccurrence>, IScoreNotHeldOccurrenceRepository
+public class ScoreNotHeldOccurrenceRepository(
+    AppDbContext context)
+    : BaseEntityRepository<ScoreNotHeldOccurrence>(context), IScoreNotHeldOccurrenceRepository
 {
-    public ScoreNotHeldOccurrenceRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<ScoreNotHeldOccurrence>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -167,12 +144,8 @@ public class ScoreNotHeldOccurrenceRepository : BaseEntityRepository<ScoreNotHel
         => Set.FirstOrDefaultAsync(e => e.AgendaItemKey == agendaItemKey && e.OccurrenceStartUtc == occurrenceStartUtc, cancellationToken);
 }
 
-public class ScoreRuleRepository : BaseEntityRepository<ScoreRule>, IScoreRuleRepository
+public class ScoreRuleRepository(AppDbContext context) : BaseEntityRepository<ScoreRule>(context), IScoreRuleRepository
 {
-    public ScoreRuleRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<ScoreRule>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
@@ -181,12 +154,10 @@ public class ScoreRuleRepository : BaseEntityRepository<ScoreRule>, IScoreRuleRe
             .ToListAsync(cancellationToken);
 }
 
-public class ScoreStageRepository : BaseEntityRepository<ScoreStage>, IScoreStageRepository
+public class ScoreStageRepository(
+    AppDbContext context)
+    : BaseEntityRepository<ScoreStage>(context), IScoreStageRepository
 {
-    public ScoreStageRepository(AppDbContext context) : base(context)
-    {
-    }
-
     public async Task<IReadOnlyList<ScoreStage>> GetForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()

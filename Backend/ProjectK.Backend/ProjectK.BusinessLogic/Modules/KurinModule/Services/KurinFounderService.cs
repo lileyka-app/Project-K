@@ -38,23 +38,16 @@ internal interface IKurinFounderService
 }
 
 /// <inheritdoc />
-internal sealed class KurinFounderService : IKurinFounderService
+internal sealed class KurinFounderService(ISender sender) : IKurinFounderService
 {
-    private readonly ISender _sender;
-
-    public KurinFounderService(ISender sender)
-    {
-        _sender = sender;
-    }
-
     public async Task JoinFoundedKurinAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        await _sender.Send(new JoinKurinCommand(memberKey, kurinKey, GroupKey: null), cancellationToken);
+        await sender.Send(new JoinKurinCommand(memberKey, kurinKey, GroupKey: null), cancellationToken);
     }
 
     public async Task SeatFounderAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        await _sender.Send(new UpsertLeadershipCommand(new UpsertLeadershipRequest
+        await sender.Send(new UpsertLeadershipCommand(new UpsertLeadershipRequest
         {
             Type = LeadershipType.KV.ToString(),
             EntityKey = kurinKey,

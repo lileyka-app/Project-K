@@ -17,20 +17,11 @@ internal interface IKurinCatalogService
     Task<KurinCatalogViewModel?> ForAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 }
 
-internal sealed class KurinCatalogService : IKurinCatalogService
+internal sealed class KurinCatalogService(IKraiModule profiles, IBadgesCatalogService badges) : IKurinCatalogService
 {
-    private readonly IKraiModule _profiles;
-    private readonly IBadgesCatalogService _badges;
-
-    public KurinCatalogService(IKraiModule profiles, IBadgesCatalogService badges)
-    {
-        _profiles = profiles;
-        _badges = badges;
-    }
-
     public async Task<KurinCatalogViewModel?> ForAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
-        var profile = await _profiles.GetForKurinAsync(kurinKey, cancellationToken);
+        var profile = await profiles.GetForKurinAsync(kurinKey, cancellationToken);
         if (profile is null)
         {
             return null;
@@ -42,6 +33,6 @@ internal sealed class KurinCatalogService : IKurinCatalogService
 
         // A вмілість the catalogue gives no край belongs to no source, so no kurin is offered it.
         return new KurinCatalogViewModel(
-            _badges.GetAll().Where(b => badgeSources.Contains(b.KraiCode) && !hiddenBadges.Contains(b.Id)).ToList());
+            badges.GetAll().Where(b => badgeSources.Contains(b.KraiCode) && !hiddenBadges.Contains(b.Id)).ToList());
     }
 }

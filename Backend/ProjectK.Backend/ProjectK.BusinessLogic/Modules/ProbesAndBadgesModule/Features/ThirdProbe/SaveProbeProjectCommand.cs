@@ -43,40 +43,20 @@ public sealed record SaveProbeProjectCommand(
         string? Results);
 }
 
-internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbeProjectCommand, ServiceResult<ProbeProjectSavedDto>>
+internal sealed class SaveProbeProjectCommandHandler(
+    IUnitOfWork unitOfWork,
+    IPhotoService photos,
+    ICurrentMember actors,
+    IJournalModule audit,
+    IProbeCatalogService probes,
+    IThirdProbeService reader,
+    ProbeProjectWriteService writes)
+    : IRequestHandler<SaveProbeProjectCommand, ServiceResult<ProbeProjectSavedDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccessService _access;
-    private readonly IPhotoService _photos;
-    private readonly ICurrentMember _actors;
-    private readonly IJournalModule _audit;
-    private readonly IProbeCatalogService _probes;
-    private readonly IThirdProbeService _reader;
-    private readonly ProbeProjectWriteService _writes;
-
-    public SaveProbeProjectCommandHandler(
-        IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccessService access,
-        IPhotoService photos,
-        ICurrentMember actors,
-        IJournalModule audit,
-        IProbeCatalogService probes,
-        IThirdProbeService reader, ProbeProjectWriteService writes)
-    {
-        _unitOfWork = unitOfWork;
-        _access = access;
-        _photos = photos;
-        _actors = actors;
-        _audit = audit;
-        _probes = probes;
-        _reader = reader;
-        _writes = writes;
-    }
-
     public async Task<ServiceResult<ProbeProjectSavedDto>> Handle(SaveProbeProjectCommand request, CancellationToken cancellationToken)
     {
         var probeId = request.ProbeId.Trim();
-        if (await _writes.RefuseAsync<ProbeProjectSavedDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
+        if (await writes.RefuseAsync<ProbeProjectSavedDto>(request.MemberKey, probeId, cancellationToken) is { } refused)
         {
             return refused;
         }
@@ -99,8 +79,8 @@ internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbe
                 ProbesAndBadgesErrors.TooManyImages, $"A project holds at most {ProbeProjectRules.MaxImagesPerProject} pictures.");
         }
 
-        await _unitOfWork.ProbeProjects.LockAsync(request.MemberKey, probeId, cancellationToken);
-        var all = await _unitOfWork.ProbeProjects.GetForMemberProbeAsync(request.MemberKey, probeId, cancellationToken);
+        await unitOfWork.ProbeProjects.LockAsync(request.MemberKey, probeId, cancellationToken);
+        var all = await unitOfWork.ProbeProjects.GetForMemberProbeAsync(request.MemberKey, probeId, cancellationToken);
         ProbeProject project;
         string? titleBefore = null;
         var isNew = request.ProjectKey is null;
@@ -126,7 +106,7 @@ internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbe
                 ProbeId = probeId,
                 IsSpare = mains >= ProbeProjectRules.MaxMainProjects
             };
-            _unitOfWork.ProbeProjects.Create(project, cancellationToken);
+            unitOfWork.ProbeProjects.Create(project, cancellationToken);
         }
         else
         {
@@ -152,7 +132,7 @@ internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbe
                 ProbesAndBadgesErrors.TooManyShared, $"At most {ProbeProjectRules.MaxSharedMainProjects} of the main projects may be shared.");
         }
 
-        var actor = await _actors.AuthorAsync(cancellationToken);
+        var actor = await actors.AuthorAsync(cancellationToken);
         Apply(project, input);
         project.UpdatedDate = DateTime.UtcNow;
         project.UpdatedByUserKey = actor.UserKey;
@@ -160,34 +140,34 @@ internal sealed class SaveProbeProjectCommandHandler : IRequestHandler<SaveProbe
 
         var shown = imageKeys.ToHashSet();
         var dropped = project.Images.Where(image => !shown.Contains(image.ProbeProjectImageKey)).ToList();
-        _unitOfWork.ProbeProjects.RemoveImages(dropped);
+        unitOfWork.ProbeProjects.RemoveImages(dropped);
         foreach (var image in dropped)
         {
             project.Images.Remove(image);
         }
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Probe,
                 isNew ? JournalActionRules.Probe.ProjectAdded : JournalActionRules.Probe.ProjectEdited,
                 project.ProbeProjectKey,
-                ProgressJournalRules.Probe(_probes.GetGroupedProbeById(probeId), probeId),
+                ProgressJournalRules.Probe(probes.GetGroupedProbeById(probeId), probeId),
                 request.MemberKey,
                 isNew ? JournalChangeRules.Added(("project", project.Title)) : JournalChangeRules.Of(("project", titleBefore, project.Title))),
             cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         // After the save, so a failed save never leaves a text pointing at deleted files. A blob
         // missed here is swept by the orphan cleanup: no row names it any more.
         foreach (var image in dropped)
         {
-            await _photos.DeletePhotoAsync(image.BlobName, cancellationToken);
+            await photos.DeletePhotoAsync(image.BlobName, cancellationToken);
         }
 
         return new ServiceResult<ProbeProjectSavedDto>(
             isNew ? ResultType.Created : ResultType.Success,
-            new ProbeProjectSavedDto(project.ProbeProjectKey, await _reader.ReadAsync(request.MemberKey, probeId, cancellationToken)));
+            new ProbeProjectSavedDto(project.ProbeProjectKey, await reader.ReadAsync(request.MemberKey, probeId, cancellationToken)));
     }
 
     private static void Apply(ProbeProject project, SaveProbeProjectCommand.ProbeProjectInput input)

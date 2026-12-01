@@ -22,30 +22,15 @@ internal sealed class UpdateDuesConcessionGrantCommandValidator : AbstractValida
     }
 }
 
-internal sealed class UpdateDuesConcessionGrantCommandHandler : IRequestHandler<UpdateDuesConcessionGrantCommand, ServiceResult<Unit>>
+internal sealed class UpdateDuesConcessionGrantCommandHandler(
+    IUnitOfWork dues,
+    ICurrentUserContext currentUser,
+    DuesConcessionGrantService grants)
+    : IRequestHandler<UpdateDuesConcessionGrantCommand, ServiceResult<Unit>>
 {
-    private readonly DuesAccessService _access;
-    private readonly IUnitOfWork _dues;
-    private readonly IKurinModule _kurin;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly DuesConcessionGrantService _grants;
-
-    public UpdateDuesConcessionGrantCommandHandler(
-        DuesAccessService access,
-        IUnitOfWork dues,
-        IKurinModule memberships,
-        ICurrentUserContext currentUser, DuesConcessionGrantService grants)
-    {
-        _access = access;
-        _dues = dues;
-        _kurin = memberships;
-        _currentUser = currentUser;
-        _grants = grants;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(UpdateDuesConcessionGrantCommand request, CancellationToken cancellationToken)
     {
-        var (grant, failure) = await _grants.OpenAsync(request.BoxKey, request.GrantKey, cancellationToken);
+        var (grant, failure) = await grants.OpenAsync(request.BoxKey, request.GrantKey, cancellationToken);
         if (grant is null)
         {
             return failure!;
@@ -58,16 +43,16 @@ internal sealed class UpdateDuesConcessionGrantCommandHandler : IRequestHandler<
         }
 
         // A later end may run into another grant of the same пільга, as a new grant would.
-        if (await _grants.OverlapsAsync(grant.KurinKey, grant.MembershipKey, grant.ConcessionKey, grant.FromQuarter, to, grant.DuesConcessionGrantKey, cancellationToken))
+        if (await grants.OverlapsAsync(grant.KurinKey, grant.MembershipKey, grant.ConcessionKey, grant.FromQuarter, to, grant.DuesConcessionGrantKey, cancellationToken))
         {
             return ServiceResult<Unit>.Failure(ResultType.Conflict, DuesErrors.ConcessionOverlaps, "This пільга already applies in those quarters.");
         }
 
         grant.ToQuarter = to;
         grant.Reason = TextRules.TrimOrNull(request.Request.Reason);
-        grant.SetByUserKey = _currentUser.UserId;
+        grant.SetByUserKey = currentUser.UserId;
         grant.UpdatedDate = DateTime.UtcNow;
-        await _dues.SaveChangesAsync(cancellationToken);
+        await dues.SaveChangesAsync(cancellationToken);
 
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }

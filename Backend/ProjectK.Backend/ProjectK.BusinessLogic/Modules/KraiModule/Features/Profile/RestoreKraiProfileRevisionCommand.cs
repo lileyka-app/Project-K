@@ -8,28 +8,22 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 public sealed record RestoreKraiProfileRevisionCommand(string KraiCode, int Revision)
     : IRequest<ServiceResult<KraiProfileEditorDto>>;
 
-internal sealed class RestoreKraiProfileRevisionCommandHandler : IRequestHandler<RestoreKraiProfileRevisionCommand, ServiceResult<KraiProfileEditorDto>>
+internal sealed class RestoreKraiProfileRevisionCommandHandler(
+    IUnitOfWork unitOfWork,
+    KraiProfileRevisionService editor)
+    : IRequestHandler<RestoreKraiProfileRevisionCommand, ServiceResult<KraiProfileEditorDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly KraiProfileRevisionService _editor;
-
-    public RestoreKraiProfileRevisionCommandHandler(IUnitOfWork unitOfWork, KraiProfileRevisionService editor)
-    {
-        _unitOfWork = unitOfWork;
-        _editor = editor;
-    }
-
     public async Task<ServiceResult<KraiProfileEditorDto>> Handle(RestoreKraiProfileRevisionCommand request, CancellationToken cancellationToken)
     {
         var code = Krai.NormalizeCode(request.KraiCode) ?? string.Empty;
-        var source = await _unitOfWork.Krais.GetProfileRevisionAsync(code, request.Revision, cancellationToken);
+        var source = await unitOfWork.Krais.GetProfileRevisionAsync(code, request.Revision, cancellationToken);
         if (source is null)
         {
             return ServiceResult<KraiProfileEditorDto>.Failure(ResultType.NotFound, KraiErrors.RevisionNotFound, "Revision not found.");
         }
 
-        var latest = await _unitOfWork.Krais.GetLatestProfileRevisionAsync(code, cancellationToken);
-        return await _editor.SaveAsync(
+        var latest = await unitOfWork.Krais.GetLatestProfileRevisionAsync(code, cancellationToken);
+        return await editor.SaveAsync(
             code,
             latest?.Revision ?? 0,
             KraiProfileRevisionService.TryParse(source.Json),

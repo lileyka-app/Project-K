@@ -8,20 +8,13 @@ using ProjectK.Common.Events.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
-internal sealed class MemberWarningAssignedEventHandler
+internal sealed class MemberWarningAssignedEventHandler(INotificationService notifications)
     : INotificationHandler<DomainEventNotification<MemberWarningAssigned>>
 {
-    private readonly INotificationService _notifications;
-
-    public MemberWarningAssignedEventHandler(INotificationService notifications)
-    {
-        _notifications = notifications;
-    }
-
     public Task Handle(DomainEventNotification<MemberWarningAssigned> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
-        return _notifications.NotifyAsync(
+        return notifications.NotifyAsync(
             new NotificationRequest
             {
                 RecipientUserKey = raised.MemberUserKey,

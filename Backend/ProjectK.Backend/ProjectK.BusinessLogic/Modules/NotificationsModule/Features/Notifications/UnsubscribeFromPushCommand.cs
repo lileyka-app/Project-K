@@ -3,34 +3,25 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notificati
 /// <summary>Forgets one of the caller's devices. Idempotent: an unknown endpoint is already forgotten.</summary>
 public sealed record UnsubscribeFromPushCommand(string Endpoint) : IRequest<ServiceResult<bool>>;
 
-internal sealed class UnsubscribeFromPushCommandHandler
+internal sealed class UnsubscribeFromPushCommandHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUserContext)
     : IRequestHandler<UnsubscribeFromPushCommand, ServiceResult<bool>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUserContext;
-
-    public UnsubscribeFromPushCommandHandler(IUnitOfWork unitOfWork, ICurrentUserContext currentUserContext)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUserContext = currentUserContext;
-    }
-
     public async Task<ServiceResult<bool>> Handle(UnsubscribeFromPushCommand request, CancellationToken cancellationToken)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return ServiceResult<bool>.Failure(ResultType.Unauthorized, NotificationsErrors.Unauthorized, "No one is signed in.");
         }
 
-        var device = await _unitOfWork.WebPushSubscriptions.GetByEndpointAsync(request.Endpoint, cancellationToken);
+        var device = await unitOfWork.WebPushSubscriptions.GetByEndpointAsync(request.Endpoint, cancellationToken);
         // Somebody else's device is not the caller's to forget; the answer is the same either way.
-        if (device is null || device.UserKey != _currentUserContext.UserId.Value)
+        if (device is null || device.UserKey != currentUserContext.UserId.Value)
         {
             return new ServiceResult<bool>(ResultType.Success, false);
         }
 
-        _unitOfWork.WebPushSubscriptions.Delete(device, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        unitOfWork.WebPushSubscriptions.Delete(device, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         return new ServiceResult<bool>(ResultType.Success, true);
     }
 }

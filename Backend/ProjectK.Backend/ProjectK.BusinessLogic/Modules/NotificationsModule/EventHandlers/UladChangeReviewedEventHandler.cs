@@ -12,18 +12,11 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 /// The one who sent the request hears how it was settled. Runs after the decision is saved, so a
 /// failed notification must not turn an applied decision into an error for the administrator.
 /// </summary>
-internal sealed class UladChangeReviewedEventHandler
+internal sealed class UladChangeReviewedEventHandler(
+    INotificationService notifications,
+    ILogger<UladChangeReviewedEventHandler> logger)
     : INotificationHandler<DomainEventNotification<UladChangeReviewed>>
 {
-    private readonly INotificationService _notifications;
-    private readonly ILogger<UladChangeReviewedEventHandler> _logger;
-
-    public UladChangeReviewedEventHandler(INotificationService notifications, ILogger<UladChangeReviewedEventHandler> logger)
-    {
-        _notifications = notifications;
-        _logger = logger;
-    }
-
     public async Task Handle(DomainEventNotification<UladChangeReviewed> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
@@ -33,12 +26,12 @@ internal sealed class UladChangeReviewedEventHandler
         }
         catch (Exception exception)
         {
-            _logger.LogWarning(exception, "Kurin branch request {RequestKey} settled, but the requester could not be told", raised.KurinBranchRequestKey);
+            logger.LogWarning(exception, "Kurin branch request {RequestKey} settled, but the requester could not be told", raised.KurinBranchRequestKey);
         }
     }
 
     private Task Notify(UladChangeReviewed raised, CancellationToken cancellationToken)
-        => _notifications.NotifyAsync(
+        => notifications.NotifyAsync(
             new NotificationRequest
             {
                 RecipientUserKey = raised.RequesterUserKey,

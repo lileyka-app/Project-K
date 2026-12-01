@@ -44,22 +44,15 @@ internal static class KurinDoor
         where T : class =>
         new(() => own ?? Face<T>(rest));
 
-    private sealed class Forward : IInterceptor
+    private sealed class Forward(IKurinModule door) : IInterceptor
     {
-        private readonly IKurinModule _door;
-
-        public Forward(IKurinModule door)
-        {
-            _door = door;
-        }
-
         public void Intercept(Castle.DynamicProxy.IInvocation invocation)
         {
             var method = typeof(IKurinModule).GetMethod(
                 invocation.Method.Name,
                 invocation.Method.GetParameters().Select(parameter => parameter.ParameterType).ToArray())
                 ?? throw new MissingMethodException(nameof(IKurinModule), invocation.Method.Name);
-            invocation.ReturnValue = method.Invoke(_door, invocation.Arguments);
+            invocation.ReturnValue = method.Invoke(door, invocation.Arguments);
         }
     }
 }

@@ -59,31 +59,19 @@ internal sealed class SetKurinDuesRateCommandValidator : AbstractValidator<SetKu
     }
 }
 
-internal sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinDuesRateCommand, ServiceResult<Unit>>
+internal sealed class SetKurinDuesRateCommandHandler(
+    ICurrentUserContext currentUser,
+    IKraiModule krai,
+    IDuesKurinService shape,
+    IUnitOfWork unitOfWork,
+    IDuesChargeService accrual)
+    : IRequestHandler<SetKurinDuesRateCommand, ServiceResult<Unit>>
 {
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IKraiModule _krai;
-    private readonly IDuesKurinService _shape;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IDuesChargeService _accrual;
-
-    public SetKurinDuesRateCommandHandler(
-        ICurrentUserContext currentUser,
-        IKraiModule krai,
-        IDuesKurinService shape,
-        IUnitOfWork unitOfWork,
-        IDuesChargeService accrual)
-    {
-        _accrual = accrual;
-        _currentUser = currentUser;
-        _krai = krai;
-        _shape = shape;
-        _unitOfWork = unitOfWork;
-    }
+    private readonly IKraiModule _krai = krai;
 
     public async Task<ServiceResult<Unit>> Handle(SetKurinDuesRateCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.KurinKey != request.KurinKey)
+        if (currentUser.KurinKey != request.KurinKey)
         {
             return DuesErrors.Refused<Unit>();
         }
@@ -92,24 +80,24 @@ internal sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinD
         if (tagKey is { } tag)
         {
             // Tags stand in for гуртки only where there are none.
-            if (!await _shape.IsSeniorAsync(request.KurinKey, cancellationToken))
+            if (!await shape.IsSeniorAsync(request.KurinKey, cancellationToken))
             {
                 return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.TagRatesOff, "Rates by tag are for kurins without гуртки.");
             }
 
-            if (!await _shape.TagsOnAsync(request.KurinKey, cancellationToken))
+            if (!await shape.TagsOnAsync(request.KurinKey, cancellationToken))
             {
                 return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.TagsOff, "The kurin has its tags off.");
             }
 
-            if (!(await _unitOfWork.KurinTags.GetForKurinAsync(request.KurinKey, cancellationToken)).Any(t => t.KurinTagKey == tag))
+            if (!(await unitOfWork.KurinTags.GetForKurinAsync(request.KurinKey, cancellationToken)).Any(t => t.KurinTagKey == tag))
             {
                 return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.TagNotFound, "The kurin has no such tag.");
             }
         }
 
         var from = new DuesQuarterModel(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
-        var rates = (await _unitOfWork.KurinDuesRates.GetForKurinAsync(request.KurinKey, cancellationToken))
+        var rates = (await unitOfWork.KurinDuesRates.GetForKurinAsync(request.KurinKey, cancellationToken))
             .Where(r => r.TagKey == tagKey)
             .ToList();
         var existing = rates.FirstOrDefault(r => r.FromQuarter == from);
@@ -154,21 +142,21 @@ internal sealed class SetKurinDuesRateCommandHandler : IRequestHandler<SetKurinD
                 KurinKey = request.KurinKey,
                 TagKey = tagKey,
                 FromQuarter = from,
-                SetByUserKey = _currentUser.UserId
+                SetByUserKey = currentUser.UserId
             };
             rate.SetArticles(articles);
-            _unitOfWork.KurinDuesRates.Create(rate, cancellationToken);
+            unitOfWork.KurinDuesRates.Create(rate, cancellationToken);
         }
         else
         {
             existing.SetArticles(articles);
-            existing.SetByUserKey = _currentUser.UserId;
+            existing.SetByUserKey = currentUser.UserId;
             existing.UpdatedDate = DateTime.UtcNow;
-            _unitOfWork.KurinDuesRates.Update(existing, cancellationToken);
+            unitOfWork.KurinDuesRates.Update(existing, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        await _accrual.RepriceKurinAsync(request.KurinKey, DuesQuarterModel.FromIndex(from), cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await accrual.RepriceKurinAsync(request.KurinKey, DuesQuarterModel.FromIndex(from), cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 }

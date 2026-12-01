@@ -19,30 +19,16 @@ internal interface IThirdProbeService
     Task<ThirdProbeDto> ReadAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default);
 }
 
-internal sealed class ThirdProbeService : IThirdProbeService
+internal sealed class ThirdProbeService(
+    IUnitOfWork unitOfWork,
+    IProbesAndBadgesAccessService access,
+    IMemberProbeSequenceService line,
+    IBadgeCatalogService badges,
+    IBlobReadLinkService links,
+    IMemberModule members)
+    : IThirdProbeService
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IProbesAndBadgesAccessService _access;
-    private readonly IMemberProbeSequenceService _line;
-    private readonly IBadgeCatalogService _badges;
-    private readonly IBlobReadLinkService _links;
-    private readonly IMemberModule _members;
-
-    public ThirdProbeService(
-        IUnitOfWork unitOfWork,
-        IProbesAndBadgesAccessService access,
-        IMemberProbeSequenceService line,
-        IBadgeCatalogService badges,
-        IBlobReadLinkService links,
-        IMemberModule members)
-    {
-        _members = members;
-        _unitOfWork = unitOfWork;
-        _access = access;
-        _line = line;
-        _badges = badges;
-        _links = links;
-    }
+    private readonly IMemberProbeSequenceService _line = line;
 
     public async Task<ThirdProbeDto> ReadAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default)
     {
@@ -53,15 +39,15 @@ internal sealed class ThirdProbeService : IThirdProbeService
             return new ThirdProbeDto(false, false, false, false, null, [], [], ThirdProbeMapping.Limits);
         }
 
-        var file = await _unitOfWork.ProbeProjects.GetFileAsync(memberKey, probeId, cancellationToken);
-        var projects = await _unitOfWork.ProbeProjects.GetForMemberProbeAsync(memberKey, probeId, cancellationToken);
+        var file = await unitOfWork.ProbeProjects.GetFileAsync(memberKey, probeId, cancellationToken);
+        var projects = await unitOfWork.ProbeProjects.GetForMemberProbeAsync(memberKey, probeId, cancellationToken);
         var previousClosedOn = place > 0 ? await ClosedOnAsync(memberKey, line[place - 1].Id, cancellationToken) : null;
         var openedOn = file?.OpenedOn ?? previousClosedOn;
-        var stored = await _unitOfWork.ProbeProjects.GetStoredBytesAsync(memberKey, probeId, cancellationToken);
+        var stored = await unitOfWork.ProbeProjects.GetStoredBytesAsync(memberKey, probeId, cancellationToken);
 
-        var canSign = await _access.CanSignAsync(memberKey, cancellationToken);
-        var canEdit = canSign || await _access.CanEditAsync(memberKey, cancellationToken);
-        var canUnsign = await _access.CanUnsignAsync(memberKey, cancellationToken);
+        var canSign = await access.CanSignAsync(memberKey, cancellationToken);
+        var canEdit = canSign || await access.CanEditAsync(memberKey, cancellationToken);
+        var canUnsign = await access.CanUnsignAsync(memberKey, cancellationToken);
 
         return new ThirdProbeDto(
             true,
@@ -72,7 +58,7 @@ internal sealed class ThirdProbeService : IThirdProbeService
             projects
                 .OrderBy(project => project.IsSpare)
                 .ThenBy(project => project.CreatedDate)
-                .Select(project => ThirdProbeMapping.ToDto(project, _links))
+                .Select(project => ThirdProbeMapping.ToDto(project, links))
                 .ToList(),
             await BadgesAsync(memberKey, openedOn, cancellationToken),
             ThirdProbeMapping.Limits,
@@ -85,16 +71,16 @@ internal sealed class ThirdProbeService : IThirdProbeService
         var zvyazkovi = new List<string>();
         var ownGroup = new List<string>();
         var kurinWide = new List<string>();
-        foreach (var membership in await _unitOfWork.Memberships.GetActiveForMemberAsync(memberKey, cancellationToken))
+        foreach (var membership in await unitOfWork.Memberships.GetActiveForMemberAsync(memberKey, cancellationToken))
         {
-            zvyazkovi.AddRange((await _unitOfWork.Leaderships.GetOfficeHoldersAsync(membership.KurinKey, LeadershipType.KV, cancellationToken))
+            zvyazkovi.AddRange((await unitOfWork.Leaderships.GetOfficeHoldersAsync(membership.KurinKey, LeadershipType.KV, cancellationToken))
                 .Where(holder => holder.Office == zvyazkovyi && holder.MemberKey != memberKey)
                 .Select(holder => NameRules.FirstLast(holder.FirstName, holder.LastName)));
 
-            foreach (var assignment in (await _unitOfWork.MentorAssignments.GetByKurinKeyAsync(membership.KurinKey, cancellationToken))
+            foreach (var assignment in (await unitOfWork.MentorAssignments.GetByKurinKeyAsync(membership.KurinKey, cancellationToken))
                          .Where(assignment => assignment.RevokedAtUtc is null))
             {
-                var mentor = await _members.FindByAccountAsync(assignment.MentorUserKey, cancellationToken);
+                var mentor = await members.FindByAccountAsync(assignment.MentorUserKey, cancellationToken);
                 if (mentor is null || mentor.MemberKey == memberKey)
                 {
                     continue;
@@ -112,20 +98,20 @@ internal sealed class ThirdProbeService : IThirdProbeService
 
     private async Task<DateOnly?> ClosedOnAsync(Guid memberKey, string probeId, CancellationToken cancellationToken)
     {
-        var progress = await _unitOfWork.ProbeProgresses.GetByMemberAndProbeIdAsync(memberKey, probeId, cancellationToken);
+        var progress = await unitOfWork.ProbeProgresses.GetByMemberAndProbeIdAsync(memberKey, probeId, cancellationToken);
         var closedAt = progress?.CompletedAtUtc ?? progress?.VerifiedAtUtc;
         return closedAt is { } at ? DateOnly.FromDateTime(at) : null;
     }
 
     private async Task<IReadOnlyList<ThirdProbeBadgeDto>> BadgesAsync(Guid memberKey, DateOnly? openedOn, CancellationToken cancellationToken)
     {
-        var held = await _unitOfWork.BadgeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken);
+        var held = await unitOfWork.BadgeProgresses.GetByMemberKeyAsync(memberKey, cancellationToken);
         return held
             .Where(progress => progress.Status == BadgeProgressStatus.Confirmed)
             .OrderByDescending(progress => progress.ReviewedAtUtc)
             .Select(progress =>
             {
-                var badge = _badges.GetBadgeById(progress.BadgeId);
+                var badge = badges.GetBadgeById(progress.BadgeId);
                 var during = openedOn is { } opened
                              && progress.ReviewedAtUtc is { } at
                              && DateOnly.FromDateTime(at) >= opened;
@@ -155,7 +141,7 @@ internal sealed class ThirdProbeService : IThirdProbeService
         file?.CampFrom,
         file?.CampTo,
         file?.CampCertificateBlobName is { } blob
-            ? new ThirdProbeCertificateDto(_links.For(blob)!, file.CampCertificateContentType ?? "image/jpeg", file.CampCertificateFileName)
+            ? new ThirdProbeCertificateDto(links.For(blob)!, file.CampCertificateContentType ?? "image/jpeg", file.CampCertificateFileName)
             : null,
         file?.PhysicalBadgeId,
         file?.Resume ?? string.Empty,

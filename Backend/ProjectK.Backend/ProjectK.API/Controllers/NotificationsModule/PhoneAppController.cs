@@ -8,15 +8,8 @@ namespace ProjectK.API.Controllers.NotificationsModule;
 /// </summary>
 [ApiController]
 [Route("api/phone-app")]
-public class PhoneAppController : ControllerBase
+public class PhoneAppController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public PhoneAppController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// The install page's address and a QR code of it, for a computer to show to a phone's camera.
     /// </summary>
@@ -25,7 +18,7 @@ public class PhoneAppController : ControllerBase
     [ProducesResponseType(typeof(PhoneAppInstallCodeDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetInstallCode(CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new GetPhoneAppInstallCodeQuery(), cancellationToken);
+        var response = await mediator.Send(new GetPhoneAppInstallCodeQuery(), cancellationToken);
         return response.ToActionResult(this);
     }
 }

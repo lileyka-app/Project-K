@@ -18,46 +18,32 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 public sealed record GetAttendanceSheetQuery(Guid KurinKey, Guid AgendaItemKey, DateTime OccurrenceStartUtc)
     : IRequest<ServiceResult<AttendanceSheetDto>>;
 
-internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttendanceSheetQuery, ServiceResult<AttendanceSheetDto>>
+internal sealed class GetAttendanceSheetQueryHandler(
+    ScoreAccessService access,
+    KurinScoreService books,
+    IAgendaModule agenda,
+    IKraiModule profiles,
+    IKurinModule tags)
+    : IRequestHandler<GetAttendanceSheetQuery, ServiceResult<AttendanceSheetDto>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly KurinScoreService _books;
-    private readonly IAgendaModule _agenda;
-    private readonly IKraiModule _profiles;
-    private readonly IKurinModule _kurin;
-
-    public GetAttendanceSheetQueryHandler(
-        ScoreAccessService access,
-        KurinScoreService books,
-        IAgendaModule agenda,
-        IKraiModule profiles,
-        IKurinModule tags)
-    {
-        _kurin = tags;
-        _access = access;
-        _books = books;
-        _agenda = agenda;
-        _profiles = profiles;
-    }
-
     public async Task<ServiceResult<AttendanceSheetDto>> Handle(GetAttendanceSheetQuery request, CancellationToken cancellationToken)
     {
-        if (_access.Refuse<AttendanceSheetDto>(request.KurinKey) is { } refused)
+        if (access.Refuse<AttendanceSheetDto>(request.KurinKey) is { } refused)
         {
             return refused;
         }
 
-        var occurrence = await EventOccurrenceModel.LoadAsync(_agenda, _profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
+        var occurrence = await EventOccurrenceModel.LoadAsync(agenda, profiles, request.KurinKey, request.AgendaItemKey, request.OccurrenceStartUtc, cancellationToken);
         if (occurrence is null)
         {
             return ScoreErrors.NotFound<AttendanceSheetDto>("There is no such event, or it does not meet that day.");
         }
 
-        var book = await _books.OpenAsync(request.KurinKey, cancellationToken);
+        var book = await books.OpenAsync(request.KurinKey, cancellationToken);
         var item = occurrence.Event;
 
         var canScoreIn = await CanScoreByGroupAsync(request.KurinKey, book.GroupNames.Keys, cancellationToken);
-        var canScoreUnplaced = await _access.MayScoreAsync(request.KurinKey, null, ResourceAction.Create, cancellationToken);
+        var canScoreUnplaced = await access.MayScoreAsync(request.KurinKey, null, ResourceAction.Create, cancellationToken);
         bool CanScore(Guid? groupKey) => groupKey is { } key ? canScoreIn.GetValueOrDefault(key) : canScoreUnplaced;
 
         if (!canScoreUnplaced && !canScoreIn.Values.Any(v => v))
@@ -66,7 +52,7 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
         }
 
         // The answers of this very day: a series' RSVPs are per occurrence, a one-off's sit under null.
-        var responses = await _agenda.GetAnswersAsync(item.AgendaItemKey, occurrence.OccurrenceKey, cancellationToken);
+        var responses = await agenda.GetAnswersAsync(item.AgendaItemKey, occurrence.OccurrenceKey, cancellationToken);
         var marks = book.Attendances
             .Where(a => a.AgendaItemKey == item.AgendaItemKey && a.OccurrenceStartUtc == occurrence.StartUtc)
             .ToDictionary(a => a.MembershipKey);
@@ -83,9 +69,9 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
         var tagCarriers = new HashSet<Guid>();
         if (item.TagKeys.Count > 0)
         {
-            tagCarriers.UnionWith((await _kurin.GetCarriersAsync(item.TagKeys, cancellationToken)).Values.SelectMany(carriers => carriers));
+            tagCarriers.UnionWith((await tags.GetCarriersAsync(item.TagKeys, cancellationToken)).Values.SelectMany(carriers => carriers));
         }
-        var showsTagsOf = tagCarriers.Count > 0 ? await _kurin.ShowsTagsOfAsync(request.KurinKey, cancellationToken) : (_, _) => false;
+        var showsTagsOf = tagCarriers.Count > 0 ? await tags.ShowsTagsOfAsync(request.KurinKey, cancellationToken) : (_, _) => false;
 
         var people = book.CurrentYouths()
             .Select(y => new SheetMemberDto
@@ -122,7 +108,7 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
             .ToList();
 
         var category = await CategoryOfAsync(item.AgendaCategoryKey, cancellationToken);
-        var notHeld = await _books.NotHeldAsync(item.AgendaItemKey, occurrence.StartUtc, cancellationToken);
+        var notHeld = await books.NotHeldAsync(item.AgendaItemKey, occurrence.StartUtc, cancellationToken);
 
         return new ServiceResult<AttendanceSheetDto>(ResultType.Success, new AttendanceSheetDto
         {
@@ -142,7 +128,7 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
             People = people,
             Groups = groups,
             Items = book.Items.Where(i => !i.IsArchived).Select(i => i.ToDto()).ToList(),
-            CanManage = await _access.MayManageAsync(request.KurinKey, cancellationToken),
+            CanManage = await access.MayManageAsync(request.KurinKey, cancellationToken),
             NotHeld = notHeld is null
                 ? null
                 : new OccurrenceNotHeldDto { MarkedByName = book.NameOfAccount(notHeld.MarkedByUserKey), MarkedAtUtc = DateTime.SpecifyKind(notHeld.MarkedAtUtc, DateTimeKind.Utc) }
@@ -155,7 +141,7 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
         var canScoreIn = new Dictionary<Guid, bool>();
         foreach (var groupKey in groupKeys)
         {
-            canScoreIn[groupKey] = await _access.MayScoreAsync(kurinKey, groupKey, ResourceAction.Create, cancellationToken);
+            canScoreIn[groupKey] = await access.MayScoreAsync(kurinKey, groupKey, ResourceAction.Create, cancellationToken);
         }
 
         return canScoreIn;
@@ -163,6 +149,6 @@ internal sealed class GetAttendanceSheetQueryHandler : IRequestHandler<GetAttend
 
     private async Task<AgendaCategorySummaryModel?> CategoryOfAsync(Guid? categoryKey, CancellationToken cancellationToken) =>
         categoryKey is { } key
-            ? await _agenda.FindCategoryAsync(key, cancellationToken)
+            ? await agenda.FindCategoryAsync(key, cancellationToken)
             : null;
 }

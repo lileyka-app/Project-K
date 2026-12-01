@@ -15,15 +15,8 @@ namespace ProjectK.API.Controllers.IdentityModule;
 /// </summary>
 [Route("api/auth")]
 [ApiController]
-public class AuthController : ControllerBase
+public class AuthController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public AuthController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Opens a kurin and invites the person who will be its Зв'язковий.
     /// </summary>
@@ -41,7 +34,7 @@ public class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> RegisterKurin([FromBody] InviteKurinFounderCommand command)
     {
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 
@@ -63,10 +56,10 @@ public class AuthController : ControllerBase
         {
             MfaTrustToken = MfaTrustCookie.Read(Request)
         };
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         if (response.Type == ResultType.Success && response.Data.Tokens != null)
         {
-            await SavedSessionsCookie.KeepPreviousAsync(HttpContext, _mediator, addAccount, response.Data.UserKey);
+            await SavedSessionsCookie.KeepPreviousAsync(HttpContext, mediator, addAccount, response.Data.UserKey);
             RefreshTokenCookie.Set(HttpContext, response.Data.Tokens.RefreshToken);
         }
         return response.ToActionResult(this);
@@ -91,7 +84,7 @@ public class AuthController : ControllerBase
         }
 
         var command = new SetKurinScopeCommand(userKey, request.KurinKey);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         if (response.Type == ResultType.Success && response.Data?.Tokens != null)
         {
             RefreshTokenCookie.Set(HttpContext, response.Data.Tokens.RefreshToken);
@@ -117,7 +110,7 @@ public class AuthController : ControllerBase
             return this.UnreadableIdentity();
         }
 
-        var response = await _mediator.Send(new GetKurinScopeOptionsQuery(userKey));
+        var response = await mediator.Send(new GetKurinScopeOptionsQuery(userKey));
         return response.ToActionResult(this);
     }
 
@@ -134,7 +127,7 @@ public class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> LoadTestLogin([FromBody] LoadTestLoginRequest request)
     {
-        var response = await _mediator.Send(new LoadTestLoginCommand(request.ApiKey));
+        var response = await mediator.Send(new LoadTestLoginCommand(request.ApiKey));
         return response.ToActionResult(this);
     }
 
@@ -159,7 +152,7 @@ public class AuthController : ControllerBase
         foreach (var refreshToken in refreshTokens.Distinct(StringComparer.Ordinal))
         {
             var command = new RefreshTokenCommand(refreshToken);
-            var response = await _mediator.Send(command);
+            var response = await mediator.Send(command);
             if (response.Type == ResultType.Success && response.Data?.RefreshToken != null)
             {
                 RefreshTokenCookie.Set(HttpContext, response.Data.RefreshToken);
@@ -186,7 +179,7 @@ public class AuthController : ControllerBase
         var refreshTokens = RefreshTokenCookie.Read(Request);
         var savedTokens = SavedSessionsCookie.Read(Request);
         var command = new LogoutUserCommand(this.UserKey()?.ToString(), refreshTokens, savedTokens);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         if (refreshTokens.Count > 0)
         {
             RefreshTokenCookie.Delete(HttpContext);
@@ -216,7 +209,7 @@ public class AuthController : ControllerBase
             return Ok(Array.Empty<SavedAccountDto>());
         }
 
-        var response = await _mediator.Send(new GetSavedAccountsQuery(savedTokens, RefreshTokenCookie.Read(Request)));
+        var response = await mediator.Send(new GetSavedAccountsQuery(savedTokens, RefreshTokenCookie.Read(Request)));
         if (response.Type != ResultType.Success || response.Data is null)
         {
             return response.ToActionResult(this);
@@ -243,7 +236,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> SwitchAccount([FromBody] SwitchAccountRequest request)
     {
         var command = new SwitchSavedAccountCommand(request.UserKey, SavedSessionsCookie.Read(Request), RefreshTokenCookie.Read(Request));
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         if (response.Type != ResultType.Success || response.Data?.Login.Tokens is not { } tokens)
         {
             return response.ToActionResult(this);
@@ -272,7 +265,7 @@ public class AuthController : ControllerBase
             EntityKey = request.EntityKey,
             Action = request.Action
         };
-        var response = await _mediator.Send(query);
+        var response = await mediator.Send(query);
         return response.ToActionResult(this);
     }
 }

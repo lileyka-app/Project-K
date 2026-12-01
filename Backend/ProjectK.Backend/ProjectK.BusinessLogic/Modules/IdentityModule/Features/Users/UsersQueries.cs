@@ -11,39 +11,30 @@ public sealed class GetAllUsersQuery : IRequest<ServiceResult<IEnumerable<UserDt
 {
 }
 
-internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery, ServiceResult<IEnumerable<UserDto>>>
+internal sealed class GetAllUsersQueryHandler(
+    UserManager<AppUser> userManager,
+    IUnitOfWork unitOfWork,
+    IKurinModule memberships)
+    : IRequestHandler<GetAllUsersQuery, ServiceResult<IEnumerable<UserDto>>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IKurinModule _kurin;
-
-    public GetAllUsersQueryHandler(
-        UserManager<AppUser> userManager,
-        IUnitOfWork unitOfWork,
-        IKurinModule memberships)
-    {
-        _userManager = userManager;
-        _unitOfWork = unitOfWork;
-        _kurin = memberships;
-    }
     public async Task<ServiceResult<IEnumerable<UserDto>>> Handle(GetAllUsersQuery request, CancellationToken cancellationToken)
     {
-        var users = await _unitOfWork.Users.GetAllAsync(cancellationToken);
+        var users = await unitOfWork.Users.GetAllAsync(cancellationToken);
 
         // Where each account stands is read from membership in one go. The row shows a single
         // kurin because that is the shape of the list; someone standing in two is shown in the
         // one they joined most recently.
-        var standing = await _kurin.GetCurrentForAccountsAsync(
+        var standing = await memberships.GetCurrentForAccountsAsync(
             users.Select(user => user.Id).ToList(),
             cancellationToken);
 
-        var kraiOf = (await _unitOfWork.Kurins.GetAllAsync(cancellationToken))
+        var kraiOf = (await unitOfWork.Kurins.GetAllAsync(cancellationToken))
             .ToDictionary(kurin => kurin.KurinKey, kurin => kurin.KraiCode);
 
         List<UserDto> result = [];
         foreach (var user in users)
         {
-            var isAdmin = await _userManager.IsInRoleAsync(user, SystemRoleRules.Admin);
+            var isAdmin = await userManager.IsInRoleAsync(user, SystemRoleRules.Admin);
             var here = standing.TryGetValue(user.Id, out var current) ? current.FirstOrDefault() : null;
             UserDto userDto = new()
             {
@@ -70,20 +61,14 @@ internal sealed class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery
 
 public sealed record GetUserQuery(Guid UserKey) : IRequest<ServiceResult<UserDto>>;
 
-internal sealed class GetUserQueryHandler : IRequestHandler<GetUserQuery, ServiceResult<UserDto>>
+internal sealed class GetUserQueryHandler(
+    UserManager<AppUser> userManager,
+    IKurinModule memberships)
+    : IRequestHandler<GetUserQuery, ServiceResult<UserDto>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IKurinModule _kurin;
-
-    public GetUserQueryHandler(UserManager<AppUser> userManager, IKurinModule memberships)
-    {
-        _userManager = userManager;
-        _kurin = memberships;
-    }
-
     public async Task<ServiceResult<UserDto>> Handle(GetUserQuery request, CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByIdAsync(request.UserKey.ToString());
+        var user = await userManager.FindByIdAsync(request.UserKey.ToString());
         if (user == null)
         {
             return ServiceResult<UserDto>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "User not found.");
@@ -91,10 +76,10 @@ internal sealed class GetUserQueryHandler : IRequestHandler<GetUserQuery, Servic
 
         // The kurin comes from membership; the account record's own copy is a snapshot from the
         // day it was opened and is not kept up to date.
-        var here = (await _kurin.GetCurrentForAccountAsync(user.Id, cancellationToken)).FirstOrDefault();
+        var here = (await memberships.GetCurrentForAccountAsync(user.Id, cancellationToken)).FirstOrDefault();
 
         // Only the system role is shown here; offices belong to a kurin and are asked for per kurin.
-        var isAdmin = await _userManager.IsInRoleAsync(user, SystemRoleRules.Admin);
+        var isAdmin = await userManager.IsInRoleAsync(user, SystemRoleRules.Admin);
 
         var userDto = new UserDto
         {

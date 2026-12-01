@@ -9,33 +9,21 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Growth;
 /// <summary>The person's проба and вмілості, for the dashboard; empty for anyone outside the youth programme.</summary>
 public sealed record GetMyGrowthQuery : IRequest<ServiceResult<MyGrowthDto>>;
 
-internal sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery, ServiceResult<MyGrowthDto>>
+internal sealed class GetMyGrowthQueryHandler(
+    ICurrentMember me,
+    MemberProgressService progress,
+    IProbeCatalogService probes,
+    IBadgeCatalogService badges,
+    IMemberProbeSequenceService line,
+    TimeProvider time)
+    : IRequestHandler<GetMyGrowthQuery, ServiceResult<MyGrowthDto>>
 {
     private const int NextPointsShown = 3;
     private const int ConfirmedShown = 6;
 
-    private readonly ICurrentMember _me;
-    private readonly MemberProgressService _progress;
-    private readonly IProbeCatalogService _probes;
-    private readonly IBadgeCatalogService _badges;
-    private readonly IMemberProbeSequenceService _line;
-    private readonly TimeProvider _time;
-
-    public GetMyGrowthQueryHandler(
-        ICurrentMember me,
-        MemberProgressService progress,
-        IProbeCatalogService probes,
-        IBadgeCatalogService badges,
-        IMemberProbeSequenceService line,
-        TimeProvider time)
-    {
-        _me = me;
-        _progress = progress;
-        _probes = probes;
-        _badges = badges;
-        _line = line;
-        _time = time;
-    }
+    private readonly ICurrentMember _me = me;
+    private readonly MemberProgressService _progress = progress;
+    private readonly IMemberProbeSequenceService _line = line;
 
     public async Task<ServiceResult<MyGrowthDto>> Handle(GetMyGrowthQuery request, CancellationToken cancellationToken)
     {
@@ -45,7 +33,7 @@ internal sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery
             return ProbesAndBadgesErrors.NoMember<MyGrowthDto>();
         }
 
-        var isAdult = me.IsAdultOn(DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime));
+        var isAdult = me.IsAdultOn(DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime));
         if (!me.HasYouthProgram)
         {
             return new ServiceResult<MyGrowthDto>(ResultType.Success, new MyGrowthDto
@@ -79,7 +67,7 @@ internal sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery
         var byId = progresses.ToDictionary(p => p.ProbeId);
         var line = await _line.ForMemberAsync(memberKey, cancellationToken);
         var currentId = GrowthSummaryRules.CurrentProbeId(line.Select(p => p.Id), byId.Values.Select(p => (p.ProbeId, p.Status)));
-        if (currentId is null || _probes.GetGroupedProbeById(currentId) is not { } probe)
+        if (currentId is null || probes.GetGroupedProbeById(currentId) is not { } probe)
         {
             return null;
         }
@@ -105,7 +93,7 @@ internal sealed class GetMyGrowthQueryHandler : IRequestHandler<GetMyGrowthQuery
     {
         var rows = progresses.Select(p =>
         {
-            var badge = _badges.GetBadgeById(p.BadgeId);
+            var badge = badges.GetBadgeById(p.BadgeId);
             return new MyBadgeDto
             {
                 BadgeId = p.BadgeId,

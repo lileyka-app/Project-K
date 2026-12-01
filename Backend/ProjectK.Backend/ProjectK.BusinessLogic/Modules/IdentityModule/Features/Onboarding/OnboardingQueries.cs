@@ -27,40 +27,29 @@ internal sealed class GetKurinNumberRangeQueryHandler : IRequestHandler<GetKurin
 
 public sealed record GetWaitlistEntriesQuery : IRequest<ServiceResult<IEnumerable<WaitlistEntry>>>;
 
-internal sealed class GetWaitlistEntriesQueryHandler : IRequestHandler<GetWaitlistEntriesQuery, ServiceResult<IEnumerable<WaitlistEntry>>>
+internal sealed class GetWaitlistEntriesQueryHandler(
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<GetWaitlistEntriesQuery, ServiceResult<IEnumerable<WaitlistEntry>>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public GetWaitlistEntriesQueryHandler(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     public async Task<ServiceResult<IEnumerable<WaitlistEntry>>> Handle(GetWaitlistEntriesQuery request, CancellationToken cancellationToken)
     {
-        var entries = await _unitOfWork.WaitlistEntries.GetAllAsync(cancellationToken);
+        var entries = await unitOfWork.WaitlistEntries.GetAllAsync(cancellationToken);
         return new ServiceResult<IEnumerable<WaitlistEntry>>(ResultType.Success, entries);
     }
 }
 
 public sealed record ValidateAccountInvitationTokenQuery(string Token) : IRequest<ServiceResult<AccountInvitationValidationDto>>;
 
-internal sealed class ValidateAccountInvitationTokenQueryHandler : IRequestHandler<ValidateAccountInvitationTokenQuery, ServiceResult<AccountInvitationValidationDto>>
+internal sealed class ValidateAccountInvitationTokenQueryHandler(
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider)
+    : IRequestHandler<ValidateAccountInvitationTokenQuery, ServiceResult<AccountInvitationValidationDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly TimeProvider _timeProvider;
-
-    public ValidateAccountInvitationTokenQueryHandler(IUnitOfWork unitOfWork, TimeProvider timeProvider)
-    {
-        _unitOfWork = unitOfWork;
-        _timeProvider = timeProvider;
-    }
-
     public async Task<ServiceResult<AccountInvitationValidationDto>> Handle(ValidateAccountInvitationTokenQuery request, CancellationToken cancellationToken)
     {
-        var invitation = await _unitOfWork.AccountInvitations.GetByTokenAsync(request.Token, cancellationToken);
+        var invitation = await unitOfWork.AccountInvitations.GetByTokenAsync(request.Token, cancellationToken);
 
-        if (invitation == null || invitation.ExpiresAtUtc < _timeProvider.GetUtcNow().UtcDateTime)
+        if (invitation == null || invitation.ExpiresAtUtc < timeProvider.GetUtcNow().UtcDateTime)
         {
             // The placeholder response carried no information; the message is what the activation
             // page shows, and it was being dropped into CreatedAtActionName.
@@ -70,7 +59,7 @@ internal sealed class ValidateAccountInvitationTokenQueryHandler : IRequestHandl
                 "Invalid or expired invitation token.");
         }
 
-        var entry = await _unitOfWork.WaitlistEntries.GetByKeyAsync(invitation.WaitlistEntryKey, cancellationToken);
+        var entry = await unitOfWork.WaitlistEntries.GetByKeyAsync(invitation.WaitlistEntryKey, cancellationToken);
         if (entry == null)
         {
             // The placeholder response carried no information; the message is what the activation

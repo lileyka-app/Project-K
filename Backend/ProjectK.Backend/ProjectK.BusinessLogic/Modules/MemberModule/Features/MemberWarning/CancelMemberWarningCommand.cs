@@ -21,56 +21,42 @@ public sealed class CancelMemberWarningCommand : IRequest<ServiceResult<MemberWa
     public Guid WarningKey { get; }
 }
 
-internal sealed class CancelMemberWarningCommandHandler : IRequestHandler<CancelMemberWarningCommand, ServiceResult<MemberWarningDto>>
+internal sealed class CancelMemberWarningCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICurrentUserContext currentUserContext,
+    TimeProvider timeProvider,
+    IIdentityModule access,
+    IJournalModule audit)
+    : IRequestHandler<CancelMemberWarningCommand, ServiceResult<MemberWarningDto>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly TimeProvider _timeProvider;
-    private readonly IIdentityModule _identity;
-    private readonly IJournalModule _audit;
-
-    public CancelMemberWarningCommandHandler(
-        IUnitOfWork unitOfWork,
-        ICurrentUserContext currentUserContext,
-        TimeProvider timeProvider,
-        IIdentityModule access,
-        IJournalModule audit)
-    {
-        _unitOfWork = unitOfWork;
-        _currentUserContext = currentUserContext;
-        _timeProvider = timeProvider;
-        _identity = access;
-        _audit = audit;
-    }
-
     public async Task<ServiceResult<MemberWarningDto>> Handle(CancelMemberWarningCommand request, CancellationToken cancellationToken)
     {
-        if (!_currentUserContext.UserId.HasValue)
+        if (!currentUserContext.UserId.HasValue)
         {
             return ServiceResult<MemberWarningDto>.Failure(ResultType.Unauthorized, MemberErrors.Unauthorized, "The access token carries no readable user identity.");
         }
 
-        var warning = await _unitOfWork.MemberWarnings.GetByKeyAsync(request.WarningKey, cancellationToken);
+        var warning = await unitOfWork.MemberWarnings.GetByKeyAsync(request.WarningKey, cancellationToken);
         if (warning is null || warning.MemberKey != request.MemberKey)
         {
             return ServiceResult<MemberWarningDto>.Failure(ResultType.NotFound, MemberErrors.WarningNotFound, "No such warning on this member.");
         }
 
-        if (warning.RevokedAtUtc.HasValue || warning.ExpiresAtUtc <= _timeProvider.GetUtcNow().UtcDateTime)
+        if (warning.RevokedAtUtc.HasValue || warning.ExpiresAtUtc <= timeProvider.GetUtcNow().UtcDateTime)
         {
             return ServiceResult<MemberWarningDto>.Failure(ResultType.Conflict, MemberErrors.WarningNotActive, "The warning is already cancelled or has expired.");
         }
 
-        if (!await MayCancelAsync(warning, _currentUserContext.UserId.Value, cancellationToken))
+        if (!await MayCancelAsync(warning, currentUserContext.UserId.Value, cancellationToken))
         {
             return ServiceResult<MemberWarningDto>.Failure(ResultType.Forbidden, MemberErrors.WarningCancelNotAllowed, "You may not cancel this warning.");
         }
 
         warning.RevokedAtUtc = DateTime.UtcNow;
-        warning.RevokedByUserKey = _currentUserContext.UserId.Value;
+        warning.RevokedByUserKey = currentUserContext.UserId.Value;
         warning.UpdatedDate = warning.RevokedAtUtc.Value;
 
-        await _audit.RecordAsync(
+        await audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Warning,
                 JournalActionRules.Warning.Cancelled,
@@ -83,7 +69,7 @@ internal sealed class CancelMemberWarningCommandHandler : IRequestHandler<Cancel
                     ("expiresAtUtc", warning.ExpiresAtUtc))),
             cancellationToken);
 
-        var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
             return ServiceResult<MemberWarningDto>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The cancellation could not be saved.");
@@ -103,13 +89,13 @@ internal sealed class CancelMemberWarningCommandHandler : IRequestHandler<Cancel
         CancellationToken cancellationToken)
     {
         if (warning.IssuedByUserKey == userKey
-            && (await _identity.CheckCapabilityAsync(
+            && (await access.CheckCapabilityAsync(
                 KurinCapabilityRules.GiveWarning(warning.Level), ResourceType.Member, warning.MemberKey, cancellationToken)).IsAllowed)
         {
             return true;
         }
 
-        return (await _identity.CheckCapabilityAsync(
+        return (await access.CheckCapabilityAsync(
             KurinCapability.CancelWarning, ResourceType.Member, warning.MemberKey, cancellationToken)).IsAllowed;
     }
 }

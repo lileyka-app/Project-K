@@ -12,22 +12,15 @@ namespace ProjectK.API.Controllers.MemberModule;
 /// log masks it (<see cref="SecretRules.PublicCardPrefix"/>), and nothing is cached.
 /// </summary>
 [ApiController]
-public class PublicCardController : ControllerBase
+public class PublicCardController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public PublicCardController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     [AllowAnonymous]
     [HttpGet(SecretRules.PublicCardPrefix + "check/{token}")]
     [EnableRateLimiting("PublicCardLimit")]
     [ProducesResponseType(typeof(PublicCardDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Checked(string token, CancellationToken cancellationToken) =>
-        Answer(await _mediator.Send(new ReadCheckedCardQuery(token), cancellationToken));
+        Answer(await mediator.Send(new ReadCheckedCardQuery(token), cancellationToken));
 
     [AllowAnonymous]
     [HttpGet(SecretRules.PublicCardPrefix + "link/{token}")]
@@ -35,7 +28,7 @@ public class PublicCardController : ControllerBase
     [ProducesResponseType(typeof(PublicCardDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Linked(string token, CancellationToken cancellationToken) =>
-        Answer(await _mediator.Send(new ReadLinkedCardQuery(token), cancellationToken));
+        Answer(await mediator.Send(new ReadLinkedCardQuery(token), cancellationToken));
 
     private IActionResult Answer(Common.Models.Shared.ServiceResult<PublicCardDto> result)
     {

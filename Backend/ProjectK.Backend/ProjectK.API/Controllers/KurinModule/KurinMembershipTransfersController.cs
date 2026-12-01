@@ -9,15 +9,8 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// </summary>
 [Route("api/kurin/{kurinKey:guid}/membership-requests")]
 [ApiController]
-public class KurinMembershipTransfersController : ControllerBase
+public class KurinMembershipTransfersController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KurinMembershipTransfersController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// This kurin's requests both ways: those its Звʼязковий answers and those it sent.
     /// </summary>
@@ -27,7 +20,7 @@ public class KurinMembershipTransfersController : ControllerBase
     [ProducesResponseType(typeof(MembershipTransfersDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> MembershipRequests(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetMembershipTransfersQuery(kurinKey));
+        var response = await mediator.Send(new GetMembershipTransfersQuery(kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -38,7 +31,7 @@ public class KurinMembershipTransfersController : ControllerBase
     [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
     public async Task<IActionResult> WaitingMembershipRequests(Guid kurinKey)
     {
-        var response = await _mediator.Send(new CountWaitingMembershipTransfersQuery(kurinKey));
+        var response = await mediator.Send(new CountWaitingMembershipTransfersQuery(kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -51,7 +44,7 @@ public class KurinMembershipTransfersController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<FormerMemberStandingDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> FormerStanding(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetFormerStandingQuery(kurinKey));
+        var response = await mediator.Send(new GetFormerStandingQuery(kurinKey));
         return response.ToActionResult(this);
     }
 
@@ -68,7 +61,7 @@ public class KurinMembershipTransfersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CreateMembershipRequest(Guid kurinKey, [FromBody] CreateMembershipTransferRequest request)
     {
-        var response = await _mediator.Send(new CreateMembershipTransferCommand(
+        var response = await mediator.Send(new CreateMembershipTransferCommand(
             kurinKey, request.PublicId, request.MemberKey, request.Kind, request.MembershipKind, request.FromKurinKey));
         return response.ToActionResult(this);
     }
@@ -82,7 +75,7 @@ public class KurinMembershipTransfersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ApproveMembershipRequest(Guid kurinKey, Guid requestKey)
     {
-        var response = await _mediator.Send(new DecideMembershipTransferCommand(kurinKey, requestKey, Approve: true));
+        var response = await mediator.Send(new DecideMembershipTransferCommand(kurinKey, requestKey, Approve: true));
         return response.ToActionResult(this);
     }
 
@@ -95,7 +88,7 @@ public class KurinMembershipTransfersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> DeclineMembershipRequest(Guid kurinKey, Guid requestKey)
     {
-        var response = await _mediator.Send(new DecideMembershipTransferCommand(kurinKey, requestKey, Approve: false));
+        var response = await mediator.Send(new DecideMembershipTransferCommand(kurinKey, requestKey, Approve: false));
         return response.ToActionResult(this);
     }
 
@@ -108,7 +101,7 @@ public class KurinMembershipTransfersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CancelMembershipRequest(Guid kurinKey, Guid requestKey)
     {
-        var response = await _mediator.Send(new CancelMembershipTransferCommand(kurinKey, requestKey));
+        var response = await mediator.Send(new CancelMembershipTransferCommand(kurinKey, requestKey));
         return response.ToActionResult(this);
     }
 }

@@ -10,24 +10,19 @@ using ProjectK.Common.Events.KurinModule;
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 
 /// <summary>A new request reaches whoever answers it: the Звʼязковий of the person's kurin, or the person.</summary>
-internal sealed class MembershipTransferOpenedEventHandler : INotificationHandler<DomainEventNotification<MembershipTransferOpened>>
+internal sealed class MembershipTransferOpenedEventHandler(
+    INotificationService notifications)
+    : INotificationHandler<DomainEventNotification<MembershipTransferOpened>>
 {
-    private readonly INotificationService _notifications;
-
-    public MembershipTransferOpenedEventHandler(INotificationService notifications)
-    {
-        _notifications = notifications;
-    }
-
     public async Task Handle(DomainEventNotification<MembershipTransferOpened> notification, CancellationToken cancellationToken)
     {
         var raised = notification.Event;
-        var asking = await _notifications.KurinNameAsync(raised.ToKurinKey, cancellationToken);
+        var asking = await notifications.KurinNameAsync(raised.ToKurinKey, cancellationToken);
         if (raised.FromKurinKey is not { } fromKurinKey)
         {
             if (raised.MemberUserKey is { } person)
             {
-                await _notifications.NotifyAsync(new NotificationRequest
+                await notifications.NotifyAsync(new NotificationRequest
                 {
                     RecipientUserKey = person,
                     Type = AppNotificationType.MembershipRequested,
@@ -49,8 +44,8 @@ internal sealed class MembershipTransferOpenedEventHandler : INotificationHandle
             ? $"{asking} просить перевести до себе: {raised.MemberName}."
             : $"{asking} просить прийняти ще й до себе: {raised.MemberName}.";
 
-        await _notifications.NotifyManyAsync(
-            (await _notifications.ZvyazkoviAsync(fromKurinKey, cancellationToken))
+        await notifications.NotifyManyAsync(
+            (await notifications.ZvyazkoviAsync(fromKurinKey, cancellationToken))
             .Select(userKey => new NotificationRequest
             {
                 RecipientUserKey = userKey,

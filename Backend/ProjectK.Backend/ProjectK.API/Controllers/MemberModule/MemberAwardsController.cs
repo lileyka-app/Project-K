@@ -12,15 +12,8 @@ namespace ProjectK.API.Controllers.MemberModule;
 [Route("api/member/{memberKey:guid}/awards")]
 // Says what it means: authenticated. The scope check is the ResourceAuthorize filter on each action.
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-public class MemberAwardsController : ControllerBase
+public class MemberAwardsController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MemberAwardsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Records an award for a member, or rewrites one already recorded.
     /// </summary>
@@ -30,7 +23,7 @@ public class MemberAwardsController : ControllerBase
     public async Task<IActionResult> UpsertAward(Guid memberKey, [FromBody] UpsertMemberAwardCommand command)
     {
         command.MemberKey = memberKey;
-        var result = await _mediator.Send(command);
+        var result = await mediator.Send(command);
         return result.ToActionResult(this);
     }
 
@@ -46,7 +39,7 @@ public class MemberAwardsController : ControllerBase
     [ProducesResponseType(typeof(MemberAwardDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> ReviewAward(Guid memberKey, Guid awardKey, [FromBody] ReviewBadgeProgressRequest request)
     {
-        var result = await _mediator.Send(new ReviewMemberAwardCommand
+        var result = await mediator.Send(new ReviewMemberAwardCommand
         {
             MemberKey = memberKey,
             MemberAwardKey = awardKey,
@@ -68,7 +61,7 @@ public class MemberAwardsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> DeleteAward(Guid memberKey, Guid awardKey)
     {
-        var result = await _mediator.Send(new DeleteMemberAwardCommand { MemberKey = memberKey, MemberAwardKey = awardKey });
+        var result = await mediator.Send(new DeleteMemberAwardCommand { MemberKey = memberKey, MemberAwardKey = awardKey });
         return result.ToActionResult(this);
     }
 
@@ -80,7 +73,7 @@ public class MemberAwardsController : ControllerBase
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK, "image/png")]
     public async Task<IActionResult> GetAwardImage(int level, [FromQuery] bool colored = true, CancellationToken cancellationToken = default)
     {
-        var response = await _mediator.Send(new GetAwardImageQuery(level, colored), cancellationToken);
+        var response = await mediator.Send(new GetAwardImageQuery(level, colored), cancellationToken);
         if (response.Type != ResultType.Success || response.Data is not { } image)
         {
             return response.ToActionResult(this);

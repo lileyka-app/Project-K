@@ -22,28 +22,21 @@ internal interface IProbeCatalogService
     string GetBadgeTitle(string badgeId);
 }
 
-internal sealed class ProbeCatalogService : IProbeCatalogService
+internal sealed class ProbeCatalogService(
+    IProbesCatalogService probesCatalog,
+    IMemoryCache cache,
+    IBadgesCatalogService badges)
+    : IProbeCatalogService
 {
-    private readonly IProbesCatalogService _probesCatalog;
-    private readonly IMemoryCache _cache;
-    private readonly IBadgesCatalogService _badges;
-
-    public ProbeCatalogService(IProbesCatalogService probesCatalog, IMemoryCache cache, IBadgesCatalogService badges)
-    {
-        _probesCatalog = probesCatalog;
-        _cache = cache;
-        _badges = badges;
-    }
-
     private static readonly TimeSpan CatalogCacheTtl = TimeSpan.FromHours(6);
 
     public IReadOnlyList<ProbeSummaryDto> GetProbeSummaries()
     {
         // Keyed by the catalogue's version, so a new edition shows up with the fetch that brought it.
-        return _cache.GetOrCreate($"catalog:probes:list:{_probesCatalog.Version}", entry =>
+        return cache.GetOrCreate($"catalog:probes:list:{probesCatalog.Version}", entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = CatalogCacheTtl;
-            return _probesCatalog
+            return probesCatalog
                 .GetAll()
                 .Select(CatalogMapping.ToSummaryDto)
                 .ToList();
@@ -52,28 +45,28 @@ internal sealed class ProbeCatalogService : IProbeCatalogService
 
     public GroupedProbeDto? GetGroupedProbeById(string probeId)
     {
-        var cacheKey = $"catalog:probes:grouped:{_probesCatalog.Version}:{probeId}";
+        var cacheKey = $"catalog:probes:grouped:{probesCatalog.Version}:{probeId}";
 
-        if (_cache.TryGetValue(cacheKey, out GroupedProbeDto? cachedProbe))
+        if (cache.TryGetValue(cacheKey, out GroupedProbeDto? cachedProbe))
         {
             return cachedProbe;
         }
 
-        var probe = _probesCatalog.GetById(probeId);
+        var probe = probesCatalog.GetById(probeId);
         if (probe is null)
         {
             return null;
         }
 
         var response = CatalogMapping.ToGroupedDto(probe);
-        _cache.Set(cacheKey, response, CatalogCacheTtl);
+        cache.Set(cacheKey, response, CatalogCacheTtl);
 
         return response;
     }
 
     public IReadOnlyList<CatalogProbeModel> GetCatalogProbes()
     {
-        return _probesCatalog
+        return probesCatalog
             .GetAll()
             .Select(probe => new CatalogProbeModel(
                 probe.Id,
@@ -84,7 +77,7 @@ internal sealed class ProbeCatalogService : IProbeCatalogService
 
     public IReadOnlyList<string> GetBadgeIds()
     {
-        return _badges
+        return badges
             .GetAll()
             .Select(badge => badge.Id)
             .ToList();
@@ -92,7 +85,7 @@ internal sealed class ProbeCatalogService : IProbeCatalogService
 
     public string GetBadgeTitle(string badgeId)
     {
-        var badge = _badges.GetAll().FirstOrDefault(candidate => string.Equals(candidate.Id, badgeId, StringComparison.OrdinalIgnoreCase));
+        var badge = badges.GetAll().FirstOrDefault(candidate => string.Equals(candidate.Id, badgeId, StringComparison.OrdinalIgnoreCase));
         return badge?.Title is { Length: > 0 } title ? title : badgeId;
     }
 }

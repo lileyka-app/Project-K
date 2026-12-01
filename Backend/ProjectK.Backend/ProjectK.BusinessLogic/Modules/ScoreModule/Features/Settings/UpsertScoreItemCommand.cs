@@ -23,35 +23,26 @@ internal sealed class UpsertScoreItemCommandValidator : AbstractValidator<Upsert
     }
 }
 
-internal sealed class UpsertScoreItemCommandHandler : IRequestHandler<UpsertScoreItemCommand, ServiceResult<Guid>>
+internal sealed class UpsertScoreItemCommandHandler(
+    ScoreAccessService access,
+    IUnitOfWork score,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    ScoreHistoryService trail)
+    : IRequestHandler<UpsertScoreItemCommand, ServiceResult<Guid>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly IUnitOfWork _score;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly ScoreHistoryService _trail;
-
-    public UpsertScoreItemCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
-    {
-        _access = access;
-        _score = score;
-        _currentUser = currentUser;
-        _time = time;
-        _trail = trail;
-    }
-
     public async Task<ServiceResult<Guid>> Handle(UpsertScoreItemCommand request, CancellationToken cancellationToken)
     {
-        if (await _access.RefuseSettingsAsync<Guid>(request.KurinKey, cancellationToken) is { } refused)
+        if (await access.RefuseSettingsAsync<Guid>(request.KurinKey, cancellationToken) is { } refused)
         {
             return refused;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
+        var now = time.GetUtcNow().UtcDateTime;
         ScoreItem item;
         if (request.ScoreItemKey is { } key)
         {
-            var found = await _score.ScoreItems.GetByKeyAsync(key, cancellationToken);
+            var found = await score.ScoreItems.GetByKeyAsync(key, cancellationToken);
             if (found is null || found.KurinKey != request.KurinKey)
             {
                 return ScoreErrors.NotFound<Guid>("There is no such position on the list.");
@@ -62,17 +53,17 @@ internal sealed class UpsertScoreItemCommandHandler : IRequestHandler<UpsertScor
         else
         {
             item = new ScoreItem { KurinKey = request.KurinKey, CreatedDate = now };
-            _score.ScoreItems.Create(item, cancellationToken);
+            score.ScoreItems.Create(item, cancellationToken);
         }
 
         item.Name = request.Request.Name.Trim();
         item.Points = request.Request.Points;
         item.IsArchived = request.Request.IsArchived;
         item.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreEntryRules.Item, item.ScoreItemKey, request.ScoreItemKey is null ? ScoreEntryRules.Created : ScoreEntryRules.Updated,
-            new { item.Name, item.Points, item.IsArchived }, _currentUser.UserId, now);
+        trail.Record(request.KurinKey, ScoreEntryRules.Item, item.ScoreItemKey, request.ScoreItemKey is null ? ScoreEntryRules.Created : ScoreEntryRules.Updated,
+            new { item.Name, item.Points, item.IsArchived }, currentUser.UserId, now);
 
-        await _score.SaveChangesAsync(cancellationToken);
+        await score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Guid>(request.ScoreItemKey is null ? ResultType.Created : ResultType.Success, item.ScoreItemKey);
     }
 }

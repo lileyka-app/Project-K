@@ -6,28 +6,21 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Feedback;
 /// </summary>
 public sealed record UploadFeedbackScreenshotCommand(Stream Content, string FileName) : IRequest<ServiceResult<string>>;
 
-internal sealed class UploadFeedbackScreenshotCommandHandler
+internal sealed class UploadFeedbackScreenshotCommandHandler(
+    IPhotoService photoService,
+    ICurrentUserContext currentUser)
     : IRequestHandler<UploadFeedbackScreenshotCommand, ServiceResult<string>>
 {
-    private readonly IPhotoService _photoService;
-    private readonly ICurrentUserContext _currentUser;
-
-    public UploadFeedbackScreenshotCommandHandler(IPhotoService photoService, ICurrentUserContext currentUser)
-    {
-        _photoService = photoService;
-        _currentUser = currentUser;
-    }
-
     public async Task<ServiceResult<string>> Handle(UploadFeedbackScreenshotCommand request, CancellationToken cancellationToken)
     {
-        if (_currentUser.UserId is null)
+        if (currentUser.UserId is null)
         {
             return ServiceResult<string>.Failure(ResultType.Unauthorized, NotificationsErrors.SignInRequired, "Sign in to attach a screenshot.");
         }
 
         try
         {
-            var upload = await _photoService.UploadPhotoAsync(
+            var upload = await photoService.UploadPhotoAsync(
                 request.Content,
                 request.FileName,
                 BlobUploadContextModel.FeedbackScreenshot,

@@ -9,22 +9,15 @@ namespace ProjectK.API.Controllers.MemberModule;
 [Route("api/me/awards")]
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
 [ApiController]
-public class MyAwardsController : ControllerBase
+public class MyAwardsController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public MyAwardsController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>Pins a відзначення to the front of the caller's card, or unpins it.</summary>
     [HttpPut("pin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Pin([FromBody] PinMyAwardCommand command)
     {
-        var result = await _mediator.Send(command);
+        var result = await mediator.Send(command);
         return result.ToActionResult(this);
     }
 }

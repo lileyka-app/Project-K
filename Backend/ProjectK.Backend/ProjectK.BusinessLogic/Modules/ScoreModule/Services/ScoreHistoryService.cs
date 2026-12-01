@@ -7,15 +7,8 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 /// Writes the trail a change to the score leaves: one event per change, with the row as it stands
 /// afterwards. Every score handler calls it before saving, so the event commits with the change.
 /// </summary>
-internal sealed class ScoreHistoryService
+internal sealed class ScoreHistoryService(IUnitOfWork unitOfWork)
 {
-    private readonly IUnitOfWork _unitOfWork;
-
-    public ScoreHistoryService(IUnitOfWork unitOfWork)
-    {
-        _unitOfWork = unitOfWork;
-    }
-
     /// <summary>Appends one event: <paramref name="row"/> is serialized as it stands now.</summary>
     public void Record(
         Guid kurinKey,
@@ -26,7 +19,7 @@ internal sealed class ScoreHistoryService
         Guid? actorUserKey,
         DateTime nowUtc)
     {
-        _unitOfWork.ScoreHistory.Create(new ScoreHistory
+        unitOfWork.ScoreHistory.Create(new ScoreHistory
         {
             KurinKey = kurinKey,
             Subject = subject,

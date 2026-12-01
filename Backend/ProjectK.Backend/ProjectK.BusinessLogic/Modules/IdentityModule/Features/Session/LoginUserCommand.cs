@@ -27,42 +27,22 @@ public sealed class LoginUserCommand : IRequest<ServiceResult<LoginUserDto>>
     }
 }
 
-internal sealed class LoginUserCommandHandler : IRequestHandler<LoginUserCommand, ServiceResult<LoginUserDto>>
+internal sealed class LoginUserCommandHandler(
+    UserManager<AppUser> userManager,
+    SignInManager<AppUser> signInManager,
+    ILoginResponseService loginResponseService,
+    IActivityLogService activityLogger,
+    IConfiguration configuration,
+    IJwtService jwtService,
+    IHostEnvironment environment,
+    ILoginThrottleService throttle)
+    : IRequestHandler<LoginUserCommand, ServiceResult<LoginUserDto>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly SignInManager<AppUser> _signInManager;
-    private readonly ILoginResponseService _loginResponseService;
-    private readonly IActivityLogService _activityLogger;
-    private readonly IConfiguration _configuration;
-    private readonly IJwtService _jwtService;
-    private readonly IHostEnvironment _environment;
-    private readonly ILoginThrottleService _throttle;
-
-    public LoginUserCommandHandler(
-        UserManager<AppUser> userManager,
-        SignInManager<AppUser> signInManager,
-        ILoginResponseService loginResponseService,
-        IActivityLogService activityLogger,
-        IConfiguration configuration,
-        IJwtService jwtService,
-        IHostEnvironment environment,
-        ILoginThrottleService throttle)
-    {
-        _userManager = userManager;
-        _signInManager = signInManager;
-        _loginResponseService = loginResponseService;
-        _activityLogger = activityLogger;
-        _configuration = configuration;
-        _jwtService = jwtService;
-        _environment = environment;
-        _throttle = throttle;
-    }
-
     public async Task<ServiceResult<LoginUserDto>> Handle(LoginUserCommand request, CancellationToken cancellationToken)
     {
         // Checked before the address is looked up, and counted for unknown addresses too: a pause
         // answers the same whether or not anyone is registered under it.
-        if (_throttle.IsPaused(request.Email))
+        if (throttle.IsPaused(request.Email))
         {
             return ServiceResult<LoginUserDto>.Failure(
                 ResultType.TooManyRequests,
@@ -72,40 +52,40 @@ internal sealed class LoginUserCommandHandler : IRequestHandler<LoginUserCommand
 
         // Both failure branches answer identically on purpose: a distinct "no such user" reply
         // would let a caller enumerate which addresses are registered.
-        var user = await _userManager.FindByEmailAsync(request.Email);
+        var user = await userManager.FindByEmailAsync(request.Email);
         if (user == null)
         {
-            _activityLogger.TrackFailedLogin(request.Email);
-            _throttle.RecordFailure(request.Email);
+            activityLogger.TrackFailedLogin(request.Email);
+            throttle.RecordFailure(request.Email);
             return ServiceResult<LoginUserDto>.Failure(
                 ResultType.Unauthorized,
                 IdentityErrors.InvalidCredentials,
                 "Email or password is incorrect.");
         }
 
-        var result = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
+        var result = await signInManager.CheckPasswordSignInAsync(user, request.Password, false);
 
         // A suspended account answers exactly like a wrong password: the person who was
         // suspended already knows why, and nobody else is owed the difference.
         if (!result.Succeeded || !user.CanSignIn())
         {
-            _activityLogger.TrackFailedLogin(request.Email);
-            _throttle.RecordFailure(request.Email);
+            activityLogger.TrackFailedLogin(request.Email);
+            throttle.RecordFailure(request.Email);
             return ServiceResult<LoginUserDto>.Failure(
                 ResultType.Unauthorized,
                 IdentityErrors.InvalidCredentials,
                 "Email or password is incorrect.");
         }
 
-        _throttle.Reset(request.Email);
+        throttle.Reset(request.Email);
 
         // The e2e switch lets the fixture accounts sign in without a second factor, and only on
         // the test tiers: a deployed environment ignores it outright, exactly as
         // MfaEnforcementReader does for the enforcement gate. Read without that guard, one config
         // key turned every account's second factor off in production.
-        var bypassMfa = !_environment.IsProduction()
-            && !_environment.IsStaging()
-            && _configuration.GetValue<bool>("E2E:BypassPrivilegedMfa");
+        var bypassMfa = !environment.IsProduction()
+            && !environment.IsStaging()
+            && configuration.GetValue<bool>("E2E:BypassPrivilegedMfa");
 
         if (user.TwoFactorEnabled && !bypassMfa && !IsTrustedDevice(request.MfaTrustToken, user))
         {
@@ -122,12 +102,12 @@ internal sealed class LoginUserCommandHandler : IRequestHandler<LoginUserCommand
                     KurinKey = null,
                     RequiresMfa = true,
                     // What the second step has to bring back: proof that this password step happened.
-                    MfaToken = _jwtService.GenerateMfaChallengeToken(user.Id),
+                    MfaToken = jwtService.GenerateMfaChallengeToken(user.Id),
                     Tokens = null
                 });
         }
 
-        var response = await _loginResponseService.CreateAsync(user, cancellationToken);
+        var response = await loginResponseService.CreateAsync(user, cancellationToken);
 
         return new ServiceResult<LoginUserDto>(
             ResultType.Success,
@@ -146,7 +126,7 @@ internal sealed class LoginUserCommandHandler : IRequestHandler<LoginUserCommand
             return false;
         }
 
-        var trust = _jwtService.ReadMfaTrust(trustToken);
+        var trust = jwtService.ReadMfaTrust(trustToken);
         return trust is not null
             && trust.UserId == user.Id
             && string.Equals(trust.SecurityStamp, user.SecurityStamp, StringComparison.Ordinal);

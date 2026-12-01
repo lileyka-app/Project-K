@@ -16,34 +16,24 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 public sealed record SetAgendaResponseCommand(Guid AgendaItemKey, DateTime? OccurrenceStartUtc, AgendaResponseStatus Status)
     : IRequest<ServiceResult<AgendaResponsesDto>>;
 
-internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgendaResponseCommand, ServiceResult<AgendaResponsesDto>>
+internal sealed class SetAgendaResponseCommandHandler(
+    IUnitOfWork uow,
+    IKurinModule memberships,
+    IAgendaAccessService access,
+    ICurrentUserContext currentUser,
+    IKraiModule profiles,
+    IAgendaResponseService rsvps)
+    : IRequestHandler<SetAgendaResponseCommand, ServiceResult<AgendaResponsesDto>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IKurinModule _kurin;
-    private readonly IAgendaAccessService _access;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly IKraiModule _profiles;
-    private readonly IAgendaResponseService _rsvps;
-
-    public SetAgendaResponseCommandHandler(IUnitOfWork uow, IKurinModule memberships, IAgendaAccessService access, ICurrentUserContext currentUser, IKraiModule profiles, IAgendaResponseService rsvps)
-    {
-        _uow = uow;
-        _kurin = memberships;
-        _access = access;
-        _currentUser = currentUser;
-        _profiles = profiles;
-        _rsvps = rsvps;
-    }
-
     public async Task<ServiceResult<AgendaResponsesDto>> Handle(SetAgendaResponseCommand request, CancellationToken cancellationToken)
     {
-        var userKey = _currentUser.UserId;
+        var userKey = currentUser.UserId;
         if (userKey is null)
         {
             return ServiceResult<AgendaResponsesDto>.Failure(ResultType.Unauthorized, AgendaErrors.AgendaNoActor, "Current user could not be resolved.");
         }
 
-        var item = await _uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
+        var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
             return AgendaErrors.NotFound<AgendaResponsesDto>();
@@ -56,34 +46,34 @@ internal sealed class SetAgendaResponseCommandHandler : IRequestHandler<SetAgend
 
         // Bind to the caller's kurin scope: CanSeeWholeKurin is role-derived, so without this a manager of
         // one kurin could RSVP to another kurin's event by key.
-        if (item.KurinKey != _currentUser.KurinKey)
+        if (item.KurinKey != currentUser.KurinKey)
         {
             return AgendaErrors.OtherKurin<AgendaResponsesDto>();
         }
 
-        var viewer = await _access.BuildViewerAsync(item.KurinKey, cancellationToken);
+        var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
         if (!AgendaAccessService.IsVisibleTo(item, viewer))
         {
             return ServiceResult<AgendaResponsesDto>.Failure(ResultType.Forbidden, AgendaErrors.AgendaNotVisible, "You cannot respond to this event.");
         }
 
-        var zone = await _profiles.ForKurinAsync(item.KurinKey, cancellationToken);
+        var zone = await profiles.ForKurinAsync(item.KurinKey, cancellationToken);
         if (!AgendaRecurrenceRules.TryResolveKey(item, request.OccurrenceStartUtc, zone, out var occurrenceKey))
         {
             return ServiceResult<AgendaResponsesDto>.Failure(ResultType.BadRequest, AgendaErrors.AgendaNotOccurrence, "The event has no occurrence starting at that time.");
         }
 
-        await _rsvps.UpsertAsync(item.AgendaItemKey, userKey.Value, occurrenceKey, request.Status, DateTime.UtcNow, cancellationToken);
-        await _uow.SaveChangesAsync(cancellationToken);
+        await rsvps.UpsertAsync(item.AgendaItemKey, userKey.Value, occurrenceKey, request.Status, DateTime.UtcNow, cancellationToken);
+        await uow.SaveChangesAsync(cancellationToken);
 
-        var responses = await _uow.AgendaResponses.GetForItemAsync(item.AgendaItemKey, occurrenceKey, cancellationToken);
-        var names = AgendaNameRules.FromMembers((await _kurin.GetMembersInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
+        var responses = await uow.AgendaResponses.GetForItemAsync(item.AgendaItemKey, occurrenceKey, cancellationToken);
+        var names = AgendaNameRules.FromMembers((await memberships.GetMembersInKurinAsync(item.KurinKey, cancellationToken)).Select(person => person.Person));
 
         int? capacity = null;
         var waitlistEnabled = false;
         if (item.AgendaCategoryKey.HasValue)
         {
-            var category = await _uow.AgendaCategories.GetByKeyAsync(item.AgendaCategoryKey.Value, cancellationToken);
+            var category = await uow.AgendaCategories.GetByKeyAsync(item.AgendaCategoryKey.Value, cancellationToken);
             capacity = category?.Capacity;
             waitlistEnabled = category?.WaitlistEnabled ?? false;
         }

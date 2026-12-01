@@ -10,15 +10,8 @@ namespace ProjectK.API.Controllers.ProbesAndBadgesModule;
 /// </summary>
 [ApiController]
 [Route("api/kurin/{kurinKey:guid}/catalog")]
-public class KurinCatalogController : ControllerBase
+public class KurinCatalogController(IMediator mediator) : ControllerBase
 {
-    private readonly IMediator _mediator;
-
-    public KurinCatalogController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
-
     /// <summary>
     /// Lists the вмілості the kurin's members may start.
     /// </summary>
@@ -29,7 +22,7 @@ public class KurinCatalogController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetBadges(Guid kurinKey)
     {
-        var response = await _mediator.Send(new GetKurinBadgesQuery(kurinKey));
+        var response = await mediator.Send(new GetKurinBadgesQuery(kurinKey));
         return response.ToActionResult(this);
     }
 }

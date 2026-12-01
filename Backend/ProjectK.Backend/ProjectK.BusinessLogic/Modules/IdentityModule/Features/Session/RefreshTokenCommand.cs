@@ -17,31 +17,19 @@ public sealed class RefreshTokenCommand : IRequest<ServiceResult<RefreshTokenRes
     }
 }
 
-internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, ServiceResult<RefreshTokenResponseDto>>
+internal sealed class RefreshTokenCommandHandler(
+    UserManager<AppUser> userManager,
+    IJwtService jwtService,
+    ISessionService refreshTokens,
+    IAccessContextService access,
+    IPermissionService permissions)
+    : IRequestHandler<RefreshTokenCommand, ServiceResult<RefreshTokenResponseDto>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IJwtService _jwtService;
-    private readonly ISessionService _refreshTokens;
-    private readonly IAccessContextService _access;
-    private readonly IPermissionService _permissions;
-
-    public RefreshTokenCommandHandler(
-        UserManager<AppUser> userManager,
-        IJwtService jwtService,
-        ISessionService refreshTokens,
-        IAccessContextService access,
-        IPermissionService permissions)
-    {
-        _userManager = userManager;
-        _jwtService = jwtService;
-        _refreshTokens = refreshTokens;
-        _access = access;
-        _permissions = permissions;
-    }
+    private readonly IAccessContextService _access = access;
 
     public async Task<ServiceResult<RefreshTokenResponseDto>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
     {
-        var session = await _refreshTokens.FindActiveAsync(request.RefreshToken, cancellationToken);
+        var session = await refreshTokens.FindActiveAsync(request.RefreshToken, cancellationToken);
         if (session is null)
         {
             return IdentityErrors.SessionEnded<RefreshTokenResponseDto>();
@@ -49,7 +37,7 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
 
         // Suspension ends every session when it is applied; this is the backstop for a token
         // issued in the gap, so a suspended account cannot keep a session alive by refreshing.
-        var user = await _userManager.FindByIdAsync(session.UserId.ToString());
+        var user = await userManager.FindByIdAsync(session.UserId.ToString());
         if (user is null || !user.CanSignIn())
         {
             return IdentityErrors.SessionEnded<RefreshTokenResponseDto>();
@@ -59,7 +47,7 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
         // refreshes racing on the same cookie both find it active a moment earlier; without this
         // both would mint a session, and the one whose response the browser discarded would stay
         // alive, unreachable and beyond the reach of logout.
-        if (!await _refreshTokens.RevokeAsync(session.Token, cancellationToken))
+        if (!await refreshTokens.RevokeAsync(session.Token, cancellationToken))
         {
             return IdentityErrors.SessionEnded<RefreshTokenResponseDto>();
         }
@@ -70,19 +58,19 @@ internal sealed class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenC
 
         var jwt = new RefreshTokenResponseDto
         {
-            AccessToken = _jwtService.GenerateAccessToken(
+            AccessToken = jwtService.GenerateAccessToken(
                 user.Id.ToString(),
                 user.Email,
                 access.Roles,
                 access.KurinKey?.ToString(),
                 user.TwoFactorEnabled),
-            RefreshToken = _jwtService.GenerateRefreshToken(),
+            RefreshToken = jwtService.GenerateRefreshToken(),
             // In the body as well as the token, so an open session learns of the change without
             // signing in again.
-            Access = await _permissions.CreateSnapshotAsync(access, cancellationToken)
+            Access = await permissions.CreateSnapshotAsync(access, cancellationToken)
         };
 
-        await _refreshTokens.IssueAsync(user.Id, jwt.RefreshToken.Token, jwt.RefreshToken.Expires, cancellationToken);
+        await refreshTokens.IssueAsync(user.Id, jwt.RefreshToken.Token, jwt.RefreshToken.Expires, cancellationToken);
 
         return new ServiceResult<RefreshTokenResponseDto>(ResultType.Success, jwt);
     }

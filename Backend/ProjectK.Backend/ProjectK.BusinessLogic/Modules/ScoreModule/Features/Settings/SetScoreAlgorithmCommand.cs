@@ -18,44 +18,35 @@ internal sealed class SetScoreAlgorithmCommandValidator : AbstractValidator<SetS
     }
 }
 
-internal sealed class SetScoreAlgorithmCommandHandler : IRequestHandler<SetScoreAlgorithmCommand, ServiceResult<Unit>>
+internal sealed class SetScoreAlgorithmCommandHandler(
+    ScoreAccessService access,
+    IUnitOfWork score,
+    ICurrentUserContext currentUser,
+    TimeProvider time,
+    ScoreHistoryService trail)
+    : IRequestHandler<SetScoreAlgorithmCommand, ServiceResult<Unit>>
 {
-    private readonly ScoreAccessService _access;
-    private readonly IUnitOfWork _score;
-    private readonly ICurrentUserContext _currentUser;
-    private readonly TimeProvider _time;
-    private readonly ScoreHistoryService _trail;
-
-    public SetScoreAlgorithmCommandHandler(ScoreAccessService access, IUnitOfWork score, ICurrentUserContext currentUser, TimeProvider time, ScoreHistoryService trail)
-    {
-        _access = access;
-        _score = score;
-        _currentUser = currentUser;
-        _time = time;
-        _trail = trail;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(SetScoreAlgorithmCommand request, CancellationToken cancellationToken)
     {
-        if (await _access.RefuseSettingsAsync<Unit>(request.KurinKey, cancellationToken) is { } refused)
+        if (await access.RefuseSettingsAsync<Unit>(request.KurinKey, cancellationToken) is { } refused)
         {
             return refused;
         }
 
-        var now = _time.GetUtcNow().UtcDateTime;
-        var settings = await _score.KurinScoreSettings.GetForKurinAsync(request.KurinKey, cancellationToken);
+        var now = time.GetUtcNow().UtcDateTime;
+        var settings = await score.KurinScoreSettings.GetForKurinAsync(request.KurinKey, cancellationToken);
         if (settings is null)
         {
             settings = new KurinScoreSettings { KurinKey = request.KurinKey, CreatedDate = now };
-            _score.KurinScoreSettings.Create(settings, cancellationToken);
+            score.KurinScoreSettings.Create(settings, cancellationToken);
         }
 
         settings.Algorithm = request.Request.Algorithm;
-        settings.SetByUserKey = _currentUser.UserId;
+        settings.SetByUserKey = currentUser.UserId;
         settings.UpdatedDate = now;
-        _trail.Record(request.KurinKey, ScoreEntryRules.Settings, settings.KurinScoreSettingsKey, ScoreEntryRules.Updated, new { settings.Algorithm }, _currentUser.UserId, now);
+        trail.Record(request.KurinKey, ScoreEntryRules.Settings, settings.KurinScoreSettingsKey, ScoreEntryRules.Updated, new { settings.Algorithm }, currentUser.UserId, now);
 
-        await _score.SaveChangesAsync(cancellationToken);
+        await score.SaveChangesAsync(cancellationToken);
         return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
     }
 }

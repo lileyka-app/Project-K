@@ -7,7 +7,11 @@ using ProjectK.Common.Contracts.Shared;
 
 namespace ProjectK.Infrastructure.Integrations.GeoIP;
 
-public sealed class GeoIPService : IGeoIPService
+public sealed class GeoIPService(
+    HttpClient httpClient,
+    IMemoryCache cache,
+    ILogger<GeoIPService> logger)
+    : IGeoIPService
 {
     // The lookup sits in SecurityHardeningMiddleware, so every request pays for it.
     // Cap it well below the 100s HttpClient default: a slow or throttled provider must
@@ -17,17 +21,6 @@ public sealed class GeoIPService : IGeoIPService
     // negative entry every subsequent request retries and stalls again.
     private static readonly TimeSpan FailureCacheDuration = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan SuccessCacheDuration = TimeSpan.FromDays(1);
-
-    private readonly HttpClient _httpClient;
-    private readonly IMemoryCache _cache;
-    private readonly ILogger<GeoIPService> _logger;
-
-    public GeoIPService(HttpClient httpClient, IMemoryCache cache, ILogger<GeoIPService> logger)
-    {
-        _httpClient = httpClient;
-        _cache = cache;
-        _logger = logger;
-    }
 
     public Task<string?> GetCountryCodeAsync(string ip)
         => GetCountryCodeAsync(null, ip);
@@ -49,7 +42,7 @@ public sealed class GeoIPService : IGeoIPService
         if (!IPAddress.TryParse(ip, out var address) || IsNonRoutable(address))
             return "LOCAL";
 
-        if (_cache.TryGetValue(ip, out string? cachedCountry))
+        if (cache.TryGetValue(ip, out string? cachedCountry))
             return cachedCountry;
 
         try
@@ -57,24 +50,24 @@ public sealed class GeoIPService : IGeoIPService
             using var timeout = new CancellationTokenSource(LookupTimeout);
 
             // Using ip-api.com (free for non-commercial use, 45 requests/min)
-            var response = await _httpClient.GetFromJsonAsync<IpApiResponse>(
+            var response = await httpClient.GetFromJsonAsync<IpApiResponse>(
                 $"http://ip-api.com/json/{ip}?fields=status,countryCode",
                 timeout.Token);
 
             if (response?.status == "success" && !string.IsNullOrEmpty(response.countryCode))
             {
-                _cache.Set(ip, response.countryCode, SuccessCacheDuration);
+                cache.Set(ip, response.countryCode, SuccessCacheDuration);
                 return response.countryCode;
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error fetching GeoIP data for {IP}", ip);
+            logger.LogError(ex, "Error fetching GeoIP data for {IP}", ip);
         }
 
         // Unknown country is not blocked upstream, so caching the miss only trades a
         // repeated outbound call for a few minutes of staleness.
-        _cache.Set(ip, (string?)null, FailureCacheDuration);
+        cache.Set(ip, (string?)null, FailureCacheDuration);
         return null;
     }
 

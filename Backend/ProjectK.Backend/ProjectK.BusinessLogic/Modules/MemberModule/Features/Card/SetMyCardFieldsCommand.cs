@@ -7,18 +7,13 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 /// <summary>Which parts the card shows. Kept as chosen even beyond what is allowed now, and cut on every read.</summary>
 public sealed record SetMyCardFieldsCommand(CardField Fields) : IRequest<ServiceResult<MyCardDto>>;
 
-internal sealed class SetMyCardFieldsCommandHandler : IRequestHandler<SetMyCardFieldsCommand, ServiceResult<MyCardDto>>
+internal sealed class SetMyCardFieldsCommandHandler(
+    ICurrentMember me,
+    MemberCardService cards,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<SetMyCardFieldsCommand, ServiceResult<MyCardDto>>
 {
-    private readonly ICurrentMember _me;
-    private readonly MemberCardService _cards;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public SetMyCardFieldsCommandHandler(ICurrentMember me, MemberCardService cards, IUnitOfWork unitOfWork)
-    {
-        _me = me;
-        _cards = cards;
-        _unitOfWork = unitOfWork;
-    }
+    private readonly ICurrentMember _me = me;
 
     public async Task<ServiceResult<MyCardDto>> Handle(SetMyCardFieldsCommand request, CancellationToken cancellationToken)
     {
@@ -28,9 +23,9 @@ internal sealed class SetMyCardFieldsCommandHandler : IRequestHandler<SetMyCardF
             return MemberErrors.NoMember<MyCardDto>();
         }
 
-        var share = await _cards.ShareOfAsync(me.Person.MemberKey, cancellationToken);
+        var share = await cards.ShareOfAsync(me.Person.MemberKey, cancellationToken);
         share.Fields = request.Fields & CardField.All;
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<MyCardDto>(ResultType.Success, await _cards.MineAsync(me.Person.MemberKey, cancellationToken));
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return new ServiceResult<MyCardDto>(ResultType.Success, await cards.MineAsync(me.Person.MemberKey, cancellationToken));
     }
 }

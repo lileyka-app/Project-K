@@ -12,17 +12,10 @@ namespace ProjectK.API.Controllers.MemberModule;
 /// </summary>
 [Route("api/member")]
 [ApiController]
-public class MemberController : ControllerBase
+public class MemberController(IMediator mediator) : ControllerBase
 {
     /// <summary>A new member came without the гурток they join.</summary>
     private const string GroupKeyRequired = "GroupKeyRequired";
-
-    private readonly IMediator _mediator;
-
-    public MemberController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
 
     /// <summary>
     /// Returns one member.
@@ -35,7 +28,7 @@ public class MemberController : ControllerBase
     public async Task<IActionResult> GetByKey(Guid memberKey)
     {
         var request = new GetMemberByKeyQuery(memberKey);
-        var response = await _mediator.Send(request);
+        var response = await mediator.Send(request);
         return response.ToActionResult(this);
     }
 
@@ -50,7 +43,7 @@ public class MemberController : ControllerBase
     [ProducesResponseType(typeof(MemberAbilitiesDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAbilities(Guid memberKey)
     {
-        var response = await _mediator.Send(new GetMemberAbilitiesQuery(memberKey));
+        var response = await mediator.Send(new GetMemberAbilitiesQuery(memberKey));
         return response.ToActionResult(this);
     }
 
@@ -68,7 +61,7 @@ public class MemberController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetDossier(Guid memberKey, [FromQuery] string? include)
     {
-        var response = await _mediator.Send(new GetMemberDossierQuery(memberKey, ParseInclude(include)));
+        var response = await mediator.Send(new GetMemberDossierQuery(memberKey, ParseInclude(include)));
         return response.ToActionResult(this);
     }
 
@@ -83,7 +76,7 @@ public class MemberController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetDossierFolder(Guid memberKey, string folder)
     {
-        var response = await _mediator.Send(new GetMemberDossierQuery(memberKey, [folder]));
+        var response = await mediator.Send(new GetMemberDossierQuery(memberKey, [folder]));
         if (response.Type != ResultType.Success)
         {
             return response.ToActionResult(this);
@@ -160,7 +153,7 @@ public class MemberController : ControllerBase
             BlobFileName = request.Blob?.FileName,
             BlobContentType = request.Blob?.ContentType
         }.WithParentsOf(request);
-        var response = await _mediator.Send(command, cancellationToken);
+        var response = await mediator.Send(command, cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -207,7 +200,7 @@ public class MemberController : ControllerBase
             BlobContentType = request.Blob?.ContentType
         }.WithParentsOf(request);
 
-        var response = await _mediator.Send(command, cancellationToken);
+        var response = await mediator.Send(command, cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -257,7 +250,7 @@ public class MemberController : ControllerBase
             BlobFileName = request.Blob?.FileName,
             BlobContentType = request.Blob?.ContentType
         }.WithParentsOf(request);
-        var response = await _mediator.Send(command, cancellationToken);
+        var response = await mediator.Send(command, cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -276,7 +269,7 @@ public class MemberController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ResendInvitation(Guid memberKey, CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(new ResendMemberAccountInvitationCommand(memberKey), cancellationToken);
+        var response = await mediator.Send(new ResendMemberAccountInvitationCommand(memberKey), cancellationToken);
         return response.ToActionResult(this);
     }
 
@@ -296,7 +289,7 @@ public class MemberController : ControllerBase
         [FromBody] VerifyMemberProfileRequest? request,
         CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(
+        var response = await mediator.Send(
             new VerifyMemberProfileCommand(memberKey, request?.Note),
             cancellationToken);
 
@@ -318,7 +311,7 @@ public class MemberController : ControllerBase
         Guid memberKey,
         CancellationToken cancellationToken)
     {
-        var response = await _mediator.Send(
+        var response = await mediator.Send(
             new ResetMemberProfileVerificationCommand(memberKey),
             cancellationToken);
 
@@ -337,7 +330,7 @@ public class MemberController : ControllerBase
     public async Task<IActionResult> Delete(Guid memberKey)
     {
         var command = new DeleteMemberCommand(memberKey);
-        var response = await _mediator.Send(command);
+        var response = await mediator.Send(command);
         return response.ToActionResult(this);
     }
 }

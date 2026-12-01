@@ -8,55 +8,39 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 
 public sealed record ResetUserMfaCommand(Guid TargetUserKey) : IRequest<ServiceResult<Unit>>;
 
-internal sealed class ResetUserMfaCommandHandler : IRequestHandler<ResetUserMfaCommand, ServiceResult<Unit>>
+internal sealed class ResetUserMfaCommandHandler(
+    UserManager<AppUser> userManager,
+    ICurrentUserContext currentUserContext,
+    IActivityLogService activityLogger,
+    RefreshTokenInvalidationService sessions,
+    IAccessContextService access,
+    IKurinModule memberships)
+    : IRequestHandler<ResetUserMfaCommand, ServiceResult<Unit>>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly RefreshTokenInvalidationService _sessions;
-    private readonly ICurrentUserContext _currentUserContext;
-    private readonly IActivityLogService _activityLogger;
-    private readonly IAccessContextService _access;
-    private readonly IKurinModule _kurin;
-
-    public ResetUserMfaCommandHandler(
-        UserManager<AppUser> userManager,
-        ICurrentUserContext currentUserContext,
-        IActivityLogService activityLogger,
-        RefreshTokenInvalidationService sessions,
-        IAccessContextService access,
-        IKurinModule memberships)
-    {
-        _userManager = userManager;
-        _currentUserContext = currentUserContext;
-        _activityLogger = activityLogger;
-        _sessions = sessions;
-        _access = access;
-        _kurin = memberships;
-    }
-
     public async Task<ServiceResult<Unit>> Handle(ResetUserMfaCommand request, CancellationToken cancellationToken)
     {
-        var targetUser = await _userManager.FindByIdAsync(request.TargetUserKey.ToString());
+        var targetUser = await userManager.FindByIdAsync(request.TargetUserKey.ToString());
         if (targetUser == null)
         {
             return ServiceResult<Unit>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "Target user not found.");
         }
 
-        var isAdmin = _currentUserContext.IsAdmin();
-        var isKurinManager = !isAdmin && _currentUserContext.CanManageWholeKurin();
+        var isAdmin = currentUserContext.IsAdmin();
+        var isKurinManager = !isAdmin && currentUserContext.CanManageWholeKurin();
         if (!isAdmin && !isKurinManager)
         {
             return ServiceResult<Unit>.Failure(ResultType.Forbidden, IdentityErrors.Forbidden, "You do not have permission to perform this action.");
         }
 
-        var targetRoles = (await _access.ResolveAsync(targetUser, cancellationToken)).Roles;
+        var targetRoles = (await access.ResolveAsync(targetUser, cancellationToken)).Roles;
         if (isKurinManager)
         {
             // Asked of membership, never of AppUser.KurinKey: that field is a snapshot taken
             // when the account was opened and nothing updates it afterwards, so someone who has
             // since moved on still carries their old kurin — and resetting MFA is the one lever
             // that hands an account to whoever pulls it.
-            var managerKurinKey = _currentUserContext.KurinKey;
-            var targetKurinKeys = await _kurin.GetKurinKeysForAccountAsync(targetUser.Id, cancellationToken);
+            var managerKurinKey = currentUserContext.KurinKey;
+            var targetKurinKeys = await memberships.GetKurinKeysForAccountAsync(targetUser.Id, cancellationToken);
             if (!managerKurinKey.HasValue || !targetKurinKeys.Contains(managerKurinKey.Value))
             {
                 return ServiceResult<Unit>.Failure(ResultType.Forbidden, IdentityErrors.Forbidden, "Kurin managers can reset MFA only in their own Kurin.");
@@ -70,29 +54,29 @@ internal sealed class ResetUserMfaCommandHandler : IRequestHandler<ResetUserMfaC
 
         if (targetUser.TwoFactorEnabled)
         {
-            var disableResult = await _userManager.SetTwoFactorEnabledAsync(targetUser, false);
+            var disableResult = await userManager.SetTwoFactorEnabledAsync(targetUser, false);
             if (!disableResult.Succeeded)
             {
                 return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
             }
         }
 
-        var resetResult = await _userManager.ResetAuthenticatorKeyAsync(targetUser);
+        var resetResult = await userManager.ResetAuthenticatorKeyAsync(targetUser);
         if (!resetResult.Succeeded)
         {
             return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
         }
 
-        var updateResult = await _userManager.UpdateAsync(targetUser);
+        var updateResult = await userManager.UpdateAsync(targetUser);
         if (updateResult.Succeeded)
         {
             // Only once the change is stored. RevokeAllAsync commits on its own, so ending
             // the sessions first signed every device out even when this update failed.
-            await _sessions.RevokeRefreshTokenAsync(targetUser, cancellationToken);
+            await sessions.RevokeRefreshTokenAsync(targetUser, cancellationToken);
 
-            _activityLogger.LogAudit(
+            activityLogger.LogAudit(
                 action: "Admin.UserMfaReset",
-                actorUserId: _currentUserContext.UserId,
+                actorUserId: currentUserContext.UserId,
                 targetUserId: targetUser.Id,
                 reason: "Privileged user reset MFA for another account.");
             return new ServiceResult<Unit>(ResultType.Success, Unit.Value);

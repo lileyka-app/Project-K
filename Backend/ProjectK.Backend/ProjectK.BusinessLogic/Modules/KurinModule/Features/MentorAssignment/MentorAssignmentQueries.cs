@@ -9,28 +9,21 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MentorAssignment;
 
 public sealed record GetGroupMentorsQuery(Guid GroupKey) : IRequest<ServiceResult<IEnumerable<MemberLookupDto>>>;
 
-internal sealed class GetGroupMentorsQueryHandler : IRequestHandler<GetGroupMentorsQuery, ServiceResult<IEnumerable<MemberLookupDto>>>
+internal sealed class GetGroupMentorsQueryHandler(
+    IUnitOfWork unitOfWork,
+    IMemberModule members,
+    IBlobReadLinkService links)
+    : IRequestHandler<GetGroupMentorsQuery, ServiceResult<IEnumerable<MemberLookupDto>>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMemberModule _members;
-    private readonly IBlobReadLinkService _links;
-
-    public GetGroupMentorsQueryHandler(IUnitOfWork unitOfWork, IMemberModule members, IBlobReadLinkService links)
-    {
-        _unitOfWork = unitOfWork;
-        _members = members;
-        _links = links;
-    }
-
     public async Task<ServiceResult<IEnumerable<MemberLookupDto>>> Handle(GetGroupMentorsQuery request, CancellationToken cancellationToken)
     {
-        var assignments = await _unitOfWork.MentorAssignments.GetByGroupKeyAsync(request.GroupKey, cancellationToken);
+        var assignments = await unitOfWork.MentorAssignments.GetByGroupKeyAsync(request.GroupKey, cancellationToken);
         var activeAssignments = assignments.Where(a => a.RevokedAtUtc == null).ToList();
 
         var mentorMembers = new List<MemberSummaryModel>();
         foreach (var assignment in activeAssignments)
         {
-            var member = await _members.FindByAccountAsync(assignment.MentorUserKey, cancellationToken);
+            var member = await members.FindByAccountAsync(assignment.MentorUserKey, cancellationToken);
             if (member != null)
             {
                 mentorMembers.Add(member);
@@ -42,37 +35,28 @@ internal sealed class GetGroupMentorsQueryHandler : IRequestHandler<GetGroupMent
             .Select(g => g.First())
             .ToList();
 
-        var response = uniqueMentors.Select(mentor => mentor.ToLookupDto(_links)).ToList();
+        var response = uniqueMentors.Select(mentor => mentor.ToLookupDto(links)).ToList();
         return new ServiceResult<IEnumerable<MemberLookupDto>>(ResultType.Success, response);
     }
 }
 
 public sealed record GetKurinMentorAssignmentsQuery(Guid KurinKey) : IRequest<ServiceResult<IEnumerable<MentorAssignmentDto>>>;
 
-internal sealed class GetKurinMentorAssignmentsQueryHandler : IRequestHandler<GetKurinMentorAssignmentsQuery, ServiceResult<IEnumerable<MentorAssignmentDto>>>
+internal sealed class GetKurinMentorAssignmentsQueryHandler(
+    IUnitOfWork unitOfWork,
+    IMembershipService memberships,
+    IBlobReadLinkService links,
+    IKurinService kurins)
+    : IRequestHandler<GetKurinMentorAssignmentsQuery, ServiceResult<IEnumerable<MentorAssignmentDto>>>
 {
-    private readonly IUnitOfWork _unitOfWork;
-    private readonly IMembershipService _memberships;
-
-    private readonly IBlobReadLinkService _links;
-    private readonly IKurinService _kurins;
-
-    public GetKurinMentorAssignmentsQueryHandler(IUnitOfWork unitOfWork, IMembershipService memberships, IBlobReadLinkService links, IKurinService kurins)
-    {
-        _unitOfWork = unitOfWork;
-        _memberships = memberships;
-        _links = links;
-        _kurins = kurins;
-    }
-
     public async Task<ServiceResult<IEnumerable<MentorAssignmentDto>>> Handle(GetKurinMentorAssignmentsQuery request, CancellationToken cancellationToken)
     {
-        var assignments = await _unitOfWork.MentorAssignments.GetByKurinKeyAsync(request.KurinKey, cancellationToken);
-        var memberLookup = (await _memberships.GetLookupByKurinAsync(request.KurinKey, cancellationToken))
-            .WithPhotoLinks(_links)
+        var assignments = await unitOfWork.MentorAssignments.GetByKurinKeyAsync(request.KurinKey, cancellationToken);
+        var memberLookup = (await memberships.GetLookupByKurinAsync(request.KurinKey, cancellationToken))
+            .WithPhotoLinks(links)
             .Where(member => member.UserKey.HasValue)
             .ToDictionary(member => member.UserKey!.Value);
-        var groupNames = await _kurins.GetGroupNamesAsync(request.KurinKey, cancellationToken);
+        var groupNames = await kurins.GetGroupNamesAsync(request.KurinKey, cancellationToken);
         var response = new List<MentorAssignmentDto>();
 
         foreach (var assignment in assignments.OrderByDescending(a => a.AssignedAtUtc))
@@ -95,22 +79,16 @@ internal sealed class GetKurinMentorAssignmentsQueryHandler : IRequestHandler<Ge
 
 public sealed record GetKurinMentorCandidatesQuery(Guid KurinKey) : IRequest<ServiceResult<IEnumerable<MemberLookupDto>>>;
 
-internal sealed class GetKurinMentorCandidatesQueryHandler : IRequestHandler<GetKurinMentorCandidatesQuery, ServiceResult<IEnumerable<MemberLookupDto>>>
+internal sealed class GetKurinMentorCandidatesQueryHandler(
+    IUnitOfWork uow,
+    IBlobReadLinkService links)
+    : IRequestHandler<GetKurinMentorCandidatesQuery, ServiceResult<IEnumerable<MemberLookupDto>>>
 {
-    private readonly IUnitOfWork _uow;
-    private readonly IBlobReadLinkService _links;
-
-    public GetKurinMentorCandidatesQueryHandler(IUnitOfWork uow, IBlobReadLinkService links)
-    {
-        _uow = uow;
-        _links = links;
-    }
-
     public async Task<ServiceResult<IEnumerable<MemberLookupDto>>> Handle(GetKurinMentorCandidatesQuery request, CancellationToken cancellationToken)
     {
-        var response = (await _uow.Memberships.GetMentorCandidatesAsync(request.KurinKey, cancellationToken))
+        var response = (await uow.Memberships.GetMentorCandidatesAsync(request.KurinKey, cancellationToken))
             .Select(candidate => candidate.ToLookupDto())
             .ToList();
-        return new ServiceResult<IEnumerable<MemberLookupDto>>(ResultType.Success, response.WithPhotoLinks(_links));
+        return new ServiceResult<IEnumerable<MemberLookupDto>>(ResultType.Success, response.WithPhotoLinks(links));
     }
 }
