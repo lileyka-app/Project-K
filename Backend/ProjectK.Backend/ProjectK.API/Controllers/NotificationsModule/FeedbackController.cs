@@ -40,9 +40,7 @@ public class FeedbackController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Stores one screenshot for a report and returns the address the report will embed.
-    /// </summary>
+    /// <summary>Stores one screenshot for a report and returns the address the report will embed.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [EnableRateLimiting("AccountSecurityLimit")]
     [HttpPost("screenshots")]

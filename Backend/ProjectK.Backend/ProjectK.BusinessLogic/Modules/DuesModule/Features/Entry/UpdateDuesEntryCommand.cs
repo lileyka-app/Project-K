@@ -39,7 +39,7 @@ internal sealed class UpdateDuesEntryCommandHandler(
         var entry = await dues.DuesEntries.GetByKeyAsync(request.EntryKey, cancellationToken);
         if (entry is null || entry.GroupKey != group.GroupKey || entry.IsDeleted)
         {
-            return DuesErrors.NoEntry<Unit>();
+            return DuesErrors.NoEntry();
         }
 
         if (DuesEntryRules.Check(entry) is { } locked)
@@ -56,6 +56,6 @@ internal sealed class UpdateDuesEntryCommandHandler(
         DuesEntryRules.Record(entry, DuesEntryRules.Updated, currentUser.UserId, time.GetUtcNow().UtcDateTime);
         await dues.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

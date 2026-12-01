@@ -15,9 +15,7 @@ namespace ProjectK.API.Controllers.IdentityModule;
 [ApiController]
 public class SetupController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Reports whether the instance has been initialised.
-    /// </summary>
+    /// <summary>Reports whether the instance has been initialised.</summary>
     /// <remarks>
     /// The frontend reads this before showing a sign-in form, so a fresh instance sends the first visitor
     /// to setup instead of to a login they cannot pass.
@@ -31,9 +29,7 @@ public class SetupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Creates the first administrator and closes setup.
-    /// </summary>
+    /// <summary>Creates the first administrator and closes setup.</summary>
     /// <remarks>
     /// Refused once an administrator exists, so the endpoint cannot be used to add a second one to a
     /// running instance.

@@ -55,8 +55,7 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
         // The reach is the policy of the kurin the token acts in; it says nothing about another one.
         if (_currentUser.KurinKey != request.KurinKey)
         {
-            return ServiceResult<KurinJournalPageDto>.Failure(
-                ResultType.Forbidden,
+            return ServiceResult.Forbidden(
                 JournalErrors.JournalOutsideKurin,
                 "The journal can only be read in the kurin the session acts in.");
         }
@@ -64,8 +63,7 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
         var reach = await _identity.GetCapabilityScopeAsync(KurinCapability.ReadJournal, cancellationToken);
         if (reach == CapabilityScope.None)
         {
-            return ServiceResult<KurinJournalPageDto>.Failure(
-                ResultType.Forbidden,
+            return ServiceResult.Forbidden(
                 JournalErrors.JournalReadNotAllowed,
                 "The kurin's policy does not let you read the journal.");
         }
@@ -75,7 +73,7 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
         {
             if (_currentUser.UserId is not { } userKey)
             {
-                return ServiceResult<KurinJournalPageDto>.Failure(ResultType.Unauthorized, JournalErrors.Unauthorized, "The session has no user.");
+                return ServiceResult.Unauthorized(JournalErrors.Unauthorized, "The session has no user.");
             }
 
             var ledGroups = await _identity.GetLedGroupKeysAsync(userKey, request.KurinKey, cancellationToken);
@@ -96,11 +94,9 @@ internal sealed class GetKurinJournalQueryHandler : IRequestHandler<GetKurinJour
         // One more than the page, to learn whether another follows without counting them all.
         var entries = await _journal.ReadAsync(filter, PagingRules.Skip(request.Skip), take + 1, cancellationToken);
 
-        return new ServiceResult<KurinJournalPageDto>(
-            ResultType.Success,
-            new KurinJournalPageDto(
+        return new KurinJournalPageDto(
                 entries.Take(take).Select(entry => entry.ToDto(Label(entry))).ToList(),
-                entries.Count > take));
+                entries.Count > take);
     }
 
     // History folded in from the old probe and badge trails carries the catalogue id, not the title.

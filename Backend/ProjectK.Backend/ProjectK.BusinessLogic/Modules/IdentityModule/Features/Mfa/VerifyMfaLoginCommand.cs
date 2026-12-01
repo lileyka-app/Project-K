@@ -33,7 +33,7 @@ internal sealed class VerifyMfaLoginCommandHandler(
         if (user == null || !user.CanSignIn())
         {
             activityLogger.TrackFailedMfa(request.Email);
-            return ServiceResult<LoginUserDto>.Failure(ResultType.Unauthorized, InvalidCredentialsCode, InvalidCredentialsMessage);
+            return ServiceResult.Unauthorized(InvalidCredentialsCode, InvalidCredentialsMessage);
         }
 
         // The second factor is only ever the second one. The challenge is minted by the password
@@ -46,7 +46,7 @@ internal sealed class VerifyMfaLoginCommandHandler(
         if (challengedUserKey is null || challengedUserKey.Value != user.Id)
         {
             activityLogger.TrackFailedMfa(request.Email);
-            return ServiceResult<LoginUserDto>.Failure(ResultType.Unauthorized, InvalidCredentialsCode, InvalidCredentialsMessage);
+            return ServiceResult.Unauthorized(InvalidCredentialsCode, InvalidCredentialsMessage);
         }
 
         var verificationCode = request.Code.Replace(" ", string.Empty).Replace("-", string.Empty);
@@ -61,7 +61,7 @@ internal sealed class VerifyMfaLoginCommandHandler(
             if (!recoveryCodeResult.Succeeded)
             {
                 activityLogger.TrackFailedMfa(request.Email);
-                return ServiceResult<LoginUserDto>.Failure(ResultType.Unauthorized, InvalidCredentialsCode, InvalidCredentialsMessage);
+                return ServiceResult.Unauthorized(InvalidCredentialsCode, InvalidCredentialsMessage);
             }
 
             logger.LogInformation("Audit: User {UserId} successfully logged in using a recovery code.", user.Id);
@@ -73,6 +73,6 @@ internal sealed class VerifyMfaLoginCommandHandler(
         // here skip the second factor until the trust runs out or the account's stamp changes.
         var trusted = response with { MfaTrust = jwtService.GenerateMfaTrustToken(user.Id, user.SecurityStamp ?? string.Empty) };
 
-        return new ServiceResult<LoginUserDto>(ResultType.Success, trusted);
+        return trusted;
     }
 }

@@ -22,13 +22,13 @@ internal sealed class MoveMemberAccountEmailCommandHandler(
         var member = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member?.UserKey is not { } userKey)
         {
-            return ServiceResult<Guid>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member with an account.");
+            return ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member with an account.");
         }
 
         var account = await accounts.FindAsync(userKey, cancellationToken);
         if (account is null)
         {
-            return ServiceResult<Guid>.Failure(ResultType.NotFound, MemberErrors.AccountNotFound, "The member's account does not exist.");
+            return ServiceResult.NotFound(MemberErrors.AccountNotFound, "The member's account does not exist.");
         }
 
         return account.Status == OnboardingStatus.PendingActivation

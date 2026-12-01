@@ -26,6 +26,6 @@ internal sealed class SetMyCardFieldsCommandHandler(
         var share = await cards.ShareOfAsync(me.Person.MemberKey, cancellationToken);
         share.Fields = request.Fields & CardField.All;
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<MyCardDto>(ResultType.Success, await cards.MineAsync(me.Person.MemberKey, cancellationToken));
+        return await cards.MineAsync(me.Person.MemberKey, cancellationToken);
     }
 }

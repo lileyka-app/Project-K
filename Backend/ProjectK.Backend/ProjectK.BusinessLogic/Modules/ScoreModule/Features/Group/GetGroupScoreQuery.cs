@@ -86,7 +86,7 @@ internal sealed class GetGroupScoreQueryHandler(
             .Select(e => e.ToDto(book))
             .ToList();
 
-        return new ServiceResult<GroupScoreDto>(ResultType.Success, new GroupScoreDto
+        return new GroupScoreDto
         {
             GroupKey = group.GroupKey,
             KurinKey = group.KurinKey,
@@ -100,6 +100,6 @@ internal sealed class GetGroupScoreQueryHandler(
             Entries = entries,
             Items = book.Items.Where(i => !i.IsArchived).Select(i => i.ToDto()).ToList(),
             CanScore = canScore
-        });
+        };
     }
 }

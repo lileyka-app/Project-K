@@ -82,9 +82,7 @@ public interface IKurinModule
         Guid userKey,
         CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// The same, named — what an account is shown when it has to choose which kurin to act in.
-    /// </summary>
+    /// <summary>The same, named — what an account is shown when it has to choose which kurin to act in.</summary>
     Task<IReadOnlyCollection<MembershipDto>> GetCurrentForAccountAsync(
         Guid userKey,
         CancellationToken cancellationToken = default);
@@ -119,9 +117,7 @@ public interface IKurinModule
         IReadOnlyCollection<Guid> kurinKeys,
         CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Every membership the kurin has had, current and closed — what the dues module charges from.
-    /// </summary>
+    /// <summary>Every membership the kurin has had, current and closed — what the dues module charges from.</summary>
     Task<IReadOnlyCollection<KurinMembershipModel>> GetInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default);
@@ -257,9 +253,7 @@ public interface IKurinModule
     /// </summary>
     Task JoinFoundedKurinAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Seats the person as the kurin's Зв'язковий from today. The office sync grants the role.
-    /// </summary>
+    /// <summary>Seats the person as the kurin's Зв'язковий from today. The office sync grants the role.</summary>
     Task SeatFounderAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>ступені in the viewer's kurin waiting for them to confirm; empty when nothing is theirs to do.</summary>

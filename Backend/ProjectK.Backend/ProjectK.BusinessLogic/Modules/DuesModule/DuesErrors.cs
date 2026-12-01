@@ -66,17 +66,17 @@ internal static class DuesErrors
     public static ServiceResult<T> NoGroup<T>() =>
         ServiceResult<T>.Failure(ResultType.NotFound, GroupNotFound, "There is no such гурток.");
 
-    public static ServiceResult<T> NoEntry<T>() =>
-        ServiceResult<T>.Failure(ResultType.NotFound, EntryNotFound, "There is no such operation here.");
+    public static ServiceResult.Failure NoEntry() =>
+        ServiceResult.NotFound(EntryNotFound, "There is no such operation here.");
 
     /// <summary>A verified operation, which <paramref name="unmarkedBy"/> has to unmark before it changes.</summary>
     public static ServiceResult<T> Locked<T>(string unmarkedBy) =>
-        ServiceResult<T>.Failure(ResultType.Conflict, EntryVerified,
+        ServiceResult.Conflict(EntryVerified,
             $"A verified operation is locked. Add a correction, or have the {unmarkedBy} unmark it.");
 
     /// <summary>The account stands behind no member record, so there is no «me» to read.</summary>
     public const string NotAMember = "NotAMember";
 
-    public static ServiceResult<T> NoMember<T>() =>
-        ServiceResult<T>.Failure(ResultType.Forbidden, NotAMember, "The account has no member record.");
+    public static ServiceResult.Failure NoMember() =>
+        ServiceResult.Forbidden(NotAMember, "The account has no member record.");
 }

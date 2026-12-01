@@ -56,7 +56,6 @@ internal sealed class SetKurinTagSettingsCommandHandler(
 
         await uow.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<KurinTagSettingsDto>(ResultType.Success,
-            new KurinTagSettingsDto(request.Enabled, before.EnabledByDefault, request.OwnTagsVisible));
+        return new KurinTagSettingsDto(request.Enabled, before.EnabledByDefault, request.OwnTagsVisible);
     }
 }

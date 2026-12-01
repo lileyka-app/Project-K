@@ -58,6 +58,6 @@ internal sealed class SetGroupDuesRateCommandHandler(
         }
 
         await dues.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

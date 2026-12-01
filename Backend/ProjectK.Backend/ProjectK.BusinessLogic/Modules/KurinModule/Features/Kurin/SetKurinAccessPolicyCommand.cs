@@ -31,10 +31,7 @@ internal sealed class SetKurinAccessPolicyCommandHandler(
         var errors = KurinAccessPolicyModel.Validate(request.Grants);
         if (errors.Count > 0)
         {
-            return ServiceResult<KurinAccessPolicyDto>.Failure(
-                ResultType.BadRequest,
-                KurinAccessPolicyModel.InvalidErrorCode,
-                string.Join(" ", errors));
+            return ServiceResult.BadRequest(KurinAccessPolicyModel.InvalidErrorCode, string.Join(" ", errors));
         }
 
         var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
@@ -60,7 +57,7 @@ internal sealed class SetKurinAccessPolicyCommandHandler(
         policies.Invalidate();
         policies.MarkKurin(request.KurinKey);
 
-        return new ServiceResult<KurinAccessPolicyDto>(ResultType.Success, policy.ToDto());
+        return policy.ToDto();
     }
 
     /// <summary>Every cell whose reach differs, named <c>Capability/Audience</c>, from the old reach to the new.</summary>

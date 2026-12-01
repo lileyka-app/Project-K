@@ -3,9 +3,7 @@ using ProjectK.Common.Dtos.KurinModule;
 
 namespace ProjectK.API.Controllers.KurinModule;
 
-/// <summary>
-/// Who stands in the kurin: taking a person in, letting them go, and placing them in a гурток.
-/// </summary>
+/// <summary>Who stands in the kurin: taking a person in, letting them go, and placing them in a гурток.</summary>
 [Route("api/kurin/{kurinKey:guid}/memberships")]
 [ApiController]
 public class KurinMembershipsController(IMediator mediator) : ControllerBase
@@ -28,9 +26,7 @@ public class KurinMembershipsController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Looks up the person a public code names, so the провід can be sure before taking them in.
-    /// </summary>
+    /// <summary>Looks up the person a public code names, so the провід can be sure before taking them in.</summary>
     /// <remarks>
     /// An exact match on a code someone handed over — not a search. The card carries no kurins
     /// and no contact details: answering "where else is this person" to anyone holding a code
@@ -87,9 +83,7 @@ public class KurinMembershipsController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Moves a person between гуртки of this kurin, or out of one — a null гурток is allowed.
-    /// </summary>
+    /// <summary>Moves a person between гуртки of this kurin, or out of one — a null гурток is allowed.</summary>
     /// <remarks>
     /// Placement is the Звʼязковий's, like closing a membership. <c>Member:Update</c> is not enough:
     /// everyone holds it on their own record and a Виховник on his гурток, so either could move

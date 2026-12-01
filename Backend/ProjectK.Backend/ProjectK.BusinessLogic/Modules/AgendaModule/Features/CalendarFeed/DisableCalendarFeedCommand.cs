@@ -17,7 +17,7 @@ internal sealed class DisableCalendarFeedCommandHandler(
     {
         if (currentUser.UserId is not { } userKey)
         {
-            return AgendaErrors.SignInRequired<CalendarFeedStatusDto>();
+            return AgendaErrors.SignInRequired();
         }
 
         if (await feeds.RevokeActiveAsync(userKey, CalendarFeedRevokeReason.Disabled, cancellationToken))
@@ -30,6 +30,6 @@ internal sealed class DisableCalendarFeedCommandHandler(
         }
 
         var feed = await feeds.GetLatestForUserAsync(userKey, cancellationToken);
-        return new ServiceResult<CalendarFeedStatusDto>(ResultType.Success, CalendarFeedMapping.ToDto(feed));
+        return CalendarFeedMapping.ToDto(feed);
     }
 }

@@ -39,19 +39,19 @@ internal sealed class ReviewMemberAwardCommandHandler(
         // answers as missing.
         if (award is null || award.MemberKey != request.MemberKey)
         {
-            return ServiceResult<MemberAwardDto>.Failure(ResultType.NotFound, MemberErrors.AwardNotFound, "No such award on this member.");
+            return ServiceResult.NotFound(MemberErrors.AwardNotFound, "No such award on this member.");
         }
 
         var fromStatus = award.Status;
         // A senior відзначення has no level and nobody confirms it: it stands as recorded.
         if (fromStatus != BadgeProgressStatus.Submitted || award.Level is not { } awardLevel)
         {
-            return ServiceResult<MemberAwardDto>.Failure(ResultType.Conflict, MemberErrors.AwardNotSubmitted, "Only a submitted youth award is reviewed.");
+            return ServiceResult.Conflict(MemberErrors.AwardNotSubmitted, "Only a submitted youth award is reviewed.");
         }
 
         if (await access.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Update, award.MemberKey, cancellationToken: cancellationToken, capability: KurinCapabilityRules.ConfirmAward(awardLevel)) is { IsAllowed: false } senior)
         {
-            return ServiceResult<MemberAwardDto>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
+            return ServiceResult.Forbidden(MemberErrors.SeniorYouthRecord, senior.Reason);
         }
 
         // The permission at the endpoint is shared by every level; which levels this person may
@@ -60,8 +60,7 @@ internal sealed class ReviewMemberAwardCommandHandler(
             KurinCapabilityRules.ConfirmAward(awardLevel), ResourceType.Member, award.MemberKey, cancellationToken);
         if (!level.IsAllowed)
         {
-            return ServiceResult<MemberAwardDto>.Failure(
-                ResultType.Forbidden,
+            return ServiceResult.Forbidden(
                 MemberErrors.AwardLevelNotAllowed,
                 "The kurin's policy does not let you confirm an award of this level.");
         }
@@ -90,7 +89,7 @@ internal sealed class ReviewMemberAwardCommandHandler(
 
         await NotifyMemberOwnerAsync(award, approved, cancellationToken);
 
-        return new ServiceResult<MemberAwardDto>(ResultType.Success, award.ToDto());
+        return award.ToDto();
     }
 
     private async Task NotifyMemberOwnerAsync(

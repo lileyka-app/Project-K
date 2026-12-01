@@ -30,7 +30,7 @@ internal sealed class ImpersonateRoleCommandHandler(
     {
         if (currentUser.UserId is not { } actorKey || !currentUser.IsAdmin())
         {
-            return ServiceResult<DevImpersonationDto>.Failure(ResultType.Forbidden, IdentityErrors.AdminOnly, "Only an administrator can step into another role.");
+            return ServiceResult.Forbidden(IdentityErrors.AdminOnly, "Only an administrator can step into another role.");
         }
 
         // The kurin the admin is looking at, else the demo kurin: the tool is for testing a
@@ -44,15 +44,14 @@ internal sealed class ImpersonateRoleCommandHandler(
 
         if (kurinKey is null)
         {
-            return ServiceResult<DevImpersonationDto>.Failure(ResultType.NotFound, IdentityErrors.NoKurin, "There is no kurin to step into.");
+            return ServiceResult.NotFound(IdentityErrors.NoKurin, "There is no kurin to step into.");
         }
 
         var target = await seats
             .FindAsync(request.Role, kurinKey.Value, actorKey, cancellationToken);
         if (target is null)
         {
-            return ServiceResult<DevImpersonationDto>.Failure(
-                ResultType.NotFound,
+            return ServiceResult.NotFound(
                 IdentityErrors.NoAccountForRole,
                 $"Nobody in this kurin holds {request.Role} with an account to sign in as.");
         }
@@ -70,8 +69,6 @@ internal sealed class ImpersonateRoleCommandHandler(
             targetUserId: target.Id,
             reason: $"Dev role switcher: {request.Role} in kurin {kurinKey}.");
 
-        return new ServiceResult<DevImpersonationDto>(
-            ResultType.Success,
-            new DevImpersonationDto(login, ticket, request.Role.ToString(), kurinKey.Value));
+        return new DevImpersonationDto(login, ticket, request.Role.ToString(), kurinKey.Value);
     }
 }

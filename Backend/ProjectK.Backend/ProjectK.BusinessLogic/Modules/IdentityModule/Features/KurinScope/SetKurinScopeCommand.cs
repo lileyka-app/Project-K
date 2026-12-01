@@ -47,8 +47,7 @@ internal sealed class SetKurinScopeCommandHandler(
         {
             if (!isAdmin)
             {
-                return ServiceResult<LoginUserDto>.Failure(
-                    ResultType.Forbidden,
+                return ServiceResult.Forbidden(
                     IdentityErrors.KurinScopeForbidden,
                     "Only an admin can be outside every kurin.");
             }
@@ -58,10 +57,7 @@ internal sealed class SetKurinScopeCommandHandler(
             var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey.Value, cancellationToken);
             if (kurin is null)
             {
-                return ServiceResult<LoginUserDto>.Failure(
-                    ResultType.NotFound,
-                    IdentityErrors.KurinNotFound,
-                    "Kurin to scope into was not found.");
+                return ServiceResult.NotFound(IdentityErrors.KurinNotFound, "Kurin to scope into was not found.");
             }
 
             if (!isAdmin)
@@ -69,8 +65,7 @@ internal sealed class SetKurinScopeCommandHandler(
                 var belongsTo = await memberships.GetKurinKeysForAccountAsync(user.Id, cancellationToken);
                 if (!belongsTo.Contains(request.KurinKey.Value))
                 {
-                    return ServiceResult<LoginUserDto>.Failure(
-                        ResultType.Forbidden,
+                    return ServiceResult.Forbidden(
                         IdentityErrors.KurinScopeForbidden,
                         "You have no current membership in that kurin.");
                 }
@@ -81,13 +76,10 @@ internal sealed class SetKurinScopeCommandHandler(
         var update = await userManager.UpdateAsync(user);
         if (!update.Succeeded)
         {
-            return ServiceResult<LoginUserDto>.Failure(
-                ResultType.BadRequest,
-                IdentityErrors.KurinScopeNotSaved,
-                "Kurin scope could not be saved.");
+            return ServiceResult.BadRequest(IdentityErrors.KurinScopeNotSaved, "Kurin scope could not be saved.");
         }
 
         var response = await loginResponseService.CreateAsync(user, cancellationToken);
-        return new ServiceResult<LoginUserDto>(ResultType.Success, response);
+        return response;
     }
 }

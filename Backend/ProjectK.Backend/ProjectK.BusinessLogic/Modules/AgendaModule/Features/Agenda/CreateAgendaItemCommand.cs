@@ -48,12 +48,12 @@ internal sealed class CreateAgendaItemCommandHandler(
         var actorUserKey = currentUser.UserId;
         if (actorUserKey is null)
         {
-            return ServiceResult<Guid>.Failure(ResultType.Unauthorized, AgendaErrors.AgendaNoActor, "Current user could not be resolved.");
+            return ServiceResult.Unauthorized(AgendaErrors.AgendaNoActor, "Current user could not be resolved.");
         }
 
         if (!await access.CanAuthorAsync(cancellationToken))
         {
-            return ServiceResult<Guid>.Failure(ResultType.Forbidden, AgendaErrors.AgendaAuthorForbidden, "The kurin's policy lets this user assign nothing.");
+            return ServiceResult.Forbidden(AgendaErrors.AgendaAuthorForbidden, "The kurin's policy lets this user assign nothing.");
         }
 
         // Every selected target is checked against the kurin's policy for its kind, so nobody reaches
@@ -63,7 +63,7 @@ internal sealed class CreateAgendaItemCommandHandler(
             var decision = await access.AuthorizeTargetAsync(target, cancellationToken);
             if (!decision.IsAllowed)
             {
-                return ServiceResult<Guid>.Failure(ResultType.Forbidden, AgendaErrors.AgendaTargetForbidden, decision.Reason);
+                return ServiceResult.Forbidden(AgendaErrors.AgendaTargetForbidden, decision.Reason);
             }
         }
 

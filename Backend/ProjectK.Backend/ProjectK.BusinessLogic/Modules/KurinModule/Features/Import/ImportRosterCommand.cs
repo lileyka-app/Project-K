@@ -185,9 +185,7 @@ internal sealed class ImportRosterCommandHandler(
             results.Add(new RosterImportEntryDto(row.Number, row.DisplayName, outcome, invitation.Note, invitation.Sent));
         }
 
-        return new ServiceResult<RosterImportReportDto>(
-            ResultType.Success,
-            new RosterImportReportDto(results, missingGroups, foreignKurinRows, request.DryRun));
+        return new RosterImportReportDto(results, missingGroups, foreignKurinRows, request.DryRun);
     }
 
     private async Task<string?> SeniorRefusalAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken)

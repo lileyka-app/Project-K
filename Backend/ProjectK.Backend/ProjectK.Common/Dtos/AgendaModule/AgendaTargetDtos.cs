@@ -114,9 +114,7 @@ public sealed record AgendaTagTargetDto
     public required string ColorHex { get; set; }
 }
 
-/// <summary>
-/// One selected "Assign for" target. TargetKey is a KurinKey, GroupKey or MemberKey per TargetType.
-/// </summary>
+/// <summary>One selected "Assign for" target. TargetKey is a KurinKey, GroupKey or MemberKey per TargetType.</summary>
 public sealed class AgendaTargetRequest
 {
     public AgendaTargetType TargetType { get; set; }

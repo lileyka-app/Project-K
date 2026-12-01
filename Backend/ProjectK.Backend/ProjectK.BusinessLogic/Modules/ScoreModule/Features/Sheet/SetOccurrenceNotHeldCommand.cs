@@ -53,14 +53,14 @@ internal sealed class SetOccurrenceNotHeldCommandHandler(
         var standing = await score.ScoreNotHeldOccurrences.FindAsync(request.AgendaItemKey, occurrence.StartUtc, cancellationToken);
         if (request.NotHeld == standing is not null)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         if (request.NotHeld)
         {
             if (await score.ScoreAttendances.AnyAtOccurrenceAsync(request.AgendaItemKey, occurrence.StartUtc, cancellationToken))
             {
-                return ServiceResult<Unit>.Failure(ResultType.Conflict, ScoreErrors.OccurrenceHasAttendance, "Someone is marked present at this occurrence, so it took place.");
+                return ServiceResult.Conflict(ScoreErrors.OccurrenceHasAttendance, "Someone is marked present at this occurrence, so it took place.");
             }
 
             var now = time.GetUtcNow().UtcDateTime;
@@ -90,7 +90,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler(
             // Someone else said the same a moment earlier: what was asked for stands.
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     /// <summary>The journal entry for either way, also written when a mark takes «did not take place» back.</summary>

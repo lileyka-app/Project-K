@@ -24,25 +24,25 @@ internal sealed class ResetOwnMfaCommandHandler(
 
         if (string.IsNullOrWhiteSpace(request.CurrentPassword))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Unauthorized, IdentityErrors.InvalidCredentials, "Invalid credentials.");
+            return ServiceResult.Unauthorized(IdentityErrors.InvalidCredentials, "Invalid credentials.");
         }
 
         var passwordValid = await userManager.CheckPasswordAsync(user, request.CurrentPassword);
         if (!passwordValid)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Unauthorized, IdentityErrors.InvalidCredentials, "Invalid credentials.");
+            return ServiceResult.Unauthorized(IdentityErrors.InvalidCredentials, "Invalid credentials.");
         }
 
         var disableResult = await userManager.SetTwoFactorEnabledAsync(user, false);
         if (!disableResult.Succeeded)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
+            return ServiceResult.BadRequest(IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
         }
 
         var resetResult = await userManager.ResetAuthenticatorKeyAsync(user);
         if (!resetResult.Succeeded)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
+            return ServiceResult.BadRequest(IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
         }
 
         var updateResult = await userManager.UpdateAsync(user);
@@ -57,9 +57,9 @@ internal sealed class ResetOwnMfaCommandHandler(
                 actorUserId: user.Id,
                 targetUserId: user.Id,
                 reason: "User reset their own MFA.");
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
-        return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
+        return ServiceResult.BadRequest(IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
     }
 }

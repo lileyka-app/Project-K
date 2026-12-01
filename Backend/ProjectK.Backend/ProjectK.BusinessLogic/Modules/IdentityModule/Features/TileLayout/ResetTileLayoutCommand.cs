@@ -29,6 +29,6 @@ internal sealed class ResetTileLayoutCommandHandler(
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

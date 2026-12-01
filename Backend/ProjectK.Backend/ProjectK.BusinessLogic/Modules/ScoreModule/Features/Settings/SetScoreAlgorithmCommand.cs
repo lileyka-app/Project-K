@@ -47,6 +47,6 @@ internal sealed class SetScoreAlgorithmCommandHandler(
         trail.Record(request.KurinKey, ScoreEntryRules.Settings, settings.KurinScoreSettingsKey, ScoreEntryRules.Updated, new { settings.Algorithm }, currentUser.UserId, now);
 
         await score.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

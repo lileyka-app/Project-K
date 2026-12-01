@@ -195,12 +195,12 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
         var changes = await _kurinData.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<MemberDto>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The verification could not be saved.");
+            return ServiceResult.InternalServerError(MemberErrors.MemberNotSaved, "The verification could not be saved.");
         }
 
         var mask = await _identity.ForViewerAsync(cancellationToken);
         var offices = await _kurin.GetHeldByMemberAsync(member.MemberKey, cancellationToken);
-        return new ServiceResult<MemberDto>(ResultType.Success, member.ToDto(_links, offices).MaskFor(mask, groupKey));
+        return member.ToDto(_links, offices).MaskFor(mask, groupKey);
     }
 
     private Task RecordAsync(

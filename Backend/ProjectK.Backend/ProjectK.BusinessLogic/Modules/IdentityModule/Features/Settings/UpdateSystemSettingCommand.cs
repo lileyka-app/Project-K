@@ -11,6 +11,6 @@ internal sealed class UpdateSystemSettingCommandHandler(
     public async Task<ServiceResult<Unit>> Handle(UpdateSystemSettingCommand request, CancellationToken cancellationToken)
     {
         await systemSettings.SetValueAsync(request.Key, request.Value, cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

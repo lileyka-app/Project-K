@@ -5,9 +5,7 @@ using ProjectK.Common.Dtos.KurinModule;
 
 namespace ProjectK.API.Controllers.KurinModule;
 
-/// <summary>
-/// A senior kurin's emblem, shown instead of the УПЮ number plate.
-/// </summary>
+/// <summary>A senior kurin's emblem, shown instead of the УПЮ number plate.</summary>
 [Route("api/kurin/{kurinKey:guid}/emblem")]
 [ApiController]
 public class KurinEmblemController(IMediator mediator) : ControllerBase

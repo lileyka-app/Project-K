@@ -31,19 +31,19 @@ internal sealed class ConfirmAccountEmailChangeCommandHandler(
         var email = request.Email.Trim();
         if (!MailAddress.TryCreate(email, out _))
         {
-            return ServiceResult<AccountSettingsDto>.Failure(ResultType.BadRequest, IdentityErrors.InvalidEmail, "Invalid email format.");
+            return ServiceResult.BadRequest(IdentityErrors.InvalidEmail, "Invalid email format.");
         }
 
         var existingUser = await userManager.FindByEmailAsync(email);
         if (existingUser != null && existingUser.Id != user.Id)
         {
-            return ServiceResult<AccountSettingsDto>.Failure(ResultType.Conflict, IdentityErrors.EmailAlreadyInUse, "Email is already in use.");
+            return ServiceResult.Conflict(IdentityErrors.EmailAlreadyInUse, "Email is already in use.");
         }
 
         var changeEmailResult = await userManager.ChangeEmailAsync(user, email, request.Token);
         if (!changeEmailResult.Succeeded)
         {
-            return ServiceResult<AccountSettingsDto>.Failure(ResultType.BadRequest, IdentityErrors.InvalidToken, "Invalid or expired email confirmation token.");
+            return ServiceResult.BadRequest(IdentityErrors.InvalidToken, "Invalid or expired email confirmation token.");
         }
 
         user.UserName = email;
@@ -51,7 +51,7 @@ internal sealed class ConfirmAccountEmailChangeCommandHandler(
         var updateResult = await userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)
         {
-            return ServiceResult<AccountSettingsDto>.Failure(ResultType.BadRequest, IdentityErrors.UpdateFailed, "Failed to update profile.");
+            return ServiceResult.BadRequest(IdentityErrors.UpdateFailed, "Failed to update profile.");
         }
 
         // Only once the change is stored. RevokeAllAsync commits on its own, so ending the

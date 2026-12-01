@@ -4,9 +4,7 @@ using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule;
 
-/// <summary>
-/// The door of точкування: forwards to the module's services and answers with models only.
-/// </summary>
+/// <summary>The door of точкування: forwards to the module's services and answers with models only.</summary>
 internal sealed class ScoreModule(ScoreDutyService duties, KurinScoreService books) : IScoreModule
 {
     public Task<IReadOnlyList<PendingDutyModel>> GetDutiesAsync(DutyViewerModel viewer, CancellationToken cancellationToken = default) =>

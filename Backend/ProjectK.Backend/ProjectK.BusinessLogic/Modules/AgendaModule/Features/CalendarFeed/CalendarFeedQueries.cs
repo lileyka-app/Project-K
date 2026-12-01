@@ -30,11 +30,11 @@ internal sealed class GetCalendarFeedQueryHandler(
     {
         if (currentUser.UserId is not { } userKey)
         {
-            return AgendaErrors.SignInRequired<CalendarFeedStatusDto>();
+            return AgendaErrors.SignInRequired();
         }
 
         var feed = await feeds.GetLatestForUserAsync(userKey, cancellationToken);
-        return new ServiceResult<CalendarFeedStatusDto>(ResultType.Success, CalendarFeedMapping.ToDto(feed));
+        return CalendarFeedMapping.ToDto(feed);
     }
 }
 
@@ -334,5 +334,5 @@ internal sealed class RenderCalendarFeedQueryHandler : IRequestHandler<RenderCal
         new(ResultType.Success, new CalendarFeedFileModel(content));
 
     private static ServiceResult<CalendarFeedFileModel> NotFound() =>
-        ServiceResult<CalendarFeedFileModel>.Failure(ResultType.NotFound, AgendaErrors.CalendarFeedNotFound, "No such calendar link.");
+        ServiceResult.NotFound(AgendaErrors.CalendarFeedNotFound, "No such calendar link.");
 }

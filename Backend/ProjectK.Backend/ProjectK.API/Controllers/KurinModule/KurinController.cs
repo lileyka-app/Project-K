@@ -9,9 +9,7 @@ using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 
 namespace ProjectK.API.Controllers.KurinModule;
 
-/// <summary>
-/// The kurin itself: its record, its badge review queue, and its report.
-/// </summary>
+/// <summary>The kurin itself: its record, its badge review queue, and its report.</summary>
 [Route("api/kurin")]
 [ApiController]
 public class KurinController(IMediator mediator) : ControllerBase
@@ -30,9 +28,7 @@ public class KurinController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns one kurin.
-    /// </summary>
+    /// <summary>Returns one kurin.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("{kurinKey:guid}")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "route:kurinKey")]
@@ -45,9 +41,7 @@ public class KurinController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Renders the kurin's report as a PDF.
-    /// </summary>
+    /// <summary>Renders the kurin's report as a PDF.</summary>
     /// <remarks>
     /// The heaviest read in the API — it walks membership, offices, probes and badges to compose one
     /// document.
@@ -77,9 +71,7 @@ public class KurinController(IMediator mediator) : ControllerBase
         return File(response.Data.Content, "application/pdf", response.Data.FileName);
     }
 
-    /// <summary>
-    /// Lists every kurin. Administrators only, since nobody else works above one kurin.
-    /// </summary>
+    /// <summary>Lists every kurin. Administrators only, since nobody else works above one kurin.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
     [HttpGet]
     // Old address, kept for PWAs still on the previous build; drop in 1.5.
@@ -93,9 +85,7 @@ public class KurinController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Creates a kurin from its number and, optionally, its край (the instance default otherwise).
-    /// </summary>
+    /// <summary>Creates a kurin from its number and, optionally, its край (the instance default otherwise).</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
     [HttpPost]
     [ProducesResponseType(typeof(KurinDto), StatusCodes.Status201Created)]
@@ -123,9 +113,7 @@ public class KurinController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Moves a kurin to another край. Admin-only; the number must be free in that край.
-    /// </summary>
+    /// <summary>Moves a kurin to another край. Admin-only; the number must be free in that край.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
     [HttpPut("{kurinKey:guid}/krai")]
     [ProducesResponseType(typeof(KurinDto), StatusCodes.Status200OK)]
@@ -138,9 +126,7 @@ public class KurinController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Rewrites a kurin's record.
-    /// </summary>
+    /// <summary>Rewrites a kurin's record.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("{kurinKey:guid}")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Update, "route:kurinKey")]
@@ -166,9 +152,7 @@ public class KurinController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Deletes a kurin.
-    /// </summary>
+    /// <summary>Deletes a kurin.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("{kurinKey:guid}")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Delete, "route:kurinKey")]

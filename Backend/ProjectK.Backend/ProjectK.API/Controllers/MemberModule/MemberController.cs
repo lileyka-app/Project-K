@@ -17,9 +17,7 @@ public class MemberController(IMediator mediator) : ControllerBase
     /// <summary>A new member came without the гурток they join.</summary>
     private const string GroupKeyRequired = "GroupKeyRequired";
 
-    /// <summary>
-    /// Returns one member.
-    /// </summary>
+    /// <summary>Returns one member.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("{memberKey:guid}")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Read, "route:memberKey")]
@@ -65,9 +63,7 @@ public class MemberController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns one folder of a person's dossier and nothing else.
-    /// </summary>
+    /// <summary>Returns one folder of a person's dossier and nothing else.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("{memberKey:guid}/dossier/{folder}")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Read, "route:memberKey")]
@@ -109,9 +105,7 @@ public class MemberController(IMediator mediator) : ControllerBase
             : [.. include.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
     }
 
-    /// <summary>
-    /// Creates a member in a group, with an optional photo.
-    /// </summary>
+    /// <summary>Creates a member in a group, with an optional photo.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost]
     [ResourceAuthorize(ResourceType.Group, ResourceAction.Create, "arg:request.GroupKey")]
@@ -157,9 +151,7 @@ public class MemberController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Creates a member against a kurin rather than a specific group.
-    /// </summary>
+    /// <summary>Creates a member against a kurin rather than a specific group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("~/api/kurin/{kurinKey:guid}/members")]
     // Old address, kept for PWAs still on the previous build; drop in 1.5.
@@ -204,9 +196,7 @@ public class MemberController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Rewrites a member's record.
-    /// </summary>
+    /// <summary>Rewrites a member's record.</summary>
     /// <remarks>
     /// Members may edit their own profile; editing somebody else's needs rights over that member.
     /// </remarks>
@@ -254,9 +244,7 @@ public class MemberController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Sends a member whose account is not activated yet a fresh invitation.
-    /// </summary>
+    /// <summary>Sends a member whose account is not activated yet a fresh invitation.</summary>
     /// <remarks>
     /// Every invitation sent before stops working. The letter goes to the address on the member's
     /// record, which the account always shares while it waits to be claimed.
@@ -273,9 +261,7 @@ public class MemberController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Marks a member's profile checked by leadership.
-    /// </summary>
+    /// <summary>Marks a member's profile checked by leadership.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireGroupLeadership)]
     [HttpPut("{memberKey:guid}/profile-verification")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Update, "route:memberKey")]
@@ -296,9 +282,7 @@ public class MemberController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Withdraws that check, sending the profile back for review.
-    /// </summary>
+    /// <summary>Withdraws that check, sending the profile back for review.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireGroupLeadership)]
     [HttpDelete("{memberKey:guid}/profile-verification")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Update, "route:memberKey")]
@@ -318,9 +302,7 @@ public class MemberController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Deletes a member.
-    /// </summary>
+    /// <summary>Deletes a member.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("{memberKey:guid}")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Delete, "route:memberKey")]

@@ -4,16 +4,12 @@ using ProjectK.Common.Dtos.IdentityModule;
 
 namespace ProjectK.API.Controllers.IdentityModule;
 
-/// <summary>
-/// Runtime configuration an administrator can change without a redeploy.
-/// </summary>
+/// <summary>Runtime configuration an administrator can change without a redeploy.</summary>
 [Route("api/settings")]
 [ApiController]
 public class SettingsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Returns every stored setting as a key/value map.
-    /// </summary>
+    /// <summary>Returns every stored setting as a key/value map.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
     [HttpGet]
     [ProducesResponseType(typeof(Dictionary<string, string>), StatusCodes.Status200OK)]
@@ -23,9 +19,7 @@ public class SettingsController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Writes one setting. Takes effect without a restart.
-    /// </summary>
+    /// <summary>Writes one setting. Takes effect without a restart.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
     [HttpPut("{key}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

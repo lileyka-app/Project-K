@@ -43,6 +43,6 @@ internal sealed class SetKurinDuesSettingsCommandHandler(
         settings.SetByUserKey = currentUser.UserId;
         await dues.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

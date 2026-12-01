@@ -82,17 +82,17 @@ internal sealed class SetKurinDuesRateCommandHandler(
             // Tags stand in for гуртки only where there are none.
             if (!await shape.IsSeniorAsync(request.KurinKey, cancellationToken))
             {
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.TagRatesOff, "Rates by tag are for kurins without гуртки.");
+                return ServiceResult.BadRequest(DuesErrors.TagRatesOff, "Rates by tag are for kurins without гуртки.");
             }
 
             if (!await shape.TagsOnAsync(request.KurinKey, cancellationToken))
             {
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.TagsOff, "The kurin has its tags off.");
+                return ServiceResult.BadRequest(DuesErrors.TagsOff, "The kurin has its tags off.");
             }
 
             if (!(await unitOfWork.KurinTags.GetForKurinAsync(request.KurinKey, cancellationToken)).Any(t => t.KurinTagKey == tag))
             {
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.TagNotFound, "The kurin has no such tag.");
+                return ServiceResult.BadRequest(DuesErrors.TagNotFound, "The kurin has no such tag.");
             }
         }
 
@@ -117,7 +117,7 @@ internal sealed class SetKurinDuesRateCommandHandler(
             // The край decides where its kurins hand money up; a стаття cannot send it elsewhere.
             if (articles.FirstOrDefault(a => !krai.Takes(a.Recipient)) is { } stray)
             {
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.DuesRecipientOff,
+                return ServiceResult.BadRequest(DuesErrors.DuesRecipientOff,
                     $"The край does not take вкладка that way: «{stray.Name}».");
             }
         }
@@ -127,7 +127,7 @@ internal sealed class SetKurinDuesRateCommandHandler(
             var inForce = rates.LastOrDefault(r => r.FromQuarter <= from);
             if (inForce is not null && !KurinDuesArticleRules.AreStandard(inForce.Articles))
             {
-                return ServiceResult<Unit>.Failure(ResultType.Conflict, DuesErrors.DuesArticlesInUse,
+                return ServiceResult.Conflict(DuesErrors.DuesArticlesInUse,
                     "The kurin has its own статті of the вкладка; change them where they can be named.");
             }
 
@@ -157,6 +157,6 @@ internal sealed class SetKurinDuesRateCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         await accrual.RepriceKurinAsync(request.KurinKey, DuesQuarterModel.FromIndex(from), cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

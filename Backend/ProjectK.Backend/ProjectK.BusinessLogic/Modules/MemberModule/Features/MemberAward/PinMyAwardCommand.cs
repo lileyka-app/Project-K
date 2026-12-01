@@ -36,7 +36,7 @@ internal sealed class PinMyAwardCommandHandler(
     {
         if (await currentMember.FindAsync(cancellationToken) is not { } me)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
+            return ServiceResult.Forbidden(MemberErrors.NoOwnCard, "No person stands behind this account.");
         }
 
         var catalogId = request.CatalogId?.Trim();
@@ -45,7 +45,7 @@ internal sealed class PinMyAwardCommandHandler(
             .ToList();
         if (grants.Count == 0)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, MemberErrors.AwardNotFound, "You hold no such award.");
+            return ServiceResult.NotFound(MemberErrors.AwardNotFound, "You hold no such award.");
         }
 
         foreach (var award in grants)
@@ -55,6 +55,6 @@ internal sealed class PinMyAwardCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

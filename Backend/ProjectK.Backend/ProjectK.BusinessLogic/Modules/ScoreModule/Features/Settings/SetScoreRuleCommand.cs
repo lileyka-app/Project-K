@@ -76,8 +76,7 @@ internal sealed class SetScoreRuleCommandHandler(
             var previous = history.Count > 1 ? history[^2] : null;
             if (previous is not null && r.FromDate <= previous.FromDate)
             {
-                return ServiceResult<Unit>.Failure(
-                    ResultType.BadRequest,
+                return ServiceResult.BadRequest(
                     ScoreErrors.ScoreRuleOverlap,
                     "The rule cannot start on or before the day the previous one did.");
             }
@@ -95,7 +94,7 @@ internal sealed class SetScoreRuleCommandHandler(
         await DropRulesThatChangeNothingAsync(request.KurinKey, history, rule, now, cancellationToken);
 
         await score.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     /// <summary>

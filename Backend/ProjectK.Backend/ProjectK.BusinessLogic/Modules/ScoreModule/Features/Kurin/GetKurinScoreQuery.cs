@@ -46,7 +46,7 @@ internal sealed class GetKurinScoreQueryHandler(
 
         var hasGroups = await kurins.HasGroupsAsync(request.KurinKey, cancellationToken);
 
-        return new ServiceResult<KurinScoreDto>(ResultType.Success, new KurinScoreDto
+        return new KurinScoreDto
         {
             KurinKey = request.KurinKey,
             Algorithm = book.Algorithm,
@@ -60,7 +60,7 @@ internal sealed class GetKurinScoreQueryHandler(
                 CanScore = canScore,
                 CanManage = await access.MayManageAsync(request.KurinKey, cancellationToken)
             }
-        });
+        };
     }
 
     /// <summary>Everyone in the kurin now, and anyone who has left but earned something in the period.</summary>

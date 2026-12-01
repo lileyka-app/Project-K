@@ -33,19 +33,19 @@ internal sealed class ChangeAgendaTargetStatusCommandHandler(
         var assignment = item?.Assignments.FirstOrDefault(a => a.AgendaAssignmentKey == request.AgendaAssignmentKey);
         if (item is null || assignment is null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, AgendaErrors.AgendaNotFound, "Agenda item or target was not found.");
+            return ServiceResult.NotFound(AgendaErrors.AgendaNotFound, "Agenda item or target was not found.");
         }
 
         var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
         if (viewer.KurinKey != currentUser.KurinKey)
         {
-            return AgendaErrors.OtherKurin<Unit>();
+            return AgendaErrors.OtherKurin();
         }
 
         var perMember = AgendaCompletionRules.ModeOf(assignment) == AgendaCompletionMode.PerMember;
         if (perMember != request.MemberKey.HasValue)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, AgendaErrors.AgendaPartMismatch,
+            return ServiceResult.BadRequest(AgendaErrors.AgendaPartMismatch,
                 perMember ? "This target is done by each person; name whose part moves." : "This target has one state; no person is named.");
         }
 
@@ -54,7 +54,7 @@ internal sealed class ChangeAgendaTargetStatusCommandHandler(
         {
             if (!roster.MembersIn(assignment).Contains(memberKey))
             {
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, AgendaErrors.AgendaNotInTarget, "That person is not in this target.");
+                return ServiceResult.BadRequest(AgendaErrors.AgendaNotInTarget, "That person is not in this target.");
             }
 
             if (!AgendaCompletionRules.CanMovePart(item, assignment, viewer, memberKey))
@@ -90,9 +90,9 @@ internal sealed class ChangeAgendaTargetStatusCommandHandler(
             await statuses.PublishAsync(item, actor, cancellationToken);
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     private static ServiceResult<Unit> Forbidden() =>
-        ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaStatusForbidden, "This part of the task is not yours to move.");
+        ServiceResult.Forbidden(AgendaErrors.AgendaStatusForbidden, "This part of the task is not yours to move.");
 }

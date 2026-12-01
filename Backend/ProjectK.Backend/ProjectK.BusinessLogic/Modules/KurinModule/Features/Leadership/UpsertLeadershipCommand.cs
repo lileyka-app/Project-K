@@ -83,7 +83,7 @@ internal sealed class UpsertLeadershipCommandHandler(
             moved = placedBefore != (existing.Type, existing.KurinKey, existing.GroupKey);
             if (!request.SeatedBySystem && !MayAssignTouchedOffices(existing, request.OfficeMembers, existing.Type))
             {
-                return ServiceResult<LeadershipDto>.Failure(ResultType.Forbidden, KurinErrors.OfficeNotAssignable, "You may not assign one of the roles this change touches.");
+                return ServiceResult.Forbidden(KurinErrors.OfficeNotAssignable, "You may not assign one of the roles this change touches.");
             }
 
             officeChanges = ApplyOfficeChanges(existing, request.OfficeMembers, today);
@@ -103,7 +103,7 @@ internal sealed class UpsertLeadershipCommandHandler(
             PlaceOnEntity(existing, request.EntityKey);
             if (!request.SeatedBySystem && !MayAssignTouchedOffices(existing, request.OfficeMembers, existing.Type))
             {
-                return ServiceResult<LeadershipDto>.Failure(ResultType.Forbidden, KurinErrors.OfficeNotAssignable, "You may not assign one of the roles this change touches.");
+                return ServiceResult.Forbidden(KurinErrors.OfficeNotAssignable, "You may not assign one of the roles this change touches.");
             }
 
             officeChanges = ApplyOfficeChanges(existing, request.OfficeMembers, today);
@@ -127,7 +127,7 @@ internal sealed class UpsertLeadershipCommandHandler(
 
         if (changes <= 0)
         {
-            return ServiceResult<LeadershipDto>.Failure(ResultType.InternalServerError, KurinErrors.LeadershipNotSaved, "The leadership could not be saved.");
+            return ServiceResult.InternalServerError(KurinErrors.LeadershipNotSaved, "The leadership could not be saved.");
         }
 
         // What an office grants is worked out from this registry when a token is minted. Whoever

@@ -23,20 +23,14 @@ internal sealed class DeleteKurinCommandHandler(
     {
         if (request.KurinKey == Guid.Empty)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.BadRequest,
-                KurinErrors.KurinKeyRequired,
-                "KurinKey cannot be empty.");
+            return ServiceResult.BadRequest(KurinErrors.KurinKeyRequired, "KurinKey cannot be empty.");
         }
 
         var existing = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
 
         if (existing is null)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.NotFound,
-                KurinErrors.KurinNotFound,
-                $"Kurin with key {request.KurinKey} not found.");
+            return ServiceResult.NotFound(KurinErrors.KurinNotFound, $"Kurin with key {request.KurinKey} not found.");
         }
 
         // The people stay. This is what the release is for: a kurin closing is something that
@@ -57,8 +51,7 @@ internal sealed class DeleteKurinCommandHandler(
 
         if (changes <= 0)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.InternalServerError,
+            return ServiceResult.InternalServerError(
                 KurinErrors.KurinDeleteFailed,
                 "Failed to delete Kurin due to internal error.");
         }
@@ -66,6 +59,6 @@ internal sealed class DeleteKurinCommandHandler(
         cache.Invalidate(BackendCacheRules.KurinReads);
         cache.Invalidate(BackendCacheRules.GroupReads);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

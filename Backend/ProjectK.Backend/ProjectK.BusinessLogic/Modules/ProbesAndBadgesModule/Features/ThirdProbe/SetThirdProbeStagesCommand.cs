@@ -92,7 +92,7 @@ memberKey, probeId, cancellationToken, access => access.CanSignAsync(memberKey, 
             cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(memberKey, probeId, cancellationToken));
+        return await reader.ReadAsync(memberKey, probeId, cancellationToken);
     }
 
     /// <summary>

@@ -27,12 +27,12 @@ internal sealed class SetKurinKraiCommandHandler(
 
         if (kurin.KraiCode == kraiCode)
         {
-            return new ServiceResult<KurinDto>(ResultType.Success, kurin.ToDto(links, await memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken)));
+            return kurin.ToDto(links, await memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken));
         }
 
         if (!await unitOfWork.Krais.ExistsAsync(kraiCode, cancellationToken))
         {
-            return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.UnknownKrai, $"There is no край '{kraiCode}'.");
+            return ServiceResult.BadRequest(KurinErrors.UnknownKrai, $"There is no край '{kraiCode}'.");
         }
 
         // The numbers travel with the kurin, so each has to be free in its гілка of the край it moves to.
@@ -41,7 +41,7 @@ internal sealed class SetKurinKraiCommandHandler(
             if (numbering.Number is int number
                 && await unitOfWork.Kurins.IsNumberTakenAsync(kraiCode, numbering.Branch, number, kurin.KurinKey, cancellationToken))
             {
-                return ServiceResult<KurinDto>.Failure(ResultType.Conflict, KurinErrors.KurinNumberTaken, "A kurin with this number already exists in that край.");
+                return ServiceResult.Conflict(KurinErrors.KurinNumberTaken, "A kurin with this number already exists in that край.");
             }
         }
 
@@ -52,6 +52,6 @@ internal sealed class SetKurinKraiCommandHandler(
         cache.Invalidate(BackendCacheRules.KurinReads);
         cache.Invalidate(BackendCacheRules.GroupReads);
 
-        return new ServiceResult<KurinDto>(ResultType.Success, kurin.ToDto(links, await memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken)));
+        return kurin.ToDto(links, await memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken));
     }
 }

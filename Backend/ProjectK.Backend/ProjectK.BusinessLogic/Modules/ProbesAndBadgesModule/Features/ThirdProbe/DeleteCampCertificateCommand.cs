@@ -34,6 +34,6 @@ internal sealed class DeleteCampCertificateCommandHandler(
             await photos.DeletePhotoAsync(blob, cancellationToken);
         }
 
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
+        return await reader.ReadAsync(request.MemberKey, probeId, cancellationToken);
     }
 }

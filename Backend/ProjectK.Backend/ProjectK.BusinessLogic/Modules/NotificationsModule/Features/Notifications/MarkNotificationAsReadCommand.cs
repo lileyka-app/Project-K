@@ -17,7 +17,7 @@ internal sealed class MarkNotificationAsReadCommandHandler(
     {
         if (!currentUserContext.UserId.HasValue)
         {
-            return ServiceResult<AppNotificationDto>.Failure(ResultType.Unauthorized, NotificationsErrors.Unauthorized, "No one is signed in.");
+            return ServiceResult.Unauthorized(NotificationsErrors.Unauthorized, "No one is signed in.");
         }
 
         var notification = await notificationService.MarkAsReadAsync(

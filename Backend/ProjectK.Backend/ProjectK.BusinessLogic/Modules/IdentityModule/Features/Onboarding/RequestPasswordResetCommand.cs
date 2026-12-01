@@ -59,6 +59,6 @@ internal sealed class RequestPasswordResetCommandHandler(
             }
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

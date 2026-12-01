@@ -37,14 +37,14 @@ internal sealed class SetMyEventResponseCommandHandler(
         switch (outcome)
         {
             case AgendaResponseOutcome.NoSuchEvent:
-                return ServiceResult<Unit>.Failure(ResultType.NotFound, AgendaErrors.AgendaNotFound, "There is no such event.");
+                return ServiceResult.NotFound(AgendaErrors.AgendaNotFound, "There is no such event.");
             case AgendaResponseOutcome.NotVisible:
-                return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaNotVisible, "You cannot respond to this event.");
+                return ServiceResult.Forbidden(AgendaErrors.AgendaNotVisible, "You cannot respond to this event.");
             case AgendaResponseOutcome.NoSuchOccurrence:
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, AgendaErrors.AgendaNotOccurrence, "The event has no occurrence starting at that time.");
+                return ServiceResult.BadRequest(AgendaErrors.AgendaNotOccurrence, "The event has no occurrence starting at that time.");
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

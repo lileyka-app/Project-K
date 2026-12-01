@@ -33,22 +33,21 @@ internal sealed class GetAgendaItemQueryHandler(
         var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null || item.KurinKey != currentUser.KurinKey)
         {
-            return AgendaErrors.NotFound<AgendaItemDto>();
+            return AgendaErrors.NotFound();
         }
 
         var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
         // Not found rather than forbidden: an item one may not see is not confirmed to exist.
         if (!AgendaAccessService.IsVisibleTo(item, viewer))
         {
-            return AgendaErrors.NotFound<AgendaItemDto>();
+            return AgendaErrors.NotFound();
         }
 
         var lookups = await names.LoadAsync(item.KurinKey, [item], cancellationToken);
         var roster = await _roster.LoadAsync(lookups.MemberGroups, [item], cancellationToken);
         var userNames = await names.ResolveAsync(lookups.CreatorNames, [item], cancellationToken);
 
-        return new ServiceResult<AgendaItemDto>(ResultType.Success,
-            AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, userNames, lookups.TargetLabels, lookups.Categories, roster));
+        return AgendaItemMapping.Create(item, viewer, AgendaNameRules.KurinLabel, lookups.GroupNames, lookups.MemberNames, userNames, lookups.TargetLabels, lookups.Categories, roster);
     }
 }
 
@@ -105,7 +104,7 @@ internal sealed class GetAgendaItemsQueryHandler(
             .OrderBy(r => r.StartUtc)
             .ToList();
 
-        return new ServiceResult<IEnumerable<AgendaItemDto>>(ResultType.Success, responses);
+        return responses;
     }
 }
 
@@ -128,31 +127,31 @@ internal sealed class GetAgendaResponsesQueryHandler(
         var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
-            return AgendaErrors.NotFound<AgendaResponsesDto>();
+            return AgendaErrors.NotFound();
         }
 
         if (item.Kind != AgendaItemKind.Event)
         {
-            return ServiceResult<AgendaResponsesDto>.Failure(ResultType.BadRequest, AgendaErrors.AgendaNotEvent, "Only events accept RSVPs.");
+            return ServiceResult.BadRequest(AgendaErrors.AgendaNotEvent, "Only events accept RSVPs.");
         }
 
         // Bind to the caller's kurin scope: CanSeeWholeKurin is role-derived, so without this a manager of
         // one kurin could read another kurin's event RSVPs by key.
         if (item.KurinKey != currentUser.KurinKey)
         {
-            return AgendaErrors.OtherKurin<AgendaResponsesDto>();
+            return AgendaErrors.OtherKurin();
         }
 
         var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
         if (!AgendaAccessService.IsVisibleTo(item, viewer))
         {
-            return ServiceResult<AgendaResponsesDto>.Failure(ResultType.Forbidden, AgendaErrors.AgendaNotVisible, "You cannot view this event.");
+            return ServiceResult.Forbidden(AgendaErrors.AgendaNotVisible, "You cannot view this event.");
         }
 
         var zone = await profiles.ForKurinAsync(item.KurinKey, cancellationToken);
         if (!AgendaRecurrenceRules.TryResolveKey(item, request.OccurrenceStartUtc, zone, out var occurrenceKey))
         {
-            return ServiceResult<AgendaResponsesDto>.Failure(ResultType.BadRequest, AgendaErrors.AgendaNotOccurrence, "The event has no occurrence starting at that time.");
+            return ServiceResult.BadRequest(AgendaErrors.AgendaNotOccurrence, "The event has no occurrence starting at that time.");
         }
 
         var responses = await uow.AgendaResponses.GetForItemAsync(item.AgendaItemKey, occurrenceKey, cancellationToken);
@@ -168,7 +167,7 @@ internal sealed class GetAgendaResponsesQueryHandler(
         }
 
         var picture = AgendaResponseRules.Project(item.AgendaItemKey, occurrenceKey, responses, capacity, waitlistEnabled, names, currentUser.UserId);
-        return new ServiceResult<AgendaResponsesDto>(ResultType.Success, picture);
+        return picture;
     }
 }
 
@@ -186,8 +185,8 @@ internal sealed class GetAssignTargetsQueryHandler(IKurinModule memberships, IAg
         var reach = await access.GetAssignScopeAsync(request.KurinKey, cancellationToken);
         if (!reach.CanAuthor)
         {
-            return ServiceResult<AgendaAssignTargetsDto>.Failure(
-                ResultType.Forbidden, AgendaErrors.AgendaAuthorForbidden, "The kurin's policy lets this user assign nothing.");
+            return ServiceResult.Forbidden(
+                AgendaErrors.AgendaAuthorForbidden, "The kurin's policy lets this user assign nothing.");
         }
 
         var groupNames = await memberships.GetGroupNamesAsync(request.KurinKey, cancellationToken);
@@ -278,6 +277,6 @@ internal sealed class GetAssignTargetsQueryHandler(IKurinModule memberships, IAg
             Tags = tagTargets
         };
 
-        return new ServiceResult<AgendaAssignTargetsDto>(ResultType.Success, response);
+        return response;
     }
 }

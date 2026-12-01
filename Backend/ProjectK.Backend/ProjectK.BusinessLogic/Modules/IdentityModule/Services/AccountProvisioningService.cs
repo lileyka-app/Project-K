@@ -111,10 +111,7 @@ internal sealed class AccountProvisioningService(
         if (!created.Succeeded)
         {
             var errors = string.Join(", ", created.Errors.Select(error => error.Description));
-            return ServiceResult<AccountProvisioningModel>.Failure(
-                ResultType.BadRequest,
-                IdentityErrors.UserNotCreated,
-                $"Failed to create user: {errors}");
+            return ServiceResult.BadRequest(IdentityErrors.UserNotCreated, $"Failed to create user: {errors}");
         }
 
         var waitlistEntryKey = request.WaitlistEntryKey ?? OpenApprovedWaitlistEntry(request, cancellationToken);
@@ -130,9 +127,7 @@ internal sealed class AccountProvisioningService(
 
         unitOfWork.AccountInvitations.Create(invitation, cancellationToken);
 
-        return new ServiceResult<AccountProvisioningModel>(
-            ResultType.Success,
-            new AccountProvisioningModel(user.Id, invitation.AccountInvitationKey, invitation.Token));
+        return new AccountProvisioningModel(user.Id, invitation.AccountInvitationKey, invitation.Token);
     }
 
     public async Task<AccountSnapshotModel?> FindAsync(Guid userKey, CancellationToken cancellationToken = default)
@@ -149,13 +144,13 @@ internal sealed class AccountProvisioningService(
         var user = await userManager.FindByIdAsync(userKey.ToString());
         if (user is null)
         {
-            return ServiceResult<AccountProvisioningModel>.Failure(ResultType.NotFound, IdentityErrors.AccountNotFound, "Account not found.");
+            return ServiceResult.NotFound(IdentityErrors.AccountNotFound, "Account not found.");
         }
 
         if (user.OnboardingStatus != OnboardingStatus.PendingActivation)
         {
-            return ServiceResult<AccountProvisioningModel>.Failure(
-                ResultType.Conflict, IdentityErrors.AccountNotPending, "The account is already activated; only its owner can change its address.");
+            return ServiceResult.Conflict(
+                IdentityErrors.AccountNotPending, "The account is already activated; only its owner can change its address.");
         }
 
         // The queue entry is found by the address the account was opened for, so it is looked up
@@ -168,8 +163,8 @@ internal sealed class AccountProvisioningService(
         {
             if (await CheckAvailabilityAsync(email, cancellationToken) != AccountAvailability.Available)
             {
-                return ServiceResult<AccountProvisioningModel>.Failure(
-                    ResultType.Conflict, IdentityErrors.EmailTaken, "This email is already used by another account or registration.");
+                return ServiceResult.Conflict(
+                    IdentityErrors.EmailTaken, "This email is already used by another account or registration.");
             }
 
             // Identity saves the whole context here, so this runs before anything else is tracked:
@@ -177,8 +172,8 @@ internal sealed class AccountProvisioningService(
             var moved = await MoveAsync(user, email);
             if (!moved.Succeeded)
             {
-                return ServiceResult<AccountProvisioningModel>.Failure(
-                    ResultType.BadRequest, IdentityErrors.EmailNotChanged, string.Join(", ", moved.Errors.Select(error => error.Description)));
+                return ServiceResult.BadRequest(
+                    IdentityErrors.EmailNotChanged, string.Join(", ", moved.Errors.Select(error => error.Description)));
             }
         }
 
@@ -217,9 +212,7 @@ internal sealed class AccountProvisioningService(
 
         unitOfWork.AccountInvitations.Create(invitation, cancellationToken);
 
-        return new ServiceResult<AccountProvisioningModel>(
-            ResultType.Success,
-            new AccountProvisioningModel(user.Id, invitation.AccountInvitationKey, invitation.Token));
+        return new AccountProvisioningModel(user.Id, invitation.AccountInvitationKey, invitation.Token);
     }
 
     public async Task<ServiceResult<Guid>> ChangeEmailAsync(
@@ -230,31 +223,31 @@ internal sealed class AccountProvisioningService(
         var user = await userManager.FindByIdAsync(userKey.ToString());
         if (user is null)
         {
-            return ServiceResult<Guid>.Failure(ResultType.NotFound, IdentityErrors.AccountNotFound, "Account not found.");
+            return ServiceResult.NotFound(IdentityErrors.AccountNotFound, "Account not found.");
         }
 
         if (string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
         {
-            return new ServiceResult<Guid>(ResultType.Success, user.Id);
+            return user.Id;
         }
 
         var holder = await userManager.FindByEmailAsync(email);
         if (holder is not null && holder.Id != user.Id)
         {
-            return ServiceResult<Guid>.Failure(ResultType.Conflict, IdentityErrors.EmailTaken, "This email is already used by another account.");
+            return ServiceResult.Conflict(IdentityErrors.EmailTaken, "This email is already used by another account.");
         }
 
         var moved = await MoveAsync(user, email);
         if (!moved.Succeeded)
         {
-            return ServiceResult<Guid>.Failure(
-                ResultType.BadRequest, IdentityErrors.EmailNotChanged, string.Join(", ", moved.Errors.Select(error => error.Description)));
+            return ServiceResult.BadRequest(
+                IdentityErrors.EmailNotChanged, string.Join(", ", moved.Errors.Select(error => error.Description)));
         }
 
         // The address is what a password reset goes to, so a session opened under the old one
         // must not outlive the change.
         await sessions.RevokeRefreshTokenAsync(user, cancellationToken);
-        return new ServiceResult<Guid>(ResultType.Success, user.Id);
+        return user.Id;
     }
 
     /// <summary>The address is also the user name; Identity normalizes both on update.</summary>

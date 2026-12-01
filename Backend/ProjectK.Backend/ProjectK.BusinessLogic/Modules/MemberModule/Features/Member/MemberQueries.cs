@@ -41,15 +41,13 @@ internal sealed class GetMemberAbilitiesQueryHandler(
             : give.Count > 0 ? WarningCancelAbility.OwnIssued
             : WarningCancelAbility.None;
 
-        return new ServiceResult<MemberAbilitiesDto>(
-            ResultType.Success,
-            new MemberAbilitiesDto(
+        return new MemberAbilitiesDto(
                 new WarningAbilitiesDto(give, cancel),
                 new AwardAbilitiesDto(Levels(AwardLevels, reachable), reachable.Contains(KurinCapability.RemoveAward)),
                 new ProbeAbilitiesDto(reachable.Contains(KurinCapability.SignProbe), reachable.Contains(KurinCapability.UnsignProbe)),
                 new BadgeAbilitiesDto(reachable.Contains(KurinCapability.ReviewBadge)),
                 reachable.Contains(KurinCapability.ReadJournal),
-                dues.IsAllowed));
+                dues.IsAllowed);
     }
 
     private static IReadOnlyList<int> Levels(
@@ -101,7 +99,7 @@ internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKe
         var member = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<MemberDto>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member.");
         }
 
         var placement = await _memberships.GetActiveForMemberAsync(request.MemberKey, cancellationToken);
@@ -142,7 +140,7 @@ internal sealed class GetMemberByKeyQueryHandler : IRequestHandler<GetMemberByKe
             memberResponse.AccountStatus = (await _identity.FindAsync(member.UserKey.Value, cancellationToken))?.Status;
         }
 
-        return new ServiceResult<MemberDto>(ResultType.Success, memberResponse);
+        return memberResponse;
     }
 }
 
@@ -178,10 +176,7 @@ internal sealed class GetMemberDossierQueryHandler(
     {
         if (request.MemberKey == Guid.Empty)
         {
-            return ServiceResult<MemberDossierDto>.Failure(
-                ResultType.BadRequest,
-                MemberErrors.MemberKeyRequired,
-                "MemberKey cannot be empty.");
+            return ServiceResult.BadRequest(MemberErrors.MemberKeyRequired, "MemberKey cannot be empty.");
         }
 
         var unknown = request.Include
@@ -190,8 +185,7 @@ internal sealed class GetMemberDossierQueryHandler(
 
         if (unknown.Count > 0)
         {
-            return ServiceResult<MemberDossierDto>.Failure(
-                ResultType.BadRequest,
+            return ServiceResult.BadRequest(
                 MemberErrors.UnknownDossierFolder,
                 $"No such folder: {string.Join(", ", unknown)}. Known folders: {string.Join(", ", MemberDossierFolderRules.All)}.");
         }
@@ -199,7 +193,7 @@ internal sealed class GetMemberDossierQueryHandler(
         var person = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (person is null)
         {
-            return ServiceResult<MemberDossierDto>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member.");
         }
 
         // The person's own record already carries everything the member module keeps about them,
@@ -230,9 +224,7 @@ internal sealed class GetMemberDossierQueryHandler(
         var progressCount = progress?.Count
             ?? await _progress.CountForMemberAsync(request.MemberKey, cancellationToken);
 
-        return new ServiceResult<MemberDossierDto>(
-            ResultType.Success,
-            new MemberDossierDto(
+        return new MemberDossierDto(
                 Profile: new MemberDossierProfileDto(
                     person.MemberKey,
                     isSelf ? person.PublicId : null,
@@ -267,7 +259,7 @@ internal sealed class GetMemberDossierQueryHandler(
                 Warnings: wants.Contains(MemberDossierFolderRules.Warnings)
                     ? [.. mapped.Warnings]
                     : null,
-                Progress: progress));
+                Progress: progress);
     }
 
     /// <summary>Every ступінь that counts and the latest one, which an older record may hold alone.</summary>

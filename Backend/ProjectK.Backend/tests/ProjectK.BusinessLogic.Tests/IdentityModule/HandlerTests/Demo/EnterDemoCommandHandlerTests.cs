@@ -7,9 +7,7 @@ using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Demo;
 
-/// <summary>
-/// The public demo's front door: a seat in kurin 1, no password, and only where the tier says Demo.
-/// </summary>
+/// <summary>The public demo's front door: a seat in kurin 1, no password, and only where the tier says Demo.</summary>
 public class EnterDemoCommandHandlerTests
 {
     private readonly Mock<IHostEnvironment> _environment = new();

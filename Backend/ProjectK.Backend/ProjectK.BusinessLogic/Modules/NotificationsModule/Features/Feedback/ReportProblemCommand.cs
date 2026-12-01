@@ -37,25 +37,25 @@ internal sealed class ReportProblemCommandHandler(
     {
         if (currentUser.UserId is not { } reporterKey)
         {
-            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.Unauthorized, NotificationsErrors.SignInRequired, "Sign in to report a problem.");
+            return ServiceResult.Unauthorized(NotificationsErrors.SignInRequired, "Sign in to report a problem.");
         }
 
         var description = request.Description?.Trim() ?? string.Empty;
         if (description.Length == 0)
         {
-            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.BadRequest, NotificationsErrors.DescriptionRequired, "Describe what happened.");
+            return ServiceResult.BadRequest(NotificationsErrors.DescriptionRequired, "Describe what happened.");
         }
 
         if (description.Length > MaxDescriptionLength)
         {
-            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.BadRequest, NotificationsErrors.DescriptionTooLong, $"The description must be {MaxDescriptionLength} characters or fewer.");
+            return ServiceResult.BadRequest(NotificationsErrors.DescriptionTooLong, $"The description must be {MaxDescriptionLength} characters or fewer.");
         }
 
         var steps = TextRules.TrimOrNull(request.Steps);
         var expected = TextRules.TrimOrNull(request.Expected);
         if (steps?.Length > MaxSecondaryLength || expected?.Length > MaxSecondaryLength)
         {
-            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.BadRequest, NotificationsErrors.FieldTooLong, $"Steps and expectation must be {MaxSecondaryLength} characters or fewer each.");
+            return ServiceResult.BadRequest(NotificationsErrors.FieldTooLong, $"Steps and expectation must be {MaxSecondaryLength} characters or fewer each.");
         }
 
         var screenshots = (request.ScreenshotUrls ?? [])
@@ -64,7 +64,7 @@ internal sealed class ReportProblemCommandHandler(
             .ToArray();
         if (screenshots.Length > MaxScreenshots)
         {
-            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.BadRequest, NotificationsErrors.TooManyScreenshots, $"Attach at most {MaxScreenshots} screenshots.");
+            return ServiceResult.BadRequest(NotificationsErrors.TooManyScreenshots, $"Attach at most {MaxScreenshots} screenshots.");
         }
 
         var report = new ProblemReportModel(
@@ -90,7 +90,7 @@ internal sealed class ReportProblemCommandHandler(
             // The text is not lost: it is in the log with the exception, and the person is told to
             // try again rather than shown a stack trace.
             logger.LogError(ex, "Problem report from {UserKey} could not be delivered. Title: {Title}", reporterKey, report.Title);
-            return ServiceResult<ProblemReportReceiptDto>.Failure(ResultType.InternalServerError, NotificationsErrors.ReportNotDelivered, "The report could not be delivered. Try again in a minute.");
+            return ServiceResult.InternalServerError(NotificationsErrors.ReportNotDelivered, "The report could not be delivered. Try again in a minute.");
         }
 
         activityLogger.LogAudit(
@@ -98,7 +98,7 @@ internal sealed class ReportProblemCommandHandler(
             actorUserId: reporterKey,
             reason: receipt.IssueUrl ?? "logged");
 
-        return new ServiceResult<ProblemReportReceiptDto>(ResultType.Success, receipt);
+        return receipt;
     }
 
     /// <summary>The first line of the description when no title was typed, cut to fit.</summary>

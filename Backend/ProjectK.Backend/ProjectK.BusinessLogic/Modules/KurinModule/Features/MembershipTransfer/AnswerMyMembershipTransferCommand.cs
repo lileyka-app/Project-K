@@ -27,13 +27,13 @@ internal sealed class AnswerMyMembershipTransferCommandHandler(
         var asked = await unitOfWork.MembershipTransfers.GetAsync(request.MembershipRequestKey, cancellationToken);
         if (me is null || asked is null || asked.FromKurinKey is not null || asked.MemberKey != me.MemberKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.RequestNotFound, "No such invitation for you.");
+            return ServiceResult.NotFound(KurinErrors.RequestNotFound, "No such invitation for you.");
         }
 
         var now = time.GetUtcNow().UtcDateTime;
         if (!asked.IsOpen(now))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.RequestClosed, "The invitation was already answered, withdrawn or has lapsed.");
+            return ServiceResult.Conflict(KurinErrors.RequestClosed, "The invitation was already answered, withdrawn or has lapsed.");
         }
 
         if (request.Accept)
@@ -44,7 +44,7 @@ internal sealed class AnswerMyMembershipTransferCommandHandler(
             {
                 asked.Lapse(now);
                 await unitOfWork.SaveChangesAsync(cancellationToken);
-                return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.PersonStillYouth, "You are still in УПЮ; a senior kurin does not take you yet.");
+                return ServiceResult.Conflict(KurinErrors.PersonStillYouth, "You are still in УПЮ; a senior kurin does not take you yet.");
             }
 
             // An invitation only adds a kurin; one into a second senior kurin lapses.
@@ -52,7 +52,7 @@ internal sealed class AnswerMyMembershipTransferCommandHandler(
             {
                 asked.Lapse(now);
                 await unitOfWork.SaveChangesAsync(cancellationToken);
-                return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.SecondSeniorKurin, "You already stand in a senior kurin; only a transfer takes you to another.");
+                return ServiceResult.Conflict(KurinErrors.SecondSeniorKurin, "You already stand in a senior kurin; only a transfer takes you to another.");
             }
 
             asked.Close(MembershipTransferStatus.Approved, now, currentUser.UserId);
@@ -77,7 +77,7 @@ internal sealed class AnswerMyMembershipTransferCommandHandler(
         }
         catch (StaleRowException)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.RequestClosed, "The invitation was already answered, withdrawn or has lapsed.");
+            return ServiceResult.Conflict(KurinErrors.RequestClosed, "The invitation was already answered, withdrawn or has lapsed.");
         }
 
         if (request.Accept && me.UserKey is { } account)
@@ -85,6 +85,6 @@ internal sealed class AnswerMyMembershipTransferCommandHandler(
             accessChanges.MarkUser(account);
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

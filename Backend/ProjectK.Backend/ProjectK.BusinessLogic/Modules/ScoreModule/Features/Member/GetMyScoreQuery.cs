@@ -26,7 +26,7 @@ internal sealed class GetMyScoreQueryHandler(
         var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
-            return ScoreErrors.NoMember<IReadOnlyList<MyScoreDto>>();
+            return ScoreErrors.NoMember();
         }
 
         var rows = new List<MyScoreDto>();
@@ -64,6 +64,6 @@ internal sealed class GetMyScoreQueryHandler(
             });
         }
 
-        return new ServiceResult<IReadOnlyList<MyScoreDto>>(ResultType.Success, rows);
+        return rows;
     }
 }

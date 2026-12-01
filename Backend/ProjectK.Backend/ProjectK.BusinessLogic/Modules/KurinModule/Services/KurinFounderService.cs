@@ -31,9 +31,7 @@ internal interface IKurinFounderService
     /// </summary>
     Task JoinFoundedKurinAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Seats the person as the kurin's Зв'язковий from today. The office sync grants the role.
-    /// </summary>
+    /// <summary>Seats the person as the kurin's Зв'язковий from today. The office sync grants the role.</summary>
     Task SeatFounderAsync(Guid memberKey, Guid kurinKey, CancellationToken cancellationToken = default);
 }
 

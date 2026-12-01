@@ -43,7 +43,7 @@ internal sealed class ExportMyLifePdfQueryHandler(
     {
         if (await owner.MemberKeyAsync(cancellationToken) is not { } memberKey)
         {
-            return ServiceResult<LifeStoryPdfModel>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
+            return ServiceResult.Forbidden(MemberErrors.NoOwnCard, "No person stands behind this account.");
         }
 
         var dossier = await sender.Send(new GetMemberDossierQuery(memberKey, Folders), cancellationToken);
@@ -87,7 +87,7 @@ internal sealed class ExportMyLifePdfQueryHandler(
         var story = new LifeStoryDataModel(fullName, now.UtcDateTime, sections.Where(s => s.Rows.Count > 0).ToList());
 
         var bytes = renderer.Render(story, request.TimeZone);
-        return new ServiceResult<LifeStoryPdfModel>(ResultType.Success, new LifeStoryPdfModel(bytes, $"zhyttiepys-{now:yyyyMMdd}.pdf"));
+        return new LifeStoryPdfModel(bytes, $"zhyttiepys-{now:yyyyMMdd}.pdf");
     }
 
     /// <summary>Each kurin's own names for its roles, for the kurins the person held one in.</summary>
@@ -242,10 +242,10 @@ internal sealed class GetMyLifeEntriesQueryHandler(
     {
         if (await owner.MemberKeyAsync(cancellationToken) is not { } memberKey)
         {
-            return ServiceResult<IReadOnlyList<MemberLifeEntryDto>>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
+            return ServiceResult.Forbidden(MemberErrors.NoOwnCard, "No person stands behind this account.");
         }
 
         var entries = await unitOfWork.MemberLifeEntries.GetForMemberAsync(memberKey, cancellationToken);
-        return new ServiceResult<IReadOnlyList<MemberLifeEntryDto>>(ResultType.Success, entries.Select(LifeMapping.ToDto).ToList());
+        return entries.Select(LifeMapping.ToDto).ToList();
     }
 }

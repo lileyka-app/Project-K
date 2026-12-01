@@ -16,19 +16,19 @@ internal sealed class CancelMembershipTransferCommandHandler(
     {
         if (currentUser.KurinKey != request.KurinKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
+            return ServiceResult.Forbidden(KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
         }
 
         var asked = await unitOfWork.MembershipTransfers.GetAsync(request.MembershipRequestKey, cancellationToken);
         if (asked is null || asked.ToKurinKey != request.KurinKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.RequestNotFound, "No such request from this kurin.");
+            return ServiceResult.NotFound(KurinErrors.RequestNotFound, "No such request from this kurin.");
         }
 
         var now = time.GetUtcNow().UtcDateTime;
         if (!asked.IsOpen(now))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
+            return ServiceResult.Conflict(KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
         }
 
         asked.Close(MembershipTransferStatus.Cancelled, now, currentUser.UserId);
@@ -38,9 +38,9 @@ internal sealed class CancelMembershipTransferCommandHandler(
         }
         catch (StaleRowException)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
+            return ServiceResult.Conflict(KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

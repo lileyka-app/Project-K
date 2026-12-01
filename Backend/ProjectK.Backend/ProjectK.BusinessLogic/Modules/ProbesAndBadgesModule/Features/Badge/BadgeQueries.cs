@@ -33,7 +33,7 @@ internal sealed class GetBadgeProgressesQueryHandler : IRequestHandler<GetBadgeP
     {
         if (!await _members.ExistsAsync(request.MemberKey, cancellationToken))
         {
-            return ServiceResult<IEnumerable<BadgeProgressDto>>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
         }
 
         var progresses = (await _unitOfWork.BadgeProgresses.GetByMemberKeyAsync(request.MemberKey, cancellationToken)).ToList();
@@ -44,7 +44,7 @@ internal sealed class GetBadgeProgressesQueryHandler : IRequestHandler<GetBadgeP
             .Select(x => BadgeMapping.ToDto(x, journal[x.BadgeProgressKey]))
             .ToList();
 
-        return new ServiceResult<IEnumerable<BadgeProgressDto>>(ResultType.Success, response);
+        return response;
     }
 }
 
@@ -80,8 +80,7 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
         var reach = await _identity.GetCapabilityScopeAsync(KurinCapability.ReviewBadge, cancellationToken);
         if (reach == CapabilityScope.None)
         {
-            return ServiceResult<IEnumerable<BadgeProgressDto>>.Failure(
-                ResultType.Forbidden,
+            return ServiceResult.Forbidden(
                 ProbesAndBadgesErrors.BadgeReviewNotAllowed,
                 "The kurin's policy does not let you review badges.");
         }
@@ -91,7 +90,7 @@ internal sealed class GetBadgeReviewQueueQueryHandler : IRequestHandler<GetBadge
         {
             if (_currentUserContext.UserId == null)
             {
-                return ServiceResult<IEnumerable<BadgeProgressDto>>.Failure(ResultType.Unauthorized, ProbesAndBadgesErrors.Unauthorized, "No one is signed in.");
+                return ServiceResult.Unauthorized(ProbesAndBadgesErrors.Unauthorized, "No one is signed in.");
             }
             allowedGroupKeys = await _identity.GetLedGroupKeysAsync(_currentUserContext.UserId.Value, request.KurinKey, cancellationToken);
         }

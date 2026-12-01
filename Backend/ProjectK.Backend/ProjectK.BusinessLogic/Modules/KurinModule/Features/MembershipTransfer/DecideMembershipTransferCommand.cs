@@ -28,25 +28,25 @@ internal sealed class DecideMembershipTransferCommandHandler(
     {
         if (currentUser.KurinKey != request.KurinKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
+            return ServiceResult.Forbidden(KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
         }
 
         var asked = await unitOfWork.MembershipTransfers.GetAsync(request.MembershipRequestKey, cancellationToken);
         if (asked is null || asked.FromKurinKey != request.KurinKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.RequestNotFound, "No such request to this kurin.");
+            return ServiceResult.NotFound(KurinErrors.RequestNotFound, "No such request to this kurin.");
         }
 
         var now = time.GetUtcNow().UtcDateTime;
         if (!asked.IsOpen(now))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
+            return ServiceResult.Conflict(KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
         }
 
         var person = await members.FindAsync(asked.MemberKey, cancellationToken);
         if (person is null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(KurinErrors.MemberNotFound, "No such member.");
         }
 
         if (request.Approve)
@@ -58,7 +58,7 @@ internal sealed class DecideMembershipTransferCommandHandler(
             {
                 asked.Lapse(now);
                 await unitOfWork.SaveChangesAsync(cancellationToken);
-                return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.MemberNotHere, "They no longer stand in this kurin.");
+                return ServiceResult.Conflict(KurinErrors.MemberNotHere, "They no longer stand in this kurin.");
             }
 
             // A senior kurin takes nobody still in УПЮ — asked before that rule, or a ступінь withdrawn since.
@@ -67,7 +67,7 @@ internal sealed class DecideMembershipTransferCommandHandler(
             {
                 asked.Lapse(now);
                 await unitOfWork.SaveChangesAsync(cancellationToken);
-                return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.PersonStillYouth, "The person is still in УПЮ; a senior kurin does not take them.");
+                return ServiceResult.Conflict(KurinErrors.PersonStillYouth, "The person is still in УПЮ; a senior kurin does not take them.");
             }
 
             // Asked before the one-senior-kurin rule, or into a senior kurin while they moved to another.
@@ -75,14 +75,13 @@ internal sealed class DecideMembershipTransferCommandHandler(
             {
                 asked.Lapse(now);
                 await unitOfWork.SaveChangesAsync(cancellationToken);
-                return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.SecondSeniorKurin, "They already stand in a senior kurin; only a transfer takes them.");
+                return ServiceResult.Conflict(KurinErrors.SecondSeniorKurin, "They already stand in a senior kurin; only a transfer takes them.");
             }
 
             if (asked.Kind == MembershipTransferKind.Move
                 && await moves.OwedToLeaveAsync(asked.MemberKey, request.KurinKey, cancellationToken) > 0)
             {
-                return ServiceResult<Unit>.Failure(
-                    ResultType.Conflict,
+                return ServiceResult.Conflict(
                     KurinErrors.MemberOwesDues,
                     "They owe this kurin dues; «перевести» waits until they are paid in full.");
             }
@@ -117,7 +116,7 @@ internal sealed class DecideMembershipTransferCommandHandler(
         }
         catch (StaleRowException)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
+            return ServiceResult.Conflict(KurinErrors.RequestClosed, "The request was already answered, withdrawn or has lapsed.");
         }
 
         if (request.Approve && person.UserKey is { } userKey)
@@ -125,6 +124,6 @@ internal sealed class DecideMembershipTransferCommandHandler(
             accessChanges.MarkUser(userKey);
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

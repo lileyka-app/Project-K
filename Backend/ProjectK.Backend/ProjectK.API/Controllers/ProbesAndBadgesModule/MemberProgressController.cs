@@ -12,9 +12,7 @@ namespace ProjectK.API.Controllers.ProbesAndBadgesModule;
 [Route("api/member/{memberKey:guid}")]
 public class MemberProgressController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Returns the member's progress on every badge they have started.
-    /// </summary>
+    /// <summary>Returns the member's progress on every badge they have started.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("badges/progress")]
     [ResourceAuthorize(ResourceType.BadgeProgress, ResourceAction.Read, "route:memberKey", ResourceType.Member)]
@@ -26,9 +24,7 @@ public class MemberProgressController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Submits a badge for review.
-    /// </summary>
+    /// <summary>Submits a badge for review.</summary>
     /// <remarks>
     /// Members submit their own; submitting for somebody else needs rights over that member.
     /// </remarks>
@@ -45,9 +41,7 @@ public class MemberProgressController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Accepts or refuses a submitted badge.
-    /// </summary>
+    /// <summary>Accepts or refuses a submitted badge.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("badges/{badgeId}/review")]
     [ResourceAuthorize(ResourceType.BadgeProgress, ResourceAction.Update, "route:memberKey", ResourceType.Member)]
@@ -61,9 +55,7 @@ public class MemberProgressController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns the probes the member walks, in order.
-    /// </summary>
+    /// <summary>Returns the probes the member walks, in order.</summary>
     /// <remarks>
     /// The edition their гурток chose, unless a closed probe past the first holds them to another;
     /// a probe they started elsewhere keeps a place their edition lacks.
@@ -78,9 +70,7 @@ public class MemberProgressController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns the member's progress through one probe, point by point.
-    /// </summary>
+    /// <summary>Returns the member's progress through one probe, point by point.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("probes/{probeId}/progress")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, "route:memberKey", ResourceType.Member)]
@@ -93,9 +83,7 @@ public class MemberProgressController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Moves a probe between statuses.
-    /// </summary>
+    /// <summary>Moves a probe between statuses.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("probes/{probeId}/progress/status")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Update, "route:memberKey", ResourceType.Member)]
@@ -112,9 +100,7 @@ public class MemberProgressController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Signs off one point of a probe.
-    /// </summary>
+    /// <summary>Signs off one point of a probe.</summary>
     /// <remarks>
     /// The signature records who signed and when, which is what the member's book is built from.
     /// </remarks>
@@ -134,9 +120,7 @@ public class MemberProgressController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Withdraws a signature from one point of a probe.
-    /// </summary>
+    /// <summary>Withdraws a signature from one point of a probe.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("probes/{probeId}/points/{pointId}/unsign")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Delete, "route:memberKey", ResourceType.Member)]

@@ -24,13 +24,13 @@ internal sealed class AssignMentorCommandHandler(
         var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
         if (group == null)
         {
-            return ServiceResult<Guid>.Failure(ResultType.NotFound, KurinErrors.GroupNotFound, "Group not found.");
+            return ServiceResult.NotFound(KurinErrors.GroupNotFound, "Group not found.");
         }
 
         var mentorMember = await members.FindByAccountAsync(request.MentorUserKey, cancellationToken);
         if (mentorMember == null)
         {
-            return ServiceResult<Guid>.Failure(ResultType.NotFound, KurinErrors.MentorNotFound, "Mentor member profile not found.");
+            return ServiceResult.NotFound(KurinErrors.MentorNotFound, "Mentor member profile not found.");
         }
 
         // A person can belong to several kurins, and the summary above names only the newest one.
@@ -38,7 +38,7 @@ internal sealed class AssignMentorCommandHandler(
         var belongsHere = await unitOfWork.Memberships.GetActiveAsync(mentorMember.MemberKey, group.KurinKey, cancellationToken);
         if (belongsHere is null)
         {
-            return ServiceResult<Guid>.Failure(ResultType.Forbidden, KurinErrors.MentorFromAnotherKurin, "Mentor must belong to the same Kurin as the Group.");
+            return ServiceResult.Forbidden(KurinErrors.MentorFromAnotherKurin, "Mentor must belong to the same Kurin as the Group.");
         }
 
         var existingAssignment = await unitOfWork.MentorAssignments.GetSpecificAssignmentAsync(request.MentorUserKey, request.GroupKey, cancellationToken);
@@ -46,8 +46,7 @@ internal sealed class AssignMentorCommandHandler(
         {
             // The existing key used to ride along as Data, but it landed in CreatedAtActionName and the
             // client never read it; the message is what the caller needs.
-            return ServiceResult<Guid>.Failure(
-                ResultType.Conflict,
+            return ServiceResult.Conflict(
                 KurinErrors.MentorAlreadyAssigned,
                 "Mentor is already assigned to this group.");
         }
@@ -78,6 +77,6 @@ internal sealed class AssignMentorCommandHandler(
         cache.Invalidate(BackendCacheRules.MentorScopeReads);
         accessChanges.MarkUser(request.MentorUserKey);
 
-        return new ServiceResult<Guid>(ResultType.Success, assignment.MentorAssignmentKey);
+        return assignment.MentorAssignmentKey;
     }
 }

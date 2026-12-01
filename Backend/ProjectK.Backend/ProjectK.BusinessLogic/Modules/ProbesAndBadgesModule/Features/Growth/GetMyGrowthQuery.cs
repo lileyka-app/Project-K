@@ -30,13 +30,13 @@ internal sealed class GetMyGrowthQueryHandler(
         var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
-            return ProbesAndBadgesErrors.NoMember<MyGrowthDto>();
+            return ProbesAndBadgesErrors.NoMember();
         }
 
         var isAdult = me.IsAdultOn(DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime));
         if (!me.HasYouthProgram)
         {
-            return new ServiceResult<MyGrowthDto>(ResultType.Success, new MyGrowthDto
+            return new MyGrowthDto
             {
                 MemberKey = me.Person.MemberKey,
                 HasYouthProgram = false,
@@ -44,13 +44,13 @@ internal sealed class GetMyGrowthQueryHandler(
                 IsAdult = isAdult,
                 Probe = null,
                 Badges = new MyBadgesDto { OnReview = [], InWork = [], Confirmed = [], ConfirmedCount = 0 }
-            });
+            };
         }
 
         var memberKey = me.Person.MemberKey;
         var progress = await _progress.GetForMemberAsync(memberKey, cancellationToken);
 
-        return new ServiceResult<MyGrowthDto>(ResultType.Success, new MyGrowthDto
+        return new MyGrowthDto
         {
             MemberKey = memberKey,
             HasYouthProgram = true,
@@ -58,7 +58,7 @@ internal sealed class GetMyGrowthQueryHandler(
             IsAdult = isAdult,
             Probe = await ProbeAsync(memberKey, progress.Probes, cancellationToken),
             Badges = Badges(progress.Badges)
-        });
+        };
     }
 
     /// <summary>The проба to show, with how far it has come and what is next in it.</summary>

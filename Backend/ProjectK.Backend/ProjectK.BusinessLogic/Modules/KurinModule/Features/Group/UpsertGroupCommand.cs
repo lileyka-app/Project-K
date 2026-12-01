@@ -39,7 +39,7 @@ internal sealed class UpsertGroupCommandHandler(
         var description = TextRules.TrimOrNull(request.Description);
         if (description?.Length > 1000)
         {
-            return ServiceResult<GroupDto>.Failure(ResultType.BadRequest, KurinErrors.DescriptionTooLong, "Description must be 1000 characters or fewer.");
+            return ServiceResult.BadRequest(KurinErrors.DescriptionTooLong, "Description must be 1000 characters or fewer.");
         }
 
         var existing = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
@@ -56,7 +56,7 @@ internal sealed class UpsertGroupCommandHandler(
             // A senior kurin has no гуртки at all: its people are told apart by tags.
             if (KurinUladRules.IsSenior(kurin.Branch))
             {
-                return ServiceResult<GroupDto>.Failure(ResultType.BadRequest, KurinErrors.NoGroupsInSeniorKurin, "A УСП or УПС kurin has no гуртки.");
+                return ServiceResult.BadRequest(KurinErrors.NoGroupsInSeniorKurin, "A УСП or УПС kurin has no гуртки.");
             }
 
             // Create new Group
@@ -75,7 +75,7 @@ internal sealed class UpsertGroupCommandHandler(
 
         if (changes <= 0)
         {
-            return ServiceResult<GroupDto>.Failure(ResultType.InternalServerError, KurinErrors.GroupSaveFailed, "The group was not saved.");
+            return ServiceResult.InternalServerError(KurinErrors.GroupSaveFailed, "The group was not saved.");
         }
 
         var response = existing.ToDto(links);

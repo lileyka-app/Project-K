@@ -47,7 +47,7 @@ internal sealed class GetAgendaArchiveQueryHandler(
         var policy = await memberships.GetTaskArchivePolicyAsync(request.KurinKey, cancellationToken);
         if (policy is null)
         {
-            return ServiceResult<AgendaArchivePageDto>.Failure(ResultType.NotFound, AgendaErrors.KurinNotFound, "Kurin was not found.");
+            return ServiceResult.NotFound(AgendaErrors.KurinNotFound, "Kurin was not found.");
         }
 
         var viewer = await access.BuildViewerAsync(request.KurinKey, cancellationToken);
@@ -64,12 +64,12 @@ internal sealed class GetAgendaArchiveQueryHandler(
             .Where(response => AgendaSearchRules.Matches(response, request.Search))
             .ToList();
 
-        return new ServiceResult<AgendaArchivePageDto>(ResultType.Success, new AgendaArchivePageDto
+        return new AgendaArchivePageDto
         {
             Total = matching.Count,
             Items = matching.Skip(PagingRules.Skip(request.Skip)).Take(PagingRules.Take(request.Take, AgendaBoardPagingRules.MaxTake)).ToList(),
             Policy = new AgendaArchivePolicyDto { AutoArchiveAfterDays = policy.AutoArchiveAfterDays, PurgeAfterDays = policy.PurgeAfterDays }
-        });
+        };
     }
 }
 
@@ -161,7 +161,7 @@ internal sealed class GetAgendaBoardQueryHandler(
             });
         }
 
-        return new ServiceResult<AgendaBoardDto>(ResultType.Success, new AgendaBoardDto { Columns = columns, Targets = targets });
+        return new AgendaBoardDto { Columns = columns, Targets = targets };
     }
 
     private static IEnumerable<AgendaItemDto> Sort(IEnumerable<AgendaItemDto> rows, AgendaBoardSort sort) => sort switch
@@ -184,6 +184,6 @@ internal sealed class GetAgendaCategoriesQueryHandler(IUnitOfWork uow)
     {
         var categories = await uow.AgendaCategories.GetForKurinAsync(request.KurinKey, request.IncludeArchived, cancellationToken);
         var responses = categories.Select(category => category.ToDto()).ToList();
-        return new ServiceResult<IEnumerable<AgendaCategoryDto>>(ResultType.Success, responses);
+        return responses;
     }
 }

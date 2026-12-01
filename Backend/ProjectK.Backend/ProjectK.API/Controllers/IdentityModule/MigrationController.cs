@@ -4,17 +4,13 @@ using ProjectK.Common.Dtos.IdentityModule;
 
 namespace ProjectK.API.Controllers.IdentityModule;
 
-/// <summary>
-/// Read-only reporting on data that predates the office-based role model. Admin only.
-/// </summary>
+/// <summary>Read-only reporting on data that predates the office-based role model. Admin only.</summary>
 [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
 [Route("api/auth/migration")]
 [ApiController]
 public class MigrationController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Reports what the legacy role migration would change, without changing anything.
-    /// </summary>
+    /// <summary>Reports what the legacy role migration would change, without changing anything.</summary>
     [HttpGet("preflight")]
     [ProducesResponseType(typeof(MigrationPreflightReportDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetPreflightReport()

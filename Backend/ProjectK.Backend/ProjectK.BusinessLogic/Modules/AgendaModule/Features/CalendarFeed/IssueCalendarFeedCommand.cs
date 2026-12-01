@@ -20,7 +20,7 @@ internal sealed class IssueCalendarFeedCommandHandler(
     {
         if (currentUser.UserId is not { } userKey)
         {
-            return AgendaErrors.SignInRequired<IssuedCalendarFeedDto>();
+            return AgendaErrors.SignInRequired();
         }
 
         var token = SecretRules.NewToken();
@@ -33,10 +33,10 @@ internal sealed class IssueCalendarFeedCommandHandler(
             reason: "Calendar subscription link issued; any earlier link revoked.");
 
         var feed = await feeds.GetLatestForUserAsync(userKey, cancellationToken);
-        return new ServiceResult<IssuedCalendarFeedDto>(ResultType.Success, new IssuedCalendarFeedDto
+        return new IssuedCalendarFeedDto
         {
             Token = token,
             Status = CalendarFeedMapping.ToDto(feed)
-        });
+        };
     }
 }

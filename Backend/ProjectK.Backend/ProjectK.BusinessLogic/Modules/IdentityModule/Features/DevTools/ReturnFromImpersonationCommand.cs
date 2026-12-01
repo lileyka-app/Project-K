@@ -25,13 +25,13 @@ internal sealed class ReturnFromImpersonationCommandHandler(
         var adminKey = string.IsNullOrWhiteSpace(request.Ticket) ? null : jwtService.ReadDevReturnTicket(request.Ticket);
         if (adminKey is null)
         {
-            return ServiceResult<LoginUserDto>.Failure(ResultType.Unauthorized, IdentityErrors.InvalidTicket, "The return ticket is missing, expired or not one.");
+            return ServiceResult.Unauthorized(IdentityErrors.InvalidTicket, "The return ticket is missing, expired or not one.");
         }
 
         var admin = await userManager.FindByIdAsync(adminKey.Value.ToString());
         if (admin is null || !await userManager.IsInRoleAsync(admin, SystemRoleRules.Admin))
         {
-            return ServiceResult<LoginUserDto>.Failure(ResultType.Forbidden, IdentityErrors.NotAnAdministrator, "The ticket does not belong to an administrator.");
+            return ServiceResult.Forbidden(IdentityErrors.NotAnAdministrator, "The ticket does not belong to an administrator.");
         }
 
         foreach (var token in request.RefreshTokens.Distinct(StringComparer.Ordinal))
@@ -46,6 +46,6 @@ internal sealed class ReturnFromImpersonationCommandHandler(
             actorUserId: admin.Id,
             reason: "Dev role switcher: back to the administrator.");
 
-        return new ServiceResult<LoginUserDto>(ResultType.Success, login);
+        return login;
     }
 }

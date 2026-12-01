@@ -44,33 +44,33 @@ internal sealed class CorrectArchivedOfficeCommandHandler(
     {
         if (await archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
         }
 
         var office = await unitOfWork.Archive.FindOfficeAsync(request.KurinKey, request.HistoryKey, cancellationToken);
         if (office is null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such holding in this kurin.");
+            return ServiceResult.NotFound(KurinErrors.ArchiveRecordNotFound, "No such holding in this kurin.");
         }
 
         if (office.EndDate is null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.ArchiveRecordCurrent, "A current holding is changed on the провід.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveRecordCurrent, "A current holding is changed on the провід.");
         }
 
         if (reach.IsOwn(office.MemberKey))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOwnRecord, "Nobody corrects their own record.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOwnRecord, "Nobody corrects their own record.");
         }
 
         if (!reach.Reaches([office.GroupKey]))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The holding is outside your гуртки.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "The holding is outside your гуртки.");
         }
 
         if (!LeadershipOfficeRules.Grouping[office.Type].Contains(request.Role))
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, KurinErrors.ArchiveInvalidRole, "The role does not belong to this провід.");
+            return ServiceResult.BadRequest(KurinErrors.ArchiveInvalidRole, "The role does not belong to this провід.");
         }
 
         var kurinNames = await unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken);
@@ -80,7 +80,7 @@ internal sealed class CorrectArchivedOfficeCommandHandler(
             ("endDate", office.EndDate, request.EndDate));
         if (changes.Count == 0)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         await unitOfWork.Archive.CorrectOfficeAsync(office.HistoryKey, request.Role, request.StartDate, request.EndDate, cancellationToken);
@@ -97,6 +97,6 @@ internal sealed class CorrectArchivedOfficeCommandHandler(
             cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

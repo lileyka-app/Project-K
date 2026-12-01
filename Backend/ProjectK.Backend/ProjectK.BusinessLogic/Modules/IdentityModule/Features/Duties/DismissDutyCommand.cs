@@ -31,7 +31,7 @@ internal sealed class DismissDutyCommandHandler(
     {
         if (currentUser.UserId is not { } userKey || userKey == Guid.Empty)
         {
-            return IdentityErrors.SignInRequired<Unit>();
+            return IdentityErrors.SignInRequired();
         }
 
         var now = time.GetUtcNow().UtcDateTime;
@@ -62,6 +62,6 @@ internal sealed class DismissDutyCommandHandler(
             // The same duty hidden twice at once, from two tabs: one row stands, which is all that was asked.
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

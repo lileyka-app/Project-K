@@ -13,9 +13,7 @@ namespace ProjectK.API.Controllers.ProbesAndBadgesModule;
 [ApiController]
 public class BadgesCatalogController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Returns the catalogue's categories and levels, for building filters.
-    /// </summary>
+    /// <summary>Returns the catalogue's categories and levels, for building filters.</summary>
     [HttpGet("meta")]
     [ProducesResponseType(typeof(BadgesMetadataDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMetadata()
@@ -24,9 +22,7 @@ public class BadgesCatalogController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Lists badge definitions.
-    /// </summary>
+    /// <summary>Lists badge definitions.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<BadgeDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll([FromQuery] int take = GetBadgesQuery.DefaultPage)
@@ -35,9 +31,7 @@ public class BadgesCatalogController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns one badge definition.
-    /// </summary>
+    /// <summary>Returns one badge definition.</summary>
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(BadgeDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

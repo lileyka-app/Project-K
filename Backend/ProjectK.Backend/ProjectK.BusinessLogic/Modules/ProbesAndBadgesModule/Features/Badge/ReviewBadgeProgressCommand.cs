@@ -64,7 +64,7 @@ internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<Review
     {
         if (string.IsNullOrWhiteSpace(request.BadgeId))
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.BadgeIdRequired, "A badge id is required.");
+            return ServiceResult.BadRequest(ProbesAndBadgesErrors.BadgeIdRequired, "A badge id is required.");
         }
 
         var progress = await _unitOfWork.BadgeProgresses
@@ -72,7 +72,7 @@ internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<Review
 
         if (progress is null)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.BadgeProgressNotFound, "The member has not started this badge.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.BadgeProgressNotFound, "The member has not started this badge.");
         }
 
         var fromStatus = progress.Status;
@@ -83,7 +83,7 @@ internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<Review
         var canRemoveConfirmed = fromStatus == BadgeProgressStatus.Confirmed && !approved;
         if (!canReviewSubmitted && !canRemoveConfirmed)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.Conflict, ProbesAndBadgesErrors.BadgeNotReviewable, "The badge is neither submitted nor confirmed.");
+            return ServiceResult.Conflict(ProbesAndBadgesErrors.BadgeNotReviewable, "The badge is neither submitted nor confirmed.");
         }
 
         var now = DateTime.UtcNow;
@@ -113,13 +113,13 @@ internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<Review
         var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.InternalServerError, ProbesAndBadgesErrors.NotSaved, "The review was not saved.");
+            return ServiceResult.InternalServerError(ProbesAndBadgesErrors.NotSaved, "The review was not saved.");
         }
 
         await NotifyMemberOwnerAsync(progress, approved, canRemoveConfirmed, cancellationToken);
 
         var journal = await _journal.GetForSubjectsAsync([progress.BadgeProgressKey], cancellationToken);
-        return new ServiceResult<BadgeProgressDto>(ResultType.Success, BadgeMapping.ToDto(progress, journal));
+        return BadgeMapping.ToDto(progress, journal);
     }
 
     private async Task NotifyMemberOwnerAsync(

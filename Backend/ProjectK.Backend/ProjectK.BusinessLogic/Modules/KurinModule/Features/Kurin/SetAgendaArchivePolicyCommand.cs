@@ -25,7 +25,7 @@ internal sealed class SetAgendaArchivePolicyCommandHandler(
     {
         if (request.AutoArchiveAfterDays is < 1 or > 3650 || request.PurgeAfterDays is < 1 or > 3650)
         {
-            return ServiceResult<AgendaArchivePolicyDto>.Failure(ResultType.BadRequest, KurinErrors.AgendaArchivePolicyRange, "A period is between 1 and 3650 days, or empty to switch it off.");
+            return ServiceResult.BadRequest(KurinErrors.AgendaArchivePolicyRange, "A period is between 1 and 3650 days, or empty to switch it off.");
         }
 
         var kurin = await uow.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
@@ -49,7 +49,6 @@ internal sealed class SetAgendaArchivePolicyCommandHandler(
 
         await uow.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<AgendaArchivePolicyDto>(ResultType.Success,
-            new AgendaArchivePolicyDto { AutoArchiveAfterDays = kurin.TaskAutoArchiveAfterDays, PurgeAfterDays = kurin.TaskArchivePurgeAfterDays });
+        return new AgendaArchivePolicyDto { AutoArchiveAfterDays = kurin.TaskAutoArchiveAfterDays, PurgeAfterDays = kurin.TaskArchivePurgeAfterDays };
     }
 }

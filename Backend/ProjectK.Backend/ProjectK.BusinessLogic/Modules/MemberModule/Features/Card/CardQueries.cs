@@ -26,13 +26,12 @@ internal sealed class GetMyCardCheckCodeQueryHandler(
 
         if (!(await cards.AllowanceAsync(me.Person.MemberKey, cancellationToken)).MayShare)
         {
-            return ServiceResult<CardCodeDto>.Failure(
-                ResultType.Forbidden, MemberErrors.CardSharingNotAllowed, "This card may not be shared.");
+            return ServiceResult.Forbidden(MemberErrors.CardSharingNotAllowed, "This card may not be shared.");
         }
 
         var expires = time.GetUtcNow().UtcDateTime + MemberCardService.CheckLifetime;
         var url = cards.SiteUrl(MemberCardService.CheckPath + signer.Sign(me.Person.MemberKey, expires));
-        return new ServiceResult<CardCodeDto>(ResultType.Success, new CardCodeDto(url, qrCodes.ToPngDataUrl(url), expires));
+        return new CardCodeDto(url, qrCodes.ToPngDataUrl(url), expires);
     }
 }
 
@@ -82,11 +81,11 @@ internal sealed class GetMyTransferCodeQueryHandler(
 
         if (await members.GetPublicIdAsync(me.Person.MemberKey, cancellationToken) is not { } publicId)
         {
-            return ServiceResult<CardCodeDto>.Failure(ResultType.NotFound, MemberErrors.PublicIdNotFound, "The member record has no public id.");
+            return ServiceResult.NotFound(MemberErrors.PublicIdNotFound, "The member record has no public id.");
         }
 
         var url = cards.SiteUrl(TransferPath + publicId);
-        return new ServiceResult<CardCodeDto>(ResultType.Success, new CardCodeDto(url, qrCodes.ToPngDataUrl(url), null));
+        return new CardCodeDto(url, qrCodes.ToPngDataUrl(url), null);
     }
 }
 

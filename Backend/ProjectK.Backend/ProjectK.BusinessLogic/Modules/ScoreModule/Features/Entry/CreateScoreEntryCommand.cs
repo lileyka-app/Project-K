@@ -65,7 +65,7 @@ internal sealed class CreateScoreEntryCommandHandler(
         }
         catch (DuplicateRowException)
         {
-            return ScoreEntryRules.GivenMeanwhile<Guid>();
+            return ScoreEntryRules.GivenMeanwhile();
         }
 
         return new ServiceResult<Guid>(ResultType.Created, entry.ScoreEntryKey);

@@ -47,7 +47,7 @@ internal sealed class GetMemberDuesQueryHandler(
             .ToList();
         if (memberships.Count == 0)
         {
-            return new ServiceResult<MemberDuesDto>(ResultType.Success, NoAccount(kurinKey, krai, current, elsewhere));
+            return NoAccount(kurinKey, krai, current, elsewhere);
         }
 
         var ledger = await reads.OpenAsync(kurinKey, cancellationToken);
@@ -59,7 +59,7 @@ internal sealed class GetMemberDuesQueryHandler(
         var accounts = ledger.Accounts().Where(a => mine.Contains(a.MembershipKey)).ToList();
         if (accounts.Count == 0)
         {
-            return new ServiceResult<MemberDuesDto>(ResultType.Success, NoAccount(kurinKey, krai, current, elsewhere));
+            return NoAccount(kurinKey, krai, current, elsewhere);
         }
 
         var standing = memberships.FirstOrDefault(m => m.IsCurrent);
@@ -75,7 +75,7 @@ internal sealed class GetMemberDuesQueryHandler(
         var canOpenGroup = currentGroup is { } groupKey
             && (await resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Read, groupKey, cancellationToken)).IsAllowed;
 
-        return new ServiceResult<MemberDuesDto>(ResultType.Success, new MemberDuesDto
+        return new MemberDuesDto
         {
             HasAccount = true,
             KurinKey = kurinKey,
@@ -119,7 +119,7 @@ internal sealed class GetMemberDuesQueryHandler(
                 .Select(names.ToDto)
                 .ToList(),
             Elsewhere = elsewhere
-        });
+        };
     }
 
     /// <summary>
@@ -218,7 +218,7 @@ internal sealed class GetMyDuesQueryHandler(
         var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
-            return DuesErrors.NoMember<IReadOnlyList<MyDuesDto>>();
+            return DuesErrors.NoMember();
         }
 
         var rows = new List<MyDuesDto>();
@@ -255,6 +255,6 @@ internal sealed class GetMyDuesQueryHandler(
             });
         }
 
-        return new ServiceResult<IReadOnlyList<MyDuesDto>>(ResultType.Success, rows);
+        return rows;
     }
 }

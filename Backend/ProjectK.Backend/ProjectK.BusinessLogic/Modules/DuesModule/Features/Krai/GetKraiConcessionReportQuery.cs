@@ -28,14 +28,14 @@ internal sealed class GetKraiConcessionReportQueryHandler(
     {
         if ((request.Year is null) != (request.Number is null) || request.Number is < 1 or > 4 || request.Year is < 2000 or > 2100)
         {
-            return ServiceResult<KraiConcessionReportDto>.Failure(ResultType.BadRequest, DuesErrors.InvalidQuarter, "The quarter is not valid.");
+            return ServiceResult.BadRequest(DuesErrors.InvalidQuarter, "The quarter is not valid.");
         }
 
         var code = request.KraiCode.Trim().ToLowerInvariant();
         var profile = await profiles.GetForKraiAsync(code, cancellationToken);
         if (profile is null)
         {
-            return ServiceResult<KraiConcessionReportDto>.Failure(ResultType.NotFound, DuesErrors.KraiNotFound, "Krai not found.");
+            return ServiceResult.NotFound(DuesErrors.KraiNotFound, "Krai not found.");
         }
 
         var quarter = request is { Year: int year, Number: int number }
@@ -83,7 +83,7 @@ internal sealed class GetKraiConcessionReportQueryHandler(
             }
         }
 
-        return new ServiceResult<KraiConcessionReportDto>(ResultType.Success, new KraiConcessionReportDto
+        return new KraiConcessionReportDto
         {
             KraiCode = profile.KraiCode,
             KraiName = profile.KraiName,
@@ -95,7 +95,7 @@ internal sealed class GetKraiConcessionReportQueryHandler(
                 .OrderBy(r => r.Name, StringComparer.CurrentCulture)
                 .Select(r => r.ToDto())
                 .ToList()
-        });
+        };
     }
 
     private sealed class ReportRow(string key)

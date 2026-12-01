@@ -17,10 +17,10 @@ internal static class KraiNameRules
     }
 
     public static ServiceResult<KraiDto> Taken(string name) =>
-        ServiceResult<KraiDto>.Failure(ResultType.Conflict, KraiErrors.KraiNameTaken, $"A krai named '{name}' already exists.");
+        ServiceResult.Conflict(KraiErrors.KraiNameTaken, $"A krai named '{name}' already exists.");
 
     public static ServiceResult<KraiDto> Invalid() =>
-        ServiceResult<KraiDto>.Failure(ResultType.BadRequest, KraiErrors.InvalidKraiName, $"A krai name is 1 to {MaxLength} characters.");
+        ServiceResult.BadRequest(KraiErrors.InvalidKraiName, $"A krai name is 1 to {MaxLength} characters.");
 
     public static string? Clean(string? name)
     {

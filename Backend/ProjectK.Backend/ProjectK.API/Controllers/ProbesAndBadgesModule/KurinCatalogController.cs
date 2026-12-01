@@ -12,9 +12,7 @@ namespace ProjectK.API.Controllers.ProbesAndBadgesModule;
 [Route("api/kurin/{kurinKey:guid}/catalog")]
 public class KurinCatalogController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Lists the вмілості the kurin's members may start.
-    /// </summary>
+    /// <summary>Lists the вмілості the kurin's members may start.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("badges")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "route:kurinKey")]

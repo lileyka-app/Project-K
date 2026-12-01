@@ -31,8 +31,7 @@ internal sealed class SwitchSavedAccountCommandHandler(
         var target = live.LastOrDefault(session => session.UserKey == request.UserKey);
         if (target is null)
         {
-            return ServiceResult<SwitchedAccountModel>.Failure(
-                ResultType.NotFound,
+            return ServiceResult.NotFound(
                 IdentityErrors.AccountNotSaved,
                 "This browser holds no live session for that account.");
         }
@@ -40,14 +39,14 @@ internal sealed class SwitchSavedAccountCommandHandler(
         var user = await userManager.FindByIdAsync(target.UserKey.ToString());
         if (user is null || !user.CanSignIn())
         {
-            return IdentityErrors.SessionEnded<SwitchedAccountModel>();
+            return IdentityErrors.SessionEnded();
         }
 
         // Spent before a new one is issued, and only by the call that spent it — the same race the
         // refresh guards against.
         if (!await refreshTokens.RevokeAsync(target.Token, cancellationToken))
         {
-            return IdentityErrors.SessionEnded<SwitchedAccountModel>();
+            return IdentityErrors.SessionEnded();
         }
 
         var login = await loginResponses.CreateAsync(user, cancellationToken);
@@ -57,6 +56,6 @@ internal sealed class SwitchSavedAccountCommandHandler(
             user.Id,
             cancellationToken);
 
-        return new ServiceResult<SwitchedAccountModel>(ResultType.Success, new SwitchedAccountModel(login, saved));
+        return new SwitchedAccountModel(login, saved);
     }
 }

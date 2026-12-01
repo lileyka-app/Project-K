@@ -1,8 +1,6 @@
 namespace ProjectK.Infrastructure.Persistence.Interceptors;
 
-/// <summary>
-/// The save-time rules every <see cref="DbContexts.AppDbContext"/> carries, in the order they run.
-/// </summary>
+/// <summary>The save-time rules every <see cref="DbContexts.AppDbContext"/> carries, in the order they run.</summary>
 /// <remarks>
 /// Every place that builds the context's options calls this: the host, the design-time factory and
 /// the tests. A context built without it saves members with no public code and memberships with no

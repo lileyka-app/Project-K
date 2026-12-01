@@ -30,37 +30,37 @@ internal sealed class SetAgendaResponseCommandHandler(
         var userKey = currentUser.UserId;
         if (userKey is null)
         {
-            return ServiceResult<AgendaResponsesDto>.Failure(ResultType.Unauthorized, AgendaErrors.AgendaNoActor, "Current user could not be resolved.");
+            return ServiceResult.Unauthorized(AgendaErrors.AgendaNoActor, "Current user could not be resolved.");
         }
 
         var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
-            return AgendaErrors.NotFound<AgendaResponsesDto>();
+            return AgendaErrors.NotFound();
         }
 
         if (item.Kind != AgendaItemKind.Event)
         {
-            return ServiceResult<AgendaResponsesDto>.Failure(ResultType.BadRequest, AgendaErrors.AgendaNotEvent, "Only events accept RSVPs.");
+            return ServiceResult.BadRequest(AgendaErrors.AgendaNotEvent, "Only events accept RSVPs.");
         }
 
         // Bind to the caller's kurin scope: CanSeeWholeKurin is role-derived, so without this a manager of
         // one kurin could RSVP to another kurin's event by key.
         if (item.KurinKey != currentUser.KurinKey)
         {
-            return AgendaErrors.OtherKurin<AgendaResponsesDto>();
+            return AgendaErrors.OtherKurin();
         }
 
         var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
         if (!AgendaAccessService.IsVisibleTo(item, viewer))
         {
-            return ServiceResult<AgendaResponsesDto>.Failure(ResultType.Forbidden, AgendaErrors.AgendaNotVisible, "You cannot respond to this event.");
+            return ServiceResult.Forbidden(AgendaErrors.AgendaNotVisible, "You cannot respond to this event.");
         }
 
         var zone = await profiles.ForKurinAsync(item.KurinKey, cancellationToken);
         if (!AgendaRecurrenceRules.TryResolveKey(item, request.OccurrenceStartUtc, zone, out var occurrenceKey))
         {
-            return ServiceResult<AgendaResponsesDto>.Failure(ResultType.BadRequest, AgendaErrors.AgendaNotOccurrence, "The event has no occurrence starting at that time.");
+            return ServiceResult.BadRequest(AgendaErrors.AgendaNotOccurrence, "The event has no occurrence starting at that time.");
         }
 
         await rsvps.UpsertAsync(item.AgendaItemKey, userKey.Value, occurrenceKey, request.Status, DateTime.UtcNow, cancellationToken);
@@ -79,6 +79,6 @@ internal sealed class SetAgendaResponseCommandHandler(
         }
 
         var picture = AgendaResponseRules.Project(item.AgendaItemKey, occurrenceKey, responses, capacity, waitlistEnabled, names, userKey);
-        return new ServiceResult<AgendaResponsesDto>(ResultType.Success, picture);
+        return picture;
     }
 }

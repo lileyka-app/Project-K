@@ -22,7 +22,7 @@ internal sealed class EndArchiveDangerZoneCommandHandler(
     {
         if (currentUser.UserId is not { } userKey || archive.CloseZone(userKey, request.KurinKey) is not { } timedOut)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         var reason = timedOut ? "time" : request.Reason == ArchiveDangerZoneEnd.Left ? "left" : "manual";
@@ -31,6 +31,6 @@ internal sealed class EndArchiveDangerZoneCommandHandler(
             cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

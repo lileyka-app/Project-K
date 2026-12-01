@@ -19,7 +19,7 @@ internal sealed class RestoreKraiProfileRevisionCommandHandler(
         var source = await unitOfWork.Krais.GetProfileRevisionAsync(code, request.Revision, cancellationToken);
         if (source is null)
         {
-            return ServiceResult<KraiProfileEditorDto>.Failure(ResultType.NotFound, KraiErrors.RevisionNotFound, "Revision not found.");
+            return ServiceResult.NotFound(KraiErrors.RevisionNotFound, "Revision not found.");
         }
 
         var latest = await unitOfWork.Krais.GetLatestProfileRevisionAsync(code, cancellationToken);

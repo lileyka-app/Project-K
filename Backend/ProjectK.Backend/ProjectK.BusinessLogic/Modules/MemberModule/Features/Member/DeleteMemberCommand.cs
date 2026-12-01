@@ -26,16 +26,12 @@ internal sealed class DeleteMemberCommandHandler(
     {
         if (request.MemberKey == Guid.Empty)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.BadRequest,
-                MemberErrors.MemberKeyRequired,
-                "MemberKey cannot be empty.");
+            return ServiceResult.BadRequest(MemberErrors.MemberKeyRequired, "MemberKey cannot be empty.");
         }
         var exists = await members.ExistsAsync(request.MemberKey, cancellationToken);
         if (!exists)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.NotFound,
+            return ServiceResult.NotFound(
                 MemberErrors.MemberNotFound,
                 $"Member with key {request.MemberKey} not found.");
         }
@@ -60,11 +56,10 @@ internal sealed class DeleteMemberCommandHandler(
         var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.InternalServerError,
+            return ServiceResult.InternalServerError(
                 MemberErrors.MemberDeleteFailed,
                 "Failed to delete Member due to internal error.");
         }
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

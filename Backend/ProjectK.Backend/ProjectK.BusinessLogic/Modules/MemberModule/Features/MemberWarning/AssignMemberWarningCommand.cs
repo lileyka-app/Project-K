@@ -43,18 +43,18 @@ internal sealed class AssignMemberWarningCommandHandler(
     {
         if (!Enum.IsDefined(typeof(MemberWarningLevel), request.Level))
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.BadRequest, MemberErrors.InvalidWarningLevel, "No such warning level.");
+            return ServiceResult.BadRequest(MemberErrors.InvalidWarningLevel, "No such warning level.");
         }
 
         if (!currentUserContext.UserId.HasValue)
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.Unauthorized, MemberErrors.Unauthorized, "The access token carries no readable user identity.");
+            return ServiceResult.Unauthorized(MemberErrors.Unauthorized, "The access token carries no readable user identity.");
         }
 
         var member = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member.");
         }
 
         // The permission at the endpoint covers every level; which levels this person may give is
@@ -63,8 +63,7 @@ internal sealed class AssignMemberWarningCommandHandler(
             KurinCapabilityRules.GiveWarning(request.Level), ResourceType.Member, request.MemberKey, cancellationToken);
         if (!level.IsAllowed)
         {
-            return ServiceResult<MemberWarningDto>.Failure(
-                ResultType.Forbidden,
+            return ServiceResult.Forbidden(
                 MemberErrors.WarningLevelNotAllowed,
                 "The kurin's policy does not let you give a warning of this level.");
         }
@@ -77,7 +76,7 @@ internal sealed class AssignMemberWarningCommandHandler(
 
         if (!CanAssignLevel(request.Level, activeLevels))
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.Conflict, MemberErrors.WarningLevelOutOfOrder, "This level does not follow the warnings in force.");
+            return ServiceResult.Conflict(MemberErrors.WarningLevelOutOfOrder, "This level does not follow the warnings in force.");
         }
 
         var expiresAtUtc = now.AddMonths(LevelDurationsInMonths[request.Level]);
@@ -110,7 +109,7 @@ internal sealed class AssignMemberWarningCommandHandler(
         var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The warning could not be saved.");
+            return ServiceResult.InternalServerError(MemberErrors.MemberNotSaved, "The warning could not be saved.");
         }
 
         await NotifyMemberOwnerAsync(member, warningEntity, cancellationToken);

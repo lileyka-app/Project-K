@@ -32,9 +32,7 @@ public class JwtService(IConfiguration config, TimeProvider timeProvider) : IJwt
     private const string KurinClaim = "kurin";
     private const string TicketClaim = "ticket";
 
-    /// <summary>
-    /// Генерує JWT access token
-    /// </summary>
+    /// <summary>Генерує JWT access token</summary>
     public string GenerateAccessToken(string userId, string email, IEnumerable<string> roles, string? kurinKey, bool hasSecondFactor)
     {
         var now = timeProvider.GetUtcNow();
@@ -66,9 +64,7 @@ public class JwtService(IConfiguration config, TimeProvider timeProvider) : IJwt
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    /// <summary>
-    /// Генерує refresh token
-    /// </summary>
+    /// <summary>Генерує refresh token</summary>
     public RefreshTokenDto GenerateRefreshToken()
     {
         var randomBytes = new byte[64];

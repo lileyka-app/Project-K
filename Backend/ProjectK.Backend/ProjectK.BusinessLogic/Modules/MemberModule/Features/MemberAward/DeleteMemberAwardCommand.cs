@@ -56,21 +56,21 @@ internal sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMe
         // answers as missing.
         if (award is null || award.MemberKey != request.MemberKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, MemberErrors.AwardNotFound, "No such award on this member.");
+            return ServiceResult.NotFound(MemberErrors.AwardNotFound, "No such award on this member.");
         }
 
         if (award.CatalogId is not null
             && !await ActsInSeniorKurinAsync(cancellationToken)
             && await _members.FindAccountKeyAsync(award.MemberKey, cancellationToken) != _currentUser.UserId)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.BadRequest, MemberErrors.SeniorAwardOutsideSeniorKurin, "A senior відзначення is removed in a УСП or УПС kurin.");
+            return ServiceResult.BadRequest(
+                MemberErrors.SeniorAwardOutsideSeniorKurin, "A senior відзначення is removed in a УСП or УПС kurin.");
         }
 
         if (award.CatalogId is null
             && await _identity.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Delete, award.MemberKey, cancellationToken: cancellationToken, capability: KurinCapability.RemoveAward) is { IsAllowed: false } senior)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
+            return ServiceResult.Forbidden(MemberErrors.SeniorYouthRecord, senior.Reason);
         }
 
         if (!await MayWithdrawAsync(award, cancellationToken))
@@ -79,8 +79,7 @@ internal sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMe
                 KurinCapability.RemoveAward, ResourceType.Member, award.MemberKey, cancellationToken);
             if (!removal.IsAllowed)
             {
-                return ServiceResult<Unit>.Failure(
-                    ResultType.Forbidden,
+                return ServiceResult.Forbidden(
                     MemberErrors.AwardRemovalNotAllowed,
                     "Only those the kurin lets remove awards may remove a confirmed award or someone else's submission.");
             }
@@ -106,7 +105,7 @@ internal sealed class DeleteMemberAwardCommandHandler : IRequestHandler<DeleteMe
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     private async Task<bool> ActsInSeniorKurinAsync(CancellationToken cancellationToken)

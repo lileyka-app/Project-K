@@ -40,7 +40,7 @@ internal sealed class SetDuesConcessionCommandHandler(
             .FirstOrDefault(m => m.MembershipKey == request.MembershipKey);
         if (membership is null || membership.GroupKey != group.GroupKey || membership.LeftAtUtc.HasValue)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, DuesErrors.NotInGroup, "They are not a youth of this гурток.");
+            return ServiceResult.NotFound(DuesErrors.NotInGroup, "They are not a youth of this гурток.");
         }
 
         var from = new DuesQuarterModel(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
@@ -67,6 +67,6 @@ internal sealed class SetDuesConcessionCommandHandler(
         }
 
         await dues.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

@@ -19,13 +19,11 @@ internal sealed class GetUladChangeQueryHandler(
         var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
-            return ServiceResult<UladChangeDto?>.Failure(ResultType.NotFound, KurinErrors.KurinNotFound, "Kurin not found.");
+            return ServiceResult.NotFound(KurinErrors.KurinNotFound, "Kurin not found.");
         }
 
         var open = await unitOfWork.UladChanges.GetPendingForKurinAsync(request.KurinKey, cancellationToken);
-        return new ServiceResult<UladChangeDto?>(
-            ResultType.Success,
-            open is null ? null : open.ToDto(kurin, await requesters.NameOfAsync(open)));
+        return open is null ? null : open.ToDto(kurin, await requesters.NameOfAsync(open));
     }
 }
 
@@ -68,6 +66,6 @@ internal sealed class GetUladChangesQueryHandler(
             responses.Add(asked.ToDto(kurin, name));
         }
 
-        return new ServiceResult<IReadOnlyList<UladChangeDto>>(ResultType.Success, responses);
+        return responses;
     }
 }

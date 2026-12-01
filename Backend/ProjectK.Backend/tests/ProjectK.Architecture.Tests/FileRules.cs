@@ -49,6 +49,20 @@ public partial class FileRules
     [GeneratedRegex(@"^\s*(?:public|internal|protected)\s+\w+\([^)]*\)\s*(?:\{(?:\s*(?:this\.)?_\w+\s*=\s*\w+;)+\s*\}|=>\s*(?:this\.)?_\w+\s*=\s*\w+;)", RegexOptions.Multiline)]
     private static partial Regex CopyingConstructor();
 
+    [GeneratedRegex(@"^(?<indent>[ \t]*)/// <summary>\r?\n[ \t]*/// (?<text>[^<\s][^\r\n]*)\r?\n[ \t]*/// </summary>", RegexOptions.Multiline)]
+    private static partial Regex ThreeLineSummary();
+
+    [Fact]
+    public void ShortSummaries_ShouldTakeOneLine()
+    {
+        var offenders = AllProjects
+            .SelectMany(SourceTree.Files)
+            .Where(file => ThreeLineSummary().Matches(SourceTree.Read(file))
+                .Any(match => match.Groups["indent"].Length + "/// <summary></summary>".Length + match.Groups["text"].Value.TrimEnd().Length <= 120));
+
+        Baseline.None(offenders, $"Three-line <summary> blocks that fit one line ({Composition}):");
+    }
+
     [Fact]
     public void Constructors_ShouldNotOnlyCopyParameters()
     {

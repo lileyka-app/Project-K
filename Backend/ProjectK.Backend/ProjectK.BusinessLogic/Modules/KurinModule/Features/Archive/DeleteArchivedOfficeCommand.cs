@@ -32,17 +32,17 @@ internal sealed class DeleteArchivedOfficeCommandHandler(
         var office = await unitOfWork.Archive.FindOfficeAsync(request.KurinKey, request.HistoryKey, cancellationToken);
         if (office is null)
         {
-            return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such holding in this kurin.");
+            return ServiceResult.NotFound(KurinErrors.ArchiveRecordNotFound, "No such holding in this kurin.");
         }
 
         if (office.EndDate is null)
         {
-            return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Conflict, KurinErrors.ArchiveRecordCurrent, "A current holding is ended on the провід first.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveRecordCurrent, "A current holding is ended on the провід first.");
         }
 
         if (pass.Reach.IsOwn(office.MemberKey))
         {
-            return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOwnRecord, "Nobody deletes their own record.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOwnRecord, "Nobody deletes their own record.");
         }
 
         if (await archive.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
@@ -71,6 +71,6 @@ internal sealed class DeleteArchivedOfficeCommandHandler(
             cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<ArchiveDeletionDto>(ResultType.Success, new ArchiveDeletionDto(left));
+        return new ArchiveDeletionDto(left);
     }
 }

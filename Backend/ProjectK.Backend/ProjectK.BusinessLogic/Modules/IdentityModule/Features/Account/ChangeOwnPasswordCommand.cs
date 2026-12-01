@@ -26,7 +26,7 @@ internal sealed class ChangeOwnPasswordCommandHandler(
         var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
         if (!result.Succeeded)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.PasswordChangeFailed, "Failed to change password. Please check your current password and try again.");
+            return ServiceResult.BadRequest(IdentityErrors.PasswordChangeFailed, "Failed to change password. Please check your current password and try again.");
         }
 
         var updateResult = await userManager.UpdateAsync(user);
@@ -41,9 +41,9 @@ internal sealed class ChangeOwnPasswordCommandHandler(
                 actorUserId: user.Id,
                 targetUserId: user.Id,
                 reason: "User changed their own password.");
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
-        return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.PasswordChangeFailed, "Failed to change password. Please try again.");
+        return ServiceResult.BadRequest(IdentityErrors.PasswordChangeFailed, "Failed to change password. Please try again.");
     }
 }

@@ -25,11 +25,11 @@ internal static class ScoreErrors
         ServiceResult<T>.Failure(ResultType.Forbidden, Forbidden, "You do not have access to this resource.");
 
     public static ServiceResult<T> NotFound<T>(string what) =>
-        ServiceResult<T>.Failure(ResultType.NotFound, ScoreNotFound, what);
+        ServiceResult.NotFound(ScoreNotFound, what);
 
     /// <summary>The account stands behind no member record, so there is no «me» to read.</summary>
     public const string NotAMember = "NotAMember";
 
-    public static ServiceResult<T> NoMember<T>() =>
-        ServiceResult<T>.Failure(ResultType.Forbidden, NotAMember, "The account has no member record.");
+    public static ServiceResult.Failure NoMember() =>
+        ServiceResult.Forbidden(NotAMember, "The account has no member record.");
 }

@@ -15,12 +15,12 @@ internal sealed class DeleteAgendaCategoryCommandHandler(
         var category = await uow.AgendaCategories.GetByKeyAsync(request.AgendaCategoryKey, cancellationToken);
         if (category is null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, AgendaErrors.CategoryNotFound, "Event group was not found.");
+            return ServiceResult.NotFound(AgendaErrors.CategoryNotFound, "Event group was not found.");
         }
 
         if (category.KurinKey != request.KurinKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.CategoryOtherKurin, "Event group belongs to a different kurin.");
+            return ServiceResult.Forbidden(AgendaErrors.CategoryOtherKurin, "Event group belongs to a different kurin.");
         }
 
         // The item→category FK is NoAction, so detach any events from this group before removing it.
@@ -29,6 +29,6 @@ internal sealed class DeleteAgendaCategoryCommandHandler(
         uow.AgendaCategories.Delete(category, cancellationToken);
         await uow.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

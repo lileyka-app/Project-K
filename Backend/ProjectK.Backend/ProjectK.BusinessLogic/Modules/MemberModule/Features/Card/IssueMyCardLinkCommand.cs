@@ -27,14 +27,14 @@ internal sealed class IssueMyCardLinkCommandHandler(
         var memberKey = me.Person.MemberKey;
         if (!(await cards.AllowanceAsync(memberKey, cancellationToken)).MayLink)
         {
-            return ServiceResult<MyCardDto>.Failure(
-                ResultType.Forbidden, MemberErrors.CardLinkNotAllowed, "A permanent link is not allowed for this card.");
+            return ServiceResult.Forbidden(
+                MemberErrors.CardLinkNotAllowed, "A permanent link is not allowed for this card.");
         }
 
         var share = await cards.ShareOfAsync(memberKey, cancellationToken);
         share.LinkToken = SecretRules.NewToken(18);
         share.LinkIssuedAtUtc = time.GetUtcNow().UtcDateTime;
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<MyCardDto>(ResultType.Success, await cards.MineAsync(memberKey, cancellationToken));
+        return await cards.MineAsync(memberKey, cancellationToken);
     }
 }

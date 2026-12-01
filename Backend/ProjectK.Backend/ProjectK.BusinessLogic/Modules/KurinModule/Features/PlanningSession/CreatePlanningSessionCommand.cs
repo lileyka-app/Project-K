@@ -46,6 +46,6 @@ internal sealed class CreatePlanningSessionCommandHandler(
 
         await uow.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Guid>(ResultType.Success, session.PlanningSessionKey);
+        return session.PlanningSessionKey;
     }
 }

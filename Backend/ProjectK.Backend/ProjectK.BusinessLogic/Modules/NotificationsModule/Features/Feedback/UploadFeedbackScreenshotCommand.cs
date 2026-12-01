@@ -15,7 +15,7 @@ internal sealed class UploadFeedbackScreenshotCommandHandler(
     {
         if (currentUser.UserId is null)
         {
-            return ServiceResult<string>.Failure(ResultType.Unauthorized, NotificationsErrors.SignInRequired, "Sign in to attach a screenshot.");
+            return ServiceResult.Unauthorized(NotificationsErrors.SignInRequired, "Sign in to attach a screenshot.");
         }
 
         try
@@ -26,11 +26,11 @@ internal sealed class UploadFeedbackScreenshotCommandHandler(
                 BlobUploadContextModel.FeedbackScreenshot,
                 cancellationToken);
 
-            return new ServiceResult<string>(ResultType.Success, upload.Url);
+            return upload.Url;
         }
         catch (InvalidOperationException)
         {
-            return ServiceResult<string>.Failure(ResultType.BadRequest, NotificationsErrors.InvalidImage, "The uploaded file is not a valid image.");
+            return ServiceResult.BadRequest(NotificationsErrors.InvalidImage, "The uploaded file is not a valid image.");
         }
     }
 }

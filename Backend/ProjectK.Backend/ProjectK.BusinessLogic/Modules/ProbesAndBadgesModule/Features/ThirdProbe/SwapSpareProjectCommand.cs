@@ -38,7 +38,7 @@ internal sealed class SwapSpareProjectCommandHandler(
         var main = all.FirstOrDefault(p => p.ProbeProjectKey == request.MainKey && !p.IsSpare);
         if (spare is null || main is null)
         {
-            return ServiceResult<ThirdProbeDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
         }
 
         var sharedAfter = all.Count(p => p != main && !p.IsSpare && p.IsShared) + (spare.IsShared ? 1 : 0);
@@ -62,6 +62,6 @@ internal sealed class SwapSpareProjectCommandHandler(
             cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
+        return await reader.ReadAsync(request.MemberKey, probeId, cancellationToken);
     }
 }

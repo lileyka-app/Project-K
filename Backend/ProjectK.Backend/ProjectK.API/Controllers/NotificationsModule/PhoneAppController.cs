@@ -3,16 +3,12 @@ using ProjectK.Common.Dtos.NotificationsModule;
 
 namespace ProjectK.API.Controllers.NotificationsModule;
 
-/// <summary>
-/// The phone app (the PWA under <c>/m/</c>) as the web on a computer offers it.
-/// </summary>
+/// <summary>The phone app (the PWA under <c>/m/</c>) as the web on a computer offers it.</summary>
 [ApiController]
 [Route("api/phone-app")]
 public class PhoneAppController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// The install page's address and a QR code of it, for a computer to show to a phone's camera.
-    /// </summary>
+    /// <summary>The install page's address and a QR code of it, for a computer to show to a phone's camera.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("install-code")]
     [ProducesResponseType(typeof(PhoneAppInstallCodeDto), StatusCodes.Status200OK)]

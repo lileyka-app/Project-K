@@ -65,7 +65,7 @@ internal sealed class SaveTileLayoutCommandHandler(
         if (TileLayoutMapping.WriteKeys(request.TileKeys ?? []).Length > MaxOrderJsonLength
             || TileLayoutMapping.WriteKeys(request.HiddenTileKeys ?? []).Length > MaxOrderJsonLength)
         {
-            return ServiceResult<TileLayoutDto>.Failure(ResultType.BadRequest, IdentityErrors.LayoutTooLarge, "Tile layout is too large.");
+            return ServiceResult.BadRequest(IdentityErrors.LayoutTooLarge, "Tile layout is too large.");
         }
 
         var existing = await unitOfWork.UserTileLayouts.GetByBoardAsync(request.UserKey, request.BoardKey, cancellationToken);
@@ -89,6 +89,6 @@ internal sealed class SaveTileLayoutCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<TileLayoutDto>(ResultType.Success, existing.ToDto());
+        return existing.ToDto();
     }
 }

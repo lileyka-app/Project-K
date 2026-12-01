@@ -12,9 +12,7 @@ namespace ProjectK.API.Controllers.IdentityModule;
 [ApiController]
 public class MfaController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Returns the shared secret and QR payload for enrolling an authenticator app.
-    /// </summary>
+    /// <summary>Returns the shared secret and QR payload for enrolling an authenticator app.</summary>
     /// <remarks>
     /// Enrolment is not finished until <c>mfa/enable</c> confirms a code from that app.
     /// </remarks>
@@ -34,9 +32,7 @@ public class MfaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Confirms a code from the authenticator app and turns the second factor on.
-    /// </summary>
+    /// <summary>Confirms a code from the authenticator app and turns the second factor on.</summary>
     /// <remarks>
     /// Answers with the recovery codes, which are shown once and never returned again, and with a
     /// fresh session: every other one is ended, and this device's new token already carries the
@@ -62,9 +58,7 @@ public class MfaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Issues a new set of recovery codes and invalidates the previous set.
-    /// </summary>
+    /// <summary>Issues a new set of recovery codes and invalidates the previous set.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [EnableRateLimiting("AccountSecurityLimit")]
     [HttpPost("mfa/recovery-codes")]
@@ -81,9 +75,7 @@ public class MfaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Completes a sign-in that stopped for the second factor, accepting a code or a recovery code.
-    /// </summary>
+    /// <summary>Completes a sign-in that stopped for the second factor, accepting a code or a recovery code.</summary>
     /// <remarks>
     /// Anonymous by necessity: the caller has proved the password but has no token yet. What they do hold
     /// is the short-lived <c>mfaToken</c> the password step answered with, and it is required here — a
@@ -110,9 +102,7 @@ public class MfaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Reports whether the caller has a second factor, and whether their offices require one.
-    /// </summary>
+    /// <summary>Reports whether the caller has a second factor, and whether their offices require one.</summary>
     /// <remarks>
     /// Enforcement is a policy decision, not an account setting: holding a privileged office can make the
     /// second factor mandatory for an account that had it switched off.

@@ -88,6 +88,6 @@ internal sealed class GetThirdProbersQueryHandler(
                 file?.ReflectionConfirmedAtUtc is not null));
         }
 
-        return new ServiceResult<IReadOnlyList<ThirdProberStatusDto>>(ResultType.Success, result);
+        return result;
     }
 }

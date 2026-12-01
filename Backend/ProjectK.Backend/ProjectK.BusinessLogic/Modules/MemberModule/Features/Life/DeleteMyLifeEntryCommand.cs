@@ -11,16 +11,16 @@ internal sealed class DeleteMyLifeEntryCommandHandler(
     {
         if (await owner.MemberKeyAsync(cancellationToken) is not { } memberKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
+            return ServiceResult.Forbidden(MemberErrors.NoOwnCard, "No person stands behind this account.");
         }
 
         if (await unitOfWork.MemberLifeEntries.GetOwnAsync(memberKey, request.Key, cancellationToken) is not { } entry)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, MemberErrors.LifeEntryNotFound, "No such entry in your life story.");
+            return ServiceResult.NotFound(MemberErrors.LifeEntryNotFound, "No such entry in your life story.");
         }
 
         unitOfWork.MemberLifeEntries.Delete(entry, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

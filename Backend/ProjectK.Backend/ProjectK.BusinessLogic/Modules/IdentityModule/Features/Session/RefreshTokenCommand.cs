@@ -32,7 +32,7 @@ internal sealed class RefreshTokenCommandHandler(
         var session = await refreshTokens.FindActiveAsync(request.RefreshToken, cancellationToken);
         if (session is null)
         {
-            return IdentityErrors.SessionEnded<RefreshTokenResponseDto>();
+            return IdentityErrors.SessionEnded();
         }
 
         // Suspension ends every session when it is applied; this is the backstop for a token
@@ -40,7 +40,7 @@ internal sealed class RefreshTokenCommandHandler(
         var user = await userManager.FindByIdAsync(session.UserId.ToString());
         if (user is null || !user.CanSignIn())
         {
-            return IdentityErrors.SessionEnded<RefreshTokenResponseDto>();
+            return IdentityErrors.SessionEnded();
         }
 
         // Spend the token first, and only continue if this call is the one that spent it. Two
@@ -49,7 +49,7 @@ internal sealed class RefreshTokenCommandHandler(
         // alive, unreachable and beyond the reach of logout.
         if (!await refreshTokens.RevokeAsync(session.Token, cancellationToken))
         {
-            return IdentityErrors.SessionEnded<RefreshTokenResponseDto>();
+            return IdentityErrors.SessionEnded();
         }
 
         // A refresh is where a change of office reaches the token, so the roles are worked out
@@ -72,6 +72,6 @@ internal sealed class RefreshTokenCommandHandler(
 
         await refreshTokens.IssueAsync(user.Id, jwt.RefreshToken.Token, jwt.RefreshToken.Expires, cancellationToken);
 
-        return new ServiceResult<RefreshTokenResponseDto>(ResultType.Success, jwt);
+        return jwt;
     }
 }

@@ -26,24 +26,24 @@ internal sealed class DisableOwnMfaCommandHandler(
         if (string.IsNullOrWhiteSpace(request.CurrentPassword)
             || !await userManager.CheckPasswordAsync(user, request.CurrentPassword))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Unauthorized, IdentityErrors.InvalidCredentials, "Invalid credentials.");
+            return ServiceResult.Unauthorized(IdentityErrors.InvalidCredentials, "Invalid credentials.");
         }
 
         var roles = (await access.ResolveAsync(user, cancellationToken)).Roles;
         if (RolePermissionRules.GrantsWholeKurinManagement(roles))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, IdentityErrors.MfaRequired, "Privileged users must keep MFA enabled. Reset MFA to reconfigure it.");
+            return ServiceResult.Forbidden(IdentityErrors.MfaRequired, "Privileged users must keep MFA enabled. Reset MFA to reconfigure it.");
         }
 
         if (!user.TwoFactorEnabled)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         var disableResult = await userManager.SetTwoFactorEnabledAsync(user, false);
         if (!disableResult.Succeeded)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.MfaDisableFailed, "Failed to disable MFA.");
+            return ServiceResult.BadRequest(IdentityErrors.MfaDisableFailed, "Failed to disable MFA.");
         }
 
         var updateResult = await userManager.UpdateAsync(user);
@@ -58,9 +58,9 @@ internal sealed class DisableOwnMfaCommandHandler(
                 actorUserId: user.Id,
                 targetUserId: user.Id,
                 reason: "User disabled their own MFA.");
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
-        return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.MfaDisableFailed, "Failed to disable MFA.");
+        return ServiceResult.BadRequest(IdentityErrors.MfaDisableFailed, "Failed to disable MFA.");
     }
 }

@@ -81,7 +81,7 @@ internal static class DuesEntryRules
         // The kurin counted this money as received; changing it here would quietly change the kurin's box.
         if (entry.ReceivedAtUtc.HasValue)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, DuesErrors.TransferReceived,
+            return ServiceResult.Conflict(DuesErrors.TransferReceived,
                 "The kurin treasurer has received this transfer. They have to take the confirmation back first.");
         }
 

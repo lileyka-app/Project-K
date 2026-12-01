@@ -18,13 +18,13 @@ internal sealed class GetKraiProfileQueryHandler(
         var krai = await unitOfWork.Krais.GetAsync(code, cancellationToken);
         if (krai is null)
         {
-            return KraiErrors.NotFound<KraiProfileEditorDto>();
+            return KraiErrors.NotFound();
         }
 
         var revision = await unitOfWork.Krais.GetLatestProfileRevisionAsync(code, cancellationToken);
         // A revision that does not parse is shown empty: saving over it is how it gets fixed.
         var document = KraiProfileRevisionService.TryParse(revision?.Json);
-        return new ServiceResult<KraiProfileEditorDto>(ResultType.Success, krai.ToEditorDto(revision?.Revision ?? 0, document));
+        return krai.ToEditorDto(revision?.Revision ?? 0, document);
     }
 }
 
@@ -41,7 +41,7 @@ internal sealed class GetKraiProfileRevisionsQueryHandler(
         var code = Krai.NormalizeCode(request.KraiCode) ?? string.Empty;
         if (!await unitOfWork.Krais.ExistsAsync(code, cancellationToken))
         {
-            return KraiErrors.NotFound<IReadOnlyList<KraiProfileRevisionDto>>();
+            return KraiErrors.NotFound();
         }
 
         var revisions = await unitOfWork.Krais.GetProfileRevisionsAsync(code, cancellationToken);

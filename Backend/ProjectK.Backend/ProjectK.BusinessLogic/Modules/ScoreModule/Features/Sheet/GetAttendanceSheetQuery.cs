@@ -110,7 +110,7 @@ internal sealed class GetAttendanceSheetQueryHandler(
         var category = await CategoryOfAsync(item.AgendaCategoryKey, cancellationToken);
         var notHeld = await books.NotHeldAsync(item.AgendaItemKey, occurrence.StartUtc, cancellationToken);
 
-        return new ServiceResult<AttendanceSheetDto>(ResultType.Success, new AttendanceSheetDto
+        return new AttendanceSheetDto
         {
             KurinKey = request.KurinKey,
             AgendaItemKey = item.AgendaItemKey,
@@ -132,7 +132,7 @@ internal sealed class GetAttendanceSheetQueryHandler(
             NotHeld = notHeld is null
                 ? null
                 : new OccurrenceNotHeldDto { MarkedByName = book.NameOfAccount(notHeld.MarkedByUserKey), MarkedAtUtc = DateTime.SpecifyKind(notHeld.MarkedAtUtc, DateTimeKind.Utc) }
-        });
+        };
     }
 
     /// <summary>Who may score where, asked once per гурток rather than once per person.</summary>

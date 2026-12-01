@@ -34,15 +34,14 @@ internal sealed class SetGroupProbeEditionCommandHandler(
         var edition = TextRules.TrimOrNull(request.Edition);
         if (edition == group.ProbeEdition)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         var kurin = await unitOfWork.Kurins.GetByKeyAsync(group.KurinKey, cancellationToken);
         var offered = OfferedProbeEditionRules.OfferedTo(catalog, kurin?.KraiCode ?? string.Empty);
         if (!offered.Any(offer => offer.Id == edition))
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.BadRequest,
+            return ServiceResult.BadRequest(
                 KurinErrors.ProbeEditionNotOffered,
                 "The catalogue offers this kurin no such edition of the probe programme.");
         }
@@ -60,7 +59,7 @@ internal sealed class SetGroupProbeEditionCommandHandler(
         group.ProbeEdition = edition;
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     /// <summary>

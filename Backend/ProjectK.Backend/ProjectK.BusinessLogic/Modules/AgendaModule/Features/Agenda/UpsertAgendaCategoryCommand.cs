@@ -41,12 +41,12 @@ internal sealed class UpsertAgendaCategoryCommandHandler(
             var existing = await uow.AgendaCategories.GetByKeyAsync(request.AgendaCategoryKey!.Value, cancellationToken);
             if (existing is null)
             {
-                return ServiceResult<AgendaCategoryDto>.Failure(ResultType.NotFound, AgendaErrors.CategoryNotFound, "Event group was not found.");
+                return ServiceResult.NotFound(AgendaErrors.CategoryNotFound, "Event group was not found.");
             }
 
             if (existing.KurinKey != request.KurinKey)
             {
-                return ServiceResult<AgendaCategoryDto>.Failure(ResultType.Forbidden, AgendaErrors.CategoryOtherKurin, "Event group belongs to a different kurin.");
+                return ServiceResult.Forbidden(AgendaErrors.CategoryOtherKurin, "Event group belongs to a different kurin.");
             }
 
             category = existing;

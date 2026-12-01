@@ -36,7 +36,7 @@ internal sealed class SaveMyLifeEntryCommandHandler(
     {
         if (await owner.MemberKeyAsync(cancellationToken) is not { } memberKey)
         {
-            return ServiceResult<MemberLifeEntryDto>.Failure(ResultType.Forbidden, MemberErrors.NoOwnCard, "No person stands behind this account.");
+            return ServiceResult.Forbidden(MemberErrors.NoOwnCard, "No person stands behind this account.");
         }
 
         MemberLifeEntry entry;
@@ -45,7 +45,7 @@ internal sealed class SaveMyLifeEntryCommandHandler(
             // Someone else's entry answers as missing: whether it exists is not the caller's to learn.
             if (await unitOfWork.MemberLifeEntries.GetOwnAsync(memberKey, key, cancellationToken) is not { } own)
             {
-                return ServiceResult<MemberLifeEntryDto>.Failure(ResultType.NotFound, MemberErrors.LifeEntryNotFound, "No such entry in your life story.");
+                return ServiceResult.NotFound(MemberErrors.LifeEntryNotFound, "No such entry in your life story.");
             }
 
             entry = own;
@@ -58,7 +58,7 @@ internal sealed class SaveMyLifeEntryCommandHandler(
             var count = (await unitOfWork.MemberLifeEntries.GetForMemberAsync(memberKey, cancellationToken)).Count;
             if (count >= LifeMapping.MaxPerPerson)
             {
-                return ServiceResult<MemberLifeEntryDto>.Failure(ResultType.BadRequest, MemberErrors.LifeStoryFull, "The life story holds no more entries.");
+                return ServiceResult.BadRequest(MemberErrors.LifeStoryFull, "The life story holds no more entries.");
             }
 
             entry = new MemberLifeEntry { MemberKey = memberKey };
@@ -67,6 +67,6 @@ internal sealed class SaveMyLifeEntryCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<MemberLifeEntryDto>(ResultType.Success, LifeMapping.ToDto(entry));
+        return LifeMapping.ToDto(entry);
     }
 }

@@ -3,16 +3,12 @@ using ProjectK.Common.Dtos.KurinModule;
 
 namespace ProjectK.API.Controllers.KurinModule;
 
-/// <summary>
-/// Planning sessions — the working documents behind what later becomes the agenda.
-/// </summary>
+/// <summary>Planning sessions — the working documents behind what later becomes the agenda.</summary>
 [Route("api/planning")]
 [ApiController]
 public class PlanningController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Creates a planning session.
-    /// </summary>
+    /// <summary>Creates a planning session.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequirePlanningAuthor)]
     [HttpPost]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "arg:request.KurinKey")]
@@ -23,9 +19,7 @@ public class PlanningController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns one planning session.
-    /// </summary>
+    /// <summary>Returns one planning session.</summary>
     /// <remarks>
     /// Readable by anyone in the kurin. Planning is the kurin's own working record, and every member
     /// already carries <c>PlanningSession:Read:KurinWide</c> — a leadership gate on top only meant
@@ -42,9 +36,7 @@ public class PlanningController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Lists the planning sessions of one kurin.
-    /// </summary>
+    /// <summary>Lists the planning sessions of one kurin.</summary>
     /// <remarks>Readable by anyone in the kurin, like the single session below it.</remarks>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("{kurinKey:guid}")]
@@ -57,9 +49,7 @@ public class PlanningController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Deletes a planning session.
-    /// </summary>
+    /// <summary>Deletes a planning session.</summary>
     /// <remarks>
     /// Its author, or whole-kurin management. The провід holds
     /// <c>PlanningSession:Delete:Own</c> — <c>Own</c> here means the account that opened the session

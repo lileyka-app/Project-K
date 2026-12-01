@@ -43,8 +43,7 @@ internal sealed class GetKurinTagsQueryHandler(
 
         if (!settings.Enabled)
         {
-            return new ServiceResult<KurinTagsDto>(ResultType.Success,
-                new KurinTagsDto(false, false, KurinTagRules.MaxTagsPerMember, KurinTagRules.Palette, []));
+            return new KurinTagsDto(false, false, KurinTagRules.MaxTagsPerMember, KurinTagRules.Palette, []);
         }
 
         var canManage = await visibility.CanManageAsync(request.KurinKey, cancellationToken);
@@ -66,7 +65,6 @@ internal sealed class GetKurinTagsQueryHandler(
                 canManage ? counts.GetValueOrDefault(tag.KurinTagKey) : null))
             .ToList();
 
-        return new ServiceResult<KurinTagsDto>(ResultType.Success,
-            new KurinTagsDto(true, canManage, KurinTagRules.MaxTagsPerMember, KurinTagRules.Palette, items));
+        return new KurinTagsDto(true, canManage, KurinTagRules.MaxTagsPerMember, KurinTagRules.Palette, items);
     }
 }

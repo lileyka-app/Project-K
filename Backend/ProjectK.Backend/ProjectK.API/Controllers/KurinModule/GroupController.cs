@@ -6,16 +6,12 @@ using ProjectK.Common.Dtos.MemberModule;
 
 namespace ProjectK.API.Controllers.KurinModule;
 
-/// <summary>
-/// Groups within a kurin, and the mentors assigned to them.
-/// </summary>
+/// <summary>Groups within a kurin, and the mentors assigned to them.</summary>
 [Route("api/group")]
 [ApiController]
 public class GroupController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Returns one group.
-    /// </summary>
+    /// <summary>Returns one group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("{groupKey:guid}")]
     [ResourceAuthorize(ResourceType.Group, ResourceAction.Read, "route:groupKey")]
@@ -28,9 +24,7 @@ public class GroupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Answers whether a group exists, without returning it.
-    /// </summary>
+    /// <summary>Answers whether a group exists, without returning it.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("exists/{groupKey:guid}")]
     [ResourceAuthorize(ResourceType.Group, ResourceAction.Read, "route:groupKey")]
@@ -43,9 +37,7 @@ public class GroupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Lists the groups of one kurin.
-    /// </summary>
+    /// <summary>Lists the groups of one kurin.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("~/api/kurin/{kurinKey:guid}/groups")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "route:kurinKey")]
@@ -65,9 +57,7 @@ public class GroupController(IMediator mediator) : ControllerBase
     [ApiExplorerSettings(IgnoreApi = true)]
     public Task<IActionResult> GetAllByQuery([FromQuery] Guid kurinKey) => GetAll(kurinKey);
 
-    /// <summary>
-    /// Creates a group.
-    /// </summary>
+    /// <summary>Creates a group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Create, "arg:request.KurinKey")]
@@ -81,9 +71,7 @@ public class GroupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Rewrites a group.
-    /// </summary>
+    /// <summary>Rewrites a group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("{groupKey:guid}")]
     [ResourceAuthorize(ResourceType.Group, ResourceAction.Update, "route:groupKey")]
@@ -117,9 +105,7 @@ public class GroupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Moves the group to another edition of the probe programme.
-    /// </summary>
+    /// <summary>Moves the group to another edition of the probe programme.</summary>
     /// <remarks>
     /// Never refused for who is in the group: a probe under way stays in its edition. Only an
     /// edition the catalogue offers the kurin's край is accepted (400 <c>ProbeEditionNotOffered</c>).
@@ -136,9 +122,7 @@ public class GroupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Stores the group's silhouette image.
-    /// </summary>
+    /// <summary>Stores the group's silhouette image.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("{groupKey:guid}/silhouette")]
     [ResourceAuthorize(ResourceType.Group, ResourceAction.Update, "route:groupKey")]
@@ -153,9 +137,7 @@ public class GroupController(IMediator mediator) : ControllerBase
             (bytes, fileName) => mediator.Send(new UploadGroupSilhouetteCommand(groupKey, bytes, fileName), cancellationToken),
             cancellationToken);
 
-    /// <summary>
-    /// Removes the group's silhouette image.
-    /// </summary>
+    /// <summary>Removes the group's silhouette image.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("{groupKey:guid}/silhouette")]
     [ResourceAuthorize(ResourceType.Group, ResourceAction.Update, "route:groupKey")]
@@ -185,9 +167,7 @@ public class GroupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Lists the mentors assigned to a group.
-    /// </summary>
+    /// <summary>Lists the mentors assigned to a group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("{groupKey:guid}/mentors")]
     [ResourceAuthorize(ResourceType.Group, ResourceAction.Read, "route:groupKey")]
@@ -199,9 +179,7 @@ public class GroupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Lists mentor assignments across the whole kurin.
-    /// </summary>
+    /// <summary>Lists mentor assignments across the whole kurin.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("~/api/kurin/{kurinKey:guid}/mentor-assignments")]
     // Old address, kept for PWAs still on the previous build; drop in 1.5.
@@ -215,9 +193,7 @@ public class GroupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Assigns a mentor to a group.
-    /// </summary>
+    /// <summary>Assigns a mentor to a group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("{groupKey:guid}/mentors/{mentorUserKey:guid}")]
     [ResourceAuthorize(ResourceType.Group, ResourceAction.Manage, "route:groupKey")]
@@ -229,9 +205,7 @@ public class GroupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Removes a mentor's assignment to a group.
-    /// </summary>
+    /// <summary>Removes a mentor's assignment to a group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("{groupKey:guid}/mentors/{mentorUserKey:guid}")]
     [ResourceAuthorize(ResourceType.Group, ResourceAction.Manage, "route:groupKey")]
@@ -243,9 +217,7 @@ public class GroupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Lists the members eligible to be assigned as mentors.
-    /// </summary>
+    /// <summary>Lists the members eligible to be assigned as mentors.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireKurinManagement)]
     [HttpGet("~/api/kurin/{kurinKey:guid}/mentor-candidates")]
     // Old address, kept for PWAs still on the previous build; drop in 1.5.

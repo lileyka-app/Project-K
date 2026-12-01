@@ -70,6 +70,6 @@ internal sealed class GetSavedAccountsQueryHandler(
         }
 
         accounts.Reverse();
-        return new ServiceResult<SavedAccountsModel>(ResultType.Success, new SavedAccountsModel(accounts, live));
+        return new SavedAccountsModel(accounts, live);
     }
 }

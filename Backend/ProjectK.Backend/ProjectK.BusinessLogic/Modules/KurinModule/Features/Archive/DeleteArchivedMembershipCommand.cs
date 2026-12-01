@@ -36,29 +36,29 @@ internal sealed class DeleteArchivedMembershipCommandHandler(
         var membership = await unitOfWork.Archive.FindMembershipAsync(request.KurinKey, request.MembershipKey, cancellationToken);
         if (membership is null)
         {
-            return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such membership in this kurin.");
+            return ServiceResult.NotFound(KurinErrors.ArchiveRecordNotFound, "No such membership in this kurin.");
         }
 
         if (membership.LeftAtUtc is not { } leftAt)
         {
-            return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Conflict, KurinErrors.ArchiveRecordCurrent, "A current membership is ended first.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveRecordCurrent, "A current membership is ended first.");
         }
 
         if (pass.Reach.IsOwn(membership.MemberKey))
         {
-            return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOwnRecord, "Nobody deletes their own record.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOwnRecord, "Nobody deletes their own record.");
         }
 
         // Its money would stay under a key nobody has: a debt gone, a surplus the kurin's for good.
         if (await dues.HasLedgerAsync(request.KurinKey, [membership.MembershipKey], cancellationToken))
         {
-            return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Conflict, KurinErrors.ArchiveMembershipHasDues, "The membership carries dues; it stays.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveMembershipHasDues, "The membership carries dues; it stays.");
         }
 
         // Seated then and never ended: deleting the membership would take an office they hold today.
         if (await unitOfWork.Archive.HoldsOpenOfficeSinceAsync(membership.MemberKey, request.KurinKey, DateOnly.FromDateTime(leftAt), cancellationToken))
         {
-            return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Conflict, KurinErrors.ArchiveOpenOffice, "An office from that time is still held; end it on the провід first.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveOpenOffice, "An office from that time is still held; end it on the провід first.");
         }
 
         if (await archive.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
@@ -90,6 +90,6 @@ internal sealed class DeleteArchivedMembershipCommandHandler(
             cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<ArchiveDeletionDto>(ResultType.Success, new ArchiveDeletionDto(left));
+        return new ArchiveDeletionDto(left);
     }
 }

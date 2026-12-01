@@ -28,12 +28,12 @@ internal sealed class SetDuesEntryVerifiedCommandHandler(
         var entry = await dues.DuesEntries.GetByKeyAsync(request.EntryKey, cancellationToken);
         if (entry is null || entry.GroupKey != group.GroupKey || entry.IsDeleted)
         {
-            return DuesErrors.NoEntry<Unit>();
+            return DuesErrors.NoEntry();
         }
 
         if (entry.IsVerified == request.IsVerified)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         var now = time.GetUtcNow().UtcDateTime;
@@ -42,6 +42,6 @@ internal sealed class SetDuesEntryVerifiedCommandHandler(
         DuesEntryRules.Record(entry, request.IsVerified ? DuesEntryRules.Verified : DuesEntryRules.Unverified, currentUser.UserId, now);
         await dues.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

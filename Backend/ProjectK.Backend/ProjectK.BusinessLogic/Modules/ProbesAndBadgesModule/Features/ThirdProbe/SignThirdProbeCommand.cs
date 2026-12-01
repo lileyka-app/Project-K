@@ -93,7 +93,7 @@ memberKey, probeId, cancellationToken, access => request.Sign ? access.CanSignAs
             var project = request.ProjectKey is { } key ? await unitOfWork.ProbeProjects.GetWithImagesAsync(key, cancellationToken) : null;
             if (project is null || project.MemberKey != memberKey || project.ProbeId != probeId)
             {
-                return ServiceResult<ThirdProbeDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
+                return ServiceResult.NotFound(ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
             }
 
             if (request.Part == SignThirdProbeCommand.ThirdProbeSignPart.ProjectApproval)
@@ -122,7 +122,7 @@ memberKey, probeId, cancellationToken, access => request.Sign ? access.CanSignAs
             cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(memberKey, probeId, cancellationToken));
+        return await reader.ReadAsync(memberKey, probeId, cancellationToken);
     }
 
     private static string Field(SignThirdProbeCommand.ThirdProbeSignPart part) => part == SignThirdProbeCommand.ThirdProbeSignPart.Reflection ? "reflection" : "project";

@@ -36,13 +36,13 @@ internal sealed class EnterDemoCommandHandler(
         // that provider.
         if (!string.Equals(environment.EnvironmentName, Environment, StringComparison.OrdinalIgnoreCase))
         {
-            return ServiceResult<LoginUserDto>.Failure(ResultType.NotFound, IdentityErrors.NotDemo, "There is no demo here.");
+            return ServiceResult.NotFound(IdentityErrors.NotDemo, "There is no demo here.");
         }
 
         var kurin = await unitOfWork.Kurins.GetByNumberAsync(Krai.Ukraine, DemoKurinNumber, cancellationToken);
         if (kurin is null)
         {
-            return ServiceResult<LoginUserDto>.Failure(ResultType.NotFound, IdentityErrors.NoDemoKurin, "The demo kurin is not seeded.");
+            return ServiceResult.NotFound(IdentityErrors.NoDemoKurin, "The demo kurin is not seeded.");
         }
 
         var role = request.Seat switch
@@ -56,7 +56,7 @@ internal sealed class EnterDemoCommandHandler(
         var account = await seats.FindAsync(role, kurin.KurinKey, excludeAccountKey: null, cancellationToken);
         if (account is null)
         {
-            return ServiceResult<LoginUserDto>.Failure(ResultType.NotFound, IdentityErrors.NoAccountForSeat, $"Nobody in the demo kurin holds {request.Seat}.");
+            return ServiceResult.NotFound(IdentityErrors.NoAccountForSeat, $"Nobody in the demo kurin holds {request.Seat}.");
         }
 
         account.ActiveKurinKey = kurin.KurinKey;
@@ -69,6 +69,6 @@ internal sealed class EnterDemoCommandHandler(
             targetUserId: account.Id,
             reason: $"Demo seat {request.Seat} in kurin {kurin.KurinKey}.");
 
-        return new ServiceResult<LoginUserDto>(ResultType.Success, login);
+        return login;
     }
 }

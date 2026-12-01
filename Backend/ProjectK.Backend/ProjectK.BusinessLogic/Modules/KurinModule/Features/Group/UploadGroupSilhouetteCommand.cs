@@ -47,10 +47,7 @@ internal sealed class UploadGroupSilhouetteCommandHandler(
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            return ServiceResult<GroupDto>.Failure(
-                ResultType.BadRequest,
-                KurinErrors.InvalidImageContent,
-                "Uploaded file is not a valid image.");
+            return ServiceResult.BadRequest(KurinErrors.InvalidImageContent, "Uploaded file is not a valid image.");
         }
 
         group.SilhouetteBlobName = upload.BlobName;
@@ -60,7 +57,7 @@ internal sealed class UploadGroupSilhouetteCommandHandler(
         if (changes <= 0)
         {
             await photoService.DeletePhotoAsync(upload.BlobName, cancellationToken);
-            return ServiceResult<GroupDto>.Failure(ResultType.InternalServerError, KurinErrors.GroupSaveFailed, "The group was not saved.");
+            return ServiceResult.InternalServerError(KurinErrors.GroupSaveFailed, "The group was not saved.");
         }
 
         if (!string.IsNullOrWhiteSpace(oldBlobName) && oldBlobName != upload.BlobName)
@@ -69,6 +66,6 @@ internal sealed class UploadGroupSilhouetteCommandHandler(
         }
 
         cache.Invalidate(BackendCacheRules.GroupReads);
-        return new ServiceResult<GroupDto>(ResultType.Success, group.ToDto(links));
+        return group.ToDto(links);
     }
 }

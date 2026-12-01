@@ -66,11 +66,11 @@ internal sealed class GetMyDutiesQueryHandler(
             : new Dictionary<string, DismissedDuty>(StringComparer.Ordinal);
         bool Hidden(MyDutyDto duty) => dismissed.TryGetValue(duty.Key, out var dismissal) && DutyDismissalRules.StillHidden(duty, dismissal);
 
-        return new ServiceResult<MyDutiesDto>(ResultType.Success, new MyDutiesDto
+        return new MyDutiesDto
         {
             Items = duties.Where(duty => !Hidden(duty)).ToList(),
             HiddenCount = duties.Count(Hidden)
-        });
+        };
     }
 
     private static MyDutyDto ToDto(PendingDutyModel duty, MyKurinRefDto kurin)

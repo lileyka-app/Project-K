@@ -10,9 +10,7 @@ namespace ProjectK.API.Hosting;
 /// </summary>
 public static class ServiceCollectionExtensions
 {
-    /// <summary>
-    /// Registers the host's own services, then <c>AddInfrastructure</c> and <c>AddBusinessLogic</c>.
-    /// </summary>
+    /// <summary>Registers the host's own services, then <c>AddInfrastructure</c> and <c>AddBusinessLogic</c>.</summary>
     /// <remarks>
     /// Call it before <c>AddAuthentication</c>: Identity, registered by the infrastructure, sets the
     /// default schemes to its cookies, and the bearer scheme has to be set after it to win.

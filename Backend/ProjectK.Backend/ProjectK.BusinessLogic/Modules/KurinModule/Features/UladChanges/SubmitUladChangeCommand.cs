@@ -46,19 +46,19 @@ internal sealed class SubmitUladChangeCommandHandler
     {
         if (_currentUser.UserId is not Guid userKey)
         {
-            return ServiceResult<UladChangeDto>.Failure(ResultType.Unauthorized, KurinErrors.Unauthorized, "Sign in to send a request.");
+            return ServiceResult.Unauthorized(KurinErrors.Unauthorized, "Sign in to send a request.");
         }
 
         var kurin = await _unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
-            return ServiceResult<UladChangeDto>.Failure(ResultType.NotFound, KurinErrors.KurinNotFound, "Kurin not found.");
+            return ServiceResult.NotFound(KurinErrors.KurinNotFound, "Kurin not found.");
         }
 
         // A УПЮ kurin has one number it sets in its own settings; гілки change only for the older ones.
         if (!KurinUladRules.IsSenior(kurin.Branch))
         {
-            return ServiceResult<UladChangeDto>.Failure(ResultType.BadRequest, KurinErrors.NotSeniorKurin, "Only a УСП or УПС kurin changes its гілки by request.");
+            return ServiceResult.BadRequest(KurinErrors.NotSeniorKurin, "Only a УСП or УПС kurin changes its гілки by request.");
         }
 
         var wanted = new UladChange
@@ -80,7 +80,7 @@ internal sealed class SubmitUladChangeCommandHandler
         {
             if (await _unitOfWork.Kurins.IsNumberTakenAsync(kurin.KraiCode, numbering.Branch, numbering.Number!.Value, kurin.KurinKey, cancellationToken))
             {
-                return ServiceResult<UladChangeDto>.Failure(ResultType.Conflict, KurinErrors.KurinNumberTaken, "A kurin with this number already exists in this край.");
+                return ServiceResult.Conflict(KurinErrors.KurinNumberTaken, "A kurin with this number already exists in this край.");
             }
         }
 
@@ -112,26 +112,23 @@ internal sealed class SubmitUladChangeCommandHandler
     {
         if (wanted.Note?.Length > UladChange.NoteMaxLength)
         {
-            return ServiceResult<UladChangeDto>.Failure(ResultType.BadRequest, KurinErrors.NoteTooLong, $"A note is up to {UladChange.NoteMaxLength} characters.");
+            return ServiceResult.BadRequest(KurinErrors.NoteTooLong, $"A note is up to {UladChange.NoteMaxLength} characters.");
         }
 
         var branches = wanted.WantedUlads;
         if (branches.Count == 0)
         {
-            return ServiceResult<UladChangeDto>.Failure(ResultType.BadRequest, KurinUladRules.InvalidCode, "A senior kurin keeps at least one гілка.");
+            return ServiceResult.BadRequest(KurinUladRules.InvalidCode, "A senior kurin keeps at least one гілка.");
         }
 
         if (branches.Any(b => !_numbers.IsAllowed(b.Number!.Value)))
         {
-            return ServiceResult<UladChangeDto>.Failure(
-                ResultType.BadRequest,
-                KurinErrors.KurinNumberOutOfRange,
-                _numbers.OutOfRangeMessage);
+            return ServiceResult.BadRequest(KurinErrors.KurinNumberOutOfRange, _numbers.OutOfRangeMessage);
         }
 
         if (branches.SequenceEqual(kurin.Numbering))
         {
-            return ServiceResult<UladChangeDto>.Failure(ResultType.BadRequest, KurinErrors.NothingToChange, "The kurin already has these гілки and numbers.");
+            return ServiceResult.BadRequest(KurinErrors.NothingToChange, "The kurin already has these гілки and numbers.");
         }
 
         return null;

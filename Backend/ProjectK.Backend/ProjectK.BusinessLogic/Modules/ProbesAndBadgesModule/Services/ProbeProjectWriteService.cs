@@ -25,8 +25,8 @@ internal sealed class ProbeProjectWriteService(
     {
         if (!await access.IsProjectProbeAsync(memberKey, probeId, cancellationToken))
         {
-            return ServiceResult<T>.Failure(
-                ResultType.BadRequest, ProbesAndBadgesErrors.NotProjectProbe, "Only the third probe of the person's line has projects.");
+            return ServiceResult.BadRequest(
+                ProbesAndBadgesErrors.NotProjectProbe, "Only the third probe of the person's line has projects.");
         }
 
         var allowed = right is null

@@ -56,12 +56,12 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
         var entry = await _unitOfWork.WaitlistEntries.GetByKeyAsync(request.WaitlistEntryKey, cancellationToken);
         if (entry == null)
         {
-            return ServiceResult<WaitlistApprovalDto>.Failure(ResultType.NotFound, IdentityErrors.WaitlistEntryNotFound, "Waitlist entry not found.");
+            return ServiceResult.NotFound(IdentityErrors.WaitlistEntryNotFound, "Waitlist entry not found.");
         }
 
         if (entry.VerificationStatus == WaitlistVerificationStatus.ApprovedForInvitation)
         {
-            return ServiceResult<WaitlistApprovalDto>.Failure(ResultType.Conflict, IdentityErrors.WaitlistEntryAlreadyApproved, "Waitlist entry is already approved.");
+            return ServiceResult.Conflict(IdentityErrors.WaitlistEntryAlreadyApproved, "Waitlist entry is already approved.");
         }
 
         // The admin's pick wins over the applicant's; an entry from before the form asked has neither,
@@ -69,7 +69,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
         var chosenKrai = Krai.NormalizeCode(request.KraiCode);
         if (chosenKrai is not null && !await _unitOfWork.Krais.ExistsAsync(chosenKrai, cancellationToken))
         {
-            return ServiceResult<WaitlistApprovalDto>.Failure(ResultType.BadRequest, IdentityErrors.KraiNotFound, "There is no such krai.");
+            return ServiceResult.BadRequest(IdentityErrors.KraiNotFound, "There is no such krai.");
         }
 
         var kraiCode = chosenKrai ?? entry.KraiCode ?? _krai.Default;
@@ -87,7 +87,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
             // A number is the kurin's within its край, so it is only taken if this край has it.
             if (await _unitOfWork.Kurins.ExistsAsync(kraiCode, claimed, cancellationToken))
             {
-                return ServiceResult<WaitlistApprovalDto>.Failure(ResultType.Conflict, IdentityErrors.KurinNumberTaken, "A kurin with this number already exists in this krai.");
+                return ServiceResult.Conflict(IdentityErrors.KurinNumberTaken, "A kurin with this number already exists in this krai.");
             }
         }
 
@@ -98,7 +98,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
             {
                 if (await _unitOfWork.Kurins.IsNumberTakenAsync(kraiCode, numbering.Branch, numbering.Number!.Value, null, cancellationToken))
                 {
-                    return ServiceResult<WaitlistApprovalDto>.Failure(ResultType.Conflict, IdentityErrors.KurinNumberTaken, "A kurin with this number already exists in this krai.");
+                    return ServiceResult.Conflict(IdentityErrors.KurinNumberTaken, "A kurin with this number already exists in this krai.");
                 }
             }
         }
@@ -158,13 +158,13 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             _logger.LogError(exception, "Waitlist entry {WaitlistEntryKey} was approved, but the invitation letter could not be sent.", entry.WaitlistEntryKey);
-            return new ServiceResult<WaitlistApprovalDto>(ResultType.Success, new WaitlistApprovalDto(provisioned.Data.InvitationKey, InvitationSent: false));
+            return new WaitlistApprovalDto(provisioned.Data.InvitationKey, InvitationSent: false);
         }
 
         entry.InvitationSentAtUtc = DateTime.UtcNow;
         _unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<WaitlistApprovalDto>(ResultType.Success, new WaitlistApprovalDto(provisioned.Data.InvitationKey, InvitationSent: true));
+        return new WaitlistApprovalDto(provisioned.Data.InvitationKey, InvitationSent: true);
     }
 }

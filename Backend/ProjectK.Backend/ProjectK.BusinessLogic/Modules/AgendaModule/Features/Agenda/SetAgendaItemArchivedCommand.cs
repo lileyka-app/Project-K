@@ -26,28 +26,28 @@ internal sealed class SetAgendaItemArchivedCommandHandler(
         var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
-            return AgendaErrors.NotFound<Unit>();
+            return AgendaErrors.NotFound();
         }
 
         if (item.Kind != AgendaItemKind.Task)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, AgendaErrors.AgendaArchiveTasksOnly, "Only tasks are archived; events stay in the calendar.");
+            return ServiceResult.BadRequest(AgendaErrors.AgendaArchiveTasksOnly, "Only tasks are archived; events stay in the calendar.");
         }
 
         var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
         if (viewer.KurinKey != currentUser.KurinKey)
         {
-            return AgendaErrors.OtherKurin<Unit>();
+            return AgendaErrors.OtherKurin();
         }
 
         if (!AgendaAccessService.CanManage(item, viewer))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may archive this task.");
+            return ServiceResult.Forbidden(AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may archive this task.");
         }
 
         if (request.Archived == item.ArchivedAtUtc.HasValue)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         var now = time.GetUtcNow().UtcDateTime;
@@ -69,6 +69,6 @@ internal sealed class SetAgendaItemArchivedCommandHandler(
                 KurinKey: item.KurinKey),
             cancellationToken);
         await uow.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

@@ -61,7 +61,7 @@ internal sealed class SetScoreAttendanceRateCommandHandler(
                 await score.SaveChangesAsync(cancellationToken);
             }
 
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         if (rate is null)
@@ -77,7 +77,7 @@ internal sealed class SetScoreAttendanceRateCommandHandler(
             new { rate.AgendaCategoryKey, rate.AgendaItemKey, rate.Points }, currentUser.UserId, now);
 
         await score.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     private async Task<ServiceResult<Unit>?> MissingTargetAsync(SetScoreAttendanceRateCommand request, CancellationToken cancellationToken)

@@ -17,9 +17,7 @@ namespace ProjectK.API.Controllers.AgendaModule;
 [ApiController]
 public class AgendaController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Returns agenda items in a date range, narrowed to what the caller may see.
-    /// </summary>
+    /// <summary>Returns agenda items in a date range, narrowed to what the caller may see.</summary>
     /// <remarks>
     /// Whole-kurin viewers see everything; everyone else sees only items assigned to them, their groups or
     /// their offices.
@@ -138,9 +136,7 @@ public class AgendaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Creates an agenda item together with its assignments.
-    /// </summary>
+    /// <summary>Creates an agenda item together with its assignments.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "arg:request.KurinKey")]
@@ -153,9 +149,7 @@ public class AgendaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Rewrites an agenda item.
-    /// </summary>
+    /// <summary>Rewrites an agenda item.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("{agendaItemKey:guid}")]
     [ResourceAuthorize(ResourceType.AgendaItem, ResourceAction.Update, "route:agendaItemKey")]
@@ -170,9 +164,7 @@ public class AgendaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Moves an item between statuses.
-    /// </summary>
+    /// <summary>Moves an item between statuses.</summary>
     /// <remarks>
     /// Separate from <see cref="Update"/> because who may change a status is not who may rewrite the item.
     /// </remarks>
@@ -203,9 +195,7 @@ public class AgendaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Deletes an agenda item.
-    /// </summary>
+    /// <summary>Deletes an agenda item.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("{agendaItemKey:guid}")]
     [ResourceAuthorize(ResourceType.AgendaItem, ResourceAction.Delete, "route:agendaItemKey")]
@@ -220,9 +210,7 @@ public class AgendaController(IMediator mediator) : ControllerBase
 
     // ---- Event groups (categories) ----
 
-    /// <summary>
-    /// Lists the categories available when filing an item.
-    /// </summary>
+    /// <summary>Lists the categories available when filing an item.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("{kurinKey:guid}/categories")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "route:kurinKey")]
@@ -233,9 +221,7 @@ public class AgendaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Lists categories with the detail needed to edit them, which requires rights over the kurin.
-    /// </summary>
+    /// <summary>Lists categories with the detail needed to edit them, which requires rights over the kurin.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("{kurinKey:guid}/categories/manage")]
     [ResourceAuthorize(ResourceType.KurinSettings, ResourceAction.Read, "route:kurinKey")]
@@ -246,9 +232,7 @@ public class AgendaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Creates a category, or rewrites one matched by key.
-    /// </summary>
+    /// <summary>Creates a category, or rewrites one matched by key.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("categories")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Update, "arg:request.KurinKey")]
@@ -261,9 +245,7 @@ public class AgendaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Rewrites one category.
-    /// </summary>
+    /// <summary>Rewrites one category.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("categories/{categoryKey:guid}")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Update, "arg:request.KurinKey")]
@@ -278,9 +260,7 @@ public class AgendaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Deletes a category.
-    /// </summary>
+    /// <summary>Deletes a category.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("{kurinKey:guid}/categories/{categoryKey:guid}")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Update, "route:kurinKey")]
@@ -310,9 +290,7 @@ public class AgendaController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Records the caller's own answer to one occurrence of an item.
-    /// </summary>
+    /// <summary>Records the caller's own answer to one occurrence of an item.</summary>
     /// <remarks>
     /// Refused on items the caller cannot see, using the same visibility rule as the feed — the two are one
     /// definition, so the list and what may be answered cannot drift apart.

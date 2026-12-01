@@ -43,19 +43,19 @@ internal sealed class ActivateAccountCommandHandler(
 
         if (invitation == null || invitation.ExpiresAtUtc < timeProvider.GetUtcNow().UtcDateTime)
         {
-            return ServiceResult<LoginUserDto>.Failure(ResultType.BadRequest, IdentityErrors.InvalidInvitationToken, "Invalid or expired invitation token.");
+            return ServiceResult.BadRequest(IdentityErrors.InvalidInvitationToken, "Invalid or expired invitation token.");
         }
 
         // 2. Get User
         if (!invitation.TargetUserKey.HasValue)
         {
-            return ServiceResult<LoginUserDto>.Failure(ResultType.BadRequest, IdentityErrors.InvitationHasNoUser, "Invitation is not linked to a user.");
+            return ServiceResult.BadRequest(IdentityErrors.InvitationHasNoUser, "Invitation is not linked to a user.");
         }
 
         var user = await userManager.FindByIdAsync(invitation.TargetUserKey.Value.ToString());
         if (user == null)
         {
-            return ServiceResult<LoginUserDto>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "Target user not found.");
+            return ServiceResult.NotFound(IdentityErrors.UserNotFound, "Target user not found.");
         }
 
         // 3. Set Password and Activate
@@ -63,7 +63,7 @@ internal sealed class ActivateAccountCommandHandler(
         if (!addPasswordResult.Succeeded)
         {
             var errors = string.Join(", ", addPasswordResult.Errors.Select(e => e.Description));
-            return ServiceResult<LoginUserDto>.Failure(ResultType.BadRequest, IdentityErrors.PasswordNotSet, $"Failed to set password: {errors}");
+            return ServiceResult.BadRequest(IdentityErrors.PasswordNotSet, $"Failed to set password: {errors}");
         }
 
         user.OnboardingStatus = OnboardingStatus.Active;
@@ -73,7 +73,7 @@ internal sealed class ActivateAccountCommandHandler(
         if (!updateResult.Succeeded)
         {
             var errors = string.Join(", ", updateResult.Errors.Select(e => e.Description));
-            return ServiceResult<LoginUserDto>.Failure(ResultType.BadRequest, IdentityErrors.UserNotUpdated, $"Failed to update user status: {errors}");
+            return ServiceResult.BadRequest(IdentityErrors.UserNotUpdated, $"Failed to update user status: {errors}");
         }
 
         // 3.5. Assign the baseline system role. Kurin authority comes from a діловодський office,
@@ -130,6 +130,6 @@ internal sealed class ActivateAccountCommandHandler(
 
         // Signed in on the spot: the password was just chosen, asking for it again is a wall.
         var session = await loginResponseService.CreateAsync(user, cancellationToken);
-        return new ServiceResult<LoginUserDto>(ResultType.Success, session);
+        return session;
     }
 }

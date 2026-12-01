@@ -21,14 +21,14 @@ internal sealed class GetMemberWarningsQueryHandler(
         var member = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<IEnumerable<MemberWarningDto>>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member.");
         }
 
         var warnings = await unitOfWork.MemberWarnings.GetByMemberKeyAsync(request.MemberKey, cancellationToken);
 
         var response = warnings.OrderByDescending(w => w.IssuedAtUtc).Select(MemberWarningMapping.ToDto).ToList();
 
-        return new ServiceResult<IEnumerable<MemberWarningDto>>(ResultType.Success, response);
+        return response;
     }
 }
 

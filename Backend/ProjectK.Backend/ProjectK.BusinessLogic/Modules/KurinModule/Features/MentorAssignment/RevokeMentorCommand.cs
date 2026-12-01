@@ -25,12 +25,12 @@ internal sealed class RevokeMentorCommandHandler(
 
         if (existingAssignment == null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.MentorAssignmentNotFound, "Mentor assignment not found.");
+            return ServiceResult.NotFound(KurinErrors.MentorAssignmentNotFound, "Mentor assignment not found.");
         }
 
         if (existingAssignment.RevokedAtUtc != null)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         existingAssignment.RevokedAtUtc = DateTime.UtcNow;
@@ -56,6 +56,6 @@ internal sealed class RevokeMentorCommandHandler(
         cache.Invalidate(BackendCacheRules.MentorScopeReads);
         accessChanges.MarkUser(request.MentorUserKey);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

@@ -35,10 +35,7 @@ internal sealed class InitializeSetupCommandHandler(
             var adminUsers = await userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
             if (adminUsers.Any())
             {
-                return ServiceResult<LoginUserDto>.Failure(
-                    ResultType.Forbidden,
-                    IdentityErrors.AlreadyInitialized,
-                    "System is already initialized.");
+                return ServiceResult.Forbidden(IdentityErrors.AlreadyInitialized, "System is already initialized.");
             }
 
             var user = new AppUser
@@ -54,8 +51,7 @@ internal sealed class InitializeSetupCommandHandler(
             var result = await userManager.CreateAsync(user, request.Password);
             if (!result.Succeeded)
             {
-                return ServiceResult<LoginUserDto>.Failure(
-                    ResultType.BadRequest,
+                return ServiceResult.BadRequest(
                     IdentityErrors.SetupFailed,
                     string.Join(", ", result.Errors.Select(e => e.Description)));
             }
@@ -73,7 +69,7 @@ internal sealed class InitializeSetupCommandHandler(
             }
 
             var response = await loginResponseService.CreateAsync(user, cancellationToken);
-            return new ServiceResult<LoginUserDto>(ResultType.Success, response);
+            return response;
         }
         finally
         {

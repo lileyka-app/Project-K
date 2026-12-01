@@ -21,9 +21,7 @@ public class KraiController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Adds a край, such as one Plast registers later. Refused with 409 when the code is taken.
-    /// </summary>
+    /// <summary>Adds a край, such as one Plast registers later. Refused with 409 when the code is taken.</summary>
     [HttpPost]
     [ProducesResponseType(typeof(KraiDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

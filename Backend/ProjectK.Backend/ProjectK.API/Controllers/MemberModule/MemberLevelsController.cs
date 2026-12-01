@@ -13,9 +13,7 @@ namespace ProjectK.API.Controllers.MemberModule;
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
 public class MemberLevelsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Confirms a waiting ступінь, so it counts for the person's улад and highest ступінь.
-    /// </summary>
+    /// <summary>Confirms a waiting ступінь, so it counts for the person's улад and highest ступінь.</summary>
     /// <remarks>
     /// The resource check admits whoever may update this member at all; that it takes the kurin-wide
     /// right where the person stands, and never the person themselves, is the handler's to check.
@@ -32,9 +30,7 @@ public class MemberLevelsController(IMediator mediator) : ControllerBase
         return result.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Rejects a waiting ступінь; it is removed from the card.
-    /// </summary>
+    /// <summary>Rejects a waiting ступінь; it is removed from the card.</summary>
     /// <remarks>The same right as <see cref="Confirm"/>.</remarks>
     [HttpPost("{levelKey:guid}/reject")]
     [ResourceAuthorize(ResourceType.Member, ResourceAction.Update, "route:memberKey")]

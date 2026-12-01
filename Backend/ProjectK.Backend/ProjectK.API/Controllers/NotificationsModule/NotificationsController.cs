@@ -11,9 +11,7 @@ namespace ProjectK.API.Controllers.NotificationsModule;
 [Route("api/notifications")]
 public class NotificationsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Returns the caller's notifications, newest first.
-    /// </summary>
+    /// <summary>Returns the caller's notifications, newest first.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<AppNotificationDto>), StatusCodes.Status200OK)]
@@ -30,9 +28,7 @@ public class NotificationsController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Returns how many of the caller's notifications are unread.
-    /// </summary>
+    /// <summary>Returns how many of the caller's notifications are unread.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("unread-count")]
     [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
@@ -43,9 +39,7 @@ public class NotificationsController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Marks one notification read.
-    /// </summary>
+    /// <summary>Marks one notification read.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("{notificationKey:guid}/read")]
     [ProducesResponseType(typeof(AppNotificationDto), StatusCodes.Status200OK)]
@@ -62,9 +56,7 @@ public class NotificationsController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Marks every unread notification read.
-    /// </summary>
+    /// <summary>Marks every unread notification read.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("read-all")]
     [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
@@ -113,9 +105,7 @@ public class NotificationsController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Stops pushes to one of the caller's devices: turned off in the app, or signing out on it.
-    /// </summary>
+    /// <summary>Stops pushes to one of the caller's devices: turned off in the app, or signing out on it.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("push/subscriptions")]
     [ProducesResponseType(typeof(bool), StatusCodes.Status200OK)]

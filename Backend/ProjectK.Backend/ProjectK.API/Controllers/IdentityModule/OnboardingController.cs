@@ -18,9 +18,7 @@ namespace ProjectK.API.Controllers.IdentityModule;
 [ApiController]
 public class OnboardingController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Records a request for an account. Open to anyone.
-    /// </summary>
+    /// <summary>Records a request for an account. Open to anyone.</summary>
     /// <remarks>
     /// Creates nothing an applicant can sign in with — an administrator still has to approve the entry,
     /// which is what sends the invitation.
@@ -34,9 +32,7 @@ public class OnboardingController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// The numbers a kurin may carry, so the forms can say so before the server refuses.
-    /// </summary>
+    /// <summary>The numbers a kurin may carry, so the forms can say so before the server refuses.</summary>
     [AllowAnonymous]
     [HttpGet("kurin-numbers")]
     [ProducesResponseType(typeof(KurinNumberRangeDto), StatusCodes.Status200OK)]
@@ -46,9 +42,7 @@ public class OnboardingController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// The краї the form offers, by code and name only. Open to anyone, like the form itself.
-    /// </summary>
+    /// <summary>The краї the form offers, by code and name only. Open to anyone, like the form itself.</summary>
     [AllowAnonymous]
     [HttpGet("krais")]
     [ProducesResponseType(typeof(IReadOnlyList<KraiNameDto>), StatusCodes.Status200OK)]
@@ -58,9 +52,7 @@ public class OnboardingController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Approves a waitlist entry and emails the applicant an invitation link.
-    /// </summary>
+    /// <summary>Approves a waitlist entry and emails the applicant an invitation link.</summary>
     /// <remarks>
     /// The body is optional: a край in it overrides the one the applicant picked, and the kurin opens there.
     /// </remarks>
@@ -75,9 +67,7 @@ public class OnboardingController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Sends the invitation again, replacing the previous link.
-    /// </summary>
+    /// <summary>Sends the invitation again, replacing the previous link.</summary>
     /// <remarks>
     /// The earlier token stops working, so a link forwarded to the wrong address goes dead.
     /// </remarks>
@@ -106,9 +96,7 @@ public class OnboardingController(IMediator mediator) : ControllerBase
             : response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Rejects a waitlist entry, optionally recording why.
-    /// </summary>
+    /// <summary>Rejects a waitlist entry, optionally recording why.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
     [HttpPost("waitlist/{key:guid}/reject")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
@@ -118,9 +106,7 @@ public class OnboardingController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Lists the pending waitlist entries.
-    /// </summary>
+    /// <summary>Lists the pending waitlist entries.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireAdmin)]
     [HttpGet("waitlist")]
     [ProducesResponseType(typeof(IEnumerable<WaitlistEntry>), StatusCodes.Status200OK)]
@@ -130,9 +116,7 @@ public class OnboardingController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Checks an invitation link before the activation form is shown.
-    /// </summary>
+    /// <summary>Checks an invitation link before the activation form is shown.</summary>
     /// <remarks>
     /// Anonymous: the recipient has no account yet. Says only whether the token is usable, never who it was
     /// issued to.
@@ -146,9 +130,7 @@ public class OnboardingController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Turns an invitation into a usable account: sets the password and seats the member.
-    /// </summary>
+    /// <summary>Turns an invitation into a usable account: sets the password and seats the member.</summary>
     /// <remarks>
     /// The critical path of onboarding — it also attaches the member to their group and office, so a
     /// failure part-way leaves a person who can sign in but belongs nowhere.
@@ -167,9 +149,7 @@ public class OnboardingController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Emails a password-reset link.
-    /// </summary>
+    /// <summary>Emails a password-reset link.</summary>
     /// <remarks>
     /// Answers the same way whether or not the address is registered, so it cannot be used to enumerate
     /// accounts. Rate-limited for the same reason.
@@ -184,9 +164,7 @@ public class OnboardingController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Sets a new password from a reset link.
-    /// </summary>
+    /// <summary>Sets a new password from a reset link.</summary>
     /// <remarks>
     /// The token is single-use and expires; a spent or stale link is refused with
     /// <c>InvalidInvitationToken</c>.

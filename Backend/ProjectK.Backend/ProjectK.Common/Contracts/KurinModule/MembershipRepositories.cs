@@ -22,9 +22,7 @@ public interface IMembershipRepository : IBaseEntityRepository<Membership>
     /// </summary>
     Task<IReadOnlyCollection<KurinMemberModel>> GetMembersInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// The same, narrowed to the members, гуртки and accounts the selection names; still one query.
-    /// </summary>
+    /// <summary>The same, narrowed to the members, гуртки and accounts the selection names; still one query.</summary>
     Task<IReadOnlyCollection<KurinMemberModel>> GetMembersInKurinAsync(Guid kurinKey, MemberSelectionModel selection, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -121,9 +119,7 @@ public interface IMembershipRepository : IBaseEntityRepository<Membership>
     /// <summary>How many people currently belong to a kurin, with an account or without.</summary>
     Task<int> CountCurrentInKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// The same for several kurins in one read, by kurin; a kurin nobody belongs to is absent.
-    /// </summary>
+    /// <summary>The same for several kurins in one read, by kurin; a kurin nobody belongs to is absent.</summary>
     Task<IReadOnlyDictionary<Guid, int>> CountCurrentInKurinsAsync(
         IReadOnlyCollection<Guid> kurinKeys,
         CancellationToken cancellationToken = default);
@@ -149,9 +145,7 @@ public interface IMembershipRepository : IBaseEntityRepository<Membership>
         Guid kurinKey,
         CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Opens a membership as it is given: kind and join date included.
-    /// </summary>
+    /// <summary>Opens a membership as it is given: kind and join date included.</summary>
     void Open(Membership membership);
 
     /// <summary>

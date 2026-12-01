@@ -55,7 +55,7 @@ internal sealed class GetMyEventsQueryHandler(
             }
         }
 
-        return new ServiceResult<IReadOnlyList<MyEventDto>>(ResultType.Success, rows.OrderBy(r => r.StartUtc).ThenBy(r => r.Title).ToList());
+        return rows.OrderBy(r => r.StartUtc).ThenBy(r => r.Title).ToList();
     }
 
     private static MyEventDto ToDto(AgendaViewerItemModel item, MyKurinRefDto kurin, AgendaCategorySummaryModel? category, AgendaViewerOccurrenceModel occurrence) => new()
@@ -109,10 +109,10 @@ internal sealed class GetMyTasksQueryHandler(
             }
         }
 
-        return new ServiceResult<IReadOnlyList<MyTaskDto>>(ResultType.Success, rows
+        return rows
             .OrderBy(r => r.EndUtc ?? r.StartUtc ?? DateTime.MaxValue)
             .ThenBy(r => r.Title)
-            .ToList());
+            .ToList();
     }
 
     private static MyTaskDto ToRow(AgendaViewerItemModel item, MyKurinRefDto kurin, AgendaItemStatus status) => new()

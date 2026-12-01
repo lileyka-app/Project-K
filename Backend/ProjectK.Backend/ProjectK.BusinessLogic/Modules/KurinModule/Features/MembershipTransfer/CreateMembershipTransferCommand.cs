@@ -50,35 +50,33 @@ internal sealed class CreateMembershipTransferCommandHandler(
     {
         if (currentUser.KurinKey != request.ToKurinKey)
         {
-            return ServiceResult<MembershipTransferSentDto>.Failure(ResultType.Forbidden, KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
+            return ServiceResult.Forbidden(KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
         }
 
         var memberKey = await ResolveAsync(request, cancellationToken);
         var person = memberKey is { } key ? await members.FindAsync(key, cancellationToken) : null;
         if (person is null)
         {
-            return ServiceResult<MembershipTransferSentDto>.Failure(
-                ResultType.NotFound, KurinErrors.NoSuchCode, "No one has that code.");
+            return ServiceResult.NotFound(KurinErrors.NoSuchCode, "No one has that code.");
         }
 
         var standing = await unitOfWork.Memberships.GetActiveForMemberAsync(person.MemberKey, cancellationToken);
         if (standing.Any(m => m.KurinKey == request.ToKurinKey))
         {
-            return ServiceResult<MembershipTransferSentDto>.Failure(
-                ResultType.Conflict, KurinErrors.AlreadyAMember, "They already belong to this kurin.");
+            return ServiceResult.Conflict(KurinErrors.AlreadyAMember, "They already belong to this kurin.");
         }
 
         var route = await moves.RouteAsync(person.MemberKey, request.ToKurinKey, cancellationToken);
         if (route.StillYouth)
         {
-            return ServiceResult<MembershipTransferSentDto>.Failure(
-                ResultType.BadRequest, KurinErrors.PersonStillYouth, "The person is still in УПЮ; a senior kurin does not ask for them.");
+            return ServiceResult.BadRequest(
+                KurinErrors.PersonStillYouth, "The person is still in УПЮ; a senior kurin does not ask for them.");
         }
 
         if (route.ToSenior && request.MembershipKind != MembershipKind.Youth)
         {
-            return ServiceResult<MembershipTransferSentDto>.Failure(
-                ResultType.BadRequest, KurinErrors.SeniorKurinTakesMembers, "A senior kurin takes people in only as members.");
+            return ServiceResult.BadRequest(
+                KurinErrors.SeniorKurinTakesMembers, "A senior kurin takes people in only as members.");
         }
 
         if (route.JoinsAtOnce)
@@ -95,16 +93,14 @@ internal sealed class CreateMembershipTransferCommandHandler(
 
         if (request.Kind == MembershipTransferKind.Move && !route.TransferAllowed)
         {
-            return ServiceResult<MembershipTransferSentDto>.Failure(
-                ResultType.BadRequest,
+            return ServiceResult.BadRequest(
                 KurinErrors.TransferAcrossLines,
                 "Youth and senior kurins do not take people from each other; ask to take them in alongside.");
         }
 
         if (request.Kind == MembershipTransferKind.AlsoJoin && !route.AlongsideAllowed)
         {
-            return ServiceResult<MembershipTransferSentDto>.Failure(
-                ResultType.BadRequest,
+            return ServiceResult.BadRequest(
                 KurinErrors.SecondSeniorKurin,
                 "They already stand in a senior kurin; ask to transfer them.");
         }
@@ -116,8 +112,7 @@ internal sealed class CreateMembershipTransferCommandHandler(
             {
                 if (!route.AskableKurinKeys.Contains(chosen))
                 {
-                    return ServiceResult<MembershipTransferSentDto>.Failure(
-                        ResultType.BadRequest, KurinErrors.NotInThatKurin, "That kurin does not answer for them.");
+                    return ServiceResult.BadRequest(KurinErrors.NotInThatKurin, "That kurin does not answer for them.");
                 }
 
                 fromKurinKey = chosen;
@@ -128,8 +123,8 @@ internal sealed class CreateMembershipTransferCommandHandler(
             }
             else
             {
-                return ServiceResult<MembershipTransferSentDto>.Failure(
-                    ResultType.Conflict, KurinErrors.ChooseKurin, "They stand in several kurins; say which one to ask.");
+                return ServiceResult.Conflict(
+                    KurinErrors.ChooseKurin, "They stand in several kurins; say which one to ask.");
             }
         }
 
@@ -137,8 +132,8 @@ internal sealed class CreateMembershipTransferCommandHandler(
         var pending = await unitOfWork.MembershipTransfers.GetPendingAsync(person.MemberKey, request.ToKurinKey, cancellationToken);
         if (pending.Any(r => r.IsOpen(now)))
         {
-            return ServiceResult<MembershipTransferSentDto>.Failure(
-                ResultType.Conflict, KurinErrors.RequestPending, "This kurin already waits for an answer about them.");
+            return ServiceResult.Conflict(
+                KurinErrors.RequestPending, "This kurin already waits for an answer about them.");
         }
 
         var created = new RequestEntity

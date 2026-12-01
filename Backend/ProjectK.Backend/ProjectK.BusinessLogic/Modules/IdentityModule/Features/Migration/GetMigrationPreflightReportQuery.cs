@@ -45,6 +45,6 @@ internal sealed class GetMigrationPreflightReportQueryHandler(
             TotalMembers: members.Count,
             TotalUsers: users.Count);
 
-        return new ServiceResult<MigrationPreflightReportDto>(ResultType.Success, report);
+        return report;
     }
 }

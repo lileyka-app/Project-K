@@ -23,7 +23,7 @@ internal sealed class DeleteKurinDuesEntryCommandHandler(
         var entry = await access.OwnEntryAsync(request.KurinKey, request.EntryKey, cancellationToken);
         if (entry is null)
         {
-            return DuesErrors.NoEntry<Unit>();
+            return DuesErrors.NoEntry();
         }
 
         if (entry.IsVerified)
@@ -37,6 +37,6 @@ internal sealed class DeleteKurinDuesEntryCommandHandler(
         DuesEntryRules.Record(entry, DuesEntryRules.Deleted, currentUser.UserId, now);
         await dues.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

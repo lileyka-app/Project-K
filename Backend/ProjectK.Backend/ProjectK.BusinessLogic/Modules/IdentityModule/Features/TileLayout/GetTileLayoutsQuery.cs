@@ -18,6 +18,6 @@ internal sealed class GetTileLayoutsQueryHandler(
             .Select(layout => layout.ToDto())
             .ToList();
 
-        return new ServiceResult<IReadOnlyList<TileLayoutDto>>(ResultType.Success, dtos);
+        return dtos;
     }
 }

@@ -15,15 +15,15 @@ internal sealed class UpdateCalendarFeedCommandHandler(
     {
         if (currentUser.UserId is not { } userKey)
         {
-            return AgendaErrors.SignInRequired<CalendarFeedStatusDto>();
+            return AgendaErrors.SignInRequired();
         }
 
         if (!await feeds.UpdateOptionsAsync(userKey, request.IncludeSchedules, request.IncludeTasks, cancellationToken))
         {
-            return ServiceResult<CalendarFeedStatusDto>.Failure(ResultType.NotFound, AgendaErrors.CalendarFeedNotFound, "There is no live calendar link to change.");
+            return ServiceResult.NotFound(AgendaErrors.CalendarFeedNotFound, "There is no live calendar link to change.");
         }
 
         var feed = await feeds.GetLatestForUserAsync(userKey, cancellationToken);
-        return new ServiceResult<CalendarFeedStatusDto>(ResultType.Success, CalendarFeedMapping.ToDto(feed));
+        return CalendarFeedMapping.ToDto(feed);
     }
 }

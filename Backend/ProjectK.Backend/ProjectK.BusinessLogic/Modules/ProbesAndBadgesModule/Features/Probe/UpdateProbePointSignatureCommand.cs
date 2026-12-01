@@ -61,7 +61,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
     {
         if (string.IsNullOrWhiteSpace(request.ProbeId) || string.IsNullOrWhiteSpace(request.PointId))
         {
-            return ServiceResult<ProbeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.ProbePointRequired, "A probe id and a point id are required.");
+            return ServiceResult.BadRequest(ProbesAndBadgesErrors.ProbePointRequired, "A probe id and a point id are required.");
         }
 
         var normalizedProbeId = request.ProbeId.Trim();
@@ -70,7 +70,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
         var memberKurinKey = (await _kurin.FindInYouthKurinAsync(request.MemberKey, cancellationToken))?.KurinKey;
         if (memberKurinKey is null)
         {
-            return ServiceResult<ProbeProgressDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
         }
 
         var pointProgress = await _unitOfWork.ProbePointProgresses
@@ -134,7 +134,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
             var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
             if (changes <= 0)
             {
-                return ServiceResult<ProbeProgressDto>.Failure(ResultType.InternalServerError, ProbesAndBadgesErrors.NotSaved, "The signature was not saved.");
+                return ServiceResult.InternalServerError(ProbesAndBadgesErrors.NotSaved, "The signature was not saved.");
             }
         }
 
@@ -147,13 +147,11 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
                 memberKurinKey.Value,
                 normalizedProbeId,
                 latestPointSignatures);
-            return new ServiceResult<ProbeProgressDto>(ResultType.Success, notStarted);
+            return notStarted;
         }
 
         var journal = await _journal.GetForSubjectsAsync([probeProgress.ProbeProgressKey], cancellationToken);
-        return new ServiceResult<ProbeProgressDto>(
-            ResultType.Success,
-            ProbeMapping.ToDto(probeProgress, journal, latestPointSignatures));
+        return ProbeMapping.ToDto(probeProgress, journal, latestPointSignatures);
     }
 
     /// <summary>

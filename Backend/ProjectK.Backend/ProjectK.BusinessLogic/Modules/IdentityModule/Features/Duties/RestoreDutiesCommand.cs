@@ -12,7 +12,7 @@ internal sealed class RestoreDutiesCommandHandler(
     {
         if (currentUser.UserId is not { } userKey || userKey == Guid.Empty)
         {
-            return IdentityErrors.SignInRequired<Unit>();
+            return IdentityErrors.SignInRequired();
         }
 
         var key = string.IsNullOrWhiteSpace(request.Key) ? null : request.Key;
@@ -22,6 +22,6 @@ internal sealed class RestoreDutiesCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

@@ -53,8 +53,7 @@ internal sealed class ValidateAccountInvitationTokenQueryHandler(
         {
             // The placeholder response carried no information; the message is what the activation
             // page shows, and it was being dropped into CreatedAtActionName.
-            return ServiceResult<AccountInvitationValidationDto>.Failure(
-                ResultType.NotFound,
+            return ServiceResult.NotFound(
                 IdentityErrors.InvalidInvitationToken,
                 "Invalid or expired invitation token.");
         }
@@ -64,14 +63,9 @@ internal sealed class ValidateAccountInvitationTokenQueryHandler(
         {
             // The placeholder response carried no information; the message is what the activation
             // page shows, and it was being dropped into CreatedAtActionName.
-            return ServiceResult<AccountInvitationValidationDto>.Failure(
-                ResultType.NotFound,
-                IdentityErrors.WaitlistEntryNotFound,
-                "Associated waitlist entry not found.");
+            return ServiceResult.NotFound(IdentityErrors.WaitlistEntryNotFound, "Associated waitlist entry not found.");
         }
 
-        return new ServiceResult<AccountInvitationValidationDto>(
-            ResultType.Success,
-            new AccountInvitationValidationDto(entry.Email, entry.FirstName, entry.LastName, true));
+        return new AccountInvitationValidationDto(entry.Email, entry.FirstName, entry.LastName, true);
     }
 }

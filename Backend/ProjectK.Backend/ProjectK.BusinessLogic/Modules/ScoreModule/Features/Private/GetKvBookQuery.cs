@@ -55,7 +55,7 @@ internal sealed class GetKvBookQueryHandler(
             .ThenBy(p => p.FullName)
             .ToList();
 
-        return new ServiceResult<KvBookDto>(ResultType.Success, new KvBookDto
+        return new KvBookDto
         {
             KurinKey = request.KurinKey,
             Period = resolved.Dto,
@@ -80,6 +80,6 @@ internal sealed class GetKvBookQueryHandler(
                     CreatedAtUtc = DateTime.SpecifyKind(e.CreatedDate, DateTimeKind.Utc)
                 })
                 .ToList()
-        });
+        };
     }
 }

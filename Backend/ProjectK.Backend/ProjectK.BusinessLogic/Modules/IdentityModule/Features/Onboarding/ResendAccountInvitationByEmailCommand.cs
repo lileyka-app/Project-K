@@ -45,13 +45,13 @@ internal sealed class ResendAccountInvitationByEmailCommandHandler(
         if (user is null)
         {
             logger.LogInformation("An invitation resend was asked for an address no account holds; nothing was sent.");
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         if (user.OnboardingStatus != OnboardingStatus.PendingActivation)
         {
             logger.LogInformation("An invitation resend was asked for an account that is not awaiting activation; nothing was sent.");
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
@@ -90,7 +90,7 @@ internal sealed class ResendAccountInvitationByEmailCommandHandler(
             // the same thing an unknown address is told, and the failure is left in the log.
             logger.LogError(exception, "Could not send a replacement invitation; nothing was changed for the account.");
 
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         if (entryIsNew)
@@ -119,7 +119,7 @@ internal sealed class ResendAccountInvitationByEmailCommandHandler(
 
         logger.LogInformation("A replacement invitation was sent.");
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     /// <summary>

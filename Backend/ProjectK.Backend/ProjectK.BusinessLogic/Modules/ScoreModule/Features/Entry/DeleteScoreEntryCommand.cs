@@ -44,6 +44,6 @@ internal sealed class DeleteScoreEntryCommandHandler(
         trail.Record(request.KurinKey, ScoreEntryRules.Entry, entry.ScoreEntryKey, ScoreEntryRules.Deleted, ScoreEntryRules.Snapshot(entry), currentUser.UserId, now);
 
         await score.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

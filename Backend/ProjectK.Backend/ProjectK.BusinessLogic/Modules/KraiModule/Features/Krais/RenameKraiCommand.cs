@@ -28,7 +28,7 @@ internal sealed class RenameKraiCommandHandler(
         var krai = await unitOfWork.Krais.GetForUpdateAsync(code, cancellationToken);
         if (krai is null)
         {
-            return ServiceResult<KraiDto>.Failure(ResultType.NotFound, KraiErrors.KraiNotFound, "Krai not found.");
+            return ServiceResult.NotFound(KraiErrors.KraiNotFound, "Krai not found.");
         }
 
         if (krai.Name != name && await KraiNameRules.TakenAsync(unitOfWork, name, except: krai.Code, cancellationToken))
@@ -45,6 +45,6 @@ internal sealed class RenameKraiCommandHandler(
         }
 
         var kurins = await unitOfWork.Kurins.GetAllAsync(cancellationToken);
-        return new ServiceResult<KraiDto>(ResultType.Success, krai.ToDto(kurins.Count(k => k.KraiCode == krai.Code)));
+        return krai.ToDto(kurins.Count(k => k.KraiCode == krai.Code));
     }
 }

@@ -353,6 +353,8 @@ Moq). Клас дверей зветься як тека модуля, тож п
 - **Спільні `using` — один раз на проєкт.** Простір імен, який бере щонайменше п'ята частина файлів
   проєкту, записано як `<Using Include="…" />` у його `.csproj`; у файлі лишаються лише рідкісні.
   Тримає `FileRules.Files_ShouldNotRepeatProjectUsings`.
+- **Короткий `<summary>` — один рядок**: `/// <summary>Текст.</summary>`, якщо влазить у 120 колонок.
+  Тримає `FileRules.ShortSummaries_ShouldTakeOneLine`.
 
 ### Словник імен
 
@@ -653,14 +655,17 @@ Enum із `HasConversion<int>()` лежить у базі числами, тож
 ### Відповіді та помилки
 
 Кожна невдача повертається як `{ "error": "<StableCode>", "message": "<English text>" }`.
-У хендлері це `ServiceResult<T>.Failure(type, code, message)`, у контролері — `this.Failure(...)`.
-Текст помилки **не кладеться в `Data`**.
+У хендлері це `return ServiceResult.NotFound(KurinErrors.MemberNotFound, "No such member.");` (так
+само `BadRequest`, `Forbidden`, `Conflict`…), у контролері — `this.Failure(...)`. Успіх — самі дані:
+`return dto;`, без даних — `return Unit.Value;`; обидва стають `ServiceResult<T>` неявно. Повна форма
+`new ServiceResult<T>(…)` лишається для `Created` і там, де тип виводить лямбда (`cache.GetOrCreateAsync`):
+там короткий `return` змінив би, що саме лежить у кеші. Текст помилки **не кладеться в `Data`**.
 
 `error` — стабільний код, за яким UI обирає формулювання. `message` англійською і призначений
 розробнику; користувацький текст пише фронт (див. `LOGIN_ERROR_TEXT`, `CONCESSION_ERROR_TEXT`).
 
 - **Коди живуть у каталозі модуля** `<Module>Errors` (`BusinessLogic/Modules/<M>/<M>Errors.cs`):
-  PascalCase-константи й фабрики частих випадків (`KurinErrors.NotFound<T>()`). Літерал коду в
+  PascalCase-константи й фабрики частих випадків (`KraiErrors.NotFound()`). Літерал коду в
   хендлері не пишемо — саме так «курінь не знайдено» встиг стати чотирма різними рядками.
   Каталог у кожного модуля свій, один, і чужого модуль не бере. Те саме значення може жити в кількох
   каталогах (`"NotAMember"` у `KurinErrors`, `DuesErrors`, `ScoreErrors`…) — контракт із клієнтом це рядок, не константа.

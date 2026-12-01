@@ -55,9 +55,7 @@ public class DevToolsController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Steps back to the administrator named by the ticket and ends the borrowed session.
-    /// </summary>
+    /// <summary>Steps back to the administrator named by the ticket and ends the borrowed session.</summary>
     /// <remarks>
     /// Anonymous on purpose: the caller is signed in as the borrowed account, which is not an
     /// administrator. The ticket is the credential.

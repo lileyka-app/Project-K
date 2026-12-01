@@ -39,13 +39,13 @@ internal sealed class UpdateDuesConcessionGrantCommandHandler(
         var to = DuesConcessionGrantRules.Index(request.Request.ToQuarter);
         if (to < grant.FromQuarter)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, DuesErrors.EndsBeforeStart, "A пільга cannot end before it starts.");
+            return ServiceResult.BadRequest(DuesErrors.EndsBeforeStart, "A пільга cannot end before it starts.");
         }
 
         // A later end may run into another grant of the same пільга, as a new grant would.
         if (await grants.OverlapsAsync(grant.KurinKey, grant.MembershipKey, grant.ConcessionKey, grant.FromQuarter, to, grant.DuesConcessionGrantKey, cancellationToken))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, DuesErrors.ConcessionOverlaps, "This пільга already applies in those quarters.");
+            return ServiceResult.Conflict(DuesErrors.ConcessionOverlaps, "This пільга already applies in those quarters.");
         }
 
         grant.ToQuarter = to;
@@ -54,6 +54,6 @@ internal sealed class UpdateDuesConcessionGrantCommandHandler(
         grant.UpdatedDate = DateTime.UtcNow;
         await dues.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

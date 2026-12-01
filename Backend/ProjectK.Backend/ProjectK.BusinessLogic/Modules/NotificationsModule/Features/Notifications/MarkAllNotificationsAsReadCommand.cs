@@ -16,10 +16,10 @@ internal sealed class MarkAllNotificationsAsReadCommandHandler(
     {
         if (!currentUserContext.UserId.HasValue)
         {
-            return ServiceResult<int>.Failure(ResultType.Unauthorized, NotificationsErrors.Unauthorized, "No one is signed in.");
+            return ServiceResult.Unauthorized(NotificationsErrors.Unauthorized, "No one is signed in.");
         }
 
         var count = await notificationService.MarkAllAsReadAsync(cancellationToken);
-        return new ServiceResult<int>(ResultType.Success, count);
+        return count;
     }
 }

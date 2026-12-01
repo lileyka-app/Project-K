@@ -35,12 +35,12 @@ internal sealed class SubscribeToPushCommandHandler
     {
         if (!_currentUserContext.UserId.HasValue)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Unauthorized, NotificationsErrors.Unauthorized, "No one is signed in.");
+            return ServiceResult.Unauthorized(NotificationsErrors.Unauthorized, "No one is signed in.");
         }
 
         if (!_options.IsConfigured)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, NotificationsErrors.PushNotConfigured, "This server does not send push notifications.");
+            return ServiceResult.BadRequest(NotificationsErrors.PushNotConfigured, "This server does not send push notifications.");
         }
 
         var userKey = _currentUserContext.UserId.Value;
@@ -75,7 +75,7 @@ internal sealed class SubscribeToPushCommandHandler
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }
 

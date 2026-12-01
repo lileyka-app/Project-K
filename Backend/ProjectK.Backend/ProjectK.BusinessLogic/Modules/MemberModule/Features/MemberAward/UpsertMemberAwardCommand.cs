@@ -70,7 +70,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
         var member = await _unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<MemberAwardDto>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member.");
         }
 
         // Where the award happened: the kurin the провід is acting in. Reaching this person at
@@ -100,8 +100,8 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
             var ownsCard = member.UserKey is { } account && account == _currentUserContext.UserId;
             if (!ownsCard || !await IsSeniorAsync(member, cancellationToken))
             {
-                return ServiceResult<MemberAwardDto>.Failure(
-                    ResultType.BadRequest, MemberErrors.SeniorAwardOutsideSeniorKurin, "A senior відзначення is recorded in a УСП or УПС kurin, or by a senior person on their own card.");
+                return ServiceResult.BadRequest(
+                    MemberErrors.SeniorAwardOutsideSeniorKurin, "A senior відзначення is recorded in a УСП or УПС kurin, or by a senior person on their own card.");
             }
 
             return SeniorStandingRules.IsAdult(member.DateOfBirth, DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime))
@@ -112,14 +112,14 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
 
         if (inSeniorKurin || existingAward?.CatalogId is not null)
         {
-            return ServiceResult<MemberAwardDto>.Failure(
-                ResultType.BadRequest, MemberErrors.YouthAwardInSeniorKurin, "An УПЮ відзначення is recorded in an УПЮ kurin.");
+            return ServiceResult.BadRequest(
+                MemberErrors.YouthAwardInSeniorKurin, "An УПЮ відзначення is recorded in an УПЮ kurin.");
         }
 
         var action = existingAward is null ? ResourceAction.Create : ResourceAction.Update;
         if (await _identity.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, action, request.MemberKey, cancellationToken: cancellationToken) is { IsAllowed: false } senior)
         {
-            return ServiceResult<MemberAwardDto>.Failure(ResultType.Forbidden, MemberErrors.SeniorYouthRecord, senior.Reason);
+            return ServiceResult.Forbidden(MemberErrors.SeniorYouthRecord, senior.Reason);
         }
 
         if (existingAward != null && existingAward.MemberKey == request.MemberKey)
@@ -129,8 +129,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
             if (existingAward.Status == BadgeProgressStatus.Confirmed
                 && !(await _identity.CheckCapabilityAsync(KurinCapability.RemoveAward, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
             {
-                return ServiceResult<MemberAwardDto>.Failure(
-                    ResultType.Forbidden,
+                return ServiceResult.Forbidden(
                     MemberErrors.ConfirmedAwardEditNotAllowed,
                     "Only those the kurin lets remove awards may change a confirmed award.");
             }
@@ -194,7 +193,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
         await PublishAwardSubmittedAsync(member, existingAward, actingKurinKey, groupKey, cancellationToken);
 
         var response = existingAward.ToDto();
-        return new ServiceResult<MemberAwardDto>(ResultType.Success, response);
+        return response;
     }
 
     /// <summary>
@@ -212,8 +211,8 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
         var item = _honours.GetById(request.CatalogId!.Trim());
         if (item is not { Kind: CatalogAwardKind.Award })
         {
-            return ServiceResult<MemberAwardDto>.Failure(
-                ResultType.BadRequest, MemberErrors.UnknownSeniorAward, "The catalogue has no such senior відзначення.");
+            return ServiceResult.BadRequest(
+                MemberErrors.UnknownSeniorAward, "The catalogue has no such senior відзначення.");
         }
 
         var now = DateTime.UtcNow;
@@ -222,15 +221,14 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
         {
             if (existingAward.CatalogId is null)
             {
-                return ServiceResult<MemberAwardDto>.Failure(
-                    ResultType.BadRequest, MemberErrors.SeniorAwardOutsideSeniorKurin, "An УПЮ відзначення stays one.");
+                return ServiceResult.BadRequest(
+                    MemberErrors.SeniorAwardOutsideSeniorKurin, "An УПЮ відзначення stays one.");
             }
 
             var owner = member.UserKey is { } account && account == userKey;
             if (!owner && !(await _identity.CheckCapabilityAsync(KurinCapability.RemoveAward, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
             {
-                return ServiceResult<MemberAwardDto>.Failure(
-                    ResultType.Forbidden,
+                return ServiceResult.Forbidden(
                     MemberErrors.ConfirmedAwardEditNotAllowed,
                     "Only the person or those the kurin lets remove awards may change a senior відзначення.");
             }
@@ -278,7 +276,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<MemberAwardDto>(ResultType.Success, existingAward.ToDto());
+        return existingAward.ToDto();
     }
 
     /// <summary>The journal keeps the catalogue's name, not its id.</summary>

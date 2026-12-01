@@ -40,7 +40,7 @@ internal sealed class ArchiveService(
         => new(JournalArea.Archive, action, userKey, "Небезпечний режим", Changes: JournalChangeRules.Added((field, value)), KurinKey: kurinKey);
 
     public static ServiceResult<ArchiveDeletionDto> Closed() =>
-        ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Forbidden, KurinErrors.DangerZoneClosed, "The danger zone is off.");
+        ServiceResult.Forbidden(KurinErrors.DangerZoneClosed, "The danger zone is off.");
 
     /// <summary>How far the caller reaches into the kurin's archive for <paramref name="action"/>, or null.</summary>
     public async Task<ArchiveScopeModel?> ReachAsync(Guid kurinKey, ResourceAction action, CancellationToken cancellationToken)

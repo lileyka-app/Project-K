@@ -79,9 +79,7 @@ internal interface IMembershipService
         Guid userKey,
         CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// The same, named — what an account is shown when it has to choose which kurin to act in.
-    /// </summary>
+    /// <summary>The same, named — what an account is shown when it has to choose which kurin to act in.</summary>
     Task<IReadOnlyCollection<MembershipDto>> GetCurrentForAccountAsync(
         Guid userKey,
         CancellationToken cancellationToken = default);
@@ -116,9 +114,7 @@ internal interface IMembershipService
         IReadOnlyCollection<Guid> kurinKeys,
         CancellationToken cancellationToken = default);
 
-    /// <summary>
-    /// Every membership the kurin has had, current and closed — what the dues module charges from.
-    /// </summary>
+    /// <summary>Every membership the kurin has had, current and closed — what the dues module charges from.</summary>
     Task<IReadOnlyCollection<KurinMembershipModel>> GetInKurinAsync(
         Guid kurinKey,
         CancellationToken cancellationToken = default);

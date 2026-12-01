@@ -17,11 +17,11 @@ internal sealed class GetPlanningSessionByKeyQueryHandler(
 
         if (entity == null)
         {
-            return ServiceResult<PlanningSessionDto>.Failure(ResultType.NotFound, KurinErrors.PlanningSessionNotFound, "Planning session was not found.");
+            return ServiceResult.NotFound(KurinErrors.PlanningSessionNotFound, "Planning session was not found.");
         }
 
         var dto = entity.ToDto(KurinAccessRules.CanDeletePlanningSession(currentUser, entity.CreatedByUserKey));
-        return new ServiceResult<PlanningSessionDto>(ResultType.Success, dto);
+        return dto;
     }
 }
 
@@ -39,6 +39,6 @@ internal sealed class GetPlanningSessionsQueryHandler(
             .Select(entity => entity.ToDto(KurinAccessRules.CanDeletePlanningSession(currentUser, entity.CreatedByUserKey)))
             .ToList();
 
-        return new ServiceResult<IEnumerable<PlanningSessionDto>>(ResultType.Success, dtos);
+        return dtos;
     }
 }

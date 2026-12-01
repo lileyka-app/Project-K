@@ -30,14 +30,13 @@ internal sealed class ExportKurinReportPdfQueryHandler(
         var report = await reportData.BuildAsync(request.KurinKey, cancellationToken);
         if (report is null)
         {
-            return ServiceResult<KurinReportPdfModel>.Failure(
-                ResultType.NotFound, KurinErrors.KurinNotFound, "No report data exists for this kurin.");
+            return ServiceResult.NotFound(KurinErrors.KurinNotFound, "No report data exists for this kurin.");
         }
 
         var bytes = renderer.Render(report, request.TimeZone);
         var fileName = $"kurin-{KurinUladRules.InFileName(report.Kurin.Number)}-report-{timeProvider.GetUtcNow():yyyyMMdd-HHmmss}.pdf";
 
-        return new ServiceResult<KurinReportPdfModel>(ResultType.Success, new KurinReportPdfModel(bytes, fileName));
+        return new KurinReportPdfModel(bytes, fileName);
     }
 }
 
@@ -57,7 +56,7 @@ internal sealed class GetKurinAccessPolicyQueryHandler(
         }
 
         var policy = await policies.GetAsync(request.KurinKey, cancellationToken);
-        return new ServiceResult<KurinAccessPolicyDto>(ResultType.Success, policy.ToDto());
+        return policy.ToDto();
     }
 }
 
@@ -110,7 +109,7 @@ internal sealed class GetKurinCardSharingQueryHandler(
     public async Task<ServiceResult<KurinCardSharingDto>> Handle(GetKurinCardSharingQuery request, CancellationToken cancellationToken)
     {
         var settings = await unitOfWork.KurinCardSharing.GetForKurinAsync(request.KurinKey, cancellationToken);
-        return new ServiceResult<KurinCardSharingDto>(ResultType.Success, settings.ToDto());
+        return settings.ToDto();
     }
 }
 

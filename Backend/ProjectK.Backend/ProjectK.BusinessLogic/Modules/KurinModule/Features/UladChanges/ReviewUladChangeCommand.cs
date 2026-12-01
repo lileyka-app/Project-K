@@ -33,13 +33,13 @@ internal sealed class ReviewUladChangeCommandHandler(
         var pending = await unitOfWork.UladChanges.GetByKeyAsync(request.KurinBranchRequestKey, cancellationToken);
         if (pending is null || pending.Status != UladChangeStatus.Pending)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.KurinBranchRequestNotFound, "There is no such request waiting.");
+            return ServiceResult.NotFound(KurinErrors.KurinBranchRequestNotFound, "There is no such request waiting.");
         }
 
         var kurin = await unitOfWork.Kurins.GetByKeyAsync(pending.KurinKey, cancellationToken);
         if (kurin is null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.KurinNotFound, "Kurin not found.");
+            return ServiceResult.NotFound(KurinErrors.KurinNotFound, "Kurin not found.");
         }
 
         // The settlement and the change it makes commit together; disposing the transaction without a
@@ -53,7 +53,7 @@ internal sealed class ReviewUladChangeCommandHandler(
             {
                 if (await unitOfWork.Kurins.IsNumberTakenAsync(kurin.KraiCode, numbering.Branch, numbering.Number!.Value, kurin.KurinKey, cancellationToken))
                 {
-                    return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.KurinNumberTaken, "A kurin with this number already exists in this край.");
+                    return ServiceResult.Conflict(KurinErrors.KurinNumberTaken, "A kurin with this number already exists in this край.");
                 }
             }
 
@@ -73,7 +73,7 @@ internal sealed class ReviewUladChangeCommandHandler(
 
         if (!await unitOfWork.UladChanges.TrySettleAsync(pending.UladChangeKey, status, currentUser.UserId, DateTime.UtcNow, cancellationToken))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.KurinBranchRequestAlreadySettled, "Someone settled this request a moment ago.");
+            return ServiceResult.Conflict(KurinErrors.KurinBranchRequestAlreadySettled, "Someone settled this request a moment ago.");
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -94,7 +94,7 @@ internal sealed class ReviewUladChangeCommandHandler(
                 pending.RequestedByUserKey,
                 currentUser.UserId),
             cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
 }

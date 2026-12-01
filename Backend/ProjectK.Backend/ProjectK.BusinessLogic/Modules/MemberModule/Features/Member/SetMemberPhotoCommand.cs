@@ -31,7 +31,7 @@ internal sealed class SetMemberPhotoCommandHandler(
         var member = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<string?>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member.");
         }
 
         var previousBlobName = member.ProfilePhotoBlobName;
@@ -47,10 +47,7 @@ internal sealed class SetMemberPhotoCommandHandler(
             {
                 // Storage refuses anything it cannot decode as an image; that is the caller's
                 // mistake, not the server's.
-                return ServiceResult<string?>.Failure(
-                    ResultType.BadRequest,
-                    MemberErrors.InvalidImage,
-                    "The uploaded file is not a valid image.");
+                return ServiceResult.BadRequest(MemberErrors.InvalidImage, "The uploaded file is not a valid image.");
             }
 
             member.ProfilePhotoBlobName = upload.BlobName;
@@ -61,12 +58,12 @@ internal sealed class SetMemberPhotoCommandHandler(
         }
         else
         {
-            return new ServiceResult<string?>(ResultType.Success, previousBlobName);
+            return previousBlobName;
         }
 
         if (string.Equals(previousBlobName, member.ProfilePhotoBlobName, StringComparison.Ordinal))
         {
-            return new ServiceResult<string?>(ResultType.Success, previousBlobName);
+            return previousBlobName;
         }
 
         // A verified profile is verified against the face on it, so a new photo puts the
@@ -98,6 +95,6 @@ internal sealed class SetMemberPhotoCommandHandler(
             await photoService.DeletePhotoAsync(previousBlobName, cancellationToken);
         }
 
-        return new ServiceResult<string?>(ResultType.Success, member.ProfilePhotoBlobName);
+        return member.ProfilePhotoBlobName;
     }
 }

@@ -37,7 +37,7 @@ internal sealed class DeleteProbeProjectCommandHandler(
         var project = all.FirstOrDefault(p => p.ProbeProjectKey == request.ProjectKey);
         if (project is null)
         {
-            return ServiceResult<ThirdProbeDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
         }
 
         var blobs = project.Images.Select(image => image.BlobName).ToList();
@@ -67,6 +67,6 @@ internal sealed class DeleteProbeProjectCommandHandler(
             await photos.DeletePhotoAsync(blob, cancellationToken);
         }
 
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
+        return await reader.ReadAsync(request.MemberKey, probeId, cancellationToken);
     }
 }

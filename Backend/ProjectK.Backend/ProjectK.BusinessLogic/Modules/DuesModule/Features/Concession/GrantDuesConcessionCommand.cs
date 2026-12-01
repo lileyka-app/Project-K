@@ -52,27 +52,27 @@ internal sealed class GrantDuesConcessionCommandHandler(
             .FirstOrDefault(m => m.MembershipKey == request.MembershipKey);
         if (membership is null || membership.GroupKey != group.GroupKey || membership.LeftAtUtc.HasValue)
         {
-            return ServiceResult<Guid>.Failure(ResultType.NotFound, DuesErrors.NotInGroup, "They are not a youth of this гурток.");
+            return ServiceResult.NotFound(DuesErrors.NotInGroup, "They are not a youth of this гурток.");
         }
 
         var profile = await profiles.GetForKurinAsync(group.KurinKey, cancellationToken);
         var rule = profile?.Dues.Concessions.FirstOrDefault(c => c.Key == request.Request.ConcessionKey.Trim());
         if (rule is null)
         {
-            return ServiceResult<Guid>.Failure(ResultType.BadRequest, DuesErrors.UnknownConcession, "The kurin's край has no such пільга.");
+            return ServiceResult.BadRequest(DuesErrors.UnknownConcession, "The kurin's край has no such пільга.");
         }
 
         var from = new DuesQuarterModel(request.Request.FromQuarter.Year, request.Request.FromQuarter.Number).Index;
         var to = DuesConcessionGrantRules.Index(request.Request.ToQuarter);
         if (to < from)
         {
-            return ServiceResult<Guid>.Failure(ResultType.BadRequest, DuesErrors.EndsBeforeStart, "A пільга cannot end before it starts.");
+            return ServiceResult.BadRequest(DuesErrors.EndsBeforeStart, "A пільга cannot end before it starts.");
         }
 
         // The same пільга twice over the same quarters would only hide which one counts.
         if (await grants.OverlapsAsync(group.KurinKey, request.MembershipKey, rule.Key, from, to, null, cancellationToken))
         {
-            return ServiceResult<Guid>.Failure(ResultType.Conflict, DuesErrors.ConcessionOverlaps, "This пільга already applies in those quarters.");
+            return ServiceResult.Conflict(DuesErrors.ConcessionOverlaps, "This пільга already applies in those quarters.");
         }
 
         var grant = new DuesConcessionGrant

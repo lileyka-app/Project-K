@@ -42,18 +42,12 @@ internal sealed class LogoutUserCommandHandler(
     {
         if (string.IsNullOrEmpty(request.UserKey))
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.Unauthorized,
-                IdentityErrors.InvalidToken,
-                "Access token is missing or invalid.");
+            return ServiceResult.Unauthorized(IdentityErrors.InvalidToken, "Access token is missing or invalid.");
         }
         var user = await userManager.FindByIdAsync(request.UserKey);
         if (user == null)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.NotFound,
-                IdentityErrors.UserNotFound,
-                "User not found.");
+            return ServiceResult.NotFound(IdentityErrors.UserNotFound, "User not found.");
         }
         // Only this browser's sessions. Signing out on one device leaves the others signed in —
         // the whole point of a row per session.
@@ -74,6 +68,6 @@ internal sealed class LogoutUserCommandHandler(
         // stepped into, and /panel bounces them straight back out of it.
         user.ActiveKurinKey = null;
         await userManager.UpdateAsync(user);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

@@ -51,18 +51,18 @@ internal sealed class UpdateAgendaItemCommandHandler(
         var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
-            return AgendaErrors.NotFound<Unit>();
+            return AgendaErrors.NotFound();
         }
 
         var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
         if (viewer.KurinKey != currentUser.KurinKey)
         {
-            return AgendaErrors.OtherKurin<Unit>();
+            return AgendaErrors.OtherKurin();
         }
 
         if (!AgendaAccessService.CanManage(item, viewer))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may edit this item.");
+            return ServiceResult.Forbidden(AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may edit this item.");
         }
 
         // Only a newly added target is an act of assigning: one the item already has stays when the
@@ -73,7 +73,7 @@ internal sealed class UpdateAgendaItemCommandHandler(
             var decision = await access.AuthorizeTargetAsync(target, cancellationToken);
             if (!decision.IsAllowed)
             {
-                return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaTargetForbidden, decision.Reason);
+                return ServiceResult.Forbidden(AgendaErrors.AgendaTargetForbidden, decision.Reason);
             }
         }
 
@@ -91,7 +91,7 @@ internal sealed class UpdateAgendaItemCommandHandler(
             && AgendaCompletionRules.HasMoved(a));
         if (reshaped is not null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, AgendaErrors.AgendaModeLocked,
+            return ServiceResult.Conflict(AgendaErrors.AgendaModeLocked,
                 "The way this target is done cannot change once someone has moved it; create a new task instead.");
         }
 
@@ -130,7 +130,7 @@ internal sealed class UpdateAgendaItemCommandHandler(
 
         await PublishChangedAsync(item, viewer.ViewerUserKey ?? Guid.Empty, cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     /// <summary>Records what the edit changed, targets and the status they moved included; an edit that changed nothing is not recorded.</summary>

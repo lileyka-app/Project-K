@@ -25,12 +25,12 @@ internal sealed class ResendMemberAccountInvitationCommandHandler(
         var member = await unitOfWork.Members.GetByKeyAsync(request.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<Guid>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member.");
         }
 
         if (!member.UserKey.HasValue)
         {
-            return ServiceResult<Guid>.Failure(ResultType.Conflict, MemberErrors.NoAccount, "This member has no account to invite to.");
+            return ServiceResult.Conflict(MemberErrors.NoAccount, "This member has no account to invite to.");
         }
 
         var reissued = await accounts.ReissueAccountInvitationAsync(member.UserKey.Value, member.Email, cancellationToken);
@@ -51,8 +51,7 @@ internal sealed class ResendMemberAccountInvitationCommandHandler(
         catch (Exception exception)
         {
             logger.LogError(exception, "A replacement invitation for a member could not be sent; no invitation was changed.");
-            return ServiceResult<Guid>.Failure(
-                ResultType.InternalServerError,
+            return ServiceResult.InternalServerError(
                 MemberErrors.InvitationNotSent,
                 "The invitation letter could not be sent.");
         }
@@ -60,9 +59,9 @@ internal sealed class ResendMemberAccountInvitationCommandHandler(
         var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<Guid>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The new invitation could not be saved.");
+            return ServiceResult.InternalServerError(MemberErrors.MemberNotSaved, "The new invitation could not be saved.");
         }
 
-        return new ServiceResult<Guid>(ResultType.Success, reissued.Data.UserKey);
+        return reissued.Data.UserKey;
     }
 }

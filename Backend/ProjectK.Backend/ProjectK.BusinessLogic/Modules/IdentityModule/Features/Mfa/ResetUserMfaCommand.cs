@@ -22,14 +22,14 @@ internal sealed class ResetUserMfaCommandHandler(
         var targetUser = await userManager.FindByIdAsync(request.TargetUserKey.ToString());
         if (targetUser == null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "Target user not found.");
+            return ServiceResult.NotFound(IdentityErrors.UserNotFound, "Target user not found.");
         }
 
         var isAdmin = currentUserContext.IsAdmin();
         var isKurinManager = !isAdmin && currentUserContext.CanManageWholeKurin();
         if (!isAdmin && !isKurinManager)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, IdentityErrors.Forbidden, "You do not have permission to perform this action.");
+            return ServiceResult.Forbidden(IdentityErrors.Forbidden, "You do not have permission to perform this action.");
         }
 
         var targetRoles = (await access.ResolveAsync(targetUser, cancellationToken)).Roles;
@@ -43,12 +43,12 @@ internal sealed class ResetUserMfaCommandHandler(
             var targetKurinKeys = await memberships.GetKurinKeysForAccountAsync(targetUser.Id, cancellationToken);
             if (!managerKurinKey.HasValue || !targetKurinKeys.Contains(managerKurinKey.Value))
             {
-                return ServiceResult<Unit>.Failure(ResultType.Forbidden, IdentityErrors.Forbidden, "Kurin managers can reset MFA only in their own Kurin.");
+                return ServiceResult.Forbidden(IdentityErrors.Forbidden, "Kurin managers can reset MFA only in their own Kurin.");
             }
 
             if (RolePermissionRules.GrantsWholeKurinManagement(targetRoles))
             {
-                return ServiceResult<Unit>.Failure(ResultType.Forbidden, IdentityErrors.CannotResetPrivilegedMfa, "Kurin managers cannot reset MFA for privileged users.");
+                return ServiceResult.Forbidden(IdentityErrors.CannotResetPrivilegedMfa, "Kurin managers cannot reset MFA for privileged users.");
             }
         }
 
@@ -57,14 +57,14 @@ internal sealed class ResetUserMfaCommandHandler(
             var disableResult = await userManager.SetTwoFactorEnabledAsync(targetUser, false);
             if (!disableResult.Succeeded)
             {
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
+                return ServiceResult.BadRequest(IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
             }
         }
 
         var resetResult = await userManager.ResetAuthenticatorKeyAsync(targetUser);
         if (!resetResult.Succeeded)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
+            return ServiceResult.BadRequest(IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
         }
 
         var updateResult = await userManager.UpdateAsync(targetUser);
@@ -79,9 +79,9 @@ internal sealed class ResetUserMfaCommandHandler(
                 actorUserId: currentUserContext.UserId,
                 targetUserId: targetUser.Id,
                 reason: "Privileged user reset MFA for another account.");
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
-        return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
+        return ServiceResult.BadRequest(IdentityErrors.MfaResetFailed, "Failed to reset MFA.");
     }
 }

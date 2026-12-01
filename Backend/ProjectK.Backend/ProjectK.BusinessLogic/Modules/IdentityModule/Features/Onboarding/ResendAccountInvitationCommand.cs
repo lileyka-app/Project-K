@@ -18,7 +18,7 @@ internal sealed class ResendAccountInvitationCommandHandler(
         var entry = await unitOfWork.WaitlistEntries.GetByKeyAsync(request.WaitlistEntryKey, cancellationToken);
         if (entry == null)
         {
-            return ServiceResult<Guid>.Failure(ResultType.NotFound, IdentityErrors.WaitlistEntryNotFound, "Waitlist entry not found.");
+            return ServiceResult.NotFound(IdentityErrors.WaitlistEntryNotFound, "Waitlist entry not found.");
         }
 
         // Holding no live invitation is the normal state of someone who needs one resent: theirs
@@ -51,6 +51,6 @@ internal sealed class ResendAccountInvitationCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Guid>(ResultType.Success, newInvitation.AccountInvitationKey);
+        return newInvitation.AccountInvitationKey;
     }
 }

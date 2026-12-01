@@ -21,8 +21,7 @@ internal sealed class LeaveKurinCommandHandler(
     {
         if (request.MemberKey == Guid.Empty || request.KurinKey == Guid.Empty)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.BadRequest,
+            return ServiceResult.BadRequest(
                 KurinErrors.MembershipKeysRequired,
                 "Both a member and a kurin are required.");
         }
@@ -32,20 +31,17 @@ internal sealed class LeaveKurinCommandHandler(
 
         if (membership is null)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.NotFound, KurinErrors.NotAMember, "They do not currently belong to this kurin.");
+            return ServiceResult.NotFound(KurinErrors.NotAMember, "They do not currently belong to this kurin.");
         }
 
         if (membership.UserKey is { } holder && holder == currentUser.UserId)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.Forbidden, KurinErrors.OwnMembership, "Nobody takes themselves out of a kurin.");
+            return ServiceResult.Forbidden(KurinErrors.OwnMembership, "Nobody takes themselves out of a kurin.");
         }
 
         if (await moves.OwedToLeaveAsync(request.MemberKey, request.KurinKey, cancellationToken) > 0)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.Conflict,
+            return ServiceResult.Conflict(
                 KurinErrors.MemberOwesDues,
                 "They owe the kurin dues; a person is released only once paid in full.");
         }
@@ -63,6 +59,6 @@ internal sealed class LeaveKurinCommandHandler(
             accessChanges.MarkUser(userKey);
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

@@ -1,8 +1,6 @@
 namespace ProjectK.Common.Options.Shared;
 
-/// <summary>
-/// Options for both Azure Blob Storage and the Azurite emulator.
-/// </summary>
+/// <summary>Options for both Azure Blob Storage and the Azurite emulator.</summary>
 public sealed class BlobStorageOptions
 {
     public const string SectionName = "BlobStorage";

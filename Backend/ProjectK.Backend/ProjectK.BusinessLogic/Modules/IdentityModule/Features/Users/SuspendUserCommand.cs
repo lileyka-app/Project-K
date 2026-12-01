@@ -28,26 +28,26 @@ internal sealed class SuspendUserCommandHandler(
         var target = await userManager.FindByIdAsync(request.TargetUserKey.ToString());
         if (target is null)
         {
-            return IdentityErrors.TargetNotFound<Unit>();
+            return IdentityErrors.TargetNotFound();
         }
 
         // The one account an administrator cannot suspend is their own: that would be the last
         // administrator locking the door from the outside.
         if (target.Id == currentUserContext.UserId)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.CannotSuspendSelf, "You cannot suspend your own account.");
+            return ServiceResult.BadRequest(IdentityErrors.CannotSuspendSelf, "You cannot suspend your own account.");
         }
 
         if (!target.CanSignIn())
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         target.OnboardingStatus = OnboardingStatus.Suspended;
         var update = await userManager.UpdateAsync(target);
         if (!update.Succeeded)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.SuspendFailed, "Failed to suspend the account.");
+            return ServiceResult.BadRequest(IdentityErrors.SuspendFailed, "Failed to suspend the account.");
         }
 
         // Only once the status is stored: RevokeAllAsync commits on its own, and ending the
@@ -60,6 +60,6 @@ internal sealed class SuspendUserCommandHandler(
             targetUserId: target.Id,
             reason: "Administrator suspended an account; all its sessions were ended.");
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

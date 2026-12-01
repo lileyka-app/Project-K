@@ -37,7 +37,8 @@ public class CommonRules
     private static bool NamedForItsTypes(string file, IReadOnlyList<string> names)
     {
         var fileName = Path.GetFileNameWithoutExtension(file);
-        if (names.Count <= 1 && (names.Count == 0 || names[0] == fileName))
+        // one name: a generic type and its non-generic companion (ServiceResult<T>, ServiceResult) count as one
+        if (names.All(name => name == fileName))
         {
             return true;
         }

@@ -32,7 +32,7 @@ internal sealed class UploadKurinEmblemCommandHandler(
 
         if (!KurinUladRules.IsSenior(kurin.Branch))
         {
-            return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.EmblemForSeniorKurins, "A УПЮ kurin keeps its number plate.");
+            return ServiceResult.BadRequest(KurinErrors.EmblemForSeniorKurins, "A УПЮ kurin keeps its number plate.");
         }
 
         var oldBlobName = kurin.EmblemBlobName;
@@ -43,7 +43,7 @@ internal sealed class UploadKurinEmblemCommandHandler(
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            return ServiceResult<KurinDto>.Failure(ResultType.BadRequest, KurinErrors.InvalidImageContent, "Uploaded file is not a valid image.");
+            return ServiceResult.BadRequest(KurinErrors.InvalidImageContent, "Uploaded file is not a valid image.");
         }
 
         kurin.EmblemBlobName = upload.BlobName;
@@ -51,7 +51,7 @@ internal sealed class UploadKurinEmblemCommandHandler(
         if (await unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
             await photoService.DeletePhotoAsync(upload.BlobName, cancellationToken);
-            return ServiceResult<KurinDto>.Failure(ResultType.InternalServerError, KurinErrors.KurinSaveFailed, "The kurin was not saved.");
+            return ServiceResult.InternalServerError(KurinErrors.KurinSaveFailed, "The kurin was not saved.");
         }
 
         // The replaced picture goes now; anything that slips through is the orphan cleanup's.
@@ -61,6 +61,6 @@ internal sealed class UploadKurinEmblemCommandHandler(
         }
 
         cache.Invalidate(BackendCacheRules.KurinReads);
-        return new ServiceResult<KurinDto>(ResultType.Success, kurin.ToDto(links, await memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken)));
+        return kurin.ToDto(links, await memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken));
     }
 }

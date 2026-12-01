@@ -34,7 +34,7 @@ internal sealed class UpsertKurinTagCommandHandler(
 
         if (!settings.Enabled)
         {
-            return ServiceResult<KurinTagDto>.Failure(ResultType.Conflict, KurinErrors.TagsDisabled, "The kurin has tags turned off.");
+            return ServiceResult.Conflict(KurinErrors.TagsDisabled, "The kurin has tags turned off.");
         }
 
         var name = request.Name.Trim();
@@ -44,7 +44,7 @@ internal sealed class UpsertKurinTagCommandHandler(
 
         if (await uow.KurinTags.NameTakenAsync(request.KurinKey, name, isNew ? null : request.KurinTagKey, cancellationToken))
         {
-            return ServiceResult<KurinTagDto>.Failure(ResultType.Conflict, KurinErrors.TagNameTaken, "The kurin already has a tag with this name.");
+            return ServiceResult.Conflict(KurinErrors.TagNameTaken, "The kurin already has a tag with this name.");
         }
 
         KurinTag tag;
@@ -62,7 +62,7 @@ internal sealed class UpsertKurinTagCommandHandler(
             var existing = await uow.KurinTags.GetByKeyAsync(request.KurinTagKey!.Value, cancellationToken);
             if (existing is null || existing.KurinKey != request.KurinKey)
             {
-                return ServiceResult<KurinTagDto>.Failure(ResultType.NotFound, KurinErrors.TagNotFound, "Tag was not found in this kurin.");
+                return ServiceResult.NotFound(KurinErrors.TagNotFound, "Tag was not found in this kurin.");
             }
 
             tag = existing;
@@ -85,7 +85,7 @@ internal sealed class UpsertKurinTagCommandHandler(
         catch (DuplicateRowException)
         {
             // Someone saved a tag of that name between the check above and this save.
-            return ServiceResult<KurinTagDto>.Failure(ResultType.Conflict, KurinErrors.TagNameTaken, "The kurin already has a tag with this name.");
+            return ServiceResult.Conflict(KurinErrors.TagNameTaken, "The kurin already has a tag with this name.");
         }
 
         return new ServiceResult<KurinTagDto>(

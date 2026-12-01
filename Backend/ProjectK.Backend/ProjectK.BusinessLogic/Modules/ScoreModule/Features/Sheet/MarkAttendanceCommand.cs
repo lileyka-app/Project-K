@@ -131,7 +131,7 @@ internal sealed class MarkAttendanceCommandHandler(
         }
 
         await score.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<IReadOnlyList<MarkAttendanceResultDto>>(ResultType.Success, results);
+        return results;
     }
 
     internal static object Snapshot(ScoreAttendance mark) => new

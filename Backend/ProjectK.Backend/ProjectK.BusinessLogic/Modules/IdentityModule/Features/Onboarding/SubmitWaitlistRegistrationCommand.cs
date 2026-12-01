@@ -132,13 +132,13 @@ internal sealed class SubmitWaitlistRegistrationCommandHandler(
         var existingEntry = await unitOfWork.WaitlistEntries.GetByEmailAsync(request.Email, cancellationToken);
         if (existingEntry != null && existingEntry.VerificationStatus != WaitlistVerificationStatus.Rejected)
         {
-            return ServiceResult<Guid>.Failure(ResultType.Conflict, IdentityErrors.WaitlistEntryExists, "Waitlist entry with this email already exists.");
+            return ServiceResult.Conflict(IdentityErrors.WaitlistEntryExists, "Waitlist entry with this email already exists.");
         }
 
         // Also check existing members just in case
         if (await members.ExistsByEmailAsync(request.Email, cancellationToken))
         {
-            return ServiceResult<Guid>.Failure(ResultType.Conflict, IdentityErrors.MemberEmailExists, "A member with this email already exists in the system.");
+            return ServiceResult.Conflict(IdentityErrors.MemberEmailExists, "A member with this email already exists in the system.");
         }
 
         var entry = existingEntry ?? new WaitlistEntry { WaitlistEntryKey = Guid.NewGuid() };

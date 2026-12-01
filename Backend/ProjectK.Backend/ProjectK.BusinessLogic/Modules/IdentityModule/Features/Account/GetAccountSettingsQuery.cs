@@ -18,7 +18,7 @@ internal sealed class GetAccountSettingsQueryHandler(
         var user = await userManager.FindByIdAsync(request.UserKey.ToString());
         if (user == null)
         {
-            return ServiceResult<AccountSettingsDto>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "User not found.");
+            return ServiceResult.NotFound(IdentityErrors.UserNotFound, "User not found.");
         }
 
         var roles = (await access.ResolveAsync(user, cancellationToken)).Roles;
@@ -34,6 +34,6 @@ internal sealed class GetAccountSettingsQueryHandler(
             roles.FirstOrDefault()!,
             user.TwoFactorEnabled);
 
-        return new ServiceResult<AccountSettingsDto>(ResultType.Success, dto);
+        return dto;
     }
 }

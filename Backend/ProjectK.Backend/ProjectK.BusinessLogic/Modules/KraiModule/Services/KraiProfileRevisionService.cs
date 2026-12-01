@@ -32,20 +32,20 @@ internal sealed class KraiProfileRevisionService(
         var krai = await unitOfWork.Krais.GetAsync(code, cancellationToken);
         if (krai is null)
         {
-            return KraiErrors.NotFound<KraiProfileEditorDto>();
+            return KraiErrors.NotFound();
         }
 
         var normalized = KraiProfileJsonRules.Normalize(document);
         var errors = KraiProfileJsonRules.Validate(normalized);
         if (errors.Count > 0)
         {
-            return ServiceResult<KraiProfileEditorDto>.Failure(ResultType.BadRequest, KraiErrors.InvalidProfile, string.Join(" ", errors));
+            return ServiceResult.BadRequest(KraiErrors.InvalidProfile, string.Join(" ", errors));
         }
 
         var json = KraiProfileJsonRules.Serialize(normalized);
         if (json.Length > KraiProfileJsonRules.MaxLength)
         {
-            return ServiceResult<KraiProfileEditorDto>.Failure(ResultType.BadRequest, KraiErrors.ProfileTooLarge, "The profile is too large.");
+            return ServiceResult.BadRequest(KraiErrors.ProfileTooLarge, "The profile is too large.");
         }
 
         // Two admins editing at once: the second save would silently undo the first one.
@@ -53,7 +53,7 @@ internal sealed class KraiProfileRevisionService(
         var current = latest?.Revision ?? 0;
         if (baseRevision != current)
         {
-            return ServiceResult<KraiProfileEditorDto>.Failure(ResultType.Conflict, KraiErrors.ProfileChanged, "The profile was saved by someone else since this edit began; reload it.");
+            return ServiceResult.Conflict(KraiErrors.ProfileChanged, "The profile was saved by someone else since this edit began; reload it.");
         }
 
         var trimmedNote = note?.Trim();
@@ -71,11 +71,11 @@ internal sealed class KraiProfileRevisionService(
 
         if (await unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
-            return ServiceResult<KraiProfileEditorDto>.Failure(ResultType.InternalServerError, KraiErrors.NotSaved, "The profile was not saved.");
+            return ServiceResult.InternalServerError(KraiErrors.NotSaved, "The profile was not saved.");
         }
 
         cache.Invalidate(BackendCacheRules.KraiProfileReads);
 
-        return new ServiceResult<KraiProfileEditorDto>(ResultType.Success, krai.ToEditorDto(revision.Revision, normalized));
+        return krai.ToEditorDto(revision.Revision, normalized);
     }
 }

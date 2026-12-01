@@ -30,7 +30,7 @@ internal sealed class DeleteDissolvedGroupCommandHandler(
         var group = await unitOfWork.Archive.FindDissolvedGroupAsync(request.KurinKey, request.GroupKey, cancellationToken);
         if (group is null)
         {
-            return ServiceResult<ArchiveDeletionDto>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such dissolved гурток in this kurin.");
+            return ServiceResult.NotFound(KurinErrors.ArchiveRecordNotFound, "No such dissolved гурток in this kurin.");
         }
 
         if (await archive.SpendAsync(pass, request.KurinKey, cancellationToken) is not { } left)
@@ -53,6 +53,6 @@ internal sealed class DeleteDissolvedGroupCommandHandler(
             cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<ArchiveDeletionDto>(ResultType.Success, new ArchiveDeletionDto(left));
+        return new ArchiveDeletionDto(left);
     }
 }

@@ -15,7 +15,7 @@ internal sealed class DeleteUserCommandHandler(
         var user = await userManager.FindByIdAsync(request.UserId.ToString());
         if (user == null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "User not found.");
+            return ServiceResult.NotFound(IdentityErrors.UserNotFound, "User not found.");
         }
 
         // A mentor's assignments reference the account, so they go first — read by the mentor,
@@ -38,9 +38,9 @@ internal sealed class DeleteUserCommandHandler(
         if (!result.Succeeded)
         {
             var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-            return ServiceResult<Unit>.Failure(ResultType.InternalServerError, IdentityErrors.UserNotDeleted, $"Failed to delete user: {errors}");
+            return ServiceResult.InternalServerError(IdentityErrors.UserNotDeleted, $"Failed to delete user: {errors}");
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

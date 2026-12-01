@@ -19,7 +19,7 @@ internal sealed class GetNotificationsQueryHandler(
     {
         if (!currentUserContext.UserId.HasValue)
         {
-            return ServiceResult<IReadOnlyList<AppNotificationDto>>.Failure(ResultType.Unauthorized, NotificationsErrors.Unauthorized, "No one is signed in.");
+            return ServiceResult.Unauthorized(NotificationsErrors.Unauthorized, "No one is signed in.");
         }
 
         var inbox = await notificationService.GetInboxAsync(
@@ -67,10 +67,10 @@ internal sealed class GetUnreadNotificationCountQueryHandler(
     {
         if (!currentUserContext.UserId.HasValue)
         {
-            return ServiceResult<int>.Failure(ResultType.Unauthorized, NotificationsErrors.Unauthorized, "No one is signed in.");
+            return ServiceResult.Unauthorized(NotificationsErrors.Unauthorized, "No one is signed in.");
         }
 
         var count = await notificationService.GetUnreadCountAsync(cancellationToken);
-        return new ServiceResult<int>(ResultType.Success, count);
+        return count;
     }
 }

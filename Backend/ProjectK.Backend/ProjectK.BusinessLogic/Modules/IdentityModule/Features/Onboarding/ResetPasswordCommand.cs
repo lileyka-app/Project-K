@@ -30,13 +30,13 @@ internal sealed class ResetPasswordCommandHandler(
         var user = await userManager.FindByEmailAsync(request.Email);
         if (user == null || user.OnboardingStatus != OnboardingStatus.Active)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.InvalidResetAttempt, "Invalid reset attempt. Please check your email or token.");
+            return ServiceResult.BadRequest(IdentityErrors.InvalidResetAttempt, "Invalid reset attempt. Please check your email or token.");
         }
 
         var result = await userManager.ResetPasswordAsync(user, request.Token, request.NewPassword);
         if (!result.Succeeded)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.InvalidResetAttempt, "Invalid reset attempt. Please check your email or token.");
+            return ServiceResult.BadRequest(IdentityErrors.InvalidResetAttempt, "Invalid reset attempt. Please check your email or token.");
         }
 
         // A reset is what someone does when they suspect the password is known: a session opened
@@ -50,6 +50,6 @@ internal sealed class ResetPasswordCommandHandler(
             email: user.Email,
             reason: "Password reset completed with reset token.");
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

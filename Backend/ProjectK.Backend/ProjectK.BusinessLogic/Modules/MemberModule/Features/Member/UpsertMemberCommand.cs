@@ -77,13 +77,13 @@ internal sealed class UpsertMemberCommandHandler(
         {
             if (accountLink?.UserKey is not null)
             {
-                return ServiceResult<MemberDto>.Failure(ResultType.Conflict, MemberErrors.AccountAlreadyLinked, "This member already has an account.");
+                return ServiceResult.Conflict(MemberErrors.AccountAlreadyLinked, "This member already has an account.");
             }
 
             var availability = await accountProvisioning.CheckAvailabilityAsync(request.Email, cancellationToken);
             if (availability != AccountAvailability.Available)
             {
-                return ServiceResult<MemberDto>.Failure(ResultType.Conflict, MemberErrors.AccountEmailTaken, "This email is already used by another account or registration.");
+                return ServiceResult.Conflict(MemberErrors.AccountEmailTaken, "This email is already used by another account or registration.");
             }
         }
 
@@ -145,7 +145,7 @@ internal sealed class UpsertMemberCommandHandler(
         var member = await unitOfWork.Members.GetByKeyAsync(profile.Data.MemberKey, cancellationToken);
         if (member is null)
         {
-            return ServiceResult<MemberDto>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The saved member could not be read back.");
+            return ServiceResult.InternalServerError(MemberErrors.MemberNotSaved, "The saved member could not be read back.");
         }
 
         if (!profile.Data.IsCreated

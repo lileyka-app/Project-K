@@ -88,8 +88,8 @@ internal static class IdentityErrors
     public const string RestoreFailed = "RestoreFailed";
 
     /// <summary>The account an administrator acts on does not exist.</summary>
-    public static ServiceResult<T> TargetNotFound<T>() =>
-        ServiceResult<T>.Failure(ResultType.NotFound, UserNotFound, "Target user not found.");
+    public static ServiceResult.Failure TargetNotFound() =>
+        ServiceResult.NotFound(UserNotFound, "Target user not found.");
 
     /// <summary>
     /// The signed-in account could not be found. Answers as an expired sign-in rather than a missing
@@ -102,11 +102,11 @@ internal static class IdentityErrors
     /// A kept session is gone, spent or belongs to an account that may not sign in. One answer for
     /// all of them, so a session cannot be probed for which it was.
     /// </summary>
-    public static ServiceResult<T> SessionEnded<T>() =>
-        ServiceResult<T>.Failure(ResultType.Unauthorized, Unauthorized, "Authentication is required or the credentials are invalid.");
+    public static ServiceResult.Failure SessionEnded() =>
+        ServiceResult.Unauthorized(Unauthorized, "Authentication is required or the credentials are invalid.");
 
     public const string NotSignedIn = "NotSignedIn";
 
-    public static ServiceResult<T> SignInRequired<T>() =>
-        ServiceResult<T>.Failure(ResultType.Unauthorized, NotSignedIn, "Not signed in.");
+    public static ServiceResult.Failure SignInRequired() =>
+        ServiceResult.Unauthorized(NotSignedIn, "Not signed in.");
 }

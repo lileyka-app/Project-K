@@ -113,7 +113,7 @@ internal sealed class SaveProbeProjectCommandHandler(
             var found = all.FirstOrDefault(p => p.ProbeProjectKey == request.ProjectKey);
             if (found is null)
             {
-                return ServiceResult<ProbeProjectSavedDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
+                return ServiceResult.NotFound(ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
             }
 
             project = found;

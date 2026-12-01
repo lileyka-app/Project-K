@@ -23,7 +23,7 @@ internal sealed class GetKurinKvMembersQueryHandler(
             .Select(holder => holder.ToLookupDto())
             .ToList();
 
-        return new ServiceResult<IEnumerable<MemberLookupDto>>(ResultType.Success, kvMembers.WithPhotoLinks(links));
+        return kvMembers.WithPhotoLinks(links);
     }
 }
 
@@ -46,10 +46,10 @@ internal sealed class GetLeadershipByKeyQueryHandler(
         var leadership = await unitOfWork.Leaderships.GetByKeyAsync(request.LeadershipKey, cancellationToken);
         if (leadership == null)
         {
-            return ServiceResult<LeadershipDto>.Failure(ResultType.NotFound, KurinErrors.LeadershipNotFound, "No such leadership.");
+            return ServiceResult.NotFound(KurinErrors.LeadershipNotFound, "No such leadership.");
         }
         var response = leadership.ToDto(await members.GetLookupsAsync(leadership.HolderKeys(), cancellationToken));
-        return new ServiceResult<LeadershipDto>(ResultType.Success, response);
+        return response;
     }
 }
 
@@ -79,9 +79,7 @@ internal sealed class GetLeadershipByTypeQueryHandler(
         }
         var current = currentLeadership.FirstOrDefault();
         var leadershipResponse = current?.ToDto(await members.GetLookupsAsync(current.HolderKeys(), cancellationToken));
-        return new ServiceResult<LeadershipDto>(
-            ResultType.Success,
-            leadershipResponse);
+        return leadershipResponse;
     }
 }
 
@@ -104,6 +102,6 @@ internal sealed class GetOfficesQueryHandler(
         var histories = await unitOfWork.Leaderships.GetOfficesAsync(request.LeadershipKey, cancellationToken);
         var people = await members.GetLookupsAsync(histories.Select(history => history.MemberKey).Distinct().ToArray(), cancellationToken);
         var historyDtos = histories.Select(history => history.ToHolderDto(people)).ToList();
-        return new ServiceResult<IEnumerable<OfficeMemberDto>>(ResultType.Success, historyDtos);
+        return historyDtos;
     }
 }

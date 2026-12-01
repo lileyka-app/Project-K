@@ -20,19 +20,19 @@ internal sealed class RestoreUserCommandHandler(
         var target = await userManager.FindByIdAsync(request.TargetUserKey.ToString());
         if (target is null)
         {
-            return IdentityErrors.TargetNotFound<Unit>();
+            return IdentityErrors.TargetNotFound();
         }
 
         if (target.CanSignIn())
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         target.OnboardingStatus = OnboardingStatus.Active;
         var update = await userManager.UpdateAsync(target);
         if (!update.Succeeded)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.RestoreFailed, "Failed to restore the account.");
+            return ServiceResult.BadRequest(IdentityErrors.RestoreFailed, "Failed to restore the account.");
         }
 
         activityLogger.LogAudit(
@@ -41,6 +41,6 @@ internal sealed class RestoreUserCommandHandler(
             targetUserId: target.Id,
             reason: "Administrator restored a suspended account.");
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

@@ -34,23 +34,22 @@ internal sealed class UploadProbeProjectImageCommandHandler(
 
         if (request.Content.LongLength > ProbeProjectRules.MaxImageBytes)
         {
-            return ServiceResult<ProbeProjectImageDto>.Failure(
-                ResultType.BadRequest, ProbesAndBadgesErrors.ImageTooLarge, "Image file must be 1 MB or smaller.");
+            return ServiceResult.BadRequest(ProbesAndBadgesErrors.ImageTooLarge, "Image file must be 1 MB or smaller.");
         }
 
         await unitOfWork.ProbeProjects.LockAsync(request.MemberKey, probeId, cancellationToken);
         var project = await unitOfWork.ProbeProjects.GetWithImagesAsync(request.ProjectKey, cancellationToken);
         if (project is null || project.MemberKey != request.MemberKey || project.ProbeId != probeId)
         {
-            return ServiceResult<ProbeProjectImageDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.ProjectNotFound, "No such project in this probe.");
         }
 
         // Counted by rows, not by what the text shows: a picture taken out of the editor but not
         // yet saved still holds its place until the description is saved without it.
         if (project.Images.Count >= ProbeProjectRules.MaxImagesPerProject)
         {
-            return ServiceResult<ProbeProjectImageDto>.Failure(
-                ResultType.BadRequest, ProbesAndBadgesErrors.TooManyImages, $"A project holds at most {ProbeProjectRules.MaxImagesPerProject} pictures.");
+            return ServiceResult.BadRequest(
+                ProbesAndBadgesErrors.TooManyImages, $"A project holds at most {ProbeProjectRules.MaxImagesPerProject} pictures.");
         }
 
         var stored = await unitOfWork.ProbeProjects.GetStoredBytesAsync(request.MemberKey, probeId, cancellationToken);
@@ -67,8 +66,8 @@ internal sealed class UploadProbeProjectImageCommandHandler(
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
-            return ServiceResult<ProbeProjectImageDto>.Failure(
-                ResultType.BadRequest, ProbesAndBadgesErrors.InvalidImageContent, "Uploaded file is not a valid image.");
+            return ServiceResult.BadRequest(
+                ProbesAndBadgesErrors.InvalidImageContent, "Uploaded file is not a valid image.");
         }
 
         // Counted as stored: the picture is re-encoded, and that, not the upload, is what is paid for.
@@ -84,13 +83,13 @@ internal sealed class UploadProbeProjectImageCommandHandler(
         if (await unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
             await photos.DeletePhotoAsync(upload.BlobName, cancellationToken);
-            return ServiceResult<ProbeProjectImageDto>.Failure(ResultType.InternalServerError, ProbesAndBadgesErrors.NotSaved, "The third probe was not saved.");
+            return ServiceResult.InternalServerError(ProbesAndBadgesErrors.NotSaved, "The third probe was not saved.");
         }
 
-        return new ServiceResult<ProbeProjectImageDto>(ResultType.Success, ThirdProbeMapping.ToDto(image, links));
+        return ThirdProbeMapping.ToDto(image, links);
     }
 
     private static ServiceResult<ProbeProjectImageDto> StorageFull() =>
-        ServiceResult<ProbeProjectImageDto>.Failure(
-            ResultType.BadRequest, ProbesAndBadgesErrors.StorageFull, $"The third probe's files would take more than {ProbeProjectRules.MaxStoredBytes / (1024 * 1024)} MB.");
+        ServiceResult.BadRequest(
+            ProbesAndBadgesErrors.StorageFull, $"The third probe's files would take more than {ProbeProjectRules.MaxStoredBytes / (1024 * 1024)} MB.");
 }

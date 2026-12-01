@@ -22,14 +22,14 @@ internal sealed class ChangeUserRoleCommandHandler(
         var targetUser = await userManager.FindByIdAsync(request.TargetUserId.ToString());
         if (targetUser == null)
         {
-            return IdentityErrors.TargetNotFound<Unit>();
+            return IdentityErrors.TargetNotFound();
         }
 
         // Only admins manage the system Admin role. Kurin-level roles come from діловодські
         // offices (the Leadership screen) and are synced automatically, not set here.
         if (!currentUserContext.IsAdmin())
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, IdentityErrors.AdminOnly, "Only admins can change system roles.");
+            return ServiceResult.Forbidden(IdentityErrors.AdminOnly, "Only admins can change system roles.");
         }
 
         var currentRoles = await userManager.GetRolesAsync(targetUser);
@@ -39,13 +39,13 @@ internal sealed class ChangeUserRoleCommandHandler(
         {
             if (isCurrentlyAdmin)
             {
-                return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+                return Unit.Value;
             }
 
             var addResult = await userManager.AddToRoleAsync(targetUser, SystemRoleRules.Admin);
             if (!addResult.Succeeded)
             {
-                return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.AdminRoleNotGranted, "Failed to grant admin role.");
+                return ServiceResult.BadRequest(IdentityErrors.AdminRoleNotGranted, "Failed to grant admin role.");
             }
         }
         else
@@ -55,7 +55,7 @@ internal sealed class ChangeUserRoleCommandHandler(
                 var removeResult = await userManager.RemoveFromRoleAsync(targetUser, SystemRoleRules.Admin);
                 if (!removeResult.Succeeded)
                 {
-                    return ServiceResult<Unit>.Failure(ResultType.BadRequest, IdentityErrors.AdminRoleNotRevoked, "Failed to revoke admin role.");
+                    return ServiceResult.BadRequest(IdentityErrors.AdminRoleNotRevoked, "Failed to revoke admin role.");
                 }
             }
 
@@ -73,6 +73,6 @@ internal sealed class ChangeUserRoleCommandHandler(
             targetUserId: targetUser.Id,
             reason: $"System role changed to {request.NewRole}.");
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

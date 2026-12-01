@@ -29,7 +29,7 @@ internal sealed class EnterArchiveDangerZoneCommandHandler(
         if (await archive.ReachAsync(request.KurinKey, ResourceAction.Delete, cancellationToken) is not { KurinWide: true }
             || currentUser.UserId is not { } userKey)
         {
-            return ServiceResult<ArchiveDangerZoneDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "Only the Звʼязковий deletes from the archive.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "Only the Звʼязковий deletes from the archive.");
         }
 
         var proof = await reauthentication.VerifyAsync(userKey, request.Password, request.Code, cancellationToken);
@@ -37,14 +37,14 @@ internal sealed class EnterArchiveDangerZoneCommandHandler(
         switch (proof.Outcome)
         {
             case ReauthenticationOutcome.Paused:
-                return ServiceResult<ArchiveDangerZoneDto>.Failure(ResultType.TooManyRequests, KurinErrors.TooManyAttempts, "Too many wrong attempts; try later.");
+                return ServiceResult.TooManyRequests(KurinErrors.TooManyAttempts, "Too many wrong attempts; try later.");
             case ReauthenticationOutcome.NoSecondFactor:
-                return ServiceResult<ArchiveDangerZoneDto>.Failure(ResultType.BadRequest, KurinErrors.NoSecondFactor, "The account has no second factor; use the password.");
+                return ServiceResult.BadRequest(KurinErrors.NoSecondFactor, "The account has no second factor; use the password.");
             case ReauthenticationOutcome.Wrong:
                 // Not 401: the session is fine, and the client would take a 401 for a lost one.
                 await audit.RecordAsync(ArchiveService.JournalEntry(JournalActionRules.Archive.DangerZoneRefused, userKey, request.KurinKey, "method", method), cancellationToken);
                 await unitOfWork.SaveChangesAsync(cancellationToken);
-                return ServiceResult<ArchiveDangerZoneDto>.Failure(ResultType.BadRequest, KurinErrors.WrongCredentials, "Wrong password or code.");
+                return ServiceResult.BadRequest(KurinErrors.WrongCredentials, "Wrong password or code.");
         }
 
         var (ticket, entry) = archive.OpenZone(userKey, request.KurinKey, proof.SecurityStamp!);
@@ -54,6 +54,6 @@ internal sealed class EnterArchiveDangerZoneCommandHandler(
         await events.PublishAsync(new ArchiveDangerZoneEntered(request.KurinKey, actor, userKey), cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<ArchiveDangerZoneDto>(ResultType.Success, new ArchiveDangerZoneDto(ticket, entry.ExpiresUtc, entry.DeletionsLeft));
+        return new ArchiveDangerZoneDto(ticket, entry.ExpiresUtc, entry.DeletionsLeft);
     }
 }

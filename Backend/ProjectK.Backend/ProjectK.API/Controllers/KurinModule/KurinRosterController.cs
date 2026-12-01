@@ -7,9 +7,7 @@ using ProjectK.Common.Dtos.MemberModule;
 
 namespace ProjectK.API.Controllers.KurinModule;
 
-/// <summary>
-/// The kurin's roster as a file: an uploaded one read and imported, and the registry written out.
-/// </summary>
+/// <summary>The kurin's roster as a file: an uploaded one read and imported, and the registry written out.</summary>
 [Route("api/kurin/{kurinKey:guid}")]
 [ApiController]
 public class KurinRosterController(IMediator mediator) : ControllerBase
@@ -50,9 +48,7 @@ public class KurinRosterController(IMediator mediator) : ControllerBase
         return result.ToActionResult(this);
     }
 
-    /// <summary>
-    /// An empty roster in this kurin's columns: headings only, each one the import recognises.
-    /// </summary>
+    /// <summary>An empty roster in this kurin's columns: headings only, each one the import recognises.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireKurinManagement)]
     [HttpGet("import/template")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Update, "route:kurinKey")]
@@ -69,9 +65,7 @@ public class KurinRosterController(IMediator mediator) : ControllerBase
         return File(result.Data.Content, SpreadsheetContentType, result.Data.FileName);
     }
 
-    /// <summary>
-    /// Applies a mapped roster to the kurin — or, with <c>dryRun</c>, only reports what it would do.
-    /// </summary>
+    /// <summary>Applies a mapped roster to the kurin — or, with <c>dryRun</c>, only reports what it would do.</summary>
     /// <remarks>
     /// One transaction: either every usable row lands or none does. A half-imported kurin is worse
     /// than an unimported one, because nobody can tell which half is missing.
@@ -98,9 +92,7 @@ public class KurinRosterController(IMediator mediator) : ControllerBase
         return result.ToActionResult(this);
     }
 
-    /// <summary>
-    /// The kurin's registry as a spreadsheet, in the columns the caller asked for.
-    /// </summary>
+    /// <summary>The kurin's registry as a spreadsheet, in the columns the caller asked for.</summary>
     /// <remarks>
     /// Answered from the same read the screen uses, so a field the caller may not see on screen is
     /// not in the file either. Nothing is exported that could not simply be looked at.
@@ -127,9 +119,7 @@ public class KurinRosterController(IMediator mediator) : ControllerBase
         return File(result.Data.Content, SpreadsheetContentType, result.Data.FileName);
     }
 
-    /// <summary>
-    /// Lists the members of one group.
-    /// </summary>
+    /// <summary>Lists the members of one group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("~/api/group/{groupKey:guid}/members")]
     // Old address, kept for PWAs still on the previous build; drop in 1.5.
@@ -144,9 +134,7 @@ public class KurinRosterController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Lists the members of one kurin.
-    /// </summary>
+    /// <summary>Lists the members of one kurin.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("members")]
     // Old address, kept for PWAs still on the previous build; drop in 1.5.

@@ -11,9 +11,7 @@ namespace ProjectK.API.Controllers.MemberModule;
 [Route("api/member/{memberKey:guid}/warnings")]
 public class MemberWarningsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Lists the warnings recorded against a member.
-    /// </summary>
+    /// <summary>Lists the warnings recorded against a member.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet]
     [ResourceAuthorize(ResourceType.MemberWarning, ResourceAction.Read, "route:memberKey", ResourceType.Member)]
@@ -25,9 +23,7 @@ public class MemberWarningsController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Records a warning.
-    /// </summary>
+    /// <summary>Records a warning.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost]
     [ResourceAuthorize(ResourceType.MemberWarning, ResourceAction.Create, "route:memberKey", ResourceType.Member)]
@@ -41,9 +37,7 @@ public class MemberWarningsController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Cancels a warning.
-    /// </summary>
+    /// <summary>Cancels a warning.</summary>
     /// <remarks>
     /// Cancelling rather than deleting: the record stays, so the history remains readable. Who may
     /// cancel depends on the warning — its issuer while they could still give it, or whoever the

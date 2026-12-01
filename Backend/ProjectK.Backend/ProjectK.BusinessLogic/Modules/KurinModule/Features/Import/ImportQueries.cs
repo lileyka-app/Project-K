@@ -27,9 +27,7 @@ internal sealed class GetRosterImportTemplateQueryHandler(IUnitOfWork kurinData,
         var headings = RosterImportRules.TemplateColumnsFor(kurin.Branch).Select(column => column.Heading).ToList();
         var content = spreadsheet.Write([new SheetTableModel("Склад", headings, [])]);
 
-        return new ServiceResult<RegistryFileModel>(
-            ResultType.Success,
-            new RegistryFileModel(content, $"import-kurin-{KurinUladRules.InFileName(kurin.Number)}.xlsx"));
+        return new RegistryFileModel(content, $"import-kurin-{KurinUladRules.InFileName(kurin.Number)}.xlsx");
     }
 }
 
@@ -64,14 +62,13 @@ internal sealed class PreviewRosterImportQueryHandler(ISpreadsheetReadService re
         {
             // Anything the spreadsheet library refuses is the same answer to the person holding
             // the file: this is not a workbook we can read.
-            return ServiceResult<RosterImportPreviewDto>.Failure(
-                ResultType.BadRequest, KurinErrors.UnreadableFile, "This file could not be read as a spreadsheet.");
+            return ServiceResult.BadRequest(
+                KurinErrors.UnreadableFile, "This file could not be read as a spreadsheet.");
         }
 
         if (rows.Count == 0)
         {
-            return ServiceResult<RosterImportPreviewDto>.Failure(
-                ResultType.BadRequest, KurinErrors.EmptyFile, "The spreadsheet has no rows.");
+            return ServiceResult.BadRequest(KurinErrors.EmptyFile, "The spreadsheet has no rows.");
         }
 
         var header = rows[0];
@@ -90,9 +87,7 @@ internal sealed class PreviewRosterImportQueryHandler(ISpreadsheetReadService re
             })
             .ToList();
 
-        return new ServiceResult<RosterImportPreviewDto>(
-            ResultType.Success,
-            new RosterImportPreviewDto(columns, body, RosterImportRules.FieldsFor(kurin.Branch)));
+        return new RosterImportPreviewDto(columns, body, RosterImportRules.FieldsFor(kurin.Branch));
     }
 
     /// <summary>

@@ -115,7 +115,7 @@ internal static class ScoreEntryRules
             && e.GroupKey == request.GroupKey);
         if (already is not null)
         {
-            return ServiceResult<T>.Failure(ResultType.Conflict, ScoreErrors.ItemAlreadyGiven,
+            return ServiceResult.Conflict(ScoreErrors.ItemAlreadyGiven,
                 $"Already given by {book.NameOfAccount(already.CreatedByUserKey) ?? "someone"}.");
         }
 
@@ -126,8 +126,8 @@ internal static class ScoreEntryRules
     /// The same position was given for the same event between our check and our save — the unique
     /// index caught what the check could not. Said the way the check would have said it.
     /// </summary>
-    public static ServiceResult<T> GivenMeanwhile<T>() =>
-        ServiceResult<T>.Failure(ResultType.Conflict, ScoreErrors.ItemAlreadyGiven, "Someone else has just given it.");
+    public static ServiceResult.Failure GivenMeanwhile() =>
+        ServiceResult.Conflict(ScoreErrors.ItemAlreadyGiven, "Someone else has just given it.");
 
     public static void Apply(ScoreEntry entry, UpsertScoreEntryRequest request, KurinScoreModel book)
     {

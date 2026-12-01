@@ -15,6 +15,6 @@ internal sealed class GetSetupStatusQueryHandler(
     {
         var adminUsers = await userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
         var isInitialized = adminUsers.Any();
-        return new ServiceResult<SetupStatusDto>(ResultType.Success, new SetupStatusDto(isInitialized));
+        return new SetupStatusDto(isInitialized);
     }
 }

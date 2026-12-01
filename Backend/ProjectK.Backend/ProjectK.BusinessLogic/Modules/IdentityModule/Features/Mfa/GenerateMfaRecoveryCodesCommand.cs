@@ -27,13 +27,13 @@ internal sealed class GenerateMfaRecoveryCodesCommandHandler(
 
         if (!user.TwoFactorEnabled)
         {
-            return ServiceResult<MfaRecoveryCodesResponseDto>.Failure(ResultType.BadRequest, IdentityErrors.MfaNotEnabled, "MFA is not enabled.");
+            return ServiceResult.BadRequest(IdentityErrors.MfaNotEnabled, "MFA is not enabled.");
         }
 
         if (string.IsNullOrWhiteSpace(request.CurrentPassword)
             || !await userManager.CheckPasswordAsync(user, request.CurrentPassword))
         {
-            return ServiceResult<MfaRecoveryCodesResponseDto>.Failure(ResultType.Unauthorized, IdentityErrors.InvalidCredentials, "Invalid credentials.");
+            return ServiceResult.Unauthorized(IdentityErrors.InvalidCredentials, "Invalid credentials.");
         }
 
         var recoveryCodes = await userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
@@ -44,8 +44,6 @@ internal sealed class GenerateMfaRecoveryCodesCommandHandler(
             targetUserId: user.Id,
             reason: "User rotated/generated MFA recovery codes.");
 
-        return new ServiceResult<MfaRecoveryCodesResponseDto>(
-            ResultType.Success,
-            new MfaRecoveryCodesResponseDto(recoveryCodes ?? Enumerable.Empty<string>()));
+        return new MfaRecoveryCodesResponseDto(recoveryCodes ?? Enumerable.Empty<string>());
     }
 }

@@ -43,7 +43,7 @@ internal sealed class UpdateKvBookEntryCommandHandler(
 
         if (entry.MembershipKey != request.Request.MembershipKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, ScoreErrors.EntryTargetFixed, "An entry stays with whom it was written about; write a new one instead.");
+            return ServiceResult.BadRequest(ScoreErrors.EntryTargetFixed, "An entry stays with whom it was written about; write a new one instead.");
         }
 
         var book = await books.OpenAsync(request.KurinKey, cancellationToken);
@@ -59,6 +59,6 @@ internal sealed class UpdateKvBookEntryCommandHandler(
         trail.Record(request.KurinKey, ScoreEntryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreEntryRules.Updated, KvBookEntryRules.Snapshot(entry), currentUser.UserId, now);
 
         await score.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

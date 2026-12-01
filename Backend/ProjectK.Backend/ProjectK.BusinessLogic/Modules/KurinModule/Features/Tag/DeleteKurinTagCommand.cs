@@ -25,7 +25,7 @@ internal sealed class DeleteKurinTagCommandHandler(
         var tag = await uow.KurinTags.GetWithMembersAsync(request.KurinTagKey, cancellationToken);
         if (tag is null || tag.KurinKey != request.KurinKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.TagNotFound, "Tag was not found in this kurin.");
+            return ServiceResult.NotFound(KurinErrors.TagNotFound, "Tag was not found in this kurin.");
         }
 
         await audit.RecordAsync(
@@ -41,6 +41,6 @@ internal sealed class DeleteKurinTagCommandHandler(
 
         await events.PublishAsync(new KurinTagDeleted(request.KurinKey, tag.KurinTagKey), cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

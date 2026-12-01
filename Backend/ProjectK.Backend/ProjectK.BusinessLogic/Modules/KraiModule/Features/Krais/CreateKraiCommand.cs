@@ -26,7 +26,7 @@ internal sealed class CreateKraiCommandHandler(
         var code = Krai.NormalizeCode(request.Code) ?? string.Empty;
         if (!KraiProfileJsonRules.IsKraiCode(code))
         {
-            return ServiceResult<KraiDto>.Failure(ResultType.BadRequest, KraiErrors.InvalidKraiCode, "A krai code is 2 to 8 lowercase latin letters, like pl or sk.");
+            return ServiceResult.BadRequest(KraiErrors.InvalidKraiCode, "A krai code is 2 to 8 lowercase latin letters, like pl or sk.");
         }
 
         if (KraiNameRules.Clean(request.Name) is not { } name)
@@ -36,7 +36,7 @@ internal sealed class CreateKraiCommandHandler(
 
         if (await unitOfWork.Krais.ExistsAsync(code, cancellationToken))
         {
-            return ServiceResult<KraiDto>.Failure(ResultType.Conflict, KraiErrors.KraiExists, $"Krai '{code}' already exists.");
+            return ServiceResult.Conflict(KraiErrors.KraiExists, $"Krai '{code}' already exists.");
         }
 
         if (await KraiNameRules.TakenAsync(unitOfWork, name, except: null, cancellationToken))
@@ -51,13 +51,13 @@ internal sealed class CreateKraiCommandHandler(
         var errors = KraiProfileJsonRules.Validate(document);
         if (errors.Count > 0)
         {
-            return ServiceResult<KraiDto>.Failure(ResultType.BadRequest, KraiErrors.InvalidProfile, string.Join(" ", errors));
+            return ServiceResult.BadRequest(KraiErrors.InvalidProfile, string.Join(" ", errors));
         }
 
         var json = KraiProfileJsonRules.Serialize(document);
         if (json.Length > KraiProfileJsonRules.MaxLength)
         {
-            return ServiceResult<KraiDto>.Failure(ResultType.BadRequest, KraiErrors.ProfileTooLarge, "The profile is too large.");
+            return ServiceResult.BadRequest(KraiErrors.ProfileTooLarge, "The profile is too large.");
         }
 
         var now = DateTime.UtcNow;
@@ -76,13 +76,13 @@ internal sealed class CreateKraiCommandHandler(
 
         if (await unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
-            return ServiceResult<KraiDto>.Failure(ResultType.InternalServerError, KraiErrors.NotSaved, "The krai was not saved.");
+            return ServiceResult.InternalServerError(KraiErrors.NotSaved, "The krai was not saved.");
         }
 
         // A read of this code before it existed may have cached "no such край".
         cache.Invalidate(BackendCacheRules.KraiProfileReads);
         catalogNames.Name(code, name);
 
-        return new ServiceResult<KraiDto>(ResultType.Success, krai.ToDto(kurinCount: 0));
+        return krai.ToDto(kurinCount: 0);
     }
 }

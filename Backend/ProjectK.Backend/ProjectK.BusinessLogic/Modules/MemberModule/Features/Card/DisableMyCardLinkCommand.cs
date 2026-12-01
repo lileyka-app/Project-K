@@ -29,6 +29,6 @@ internal sealed class DisableMyCardLinkCommandHandler(
             await unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        return new ServiceResult<MyCardDto>(ResultType.Success, await cards.MineAsync(me.Person.MemberKey, cancellationToken));
+        return await cards.MineAsync(me.Person.MemberKey, cancellationToken);
     }
 }

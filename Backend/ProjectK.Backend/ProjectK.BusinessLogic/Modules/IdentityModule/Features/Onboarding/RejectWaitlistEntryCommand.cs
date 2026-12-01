@@ -14,7 +14,7 @@ internal sealed class RejectWaitlistEntryCommandHandler(
         var entry = await unitOfWork.WaitlistEntries.GetByKeyAsync(request.WaitlistEntryKey, cancellationToken);
         if (entry == null)
         {
-            return ServiceResult<Guid>.Failure(ResultType.NotFound, IdentityErrors.WaitlistEntryNotFound, "Waitlist entry not found.");
+            return ServiceResult.NotFound(IdentityErrors.WaitlistEntryNotFound, "Waitlist entry not found.");
         }
 
         entry.VerificationStatus = WaitlistVerificationStatus.Rejected;
@@ -25,6 +25,6 @@ internal sealed class RejectWaitlistEntryCommandHandler(
         unitOfWork.WaitlistEntries.Update(entry, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Guid>(ResultType.Success, entry.WaitlistEntryKey);
+        return entry.WaitlistEntryKey;
     }
 }

@@ -48,6 +48,6 @@ internal sealed class UnmarkAttendanceCommandHandler(
             MarkAttendanceCommandHandler.Snapshot(mark), currentUser.UserId, now);
 
         await score.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

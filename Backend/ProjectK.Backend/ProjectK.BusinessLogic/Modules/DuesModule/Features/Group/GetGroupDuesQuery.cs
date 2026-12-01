@@ -72,7 +72,7 @@ internal sealed class GetGroupDuesQueryHandler(
         var canVerify = await resourceAccess.CheckAccessAsync(ResourceType.GroupDues, ResourceAction.Manage, group.GroupKey, cancellationToken);
         var canSetKurinRates = await resourceAccess.CheckAccessAsync(ResourceType.KurinDues, ResourceAction.Update, kurinKey, cancellationToken);
 
-        return new ServiceResult<GroupDuesDto>(ResultType.Success, new GroupDuesDto
+        return new GroupDuesDto
         {
             GroupKey = group.GroupKey,
             KurinKey = kurinKey,
@@ -112,7 +112,7 @@ internal sealed class GetGroupDuesQueryHandler(
             },
             People = names.Members,
             Viewer = new DuesViewerDto { CanKeep = canKeep.IsAllowed, CanVerify = canVerify.IsAllowed, CanSetKurinRates = canSetKurinRates.IsAllowed }
-        });
+        };
     }
 
     /// <summary>Every пластовий рік from the first charge to today, newest first.</summary>

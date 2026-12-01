@@ -33,6 +33,6 @@ internal static class KraiErrors
     /// <summary>The database took none of the change.</summary>
     public const string NotSaved = "KraiNotSaved";
 
-    public static ServiceResult<T> NotFound<T>() =>
-        ServiceResult<T>.Failure(ResultType.NotFound, KraiNotFound, "Krai not found.");
+    public static ServiceResult.Failure NotFound() =>
+        ServiceResult.NotFound(KraiNotFound, "Krai not found.");
 }

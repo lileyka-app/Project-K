@@ -44,8 +44,7 @@ internal sealed class LoginUserCommandHandler(
         // answers the same whether or not anyone is registered under it.
         if (throttle.IsPaused(request.Email))
         {
-            return ServiceResult<LoginUserDto>.Failure(
-                ResultType.TooManyRequests,
+            return ServiceResult.TooManyRequests(
                 IdentityErrors.TooManyAttempts,
                 "Too many failed sign-ins for this email. Try again later or reset the password.");
         }
@@ -57,10 +56,7 @@ internal sealed class LoginUserCommandHandler(
         {
             activityLogger.TrackFailedLogin(request.Email);
             throttle.RecordFailure(request.Email);
-            return ServiceResult<LoginUserDto>.Failure(
-                ResultType.Unauthorized,
-                IdentityErrors.InvalidCredentials,
-                "Email or password is incorrect.");
+            return ServiceResult.Unauthorized(IdentityErrors.InvalidCredentials, "Email or password is incorrect.");
         }
 
         var result = await signInManager.CheckPasswordSignInAsync(user, request.Password, false);
@@ -71,10 +67,7 @@ internal sealed class LoginUserCommandHandler(
         {
             activityLogger.TrackFailedLogin(request.Email);
             throttle.RecordFailure(request.Email);
-            return ServiceResult<LoginUserDto>.Failure(
-                ResultType.Unauthorized,
-                IdentityErrors.InvalidCredentials,
-                "Email or password is incorrect.");
+            return ServiceResult.Unauthorized(IdentityErrors.InvalidCredentials, "Email or password is incorrect.");
         }
 
         throttle.Reset(request.Email);
@@ -89,29 +82,25 @@ internal sealed class LoginUserCommandHandler(
 
         if (user.TwoFactorEnabled && !bypassMfa && !IsTrustedDevice(request.MfaTrustToken, user))
         {
-            return new ServiceResult<LoginUserDto>(
-                ResultType.Success,
-                new LoginUserDto
-                {
-                    UserKey = user.Id,
-                    MemberKey = null,
-                    Email = user.Email!,
-                    IsAdmin = false,
-                    Permissions = [],
-                    Roles = [],
-                    KurinKey = null,
-                    RequiresMfa = true,
-                    // What the second step has to bring back: proof that this password step happened.
-                    MfaToken = jwtService.GenerateMfaChallengeToken(user.Id),
-                    Tokens = null
-                });
+            return new LoginUserDto
+            {
+                UserKey = user.Id,
+                MemberKey = null,
+                Email = user.Email!,
+                IsAdmin = false,
+                Permissions = [],
+                Roles = [],
+                KurinKey = null,
+                RequiresMfa = true,
+                // What the second step has to bring back: proof that this password step happened.
+                MfaToken = jwtService.GenerateMfaChallengeToken(user.Id),
+                Tokens = null
+            };
         }
 
         var response = await loginResponseService.CreateAsync(user, cancellationToken);
 
-        return new ServiceResult<LoginUserDto>(
-            ResultType.Success,
-            response);
+        return response;
     }
 
     /// <summary>

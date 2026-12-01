@@ -23,7 +23,7 @@ internal sealed class GetKurinArchiveQueryHandler(
     {
         if (await archive.ReachAsync(request.KurinKey, ResourceAction.Read, cancellationToken) is not { } reach)
         {
-            return ServiceResult<KurinArchiveDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to read.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "The archive is not yours to read.");
         }
 
         var correcting = await archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken);
@@ -44,13 +44,11 @@ internal sealed class GetKurinArchiveQueryHandler(
             ? new Dictionary<Guid, string>()
             : MemberSummaryRules.ByMember(await members.GetByKeysAsync(people, cancellationToken));
 
-        return new ServiceResult<KurinArchiveDto>(
-            ResultType.Success,
-            new KurinArchiveDto(
+        return new KurinArchiveDto(
                 offices.Select(office => ToDto(office, names, reach, correcting)).ToList(),
                 memberships.Select(membership => ToDto(membership, names, reach, correcting)).ToList(),
                 dissolved.Select(group => new DissolvedGroupDto(group.GroupKey, group.Name, DateOnly.FromDateTime(group.DissolvedAtUtc))).ToList(),
-                deleting?.KurinWide == true));
+                deleting?.KurinWide == true);
     }
 
     private static ArchivedOfficeDto ToDto(ArchivedOfficeModel office, IReadOnlyDictionary<Guid, string> names, ArchiveScopeModel reach, ArchiveScopeModel? correcting)

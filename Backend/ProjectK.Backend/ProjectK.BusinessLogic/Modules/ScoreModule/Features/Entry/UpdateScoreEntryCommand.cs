@@ -48,7 +48,7 @@ internal sealed class UpdateScoreEntryCommandHandler(
 
         if (entry.MembershipKey != request.Request.MembershipKey || entry.GroupKey != request.Request.GroupKey)
         {
-            return ServiceResult<Unit>.Failure(ResultType.BadRequest, ScoreErrors.EntryTargetFixed, "An entry stays with whom it was given to; give a new one instead.");
+            return ServiceResult.BadRequest(ScoreErrors.EntryTargetFixed, "An entry stays with whom it was given to; give a new one instead.");
         }
 
         var book = await books.OpenAsync(request.KurinKey, cancellationToken);
@@ -69,9 +69,9 @@ internal sealed class UpdateScoreEntryCommandHandler(
         }
         catch (DuplicateRowException)
         {
-            return ScoreEntryRules.GivenMeanwhile<Unit>();
+            return ScoreEntryRules.GivenMeanwhile();
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

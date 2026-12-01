@@ -34,6 +34,6 @@ internal sealed class DeleteScoreStageCommandHandler(
             new { stage.Name, stage.FromDate, stage.ToDate }, currentUser.UserId, now);
 
         await score.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

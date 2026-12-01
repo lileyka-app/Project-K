@@ -36,6 +36,6 @@ internal sealed class DeleteKvBookEntryCommandHandler(
         trail.Record(request.KurinKey, ScoreEntryRules.PrivateEntry, entry.PrivateScoreEntryKey, ScoreEntryRules.Deleted, KvBookEntryRules.Snapshot(entry), currentUser.UserId, now);
 
         await score.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

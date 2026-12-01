@@ -33,7 +33,7 @@ internal sealed class DeleteGroupSilhouetteCommandHandler(
         var oldBlobName = group.SilhouetteBlobName;
         if (string.IsNullOrWhiteSpace(oldBlobName))
         {
-            return new ServiceResult<GroupDto>(ResultType.Success, group.ToDto(links));
+            return group.ToDto(links);
         }
 
         group.SilhouetteBlobName = null;
@@ -42,12 +42,12 @@ internal sealed class DeleteGroupSilhouetteCommandHandler(
         var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<GroupDto>.Failure(ResultType.InternalServerError, KurinErrors.GroupSaveFailed, "The group was not saved.");
+            return ServiceResult.InternalServerError(KurinErrors.GroupSaveFailed, "The group was not saved.");
         }
 
         await photoService.DeletePhotoAsync(oldBlobName, cancellationToken);
         cache.Invalidate(BackendCacheRules.GroupReads);
 
-        return new ServiceResult<GroupDto>(ResultType.Success, group.ToDto(links));
+        return group.ToDto(links);
     }
 }

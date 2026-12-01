@@ -42,7 +42,7 @@ internal sealed class PlastLevelConfirmationService(
         member.UpdatedDate = level.ConfirmedAtUtc.Value;
 
         await SaveAsync(JournalActionRules.Member.LevelConfirmed, member, before, cancellationToken);
-        return new ServiceResult<PlastLevelHistoryDto>(ResultType.Success, level.ToDto());
+        return level.ToDto();
     }
 
     /// <summary>Removes the waiting ступінь from the card: a rejected one is not kept.</summary>
@@ -60,7 +60,7 @@ internal sealed class PlastLevelConfirmationService(
         member.UpdatedDate = time.GetUtcNow().UtcDateTime;
 
         await SaveAsync(JournalActionRules.Member.LevelRejected, member, before, cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     private async Task<(MemberEntity? Member, PlastLevelHistory? Level, ServiceResult<T>? Refusal)> FindWaitingAsync<T>(

@@ -31,19 +31,19 @@ internal sealed class EnableMfaCommandHandler(
 
         if (!isTokenValid)
         {
-            return ServiceResult<MfaEnableResponseDto>.Failure(ResultType.BadRequest, IdentityErrors.InvalidCode, "Invalid verification code.");
+            return ServiceResult.BadRequest(IdentityErrors.InvalidCode, "Invalid verification code.");
         }
 
         var enableResult = await userManager.SetTwoFactorEnabledAsync(user, true);
         if (!enableResult.Succeeded)
         {
-            return ServiceResult<MfaEnableResponseDto>.Failure(ResultType.BadRequest, IdentityErrors.MfaSetupFailed, "Failed to enable MFA.");
+            return ServiceResult.BadRequest(IdentityErrors.MfaSetupFailed, "Failed to enable MFA.");
         }
 
         var updateResult = await userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)
         {
-            return ServiceResult<MfaEnableResponseDto>.Failure(ResultType.BadRequest, IdentityErrors.MfaSetupFailed, "Failed to enable MFA.");
+            return ServiceResult.BadRequest(IdentityErrors.MfaSetupFailed, "Failed to enable MFA.");
         }
 
         // Only once the change is stored. RevokeAllAsync commits on its own, so ending the
@@ -63,8 +63,6 @@ internal sealed class EnableMfaCommandHandler(
 
         var recoveryCodes = await userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
 
-        return new ServiceResult<MfaEnableResponseDto>(
-            ResultType.Success,
-            new MfaEnableResponseDto(true, recoveryCodes ?? Enumerable.Empty<string>(), session.Tokens));
+        return new MfaEnableResponseDto(true, recoveryCodes ?? Enumerable.Empty<string>(), session.Tokens);
     }
 }

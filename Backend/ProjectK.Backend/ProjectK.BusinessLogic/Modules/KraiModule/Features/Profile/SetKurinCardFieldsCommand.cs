@@ -30,7 +30,7 @@ internal sealed class SetKurinCardFieldsCommandHandler(
         var profile = kurin is null ? null : await profiles.GetForKraiAsync(kurin.KraiCode, cancellationToken);
         if (kurin is null || profile is null)
         {
-            return ServiceResult<IReadOnlyList<KurinCardFieldDto>>.Failure(ResultType.NotFound, KraiErrors.KurinNotFound, "Kurin not found.");
+            return ServiceResult.NotFound(KraiErrors.KurinNotFound, "Kurin not found.");
         }
 
         var hideable = profile.CardFields.Hideable().Select(field => field.Key).ToHashSet(StringComparer.Ordinal);

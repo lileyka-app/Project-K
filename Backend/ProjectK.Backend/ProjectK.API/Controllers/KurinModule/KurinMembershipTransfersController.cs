@@ -11,9 +11,7 @@ namespace ProjectK.API.Controllers.KurinModule;
 [ApiController]
 public class KurinMembershipTransfersController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// This kurin's requests both ways: those its Звʼязковий answers and those it sent.
-    /// </summary>
+    /// <summary>This kurin's requests both ways: those its Звʼязковий answers and those it sent.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireKurinManagement)]
     [HttpGet]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Update, "route:kurinKey")]

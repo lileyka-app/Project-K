@@ -40,8 +40,7 @@ internal sealed class JoinKurinCommandHandler(
         if (request.KurinKey == Guid.Empty
             || (request.MemberKey == Guid.Empty && string.IsNullOrWhiteSpace(request.PublicId)))
         {
-            return ServiceResult<Guid>.Failure(
-                ResultType.BadRequest,
+            return ServiceResult.BadRequest(
                 KurinErrors.MembershipKeysRequired,
                 "A kurin and either a member or a public code are required.");
         }
@@ -52,8 +51,7 @@ internal sealed class JoinKurinCommandHandler(
             var card = await members.FindByPublicIdAsync(request.PublicId!, cancellationToken);
             if (card is null)
             {
-                return ServiceResult<Guid>.Failure(
-                    ResultType.NotFound, KurinErrors.NoSuchCode, "No one has that code.");
+                return ServiceResult.NotFound(KurinErrors.NoSuchCode, "No one has that code.");
             }
 
             memberKey = card.MemberKey;
@@ -62,15 +60,13 @@ internal sealed class JoinKurinCommandHandler(
         var person = await members.FindAsync(memberKey, cancellationToken);
         if (person is null)
         {
-            return ServiceResult<Guid>.Failure(
-                ResultType.NotFound, KurinErrors.MemberNotFound, "No such member.");
+            return ServiceResult.NotFound(KurinErrors.MemberNotFound, "No such member.");
         }
 
         var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         if (kurin is null)
         {
-            return ServiceResult<Guid>.Failure(
-                ResultType.NotFound, KurinErrors.KurinNotFound, "No such kurin.");
+            return ServiceResult.NotFound(KurinErrors.KurinNotFound, "No such kurin.");
         }
 
         // A гурток of another kurin would place them somewhere their kurin does not reach.
@@ -81,8 +77,8 @@ internal sealed class JoinKurinCommandHandler(
             groupName = group?.Name;
             if (group is null || group.KurinKey != request.KurinKey)
             {
-                return ServiceResult<Guid>.Failure(
-                    ResultType.BadRequest, KurinErrors.GroupNotInKurin, "That гурток does not belong to this kurin.");
+                return ServiceResult.BadRequest(
+                    KurinErrors.GroupNotInKurin, "That гурток does not belong to this kurin.");
             }
         }
 
@@ -90,15 +86,14 @@ internal sealed class JoinKurinCommandHandler(
             memberKey, request.KurinKey, cancellationToken);
         if (already is not null)
         {
-            return ServiceResult<Guid>.Failure(
-                ResultType.Conflict, KurinErrors.AlreadyAMember, "They already belong to this kurin.");
+            return ServiceResult.Conflict(KurinErrors.AlreadyAMember, "They already belong to this kurin.");
         }
 
         if (request.OnlyIfStandingNowhere
             && (await unitOfWork.Memberships.GetActiveForMemberAsync(memberKey, cancellationToken)).Count > 0)
         {
-            return ServiceResult<Guid>.Failure(
-                ResultType.Conflict, KurinErrors.StandsInAnotherKurin, "They stand in another kurin; ask that kurin with a membership request.");
+            return ServiceResult.Conflict(
+                KurinErrors.StandsInAnotherKurin, "They stand in another kurin; ask that kurin with a membership request.");
         }
 
         var standsIn = (await unitOfWork.Memberships.GetRecordsForMemberAsync(memberKey, cancellationToken))
@@ -106,8 +101,7 @@ internal sealed class JoinKurinCommandHandler(
             .Select(m => m.Branch);
         if (KurinUladRules.WouldStandInTwo(kurin.Branch, standsIn))
         {
-            return ServiceResult<Guid>.Failure(
-                ResultType.Conflict, KurinErrors.SecondSeniorKurin, "They already stand in a senior kurin.");
+            return ServiceResult.Conflict(KurinErrors.SecondSeniorKurin, "They already stand in a senior kurin.");
         }
 
         var membership = new MembershipEntity

@@ -6,9 +6,7 @@ namespace ProjectK.Common.Enums.DuesModule;
 /// </summary>
 public enum DuesChargeTiming
 {
-    /// <summary>
-    /// Наперед: a quarter is charged as it begins, so the running one is owed already.
-    /// </summary>
+    /// <summary>Наперед: a quarter is charged as it begins, so the running one is owed already.</summary>
     InAdvance = 0,
 
     /// <summary>

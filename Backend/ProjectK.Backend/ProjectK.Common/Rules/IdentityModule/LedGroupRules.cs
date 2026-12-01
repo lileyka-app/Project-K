@@ -2,9 +2,7 @@ using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.Common.Rules.IdentityModule;
 
-/// <summary>
-/// The гуртки of the "own groups" scope tier: the ones an account leads in a kurin.
-/// </summary>
+/// <summary>The гуртки of the "own groups" scope tier: the ones an account leads in a kurin.</summary>
 public static class LedGroupRules
 {
     /// <summary>

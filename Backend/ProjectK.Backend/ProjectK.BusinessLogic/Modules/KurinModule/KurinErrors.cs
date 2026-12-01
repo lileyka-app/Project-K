@@ -143,9 +143,9 @@ internal static class KurinErrors
     public static ServiceResult<T> GroupMissing<T>() =>
         ServiceResult<T>.Failure(ResultType.NotFound, GroupNotFound, "Group was not found.");
 
-    public static ServiceResult<T> ChangedMeanwhile<T>() =>
-        ServiceResult<T>.Failure(ResultType.Conflict, TagsChangedMeanwhile, "The tags were changed by someone else at the same time.");
+    public static ServiceResult.Failure ChangedMeanwhile() =>
+        ServiceResult.Conflict(TagsChangedMeanwhile, "The tags were changed by someone else at the same time.");
 
-    public static ServiceResult<T> NoMember<T>() =>
-        ServiceResult<T>.Failure(ResultType.Forbidden, NotAMember, "The account has no member record.");
+    public static ServiceResult.Failure NoMember() =>
+        ServiceResult.Forbidden(NotAMember, "The account has no member record.");
 }

@@ -27,12 +27,12 @@ internal sealed class SetDuesTransferReceivedCommandHandler(
         var transfer = await access.TransferAsync(request.KurinKey, request.EntryKey, cancellationToken);
         if (transfer is null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, DuesErrors.TransferNotFound, "There is no such transfer to this kurin.");
+            return ServiceResult.NotFound(DuesErrors.TransferNotFound, "There is no such transfer to this kurin.");
         }
 
         if (transfer.ReceivedAtUtc.HasValue == request.IsReceived)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         var now = time.GetUtcNow().UtcDateTime;
@@ -41,6 +41,6 @@ internal sealed class SetDuesTransferReceivedCommandHandler(
         DuesEntryRules.Record(transfer, request.IsReceived ? DuesEntryRules.Received : DuesEntryRules.Unreceived, currentUser.UserId, now);
         await dues.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

@@ -21,17 +21,17 @@ internal sealed class CheckEntityAccessQueryHandler(
     {
         if (!Guid.TryParse(request.EntityKey, out var parsedEntityKey))
         {
-            return ServiceResult<bool>.Failure(ResultType.BadRequest, IdentityErrors.InvalidEntityKey, "Invalid entity key.");
+            return ServiceResult.BadRequest(IdentityErrors.InvalidEntityKey, "Invalid entity key.");
         }
 
         if (!TryMapResourceType(request.EntityType, out var resourceType))
         {
-            return ServiceResult<bool>.Failure(ResultType.BadRequest, IdentityErrors.InvalidEntityType, "Invalid entity type.");
+            return ServiceResult.BadRequest(IdentityErrors.InvalidEntityType, "Invalid entity type.");
         }
 
         if (!TryResolveResourceAction(request.Action, out var action, out var actionError))
         {
-            return ServiceResult<bool>.Failure(ResultType.BadRequest, IdentityErrors.InvalidResourceAction, actionError);
+            return ServiceResult.BadRequest(IdentityErrors.InvalidResourceAction, actionError);
         }
 
         var decision = await resourceAccessService.CheckAccessAsync(
@@ -40,7 +40,7 @@ internal sealed class CheckEntityAccessQueryHandler(
             parsedEntityKey,
             cancellationToken);
 
-        return new ServiceResult<bool>(ResultType.Success, decision.IsAllowed);
+        return decision.IsAllowed;
     }
 
     private static bool TryMapResourceType(string entityType, out ResourceType resourceType)

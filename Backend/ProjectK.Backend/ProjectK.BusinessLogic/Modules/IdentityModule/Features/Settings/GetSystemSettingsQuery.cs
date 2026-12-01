@@ -10,6 +10,6 @@ internal sealed class GetSystemSettingsQueryHandler(
     {
         var settingsList = await unitOfWork.SystemSettings.GetAllAsync(cancellationToken);
         var settings = settingsList.ToDictionary(s => s.Key, s => s.Value);
-        return new ServiceResult<Dictionary<string, string>>(ResultType.Success, settings);
+        return settings;
     }
 }

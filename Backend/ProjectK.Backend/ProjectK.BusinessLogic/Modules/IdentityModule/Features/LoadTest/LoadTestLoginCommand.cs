@@ -29,20 +29,19 @@ internal sealed class LoadTestLoginCommandHandler(
         var expectedKey = configuration["LoadTestLoginKey"];
         if (string.IsNullOrEmpty(expectedKey) || !SecretRules.Matches(request.ApiKey, expectedKey))
         {
-            return ServiceResult<LoadTestSessionDto>.Failure(
-                ResultType.Unauthorized, IdentityErrors.InvalidApiKey, "Invalid or disabled load test API key.");
+            return ServiceResult.Unauthorized(IdentityErrors.InvalidApiKey, "Invalid or disabled load test API key.");
         }
 
         var user = await userManager.FindByEmailAsync(LoadTestAccountEmail);
         if (user is null)
         {
-            return ServiceResult<LoadTestSessionDto>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "Load test user not found.");
+            return ServiceResult.NotFound(IdentityErrors.UserNotFound, "Load test user not found.");
         }
 
         var context = await access.ResolveAsync(user, cancellationToken);
         var token = jwtService.GenerateAccessToken(
             user.Id.ToString(), user.Email!, context.Roles, context.KurinKey?.ToString(), user.TwoFactorEnabled);
 
-        return new ServiceResult<LoadTestSessionDto>(ResultType.Success, new LoadTestSessionDto(token));
+        return new LoadTestSessionDto(token);
     }
 }

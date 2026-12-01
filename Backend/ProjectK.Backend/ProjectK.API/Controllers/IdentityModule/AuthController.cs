@@ -17,9 +17,7 @@ namespace ProjectK.API.Controllers.IdentityModule;
 [ApiController]
 public class AuthController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Opens a kurin and invites the person who will be its Зв'язковий.
-    /// </summary>
+    /// <summary>Opens a kurin and invites the person who will be its Зв'язковий.</summary>
     /// <remarks>
     /// Admin only, because it is the one call that brings a new kurin into being. It takes no password:
     /// the person gets an invitation letter, chooses their own password on activation and is seated
@@ -38,9 +36,7 @@ public class AuthController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Exchanges an email and password for an access token, and sets the refresh cookie.
-    /// </summary>
+    /// <summary>Exchanges an email and password for an access token, and sets the refresh cookie.</summary>
     /// <remarks>
     /// Answers identically for an unknown address and a wrong password, so the response cannot be used to
     /// discover which addresses are registered. When the account has a second factor, the answer carries no
@@ -65,9 +61,7 @@ public class AuthController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Points the session at a particular kurin and issues tokens scoped to it.
-    /// </summary>
+    /// <summary>Points the session at a particular kurin and issues tokens scoped to it.</summary>
     /// <remarks>
     /// A person may belong to more than one kurin and holds different offices in each, so the token
     /// has to say which one they are acting inside. The handler decides what is allowed: an admin
@@ -93,9 +87,7 @@ public class AuthController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// The kurins this account may currently act in.
-    /// </summary>
+    /// <summary>The kurins this account may currently act in.</summary>
     /// <remarks>
     /// Answered from the caller's own memberships and nothing else, so it says nothing about
     /// anyone else and needs no permission beyond being signed in.
@@ -114,9 +106,7 @@ public class AuthController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Mints a token for the load-test account without a password.
-    /// </summary>
+    /// <summary>Mints a token for the load-test account without a password.</summary>
     /// <remarks>
     /// Guarded by <c>LoadTestLoginKey</c>, which ships blank — a blank key disables the endpoint outright.
     /// It has its own secret rather than sharing the rate limiter's bypass key, so letting a monitor past
@@ -131,9 +121,7 @@ public class AuthController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Trades the refresh cookie for a fresh access token and rotates the cookie.
-    /// </summary>
+    /// <summary>Trades the refresh cookie for a fresh access token and rotates the cookie.</summary>
     /// <remarks>
     /// Walks every refresh cookie the browser sent: a stale cookie from an earlier session otherwise
     /// shadows the current one and logs the user out on reload.
@@ -164,9 +152,7 @@ public class AuthController(IMediator mediator) : ControllerBase
         return this.UnreadableIdentity();
     }
 
-    /// <summary>
-    /// Revokes the caller's refresh token and clears the cookie.
-    /// </summary>
+    /// <summary>Revokes the caller's refresh token and clears the cookie.</summary>
     /// <remarks>
     /// Ends the accounts this browser keeps for switching as well: signing out of a shared computer
     /// must not leave another account one click away.
@@ -191,9 +177,7 @@ public class AuthController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// The other accounts this browser is signed in to, for the account switcher.
-    /// </summary>
+    /// <summary>The other accounts this browser is signed in to, for the account switcher.</summary>
     /// <remarks>
     /// Anonymous like <c>refresh</c>: the httpOnly cookies are the credential. Sessions that have
     /// ended since are dropped from the cookie on the way.
@@ -222,9 +206,7 @@ public class AuthController(IMediator mediator) : ControllerBase
         return Ok(response.Data.Accounts);
     }
 
-    /// <summary>
-    /// Makes a kept account the one in use; the account that was in use is kept in its place.
-    /// </summary>
+    /// <summary>Makes a kept account the one in use; the account that was in use is kept in its place.</summary>
     /// <remarks>
     /// Answers like a sign-in. Anonymous for the same reason as <c>refresh</c>: the access token of
     /// the account being left may already have expired, and the kept session is what proves the right.
@@ -247,9 +229,7 @@ public class AuthController(IMediator mediator) : ControllerBase
         return Ok(response.Data.Login);
     }
 
-    /// <summary>
-    /// Answers whether the caller may act on one named resource, without performing the action.
-    /// </summary>
+    /// <summary>Answers whether the caller may act on one named resource, without performing the action.</summary>
     /// <remarks>
     /// Lets the frontend hide controls the caller cannot use, using the same decision the endpoint itself
     /// would make rather than a second copy of the rules.

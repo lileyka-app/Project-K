@@ -22,7 +22,7 @@ internal sealed class GetKurinScoreSettingsQueryHandler(
         var book = await books.OpenAsync(request.KurinKey, cancellationToken);
         var categories = await agenda.GetCategoriesAsync(request.KurinKey, includeArchived: false, cancellationToken);
 
-        return new ServiceResult<KurinScoreSettingsDto>(ResultType.Success, new KurinScoreSettingsDto
+        return new KurinScoreSettingsDto
         {
             KurinKey = request.KurinKey,
             Algorithm = book.Algorithm,
@@ -45,6 +45,6 @@ internal sealed class GetKurinScoreSettingsQueryHandler(
                 .OrderByDescending(s => s.FromDate)
                 .Select(s => new ScoreStageDto { ScoreStageKey = s.ScoreStageKey, Name = s.Name, FromDate = s.FromDate, ToDate = s.ToDate })
                 .ToList()
-        });
+        };
     }
 }

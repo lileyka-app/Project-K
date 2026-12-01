@@ -30,24 +30,24 @@ internal sealed class ImpersonateMemberCommandHandler(
     {
         if (currentUser.UserId is not { } actorKey || !currentUser.IsAdmin())
         {
-            return ServiceResult<DevImpersonationDto>.Failure(ResultType.Forbidden, IdentityErrors.AdminOnly, "Only an administrator can step into another account.");
+            return ServiceResult.Forbidden(IdentityErrors.AdminOnly, "Only an administrator can step into another account.");
         }
 
         var person = await members.FindAsync(request.MemberKey, cancellationToken);
         if (person is null)
         {
-            return ServiceResult<DevImpersonationDto>.Failure(ResultType.NotFound, IdentityErrors.NoSuchMember, "There is no such member.");
+            return ServiceResult.NotFound(IdentityErrors.NoSuchMember, "There is no such member.");
         }
 
         var target = person.UserKey is { } accountKey ? await userManager.FindByIdAsync(accountKey.ToString()) : null;
         if (target is null || !target.CanSignIn())
         {
-            return ServiceResult<DevImpersonationDto>.Failure(ResultType.NotFound, IdentityErrors.NoAccountForMember, $"{person.FullName} has no account to sign in as.");
+            return ServiceResult.NotFound(IdentityErrors.NoAccountForMember, $"{person.FullName} has no account to sign in as.");
         }
 
         if (target.Id == actorKey || await userManager.IsInRoleAsync(target, SystemRoleRules.Admin))
         {
-            return ServiceResult<DevImpersonationDto>.Failure(ResultType.Conflict, IdentityErrors.AdminAccount, "That account is an administrator already.");
+            return ServiceResult.Conflict(IdentityErrors.AdminAccount, "That account is an administrator already.");
         }
 
         // Land where the tester is looking when the person stands there too; otherwise in the
@@ -71,8 +71,6 @@ internal sealed class ImpersonateMemberCommandHandler(
             targetUserId: target.Id,
             reason: $"Dev role switcher: member {person.MemberKey} in kurin {kurinKey}.");
 
-        return new ServiceResult<DevImpersonationDto>(
-            ResultType.Success,
-            new DevImpersonationDto(login, ticket, PersonRole, kurinKey));
+        return new DevImpersonationDto(login, ticket, PersonRole, kurinKey);
     }
 }

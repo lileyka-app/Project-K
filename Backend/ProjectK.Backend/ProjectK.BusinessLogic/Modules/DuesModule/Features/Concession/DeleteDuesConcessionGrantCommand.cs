@@ -21,6 +21,6 @@ internal sealed class DeleteDuesConcessionGrantCommandHandler(
 
         dues.DuesConcessionGrants.Delete(grant, cancellationToken);
         await dues.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

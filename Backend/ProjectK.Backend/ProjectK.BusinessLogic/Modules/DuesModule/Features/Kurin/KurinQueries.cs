@@ -100,7 +100,7 @@ internal sealed class GetKurinDuesQueryHandler(
             .DefaultIfEmpty(current.Index)
             .Min();
 
-        return new ServiceResult<KurinDuesDto>(ResultType.Success, new KurinDuesDto
+        return new KurinDuesDto
         {
             KurinKey = kurinKey,
             Currency = krai.Currency,
@@ -140,7 +140,7 @@ internal sealed class GetKurinDuesQueryHandler(
                 .ToList(),
             People = names.Members,
             Viewer = new KurinDuesViewerDto { CanKeep = canKeep.IsAllowed, CanVerify = canVerify.IsAllowed, CanSetRates = canSetRates.IsAllowed }
-        });
+        };
     }
 
     /// <summary>
@@ -222,6 +222,6 @@ internal sealed class GetReadableDuesGroupsQueryHandler(
             }
         }
 
-        return new ServiceResult<IReadOnlyList<DuesGroupLinkDto>>(ResultType.Success, links);
+        return links;
     }
 }

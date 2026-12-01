@@ -43,9 +43,7 @@ using Resend;
 
 namespace ProjectK.Infrastructure;
 
-/// <summary>
-/// Registers this project's own services, so the API does not have to know about them.
-/// </summary>
+/// <summary>Registers this project's own services, so the API does not have to know about them.</summary>
 public static class DependencyInjection
 {
     /// <summary>

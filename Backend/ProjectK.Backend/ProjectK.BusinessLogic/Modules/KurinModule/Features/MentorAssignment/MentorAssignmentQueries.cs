@@ -36,7 +36,7 @@ internal sealed class GetGroupMentorsQueryHandler(
             .ToList();
 
         var response = uniqueMentors.Select(mentor => mentor.ToLookupDto(links)).ToList();
-        return new ServiceResult<IEnumerable<MemberLookupDto>>(ResultType.Success, response);
+        return response;
     }
 }
 
@@ -73,7 +73,7 @@ internal sealed class GetKurinMentorAssignmentsQueryHandler(
             });
         }
 
-        return new ServiceResult<IEnumerable<MentorAssignmentDto>>(ResultType.Success, response);
+        return response;
     }
 }
 
@@ -89,6 +89,6 @@ internal sealed class GetKurinMentorCandidatesQueryHandler(
         var response = (await uow.Memberships.GetMentorCandidatesAsync(request.KurinKey, cancellationToken))
             .Select(candidate => candidate.ToLookupDto())
             .ToList();
-        return new ServiceResult<IEnumerable<MemberLookupDto>>(ResultType.Success, response.WithPhotoLinks(links));
+        return response.WithPhotoLinks(links);
     }
 }

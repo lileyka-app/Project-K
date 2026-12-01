@@ -104,24 +104,22 @@ internal sealed class InviteKurinFounderCommandHandler
         switch (await _accountProvisioning.CheckAvailabilityAsync(email, cancellationToken))
         {
             case AccountAvailability.EmailTaken:
-                return ServiceResult<KurinFounderAccountInvitationDto>.Failure(
-                    ResultType.Conflict, IdentityErrors.EmailTaken, "An account with this email already exists.");
+                return ServiceResult.Conflict(IdentityErrors.EmailTaken, "An account with this email already exists.");
             case AccountAvailability.WaitlistPending:
-                return ServiceResult<KurinFounderAccountInvitationDto>.Failure(
-                    ResultType.Conflict, IdentityErrors.WaitlistPending, "A waitlist entry with this email is pending; approve it instead.");
+                return ServiceResult.Conflict(
+                    IdentityErrors.WaitlistPending, "A waitlist entry with this email is pending; approve it instead.");
         }
 
         var kraiCode = Krai.NormalizeCode(request.KraiCode) ?? _krai.Default;
         if (!await _unitOfWork.Krais.ExistsAsync(kraiCode, cancellationToken))
         {
-            return ServiceResult<KurinFounderAccountInvitationDto>.Failure(
-                ResultType.BadRequest, IdentityErrors.KraiNotFound, "There is no such krai.");
+            return ServiceResult.BadRequest(IdentityErrors.KraiNotFound, "There is no such krai.");
         }
 
         if (request.KurinNumber is int number && await _unitOfWork.Kurins.ExistsAsync(kraiCode, number, cancellationToken))
         {
-            return ServiceResult<KurinFounderAccountInvitationDto>.Failure(
-                ResultType.Conflict, IdentityErrors.KurinNumberTaken, "A kurin with this number already exists in this krai.");
+            return ServiceResult.Conflict(
+                IdentityErrors.KurinNumberTaken, "A kurin with this number already exists in this krai.");
         }
 
         var kurin = new Kurin(request.KurinNumber) { KraiCode = kraiCode };

@@ -33,23 +33,23 @@ internal sealed class CancelMemberWarningCommandHandler(
     {
         if (!currentUserContext.UserId.HasValue)
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.Unauthorized, MemberErrors.Unauthorized, "The access token carries no readable user identity.");
+            return ServiceResult.Unauthorized(MemberErrors.Unauthorized, "The access token carries no readable user identity.");
         }
 
         var warning = await unitOfWork.MemberWarnings.GetByKeyAsync(request.WarningKey, cancellationToken);
         if (warning is null || warning.MemberKey != request.MemberKey)
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.NotFound, MemberErrors.WarningNotFound, "No such warning on this member.");
+            return ServiceResult.NotFound(MemberErrors.WarningNotFound, "No such warning on this member.");
         }
 
         if (warning.RevokedAtUtc.HasValue || warning.ExpiresAtUtc <= timeProvider.GetUtcNow().UtcDateTime)
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.Conflict, MemberErrors.WarningNotActive, "The warning is already cancelled or has expired.");
+            return ServiceResult.Conflict(MemberErrors.WarningNotActive, "The warning is already cancelled or has expired.");
         }
 
         if (!await MayCancelAsync(warning, currentUserContext.UserId.Value, cancellationToken))
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.Forbidden, MemberErrors.WarningCancelNotAllowed, "You may not cancel this warning.");
+            return ServiceResult.Forbidden(MemberErrors.WarningCancelNotAllowed, "You may not cancel this warning.");
         }
 
         warning.RevokedAtUtc = DateTime.UtcNow;
@@ -72,11 +72,11 @@ internal sealed class CancelMemberWarningCommandHandler(
         var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<MemberWarningDto>.Failure(ResultType.InternalServerError, MemberErrors.MemberNotSaved, "The cancellation could not be saved.");
+            return ServiceResult.InternalServerError(MemberErrors.MemberNotSaved, "The cancellation could not be saved.");
         }
 
         var response = warning.ToDto();
-        return new ServiceResult<MemberWarningDto>(ResultType.Success, response);
+        return response;
     }
 
     /// <summary>

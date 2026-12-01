@@ -27,18 +27,18 @@ internal sealed class DeleteKurinEmblemCommandHandler(
         var oldBlobName = kurin.EmblemBlobName;
         if (string.IsNullOrWhiteSpace(oldBlobName))
         {
-            return new ServiceResult<KurinDto>(ResultType.Success, kurin.ToDto(links, await memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken)));
+            return kurin.ToDto(links, await memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken));
         }
 
         kurin.EmblemBlobName = null;
         unitOfWork.Kurins.Update(kurin, cancellationToken);
         if (await unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
-            return ServiceResult<KurinDto>.Failure(ResultType.InternalServerError, KurinErrors.KurinSaveFailed, "The kurin was not saved.");
+            return ServiceResult.InternalServerError(KurinErrors.KurinSaveFailed, "The kurin was not saved.");
         }
 
         await photoService.DeletePhotoAsync(oldBlobName, cancellationToken);
         cache.Invalidate(BackendCacheRules.KurinReads);
-        return new ServiceResult<KurinDto>(ResultType.Success, kurin.ToDto(links, await memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken)));
+        return kurin.ToDto(links, await memberships.CountCurrentInKurinAsync(kurin.KurinKey, cancellationToken));
     }
 }

@@ -78,7 +78,7 @@ internal sealed class GetGroupProbeEditionsQueryHandler(
             return KurinErrors.GroupMissing<KurinProbeEditionsDto>();
         }
 
-        return new ServiceResult<KurinProbeEditionsDto>(ResultType.Success, await standings.ReadAsync(kurin, [group], cancellationToken));
+        return await standings.ReadAsync(kurin, [group], cancellationToken);
     }
 }
 
@@ -132,7 +132,7 @@ internal sealed class GetKurinProbeEditionsQueryHandler(
         }
 
         var groups = await unitOfWork.Groups.GetAllAsync(kurin.KurinKey, cancellationToken);
-        return new ServiceResult<KurinProbeEditionsDto>(ResultType.Success, await standings.ReadAsync(kurin, groups, cancellationToken));
+        return await standings.ReadAsync(kurin, groups, cancellationToken);
     }
 }
 
@@ -161,7 +161,7 @@ internal sealed class GetMyGroupsQueryHandler(
         var me = await _me.ReadMemberAsync(cancellationToken);
         if (me is null)
         {
-            return KurinErrors.NoMember<IReadOnlyList<MyGroupDto>>();
+            return KurinErrors.NoMember();
         }
 
         var rows = new List<MyGroupDto>();
@@ -193,6 +193,6 @@ internal sealed class GetMyGroupsQueryHandler(
                 }));
         }
 
-        return new ServiceResult<IReadOnlyList<MyGroupDto>>(ResultType.Success, rows);
+        return rows;
     }
 }

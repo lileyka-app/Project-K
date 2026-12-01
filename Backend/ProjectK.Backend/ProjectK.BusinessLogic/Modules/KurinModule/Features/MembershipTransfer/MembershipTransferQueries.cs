@@ -21,12 +21,12 @@ internal sealed class CountWaitingMembershipTransfersQueryHandler(
     {
         if (currentUser.KurinKey != request.KurinKey)
         {
-            return ServiceResult<int>.Failure(ResultType.Forbidden, KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
+            return ServiceResult.Forbidden(KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
         }
 
         var waiting = await unitOfWork.MembershipTransfers.CountOpenToAnswerAsync(
             request.KurinKey, time.GetUtcNow().UtcDateTime, cancellationToken);
-        return new ServiceResult<int>(ResultType.Success, waiting);
+        return waiting;
     }
 }
 
@@ -47,7 +47,7 @@ internal sealed class GetFormerStandingQueryHandler(
     {
         if (currentUser.KurinKey != request.KurinKey)
         {
-            return ServiceResult<IReadOnlyList<FormerMemberStandingDto>>.Failure(ResultType.Forbidden, KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
+            return ServiceResult.Forbidden(KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
         }
 
         var former = await unitOfWork.Memberships.GetFormerInKurinAsync(request.KurinKey, cancellationToken);
@@ -71,7 +71,7 @@ internal sealed class GetFormerStandingQueryHandler(
             result.Add(new FormerMemberStandingDto(person, standsIn, await moves.TransferOptionsAsync(person.MemberKey, request.KurinKey, cancellationToken)));
         }
 
-        return new ServiceResult<IReadOnlyList<FormerMemberStandingDto>>(ResultType.Success, result);
+        return result;
     }
 }
 
@@ -93,7 +93,7 @@ internal sealed class GetMembershipTransfersQueryHandler(
     {
         if (currentUser.KurinKey != request.KurinKey)
         {
-            return ServiceResult<MembershipTransfersDto>.Failure(ResultType.Forbidden, KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
+            return ServiceResult.Forbidden(KurinErrors.MembershipRequestOtherKurin, "A kurin reads and answers only its own requests.");
         }
 
         var requests = await unitOfWork.MembershipTransfers.GetForKurinAsync(request.KurinKey, cancellationToken);
@@ -132,7 +132,7 @@ internal sealed class GetMembershipTransfersQueryHandler(
             (answering ? incoming : outgoing).Add(dto);
         }
 
-        return new ServiceResult<MembershipTransfersDto>(ResultType.Success, new MembershipTransfersDto(incoming, outgoing));
+        return new MembershipTransfersDto(incoming, outgoing);
     }
 
     private static string StatusOf(RequestEntity request, DateTime now) =>
@@ -174,6 +174,6 @@ internal sealed class GetMyMembershipTransfersQueryHandler(
                 invitation.ExpiresAtUtc));
         }
 
-        return new ServiceResult<IReadOnlyList<MyMembershipTransferDto>>(ResultType.Success, result);
+        return result;
     }
 }

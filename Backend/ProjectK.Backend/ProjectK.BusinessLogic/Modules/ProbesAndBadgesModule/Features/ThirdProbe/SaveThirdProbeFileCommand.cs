@@ -99,7 +99,7 @@ internal sealed class SaveThirdProbeFileCommandHandler(
             cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
+        return await reader.ReadAsync(request.MemberKey, probeId, cancellationToken);
     }
 
     private async Task<bool> HoldsAsync(Guid memberKey, string badgeId, CancellationToken cancellationToken)

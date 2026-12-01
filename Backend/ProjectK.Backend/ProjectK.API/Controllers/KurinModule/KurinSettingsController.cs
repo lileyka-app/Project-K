@@ -43,9 +43,7 @@ public class KurinSettingsController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Every гурток's edition of the probe programme, for the kurin's settings.
-    /// </summary>
+    /// <summary>Every гурток's edition of the probe programme, for the kurin's settings.</summary>
     /// <remarks>
     /// Carries the editions the catalogue offers the kurin's край and, per гурток, each youth's
     /// standing: a closed probe past the first holds them to its edition, one only under way moves

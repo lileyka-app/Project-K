@@ -20,9 +20,7 @@ public static class ImageUploadRules
         "image/webp"
     };
 
-    /// <summary>
-    /// The error to answer with, or <c>null</c> when the file is acceptable or absent.
-    /// </summary>
+    /// <summary>The error to answer with, or <c>null</c> when the file is acceptable or absent.</summary>
     public static (string Code, string Message)? Refusal(IFormFile? file) => Refusal(file, MaxImageBytes);
 
     /// <summary>The same rules with a smaller size limit, for pictures that live inside a text.</summary>

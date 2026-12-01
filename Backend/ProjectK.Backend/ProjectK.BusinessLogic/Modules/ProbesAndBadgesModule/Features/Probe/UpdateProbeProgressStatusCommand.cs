@@ -63,13 +63,13 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
     {
         if (string.IsNullOrWhiteSpace(request.ProbeId) || request.Status == ProbeProgressStatus.NotStarted)
         {
-            return ServiceResult<ProbeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.InvalidProbeStatus, "A probe id and a status other than NotStarted are required.");
+            return ServiceResult.BadRequest(ProbesAndBadgesErrors.InvalidProbeStatus, "A probe id and a status other than NotStarted are required.");
         }
 
         var memberKurinKey = (await _kurin.FindInYouthKurinAsync(request.MemberKey, cancellationToken))?.KurinKey;
         if (memberKurinKey is null)
         {
-            return ServiceResult<ProbeProgressDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
         }
 
         var progress = await _unitOfWork.ProbeProgresses
@@ -111,8 +111,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
         if (currentStatus == ProbeProgressStatus.Verified
             && !(await _identity.CheckCapabilityAsync(KurinCapability.UnsignProbe, ResourceType.Member, request.MemberKey, cancellationToken)).IsAllowed)
         {
-            return ServiceResult<ProbeProgressDto>.Failure(
-                ResultType.Forbidden,
+            return ServiceResult.Forbidden(
                 ProbesAndBadgesErrors.ProbeUnsignNotAllowed,
                 "The kurin's policy does not let you take a probe back from verified.");
         }
@@ -145,7 +144,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
 
         if (changes <= 0)
         {
-            return ServiceResult<ProbeProgressDto>.Failure(ResultType.InternalServerError, ProbesAndBadgesErrors.NotSaved, "The probe status was not saved.");
+            return ServiceResult.InternalServerError(ProbesAndBadgesErrors.NotSaved, "The probe status was not saved.");
         }
 
         return await RespondAsync(ResultType.Success, progress, request, cancellationToken);

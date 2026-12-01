@@ -29,13 +29,13 @@ internal sealed class ChangeAgendaItemStatusCommandHandler(
         var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
-            return AgendaErrors.NotFound<Unit>();
+            return AgendaErrors.NotFound();
         }
 
         var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
         if (viewer.KurinKey != currentUser.KurinKey)
         {
-            return AgendaErrors.OtherKurin<Unit>();
+            return AgendaErrors.OtherKurin();
         }
 
         var actor = viewer.ViewerUserKey ?? Guid.Empty;
@@ -82,9 +82,9 @@ internal sealed class ChangeAgendaItemStatusCommandHandler(
             await statuses.PublishAsync(item, actor, cancellationToken);
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 
     private static ServiceResult<Unit> Forbidden() =>
-        ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaStatusForbidden, "Nothing on this task is yours to move.");
+        ServiceResult.Forbidden(AgendaErrors.AgendaStatusForbidden, "Nothing on this task is yours to move.");
 }

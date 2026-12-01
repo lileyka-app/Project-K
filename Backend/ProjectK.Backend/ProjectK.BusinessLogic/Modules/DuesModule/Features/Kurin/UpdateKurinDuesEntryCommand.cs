@@ -36,7 +36,7 @@ internal sealed class UpdateKurinDuesEntryCommandHandler(
         var entry = await access.OwnEntryAsync(request.KurinKey, request.EntryKey, cancellationToken);
         if (entry is null)
         {
-            return DuesErrors.NoEntry<Unit>();
+            return DuesErrors.NoEntry();
         }
 
         if (entry.IsVerified)
@@ -53,6 +53,6 @@ internal sealed class UpdateKurinDuesEntryCommandHandler(
         DuesEntryRules.Record(entry, DuesEntryRules.Updated, currentUser.UserId, time.GetUtcNow().UtcDateTime);
         await dues.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

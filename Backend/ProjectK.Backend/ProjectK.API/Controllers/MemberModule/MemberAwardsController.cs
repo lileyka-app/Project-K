@@ -5,18 +5,14 @@ using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 
 namespace ProjectK.API.Controllers.MemberModule;
 
-/// <summary>
-/// Awards recorded against a member, and the images that illustrate them.
-/// </summary>
+/// <summary>Awards recorded against a member, and the images that illustrate them.</summary>
 [ApiController]
 [Route("api/member/{memberKey:guid}/awards")]
 // Says what it means: authenticated. The scope check is the ResourceAuthorize filter on each action.
 [Authorize(Policy = AuthorizationPolicies.RequireUser)]
 public class MemberAwardsController(IMediator mediator) : ControllerBase
 {
-    /// <summary>
-    /// Records an award for a member, or rewrites one already recorded.
-    /// </summary>
+    /// <summary>Records an award for a member, or rewrites one already recorded.</summary>
     [HttpPost]
     [ResourceAuthorize(ResourceType.MemberAward, ResourceAction.Create, "route:memberKey", ResourceType.Member)]
     [ProducesResponseType(typeof(MemberAwardDto), StatusCodes.Status200OK)]
@@ -27,9 +23,7 @@ public class MemberAwardsController(IMediator mediator) : ControllerBase
         return result.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Confirms or refuses a recorded award.
-    /// </summary>
+    /// <summary>Confirms or refuses a recorded award.</summary>
     /// <remarks>
     /// The resource check admits whoever confirms awards of this member at all; which levels they
     /// may confirm is the kurin's policy, checked by the handler.
@@ -48,9 +42,7 @@ public class MemberAwardsController(IMediator mediator) : ControllerBase
         return result.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Removes an award.
-    /// </summary>
+    /// <summary>Removes an award.</summary>
     /// <remarks>
     /// An unconfirmed award can be withdrawn by the member it is about or by whoever submitted it. A
     /// confirmed one, or someone else's submission, takes the kurin's «remove awards» right — so
@@ -65,9 +57,7 @@ public class MemberAwardsController(IMediator mediator) : ControllerBase
         return result.ToActionResult(this);
     }
 
-    /// <summary>
-    /// Serves the illustration for an award level, coloured or plain, as the catalogue publishes it.
-    /// </summary>
+    /// <summary>Serves the illustration for an award level, coloured or plain, as the catalogue publishes it.</summary>
     [AllowAnonymous]
     [HttpGet("/api/awards/images/{level}")]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK, "image/png")]

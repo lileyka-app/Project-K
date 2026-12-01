@@ -22,7 +22,7 @@ internal sealed class GetMfaSetupQueryHandler(
         var user = await userManager.FindByIdAsync(request.UserKey.ToString());
         if (user == null)
         {
-            return ServiceResult<MfaSetupResponseDto>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "User not found.");
+            return ServiceResult.NotFound(IdentityErrors.UserNotFound, "User not found.");
         }
 
         var unformattedKey = await userManager.GetAuthenticatorKeyAsync(user);
@@ -41,9 +41,7 @@ internal sealed class GetMfaSetupQueryHandler(
 
         var qrCodeBase64 = qrCodes.ToPngDataUrl(authenticatorUri);
 
-        return new ServiceResult<MfaSetupResponseDto>(
-            ResultType.Success,
-            new MfaSetupResponseDto(unformattedKey!, authenticatorUri, qrCodeBase64));
+        return new MfaSetupResponseDto(unformattedKey!, authenticatorUri, qrCodeBase64);
     }
 }
 
@@ -70,14 +68,12 @@ internal sealed class GetMfaStatusQueryHandler(
         var user = await userManager.FindByIdAsync(userKey.ToString());
         if (user is null)
         {
-            return ServiceResult<MfaStatusDto>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "User not found.");
+            return ServiceResult.NotFound(IdentityErrors.UserNotFound, "User not found.");
         }
 
         var isPrivileged = RolePermissionRules.GrantsWholeKurinManagement(currentUser.Roles ?? []);
         var isMfaRequired = isPrivileged && await policy.IsPrivilegedMfaRequiredAsync(cancellationToken);
 
-        return new ServiceResult<MfaStatusDto>(
-            ResultType.Success,
-            new MfaStatusDto(user.TwoFactorEnabled, isMfaRequired));
+        return new MfaStatusDto(user.TwoFactorEnabled, isMfaRequired);
     }
 }

@@ -25,7 +25,8 @@ public class RoleRules
     /// <summary>What a static class may be: a rule, a mapping, extension methods, error codes, or host wiring.</summary>
     private static readonly string[] StaticSuffixes = ["Rules", "Mapping", "Extensions", "Errors", "Policies", "Cookie"];
 
-    private static readonly string[] OwnNames = ["Program", "DependencyInjection"];
+    /// <summary>Static classes named for what they are: the host entry, its wiring, and the failures of <c>ServiceResult&lt;T&gt;</c>.</summary>
+    private static readonly string[] OwnNames = ["Program", "DependencyInjection", "ServiceResult"];
 
     /// <summary>Named in CONTRIBUTING itself: the one result type, the caller and the person from the token, the event bus with its event and envelope, the transaction.</summary>
     private static readonly string[] NamedInTheRules =

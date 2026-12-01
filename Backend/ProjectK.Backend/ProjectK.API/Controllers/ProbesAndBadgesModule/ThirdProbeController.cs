@@ -37,9 +37,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> GetThirdProbe(Guid memberKey, string probeId, CancellationToken cancellationToken) =>
         (await mediator.Send(new GetThirdProbeQuery(memberKey, probeId), cancellationToken)).ToActionResult(this);
 
-    /// <summary>
-    /// Writes the file: mentors, reflection, camp, the вмілість for тіловиховання, résumé.
-    /// </summary>
+    /// <summary>Writes the file: mentors, reflection, camp, the вмілість for тіловиховання, résumé.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("third-probe")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -58,9 +56,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
         return (await mediator.Send(new SaveThirdProbeFileCommand(memberKey, probeId, input), cancellationToken)).ToActionResult(this);
     }
 
-    /// <summary>
-    /// Confirms the reflection with the Звʼязковий.
-    /// </summary>
+    /// <summary>Confirms the reflection with the Звʼязковий.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("third-probe/reflection/confirmation")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -69,9 +65,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
     public Task<IActionResult> ConfirmReflection(Guid memberKey, string probeId, CancellationToken cancellationToken) =>
         SignAsync(memberKey, probeId, SignThirdProbeCommand.ThirdProbeSignPart.Reflection, true, null, null, cancellationToken);
 
-    /// <summary>
-    /// Takes the reflection's confirmation back.
-    /// </summary>
+    /// <summary>Takes the reflection's confirmation back.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("third-probe/reflection/confirmation")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -115,9 +109,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> GetThirdProbers(Guid kurinKey, CancellationToken cancellationToken) =>
         (await mediator.Send(new GetThirdProbersQuery(kurinKey), cancellationToken)).ToActionResult(this);
 
-    /// <summary>
-    /// Attaches the camp's посвідка: a picture (PNG, JPEG, WebP) or a PDF, 2 MB at most.
-    /// </summary>
+    /// <summary>Attaches the camp's посвідка: a picture (PNG, JPEG, WebP) or a PDF, 2 MB at most.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("third-probe/camp/certificate")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -159,9 +151,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
         return (await mediator.Send(command, cancellationToken)).ToActionResult(this);
     }
 
-    /// <summary>
-    /// Takes the посвідка off.
-    /// </summary>
+    /// <summary>Takes the посвідка off.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("third-probe/camp/certificate")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -170,9 +160,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> DeleteCertificate(Guid memberKey, string probeId, CancellationToken cancellationToken) =>
         (await mediator.Send(new DeleteCampCertificateCommand(memberKey, probeId), cancellationToken)).ToActionResult(this);
 
-    /// <summary>
-    /// Adds a project: a main one while there is room for five, then the spare.
-    /// </summary>
+    /// <summary>Adds a project: a main one while there is room for five, then the spare.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("projects")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -186,9 +174,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         (await mediator.Send(new SaveProbeProjectCommand(memberKey, probeId, null, Input(request)), cancellationToken)).ToActionResult(this);
 
-    /// <summary>
-    /// Rewrites a project. Pictures the new texts leave out are deleted.
-    /// </summary>
+    /// <summary>Rewrites a project. Pictures the new texts leave out are deleted.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("projects/{projectKey:guid}")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -204,9 +190,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         (await mediator.Send(new SaveProbeProjectCommand(memberKey, probeId, projectKey, Input(request)), cancellationToken)).ToActionResult(this);
 
-    /// <summary>
-    /// Removes a project and its pictures; the spare takes a freed main place.
-    /// </summary>
+    /// <summary>Removes a project and its pictures; the spare takes a freed main place.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("projects/{projectKey:guid}")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -216,9 +200,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> DeleteProject(Guid memberKey, string probeId, Guid projectKey, CancellationToken cancellationToken) =>
         (await mediator.Send(new DeleteProbeProjectCommand(memberKey, probeId, projectKey), cancellationToken)).ToActionResult(this);
 
-    /// <summary>
-    /// Puts the spare project in a main one's place; the main one becomes the spare.
-    /// </summary>
+    /// <summary>Puts the spare project in a main one's place; the main one becomes the spare.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("projects/{spareKey:guid}/swap/{mainKey:guid}")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -229,9 +211,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> SwapSpare(Guid memberKey, string probeId, Guid spareKey, Guid mainKey, CancellationToken cancellationToken) =>
         (await mediator.Send(new SwapSpareProjectCommand(memberKey, probeId, spareKey, mainKey), cancellationToken)).ToActionResult(this);
 
-    /// <summary>
-    /// «Дозвіл»: the project may go ahead.
-    /// </summary>
+    /// <summary>«Дозвіл»: the project may go ahead.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("projects/{projectKey:guid}/approval")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -241,9 +221,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
     public Task<IActionResult> ApproveProject(Guid memberKey, string probeId, Guid projectKey, CancellationToken cancellationToken) =>
         SignAsync(memberKey, probeId, SignThirdProbeCommand.ThirdProbeSignPart.ProjectApproval, true, projectKey, null, cancellationToken);
 
-    /// <summary>
-    /// Takes the permission back.
-    /// </summary>
+    /// <summary>Takes the permission back.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("projects/{projectKey:guid}/approval")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -253,9 +231,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
     public Task<IActionResult> UnapproveProject(Guid memberKey, string probeId, Guid projectKey, CancellationToken cancellationToken) =>
         SignAsync(memberKey, probeId, SignThirdProbeCommand.ThirdProbeSignPart.ProjectApproval, false, projectKey, null, cancellationToken);
 
-    /// <summary>
-    /// «Успішно виконав»: the project is done, with what its комендант said.
-    /// </summary>
+    /// <summary>«Успішно виконав»: the project is done, with what its комендант said.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPut("projects/{projectKey:guid}/completion")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -271,9 +247,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken) =>
         SignAsync(memberKey, probeId, SignThirdProbeCommand.ThirdProbeSignPart.ProjectCompletion, true, projectKey, request?.CommandantComment, cancellationToken);
 
-    /// <summary>
-    /// Takes the completion back.
-    /// </summary>
+    /// <summary>Takes the completion back.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpDelete("projects/{projectKey:guid}/completion")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]
@@ -283,9 +257,7 @@ public class ThirdProbeController(IMediator mediator) : ControllerBase
     public Task<IActionResult> UncompleteProject(Guid memberKey, string probeId, Guid projectKey, CancellationToken cancellationToken) =>
         SignAsync(memberKey, probeId, SignThirdProbeCommand.ThirdProbeSignPart.ProjectCompletion, false, projectKey, null, cancellationToken);
 
-    /// <summary>
-    /// Uploads a picture for a project's texts: PNG, JPEG or WebP, 1 MB at most, five per project.
-    /// </summary>
+    /// <summary>Uploads a picture for a project's texts: PNG, JPEG or WebP, 1 MB at most, five per project.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("projects/{projectKey:guid}/images")]
     [ResourceAuthorize(ResourceType.ProbeProgress, ResourceAction.Read, ReadProbes, ResourceType.Member)]

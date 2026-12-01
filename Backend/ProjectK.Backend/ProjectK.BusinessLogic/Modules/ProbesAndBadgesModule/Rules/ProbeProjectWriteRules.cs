@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 internal static partial class ProbeProjectWriteRules
 {
     public static ServiceResult<T> Refuse<T>(string code, string message) =>
-        ServiceResult<T>.Failure(ResultType.BadRequest, code, message);
+        ServiceResult.BadRequest(code, message);
 
     /// <summary>The third probe's files would outgrow what one person may store.</summary>
     public static ServiceResult<ThirdProbeDto> StorageFull() =>

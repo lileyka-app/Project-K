@@ -26,18 +26,18 @@ internal sealed class DeleteAgendaItemCommandHandler(
         var item = await uow.AgendaItems.GetByKeyWithAssignmentsAsync(request.AgendaItemKey, cancellationToken);
         if (item is null)
         {
-            return AgendaErrors.NotFound<Unit>();
+            return AgendaErrors.NotFound();
         }
 
         var viewer = await access.BuildViewerAsync(item.KurinKey, cancellationToken);
         if (viewer.KurinKey != currentUser.KurinKey)
         {
-            return AgendaErrors.OtherKurin<Unit>();
+            return AgendaErrors.OtherKurin();
         }
 
         if (!AgendaAccessService.CanManage(item, viewer))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, AgendaErrors.AgendaDeleteForbidden, "Only the creator or leadership may delete this item.");
+            return ServiceResult.Forbidden(AgendaErrors.AgendaDeleteForbidden, "Only the creator or leadership may delete this item.");
         }
 
         // Resolve who was assigned before the row (and its assignments) are gone.
@@ -73,6 +73,6 @@ internal sealed class DeleteAgendaItemCommandHandler(
                 actorUserKey),
             cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

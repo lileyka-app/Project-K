@@ -29,25 +29,18 @@ internal sealed class DeleteGroupCommandHandler(
     {
         if (request.GroupKey == Guid.Empty)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.BadRequest,
-                KurinErrors.GroupKeyEmpty,
-                "GroupKey cannot be empty.");
+            return ServiceResult.BadRequest(KurinErrors.GroupKeyEmpty, "GroupKey cannot be empty.");
         }
         var existing = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey, cancellationToken);
         if (existing is null)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.NotFound,
-                KurinErrors.GroupNotFound,
-                $"Group with key {request.GroupKey} not found.");
+            return ServiceResult.NotFound(KurinErrors.GroupNotFound, $"Group with key {request.GroupKey} not found.");
         }
 
         // A dissolved гурток's box is no longer read anywhere: money left in it would be stuck.
         if (!await dues.IsGroupCashBoxSettledAsync(existing.KurinKey, existing.GroupKey, cancellationToken))
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.Conflict,
+            return ServiceResult.Conflict(
                 KurinErrors.DissolveWithDues,
                 "The гурток's box still holds money, owes the kurin or has accounts in debt.");
         }
@@ -67,14 +60,13 @@ internal sealed class DeleteGroupCommandHandler(
         var changes = await unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.InternalServerError,
+            return ServiceResult.InternalServerError(
                 KurinErrors.GroupDeleteFailed,
                 "Failed to delete Group due to internal error.");
         }
         cache.Invalidate(BackendCacheRules.GroupReads);
         cache.Invalidate(BackendCacheRules.MentorScopeReads);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

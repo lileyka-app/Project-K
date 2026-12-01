@@ -48,13 +48,13 @@ internal sealed class GetProbeProgressQueryHandler : IRequestHandler<GetProbePro
     {
         if (string.IsNullOrWhiteSpace(request.ProbeId))
         {
-            return ServiceResult<ProbeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.ProbeIdRequired, "A probe id is required.");
+            return ServiceResult.BadRequest(ProbesAndBadgesErrors.ProbeIdRequired, "A probe id is required.");
         }
 
         var memberKurinKey = (await _kurin.FindInYouthKurinAsync(request.MemberKey, cancellationToken))?.KurinKey;
         if (memberKurinKey is null)
         {
-            return ServiceResult<ProbeProgressDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
         }
 
         var progress = await _unitOfWork.ProbeProgresses
@@ -82,12 +82,10 @@ internal sealed class GetProbeProgressQueryHandler : IRequestHandler<GetProbePro
                 memberKurinKey.Value,
                 request.ProbeId.Trim(),
                 pointSignatureResponses);
-            return new ServiceResult<ProbeProgressDto>(ResultType.Success, notStarted);
+            return notStarted;
         }
 
         var journal = await _journal.GetForSubjectsAsync([progress.ProbeProgressKey], cancellationToken);
-        return new ServiceResult<ProbeProgressDto>(
-            ResultType.Success,
-            ProbeMapping.ToDto(progress, journal, pointSignatureResponses));
+        return ProbeMapping.ToDto(progress, journal, pointSignatureResponses);
     }
 }

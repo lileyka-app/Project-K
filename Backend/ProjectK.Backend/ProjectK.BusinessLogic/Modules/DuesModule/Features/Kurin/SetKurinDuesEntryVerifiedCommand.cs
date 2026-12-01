@@ -24,12 +24,12 @@ internal sealed class SetKurinDuesEntryVerifiedCommandHandler(
         var entry = await access.OwnEntryAsync(request.KurinKey, request.EntryKey, cancellationToken);
         if (entry is null)
         {
-            return DuesErrors.NoEntry<Unit>();
+            return DuesErrors.NoEntry();
         }
 
         if (entry.IsVerified == request.IsVerified)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         var now = time.GetUtcNow().UtcDateTime;
@@ -38,6 +38,6 @@ internal sealed class SetKurinDuesEntryVerifiedCommandHandler(
         DuesEntryRules.Record(entry, request.IsVerified ? DuesEntryRules.Verified : DuesEntryRules.Unverified, currentUser.UserId, now);
         await dues.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

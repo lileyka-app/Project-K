@@ -26,9 +26,7 @@ public sealed class E2ETestController(
 {
     private const string ResetTokenHeader = "X-E2E-Reset-Token";
 
-    /// <summary>
-    /// Returns the database to the seeded fixture state.
-    /// </summary>
+    /// <summary>Returns the database to the seeded fixture state.</summary>
     /// <remarks>
     /// The suite calls this between runs. Without it the run inherits whatever the previous one left behind
     /// — accumulated accounts eventually hit the beta cap and the suite starts failing in ways that look
@@ -65,9 +63,7 @@ public sealed class E2ETestController(
         });
     }
 
-    /// <summary>
-    /// Returns the newest invitation token for an address, standing in for reading the email.
-    /// </summary>
+    /// <summary>Returns the newest invitation token for an address, standing in for reading the email.</summary>
     [AllowAnonymous]
     [HttpGet("invitations/by-email")]
     public async Task<IActionResult> GetLatestInvitationByEmail([FromQuery] string email, CancellationToken cancellationToken)

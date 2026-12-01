@@ -55,7 +55,7 @@ internal sealed class GetAllUsersQueryHandler(
             };
             result.Add(userDto);
         }
-        return new ServiceResult<IEnumerable<UserDto>>(ResultType.Success, result);
+        return result;
     }
 }
 
@@ -71,7 +71,7 @@ internal sealed class GetUserQueryHandler(
         var user = await userManager.FindByIdAsync(request.UserKey.ToString());
         if (user == null)
         {
-            return ServiceResult<UserDto>.Failure(ResultType.NotFound, IdentityErrors.UserNotFound, "User not found.");
+            return ServiceResult.NotFound(IdentityErrors.UserNotFound, "User not found.");
         }
 
         // The kurin comes from membership; the account record's own copy is a snapshot from the
@@ -98,6 +98,6 @@ internal sealed class GetUserQueryHandler(
             LastName = user.LastName
         };
 
-        return new ServiceResult<UserDto>(ResultType.Success, userDto);
+        return userDto;
     }
 }

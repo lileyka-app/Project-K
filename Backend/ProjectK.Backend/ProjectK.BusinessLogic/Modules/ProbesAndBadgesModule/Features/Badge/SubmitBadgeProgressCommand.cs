@@ -64,7 +64,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
     {
         if (string.IsNullOrWhiteSpace(request.BadgeId))
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.BadgeIdRequired, "A badge id is required.");
+            return ServiceResult.BadRequest(ProbesAndBadgesErrors.BadgeIdRequired, "A badge id is required.");
         }
 
         // Someone who stands nowhere is still found, placed in an empty kurin: their вмілість goes on
@@ -75,7 +75,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
                 : null);
         if (member is null)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
+            return ServiceResult.NotFound(ProbesAndBadgesErrors.MemberNotFound, "Member not found.");
         }
 
         var progress = await _unitOfWork.BadgeProgresses
@@ -83,7 +83,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
 
         if (progress?.Status == BadgeProgressStatus.Confirmed)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.Conflict, ProbesAndBadgesErrors.BadgeAlreadyConfirmed, "The badge is already confirmed.");
+            return ServiceResult.Conflict(ProbesAndBadgesErrors.BadgeAlreadyConfirmed, "The badge is already confirmed.");
         }
 
         if (progress?.Status == BadgeProgressStatus.Submitted)
@@ -95,7 +95,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
         // member's even after the край's profile stops offering it.
         if (progress is null && !await IsOfferedAsync(member.KurinKey, request.BadgeId.Trim(), cancellationToken))
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.BadRequest, ProbesAndBadgesErrors.BadgeNotOffered, "The kurin's край does not offer this badge.");
+            return ServiceResult.BadRequest(ProbesAndBadgesErrors.BadgeNotOffered, "The kurin's край does not offer this badge.");
         }
 
         var now = DateTime.UtcNow;
@@ -140,7 +140,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
         var changes = await _unitOfWork.SaveChangesAsync(cancellationToken);
         if (changes <= 0)
         {
-            return ServiceResult<BadgeProgressDto>.Failure(ResultType.InternalServerError, ProbesAndBadgesErrors.NotSaved, "The badge was not saved.");
+            return ServiceResult.InternalServerError(ProbesAndBadgesErrors.NotSaved, "The badge was not saved.");
         }
 
         await PublishSubmittedAsync(member, progress, cancellationToken);
@@ -151,7 +151,7 @@ internal sealed class SubmitBadgeProgressCommandHandler : IRequestHandler<Submit
     private async Task<ServiceResult<BadgeProgressDto>> RespondAsync(BadgeProgress progress, CancellationToken cancellationToken)
     {
         var journal = await _journal.GetForSubjectsAsync([progress.BadgeProgressKey], cancellationToken);
-        return new ServiceResult<BadgeProgressDto>(ResultType.Success, BadgeMapping.ToDto(progress, journal));
+        return BadgeMapping.ToDto(progress, journal);
     }
 
     private async Task<bool> IsOfferedAsync(Guid kurinKey, string badgeId, CancellationToken cancellationToken)

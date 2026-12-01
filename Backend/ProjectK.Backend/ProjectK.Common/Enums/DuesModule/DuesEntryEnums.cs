@@ -1,8 +1,6 @@
 namespace ProjectK.Common.Enums.DuesModule;
 
-/// <summary>
-/// What a dues operation is. Stored as a number, so values are appended and never renumbered.
-/// </summary>
+/// <summary>What a dues operation is. Stored as a number, so values are appended and never renumbered.</summary>
 public enum DuesEntryKind
 {
     /// <summary>A person paid their вкладка. Counts towards their balance and into the box.</summary>

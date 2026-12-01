@@ -44,29 +44,29 @@ internal sealed class CorrectArchivedMembershipCommandHandler(
     {
         if (await archive.ReachAsync(request.KurinKey, ResourceAction.Update, cancellationToken) is not { } reach)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "The archive is not yours to correct.");
         }
 
         var membership = await unitOfWork.Archive.FindMembershipAsync(request.KurinKey, request.MembershipKey, cancellationToken);
         if (membership is null)
         {
-            return ServiceResult<Unit>.Failure(ResultType.NotFound, KurinErrors.ArchiveRecordNotFound, "No such membership in this kurin.");
+            return ServiceResult.NotFound(KurinErrors.ArchiveRecordNotFound, "No such membership in this kurin.");
         }
 
         if (membership.LeftAtUtc is not { } leftAt)
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.ArchiveRecordCurrent, "A current membership is changed on the card.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveRecordCurrent, "A current membership is changed on the card.");
         }
 
         if (reach.IsOwn(membership.MemberKey))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOwnRecord, "Nobody corrects their own record.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOwnRecord, "Nobody corrects their own record.");
         }
 
         var groups = await unitOfWork.Archive.GetPeriodGroupKeysAsync(membership.MembershipKey, cancellationToken);
         if (!reach.Reaches(groups.Select(group => (Guid?)group).Append(membership.GroupKey)))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "The membership is outside your гуртки.");
+            return ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "The membership is outside your гуртки.");
         }
 
         var joinedOn = DateOnly.FromDateTime(membership.JoinedAtUtc);
@@ -77,14 +77,14 @@ internal sealed class CorrectArchivedMembershipCommandHandler(
             ("leftOn", leftOn, request.LeftOn));
         if (changes.Count == 0)
         {
-            return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+            return Unit.Value;
         }
 
         // The dues ledger reads kind and dates on every open: changing them would charge the past
         // again, and the old charges would not go.
         if (await dues.HasLedgerAsync(request.KurinKey, [membership.MembershipKey], cancellationToken))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.ArchiveMembershipHasDues, "The membership carries dues; its kind and dates stay.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveMembershipHasDues, "The membership carries dues; its kind and dates stay.");
         }
 
         var newJoined = request.JoinedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
@@ -92,7 +92,7 @@ internal sealed class CorrectArchivedMembershipCommandHandler(
         var others = await unitOfWork.Archive.GetOtherPeriodsAsync(membership.MemberKey, request.KurinKey, membership.MembershipKey, cancellationToken);
         if (others.Any(other => other.JoinedAtUtc <= newLeft && (other.LeftAtUtc ?? DateTime.MaxValue) >= newJoined))
         {
-            return ServiceResult<Unit>.Failure(ResultType.Conflict, KurinErrors.ArchiveMembershipOverlap, "The dates overlap another membership of theirs in this kurin.");
+            return ServiceResult.Conflict(KurinErrors.ArchiveMembershipOverlap, "The dates overlap another membership of theirs in this kurin.");
         }
 
         // A date that did not change keeps its time of day; a corrected one is that day, and on the
@@ -121,6 +121,6 @@ internal sealed class CorrectArchivedMembershipCommandHandler(
             cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

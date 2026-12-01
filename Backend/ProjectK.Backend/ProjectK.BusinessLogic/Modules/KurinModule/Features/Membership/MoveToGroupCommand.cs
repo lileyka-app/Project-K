@@ -26,8 +26,7 @@ internal sealed class MoveToGroupCommandHandler(
     {
         if (request.MemberKey == Guid.Empty || request.KurinKey == Guid.Empty)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.BadRequest,
+            return ServiceResult.BadRequest(
                 KurinErrors.MembershipKeysRequired,
                 "Both a member and a kurin are required.");
         }
@@ -37,14 +36,12 @@ internal sealed class MoveToGroupCommandHandler(
 
         if (membership is null)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.NotFound, KurinErrors.NotAMember, "They do not currently belong to this kurin.");
+            return ServiceResult.NotFound(KurinErrors.NotAMember, "They do not currently belong to this kurin.");
         }
 
         if (membership.UserKey is { } holder && holder == currentUser.UserId)
         {
-            return ServiceResult<Unit>.Failure(
-                ResultType.Forbidden, KurinErrors.OwnMembership, "Nobody moves themselves between гуртки.");
+            return ServiceResult.Forbidden(KurinErrors.OwnMembership, "Nobody moves themselves between гуртки.");
         }
 
         string? toGroup = null;
@@ -53,8 +50,8 @@ internal sealed class MoveToGroupCommandHandler(
             var group = await unitOfWork.Groups.GetByKeyAsync(request.GroupKey.Value, cancellationToken);
             if (group is null || group.KurinKey != request.KurinKey)
             {
-                return ServiceResult<Unit>.Failure(
-                    ResultType.BadRequest, KurinErrors.GroupNotInKurin, "That гурток does not belong to this kurin.");
+                return ServiceResult.BadRequest(
+                    KurinErrors.GroupNotInKurin, "That гурток does not belong to this kurin.");
             }
 
             toGroup = group.Name;
@@ -93,6 +90,6 @@ internal sealed class MoveToGroupCommandHandler(
             accessChanges.MarkUser(userKey);
         }
 
-        return new ServiceResult<Unit>(ResultType.Success, Unit.Value);
+        return Unit.Value;
     }
 }

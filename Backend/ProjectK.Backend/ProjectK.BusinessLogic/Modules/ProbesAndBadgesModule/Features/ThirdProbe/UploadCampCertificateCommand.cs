@@ -76,7 +76,7 @@ internal sealed class UploadCampCertificateCommandHandler(
         if (await unitOfWork.SaveChangesAsync(cancellationToken) <= 0)
         {
             await photos.DeletePhotoAsync(upload.BlobName, cancellationToken);
-            return ServiceResult<ThirdProbeDto>.Failure(ResultType.InternalServerError, ProbesAndBadgesErrors.NotSaved, "The third probe was not saved.");
+            return ServiceResult.InternalServerError(ProbesAndBadgesErrors.NotSaved, "The third probe was not saved.");
         }
 
         if (previous is not null)
@@ -84,6 +84,6 @@ internal sealed class UploadCampCertificateCommandHandler(
             await photos.DeletePhotoAsync(previous, cancellationToken);
         }
 
-        return new ServiceResult<ThirdProbeDto>(ResultType.Success, await reader.ReadAsync(request.MemberKey, probeId, cancellationToken));
+        return await reader.ReadAsync(request.MemberKey, probeId, cancellationToken);
     }
 }

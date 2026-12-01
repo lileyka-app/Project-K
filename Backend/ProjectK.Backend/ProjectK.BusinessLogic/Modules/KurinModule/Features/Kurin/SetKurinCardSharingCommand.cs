@@ -21,7 +21,7 @@ internal sealed class SetKurinCardSharingCommandHandler(
     {
         if (currentUser.KurinKey != request.KurinKey)
         {
-            return ServiceResult<KurinCardSharingDto>.Failure(ResultType.Forbidden, KurinErrors.CardSharingOtherKurin, "Card sharing is set from inside the kurin.");
+            return ServiceResult.Forbidden(KurinErrors.CardSharingOtherKurin, "Card sharing is set from inside the kurin.");
         }
 
         var settings = await unitOfWork.KurinCardSharing.GetForKurinAsync(request.KurinKey, cancellationToken);
@@ -37,6 +37,6 @@ internal sealed class SetKurinCardSharingCommandHandler(
         settings.SetByUserKey = currentUser.UserId;
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ServiceResult<KurinCardSharingDto>(ResultType.Success, settings.ToDto());
+        return settings.ToDto();
     }
 }

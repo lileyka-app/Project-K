@@ -86,9 +86,7 @@ internal sealed class ExportRegistryQueryHandler(
         var content = spreadsheet.Write(sheets);
         var stamp = timeProvider.GetUtcNow().UtcDateTime.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture);
 
-        return new ServiceResult<RegistryFileModel>(
-            ResultType.Success,
-            new RegistryFileModel(content, $"reyestr-kurin-{KurinUladRules.InFileName(kurin.Number)}-{stamp}.xlsx"));
+        return new RegistryFileModel(content, $"reyestr-kurin-{KurinUladRules.InFileName(kurin.Number)}-{stamp}.xlsx");
     }
 
     /// <summary>One sheet of people, in the columns asked for, name first.</summary>
@@ -185,7 +183,7 @@ internal sealed class GetMembersQueryHandler(
         }
         else
         {
-            return ServiceResult<IEnumerable<MemberDto>>.Failure(ResultType.BadRequest, KurinErrors.RosterScopeRequired, "A roster is read for a group or for a kurin, not both.");
+            return ServiceResult.BadRequest(KurinErrors.RosterScopeRequired, "A roster is read for a group or for a kurin, not both.");
         }
 
         // Read whole and masked here, row by row: the registry export reads through this query too,
@@ -200,6 +198,6 @@ internal sealed class GetMembersQueryHandler(
         }
 
         await tagVisibility.FillAsync(request.KurinKey, response, cancellationToken);
-        return new ServiceResult<IEnumerable<MemberDto>>(ResultType.Success, response);
+        return response;
     }
 }
