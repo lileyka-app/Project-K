@@ -1,16 +1,8 @@
 using Microsoft.AspNetCore.Identity;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Session;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Extensions;
-using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule.HandlerTests.Session;

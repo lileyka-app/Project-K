@@ -1,5 +1,4 @@
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Rules.Shared;
 

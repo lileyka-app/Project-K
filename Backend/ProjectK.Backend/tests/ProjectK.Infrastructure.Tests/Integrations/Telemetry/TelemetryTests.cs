@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -8,13 +7,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Options.Shared;
 using ProjectK.Infrastructure.BackgroundServices;
 using ProjectK.Infrastructure.Integrations.Telemetry;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 
 namespace ProjectK.Infrastructure.Tests.Integrations.Telemetry;
 

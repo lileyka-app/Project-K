@@ -1,6 +1,5 @@
-using FluentAssertions;
-using ProjectK.Common.Rules.DuesModule;
 using ProjectK.Common.Models.DuesModule;
+using ProjectK.Common.Rules.DuesModule;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 

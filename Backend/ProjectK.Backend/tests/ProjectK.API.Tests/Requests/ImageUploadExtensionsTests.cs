@@ -1,10 +1,5 @@
 using System.Text;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using ProjectK.API.Requests;
-using ProjectK.API.Tests.TestHelpers;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.Requests;
 

@@ -1,10 +1,8 @@
 using ProjectK.BusinessLogic.Modules.DuesModule.Models;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;
 

@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.Common.Contracts.IdentityModule;

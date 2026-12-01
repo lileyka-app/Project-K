@@ -1,15 +1,7 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Extensions;
-using ProjectK.API.Filters;
 using ProjectK.API.Requests;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.MemberModule;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.API.Controllers.MemberModule;

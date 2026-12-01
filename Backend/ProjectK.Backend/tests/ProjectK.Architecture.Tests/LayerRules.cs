@@ -1,4 +1,3 @@
-using FluentAssertions;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace ProjectK.Architecture.Tests;

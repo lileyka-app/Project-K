@@ -1,11 +1,7 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.DuesModule;
 

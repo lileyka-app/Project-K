@@ -1,6 +1,3 @@
-using MediatR;
-using ProjectK.Common.Contracts.Shared;
-
 namespace ProjectK.BusinessLogic.Behaviors;
 
 /// <summary>

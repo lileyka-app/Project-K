@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.Common.Enums.IdentityModule;
-
 namespace ProjectK.API.Filters;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]

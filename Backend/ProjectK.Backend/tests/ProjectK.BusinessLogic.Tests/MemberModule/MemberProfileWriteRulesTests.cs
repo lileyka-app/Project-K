@@ -1,12 +1,9 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.JournalModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule;

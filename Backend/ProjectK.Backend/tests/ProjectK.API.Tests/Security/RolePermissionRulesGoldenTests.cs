@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Extensions;
 
 namespace ProjectK.API.Tests.Security;

@@ -1,13 +1,7 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using ProjectK.API.Extensions;
 using ProjectK.API.Requests;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Feedback;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.NotificationsModule;
 

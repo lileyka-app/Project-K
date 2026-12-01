@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Enums.JournalModule;

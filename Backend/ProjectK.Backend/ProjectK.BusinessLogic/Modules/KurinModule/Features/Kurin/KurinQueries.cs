@@ -1,17 +1,11 @@
 using System.Text.Json.Serialization;
-using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Shared.Rules;
 using ProjectK.BusinessLogic.Shared.Services;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.KurinModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Kurin;

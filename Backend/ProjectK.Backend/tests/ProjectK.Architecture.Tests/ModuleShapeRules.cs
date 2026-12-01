@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using MediatR;
 
 namespace ProjectK.Architecture.Tests;

@@ -1,16 +1,11 @@
-using MediatR;
 using ProjectK.BusinessLogic.Behaviors;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
 using ProjectK.BusinessLogic.Modules.KurinModule.Rules;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Models.Shared;
 using GroupEntity = ProjectK.Common.Entities.KurinModule.Group;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;

@@ -1,13 +1,7 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Extensions;
 using ProjectK.API.Hosting;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.DevTools;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.DevModule;
 

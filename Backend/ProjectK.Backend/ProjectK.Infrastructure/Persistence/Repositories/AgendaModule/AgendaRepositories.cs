@@ -1,10 +1,8 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Rules.AgendaModule;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
 

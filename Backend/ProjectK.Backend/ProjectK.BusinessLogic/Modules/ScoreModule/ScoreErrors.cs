@@ -1,6 +1,3 @@
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
-
 namespace ProjectK.BusinessLogic.Modules.ScoreModule;
 
 /// <summary>The codes a score request fails with; the client picks its wording by them.</summary>

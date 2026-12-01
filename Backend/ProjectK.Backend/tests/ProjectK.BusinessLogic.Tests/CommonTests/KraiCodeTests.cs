@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.Common.Entities.KraiModule;
 
 namespace ProjectK.BusinessLogic.Tests.CommonTests;

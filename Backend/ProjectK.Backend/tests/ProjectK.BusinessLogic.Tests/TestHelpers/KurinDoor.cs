@@ -1,7 +1,5 @@
 using Castle.DynamicProxy;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 

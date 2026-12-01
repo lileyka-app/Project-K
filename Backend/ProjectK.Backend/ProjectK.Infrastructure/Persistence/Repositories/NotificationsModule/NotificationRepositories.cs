@@ -1,7 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Entities.NotificationsModule;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.NotificationsModule;
 

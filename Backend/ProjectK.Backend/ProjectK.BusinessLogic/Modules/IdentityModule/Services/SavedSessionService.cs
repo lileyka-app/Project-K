@@ -1,4 +1,3 @@
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;

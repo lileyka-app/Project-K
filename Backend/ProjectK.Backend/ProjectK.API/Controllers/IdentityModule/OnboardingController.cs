@@ -1,17 +1,11 @@
 using System.Threading.Tasks;
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using ProjectK.API.Extensions;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 using ProjectK.BusinessLogic.Modules.KraiModule.Features.Krais;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Options.KurinModule;
 
 namespace ProjectK.API.Controllers.IdentityModule;

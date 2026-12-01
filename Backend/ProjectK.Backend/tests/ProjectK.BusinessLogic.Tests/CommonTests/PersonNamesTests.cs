@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.CommonTests;

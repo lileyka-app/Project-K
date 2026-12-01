@@ -1,8 +1,6 @@
 using System.Text.RegularExpressions;
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Integrations.Telemetry;
 

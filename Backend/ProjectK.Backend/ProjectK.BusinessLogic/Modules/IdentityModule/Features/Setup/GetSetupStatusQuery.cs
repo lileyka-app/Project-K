@@ -1,9 +1,6 @@
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Setup;

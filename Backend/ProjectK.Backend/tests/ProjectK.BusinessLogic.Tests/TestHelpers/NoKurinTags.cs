@@ -1,5 +1,3 @@
-using Moq;
-using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;

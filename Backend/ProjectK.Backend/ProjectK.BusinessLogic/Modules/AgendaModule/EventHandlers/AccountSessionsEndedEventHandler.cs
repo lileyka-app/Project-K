@@ -1,4 +1,3 @@
-using MediatR;
 using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.NotificationsModule;

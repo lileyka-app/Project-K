@@ -1,7 +1,5 @@
-using MediatR;
 using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.ScoreModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Events.KurinModule;
 

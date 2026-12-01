@@ -1,7 +1,5 @@
 using Castle.DynamicProxy;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.Common.Contracts.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 

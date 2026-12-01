@@ -1,12 +1,9 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
 

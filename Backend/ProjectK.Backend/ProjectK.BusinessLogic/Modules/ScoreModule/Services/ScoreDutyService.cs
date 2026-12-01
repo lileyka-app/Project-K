@@ -1,7 +1,5 @@
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Models.AgendaModule;

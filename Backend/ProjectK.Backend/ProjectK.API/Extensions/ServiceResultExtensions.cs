@@ -1,6 +1,3 @@
-using MediatR;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Extensions;

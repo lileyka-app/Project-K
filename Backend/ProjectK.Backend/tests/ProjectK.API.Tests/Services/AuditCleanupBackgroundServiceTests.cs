@@ -1,11 +1,8 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Moq;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.NotificationsModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Infrastructure.BackgroundServices;
 using ProjectK.Infrastructure.Persistence;

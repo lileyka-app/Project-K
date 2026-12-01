@@ -1,9 +1,6 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.MemberModule;
 using ProjectK.Common.Rules.Shared;
 

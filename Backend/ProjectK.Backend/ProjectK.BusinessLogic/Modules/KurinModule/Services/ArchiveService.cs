@@ -1,14 +1,9 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.JournalModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.JournalModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.JournalModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;

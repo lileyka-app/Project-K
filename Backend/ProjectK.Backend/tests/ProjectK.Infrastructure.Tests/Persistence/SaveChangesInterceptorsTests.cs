@@ -2,10 +2,6 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 
 namespace ProjectK.Infrastructure.Tests.Persistence;
 

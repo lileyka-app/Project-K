@@ -1,9 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.MemberModule;
 

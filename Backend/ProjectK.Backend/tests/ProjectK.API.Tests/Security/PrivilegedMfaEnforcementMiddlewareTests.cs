@@ -1,10 +1,6 @@
-using System.Security.Claims;
 using System.Text.Json;
-using Microsoft.AspNetCore.Http;
-using Moq;
 using ProjectK.API.Middleware;
 using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 

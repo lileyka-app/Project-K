@@ -1,15 +1,11 @@
 using FluentValidation;
-using MediatR;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.AgendaModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;

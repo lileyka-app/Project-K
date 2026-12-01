@@ -1,8 +1,5 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MembershipHandlers;

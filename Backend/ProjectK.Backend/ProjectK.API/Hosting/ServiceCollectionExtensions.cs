@@ -1,4 +1,3 @@
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Infrastructure;

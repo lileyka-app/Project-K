@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Models.AgendaModule;

@@ -1,16 +1,10 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Tag;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.JournalModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Tags;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Exceptions;
 using ProjectK.Common.Models.JournalModule;

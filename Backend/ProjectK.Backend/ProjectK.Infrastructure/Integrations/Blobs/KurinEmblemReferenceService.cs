@@ -1,6 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using ProjectK.Infrastructure.Persistence;
-
 namespace ProjectK.Infrastructure.Integrations.Blobs;
 
 /// <summary>The emblems senior kurins point at, so the orphan cleanup leaves them and sweeps the replaced ones.</summary>

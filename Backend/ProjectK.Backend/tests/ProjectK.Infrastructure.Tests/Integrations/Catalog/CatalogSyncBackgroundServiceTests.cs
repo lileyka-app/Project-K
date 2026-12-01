@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Headers;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -10,8 +9,6 @@ using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Options.ProbesAndBadgesModule;
 using ProjectK.Infrastructure.BackgroundServices;
 using ProjectK.Infrastructure.Integrations.Catalog;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 
 namespace ProjectK.Infrastructure.Tests.Integrations.Catalog;
 

@@ -1,16 +1,11 @@
-using MediatR;
 using Microsoft.AspNetCore.Identity;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Models;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.AgendaModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.AgendaModule;
 using ProjectK.Common.Rules.Shared;
 

@@ -1,18 +1,10 @@
 using System.Globalization;
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Extensions;
-using ProjectK.API.Filters;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Entry;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Group;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Kurin;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Settings;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 using ProjectK.Common.Dtos.ScoreModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Controllers.ScoreModule;

@@ -1,7 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Entities.DuesModule;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.DuesModule;
 

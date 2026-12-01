@@ -1,14 +1,6 @@
-using System.Security.Claims;
-using MediatR;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Moq;
 using ProjectK.API.Controllers.IdentityModule;
-using ProjectK.API.Tests.TestHelpers;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.Controllers;
 

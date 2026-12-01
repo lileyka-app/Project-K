@@ -1,11 +1,7 @@
 using FluentValidation;
-using MediatR;
 using ProjectK.Common.Contracts.DuesModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Features.Kurin;
 

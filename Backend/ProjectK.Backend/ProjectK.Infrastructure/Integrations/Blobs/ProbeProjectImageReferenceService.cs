@@ -1,4 +1,3 @@
-using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Repositories.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Integrations.Blobs;

@@ -1,6 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using ProjectK.Infrastructure.Persistence;
-
 namespace ProjectK.Infrastructure.Integrations.Blobs;
 
 public class MemberPhotoReferenceService : IPhotoReferenceService

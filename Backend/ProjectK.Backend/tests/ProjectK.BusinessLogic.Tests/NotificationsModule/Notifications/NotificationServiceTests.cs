@@ -1,8 +1,5 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
 using ProjectK.Common.Entities.NotificationsModule;
 using ProjectK.Common.Enums.NotificationsModule;

@@ -1,5 +1,4 @@
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Models.IdentityModule;
 

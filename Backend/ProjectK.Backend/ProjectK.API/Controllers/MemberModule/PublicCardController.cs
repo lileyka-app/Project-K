@@ -1,10 +1,6 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.Shared;
 

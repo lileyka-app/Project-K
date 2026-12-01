@@ -1,10 +1,6 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.AgendaModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 

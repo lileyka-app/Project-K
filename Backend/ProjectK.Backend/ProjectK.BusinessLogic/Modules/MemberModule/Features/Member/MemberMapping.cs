@@ -1,9 +1,7 @@
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberWarning;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.KraiModule;
 using ProjectK.Common.Rules.MemberModule;

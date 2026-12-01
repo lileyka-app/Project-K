@@ -1,8 +1,3 @@
-using MediatR;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
-
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Duties;
 
 /// <summary>Brings hidden duties back to the person's «Справи»: the one under <see cref="Key"/>, or every one when it is null.</summary>

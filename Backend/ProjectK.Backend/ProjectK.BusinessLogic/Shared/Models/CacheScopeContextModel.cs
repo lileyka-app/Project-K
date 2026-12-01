@@ -1,5 +1,3 @@
-using ProjectK.Common.Contracts.Shared;
-
 namespace ProjectK.BusinessLogic.Shared.Models;
 
 public sealed record CacheScopeContextModel(

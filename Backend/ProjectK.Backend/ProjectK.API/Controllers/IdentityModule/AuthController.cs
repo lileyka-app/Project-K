@@ -1,9 +1,4 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using ProjectK.API.Extensions;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Access;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.LoadTest;
@@ -11,7 +6,6 @@ using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.SavedAccount;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Session;
 using ProjectK.Common.Dtos.IdentityModule;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.API.Controllers.IdentityModule;
 

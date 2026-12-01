@@ -40,4 +40,16 @@
     <ProjectReference Include="..\ProjectK.Infrastructure\ProjectK.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Namespaces at least a fifth of this project's files need; a file adds only the rarer ones. -->
+    <Using Include="MediatR" />
+    <Using Include="Microsoft.AspNetCore.Authorization" />
+    <Using Include="Microsoft.AspNetCore.Mvc" />
+    <Using Include="ProjectK.API.Extensions" />
+    <Using Include="ProjectK.API.Filters" />
+    <Using Include="ProjectK.API.Security" />
+    <Using Include="ProjectK.Common.Enums.IdentityModule" />
+    <Using Include="ProjectK.Common.Enums.Shared" />
+  </ItemGroup>
+
 </Project>

@@ -2,7 +2,6 @@ using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Models.ProbesAndBadgesModule;
 using ProjectK.Common.Rules.Shared;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Integrations.Catalog;
 

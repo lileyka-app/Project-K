@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.BusinessLogic.Tests.MemberModule;

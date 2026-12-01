@@ -1,4 +1,3 @@
-using MediatR;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ScoreModule;

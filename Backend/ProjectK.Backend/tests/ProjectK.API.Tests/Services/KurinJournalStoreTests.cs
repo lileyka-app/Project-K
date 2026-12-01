@@ -1,13 +1,10 @@
 using System.Reflection;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Moq;
 using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.JournalModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Rules.JournalModule;

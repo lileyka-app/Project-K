@@ -1,8 +1,3 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Extensions;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 
 namespace ProjectK.API.Controllers.MemberModule;

@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.DuesModule.Models;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Dtos.DuesModule;

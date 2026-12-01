@@ -1,11 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.AgendaModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Tests.MemberModule.RepositoryTests.Integration;
 using InfraUnitOfWork = ProjectK.Infrastructure.Persistence.UnitOfWork;
 

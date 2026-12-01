@@ -1,11 +1,9 @@
 using FluentValidation;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
 using ProjectK.Common.Contracts.ScoreModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Rules;

@@ -1,5 +1,4 @@
 using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.IdentityModule;
@@ -12,7 +11,6 @@ using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Exceptions;
-using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
 using ProjectK.Infrastructure.Persistence.Repositories.DuesModule;
 using ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;

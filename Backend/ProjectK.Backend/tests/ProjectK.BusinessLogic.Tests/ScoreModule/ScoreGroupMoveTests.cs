@@ -1,10 +1,6 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.ScoreModule.EventHandlers;
 using ProjectK.BusinessLogic.Shared.Models;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Contracts.ScoreModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.ScoreModule;
 using ProjectK.Common.Events.KurinModule;
 

@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
-
 namespace ProjectK.API.Tests.TestHelpers;
 
 /// <summary>

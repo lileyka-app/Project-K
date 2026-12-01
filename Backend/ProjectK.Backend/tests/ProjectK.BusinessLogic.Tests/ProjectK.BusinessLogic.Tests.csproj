@@ -40,4 +40,20 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Namespaces at least a fifth of this project's files need; a file adds only the rarer ones. -->
+    <Using Include="FluentAssertions" />
+    <Using Include="Moq" />
+    <Using Include="ProjectK.BusinessLogic.Tests.TestHelpers" />
+    <Using Include="ProjectK.Common.Contracts.IdentityModule" />
+    <Using Include="ProjectK.Common.Contracts.KurinModule" />
+    <Using Include="ProjectK.Common.Contracts.MemberModule" />
+    <Using Include="ProjectK.Common.Contracts.Shared" />
+    <Using Include="ProjectK.Common.Entities.KurinModule" />
+    <Using Include="ProjectK.Common.Enums.IdentityModule" />
+    <Using Include="ProjectK.Common.Enums.KurinModule" />
+    <Using Include="ProjectK.Common.Enums.Shared" />
+    <Using Include="ProjectK.Common.Models.IdentityModule" />
+  </ItemGroup>
+
 </Project>

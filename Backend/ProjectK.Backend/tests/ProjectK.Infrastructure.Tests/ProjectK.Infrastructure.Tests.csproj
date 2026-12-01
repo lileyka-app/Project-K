@@ -36,4 +36,14 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Namespaces at least a fifth of this project's files need; a file adds only the rarer ones. -->
+    <Using Include="Microsoft.EntityFrameworkCore" />
+    <Using Include="ProjectK.Common.Entities.KurinModule" />
+    <Using Include="ProjectK.Common.Entities.MemberModule" />
+    <Using Include="ProjectK.Common.Enums.KurinModule" />
+    <Using Include="ProjectK.Infrastructure.Persistence" />
+    <Using Include="ProjectK.Infrastructure.Persistence.Interceptors" />
+  </ItemGroup>
+
 </Project>

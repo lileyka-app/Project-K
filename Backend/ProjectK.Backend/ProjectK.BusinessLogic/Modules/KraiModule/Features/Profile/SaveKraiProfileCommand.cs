@@ -1,7 +1,5 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
 using ProjectK.Common.Dtos.KraiModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KraiModule.Features.Profile;
 

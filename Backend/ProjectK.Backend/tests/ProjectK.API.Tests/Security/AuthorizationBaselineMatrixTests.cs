@@ -1,7 +1,5 @@
 using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
 using ProjectK.API.Controllers.AgendaModule;
 using ProjectK.API.Controllers.DemoModule;
@@ -31,7 +29,6 @@ using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 

@@ -1,9 +1,6 @@
 using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.BusinessLogic.Shared.Rules;
 using ProjectK.BusinessLogic.Shared.Services;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Models.KurinModule;

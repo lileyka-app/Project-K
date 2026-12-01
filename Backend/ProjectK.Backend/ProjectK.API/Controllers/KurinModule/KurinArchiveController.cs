@@ -1,9 +1,4 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using ProjectK.API.Extensions;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Archive;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.KurinModule;

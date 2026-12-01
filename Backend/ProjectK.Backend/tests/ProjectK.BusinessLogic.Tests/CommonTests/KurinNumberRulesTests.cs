@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.Common.Options.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 

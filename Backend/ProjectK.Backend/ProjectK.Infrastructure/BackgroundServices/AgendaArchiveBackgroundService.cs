@@ -1,9 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Enums.AgendaModule;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 

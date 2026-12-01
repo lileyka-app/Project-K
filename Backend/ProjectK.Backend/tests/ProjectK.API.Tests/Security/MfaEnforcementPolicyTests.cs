@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.Common.Rules.Shared;
 

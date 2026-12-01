@@ -2,7 +2,6 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using ProjectK.BusinessLogic.Shared.Models;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Shared.Services;
 

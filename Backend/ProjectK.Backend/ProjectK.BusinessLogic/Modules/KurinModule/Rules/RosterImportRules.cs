@@ -2,7 +2,6 @@ using System.Globalization;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Import;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
 

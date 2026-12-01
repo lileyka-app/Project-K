@@ -1,11 +1,7 @@
-using MediatR;
 using Microsoft.Extensions.Options;
 using ProjectK.BusinessLogic.Modules.NotificationsModule.Services;
 using ProjectK.Common.Contracts.NotificationsModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.NotificationsModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.NotificationsModule;
 
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;

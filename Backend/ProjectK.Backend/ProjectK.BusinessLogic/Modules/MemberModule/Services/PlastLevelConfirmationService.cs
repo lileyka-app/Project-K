@@ -1,17 +1,11 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.BusinessLogic.Modules.MemberModule.Rules;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.JournalModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.JournalModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.JournalModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.JournalModule;
 using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 

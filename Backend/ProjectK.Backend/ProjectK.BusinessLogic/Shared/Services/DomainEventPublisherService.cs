@@ -1,6 +1,4 @@
-using MediatR;
 using ProjectK.BusinessLogic.Shared.Models;
-using ProjectK.Common.Contracts.Shared;
 
 namespace ProjectK.BusinessLogic.Shared.Services;
 

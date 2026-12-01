@@ -1,4 +1,3 @@
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Infrastructure.Integrations.Reports;
 using QuestPDF.Infrastructure;

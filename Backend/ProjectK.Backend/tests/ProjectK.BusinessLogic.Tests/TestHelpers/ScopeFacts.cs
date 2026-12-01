@@ -1,9 +1,4 @@
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;

@@ -1,6 +1,4 @@
-using MediatR;
 using ProjectK.BusinessLogic.Shared.Models;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Events.MemberModule;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.EventHandlers;

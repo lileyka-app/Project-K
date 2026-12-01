@@ -1,7 +1,3 @@
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using ProjectK.API.Extensions;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Setup;
 using ProjectK.Common.Dtos.IdentityModule;
 

@@ -1,7 +1,6 @@
 using ProjectK.BusinessLogic.Modules.IdentityModule.EventHandlers;
 using ProjectK.BusinessLogic.Modules.KurinModule.EventHandlers;
 using ProjectK.BusinessLogic.Shared.Models;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Events.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;

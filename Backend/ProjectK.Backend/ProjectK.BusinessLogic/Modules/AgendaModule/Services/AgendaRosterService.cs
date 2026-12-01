@@ -1,5 +1,4 @@
 using ProjectK.BusinessLogic.Modules.AgendaModule.Rules;
-using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Extensions;

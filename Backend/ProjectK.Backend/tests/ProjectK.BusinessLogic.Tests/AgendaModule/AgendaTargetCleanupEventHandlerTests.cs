@@ -1,13 +1,8 @@
-using Moq;
 using ProjectK.BusinessLogic.Modules.AgendaModule.EventHandlers;
 using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Events.MemberModule;
-using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Tests.AgendaModule;
 

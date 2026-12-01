@@ -1,10 +1,6 @@
-using Moq;
 using ProjectK.BusinessLogic.Modules.JournalModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.Common.Contracts.JournalModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.JournalModule;
 using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Models.KurinModule;

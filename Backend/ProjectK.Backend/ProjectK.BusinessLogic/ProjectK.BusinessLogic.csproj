@@ -33,4 +33,15 @@
     <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Namespaces at least a fifth of this project's files need; a file adds only the rarer ones. -->
+    <Using Include="MediatR" />
+    <Using Include="ProjectK.Common.Contracts.IdentityModule" />
+    <Using Include="ProjectK.Common.Contracts.KurinModule" />
+    <Using Include="ProjectK.Common.Contracts.MemberModule" />
+    <Using Include="ProjectK.Common.Contracts.Shared" />
+    <Using Include="ProjectK.Common.Enums.Shared" />
+    <Using Include="ProjectK.Common.Models.Shared" />
+  </ItemGroup>
+
 </Project>

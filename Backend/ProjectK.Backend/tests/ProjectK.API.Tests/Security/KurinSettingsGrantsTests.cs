@@ -1,7 +1,5 @@
 using ProjectK.API.Controllers.KurinModule;
 using ProjectK.API.Filters;
-using ProjectK.Common.Enums.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 

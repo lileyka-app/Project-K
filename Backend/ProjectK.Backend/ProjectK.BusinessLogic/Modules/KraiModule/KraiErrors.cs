@@ -1,6 +1,4 @@
 using ProjectK.BusinessLogic.Modules.KraiModule.Rules;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KraiModule;
 

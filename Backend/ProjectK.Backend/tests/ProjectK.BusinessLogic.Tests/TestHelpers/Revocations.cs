@@ -1,7 +1,4 @@
-using Moq;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 

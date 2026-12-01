@@ -1,8 +1,4 @@
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;

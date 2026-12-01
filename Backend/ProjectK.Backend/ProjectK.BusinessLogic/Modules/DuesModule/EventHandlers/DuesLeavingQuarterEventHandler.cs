@@ -1,10 +1,8 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Events.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;

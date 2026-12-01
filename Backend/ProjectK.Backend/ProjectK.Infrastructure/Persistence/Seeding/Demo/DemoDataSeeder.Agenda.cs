@@ -1,5 +1,4 @@
 using ProjectK.Common.Entities.AgendaModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.KurinModule;
 

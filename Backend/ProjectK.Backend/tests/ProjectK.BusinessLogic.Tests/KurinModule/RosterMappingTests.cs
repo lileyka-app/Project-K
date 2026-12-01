@@ -1,10 +1,5 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Leadership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Registry;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.IdentityModule;

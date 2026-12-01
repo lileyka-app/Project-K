@@ -1,15 +1,11 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.KraiModule.Services;
 using ProjectK.BusinessLogic.Shared.Rules;
 using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KraiModule;
 using ProjectK.Common.Enums.JournalModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.JournalModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KraiModule;
 

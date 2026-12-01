@@ -1,9 +1,5 @@
-using MediatR;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Exceptions;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer;
 

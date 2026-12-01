@@ -1,7 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Entities.IdentityModule;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
 

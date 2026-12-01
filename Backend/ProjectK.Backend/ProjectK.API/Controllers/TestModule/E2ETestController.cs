@@ -1,10 +1,6 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using ProjectK.API.Extensions;
 using ProjectK.API.Hosting;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.Shared;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Seeding;

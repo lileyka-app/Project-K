@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -33,7 +32,6 @@ using ProjectK.Infrastructure.Integrations.Reports;
 using ProjectK.Infrastructure.Integrations.Spreadsheets;
 using ProjectK.Infrastructure.Integrations.Telemetry;
 using ProjectK.Infrastructure.Integrations.WebPush;
-using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
 using ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;

@@ -1,12 +1,6 @@
-using Microsoft.EntityFrameworkCore;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Repositories.KurinModule;
 
 namespace ProjectK.Infrastructure.Tests.KurinModule.RepositoryTests.Integration;

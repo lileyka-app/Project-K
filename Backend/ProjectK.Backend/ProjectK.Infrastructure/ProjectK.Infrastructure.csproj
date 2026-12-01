@@ -45,4 +45,11 @@
     <ProjectReference Include="..\ProjectK.Common\ProjectK.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Namespaces at least a fifth of this project's files need; a file adds only the rarer ones. -->
+    <Using Include="Microsoft.EntityFrameworkCore" />
+    <Using Include="ProjectK.Common.Entities.KurinModule" />
+    <Using Include="ProjectK.Infrastructure.Persistence" />
+  </ItemGroup>
+
 </Project>

@@ -1,9 +1,5 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Leadership;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 using ProjectK.Common.Dtos.MemberModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.KurinModule;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule;
 

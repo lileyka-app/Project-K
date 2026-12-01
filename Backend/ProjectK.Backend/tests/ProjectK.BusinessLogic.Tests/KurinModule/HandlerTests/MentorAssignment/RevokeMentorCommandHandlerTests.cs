@@ -1,16 +1,7 @@
-using FluentAssertions;
-using Moq;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.MentorAssignment;
 using ProjectK.BusinessLogic.Shared.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.JournalModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.JournalModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.JournalModule;
 using MentorAssignmentEntity = ProjectK.Common.Entities.KurinModule.MentorAssignment;

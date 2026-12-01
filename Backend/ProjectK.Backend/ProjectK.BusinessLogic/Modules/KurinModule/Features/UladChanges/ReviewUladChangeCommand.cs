@@ -1,15 +1,11 @@
-using MediatR;
 using ProjectK.BusinessLogic.Shared.Rules;
 using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.JournalModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Models.JournalModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Common.Rules.KurinModule;
 

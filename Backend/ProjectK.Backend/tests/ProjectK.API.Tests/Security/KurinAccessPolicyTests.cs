@@ -1,8 +1,6 @@
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Extensions;
 using ProjectK.Common.Models.IdentityModule;
-using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 

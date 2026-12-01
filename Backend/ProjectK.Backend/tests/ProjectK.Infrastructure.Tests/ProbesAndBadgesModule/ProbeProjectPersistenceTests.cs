@@ -1,10 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.Shared;
 using ProjectK.Infrastructure.Integrations.Blobs;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Repositories.ProbesAndBadgesModule;
 
 namespace ProjectK.Infrastructure.Tests.ProbesAndBadgesModule;

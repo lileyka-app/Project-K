@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Entities.JournalModule;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;

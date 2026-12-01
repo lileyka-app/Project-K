@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Life;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;

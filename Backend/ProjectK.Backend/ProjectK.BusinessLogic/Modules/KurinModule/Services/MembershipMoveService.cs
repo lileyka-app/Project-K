@@ -2,8 +2,6 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.JournalModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;

@@ -1,5 +1,4 @@
 using System.Text.Json;
-using FluentAssertions;
 using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Rules.JournalModule;

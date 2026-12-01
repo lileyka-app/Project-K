@@ -1,4 +1,3 @@
-using FluentAssertions;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 using ProjectK.Common.Dtos.AgendaModule;

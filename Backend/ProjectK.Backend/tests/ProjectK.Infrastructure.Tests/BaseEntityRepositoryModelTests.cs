@@ -1,7 +1,4 @@
 using System.Reflection;
-using Microsoft.EntityFrameworkCore;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Repositories;
 
 namespace ProjectK.Infrastructure.Tests;

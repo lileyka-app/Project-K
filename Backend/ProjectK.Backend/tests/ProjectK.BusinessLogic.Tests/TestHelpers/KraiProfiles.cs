@@ -1,4 +1,3 @@
-using Moq;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Dtos.KraiModule;
 

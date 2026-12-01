@@ -1,5 +1,3 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Http;
 using ProjectK.API.Security;
 
 namespace ProjectK.API.Tests.Security;

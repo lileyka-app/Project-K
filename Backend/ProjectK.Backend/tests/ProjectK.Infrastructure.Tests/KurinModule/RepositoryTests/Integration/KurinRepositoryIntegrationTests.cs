@@ -1,10 +1,4 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Dtos.KurinModule;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Entities.MemberModule;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.RepositoryTests.Integration;
 

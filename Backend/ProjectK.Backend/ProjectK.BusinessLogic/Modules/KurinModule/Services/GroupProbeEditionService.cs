@@ -1,7 +1,3 @@
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
-
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <summary>Which edition of the probe programme a person's гурток walks, for the probes module.</summary>

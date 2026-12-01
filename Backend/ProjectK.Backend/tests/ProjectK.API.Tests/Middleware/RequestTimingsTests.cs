@@ -1,5 +1,4 @@
 using FluentAssertions;
-using Microsoft.AspNetCore.Http;
 using ProjectK.API.Middleware;
 
 namespace ProjectK.API.Tests.Middleware;

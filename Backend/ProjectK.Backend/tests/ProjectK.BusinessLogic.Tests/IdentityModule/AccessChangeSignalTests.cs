@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Configuration;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
 
 namespace ProjectK.BusinessLogic.Tests.IdentityModule;
 

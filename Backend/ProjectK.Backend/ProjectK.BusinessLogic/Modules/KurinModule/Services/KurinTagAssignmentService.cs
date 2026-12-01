@@ -1,6 +1,4 @@
 using ProjectK.Common.Contracts.JournalModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Models.JournalModule;

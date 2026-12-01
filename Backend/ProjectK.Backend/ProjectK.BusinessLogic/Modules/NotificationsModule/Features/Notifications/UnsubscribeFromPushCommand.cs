@@ -1,8 +1,3 @@
-using MediatR;
-using ProjectK.Common.Contracts.Shared;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
-
 namespace ProjectK.BusinessLogic.Modules.NotificationsModule.Features.Notifications;
 
 /// <summary>Forgets one of the caller's devices. Idempotent: an unknown endpoint is already forgotten.</summary>

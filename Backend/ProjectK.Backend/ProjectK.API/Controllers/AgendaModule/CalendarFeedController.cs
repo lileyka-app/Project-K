@@ -1,10 +1,6 @@
 using System.Text;
-using MediatR;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.CalendarFeed;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.API.Controllers.AgendaModule;

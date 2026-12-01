@@ -1,8 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Enums.DuesModule;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Repositories.DuesModule;
 
 namespace ProjectK.Infrastructure.Tests.DuesModule;

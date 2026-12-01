@@ -1,6 +1,4 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using ProjectK.Common.Entities.KurinModule;
 
 namespace ProjectK.Infrastructure.Persistence.Configurations.KurinModule;
 

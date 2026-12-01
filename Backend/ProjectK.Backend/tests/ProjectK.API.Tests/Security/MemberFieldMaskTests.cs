@@ -3,12 +3,10 @@ using Microsoft.AspNetCore.Authorization;
 using ProjectK.API.Controllers.KurinModule;
 using ProjectK.API.Security;
 using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.MemberModule;
-using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.MemberModule;
 
 namespace ProjectK.API.Tests.Security;

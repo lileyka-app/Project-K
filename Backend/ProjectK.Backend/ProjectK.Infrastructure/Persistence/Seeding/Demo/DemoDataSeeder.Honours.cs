@@ -1,7 +1,6 @@
 using System.Text.Json;
 using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.JournalModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.JournalModule;

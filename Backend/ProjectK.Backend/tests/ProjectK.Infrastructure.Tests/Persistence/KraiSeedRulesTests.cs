@@ -1,5 +1,4 @@
 using System.Text.Json;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Tests.Persistence;
 

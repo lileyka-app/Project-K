@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-
 namespace ProjectK.Architecture.Tests;
 
 /// <summary>
@@ -31,6 +29,47 @@ public partial class FileRules
         Baseline.None(
             offenders,
             $"Source files longer than {MaxLines} lines; split by a narrower concept, not by technique ({Composition}):");
+    }
+
+    /// <summary>The share of a project's files that makes a namespace one of the project's own usings.</summary>
+    public const double ProjectUsingShare = 0.2;
+
+    private static readonly string[] AllProjects =
+    [
+        .. Projects, "tests/ProjectK.API.Tests", "tests/ProjectK.BusinessLogic.Tests",
+        "tests/ProjectK.Infrastructure.Tests", "tests/ProjectK.Architecture.Tests",
+    ];
+
+    [GeneratedRegex(@"^using ([A-Za-z_][\w.]*);\r?$", RegexOptions.Multiline)]
+    private static partial Regex UsingDirective();
+
+    [GeneratedRegex(@"<Using Include=""([^""]+)""")]
+    private static partial Regex ProjectUsing();
+
+    [Fact]
+    public void Files_ShouldNotRepeatProjectUsings()
+    {
+        var offenders = new List<string>();
+        foreach (var project in AllProjects)
+        {
+            var name = project.Split('/')[^1];
+            var global = ProjectUsing().Matches(File.ReadAllText(Path.Combine(SourceTree.BackendRoot, project, $"{name}.csproj")))
+                .Select(match => match.Groups[1].Value)
+                .ToHashSet(StringComparer.Ordinal);
+            var files = SourceTree.Files(project);
+            var uses = files
+                .SelectMany(file => UsingDirective().Matches(SourceTree.Read(file)).Select(match => (file, ns: match.Groups[1].Value)))
+                .ToList();
+
+            offenders.AddRange(uses.Where(use => global.Contains(use.ns)).Select(use => $"{use.file} repeats {use.ns}"));
+            offenders.AddRange(uses
+                .Where(use => !global.Contains(use.ns))
+                .GroupBy(use => use.ns)
+                .Where(group => group.Count() >= ProjectUsingShare * files.Count)
+                .Select(group => $"{name} — {group.Key} is in {group.Count()} of {files.Count} files; add <Using Include=\"{group.Key}\" />"));
+        }
+
+        Baseline.None(offenders, $"Usings that belong to the project, not the file ({Composition}):");
     }
 
     [Fact]

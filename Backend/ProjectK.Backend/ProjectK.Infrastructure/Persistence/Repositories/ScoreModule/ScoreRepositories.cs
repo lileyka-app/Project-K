@@ -1,7 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Entities.ScoreModule;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.ScoreModule;
 

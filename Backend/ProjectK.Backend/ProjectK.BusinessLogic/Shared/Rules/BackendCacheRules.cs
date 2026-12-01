@@ -1,5 +1,4 @@
 using ProjectK.BusinessLogic.Shared.Models;
-using ProjectK.Common.Enums.Shared;
 
 namespace ProjectK.BusinessLogic.Shared.Rules;
 

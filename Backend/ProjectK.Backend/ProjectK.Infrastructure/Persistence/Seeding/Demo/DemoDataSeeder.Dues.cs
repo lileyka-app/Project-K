@@ -1,6 +1,5 @@
 using System.Text.Json;
 using ProjectK.Common.Entities.DuesModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.DuesModule;
 using ProjectK.Common.Models.DuesModule;
 

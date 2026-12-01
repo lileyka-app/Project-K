@@ -1,9 +1,7 @@
 using System.Reflection;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Moq;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Infrastructure.BackgroundServices;
 using ProjectK.Infrastructure.Persistence;

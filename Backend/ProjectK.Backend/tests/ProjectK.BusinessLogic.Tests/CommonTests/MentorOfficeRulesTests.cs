@@ -1,6 +1,3 @@
-using FluentAssertions;
-using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.MemberModule;

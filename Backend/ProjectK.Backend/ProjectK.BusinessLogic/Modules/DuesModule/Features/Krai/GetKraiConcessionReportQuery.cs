@@ -1,12 +1,8 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.DuesModule.Rules;
 using ProjectK.BusinessLogic.Modules.DuesModule.Services;
 using ProjectK.Common.Contracts.KraiModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.DuesModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.DuesModule;
-using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.KurinModule;
 using KurinEntity = ProjectK.Common.Entities.KurinModule.Kurin;
 

@@ -1,11 +1,6 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
-using ProjectK.Common.Contracts.MemberModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.KurinModule;
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
 using RequestEntity = ProjectK.Common.Entities.KurinModule.MembershipTransfer;
 
 namespace ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer;

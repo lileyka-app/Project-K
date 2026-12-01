@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Rules.MemberModule;

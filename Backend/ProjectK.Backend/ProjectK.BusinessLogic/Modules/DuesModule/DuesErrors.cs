@@ -1,6 +1,3 @@
-using ProjectK.Common.Enums.Shared;
-using ProjectK.Common.Models.Shared;
-
 namespace ProjectK.BusinessLogic.Modules.DuesModule;
 
 /// <summary>The codes a dues request fails with; the client picks its wording by them.</summary>

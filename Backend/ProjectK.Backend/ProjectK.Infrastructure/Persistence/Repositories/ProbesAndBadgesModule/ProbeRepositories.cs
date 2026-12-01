@@ -1,7 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
-using ProjectK.Infrastructure.Persistence;
 
 namespace ProjectK.Infrastructure.Persistence.Repositories.ProbesAndBadgesModule;
 

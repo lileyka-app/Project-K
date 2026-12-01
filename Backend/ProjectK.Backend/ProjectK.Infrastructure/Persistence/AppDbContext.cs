@@ -1,11 +1,9 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.DuesModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.JournalModule;
 using ProjectK.Common.Entities.KraiModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.KurinModule.Planning;
 using ProjectK.Common.Entities.KurinModule.Tags;
 using ProjectK.Common.Entities.MemberModule;

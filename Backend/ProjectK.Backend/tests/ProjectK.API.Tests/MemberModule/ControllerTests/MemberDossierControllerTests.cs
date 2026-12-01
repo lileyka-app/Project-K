@@ -1,13 +1,8 @@
-using MediatR;
-using Microsoft.AspNetCore.Mvc;
-using Moq;
 using ProjectK.API.Controllers.MemberModule;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Enums.MemberModule;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Rules.MemberModule;
-using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.API.Tests.MemberModule.ControllerTests;
 

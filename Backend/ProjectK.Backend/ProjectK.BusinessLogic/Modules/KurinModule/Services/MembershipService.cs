@@ -1,6 +1,4 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Leadership;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Models.KurinModule;

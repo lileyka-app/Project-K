@@ -1,4 +1,3 @@
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Rules.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.DuesModule.Services;

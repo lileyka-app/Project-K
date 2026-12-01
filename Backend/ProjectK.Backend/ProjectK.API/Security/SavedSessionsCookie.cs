@@ -1,6 +1,4 @@
-using MediatR;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.SavedAccount;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.API.Security;

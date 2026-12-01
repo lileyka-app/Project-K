@@ -1,5 +1,4 @@
 using System.Text.Json;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Entities.ScoreModule;
 
 namespace ProjectK.BusinessLogic.Modules.ScoreModule.Services;

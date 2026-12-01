@@ -1,8 +1,6 @@
-using FluentAssertions;
 using MediatR;
 using Microsoft.Extensions.Logging.Abstractions;
 using ProjectK.BusinessLogic.Behaviors;
-using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 
 namespace ProjectK.BusinessLogic.Tests.Behaviors;

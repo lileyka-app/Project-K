@@ -1,7 +1,3 @@
-using Moq;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Entities.KurinModule;
-
 namespace ProjectK.BusinessLogic.Tests.TestHelpers;
 
 /// <summary>A kurin nobody has asked about anyone: closing a membership finds no request to lapse.</summary>

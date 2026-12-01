@@ -1,6 +1,3 @@
-using Moq;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.MemberModule;

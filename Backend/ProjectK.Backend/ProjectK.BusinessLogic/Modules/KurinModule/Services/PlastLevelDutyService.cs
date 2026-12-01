@@ -1,7 +1,4 @@
 using System.Globalization;
-using ProjectK.Common.Contracts.IdentityModule;
-using ProjectK.Common.Contracts.KurinModule;
-using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 

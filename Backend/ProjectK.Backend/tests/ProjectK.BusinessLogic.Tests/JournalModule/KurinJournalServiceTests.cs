@@ -1,7 +1,3 @@
-using FluentAssertions;
-using Moq;
-using ProjectK.BusinessLogic.Tests.TestHelpers;
-using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Models.JournalModule;
