@@ -49,12 +49,12 @@ public static class KurinCapabilityRules
 
         // One pair for the four: the client's AgendaItem:Create says only whether the person may
         // author at all; whom they may address is asked per target kind.
-        Act(KurinCapability.AssignKurin, CapabilityGroup.Agenda, ResourceType.AgendaItem, ResourceAction.Create, K, N, N, K, K, N, N)
+        Act(KurinCapability.AssignKurin, CapabilityGroup.Agenda, ResourceType.AgendaItem, ResourceAction.Create, K, K, N, K, K, N, N)
             with { Reaches = NobodyOrKurin },
         Act(KurinCapability.AssignGroups, CapabilityGroup.Agenda, ResourceType.AgendaItem, ResourceAction.Create, K, G, G, K, K, G, G),
         Act(KurinCapability.AssignMembers, CapabilityGroup.Agenda, ResourceType.AgendaItem, ResourceAction.Create, K, G, G, K, K, G, G),
         Act(KurinCapability.AssignProvid, CapabilityGroup.Agenda, ResourceType.AgendaItem, ResourceAction.Create, K, G, G, K, K, G, G),
-        // Tags are the kurin's, with no гурток to bound them; by default whoever may address the whole kurin.
+        // Tags are the kurin's, with no гурток to bound them; by default the kurin's own leadership.
         Act(KurinCapability.AssignTags, CapabilityGroup.Agenda, ResourceType.AgendaItem, ResourceAction.Create, K, N, N, K, K, N, N)
             with { Reaches = NobodyOrKurin },
 
