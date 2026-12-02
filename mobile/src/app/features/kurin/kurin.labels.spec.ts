@@ -142,7 +142,7 @@ describe('kurin labels', () => {
 
   it('names the ступінь and the branch as the web does', () => {
     expect(plastLevelLabel({ latestPlastLevel: 'Uchasnyk' } as never)).toBe('пл. уч.');
-    expect(plastLevelLabel({ latestPlastLevel: 'Entry' } as never)).toBeNull();
+    expect(plastLevelLabel({ latestPlastLevel: 'Entry' } as never)).toBe('пл. неім.');
     expect(plastLevelLabel({ latestPlastLevel: 'Starshoplastun', plastLevelHistories: [{ plastLevel: 'Skob' }] } as never)).toBe('ст. пл. скоб');
     const youth = [{ isCurrent: true, kurinKey: 'k1', branch: 'UPYu' }] as MembershipDto[];
     expect(memberBranch({ latestPlastLevel: 'Uchasnyk', kurinKey: 'k1' } as never, youth)).toBe('UPYu');

@@ -178,7 +178,7 @@ export class MemberListComponent implements OnInit {
 
     return this.membersLookup.filter(member => {
       const fullName = `${member.lastName} ${member.firstName} ${member.middleName ?? ''}`.toLowerCase();
-      const latestPlastLevel = (member.latestPlastLevelDisplay ?? member.latestPlastLevel ?? '').toLowerCase();
+      const latestPlastLevel = (member.latestPlastLevelDisplay ?? '').toLowerCase();
       const phoneNumber = (member.phoneNumber ?? '').toLowerCase();
 
       return fullName.includes(query)

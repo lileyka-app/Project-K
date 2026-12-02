@@ -368,7 +368,7 @@ export function kvArchive(assignments: MentorAssignmentDto[]): MentorAssignmentD
 // ── Ступені ──────────────────────────────────────────────────────────────────────────────────────
 
 const LEVEL_LABELS: Record<string, string> = {
-  Entry: '',
+  Entry: 'пл. неім.',
   Prykhylnyk: 'пл. прих.',
   Uchasnyk: 'пл. уч.',
   Rozviduvach: 'пл. розв.',
@@ -388,7 +388,7 @@ const SENIOR = new Set(['Senior', 'SeniorPratsi', 'SeniorDovirja', 'SeniorKerivn
 export function plastLevelLabel(member: Pick<MemberLookupDto, 'latestPlastLevel' | 'plastLevelHistories'>): string | null {
   const level = member.latestPlastLevel;
   if (!level) return null;
-  if (!(level in LEVEL_LABELS)) return level;
+  if (!(level in LEVEL_LABELS)) return null;
   if (level === 'Starshoplastun') {
     const levels = new Set((member.plastLevelHistories ?? []).map((h) => h.plastLevel));
     if (levels.has('HetmanskiySkob')) return 'ст. пл. гетьм. скоб';

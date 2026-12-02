@@ -603,7 +603,7 @@ export class MemberCardComponent implements OnInit {
     return LIFE_LADDERS
       .map(stage => ({
         branch: KURIN_BRANCH_LABELS[stage.branch],
-        levels: degreeRows(histories, stage.ladder, honours).map(row => ({ ...row, title: row.title || 'Вступ до Пласту' }))
+        levels: degreeRows(histories, stage.ladder, honours).map(row => ({ ...row, title: row.level === PlastLevel.Entry ? 'Вступ до Пласту' : row.title }))
       }))
       .filter((stage, index) => index === 0 || stage.levels.length > 0);
   }
