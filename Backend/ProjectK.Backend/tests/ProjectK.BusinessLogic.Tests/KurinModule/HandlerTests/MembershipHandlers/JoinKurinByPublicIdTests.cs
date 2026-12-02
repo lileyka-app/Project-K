@@ -166,7 +166,7 @@ public class JoinKurinByPublicIdTests
 
         // What the client reads: the card as it always was, with the count the kurin adds to it.
         typeof(MembershipCandidateMemberDto).GetProperties().Select(p => p.Name).Should().Equal(
-            "MemberKey", "PublicId", "FirstName", "LastName", "ProfilePhotoBlobName", "CurrentMembershipCount", "FullName");
+            "MemberKey", "PublicId", "FirstName", "LastName", "ProfilePhotoBlobName", "CurrentMembershipCount", "FullName", "IsPlastunka");
     }
 
     [Fact]

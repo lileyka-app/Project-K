@@ -41,10 +41,13 @@ export function askButtonLabel(offer: MembershipAskOfferDto | null | undefined, 
   return offer?.personAnswers ? 'Надіслати запрошення' : 'Надіслати запит';
 }
 
-export const MEMBERSHIP_KIND_OPTIONS: { label: string; value: MembershipKindName }[] = [
-  { label: 'Юнак', value: 'Youth' },
-  { label: 'Впорядник', value: 'Staff' }
-];
+/** How the person joins: as юнак or впорядник, «Юначка», «Впорядниця» for a пластунка. */
+export function membershipKindOptions(female?: boolean | null): { label: string; value: MembershipKindName }[] {
+  return [
+    { label: female ? 'Юначка' : 'Юнак', value: 'Youth' },
+    { label: female ? 'Впорядниця' : 'Впорядник', value: 'Staff' }
+  ];
+}
 
 /** What the registry says to the API's error codes for requests. */
 const REQUEST_ERRORS: Record<string, string> = {

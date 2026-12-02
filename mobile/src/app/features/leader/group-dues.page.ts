@@ -40,7 +40,7 @@ import { GlassEffects } from '../../ui/glass';
 import {
   GROUP_KINDS,
   KIND_LABELS,
-  STANDING_LABELS,
+  standingLabel,
   allQuarters,
   amountLabel,
   articlesAreStandard,
@@ -669,7 +669,7 @@ export class GroupDuesPage implements OnInit, OnDestroy {
   }
 
   protected standing(account: DuesAccountDto): string | null {
-    return STANDING_LABELS[account.standing];
+    return standingLabel(account.standing, account.isPlastunka);
   }
 
   protected cellLine(cell: DuesAccountQuarterDto | null): string {

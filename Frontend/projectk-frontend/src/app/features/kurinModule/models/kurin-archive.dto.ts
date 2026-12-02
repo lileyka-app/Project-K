@@ -17,6 +17,8 @@ export interface ArchivedOfficeDto {
   groupDissolved: boolean;
   canCorrect: boolean;
   isOwn: boolean;
+  /** Пластунка: її роль читається в жіночому роді. */
+  isPlastunka?: boolean;
 }
 
 /** A stretch in one гурток; `from` null when it began before the record did. */

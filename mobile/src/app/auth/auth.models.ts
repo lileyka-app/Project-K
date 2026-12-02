@@ -49,6 +49,8 @@ export interface SavedAccount {
   /** Empty for an account without a member, such as a bare administrator. */
   fullName: string;
   profilePhotoUrl: string | null;
+  /** A пластунка: her role tag reads in the feminine form. */
+  isPlastunka?: boolean;
   isAdmin: boolean;
   /** System-role names for the kurin the account was last in, for display only. */
   roles: string[];

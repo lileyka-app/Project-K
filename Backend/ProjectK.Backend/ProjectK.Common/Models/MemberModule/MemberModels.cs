@@ -254,7 +254,8 @@ public sealed record MemberProfileWriteModel(
 /// What another module is allowed to know about a person: enough to name them and reach their
 /// account. Everything else — the profile, the levels, the verification — stays inside the member's
 /// own module and is read through its own use cases. Where the person stands is the kurin's to say
-/// (<c>IMembershipDirectory</c>), not the person's.
+/// (<c>IMembershipDirectory</c>), not the person's. <see cref="IsPlastunka"/> lets a module name her
+/// role in the feminine form.
 /// </summary>
 public sealed record MemberSummaryModel(
     Guid MemberKey,
@@ -262,7 +263,8 @@ public sealed record MemberSummaryModel(
     string FirstName,
     string LastName,
     string Email,
-    string? ProfilePhotoBlobName)
+    string? ProfilePhotoBlobName,
+    bool IsPlastunka = false)
 {
     /// <summary>The person's name as it is shown, empty when neither part is set.</summary>
     public string FullName => NameRules.FirstLast(FirstName, LastName);

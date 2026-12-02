@@ -84,7 +84,7 @@ export function pastOffices(histories: LeadershipHistoryDto[] | null | undefined
   const q = query.trim().toLowerCase();
   return (histories ?? [])
     .filter((h) => !!h.endDate && !!h.member)
-    .filter((h) => !q || fullName(h.member).toLowerCase().includes(q) || roleName(h.role).toLowerCase().includes(q))
+    .filter((h) => !q || fullName(h.member).toLowerCase().includes(q) || roleName(h.role, undefined, h.member.isPlastunka).toLowerCase().includes(q))
     .sort(compareHistories);
 }
 

@@ -60,7 +60,7 @@
                   <div class="score-row__line">
                     <span class="score-row__name">{{ person.fullName }}</span>
                     @if (person.standing === 'Left') {
-                      <span class="score-row__meta">вибув</span>
+                      <span class="score-row__meta">{{ person.isPlastunka ? 'вибула' : 'вибув' }}</span>
                     }
                   </div>
                   <div class="lil-bar" aria-hidden="true">

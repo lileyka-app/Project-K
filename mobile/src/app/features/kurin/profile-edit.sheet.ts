@@ -432,7 +432,7 @@ export class ProfileEditSheet implements OnInit, OnDestroy {
   /** The extra values as read, to send only what changed. */
   private loadedExtras: CardExtras = {};
   protected readonly dates = signal<RankDates>(rankDates([]));
-  /** Пластун or пластунка: every ступінь is drawn and named for one or the other (web isPlastunka). */
+  /** Пластун or пластунка: the person's own flag, which names their ступені and roles (web isPlastunka). */
   protected readonly plastunka = signal(false);
   protected readonly open = signal({ UPYu: false, USP: false, UPS: false });
   protected readonly draft = signal<WarningDraft>(NO_WARNING_CHANGES);
@@ -517,7 +517,7 @@ export class ProfileEditSheet implements OnInit, OnDestroy {
     });
     const dates = rankDates(m.plastLevelHistories);
     this.dates.set(dates);
-    this.plastunka.set((m.plastLevelHistories ?? []).some((history) => history.isPlastunka));
+    this.plastunka.set(m.isPlastunka ?? (m.plastLevelHistories ?? []).some((history) => history.isPlastunka));
     this.open.set(openBranches(dates));
     this.verification.set({ status: m.profileVerificationStatus ?? 'Unverified', at: m.profileVerifiedAtUtc ?? null });
     this.showEmail.set(canEditEmail(m, isAdmin));
@@ -716,6 +716,7 @@ export class ProfileEditSheet implements OnInit, OnDestroy {
           histories,
           { blob: photo?.blob ?? null, name: photo?.name ?? 'profile.jpg', remove: this.photoRemoved() },
           changedCardExtras(this.loadedExtras, this.extras()),
+          this.canRanks() ? this.plastunka() : null,
         ),
       );
     } catch (error) {
@@ -748,6 +749,7 @@ export class ProfileEditSheet implements OnInit, OnDestroy {
           histories,
           { blob: photo?.blob ?? null, name: photo?.name ?? 'profile.jpg' },
           changedCardExtras(this.loadedExtras, this.extras()),
+          this.canRanks() ? this.plastunka() : null,
         ),
       );
     } catch (error) {

@@ -82,8 +82,7 @@ internal sealed class UpdateProbePointSignatureCommandHandler : IRequestHandler<
         // The first signature starts a probe, and a probe starts only in its turn.
         if (request.IsSigned
             && (probeProgress is null || probeProgress.Status == ProbeProgressStatus.NotStarted)
-            && ProbeSequenceRules.Of<ProbeProgressDto>(
-                await _line.CanStartAsync(request.MemberKey, normalizedProbeId, cancellationToken)) is { } refusal)
+            && await _line.RefuseStartAsync(request.MemberKey, normalizedProbeId, cancellationToken) is { } refusal)
         {
             return refusal;
         }

@@ -32,7 +32,7 @@ export async function ordenKurinKey(request: APIRequestContext): Promise<string>
 
 export async function memberKeyByEmail(request: APIRequestContext, actor: E2eUser, kurinKey: string, email: string): Promise<string> {
   const login = await loginViaApi(request, actor);
-  const response = await request.get(`${e2eApiUrl}/member/kurins/${kurinKey}/members`, {
+  const response = await request.get(`${e2eApiUrl}/kurin/${kurinKey}/members`, {
     headers: { Authorization: `Bearer ${login.tokens!.accessToken}` }
   });
   expect(response.ok(), `Failed to load kurin members: ${response.status()} ${await response.text()}`).toBe(true);

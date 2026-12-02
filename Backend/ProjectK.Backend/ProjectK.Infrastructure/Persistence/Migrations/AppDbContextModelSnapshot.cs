@@ -430,80 +430,6 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.ToTable("CalendarFeeds");
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.AuditModule.KurinAuditEvent", b =>
-                {
-                    b.Property<Guid>("KurinAuditEventKey")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Action")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.Property<string>("ActorName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("ActorRole")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
-
-                    b.Property<Guid?>("ActorUserKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("Area")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Changes")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("KurinKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<DateTime>("OccurredAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid?>("SubjectGroupKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("SubjectKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("SubjectLabel")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<Guid?>("SubjectMemberKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("SubjectMemberName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.HasKey("KurinAuditEventKey");
-
-                    b.HasIndex("ActorUserKey");
-
-                    b.HasIndex("OccurredAtUtc");
-
-                    b.HasIndex("SubjectKey");
-
-                    b.HasIndex("KurinKey", "OccurredAtUtc")
-                        .IsDescending(false, true);
-
-                    b.HasIndex("SubjectMemberKey", "OccurredAtUtc");
-
-                    b.ToTable("KurinAuditEvents");
-                });
-
             modelBuilder.Entity("ProjectK.Common.Entities.DuesModule.DuesCharge", b =>
                 {
                     b.Property<Guid>("DuesChargeKey")
@@ -714,11 +640,12 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.ToTable("DuesEntries");
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.DuesModule.DuesEntryEvent", b =>
+            modelBuilder.Entity("ProjectK.Common.Entities.DuesModule.DuesEntryHistory", b =>
                 {
-                    b.Property<Guid>("DuesEntryEventKey")
+                    b.Property<Guid>("DuesEntryHistoryKey")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("DuesEntryEventKey");
 
                     b.Property<string>("Action")
                         .IsRequired()
@@ -744,11 +671,11 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedDate")
                         .HasColumnType("datetime2");
 
-                    b.HasKey("DuesEntryEventKey");
+                    b.HasKey("DuesEntryHistoryKey");
 
                     b.HasIndex("DuesEntryKey");
 
-                    b.ToTable("DuesEntryEvents");
+                    b.ToTable("DuesEntryEvents", (string)null);
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.DuesModule.GroupDuesRate", b =>
@@ -876,6 +803,51 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("KurinDuesSettings");
+                });
+
+            modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.AccountInvitation", b =>
+                {
+                    b.Property<Guid>("AccountInvitationKey")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("InvitationKey");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("TargetUserKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("UsedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("WaitlistEntryKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("AccountInvitationKey");
+
+                    b.HasIndex("TargetUserKey");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("WaitlistEntryKey");
+
+                    b.ToTable("Invitations", (string)null);
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.AppRole", b =>
@@ -1020,73 +992,12 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.ToTable("DismissedDuties");
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.Invitation", b =>
+            modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.Session", b =>
                 {
-                    b.Property<Guid>("InvitationKey")
+                    b.Property<Guid>("SessionKey")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("ExpiresAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsRevoked")
-                        .HasColumnType("bit");
-
-                    b.Property<Guid?>("TargetUserKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Token")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTime>("UpdatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("UsedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("WaitlistEntryKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("InvitationKey");
-
-                    b.HasIndex("TargetUserKey");
-
-                    b.HasIndex("Token")
-                        .IsUnique();
-
-                    b.HasIndex("WaitlistEntryKey");
-
-                    b.ToTable("Invitations");
-                });
-
-            modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.SystemSetting", b =>
-                {
-                    b.Property<string>("Key")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Value")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Key");
-
-                    b.ToTable("SystemSettings");
-                });
-
-            modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.UserRefreshToken", b =>
-                {
-                    b.Property<Guid>("UserRefreshTokenKey")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("UserRefreshTokenKey");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
@@ -1108,14 +1019,32 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("UserRefreshTokenKey");
+                    b.HasKey("SessionKey");
 
                     b.HasIndex("Token")
                         .IsUnique();
 
                     b.HasIndex("UserId", "RevokedAtUtc");
 
-                    b.ToTable("UserRefreshTokens");
+                    b.ToTable("UserRefreshTokens", (string)null);
+                });
+
+            modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.SystemSetting", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("SystemSettings");
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.UserTileLayout", b =>
@@ -1268,6 +1197,81 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.HasIndex("KraiCode");
 
                     b.ToTable("WaitlistEntries");
+                });
+
+            modelBuilder.Entity("ProjectK.Common.Entities.JournalModule.KurinJournalEntry", b =>
+                {
+                    b.Property<Guid>("KurinJournalEntryKey")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("KurinAuditEventKey");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ActorName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ActorRole")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<Guid?>("ActorUserKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Area")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Changes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("KurinKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("SubjectGroupKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SubjectKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SubjectLabel")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<Guid?>("SubjectMemberKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SubjectMemberName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("KurinJournalEntryKey");
+
+                    b.HasIndex("ActorUserKey");
+
+                    b.HasIndex("OccurredAtUtc");
+
+                    b.HasIndex("SubjectKey");
+
+                    b.HasIndex("KurinKey", "OccurredAtUtc")
+                        .IsDescending(false, true);
+
+                    b.HasIndex("SubjectMemberKey", "OccurredAtUtc");
+
+                    b.ToTable("KurinAuditEvents", (string)null);
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.KraiModule.Krai", b =>
@@ -1897,83 +1901,6 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.ToTable("Kurins");
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.KurinBranchNumber", b =>
-                {
-                    b.Property<Guid>("KurinKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("Branch")
-                        .HasColumnType("int");
-
-                    b.Property<string>("KraiCode")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
-
-                    b.Property<int?>("Number")
-                        .HasColumnType("int");
-
-                    b.HasKey("KurinKey", "Branch");
-
-                    b.HasIndex("KraiCode", "Branch", "Number")
-                        .IsUnique()
-                        .HasFilter("[Number] IS NOT NULL");
-
-                    b.ToTable("KurinBranches", (string)null);
-                });
-
-            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.KurinBranchRequest", b =>
-                {
-                    b.Property<Guid>("KurinBranchRequestKey")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("KurinKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Note")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<DateTime>("RequestedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("RequestedByUserKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("ReviewedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid?>("ReviewedByUserKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("UpdatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("UpsNumber")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("UspNumber")
-                        .HasColumnType("int");
-
-                    b.HasKey("KurinBranchRequestKey");
-
-                    b.HasIndex("KurinKey")
-                        .IsUnique()
-                        .HasDatabaseName("IX_KurinBranchRequests_KurinKey_Pending")
-                        .HasFilter("[Status] = 0");
-
-                    b.HasIndex("KurinKey", "Status");
-
-                    b.ToTable("KurinBranchRequests");
-                });
-
             modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.KurinCardSharing", b =>
                 {
                     b.Property<Guid>("KurinCardSharingKey")
@@ -2046,36 +1973,6 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.ToTable("Leaderships");
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.LeadershipHistory", b =>
-                {
-                    b.Property<Guid>("LeadershipHistoryKey")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateOnly?>("EndDate")
-                        .HasColumnType("date");
-
-                    b.Property<Guid>("LeadershipKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("MemberKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("Role")
-                        .HasColumnType("int");
-
-                    b.Property<DateOnly>("StartDate")
-                        .HasColumnType("date");
-
-                    b.HasKey("LeadershipHistoryKey");
-
-                    b.HasIndex("MemberKey", "StartDate");
-
-                    b.HasIndex("LeadershipKey", "Role", "StartDate");
-
-                    b.ToTable("LeadershipHistories");
-                });
-
             modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.Membership", b =>
                 {
                     b.Property<Guid>("MembershipKey")
@@ -2126,11 +2023,12 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.ToTable("Memberships");
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.MembershipGroupStint", b =>
+            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.MembershipGroupPeriod", b =>
                 {
-                    b.Property<Guid>("MembershipGroupStintKey")
+                    b.Property<Guid>("MembershipGroupPeriodKey")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("MembershipGroupStintKey");
 
                     b.Property<DateTime?>("FromUtc")
                         .HasColumnType("datetime2");
@@ -2144,20 +2042,21 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("ToUtc")
                         .HasColumnType("datetime2");
 
-                    b.HasKey("MembershipGroupStintKey");
+                    b.HasKey("MembershipGroupPeriodKey");
 
                     b.HasIndex("GroupKey");
 
                     b.HasIndex("MembershipKey", "ToUtc");
 
-                    b.ToTable("MembershipGroupStints");
+                    b.ToTable("MembershipGroupStints", (string)null);
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.MembershipRequest", b =>
+            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.MembershipTransfer", b =>
                 {
-                    b.Property<Guid>("MembershipRequestKey")
+                    b.Property<Guid>("MembershipTransferKey")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("MembershipRequestKey");
 
                     b.Property<Guid>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -2202,7 +2101,7 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedDate")
                         .HasColumnType("datetime2");
 
-                    b.HasKey("MembershipRequestKey");
+                    b.HasKey("MembershipTransferKey");
 
                     b.HasIndex("FromKurinKey");
 
@@ -2210,7 +2109,7 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ToKurinKey");
 
-                    b.ToTable("MembershipRequests");
+                    b.ToTable("MembershipRequests", (string)null);
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.MentorAssignment", b =>
@@ -2249,6 +2148,36 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                         .HasFilter("[RevokedAtUtc] IS NULL");
 
                     b.ToTable("MentorAssignments");
+                });
+
+            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.Office", b =>
+                {
+                    b.Property<Guid>("LeadershipHistoryKey")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("LeadershipKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MemberKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date");
+
+                    b.HasKey("LeadershipHistoryKey");
+
+                    b.HasIndex("MemberKey", "StartDate");
+
+                    b.HasIndex("LeadershipKey", "Role", "StartDate");
+
+                    b.ToTable("LeadershipHistories", (string)null);
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.Planning.ParticipantBusyRange", b =>
@@ -2410,6 +2339,84 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.ToTable("MemberTags");
                 });
 
+            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.UladChange", b =>
+                {
+                    b.Property<Guid>("UladChangeKey")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("KurinBranchRequestKey");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("KurinKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("RequestedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("RequestedByUserKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ReviewedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ReviewedByUserKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UpsNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UspNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("UladChangeKey");
+
+                    b.HasIndex("KurinKey")
+                        .IsUnique()
+                        .HasDatabaseName("IX_KurinBranchRequests_KurinKey_Pending")
+                        .HasFilter("[Status] = 0");
+
+                    b.HasIndex("KurinKey", "Status");
+
+                    b.ToTable("KurinBranchRequests", (string)null);
+                });
+
+            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.UladNumber", b =>
+                {
+                    b.Property<Guid>("KurinKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Branch")
+                        .HasColumnType("int");
+
+                    b.Property<string>("KraiCode")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<int?>("Number")
+                        .HasColumnType("int");
+
+                    b.HasKey("KurinKey", "Branch");
+
+                    b.HasIndex("KraiCode", "Branch", "Number")
+                        .IsUnique()
+                        .HasFilter("[Number] IS NOT NULL");
+
+                    b.ToTable("KurinBranches", (string)null);
+                });
+
             modelBuilder.Entity("ProjectK.Common.Entities.MemberModule.Member", b =>
                 {
                     b.Property<Guid>("MemberKey")
@@ -2444,6 +2451,9 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsPlastunka")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -3330,7 +3340,7 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.ToTable("KurinScoreSettings");
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.ScoreModule.PrivateScoreCriterion", b =>
+            modelBuilder.Entity("ProjectK.Common.Entities.ScoreModule.KvBookCriterion", b =>
                 {
                     b.Property<Guid>("PrivateScoreCriterionKey")
                         .ValueGeneratedOnAdd()
@@ -3357,10 +3367,10 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("KurinKey");
 
-                    b.ToTable("PrivateScoreCriteria");
+                    b.ToTable("PrivateScoreCriteria", (string)null);
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.ScoreModule.PrivateScoreEntry", b =>
+            modelBuilder.Entity("ProjectK.Common.Entities.ScoreModule.KvBookEntry", b =>
                 {
                     b.Property<Guid>("PrivateScoreEntryKey")
                         .ValueGeneratedOnAdd()
@@ -3406,7 +3416,7 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("MembershipKey");
 
-                    b.ToTable("PrivateScoreEntries");
+                    b.ToTable("PrivateScoreEntries", (string)null);
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.ScoreModule.ScoreAttendance", b =>
@@ -3607,6 +3617,54 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.ToTable("ScoreGroupMoves");
                 });
 
+            modelBuilder.Entity("ProjectK.Common.Entities.ScoreModule.ScoreHistory", b =>
+                {
+                    b.Property<Guid>("ScoreHistoryKey")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ScoreTrailEventKey");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid?>("ActorUserKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("KurinKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Snapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid>("SubjectKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ScoreHistoryKey");
+
+                    b.HasIndex("KurinKey");
+
+                    b.HasIndex("SubjectKey");
+
+                    b.ToTable("ScoreTrailEvents", (string)null);
+                });
+
             modelBuilder.Entity("ProjectK.Common.Entities.ScoreModule.ScoreItem", b =>
                 {
                     b.Property<Guid>("ScoreItemKey")
@@ -3749,53 +3807,6 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.ToTable("ScoreStages");
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.ScoreModule.ScoreTrailEvent", b =>
-                {
-                    b.Property<Guid>("ScoreTrailEventKey")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Action")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<Guid?>("ActorUserKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("KurinKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("OccurredAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Snapshot")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Subject")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<Guid>("SubjectKey")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("UpdatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("ScoreTrailEventKey");
-
-                    b.HasIndex("KurinKey");
-
-                    b.HasIndex("SubjectKey");
-
-                    b.ToTable("ScoreTrailEvents");
-                });
-
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("ProjectK.Common.Entities.IdentityModule.AppRole", null)
@@ -3914,15 +3925,33 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.DuesModule.DuesEntryEvent", b =>
+            modelBuilder.Entity("ProjectK.Common.Entities.DuesModule.DuesEntryHistory", b =>
                 {
                     b.HasOne("ProjectK.Common.Entities.DuesModule.DuesEntry", "DuesEntry")
-                        .WithMany("Events")
+                        .WithMany("History")
                         .HasForeignKey("DuesEntryKey")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("DuesEntry");
+                });
+
+            modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.AccountInvitation", b =>
+                {
+                    b.HasOne("ProjectK.Common.Entities.IdentityModule.AppUser", "TargetUser")
+                        .WithMany()
+                        .HasForeignKey("TargetUserKey")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ProjectK.Common.Entities.IdentityModule.WaitlistEntry", "WaitlistEntry")
+                        .WithMany()
+                        .HasForeignKey("WaitlistEntryKey")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TargetUser");
+
+                    b.Navigation("WaitlistEntry");
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.AppUser", b =>
@@ -3944,25 +3973,7 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.Invitation", b =>
-                {
-                    b.HasOne("ProjectK.Common.Entities.IdentityModule.AppUser", "TargetUser")
-                        .WithMany()
-                        .HasForeignKey("TargetUserKey")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("ProjectK.Common.Entities.IdentityModule.WaitlistEntry", "WaitlistEntry")
-                        .WithMany()
-                        .HasForeignKey("WaitlistEntryKey")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("TargetUser");
-
-                    b.Navigation("WaitlistEntry");
-                });
-
-            modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.UserRefreshToken", b =>
+            modelBuilder.Entity("ProjectK.Common.Entities.IdentityModule.Session", b =>
                 {
                     b.HasOne("ProjectK.Common.Entities.IdentityModule.AppUser", "User")
                         .WithMany()
@@ -4028,24 +4039,6 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.KurinBranchNumber", b =>
-                {
-                    b.HasOne("ProjectK.Common.Entities.KurinModule.Kurin", null)
-                        .WithMany("Branches")
-                        .HasForeignKey("KurinKey")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.KurinBranchRequest", b =>
-                {
-                    b.HasOne("ProjectK.Common.Entities.KurinModule.Kurin", null)
-                        .WithMany()
-                        .HasForeignKey("KurinKey")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.Leadership", b =>
                 {
                     b.HasOne("ProjectK.Common.Entities.KurinModule.Group", null)
@@ -4057,23 +4050,6 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("KurinKey")
                         .OnDelete(DeleteBehavior.Restrict);
-                });
-
-            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.LeadershipHistory", b =>
-                {
-                    b.HasOne("ProjectK.Common.Entities.KurinModule.Leadership", "Leadership")
-                        .WithMany("LeadershipHistories")
-                        .HasForeignKey("LeadershipKey")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("ProjectK.Common.Entities.MemberModule.Member", null)
-                        .WithMany()
-                        .HasForeignKey("MemberKey")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Leadership");
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.Membership", b =>
@@ -4090,7 +4066,7 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.MembershipGroupStint", b =>
+            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.MembershipGroupPeriod", b =>
                 {
                     b.HasOne("ProjectK.Common.Entities.KurinModule.Membership", "Membership")
                         .WithMany()
@@ -4108,6 +4084,23 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                         .HasForeignKey("GroupKey")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.Office", b =>
+                {
+                    b.HasOne("ProjectK.Common.Entities.KurinModule.Leadership", "Leadership")
+                        .WithMany("LeadershipHistories")
+                        .HasForeignKey("LeadershipKey")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProjectK.Common.Entities.MemberModule.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberKey")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Leadership");
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.Planning.ParticipantBusyRange", b =>
@@ -4178,6 +4171,24 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Tag");
+                });
+
+            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.UladChange", b =>
+                {
+                    b.HasOne("ProjectK.Common.Entities.KurinModule.Kurin", null)
+                        .WithMany()
+                        .HasForeignKey("KurinKey")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ProjectK.Common.Entities.KurinModule.UladNumber", b =>
+                {
+                    b.HasOne("ProjectK.Common.Entities.KurinModule.Kurin", null)
+                        .WithMany("Branches")
+                        .HasForeignKey("KurinKey")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.MemberModule.Member", b =>
@@ -4266,7 +4277,7 @@ namespace ProjectK.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("ProjectK.Common.Entities.DuesModule.DuesEntry", b =>
                 {
-                    b.Navigation("Events");
+                    b.Navigation("History");
                 });
 
             modelBuilder.Entity("ProjectK.Common.Entities.KraiModule.Krai", b =>

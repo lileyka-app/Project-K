@@ -36,27 +36,21 @@ public class ProtectedEndpointsAnonymousHttpIntegrationTests
 
         // Member module
         yield return Row("GET", $"/api/member/{g}");
-        yield return Row("GET", $"/api/member/groups/{g}/members");
-        yield return Row("GET", $"/api/member/kurins/{g}/members");
         yield return Row("POST", "/api/member", "{}");
         yield return Row("PUT", $"/api/member/{g}", "{}");
         yield return Row("DELETE", $"/api/member/{g}");
-        yield return Row("GET", $"/api/member/members/kv/{g}");
 
         // Group module
         yield return Row("GET", $"/api/group/{g}");
         yield return Row("GET", $"/api/group/exists/{g}");
-        yield return Row("GET", $"/api/group/groups?kurinKey={g}");
         yield return Row("POST", "/api/group", "{}");
         yield return Row("PUT", $"/api/group/{g}", "{}");
         yield return Row("POST", $"/api/group/{g}/silhouette");
         yield return Row("DELETE", $"/api/group/{g}/silhouette");
         yield return Row("DELETE", $"/api/group/{g}");
-        yield return Row("GET", $"/api/group/groups/{g}/mentor-assignments");
 
         // Kurin module
         yield return Row("GET", $"/api/kurin/{g}");
-        yield return Row("GET", "/api/kurin/kurins");
         yield return Row("POST", "/api/kurin", "1");
         yield return Row("PUT", $"/api/kurin/{g}", "1");
         yield return Row("DELETE", $"/api/kurin/{g}");
@@ -68,9 +62,6 @@ public class ProtectedEndpointsAnonymousHttpIntegrationTests
         yield return Row("GET", $"/api/kurin/{g}/mentor-candidates");
         yield return Row("GET", $"/api/group/{g}/members");
         yield return Row("GET", "/api/kurin");
-        // Old addresses, kept for one release while PWAs still run the previous build.
-        yield return Row("POST", $"/api/member/kurins/{g}/members");
-        yield return Row("GET", $"/api/member/members/mentor-candidates/{g}");
 
         // Leadership module
         yield return Row("GET", $"/api/leadership/type/kurin/{g}");

@@ -178,12 +178,13 @@ internal sealed class UpsertLeadershipCommandHandler(
         {
             var seated = change.Seated.Count > 0;
             var subject = seated ? change.Seated : change.Ended;
+            var plastunka = subject.Count == 1 && holders.Any(holder => holder.MemberKey == subject[0] && holder.IsPlastunka);
             await audit.RecordAsync(
                 new KurinJournalEntryModel(
                     JournalArea.Office,
                     seated ? JournalActionRules.Office.Assigned : JournalActionRules.Office.Ended,
                     leadership.LeadershipKey,
-                    KurinRoleRules.Label(change.Role, kurinNames),
+                    KurinRoleRules.Label(change.Role, kurinNames, plastunka),
                     subject.Count == 1 ? subject[0] : null,
                     JournalChangeRules.Of(("holder", NamesOf(change.Ended, names), NamesOf(change.Seated, names))),
                     KurinKey: leadership.KurinKey),

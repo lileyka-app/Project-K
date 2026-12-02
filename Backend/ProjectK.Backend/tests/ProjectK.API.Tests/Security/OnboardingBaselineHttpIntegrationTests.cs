@@ -243,6 +243,10 @@ public class OnboardingBaselineHttpIntegrationTests
             mockUnitOfWork.Setup(u => u.Memberships).Returns(new Mock<IMembershipRepository>().Object);
             mockUnitOfWork.Setup(u => u.Kurins).Returns(mockKurinRepo.Object);
             mockUnitOfWork.Setup(u => u.Groups).Returns(mockGroupRepo.Object);
+            // A kurin opened on approval starts with the template event groups; it has none before.
+            var mockCategoryRepo = new Mock<IAgendaCategoryRepository>();
+            mockCategoryRepo.Setup(r => r.GetForKurinAsync(It.IsAny<Guid>(), It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+            mockUnitOfWork.Setup(u => u.AgendaCategories).Returns(mockCategoryRepo.Object);
 
             var mockKraiRepo = new Mock<IKraiRepository>();
             mockKraiRepo.Setup(r => r.GetAllAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new List<Krai>

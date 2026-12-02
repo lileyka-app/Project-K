@@ -16,8 +16,11 @@ internal interface IMemberProbeSequenceService
     /// <summary>Empty when the member does not exist.</summary>
     Task<IReadOnlyList<ProbeSummaryDto>> ForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default);
 
-    /// <summary>Asked only for a probe the person has not started: one already under way may go on.</summary>
-    Task<ProbeStart> CanStartAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Why the person may not start this probe now — another edition's, or the one before it still open —
+    /// or null when they may. Asked only for a probe not started yet: one already under way may go on.
+    /// </summary>
+    Task<ServiceResult.Failure?> RefuseStartAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default);
 }
 
 internal sealed class MemberProbeSequenceService(
@@ -33,27 +36,27 @@ internal sealed class MemberProbeSequenceService(
         return (await ReadAsync(memberKey, cancellationToken))?.Line ?? [];
     }
 
-    public async Task<ProbeStart> CanStartAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default)
+    public async Task<ServiceResult.Failure?> RefuseStartAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default)
     {
         if (await ReadAsync(memberKey, cancellationToken) is not { } read)
         {
-            return ProbeStart.NotInSequence;
+            return ProbeSequenceRules.NotInSequence;
         }
 
         var place = read.Line.ToList().FindIndex(probe => probe.Id == probeId);
         if (place < 0)
         {
-            return ProbeStart.NotInSequence;
+            return ProbeSequenceRules.NotInSequence;
         }
 
         if (place == 0)
         {
-            return ProbeStart.Allowed;
+            return null;
         }
 
         return read.Progress.TryGetValue(read.Line[place - 1].Id, out var previous) && ProbeSequenceRules.IsClosed(previous)
-            ? ProbeStart.Allowed
-            : ProbeStart.WaitsForPrevious;
+            ? null
+            : ProbeSequenceRules.WaitsForPrevious;
     }
 
     public async Task<IReadOnlyDictionary<Guid, MemberProbeEditionModel>> GetMemberProbeEditionsAsync(

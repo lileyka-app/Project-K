@@ -10,6 +10,7 @@ using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
@@ -69,6 +70,7 @@ internal sealed class InviteKurinFounderCommandHandler
     private readonly KraiOptions _krai;
     private readonly IBackendCacheService _cache;
     private readonly ILogger<InviteKurinFounderCommandHandler> _logger;
+    private readonly IDomainEventPublisher _events;
 
     public InviteKurinFounderCommandHandler(
         IUnitOfWork unitOfWork,
@@ -78,7 +80,8 @@ internal sealed class InviteKurinFounderCommandHandler
         TimeProvider timeProvider,
         IOptions<KraiOptions> krai,
         IBackendCacheService cache,
-        ILogger<InviteKurinFounderCommandHandler> logger)
+        ILogger<InviteKurinFounderCommandHandler> logger,
+        IDomainEventPublisher events)
     {
         _unitOfWork = unitOfWork;
         _accountProvisioning = accountProvisioning;
@@ -88,6 +91,7 @@ internal sealed class InviteKurinFounderCommandHandler
         _krai = krai.Value;
         _cache = cache;
         _logger = logger;
+        _events = events;
     }
 
     public async Task<ServiceResult<KurinFounderAccountInvitationDto>> Handle(
@@ -124,6 +128,7 @@ internal sealed class InviteKurinFounderCommandHandler
 
         var kurin = new Kurin(request.KurinNumber) { KraiCode = kraiCode };
         _unitOfWork.Kurins.Create(kurin, cancellationToken);
+        await _events.PublishAsync(new KurinCreated(kurin.KurinKey), cancellationToken);
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         var phoneNumber = PhoneNumberRules.Normalize(request.PhoneNumber) ?? string.Empty;

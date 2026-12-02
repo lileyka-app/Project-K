@@ -8,7 +8,7 @@
                         {{ groupedProbe?.title || 'Деталі проби' }}
                     </h1>
                     <p class="probe-page-subtitle mt-1">
-                        Учасник: {{ member?.firstName || '—' }} {{ member?.lastName || '' }}
+                        {{ member?.isPlastunka ? 'Учасниця' : 'Учасник' }}: {{ member?.firstName || '—' }} {{ member?.lastName || '' }}
                     </p>
                     @if (isArchive) {
                     <p class="probe-page-subtitle">Архів юнацтва · тільки перегляд</p>

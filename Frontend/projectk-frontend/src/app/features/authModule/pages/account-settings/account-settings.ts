@@ -84,7 +84,8 @@ export class AccountSettingsComponent implements OnInit {
 
   /** The same tag the sidebar footer shows, not the raw role name the settings endpoint answers with. */
   get roleTag(): AccountRoleTag {
-    return signedInRoleTag(this.permissionService, this.authService.getAuthStateValue()?.roles ?? [], this.kurinFeatures.branch());
+    const state = this.authService.getAuthStateValue();
+    return signedInRoleTag(this.permissionService, state?.roles ?? [], this.kurinFeatures.branch(), !!state?.isPlastunka);
   }
 
   get canSaveProfile(): boolean {

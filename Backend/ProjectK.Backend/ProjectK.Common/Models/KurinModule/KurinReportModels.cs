@@ -49,7 +49,8 @@ public sealed record KurinReportGroupMemberModel(
     string FullName,
     string Email,
     string? PhoneNumber,
-    PlastLevel? LatestPlastLevel);
+    PlastLevel? LatestPlastLevel,
+    bool IsPlastunka = false);
 
 public sealed record KurinReportGroupModel(
     Guid GroupKey,
@@ -108,7 +109,9 @@ public sealed record KurinReportMemberModel(
     IReadOnlyList<KurinReportAwardModel> Awards,
     IReadOnlyList<KurinReportOfficeModel> LeadershipHistory,
     /// <summary>The kurin's tags on this person, by name. Empty when the kurin has tags off.</summary>
-    IReadOnlyList<string> Tags);
+    IReadOnlyList<string> Tags,
+    /// <summary>A пластунка: her ступінь is printed in its feminine form.</summary>
+    bool IsPlastunka = false);
 
 public sealed record KurinReportOfficeModel(
     LeadershipType Type,
@@ -176,7 +179,8 @@ public sealed record KurinReportSourceMemberModel(
     IReadOnlyList<KurinReportPlastLevelModel> Levels,
     IReadOnlyList<KurinReportSourceWarningModel> Warnings,
     IReadOnlyList<KurinReportSourceAwardModel> Awards,
-    IReadOnlyList<KurinReportSourceOfficeModel> Offices);
+    IReadOnlyList<KurinReportSourceOfficeModel> Offices,
+    bool IsPlastunka = false);
 
 /// <summary>A впорядник's assignment to one of the kurin's гуртки, by their account.</summary>
 public sealed record KurinReportSourceMentorModel(Guid MentorUserKey, Guid GroupKey, DateTime? RevokedAtUtc);

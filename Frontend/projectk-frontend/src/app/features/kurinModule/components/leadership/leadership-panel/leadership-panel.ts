@@ -77,7 +77,7 @@ export class LeadershipPanelComponent implements OnChanges {
         }
 
         const name = memberDisplayName(history.member).toLowerCase();
-        const role = leadershipRoleDisplayName(history.role).toLowerCase();
+        const role = leadershipRoleDisplayName(history.role, undefined, !!history.member?.isPlastunka).toLowerCase();
         return name.includes(search) || role.includes(search);
       })
       .sort(compareLeadershipHistoriesByDefault);
@@ -119,8 +119,8 @@ export class LeadershipPanelComponent implements OnChanges {
     return leadershipRoleSeverity(history);
   }
 
-  getRoleDisplayName(role: string): string {
-    return leadershipRoleDisplayName(role);
+  getRoleDisplayName(role: string, female?: boolean | null): string {
+    return leadershipRoleDisplayName(role, undefined, !!female);
   }
 
   getMemberName(member: MemberLookupDto): string {

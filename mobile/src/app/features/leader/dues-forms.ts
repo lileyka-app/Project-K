@@ -27,7 +27,7 @@ import {
   KIND_LABELS,
   METHOD_LABELS,
   PERSONAL_KINDS,
-  STANDING_LABELS,
+  standingLabel,
   dateOnly,
   KurinRateDraft,
   entryProblems,
@@ -294,7 +294,7 @@ export class DuesEntryForm implements OnInit, OnDestroy {
   }
 
   protected personLabel(account: DuesAccountDto): string {
-    const standing = STANDING_LABELS[account.standing];
+    const standing = standingLabel(account.standing, account.isPlastunka);
     return standing ? `${account.fullName} · ${standing}` : account.fullName;
   }
 

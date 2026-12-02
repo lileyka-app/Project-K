@@ -746,6 +746,57 @@ public class UpsertMemberProfileCommandHandlerTests
         existing.LatestPlastLevel.Should().Be(PlastLevel.Starshoplastun);
     }
 
+    [Theory]
+    [InlineData(null, true, true)]
+    [InlineData(null, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, false)]
+    public async Task Handle_Update_SettlesThePlastunka_AndEveryLevelFollows(bool? sent, bool rowSaysPlastunka, bool expected)
+    {
+        var group = MakeGroup();
+        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        existing.UserKey = Guid.NewGuid();
+        var cmd = ProfileCommandFor(existing, group);
+        cmd.IsPlastunka = sent;
+        cmd.PlastLevelHistories =
+        [
+            new PlastLevelHistoryDto { PlastLevel = PlastLevel.Uchasnyk, DateAchieved = new DateOnly(2022, 10, 1), IsPlastunka = rowSaysPlastunka },
+            new PlastLevelHistoryDto { PlastLevel = PlastLevel.Skob, DateAchieved = new DateOnly(2024, 10, 1) }
+        ];
+
+        _currentUserContextMock.SetupGet(x => x.UserId).Returns(Guid.NewGuid());
+        _currentUserContextMock.Setup(x => x.Roles).Returns(new[] { "KV.Zvyazkovyi" });
+        ExistingMemberIs(existing, existing.MemberKey);
+        AlreadyPlacedIn(existing.MemberKey, group.KurinKey, group.GroupKey);
+        GroupIs(group);
+
+        var result = await _handler.Handle(cmd, CancellationToken.None);
+
+        result.Type.Should().Be(ResultType.Success);
+        existing.IsPlastunka.Should().Be(expected);
+        existing.PlastLevelHistory.Should().OnlyContain(entry => entry.IsPlastunka == expected);
+    }
+
+    [Fact]
+    public async Task Handle_Update_WithoutLevels_AndWithoutTheFlag_KeepsThePlastunka()
+    {
+        var group = MakeGroup();
+        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        existing.IsPlastunka = true;
+        var cmd = ProfileCommandFor(existing, group);
+        cmd.IsPlastunka = null;
+        cmd.PlastLevelHistories = [];
+
+        ExistingMemberIs(existing, existing.MemberKey);
+        AlreadyPlacedIn(existing.MemberKey, group.KurinKey, group.GroupKey);
+        GroupIs(group);
+
+        var result = await _handler.Handle(cmd, CancellationToken.None);
+
+        result.Type.Should().Be(ResultType.Success);
+        existing.IsPlastunka.Should().BeTrue();
+    }
+
     [Fact]
     public async Task Handle_Update_RecordsTheLevels_AsTheyWereAndAsTheyAre()
     {
@@ -765,7 +816,7 @@ public class UpsertMemberProfileCommandHandlerTests
         await _handler.Handle(cmd, CancellationToken.None);
 
         _journal.Entries.Single().Changes.Should().Equal(
-            new JournalChangeDto("plastLevels", null, $"{PlastLevelRules.Of(PlastLevel.Skob)} (2024-04-22)"));
+            new JournalChangeDto("plastLevels", null, "пл. скоб (2024-04-22)"));
     }
 
     [Fact]

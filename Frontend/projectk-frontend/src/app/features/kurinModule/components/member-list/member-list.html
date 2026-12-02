@@ -57,7 +57,7 @@
         <ng-template pTemplate="body" let-history>
           <tr class="cursor-pointer leadership-row" (click)="onMemberSelect(history.member)">
             <td data-mobile-label="Роль">
-              <p-tag [value]="getRoleDisplayName(history.role)" 
+              <p-tag [value]="getRoleDisplayName(history.role, history.member?.isPlastunka)" 
                 [severity]="getRoleSeverity(history)"
                 [rounded]="true" />
             </td>
@@ -209,7 +209,7 @@
                   }
                 </div>
               } @else {
-                <span class="text-gray-400">Учасник</span>
+                <span class="text-gray-400">{{ member.isPlastunka ? 'Учасниця' : 'Учасник' }}</span>
               }
             </td>
           </tr>

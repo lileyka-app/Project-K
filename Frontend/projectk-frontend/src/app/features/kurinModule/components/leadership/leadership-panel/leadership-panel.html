@@ -59,7 +59,7 @@
     <ng-template #body let-history>
       <tr class="leadership-row" tabindex="0" (click)="onMemberSelect(history.member)" (keydown.enter)="onMemberSelect(history.member)" (keydown.space)="$event.preventDefault(); onMemberSelect(history.member)">
         <td data-mobile-label="Роль">
-          <p-tag [value]="getRoleDisplayName(history.role)" [severity]="getRoleSeverity(history)" [rounded]="true" />
+          <p-tag [value]="getRoleDisplayName(history.role, history.member?.isPlastunka)" [severity]="getRoleSeverity(history)" [rounded]="true" />
         </td>
         <td data-mobile-label="Учасник">
           <span class="leadership-member-name">{{ getMemberName(history.member) }}</span>

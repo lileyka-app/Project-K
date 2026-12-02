@@ -386,6 +386,6 @@ export class SidebarMenuComponent implements OnChanges {
    * fallback for accounts that hold no office.
    */
   private currentRoleTag(state: AuthState | null, branch: KurinBranch | null): AccountRoleTag {
-    return signedInRoleTag(this.permissionService, state?.roles ?? [], branch);
+    return signedInRoleTag(this.permissionService, state?.roles ?? [], branch, !!state?.isPlastunka);
   }
 }

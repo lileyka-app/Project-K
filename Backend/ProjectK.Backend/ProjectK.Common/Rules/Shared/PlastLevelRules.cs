@@ -34,14 +34,23 @@ public static class PlastLevelRules
     public static string Of(PlastLevel level) => Labels.GetValueOrDefault(level, level.ToString());
 
     /// <summary>
-    /// The current ступінь's name: a старший пластун with a скоб from УПЮ is «ст. пл. скоб» or
-    /// «ст. пл. гетьм. скоб» (<see cref="PlastLevelRules.CarriedSkob"/>).
+    /// One person's current ступінь: a скоб reads «пл. скоб» for a пластун and «пл. вірл.» for a пластунка,
+    /// and a старший пластун with a скоб from УПЮ (<see cref="PlastLevelRules.CarriedSkob"/>) is «ст. пл. скоб»
+    /// or «ст. пл. вірл.». Headings that cover everyone keep <see cref="Of(PlastLevel)"/>.
     /// </summary>
-    public static string Of(PlastLevel level, PlastLevel? carriedSkob) => (level, carriedSkob) switch
+    public static string Of(PlastLevel level, PlastLevel? carriedSkob, bool isPlastunka = false) => (level, carriedSkob) switch
     {
-        (PlastLevel.Starshoplastun, PlastLevel.HetmanskiySkob) => "ст. пл. гетьм. скоб",
-        (PlastLevel.Starshoplastun, PlastLevel.Skob) => "ст. пл. скоб",
+        (PlastLevel.Skob or PlastLevel.HetmanskiySkob, _) => $"пл. {SkobShortName(level, isPlastunka)}",
+        (PlastLevel.Starshoplastun, PlastLevel.Skob or PlastLevel.HetmanskiySkob) => $"ст. пл. {SkobShortName(carriedSkob.Value, isPlastunka)}",
         _ => Of(level)
+    };
+
+    private static string SkobShortName(PlastLevel skob, bool isPlastunka) => (skob, isPlastunka) switch
+    {
+        (PlastLevel.HetmanskiySkob, false) => "гетьм. скоб",
+        (PlastLevel.HetmanskiySkob, true) => "гетьм. вірл.",
+        (_, false) => "скоб",
+        (_, true) => "вірл."
     };
 
     private static readonly IReadOnlyDictionary<PlastLevel, string> Labels =
@@ -107,6 +116,14 @@ public static class PlastLevelRules
         _ when SeniorLevels.Contains(level) => Ulad.UPS,
         _ => Ulad.UPYu
     };
+
+    /// <summary>
+    /// Whether a УПЮ kurin counts this person among its юнацтво by ступінь: everyone outside its кадра, and
+    /// anyone in it who still holds a youth ступінь. Пласт counts a юначка who leads a гурток as юнацтво,
+    /// wherever the registry lists her; a впорядник without a ступінь or above УПЮ stays out.
+    /// </summary>
+    public static bool CountsAsYouth(bool isStaff, PlastLevel? latest)
+        => !isStaff || (latest is { } level && BranchOf(level) == Ulad.UPYu);
 
     /// <summary>The highest ступінь by its place on the ladder, not by its number; null when there is none.</summary>
     public static PlastLevel? Highest(IEnumerable<PlastLevel> levels)

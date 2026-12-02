@@ -88,8 +88,6 @@ public class LeadershipController(IMediator mediator) : ControllerBase
     /// <summary>Lists the members who sit in the kurin's governing body.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("~/api/kurin/{kurinKey:guid}/kv")]
-    // Old address, kept for PWAs still on the previous build; drop in 1.5.
-    [HttpGet("~/api/member/members/kv/{kurinKey:guid}")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "route:kurinKey")]
     [ProducesResponseType(typeof(IEnumerable<MemberLookupDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetKurinKvMembers(Guid kurinKey)

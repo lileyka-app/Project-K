@@ -62,7 +62,8 @@ public class InviteKurinFounderHandlerTests
             TimeProvider.System,
             Options.Create(new KraiOptions()),
             _cache.Object,
-            NullLogger<InviteKurinFounderCommandHandler>.Instance);
+            NullLogger<InviteKurinFounderCommandHandler>.Instance,
+            Mock.Of<IDomainEventPublisher>());
     }
 
     private static InviteKurinFounderCommand Command(int? number = 47, string? krai = null, string email = " founder@example.com ") =>

@@ -101,30 +101,30 @@ internal static class KurinReportRosterRules
     }
 
     /// <summary>
-    /// Скільки людей стоїть на кожному ступені гілки куреня (старший курінь юнацьких не рахує). Впорядники не рахуються — вони
-    /// кадра, а не склад юнацтва; рядок «Без ступеня / інший» є завжди, коли є кого в нього
-    /// покласти, інакше стовпчик не сходився б зі складом. Те саме, що показує реєстр.
+    /// Скільки людей стоїть на кожному ступені гілки куреня (старший курінь юнацьких не рахує). Впорядник
+    /// рахується, лише поки має юнацький ступінь (<see cref="PlastLevelRules.CountsAsYouth"/>); рядок
+    /// «Без ступеня / інший» є завжди, коли є кого в нього покласти. Те саме, що показує реєстр.
     /// </summary>
     public static IReadOnlyList<KurinReportLevelCountModel> LevelTally(
         Ulad branch,
-        IReadOnlyList<KurinReportMemberModel> youth)
+        IReadOnlyList<KurinReportMemberModel> counted)
     {
         var ladder = PlastLevelRules.TallyFor(branch);
         var rows = ladder
             .Select(level => new KurinReportLevelCountModel(
                 PlastLevelRules.Of(level),
-                youth.Count(member => member.LatestPlastLevel == level)))
+                counted.Count(member => member.LatestPlastLevel == level)))
             .ToList();
 
         var onLadder = ladder.ToHashSet();
-        var rest = youth.Count(member =>
+        var rest = counted.Count(member =>
             member.LatestPlastLevel is null || !onLadder.Contains(member.LatestPlastLevel.Value));
         if (rest > 0)
         {
             rows.Add(new KurinReportLevelCountModel("Без ступеня / інший", rest));
         }
 
-        rows.Add(new KurinReportLevelCountModel("Разом", youth.Count));
+        rows.Add(new KurinReportLevelCountModel("Разом", counted.Count));
         return rows;
     }
 

@@ -1,5 +1,6 @@
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.JournalModule;
@@ -7,6 +8,7 @@ using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
@@ -33,8 +35,8 @@ public class UpdateProbeProgressStatusHandlerTests
         _probeProgressRepositoryMock = new Mock<IProbeProgressRepository>();
         _probePointProgressRepositoryMock = new Mock<IProbePointProgressRepository>();
         _probesCatalogMock = new Mock<IProbeCatalogService>();
-        _line.Setup(x => x.CanStartAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ProbeStart.Allowed);
+        _line.Setup(x => x.RefuseStartAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ServiceResult.Failure?)null);
         _currentUserContextMock = new Mock<ICurrentUserContext>();
         _access.Setup(x => x.CheckCapabilityAsync(It.IsAny<KurinCapability>(), It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
@@ -78,8 +80,8 @@ public class UpdateProbeProgressStatusHandlerTests
         _memberships
             .Setup(x => x.FindInYouthKurinAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(KurinPeople.In(memberKey, _kurinKey));
-        _line.Setup(x => x.CanStartAsync(memberKey, "probe-1-2026", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ProbeStart.NotInSequence);
+        _line.Setup(x => x.RefuseStartAsync(memberKey, "probe-1-2026", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ProbeSequenceRules.NotInSequence);
 
         var result = await _handler.Handle(
             new UpdateProbeProgressStatusCommand(memberKey, "probe-1-2026", ProbeProgressStatus.InProgress, null), CancellationToken.None);

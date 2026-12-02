@@ -15,18 +15,21 @@ internal sealed class DuesNamesModel
     private readonly IReadOnlyDictionary<Guid, string> _byMember;
     private readonly IReadOnlyDictionary<Guid, string> _byAccount;
     private readonly IReadOnlyDictionary<Guid, Guid> _accountOfMember;
+    private readonly IReadOnlySet<Guid> _plastunky;
 
     public DuesNamesModel(
         IReadOnlyDictionary<Guid, KurinMembershipModel> memberships,
         IReadOnlyDictionary<Guid, string> byMember,
         IReadOnlyDictionary<Guid, string> byAccount,
         IReadOnlyDictionary<Guid, Guid> accountOfMember,
-        IReadOnlyList<DuesMemberDto> people)
+        IReadOnlyList<DuesMemberDto> people,
+        IReadOnlySet<Guid> plastunky)
     {
         _memberships = memberships;
         _byMember = byMember;
         _byAccount = byAccount;
         _accountOfMember = accountOfMember;
+        _plastunky = plastunky;
         Members = people;
     }
 
@@ -41,6 +44,9 @@ internal sealed class DuesNamesModel
 
     public string OfMembership(Guid membershipKey) =>
         _memberships.TryGetValue(membershipKey, out var m) && _byMember.TryGetValue(m.MemberKey, out var name) ? name : "—";
+
+    /// <summary>Whether the person is a пластунка, so her standing reads «вибула».</summary>
+    public bool IsPlastunka(Guid memberKey) => _plastunky.Contains(memberKey);
 
     public string? OfMember(Guid? memberKey) => memberKey is { } key ? _byMember.GetValueOrDefault(key) : null;
 

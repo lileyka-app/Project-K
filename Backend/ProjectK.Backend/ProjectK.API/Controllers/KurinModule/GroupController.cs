@@ -50,13 +50,6 @@ public class GroupController(IMediator mediator) : ControllerBase
         return response.ToActionResult(this);
     }
 
-    /// <summary>Old address of <see cref="GetAll"/>, kept for PWAs still on the previous build; drop in 1.5.</summary>
-    [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-    [HttpGet("groups")]
-    [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "query:kurinKey")]
-    [ApiExplorerSettings(IgnoreApi = true)]
-    public Task<IActionResult> GetAllByQuery([FromQuery] Guid kurinKey) => GetAll(kurinKey);
-
     /// <summary>Creates a group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost]
@@ -182,8 +175,6 @@ public class GroupController(IMediator mediator) : ControllerBase
     /// <summary>Lists mentor assignments across the whole kurin.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpGet("~/api/kurin/{kurinKey:guid}/mentor-assignments")]
-    // Old address, kept for PWAs still on the previous build; drop in 1.5.
-    [HttpGet("groups/{kurinKey:guid}/mentor-assignments")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "route:kurinKey")]
     [ProducesResponseType(typeof(IEnumerable<MentorAssignmentDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetKurinMentorAssignments(Guid kurinKey)
@@ -220,8 +211,6 @@ public class GroupController(IMediator mediator) : ControllerBase
     /// <summary>Lists the members eligible to be assigned as mentors.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireKurinManagement)]
     [HttpGet("~/api/kurin/{kurinKey:guid}/mentor-candidates")]
-    // Old address, kept for PWAs still on the previous build; drop in 1.5.
-    [HttpGet("~/api/member/members/mentor-candidates/{kurinKey:guid}")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "route:kurinKey")]
     [ProducesResponseType(typeof(IEnumerable<MemberLookupDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetKurinMentorCandidates(Guid kurinKey)

@@ -236,7 +236,8 @@ internal sealed class GetMemberDossierQueryHandler(
                     mapped.ProfilePhotoUrl,
                     mapped.LatestPlastLevel,
                     person.ProfileVerificationStatus,
-                    person.ProfileVerifiedAtUtc),
+                    person.ProfileVerifiedAtUtc,
+                    person.IsPlastunka),
                 Folders:
                 [
                     new(MemberDossierFolderRules.Memberships, membershipCount),

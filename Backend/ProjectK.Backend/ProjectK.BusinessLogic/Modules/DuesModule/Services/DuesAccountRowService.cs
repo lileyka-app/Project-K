@@ -62,6 +62,7 @@ internal sealed class DuesAccountRowService(IUnitOfWork unitOfWork, IKurinModule
                     MembershipKey = a.MembershipKey,
                     MemberKey = membership.MemberKey,
                     FullName = names.OfMembership(a.MembershipKey),
+                    IsPlastunka = names.IsPlastunka(membership.MemberKey),
                     Standing = standing,
                     IsConcessionNow = ledger.IsConcession(a.MembershipKey, current),
                     TagKeys = tags.Of(membership.MemberKey, accountKey, membership.GroupKey),

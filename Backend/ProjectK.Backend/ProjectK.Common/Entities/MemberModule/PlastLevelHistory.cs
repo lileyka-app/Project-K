@@ -19,7 +19,7 @@ public class PlastLevelHistory
 
     /// <summary>
     /// A пластунка's ступінь rather than a пластун's: the same step, its own name and відзнака in the
-    /// catalogue. Chosen when the ступінь is recorded; the card keeps no sex of its own.
+    /// catalogue. A copy of <see cref="Member.IsPlastunka"/>, kept in step on every write of the member.
     /// </summary>
     public bool IsPlastunka { get; set; }
 

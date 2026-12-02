@@ -123,6 +123,17 @@ export const DUES_STANDING_LABELS: Record<DuesAccountStanding, string | null> = 
   Left: 'вибув'
 };
 
+const FEMININE_DUES_STANDING_LABELS: Record<DuesAccountStanding, string | null> = {
+  Current: null,
+  Moved: 'переведена',
+  Left: 'вибула'
+};
+
+/** The standing word for one person: «переведена», «вибула» for a пластунка. */
+export function duesStandingLabel(standing: DuesAccountStanding, female?: boolean | null): string | null {
+  return (female ? FEMININE_DUES_STANDING_LABELS : DUES_STANDING_LABELS)[standing];
+}
+
 /** Kinds that bring money into the box, as the history shows them with a plus. */
 export const INCOMING_DUES_KINDS: ReadonlySet<DuesEntryKind> = new Set([
   DuesEntryKind.Contribution,

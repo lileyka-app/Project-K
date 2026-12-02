@@ -64,6 +64,7 @@ internal sealed class GetSavedAccountsQueryHandler(
                 Email = user.Email ?? string.Empty,
                 FullName = member?.FullName ?? string.Empty,
                 ProfilePhotoUrl = links.For(member?.ProfilePhotoBlobName),
+                IsPlastunka = member?.IsPlastunka ?? false,
                 IsAdmin = access.IsAdmin,
                 Roles = [.. access.Roles]
             });

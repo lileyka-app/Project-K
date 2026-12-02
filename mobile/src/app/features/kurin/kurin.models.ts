@@ -90,6 +90,8 @@ export interface MemberLookupDto {
   lastName: string;
   profilePhotoUrl?: string | null;
   latestPlastLevel?: string | null;
+  /** A пластунка: her ступінь, roles and standing read in the feminine form. */
+  isPlastunka?: boolean;
   phoneNumber?: string | null;
   dateOfBirth?: string | null;
   /** Day and month of birth as «MM-DD», sent when the kurin shows the birthday. */
@@ -551,7 +553,7 @@ export interface MembershipAskOfferDto {
 }
 
 export interface MembershipCandidateDto {
-  member: { memberKey: string; publicId: string; fullName: string };
+  member: { memberKey: string; publicId: string; fullName: string; isPlastunka?: boolean };
   alreadyInThisKurin: boolean;
   currentKurins: MembershipRequestKurinDto[];
   offer: MembershipAskOfferDto;
@@ -576,6 +578,8 @@ export interface FormerMemberStandingDto {
     groupName?: string | null;
     joinedAtUtc: string;
     leftAtUtc: string;
+    /** A пластунка: «вибула». */
+    isPlastunka?: boolean;
   };
   standsIn: MembershipRequestKurinDto[];
   offer: MembershipAskOfferDto;

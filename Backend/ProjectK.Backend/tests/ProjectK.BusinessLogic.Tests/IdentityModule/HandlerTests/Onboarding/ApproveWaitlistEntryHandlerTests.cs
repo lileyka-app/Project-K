@@ -48,7 +48,8 @@ public class ApproveWaitlistEntryHandlerTests
             Options.Create(new KurinNumberOptions()),
             Options.Create(new KraiOptions()),
             _cache.Object,
-            NullLogger<ApproveWaitlistEntryCommandHandler>.Instance);
+            NullLogger<ApproveWaitlistEntryCommandHandler>.Instance,
+            Mock.Of<IDomainEventPublisher>());
     }
 
     [Fact]
