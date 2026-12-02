@@ -124,7 +124,7 @@ const FROM = { kurin: 'Обирай з учасників куреня.', group:
               <ion-item data-testid="archived-office">
                 <ion-label class="ion-text-wrap">
                   <h3>{{ name(office.member) }}</h3>
-                  <p>{{ roleName(office.role) }} · {{ period(office.startDate, office.endDate) }}</p>
+                  <p>{{ roleName(office.role, undefined, office.member.isPlastunka) }} · {{ period(office.startDate, office.endDate) }}</p>
                 </ion-label>
               </ion-item>
             } @empty {

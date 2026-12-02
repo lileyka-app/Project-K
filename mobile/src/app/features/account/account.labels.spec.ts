@@ -89,3 +89,10 @@ describe('accountRoleTag', () => {
     expect(accountRoleTag({ isAdmin: false, roles: ['Member'] })).toEqual({ label: 'Учасник', tone: 'info' });
   });
 });
+
+describe('accountRoleTag for a пластунка', () => {
+  it('reads «Учасниця» and her office in the feminine form', () => {
+    expect(accountRoleTag({ isAdmin: false, roles: ['Member'], isPlastunka: true })).toEqual({ label: 'Учасниця', tone: 'info' });
+    expect(accountRoleTag({ isAdmin: false, roles: ['KV.Vykhovnyk'], isPlastunka: true })).toEqual({ label: 'Впорядниця', tone: 'info' });
+  });
+});

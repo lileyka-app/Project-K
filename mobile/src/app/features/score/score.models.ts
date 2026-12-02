@@ -119,6 +119,8 @@ export interface ScorePersonRowDto {
   membershipKey: string;
   memberKey: string;
   fullName: string;
+  /** A пластунка: «переведена», «вибула». */
+  isPlastunka?: boolean;
   standing: ScorePersonStanding;
   total: number;
   bySource: Partial<Record<ScoreSource, number>>;

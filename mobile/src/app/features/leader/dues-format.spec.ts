@@ -13,6 +13,7 @@ import {
   quarterLabel,
   quarterOfDate,
   rateAt,
+  standingLabel,
 } from './dues-format';
 import { KurinDuesRateDto } from './leader.models';
 
@@ -146,5 +147,14 @@ describe('dues format', () => {
     expect(kurinRateRequest({ full: '100', reduced: '150', share: '30' }, from)).toBeNull();
     expect(kurinRateRequest({ full: '-1', reduced: '', share: '30' }, from)).toBeNull();
     expect(kurinRateRequest({ full: 'abc', reduced: '', share: '30' }, from)).toBeNull();
+  });
+});
+
+describe('standingLabel', () => {
+  it('reads «переведена», «вибула» for a пластунка', () => {
+    expect(standingLabel('Left', true)).toBe('вибула');
+    expect(standingLabel('Moved', true)).toBe('переведена');
+    expect(standingLabel('Left')).toBe('вибув');
+    expect(standingLabel('Current', true)).toBeNull();
   });
 });

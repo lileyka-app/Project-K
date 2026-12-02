@@ -250,3 +250,12 @@ describe('member edit rules', () => {
     expect(cardFieldError(new Error('x'))).toBeNull();
   });
 });
+
+describe('isPlastunka in the member body', () => {
+  const form = { firstName: 'Марта', middleName: '', lastName: 'Шевчук', email: 'm@example.com', phoneNumber: '', dateOfBirth: '2013-05-02', address: '', school: '', ...NO_PARENTS };
+
+  it('goes when the form asked it, and stays out otherwise', () => {
+    expect(newMemberFormData({ groupKey: 'g1' }, form, [], { blob: null, name: '' }, {}, true).get('isPlastunka')).toBe('true');
+    expect(newMemberFormData({ groupKey: 'g1' }, form, [], { blob: null, name: '' }).has('isPlastunka')).toBe(false);
+  });
+});

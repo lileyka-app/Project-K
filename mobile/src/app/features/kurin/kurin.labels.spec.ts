@@ -421,3 +421,19 @@ describe('a ступінь that waits (web member-degrees-tile)', () => {
     expect(mayConfirmLevels(true, null, here, false)).toBe(false);
   });
 });
+
+describe('a пластунка in the labels', () => {
+  it('names her скоб «вірл.», and every other ступінь as for anyone', () => {
+    expect(plastLevelLabel({ latestPlastLevel: 'Skob', isPlastunka: true } as never)).toBe('пл. вірл.');
+    expect(plastLevelLabel({ latestPlastLevel: 'HetmanskiySkob', isPlastunka: true } as never)).toBe('пл. гетьм. вірл.');
+    expect(plastLevelLabel({ latestPlastLevel: 'Starshoplastun', isPlastunka: true, plastLevelHistories: [{ plastLevel: 'HetmanskiySkob' }] } as never)).toBe('ст. пл. гетьм. вірл.');
+    expect(plastLevelLabel({ latestPlastLevel: 'Uchasnyk', isPlastunka: true } as never)).toBe('пл. уч.');
+    expect(plastLevelLabel({ latestPlastLevel: 'Skob' } as never)).toBe('пл. скоб');
+  });
+
+  it('names her offices in the feminine form', () => {
+    expect(memberRoleTags({ isPlastunka: true, leadershipHistories: [], mentoredGroupNames: ['Орли'] } as never)[0].label).toBe('Впорядниця: Орли');
+    expect(officeTag({ role: 'Kurinnuy', endDate: null } as never, true).label).toBe('Курінна');
+    expect(officeTag({ role: 'Kurinnuy', endDate: null } as never).label).toBe('Курінний');
+  });
+});

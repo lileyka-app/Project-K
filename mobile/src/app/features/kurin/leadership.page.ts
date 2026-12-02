@@ -104,7 +104,7 @@ const BACK_TEXT = { kurin: 'Курінь', group: 'Гурток' } as const;
                   <ion-label class="ion-text-wrap">
                     <h3>{{ name(office.member) }}</h3>
                     <p>{{ period(office.startDate, null) }}</p>
-                    <app-role-tags [tags]="[officeTag(office)]" />
+                    <app-role-tags [tags]="[officeTag(office, office.member.isPlastunka)]" />
                   </ion-label>
                 </ion-item>
               } @empty {
@@ -133,7 +133,7 @@ const BACK_TEXT = { kurin: 'Курінь', group: 'Гурток' } as const;
                 <ion-label class="ion-text-wrap">
                   <h3>{{ name(office.member) }}</h3>
                   <p>{{ period(office.startDate, office.endDate) }}</p>
-                  <app-role-tags [tags]="[officeTag(office)]" />
+                  <app-role-tags [tags]="[officeTag(office, office.member.isPlastunka)]" />
                 </ion-label>
               </ion-item>
             } @empty {
