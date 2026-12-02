@@ -816,7 +816,7 @@ public class UpsertMemberProfileCommandHandlerTests
         await _handler.Handle(cmd, CancellationToken.None);
 
         _journal.Entries.Single().Changes.Should().Equal(
-            new JournalChangeDto("plastLevels", null, $"{PlastLevelRules.Of(PlastLevel.Skob)} (2024-04-22)"));
+            new JournalChangeDto("plastLevels", null, "пл. скоб (2024-04-22)"));
     }
 
     [Fact]

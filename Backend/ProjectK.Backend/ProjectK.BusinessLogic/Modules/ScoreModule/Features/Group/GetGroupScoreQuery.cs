@@ -68,6 +68,7 @@ internal sealed class GetGroupScoreQueryHandler(
                     MembershipKey = key,
                     MemberKey = membership.MemberKey,
                     FullName = book.NameOfMembership(key),
+                    IsPlastunka = book.FindMember(membership.MemberKey)?.IsPlastunka ?? false,
                     Standing = StandingOf(membership, group.GroupKey),
                     Total = total?.Total ?? 0,
                     BySource = total?.BySource ?? new Dictionary<ScoreSource, int>()

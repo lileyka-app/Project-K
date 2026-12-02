@@ -81,6 +81,7 @@ internal sealed class GetKurinScoreQueryHandler(
                     MembershipKey = key,
                     MemberKey = membership.MemberKey,
                     FullName = book.NameOfMembership(key),
+                    IsPlastunka = book.FindMember(membership.MemberKey)?.IsPlastunka ?? false,
                     Standing = membership.LeftAtUtc is null ? "Current" : "Left",
                     Total = total?.Total ?? 0,
                     BySource = total?.BySource ?? new Dictionary<ScoreSource, int>()

@@ -43,7 +43,7 @@ internal sealed class RevokeMentorCommandHandler(
                 JournalArea.Office,
                 JournalActionRules.Office.MentorRevoked,
                 existingAssignment.MentorAssignmentKey,
-                KurinReportRules.LeadershipRole(OfficeRole.Vykhovnyk),
+                KurinReportRules.LeadershipRole(OfficeRole.Vykhovnyk, mentor?.IsPlastunka ?? false),
                 mentor?.MemberKey,
                 JournalChangeRules.Removed(("group", group?.Name)),
                 KurinKey: group?.KurinKey),

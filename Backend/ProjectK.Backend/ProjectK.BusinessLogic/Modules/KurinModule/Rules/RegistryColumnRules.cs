@@ -26,7 +26,7 @@ internal static class RegistryColumnRules
         new Dictionary<string, Column>(StringComparer.Ordinal)
         {
             ["dateOfBirth"] = new("Дата народження", m => SheetCellModel.Of(m.DateOfBirth)),
-            ["plastLevel"] = new("Пластовий ступінь", m => SheetCellModel.Of(LevelName(m.LatestPlastLevel))),
+            ["plastLevel"] = new("Пластовий ступінь", m => SheetCellModel.Of(LevelName(m))),
             ["groupName"] = new("Гурток", m => SheetCellModel.Of(m.GroupName)),
             ["mentoredGroups"] = new("Гурток (закріплення)", m => SheetCellModel.Of(
                 m.MentoredGroupNames.Count == 0 ? null : string.Join(", ", m.MentoredGroupNames))),
@@ -91,6 +91,8 @@ internal static class RegistryColumnRules
                && Enum.IsDefined(level);
     }
 
-    private static string? LevelName(PlastLevel? level)
-        => level.HasValue ? PlastLevelRules.Of(level.Value) : null;
+    private static string? LevelName(MemberDto member)
+        => member.LatestPlastLevel is { } level
+            ? PlastLevelRules.Of(level, PlastLevelRules.CarriedSkob(member.PlastLevelHistories.Select(history => history.PlastLevel)), member.IsPlastunka)
+            : null;
 }

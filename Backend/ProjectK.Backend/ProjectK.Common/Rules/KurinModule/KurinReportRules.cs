@@ -16,6 +16,10 @@ public static class KurinReportRules
     public static string PlastLevel(PlastLevel? value)
         => value is null ? "-" : PlastLevelRules.Of(value.Value);
 
+    /// <summary>One person's ступінь, in her or his own form: «пл. вірл.» for a пластунка (<see cref="PlastLevelRules"/>).</summary>
+    public static string PlastLevel(PlastLevel? value, bool isPlastunka)
+        => value is null ? "-" : PlastLevelRules.Of(value.Value, null, isPlastunka);
+
     public static string ProbeStatus(ProbeProgressStatus value)
         => ProbeStatusLabels.GetValueOrDefault(value, value.ToString());
 
@@ -38,8 +42,10 @@ public static class KurinReportRules
     public static string LeadershipType(LeadershipType value)
         => LeadershipTypeLabels.GetValueOrDefault(value, value.ToString());
 
-    public static string LeadershipRole(OfficeRole value)
-        => OfficeRoleLabels.GetValueOrDefault(value, value.ToString());
+    /// <summary>A role by its usual name; a пластунка's in the feminine form («Курінна», «Впорядниця»).</summary>
+    public static string LeadershipRole(OfficeRole value, bool isPlastunka = false)
+        => (isPlastunka ? FeminineOfficeRoleLabels.GetValueOrDefault(value) : null)
+            ?? OfficeRoleLabels.GetValueOrDefault(value, value.ToString());
 
     private static readonly IReadOnlyDictionary<ProbeProgressStatus, string> ProbeStatusLabels =
         new Dictionary<ProbeProgressStatus, string>
@@ -100,5 +106,21 @@ public static class KurinReportRules
             [ProjectK.Common.Enums.KurinModule.OfficeRole.Zvyazkovyi] = "Зв'язковий",
             [ProjectK.Common.Enums.KurinModule.OfficeRole.OtherKurin] = "Інша курінна роль",
             [ProjectK.Common.Enums.KurinModule.OfficeRole.OtherGroup] = "Інша гурткова роль"
+        };
+
+    private static readonly IReadOnlyDictionary<OfficeRole, string> FeminineOfficeRoleLabels =
+        new Dictionary<OfficeRole, string>
+        {
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Kurinnuy] = "Курінна",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Hurtkoviy] = "Гурткова",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Suddya] = "Суддя",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Pysar] = "Писарка",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Skarbnyk] = "Скарбникарка",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Horunjiy] = "Хорунжа",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Gospodar] = "Господарниця",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Hronikar] = "Хронікарка",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Instruktor] = "Інструкторка",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Vykhovnyk] = "Впорядниця",
+            [ProjectK.Common.Enums.KurinModule.OfficeRole.Zvyazkovyi] = "Зв'язкова"
         };
 }

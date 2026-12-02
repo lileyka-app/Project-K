@@ -33,9 +33,12 @@ public static class KurinRoleRules
     /// </summary>
     public static bool IsAvailableFor(Ulad branch) => KurinUladRules.IsSenior(branch);
 
-    /// <summary>A role as the kurin names it: its own name where it gave one.</summary>
-    public static string Label(OfficeRole role, IReadOnlyDictionary<OfficeRole, string> kurinNames) =>
-        kurinNames.GetValueOrDefault(role) ?? KurinReportRules.LeadershipRole(role);
+    /// <summary>
+    /// A role as the kurin names it: its own name where it gave one, the same for everyone; otherwise the usual
+    /// name, in the feminine form for a пластунка.
+    /// </summary>
+    public static string Label(OfficeRole role, IReadOnlyDictionary<OfficeRole, string> kurinNames, bool isPlastunka = false) =>
+        kurinNames.GetValueOrDefault(role) ?? KurinReportRules.LeadershipRole(role, isPlastunka);
 
     /// <summary>The kurin's names by role; whatever it cannot read it skips, so a bad row costs a name, not the page.</summary>
     public static IReadOnlyDictionary<OfficeRole, string> Read(string? json)

@@ -106,7 +106,8 @@ internal sealed class KurinReportDataService
                         NameRules.Full(member.FirstName, member.MiddleName, member.LastName),
                         member.Email,
                         member.PhoneNumber,
-                        KurinReportRosterRules.LatestLevelOf(member)))
+                        KurinReportRosterRules.LatestLevelOf(member),
+                        member.IsPlastunka))
                     .ToArray()));
         }
 
@@ -239,12 +240,13 @@ internal sealed class KurinReportDataService
                     item.Type,
                     KurinReportRules.LeadershipType(item.Type),
                     item.Role,
-                    roleNames.GetValueOrDefault(item.Role) ?? KurinReportRules.LeadershipRole(item.Role),
+                    KurinRoleRules.Label(item.Role, roleNames, member.IsPlastunka),
                     KurinReportRosterRules.LeadershipScopeName(item, groupNamesByKey),
                     item.StartDate,
                     item.EndDate))
                 .ToArray(),
-            tagNames);
+            tagNames,
+            member.IsPlastunka);
     }
 
     /// <summary>The header for a report made now by the current user, named from <paramref name="usersByKey"/>.</summary>

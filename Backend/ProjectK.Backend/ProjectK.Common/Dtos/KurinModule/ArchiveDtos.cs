@@ -49,6 +49,7 @@ public sealed record ArchivedMembershipDto(
 /// <param name="GroupDissolved"></param>
 /// <param name="CanCorrect">Whether the viewer may correct it: a former holding, within reach, not their own.</param>
 /// <param name="IsOwn">The viewer's own holding: never corrected nor deleted by them.</param>
+/// <param name="IsPlastunka">The holder is a пластунка: her role reads in the feminine form.</param>
 public sealed record ArchivedOfficeDto(
     Guid HistoryKey,
     LeadershipType Type,
@@ -61,7 +62,8 @@ public sealed record ArchivedOfficeDto(
     string? GroupName,
     bool GroupDissolved,
     bool CanCorrect,
-    bool IsOwn);
+    bool IsOwn,
+    bool IsPlastunka = false);
 
 public sealed record DissolvedGroupDto(Guid GroupKey, string Name, DateOnly DissolvedOn);
 
@@ -82,7 +84,8 @@ public sealed record FormerMemberDto(
     Guid? GroupKey,
     string? GroupName,
     DateTime JoinedAtUtc,
-    DateTime LeftAtUtc);
+    DateTime LeftAtUtc,
+    bool IsPlastunka = false);
 
 /// <summary>
 /// A former member and the kurins they stand in now, named only by number. Empty when they stand

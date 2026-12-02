@@ -68,7 +68,8 @@ public sealed record MemberDossierProfileDto(
     string? ProfilePhotoUrl,
     PlastLevel? LatestPlastLevel,
     MemberProfileVerificationStatus VerificationStatus,
-    DateTime? VerifiedAtUtc);
+    DateTime? VerifiedAtUtc,
+    bool IsPlastunka = false);
 
 /// <summary>
 /// A person as a card or a roster shows them. The members every read fills are <c>required</c>;

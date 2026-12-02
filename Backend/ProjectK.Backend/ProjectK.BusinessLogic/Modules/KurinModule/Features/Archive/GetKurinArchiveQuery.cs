@@ -40,18 +40,23 @@ internal sealed class GetKurinArchiveQueryHandler(
             .ToList();
 
         var people = offices.Select(office => office.MemberKey).Concat(memberships.Select(membership => membership.MemberKey)).Distinct().ToList();
-        var names = people.Count == 0
-            ? new Dictionary<Guid, string>()
-            : MemberSummaryRules.ByMember(await members.GetByKeysAsync(people, cancellationToken));
+        var summaries = people.Count == 0 ? [] : await members.GetByKeysAsync(people, cancellationToken);
+        var names = MemberSummaryRules.ByMember(summaries);
+        var plastunky = summaries.Where(person => person.IsPlastunka).Select(person => person.MemberKey).ToHashSet();
 
         return new KurinArchiveDto(
-                offices.Select(office => ToDto(office, names, reach, correcting)).ToList(),
+                offices.Select(office => ToDto(office, names, plastunky, reach, correcting)).ToList(),
                 memberships.Select(membership => ToDto(membership, names, reach, correcting)).ToList(),
                 dissolved.Select(group => new DissolvedGroupDto(group.GroupKey, group.Name, DateOnly.FromDateTime(group.DissolvedAtUtc))).ToList(),
                 deleting?.KurinWide == true);
     }
 
-    private static ArchivedOfficeDto ToDto(ArchivedOfficeModel office, IReadOnlyDictionary<Guid, string> names, ArchiveScopeModel reach, ArchiveScopeModel? correcting)
+    private static ArchivedOfficeDto ToDto(
+        ArchivedOfficeModel office,
+        IReadOnlyDictionary<Guid, string> names,
+        IReadOnlySet<Guid> plastunky,
+        ArchiveScopeModel reach,
+        ArchiveScopeModel? correcting)
     {
         var own = reach.IsOwn(office.MemberKey);
         return new ArchivedOfficeDto(
@@ -66,7 +71,8 @@ internal sealed class GetKurinArchiveQueryHandler(
             office.GroupName,
             office.GroupDissolved,
             !own && office.EndDate is not null && correcting?.Reaches([office.GroupKey]) == true,
-            own);
+            own,
+            plastunky.Contains(office.MemberKey));
     }
 
     private static ArchivedMembershipDto ToDto(ArchivedMembershipModel membership, IReadOnlyDictionary<Guid, string> names, ArchiveScopeModel reach, ArchiveScopeModel? correcting)

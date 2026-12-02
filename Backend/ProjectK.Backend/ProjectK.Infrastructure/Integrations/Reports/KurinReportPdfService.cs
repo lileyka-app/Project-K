@@ -148,7 +148,7 @@ public sealed partial class KurinReportPdfService : IKurinReportPdfService
             facts.Add(("Школа", member.School ?? "-"));
         }
 
-        facts.Add((LevelLabel, KurinReportRules.PlastLevel(member.LatestPlastLevel)));
+        facts.Add((LevelLabel, KurinReportRules.PlastLevel(member.LatestPlastLevel, member.IsPlastunka)));
         facts.Add(("Діловодство", FormatList(CurrentOffices(member))));
         if (report.ShowsTags)
         {

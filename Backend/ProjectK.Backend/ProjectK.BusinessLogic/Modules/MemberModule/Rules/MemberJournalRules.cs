@@ -93,7 +93,7 @@ internal static class MemberJournalRules
         var levels = history
             .OrderBy(entry => entry.DateAchieved)
             .ThenBy(entry => entry.PlastLevel)
-            .Select(entry => $"{PlastLevelRules.Of(entry.PlastLevel)} ({entry.DateAchieved.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)})"
+            .Select(entry => $"{PlastLevelRules.Of(entry.PlastLevel, null, entry.IsPlastunka)} ({entry.DateAchieved.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)})"
                 + (entry.AwaitsConfirmation ? PendingMark : string.Empty))
             .ToList();
 
