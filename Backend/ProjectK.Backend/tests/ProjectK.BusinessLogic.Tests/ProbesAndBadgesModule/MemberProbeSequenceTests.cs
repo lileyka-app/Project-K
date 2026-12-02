@@ -1,3 +1,4 @@
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
@@ -47,19 +48,19 @@ public class MemberProbeSequenceTests
     }
 
     [Fact]
-    public async Task CanStart_LetsTheFirstProbeStart()
+    public async Task RefuseStart_LetsTheFirstProbeStart()
     {
-        (await _line.CanStartAsync(_memberKey, "probe-1")).Should().Be(ProbeStart.Allowed);
+        (await _line.RefuseStartAsync(_memberKey, "probe-1")).Should().BeNull();
     }
 
     [Fact]
     public async Task CanStart_KeepsTheSecondWaiting_UntilTheFirstIsClosed()
     {
         Given(("probe-1", ProbeProgressStatus.InProgress));
-        (await _line.CanStartAsync(_memberKey, "probe-2")).Should().Be(ProbeStart.WaitsForPrevious);
+        (await _line.RefuseStartAsync(_memberKey, "probe-2")).Should().Be(ProbeSequenceRules.WaitsForPrevious);
 
         Given(("probe-1", ProbeProgressStatus.Completed));
-        (await _line.CanStartAsync(_memberKey, "probe-2")).Should().Be(ProbeStart.Allowed);
+        (await _line.RefuseStartAsync(_memberKey, "probe-2")).Should().BeNull();
     }
 
     [Fact]
@@ -68,8 +69,8 @@ public class MemberProbeSequenceTests
         _groupEditions.Setup(x => x.ForMemberAsync(_memberKey, _kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(New);
         Given(("probe-1", ProbeProgressStatus.Verified));
 
-        (await _line.CanStartAsync(_memberKey, "probe-2-2026")).Should().Be(ProbeStart.NotInSequence);
-        (await _line.CanStartAsync(_memberKey, "probe-2")).Should().Be(ProbeStart.Allowed);
+        (await _line.RefuseStartAsync(_memberKey, "probe-2-2026")).Should().Be(ProbeSequenceRules.NotInSequence);
+        (await _line.RefuseStartAsync(_memberKey, "probe-2")).Should().BeNull();
     }
 
     [Fact]

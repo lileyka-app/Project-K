@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 /// moved about. A place their edition lacks still shows whatever they started there in another one.
 /// Clients get the line from <c>api/member/{memberKey}/probes/line</c> rather than working it out.
 /// <para>
-/// What signing or moving a probe answers when <see cref="IMemberProbeSequenceService.CanStartAsync"/> says no.
+/// What signing or moving a probe answers when <see cref="IMemberProbeSequenceService.RefuseStartAsync"/> says no.
 /// </para>
 /// </summary>
 internal static class ProbeSequenceRules
@@ -55,12 +55,11 @@ internal static class ProbeSequenceRules
     public static bool IsClosed(ProbeProgressStatus status) =>
         status is ProbeProgressStatus.Completed or ProbeProgressStatus.Verified;
 
-    public static ServiceResult<T>? Of<T>(ProbeStart start) => start switch
-    {
-        ProbeStart.NotInSequence => ServiceResult<T>.Failure(
-            ResultType.Conflict, ProbesAndBadgesErrors.ProbeNotInLine, "This probe is not one the member walks: it belongs to another edition of the programme."),
-        ProbeStart.WaitsForPrevious => ServiceResult<T>.Failure(
-            ResultType.Conflict, ProbesAndBadgesErrors.ProbeWaitsForPrevious, "This probe opens once the one before it is closed."),
-        _ => null
-    };
+    /// <summary>The probe is not one this person walks: another edition, or not in the catalogue.</summary>
+    public static readonly ServiceResult.Failure NotInSequence = ServiceResult.Conflict(
+        ProbesAndBadgesErrors.ProbeNotInLine, "This probe is not one the member walks: it belongs to another edition of the programme.");
+
+    /// <summary>The probe before it in the sequence is not closed yet.</summary>
+    public static readonly ServiceResult.Failure WaitsForPrevious = ServiceResult.Conflict(
+        ProbesAndBadgesErrors.ProbeWaitsForPrevious, "This probe opens once the one before it is closed.");
 }
