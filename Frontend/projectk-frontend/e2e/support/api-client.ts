@@ -412,12 +412,9 @@ export async function getSeededGroupKey(request: APIRequestContext, user: E2eUse
   expect(login.tokens?.accessToken, `API login for ${user.email} did not return an access token.`).toBeTruthy();
   expect(login.kurinKey, `API login for ${user.email} did not return a kurinKey.`).toBeTruthy();
 
-  const response = await request.get(`${e2eApiUrl}/group/groups`, {
+  const response = await request.get(`${e2eApiUrl}/kurin/${login.kurinKey}/groups`, {
     headers: {
       Authorization: `Bearer ${login.tokens!.accessToken}`
-    },
-    params: {
-      kurinKey: login.kurinKey!
     }
   });
 
