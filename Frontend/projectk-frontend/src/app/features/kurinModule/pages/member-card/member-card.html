@@ -523,7 +523,7 @@
                 <ul class="dues-tile-accounts">
                     @for (account of d.accounts; track account.groupKey) {
                     <li>
-                        <span>{{ account.groupName }}@if (duesStandingLabels[account.standing]; as standing) { <span class="member-section-subtitle">· {{ standing }}</span> }</span>
+                        <span>{{ account.groupName }}@if (duesStanding(account); as standing) { <span class="member-section-subtitle">· {{ standing }}</span> }</span>
                         <span class="dues-tile-number" [class.dues-tile-number--debt]="account.balance < 0">{{ account.balance === 0 ? 'сплачено' : money(account.balance) }}</span>
                     </li>
                     }

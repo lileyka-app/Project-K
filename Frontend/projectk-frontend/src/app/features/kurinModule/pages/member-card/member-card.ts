@@ -59,9 +59,9 @@ import { degreeRows, DegreeRow, SENIOR_LADDER, YOUTH_LADDER } from './components
 import { LeadershipHistoryDto } from '../../models/requests/leadership/leadership.dto';
 import { leadershipRoleDisplayName, leadershipRoleSeverityForRole, RoleSeverity } from '../../functions/leadership-role-display.function';
 import { DuesService } from '../../../duesModule/services/dues-service/dues.service';
-import { DuesEntryDto, MemberDuesDto } from '../../../duesModule/models/group-dues.dto';
+import { DuesEntryDto, MemberDuesAccountDto, MemberDuesDto } from '../../../duesModule/models/group-dues.dto';
 import { duesAmountLabel, money, quarterLabel } from '../../../duesModule/functions/dues-format.function';
-import { DUES_ENTRY_KIND_LABELS, DUES_STANDING_LABELS } from '../../../duesModule/models/dues.enums';
+import { DUES_ENTRY_KIND_LABELS, duesStandingLabel } from '../../../duesModule/models/dues.enums';
 import { MemberAwardService, UpsertMemberAwardRequest } from '../../services/member-award-service/member-award.service';
 import { EntityService } from '../../../authModule/services/entity-service/entity.service';
 import { PermissionService } from '../../../authModule/services/permission-service/permission.service';
@@ -355,7 +355,6 @@ export class MemberCardComponent implements OnInit {
   }
 
   readonly duesAmountLabel = (entry: DuesEntryDto): string => duesAmountLabel(entry, this.dues?.currency, this.dues?.numberLocale);
-  readonly duesStandingLabels = DUES_STANDING_LABELS;
 
   /**
    * Проби й вмілості чекають і на людину, і на її членства: гілку дають ступінь і курінь. Старшим
@@ -706,7 +705,12 @@ export class MemberCardComponent implements OnInit {
 
   /** Named by the kurin the office is in: a Писар of one kurin is not another kurin's «Скриптор». */
   officeLabel(office: LeadershipHistoryDto): string {
-    return leadershipRoleDisplayName(office.role, office.kurinKey ?? undefined);
+    return leadershipRoleDisplayName(office.role, office.kurinKey ?? undefined, !!this.member?.isPlastunka);
+  }
+
+  /** «переведена», «вибула» for a пластунка; nothing for one who is still here. */
+  duesStanding(account: MemberDuesAccountDto): string | null {
+    return duesStandingLabel(account.standing, this.member?.isPlastunka);
   }
 
   /** Whether the office is in the kurin the card is read in; one with no kurin known counts. */

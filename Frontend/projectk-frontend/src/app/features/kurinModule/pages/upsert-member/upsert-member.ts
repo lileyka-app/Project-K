@@ -462,12 +462,12 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
     return !this.isCreate && (this.permissionService.isAdmin() || this.permissionService.canManageWholeKurin());
   }
 
-  /** Пластун or пластунка: the ступені are drawn and named for one or the other, and every row says which. */
+  /** Пластун or пластунка: the person's own flag, which names their ступені, roles and standing; every row follows it. */
   isPlastunka = false;
   readonly plastunOptions = [{ label: 'Пластун', value: false }, { label: 'Пластунка', value: true }];
 
   private ensurePlastLevelMap() {
-    this.isPlastunka = this.member.plastLevelHistories.some(x => x.isPlastunka);
+    this.isPlastunka = this.member.isPlastunka ?? this.member.plastLevelHistories.some(x => x.isPlastunka);
     this.levelGroups.flatMap(group => group.levels).forEach(config => {
       let rec = this.member.plastLevelHistories.find(x => x.plastLevel === config.level);
       if (!rec) {
@@ -497,6 +497,7 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
       phoneNumber: this.hides('contacts') ? undefined : this.member.phoneNumber,
       dateOfBirth: this.hides('birthDate') ? undefined : toDateOnlyString(this.member.dateOfBirth)!,
       plastLevelHistories: this.buildPlastLevelsPayload(),
+      isPlastunka: this.isPlastunka,
       // Private: someone who could not see them gets them blank, so they go only when touched here.
       // Left out, the server keeps what it has; sent empty, it clears them.
       address: this.privateFieldValue('address'),

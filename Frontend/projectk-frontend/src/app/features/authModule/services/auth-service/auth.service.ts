@@ -390,6 +390,8 @@ export class AuthService {
     return {
       userKey: response.userKey,
       memberKey: response.memberKey,
+      // Kept only when set, so a пластун's state reads as it always did.
+      ...(response.isPlastunka ? { isPlastunka: true } : {}),
       email: response.email,
       isAdmin: response.isAdmin,
       permissions: response.permissions ?? [],
@@ -440,6 +442,7 @@ export class AuthService {
     return {
       userKey: state.userKey,
       memberKey: state.memberKey,
+      ...(state.isPlastunka ? { isPlastunka: true } : {}),
       email: state.email,
       isAdmin: state.isAdmin,
       permissions: state.permissions ?? [],

@@ -205,7 +205,7 @@ export class LeadershipComponent implements OnInit {
 
     if (this.searchTerm) {
         const term = this.searchTerm.toLowerCase();
-        const roleName = leadershipRoleDisplayName(val.role).toLowerCase();
+        const roleName = leadershipRoleDisplayName(val.role, undefined, !!val.member?.isPlastunka).toLowerCase();
         const memberName = val.member 
             ? `${val.member.lastName} ${val.member.firstName}`.toLowerCase() 
             : '';
@@ -307,7 +307,7 @@ export class LeadershipComponent implements OnInit {
   }
 
   /** Template adapter — the map lives in leadershipRoleDisplay.function.ts. */
-  public getRoleDisplayName(role: LeadershipRole): string {
-    return leadershipRoleDisplayName(role);
+  public getRoleDisplayName(role: LeadershipRole, female?: boolean | null): string {
+    return leadershipRoleDisplayName(role, undefined, !!female);
   }
 }

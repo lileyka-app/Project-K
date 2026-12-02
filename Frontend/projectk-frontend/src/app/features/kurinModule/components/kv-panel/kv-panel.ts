@@ -279,11 +279,12 @@ export class KvPanelComponent implements OnChanges {
   // The гуртки decide, not the seat: a впорядник runs at least one, an інструктор none, and the
   // Звʼязковий is himself either way. Each is named the way the kurin renamed it, like everywhere else.
   getStatusLabel(row: MentorAssignmentRow): string {
+    const female = !!row.mentor.isPlastunka;
     if (row.isManager) {
-      return this.managerTitle;
+      return this.roleName(LeadershipRole.Zvyazkovyi, female);
     }
 
-    return this.roleName(row.groups.length ? LeadershipRole.Vykhovnyk : LeadershipRole.Instruktor);
+    return this.roleName(row.groups.length ? LeadershipRole.Vykhovnyk : LeadershipRole.Instruktor, female);
   }
 
   /** The kurin's name for its Звʼязковий: «Великий майстер» where it renamed the office. */
@@ -291,8 +292,8 @@ export class KvPanelComponent implements OnChanges {
     return this.roleName(LeadershipRole.Zvyazkovyi);
   }
 
-  private roleName(role: LeadershipRole): string {
-    return leadershipRoleDisplayName(role, this.kurinKey() || null);
+  private roleName(role: LeadershipRole, female = false): string {
+    return leadershipRoleDisplayName(role, this.kurinKey() || null, female);
   }
 
   getStatusSeverity(row: MentorAssignmentRow): 'danger' | 'success' | 'warn' {

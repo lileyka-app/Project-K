@@ -151,6 +151,7 @@ export class MemberListComponent implements OnInit {
           profilePhotoUrl: m.profilePhotoUrl,
           latestPlastLevel: m.latestPlastLevel ?? null,
           latestPlastLevelDisplay: m.latestPlastLevelDisplay ?? null,
+          isPlastunka: m.isPlastunka ?? false,
           phoneNumber: m.phoneNumber,
           dateOfBirth: m.dateOfBirth,
           birthday: m.birthday,
@@ -246,7 +247,7 @@ export class MemberListComponent implements OnInit {
     filtered.sort(compareLeadershipHistoriesByDefault);
     this.leadershipHistories = filtered.map(h => ({
       ...h,
-      roleNameUA: this.getRoleDisplayName(h.role)
+      roleNameUA: this.getRoleDisplayName(h.role, h.member?.isPlastunka)
     }));
   }
 
@@ -274,8 +275,8 @@ export class MemberListComponent implements OnInit {
   }
 
   /** Template adapter — the map lives in leadershipRoleDisplay.function.ts. */
-  getRoleDisplayName(role: string): string {
-    return leadershipRoleDisplayName(role);
+  getRoleDisplayName(role: string, female?: boolean | null): string {
+    return leadershipRoleDisplayName(role, undefined, !!female);
   }
 
   /**
@@ -295,7 +296,7 @@ export class MemberListComponent implements OnInit {
       .filter(history => !history.endDate)
       .sort(compareLeadershipHistoriesByDefault);
     const tags = active.map(history => ({
-      label: this.getMemberRoleLabel(history),
+      label: this.getMemberRoleLabel(history, !!member.isPlastunka),
       severity: leadershipRoleSeverity(history)
     }));
 
@@ -304,7 +305,7 @@ export class MemberListComponent implements OnInit {
       return tags;
     }
 
-    const label = `${leadershipRoleDisplayName(LeadershipRole.Vykhovnyk)}: ${mentoredGroups.join(', ')}`;
+    const label = `${leadershipRoleDisplayName(LeadershipRole.Vykhovnyk, undefined, !!member.isPlastunka)}: ${mentoredGroups.join(', ')}`;
     const seated = active.findIndex(history => history.role === LeadershipRole.Vykhovnyk);
     if (seated >= 0) {
       tags[seated] = { ...tags[seated], label };
@@ -339,9 +340,9 @@ export class MemberListComponent implements OnInit {
     return office ? getLeadershipRoleSortWeight(office.role) : Number.MAX_SAFE_INTEGER;
   }
 
-  private getMemberRoleLabel(history: LeadershipHistoryDto): string {
+  private getMemberRoleLabel(history: LeadershipHistoryDto, female: boolean): string {
     // Named by the kurin the office is in, not by the one the list is in.
-    const roleName = leadershipRoleDisplayName(history.role, history.kurinKey ?? undefined);
+    const roleName = leadershipRoleDisplayName(history.role, history.kurinKey ?? undefined, female);
     const type = (history.leadershipType ?? '').toLowerCase();
     if (type === 'group' && history.groupName) {
       return `${roleName}: ${history.groupName}`;

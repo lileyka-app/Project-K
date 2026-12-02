@@ -12,6 +12,8 @@ export interface MemberLookupDto {
     profilePhotoUrl?: string | null;
     latestPlastLevel?: string | null;
     latestPlastLevelDisplay?: string | null;
+    /** Пластунка: її роль читається в жіночому роді. */
+    isPlastunka?: boolean;
     phoneNumber?: string | null;
     dateOfBirth?: string | Date | null;
     /** День і місяць народження як `MM-DD`, коли рік приховано. */

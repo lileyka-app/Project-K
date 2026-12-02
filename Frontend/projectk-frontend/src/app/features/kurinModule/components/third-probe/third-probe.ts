@@ -195,7 +195,7 @@ export class ThirdProbeComponent {
     return (this.member()?.leadershipHistories ?? [])
       .filter(office => !opened || !office.endDate || new Date(office.endDate) >= opened)
       .map(office => ({
-        role: leadershipRoleDisplayName(office.role),
+        role: leadershipRoleDisplayName(office.role, undefined, !!this.member()?.isPlastunka),
         where: office.groupName ?? null,
         dates: [formatUtcDateTime(office.startDate, { month: 'short', year: 'numeric' }),
                 office.endDate ? formatUtcDateTime(office.endDate, { month: 'short', year: 'numeric' }) : 'досі'].join(' — ')

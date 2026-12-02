@@ -26,7 +26,7 @@ import {
   MembershipService
 } from '../../../../services/membership-service/membership.service';
 import {
-  MEMBERSHIP_KIND_OPTIONS,
+  membershipKindOptions,
   askButtonLabel,
   defaultKind,
   kindOptionsFor,
@@ -70,7 +70,7 @@ export class TransfersComponent implements OnInit {
   private readonly messages = inject(MessageService);
   private readonly route = inject(ActivatedRoute);
 
-  readonly membershipKindOptions = MEMBERSHIP_KIND_OPTIONS;
+  readonly membershipKindOptions = computed(() => membershipKindOptions(this.candidate()?.member.isPlastunka));
   protected readonly kurinName = kurinName;
 
   readonly loading = signal(true);

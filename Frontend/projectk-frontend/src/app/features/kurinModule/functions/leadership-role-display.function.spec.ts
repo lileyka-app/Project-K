@@ -3,6 +3,15 @@ import { actInKurin, leadershipRoleDisplayName, rememberKurinRoleNames } from '.
 describe('leadershipRoleDisplayName', () => {
   afterEach(() => actInKurin(null));
 
+  it('names a пластунка\'s office in the feminine form, but keeps the kurin\'s own name for everyone', () => {
+    rememberKurinRoleNames('orden', { Pysar: 'Скриптор' });
+
+    expect(leadershipRoleDisplayName('Vykhovnyk', 'orden', true)).toBe('Впорядниця');
+    expect(leadershipRoleDisplayName('Kurinnuy', 'orden', true)).toBe('Курінна');
+    expect(leadershipRoleDisplayName('Vykhovnyk', 'orden')).toBe('Впорядник');
+    expect(leadershipRoleDisplayName('Pysar', 'orden', true)).toBe('Скриптор');
+  });
+
   it('says the current kurin\'s own name, and the usual one elsewhere', () => {
     rememberKurinRoleNames('orden', { Pysar: 'Скриптор' });
     rememberKurinRoleNames('youth', {});

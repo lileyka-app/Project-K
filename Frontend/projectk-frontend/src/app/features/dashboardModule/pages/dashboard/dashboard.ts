@@ -110,7 +110,7 @@ export class DashboardComponent implements OnInit {
     (this.member()?.leadershipHistories ?? [])
       .filter(history => !history.endDate)
       .map(history => {
-        const role = leadershipRoleDisplayName(history.role);
+        const role = leadershipRoleDisplayName(history.role, undefined, !!this.member()?.isPlastunka);
         return history.groupName ? `${role} · ${history.groupName}` : role;
       })
   );

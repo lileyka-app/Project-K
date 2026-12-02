@@ -12,7 +12,7 @@ import { parseDateOnlyString, toDateOnlyString } from '../../../../../kurinModul
 import {
   DUES_ENTRY_KIND_LABELS,
   DUES_PAYMENT_METHOD_LABELS,
-  DUES_STANDING_LABELS,
+  duesStandingLabel,
   DuesEntryKind,
   DuesPaymentMethod,
   GROUP_DUES_KINDS,
@@ -105,7 +105,7 @@ export class DuesEntryDialogComponent {
 
   /** Youth of the гурток first; those who moved or left come after, named for what they are. */
   readonly personOptions = computed(() => this.accounts().map(account => {
-    const standing = DUES_STANDING_LABELS[account.standing];
+    const standing = duesStandingLabel(account.standing, account.isPlastunka);
     return { value: account.membershipKey, label: standing ? `${account.fullName} · ${standing}` : account.fullName };
   }));
 

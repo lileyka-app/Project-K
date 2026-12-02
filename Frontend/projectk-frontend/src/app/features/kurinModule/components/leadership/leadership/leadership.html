@@ -48,7 +48,7 @@
       <ng-template pTemplate="body" let-rowControl let-i="rowIndex">
         <tr [formGroupName]="i" [hidden]="!isRowVisible(i)">
           <td>
-            <span class="font-semibold">{{ getRoleDisplayName(rowControl.get('role')?.value) }}</span>
+            <span class="font-semibold">{{ getRoleDisplayName(rowControl.get('role')?.value, rowControl.get('member')?.value?.isPlastunka) }}</span>
           </td>
 
           <td>
