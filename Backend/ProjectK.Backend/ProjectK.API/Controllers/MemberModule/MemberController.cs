@@ -155,8 +155,6 @@ public class MemberController(IMediator mediator) : ControllerBase
     /// <summary>Creates a member against a kurin rather than a specific group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("~/api/kurin/{kurinKey:guid}/members")]
-    // Old address, kept for PWAs still on the previous build; drop in 1.5.
-    [HttpPost("kurins/{kurinKey:guid}/members")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Create, "route:kurinKey")]
     [RequestSizeLimit(ImageUploadRules.MaxRequestBytes)]
     [Consumes("multipart/form-data")]

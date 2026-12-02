@@ -65,7 +65,7 @@ async function freeUspNumber(request: APIRequestContext, start: number): Promise
   const headers = { Authorization: `Bearer ${login.tokens!.accessToken}` };
 
   const taken = new Set<number>();
-  const kurins = await request.get(`${e2eApiUrl}/kurin/kurins`, { headers });
+  const kurins = await request.get(`${e2eApiUrl}/kurin`, { headers });
   expect(kurins.ok(), `Failed to list kurins: ${kurins.status()} ${await kurins.text()}`).toBe(true);
   for (const kurin of await kurins.json() as { branches?: { branch: string; number: number | null }[] }[]) {
     for (const branch of kurin.branches ?? []) {

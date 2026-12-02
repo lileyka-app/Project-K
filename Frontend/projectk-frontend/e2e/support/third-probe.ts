@@ -106,7 +106,7 @@ export async function addPerson(
     multipart.append('groupKey', scope.groupKey);
   }
 
-  const url = 'groupKey' in scope ? `${e2eApiUrl}/member` : `${e2eApiUrl}/member/kurins/${scope.kurinKey}/members`;
+  const url = 'groupKey' in scope ? `${e2eApiUrl}/member` : `${e2eApiUrl}/kurin/${scope.kurinKey}/members`;
   const response = await request.post(url, { headers: { Authorization: `Bearer ${await accessToken(request, owner)}` }, multipart });
   expect(response.ok(), `Failed to create ${email}: ${response.status()} ${await response.text()}`).toBe(true);
   const member = await response.json() as { memberKey: string; userKey: string };

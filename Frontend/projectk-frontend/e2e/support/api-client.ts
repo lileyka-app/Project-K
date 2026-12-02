@@ -275,7 +275,7 @@ export async function createMemberViaApi(
   const isGroupScope = 'groupKey' in scope;
   const url = isGroupScope
     ? `${e2eApiUrl}/member`
-    : `${e2eApiUrl}/member/kurins/${scope.kurinKey}/members`;
+    : `${e2eApiUrl}/kurin/${scope.kurinKey}/members`;
 
   const multipart = new FormData();
   multipart.append('firstName', member.firstName);
@@ -319,7 +319,7 @@ export async function getMembersByKurin(
   const login = await loginViaApi(request, user);
   expect(login.tokens?.accessToken, `API login for ${user.email} did not return an access token.`).toBeTruthy();
 
-  const response = await request.get(`${e2eApiUrl}/member/kurins/${kurinKey}/members`, {
+  const response = await request.get(`${e2eApiUrl}/kurin/${kurinKey}/members`, {
     headers: {
       Authorization: `Bearer ${login.tokens!.accessToken}`
     }
@@ -337,7 +337,7 @@ export async function getMembersByGroup(
   const login = await loginViaApi(request, user);
   expect(login.tokens?.accessToken, `API login for ${user.email} did not return an access token.`).toBeTruthy();
 
-  const response = await request.get(`${e2eApiUrl}/member/groups/${groupKey}/members`, {
+  const response = await request.get(`${e2eApiUrl}/group/${groupKey}/members`, {
     headers: {
       Authorization: `Bearer ${login.tokens!.accessToken}`
     }
@@ -438,7 +438,7 @@ export async function getFirstSeededGroupMemberKey(
   expect(login.tokens?.accessToken, `API login for ${user.email} did not return an access token.`).toBeTruthy();
 
   const groupKey = await getSeededGroupKey(request, user, groupName);
-  const response = await request.get(`${e2eApiUrl}/member/groups/${groupKey}/members`, {
+  const response = await request.get(`${e2eApiUrl}/group/${groupKey}/members`, {
     headers: {
       Authorization: `Bearer ${login.tokens!.accessToken}`
     }
