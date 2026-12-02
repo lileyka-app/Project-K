@@ -39,6 +39,7 @@ internal static class MemberMapping
         FatherPhone = member.FatherPhone,
         CardExtras = KraiCardFieldRules.ReadExtras(member.CardExtras),
         LatestPlastLevel = LatestLevel(member.PlastLevelHistory, member.LatestPlastLevel),
+        IsPlastunka = member.IsPlastunka,
         PlastLevelHistories = member.PlastLevelHistory.Select(ToDto).ToList(),
         LeadershipHistories = offices.ToList(),
         Warnings = member.MemberWarnings.Select(MemberWarningMapping.ToDto).ToList(),
@@ -74,7 +75,8 @@ internal static class MemberMapping
         ProfileVerifiedByUserKey = member.ProfileVerifiedByUserKey,
         ProfileVerificationNote = member.ProfileVerificationNote,
         ProfilePhotoBlobName = member.ProfilePhotoBlobName,
-        ProfilePhotoUrl = links.For(member.ProfilePhotoBlobName)
+        ProfilePhotoUrl = links.For(member.ProfilePhotoBlobName),
+        IsPlastunka = member.IsPlastunka
     };
 
     /// <summary>
@@ -110,6 +112,7 @@ internal static class MemberMapping
         Address = request.Address,
         School = request.School,
         PlastLevelHistories = request.PlastLevelHistories,
+        IsPlastunka = request.IsPlastunka,
         CardExtras = request.CardExtras,
         ApplyCardFields = request.ApplyCardFields
     }.WithParentsOf(request);

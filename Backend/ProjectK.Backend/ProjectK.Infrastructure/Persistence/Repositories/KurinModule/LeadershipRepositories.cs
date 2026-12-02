@@ -212,7 +212,7 @@ public class LeadershipRepository(AppDbContext context) : ILeadershipRepository
                                  .Join(context.Members,
                                        h => h.MemberKey,
                                        m => m.MemberKey,
-                                       (h, m) => new { m.MemberKey, m.UserKey, m.FirstName, m.MiddleName, m.LastName, m.ProfilePhotoBlobName, h.Role })
+                                       (h, m) => new { m.MemberKey, m.UserKey, m.FirstName, m.MiddleName, m.LastName, m.ProfilePhotoBlobName, m.IsPlastunka, h.Role })
                                  .AsNoTracking()
                                  .ToListAsync(cancellationToken);
 
@@ -224,7 +224,8 @@ public class LeadershipRepository(AppDbContext context) : ILeadershipRepository
                 r.MiddleName,
                 r.LastName,
                 r.ProfilePhotoBlobName,
-                new OfficeModel(type, r.Role)))
+                new OfficeModel(type, r.Role),
+                r.IsPlastunka))
             .ToList();
     }
 
@@ -324,7 +325,7 @@ public class MentorAssignmentRepository(
                              join assigned in Context.Groups on assignment.GroupKey equals assigned.GroupKey
                              join member in Context.Members on assignment.MentorUserKey equals member.UserKey
                              where assignment.RevokedAtUtc == null && assigned.KurinKey == kurinKey
-                             select new { member.MemberKey, member.UserKey, member.FirstName, member.MiddleName, member.LastName, member.ProfilePhotoBlobName })
+                             select new { member.MemberKey, member.UserKey, member.FirstName, member.MiddleName, member.LastName, member.ProfilePhotoBlobName, member.IsPlastunka })
             .Distinct()
             .AsNoTracking()
             .ToListAsync(cancellationToken);
@@ -337,7 +338,8 @@ public class MentorAssignmentRepository(
                 mentor.MiddleName,
                 mentor.LastName,
                 mentor.ProfilePhotoBlobName,
-                null))
+                null,
+                mentor.IsPlastunka))
             .ToList();
     }
 

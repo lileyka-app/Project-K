@@ -126,6 +126,7 @@ public partial class DemoDataSeeder
             }
 
             leader.LatestPlastLevel = PlastLevel.Senior;
+            leader.IsPlastunka = true;
         }
 
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -201,6 +202,8 @@ public partial class DemoDataSeeder
             return;
         }
         var plastunky = new[] { members[1].MemberKey, members[3].MemberKey };
+        members[1].IsPlastunka = true;
+        members[3].IsPlastunka = true;
         foreach (var level in await _dbContext.PlastLevelHistories.Where(h => plastunky.Contains(h.MemberKey)).ToListAsync(cancellationToken))
         {
             level.IsPlastunka = true;

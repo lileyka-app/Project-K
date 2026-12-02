@@ -55,6 +55,12 @@ public class Member : Entity, IParentContactsModel
     /// that awaits confirmation is left out, so this never says more than the Звʼязковий confirmed.
     /// </summary>
     public PlastLevel? LatestPlastLevel { get; set; }
+
+    /// <summary>
+    /// A пластунка rather than a пластун — the one place the card keeps the person's sex. Her ступені,
+    /// roles and standing are named by it, and every <see cref="PlastLevelHistory"/> row follows it.
+    /// </summary>
+    public bool IsPlastunka { get; set; }
     public ICollection<PlastLevelHistory> PlastLevelHistory { get; set; } = new List<PlastLevelHistory>();
     public ICollection<MemberWarning> MemberWarnings { get; set; } = new List<MemberWarning>();
     public ICollection<MemberAward> MemberAwards { get; set; } = new List<MemberAward>();

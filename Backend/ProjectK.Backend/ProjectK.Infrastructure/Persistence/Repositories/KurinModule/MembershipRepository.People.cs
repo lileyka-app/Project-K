@@ -50,6 +50,7 @@ public partial class MembershipRepository
                 ProfileVerifiedAtUtc = x.Person.ProfileVerifiedAtUtc,
                 ProfileVerifiedByUserKey = x.Person.ProfileVerifiedByUserKey,
                 ProfileVerificationNote = x.Person.ProfileVerificationNote,
+                IsPlastunka = x.Person.IsPlastunka,
                 PlastLevels = x.Person.PlastLevelHistory
                     .Where(h => !h.AwaitsConfirmation)
                     .Select(h => new MemberListLevelModel(h.PlastLevelHistoryKey, h.MemberKey, h.PlastLevel, h.DateAchieved, h.IsPlastunka))
@@ -108,7 +109,7 @@ public partial class MembershipRepository
                 .ThenByDescending(candidate => candidate.JoinedAtUtc)
                 .Take(1)
             select new KurinMemberModel(
-                new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+                new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName, m.IsPlastunka),
                 ms.KurinKey,
                 ms.GroupKey))
             .FirstOrDefaultAsync(cancellationToken);
@@ -120,7 +121,7 @@ public partial class MembershipRepository
                 .OrderByDescending(candidate => candidate.JoinedAtUtc)
                 .Take(1)
             select new KurinMemberModel(
-                new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+                new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName, m.IsPlastunka),
                 ms.KurinKey,
                 ms.GroupKey))
             .FirstOrDefaultAsync(cancellationToken);
@@ -132,7 +133,7 @@ public partial class MembershipRepository
                .OrderByDescending(candidate => candidate.JoinedAtUtc)
                .Take(1)
            select new KurinMemberModel(
-               new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+               new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName, m.IsPlastunka),
                ms.KurinKey,
                ms.GroupKey);
 
@@ -142,7 +143,7 @@ public partial class MembershipRepository
         => await (from ms in OpenMemberships.Where(ms => ms.KurinKey == kurinKey)
                   join m in Context.Members on ms.MemberKey equals m.MemberKey
                   select new KurinMemberModel(
-                      new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+                      new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName, m.IsPlastunka),
                       ms.KurinKey,
                       ms.GroupKey))
             .ToListAsync(cancellationToken);
@@ -159,7 +160,7 @@ public partial class MembershipRepository
                           || (ms.GroupKey != null && groupKeys.Contains(ms.GroupKey.Value))
                           || (m.UserKey != null && accountKeys.Contains(m.UserKey.Value))
                       select new KurinMemberModel(
-                          new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName),
+                          new MemberSummaryModel(m.MemberKey, m.UserKey, m.FirstName, m.LastName, m.Email, m.ProfilePhotoBlobName, m.IsPlastunka),
                           ms.KurinKey,
                           ms.GroupKey))
             .ToListAsync(cancellationToken);
@@ -181,6 +182,7 @@ public partial class MembershipRepository
                 m.MiddleName,
                 m.LastName,
                 m.ProfilePhotoBlobName,
+                m.IsPlastunka,
                 // Read as its two halves: the enums are stored as numbers, so the office is put
                 // together after the query.
                 Office = (from history in Context.Offices
@@ -204,7 +206,8 @@ public partial class MembershipRepository
                 row.MiddleName,
                 row.LastName,
                 row.ProfilePhotoBlobName,
-                row.Office is null ? null : new OfficeModel(row.Office.Type, row.Office.Role)))
+                row.Office is null ? null : new OfficeModel(row.Office.Type, row.Office.Role),
+                row.IsPlastunka))
             .ToList();
     }
 }

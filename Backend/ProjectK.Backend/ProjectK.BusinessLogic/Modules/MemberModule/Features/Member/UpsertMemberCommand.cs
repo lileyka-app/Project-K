@@ -33,6 +33,9 @@ public sealed class UpsertMemberCommand : IRequest<ServiceResult<MemberDto>>, IP
     public string? FatherPhone { get; set; }
     public ICollection<PlastLevelHistoryDto> PlastLevelHistories { get; set; } = [];
 
+    /// <inheritdoc cref="UpsertMemberProfileCommand.IsPlastunka"/>
+    public bool? IsPlastunka { get; set; }
+
     /// <inheritdoc cref="UpsertMemberProfileCommand.CardExtras"/>
     public IDictionary<string, string>? CardExtras { get; set; }
 

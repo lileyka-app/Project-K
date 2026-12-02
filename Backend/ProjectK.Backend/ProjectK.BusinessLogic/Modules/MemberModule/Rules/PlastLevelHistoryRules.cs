@@ -2,6 +2,7 @@ using ProjectK.Common.Dtos.MemberModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Rules.Shared;
+using MemberEntity = ProjectK.Common.Entities.MemberModule.Member;
 
 namespace ProjectK.BusinessLogic.Modules.MemberModule.Rules;
 
@@ -108,6 +109,22 @@ internal static class PlastLevelHistoryRules
                     existingHistory.IsPlastunka = dto.IsPlastunka;
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Settles whether the person is a пластунка and makes every ступінь row say the same, so each row's
+    /// catalogue id matches the card. A write that does not say keeps what the rows say, or the stored
+    /// flag when there are no rows.
+    /// </summary>
+    public static void ApplySex(MemberEntity member, bool? sent)
+    {
+        member.IsPlastunka = sent ?? (member.PlastLevelHistory.Count > 0
+            ? member.PlastLevelHistory.Any(row => row.IsPlastunka)
+            : member.IsPlastunka);
+        foreach (var row in member.PlastLevelHistory)
+        {
+            row.IsPlastunka = member.IsPlastunka;
         }
     }
 

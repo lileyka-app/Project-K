@@ -151,7 +151,8 @@ public class MemberRepository(AppDbContext context) : BaseEntityRepository<Membe
             m.FirstName,
             m.LastName,
             m.Email,
-            m.ProfilePhotoBlobName));
+            m.ProfilePhotoBlobName,
+            m.IsPlastunka));
 
     public Task<MemberSummaryModel?> GetSummaryByKeyAsync(Guid memberKey, CancellationToken cancellationToken = default)
         => SummariesOf(Context.Members.Where(m => m.MemberKey == memberKey))

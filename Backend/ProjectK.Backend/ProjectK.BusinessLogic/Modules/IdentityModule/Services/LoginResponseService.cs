@@ -42,6 +42,7 @@ internal sealed class LoginResponseService(
         {
             UserKey = user.Id,
             MemberKey = member?.MemberKey,
+            IsPlastunka = member?.IsPlastunka ?? false,
             Email = user.Email!,
             IsAdmin = snapshot.IsAdmin,
             Permissions = snapshot.Permissions,

@@ -45,6 +45,9 @@ public class UpsertMemberRequest : IParentContactsModel
     public string? FatherPhone { get; set; }
     public ICollection<PlastLevelHistoryDto> PlastLevelHistories { get; set; } = [];
 
+    /// <summary>A пластунка rather than a пластун. Left out by older clients: the sent ступені then say it.</summary>
+    public bool? IsPlastunka { get; set; }
+
     /// <summary>Values of the край's own card fields, by key, sent as <c>cardExtras[key]</c>.</summary>
     public Dictionary<string, string>? CardExtras { get; set; }
     public ICollection<Office> LeadershipHistories { get; set; } = [];
