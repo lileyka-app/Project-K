@@ -80,7 +80,7 @@ internal sealed class ExportRegistryQueryHandler(
                 // for a виховник is usually nowhere. What is wanted is where they are закріплені,
                 // and that column is forced in whether or not the screen had it turned on.
                 Members("Впорядники", Staffwise(chosen), staff, tagNames),
-                Tally(kurin.Branch, youth)
+                Tally(kurin.Branch, people.Where(member => PlastLevelRules.CountsAsYouth(member.IsStaff, member.LatestPlastLevel)).ToList())
             };
 
         var content = spreadsheet.Write(sheets);
@@ -118,8 +118,8 @@ internal sealed class ExportRegistryQueryHandler(
     /// <summary>
     /// How many people stand at each ступінь of the kurin's branch. Counted by the ступінь they have reached — one
     /// person, one row — so the column sums to the юнацтво of the kurin and can be read against
-    /// the roster above it. Впорядники are left out: they are counted as кадра, not as юнацтво;
-    /// a senior kurin has none and counts all its члени.
+    /// the roster above it. A впорядник counts only while holding a youth ступінь
+    /// (<see cref="PlastLevelRules.CountsAsYouth"/>); a senior kurin has none and counts all its члени.
     /// </summary>
     private static SheetTableModel Tally(Ulad branch, IReadOnlyList<MemberDto> youth)
     {

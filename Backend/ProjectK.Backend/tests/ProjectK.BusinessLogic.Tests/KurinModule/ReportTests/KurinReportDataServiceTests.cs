@@ -349,20 +349,22 @@ public sealed class KurinReportDataServiceTests
     }
 
     [Fact]
-    public async Task Tally_ShouldCountYouthByLevel_AndLeaveStaffOut()
+    public async Task Tally_ShouldCountStaffWithAYouthLevel_AndLeaveSeniorStaffOut()
     {
         Person("Один", _alphaKey, PlastLevel.Uchasnyk);
         Person("Два", _alphaKey, PlastLevel.Uchasnyk);
         Person("Три", _alphaKey, PlastLevel.Skob);
-        var mentor = Person("Виховна", level: PlastLevel.Uchasnyk, withAccount: true);
-        GiveOffice(mentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
+        var youngMentor = Person("Виховна", level: PlastLevel.Uchasnyk, withAccount: true);
+        GiveOffice(youngMentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
+        var seniorMentor = Person("Старший", level: PlastLevel.Starshoplastun, withAccount: true);
+        GiveOffice(seniorMentor, LeadershipType.KV, OfficeRole.Vykhovnyk);
 
         var report = await Build();
         var counts = report!.LevelTally.ToDictionary(row => row.Label, row => row.Count);
 
-        counts["пл. уч."].Should().Be(2, "the виховник is кадра, not юнацтво");
+        counts["пл. уч."].Should().Be(3, "a виховниця who is still a учасниця counts as юнацтво");
         counts["пл. скоб / вірл."].Should().Be(1);
-        counts["Разом"].Should().Be(3);
+        counts["Разом"].Should().Be(4, "a старший пластун on the staff is кадра, not юнацтво");
     }
 
     [Fact]

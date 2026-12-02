@@ -138,7 +138,9 @@ internal sealed class KurinReportDataService
             reportGroups,
             staff,
             youth,
-            KurinReportRosterRules.LevelTally(kurin.Branch, youth),
+            KurinReportRosterRules.LevelTally(
+                kurin.Branch,
+                reportMembers.Where(member => PlastLevelRules.CountsAsYouth(staffKeys.Contains(member.MemberKey), member.LatestPlastLevel)).ToArray()),
             reportMembers,
             tags.Shown);
     }

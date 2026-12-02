@@ -108,6 +108,14 @@ public static class PlastLevelRules
         _ => Ulad.UPYu
     };
 
+    /// <summary>
+    /// Whether a УПЮ kurin counts this person among its юнацтво by ступінь: everyone outside its кадра, and
+    /// anyone in it who still holds a youth ступінь. Пласт counts a юначка who leads a гурток as юнацтво,
+    /// wherever the registry lists her; a впорядник without a ступінь or above УПЮ stays out.
+    /// </summary>
+    public static bool CountsAsYouth(bool isStaff, PlastLevel? latest)
+        => !isStaff || (latest is { } level && BranchOf(level) == Ulad.UPYu);
+
     /// <summary>The highest ступінь by its place on the ladder, not by its number; null when there is none.</summary>
     public static PlastLevel? Highest(IEnumerable<PlastLevel> levels)
     {
