@@ -8,6 +8,7 @@ using ProjectK.Common.Dtos.IdentityModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.IdentityModule;
+using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
@@ -30,6 +31,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
     private readonly KraiOptions _krai;
     private readonly IBackendCacheService _cache;
     private readonly ILogger<ApproveWaitlistEntryCommandHandler> _logger;
+    private readonly IDomainEventPublisher _events;
 
     public ApproveWaitlistEntryCommandHandler(
         IUnitOfWork unitOfWork,
@@ -39,9 +41,11 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
         IOptions<KurinNumberOptions> numbers,
         IOptions<KraiOptions> krai,
         IBackendCacheService cache,
-        ILogger<ApproveWaitlistEntryCommandHandler> logger)
+        ILogger<ApproveWaitlistEntryCommandHandler> logger,
+        IDomainEventPublisher events)
     {
         _logger = logger;
+        _events = events;
         _numbers = numbers.Value;
         _krai = krai.Value;
         _cache = cache;
@@ -128,6 +132,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
                 : new Kurin(kurinNumber);
             kurin.KraiCode = kraiCode;
             _unitOfWork.Kurins.Create(kurin, cancellationToken);
+            await _events.PublishAsync(new KurinCreated(kurin.KurinKey), cancellationToken);
 
             // The entry remembers which kurin it opened, so activation can seat the founder in it.
             // It used to be written on the account, which then looked like the place it belonged.

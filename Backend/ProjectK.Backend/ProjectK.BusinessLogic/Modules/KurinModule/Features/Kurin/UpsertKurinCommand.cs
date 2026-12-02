@@ -6,6 +6,7 @@ using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.KurinModule;
+using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
@@ -65,11 +66,12 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
     private readonly KraiOptions _krai;
     private readonly IJournalModule _audit;
     private readonly IMembershipService _memberships;
+    private readonly IDomainEventPublisher _events;
 
     /// <summary>What the kurin's journal calls these settings.</summary>
     public const string Label = "Дані куреня";
 
-    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IJournalModule audit, IMembershipService memberships)
+    public UpsertKurinCommandHandler(IUnitOfWork unitOfWork, IBlobReadLinkService links, IBackendCacheService cache, IOptions<KurinNumberOptions> numbers, IOptions<KraiOptions> krai, IJournalModule audit, IMembershipService memberships, IDomainEventPublisher events)
     {
         _unitOfWork = unitOfWork;
         _links = links;
@@ -78,6 +80,7 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
         _krai = krai.Value;
         _audit = audit;
         _memberships = memberships;
+        _events = events;
     }
     public async Task<ServiceResult<KurinDto>> Handle(UpsertKurinCommand request, CancellationToken cancellationToken)
     {
@@ -113,6 +116,7 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
             // Create new Kurin
             existing = new(request.Number) { KraiCode = kraiCode };
             _unitOfWork.Kurins.Create(existing, cancellationToken);
+            await _events.PublishAsync(new KurinCreated(existing.KurinKey), cancellationToken);
             isCreated = true;
         }
         else

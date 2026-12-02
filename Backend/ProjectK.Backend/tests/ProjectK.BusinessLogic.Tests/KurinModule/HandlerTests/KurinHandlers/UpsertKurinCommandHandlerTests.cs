@@ -7,6 +7,7 @@ using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Enums.JournalModule;
+using ProjectK.Common.Events.KurinModule;
 using ProjectK.Common.Options.KraiModule;
 using ProjectK.Common.Options.KurinModule;
 using ProjectK.Common.Rules.JournalModule;
@@ -38,7 +39,7 @@ public class UpsertKurinHandlerTests
         _unitOfWorkMock.Setup(uow => uow.Kurins).Returns(_kurinRepositoryMock.Object);
         _unitOfWorkMock.Setup(uow => uow.Krais).Returns(_kraiRepositoryMock.Object);
 
-        _handler = new UpsertKurinCommandHandler(_unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions()), Options.Create(new KraiOptions()), _journal.Audit, Mock.Of<IMembershipService>());
+        _handler = new UpsertKurinCommandHandler(_unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions()), Options.Create(new KraiOptions()), _journal.Audit, Mock.Of<IMembershipService>(), Mock.Of<IDomainEventPublisher>());
     }
 
     [Fact]
@@ -270,7 +271,7 @@ public class UpsertKurinHandlerTests
     public async Task Handle_WhenTheRangeIsRaised_ShouldAcceptTheHigherNumber()
     {
         var handler = new UpsertKurinCommandHandler(
-            _unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions { MaxNumber = 350 }), Options.Create(new KraiOptions()), _journal.Audit, Mock.Of<IMembershipService>());
+            _unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions { MaxNumber = 350 }), Options.Create(new KraiOptions()), _journal.Audit, Mock.Of<IMembershipService>(), Mock.Of<IDomainEventPublisher>());
         _unitOfWorkMock.Setup(u => u.SaveChangesAsync(default)).ReturnsAsync(1);
 
         var result = await handler.Handle(new UpsertKurinCommand(300), default);
@@ -409,13 +410,29 @@ public class UpsertKurinHandlerTests
             .Callback<Kurin, CancellationToken>((k, _) => savedKurin = k);
         _unitOfWorkMock.Setup(u => u.SaveChangesAsync(default)).ReturnsAsync(1);
         var handler = new UpsertKurinCommandHandler(
-            _unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions()), Options.Create(new KraiOptions { Default = "cz" }), _journal.Audit, Mock.Of<IMembershipService>());
+            _unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions()), Options.Create(new KraiOptions { Default = "cz" }), _journal.Audit, Mock.Of<IMembershipService>(), Mock.Of<IDomainEventPublisher>());
 
         var result = await handler.Handle(new UpsertKurinCommand(12), default);
 
         result.Type.Should().Be(ResultType.Created);
         savedKurin.KraiCode.Should().Be("cz");
         result.Data!.KraiCode.Should().Be("cz");
+    }
+
+    [Fact]
+    public async Task Handle_WhenCreating_ShouldAnnounceTheNewKurin()
+    {
+        Kurin savedKurin = null!;
+        _kurinRepositoryMock.Setup(r => r.Create(It.IsAny<Kurin>(), default))
+            .Callback<Kurin, CancellationToken>((k, _) => savedKurin = k);
+        _unitOfWorkMock.Setup(u => u.SaveChangesAsync(default)).ReturnsAsync(1);
+        var events = new Mock<IDomainEventPublisher>();
+        var handler = new UpsertKurinCommandHandler(
+            _unitOfWorkMock.Object, _links, _cacheMock.Object, Options.Create(new KurinNumberOptions()), Options.Create(new KraiOptions()), _journal.Audit, Mock.Of<IMembershipService>(), events.Object);
+
+        await handler.Handle(new UpsertKurinCommand(12), default);
+
+        events.Verify(e => e.PublishAsync(It.Is<KurinCreated>(created => created.KurinKey == savedKurin.KurinKey), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
