@@ -215,4 +215,19 @@ it('показує, як курінь платить, і змінює це од�
     expect(text()).not.toContain('Ставки куреня');
     expect(text()).not.toContain('Отримано');
   });
+
+  it('без ставок веде до них того, хто їх задає', () => {
+    create({ ...data, rates: [] });
+
+    expect(text()).toContain('Ставок ще немає');
+    expect(text()).toContain('Задати ставки куреня');
+    expect(text()).not.toContain('Ставки куреня ');
+  });
+
+  it('без ставок і без права їх задавати — лише стан, без кнопки', () => {
+    create({ ...data, rates: [], viewer: { canKeep: false, canVerify: false, canSetRates: false } });
+
+    expect(text()).toContain('Ставок ще немає');
+    expect(text()).not.toContain('Задати ставки куреня');
+  });
 });
