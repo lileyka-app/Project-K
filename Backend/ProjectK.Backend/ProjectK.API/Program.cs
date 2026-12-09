@@ -113,7 +113,9 @@ public static class Program
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials()
-                        .WithExposedHeaders(AccessStaleHeaderMiddleware.HeaderName);
+                        .WithExposedHeaders(AccessStaleHeaderMiddleware.HeaderName)
+                        // Without it a browser asks again every few seconds: one OPTIONS for almost every call.
+                        .SetPreflightMaxAge(TimeSpan.FromHours(2));
                 }
             });
         });
