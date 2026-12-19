@@ -216,6 +216,7 @@ public class SensitiveChangeRefreshTokenInvalidationTests
         // Assert
         Assert.Equal(ResultType.Success, result.Type);
         Assert.True(result.Data?.Enabled);
+        Assert.NotNull(result.Data);
         Assert.Equal(new[] { "code-1", "code-2" }, result.Data.RecoveryCodes);
         AssertEverySessionRevoked(user, Times.Once());
         _userManagerMock.Verify(x => x.UpdateAsync(user), Times.Once);

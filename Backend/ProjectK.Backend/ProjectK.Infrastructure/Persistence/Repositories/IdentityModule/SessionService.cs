@@ -5,7 +5,7 @@ namespace ProjectK.Infrastructure.Persistence.Repositories.IdentityModule;
 
 /// <inheritdoc />
 public sealed class SessionService(
-    AppDbContext context,
+    AppDbContext appDbContext,
     DbContextOptions<AppDbContext> options,
     TimeProvider timeProvider)
     : ISessionService
@@ -41,7 +41,7 @@ public sealed class SessionService(
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
-        return context.Sessions
+        return appDbContext.Sessions
             .FirstOrDefaultAsync(
                 session => session.Token == token
                     && session.RevokedAtUtc == null
@@ -55,7 +55,7 @@ public sealed class SessionService(
 
         // One statement, so the "still active?" test and the write cannot be separated: whoever the
         // database counts as having updated the row is the one that spent the token.
-        var revoked = await context.Sessions
+        var revoked = await appDbContext.Sessions
             .Where(session => session.Token == token && session.RevokedAtUtc == null)
             .ExecuteUpdateAsync(
                 session => session.SetProperty(row => row.RevokedAtUtc, now),
@@ -68,7 +68,7 @@ public sealed class SessionService(
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
-        await context.Sessions
+        await appDbContext.Sessions
             .Where(session => session.UserId == userId && session.RevokedAtUtc == null)
             .ExecuteUpdateAsync(
                 session => session.SetProperty(row => row.RevokedAtUtc, now),

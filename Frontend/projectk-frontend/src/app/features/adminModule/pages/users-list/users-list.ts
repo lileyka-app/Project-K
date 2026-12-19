@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { UserService } from '../../services/user-service/user.service';
 import { SystemUserRole, UserDto } from '../../models/user.dto';
 import { TableModule } from '@openng/optimus-ui/table';
@@ -23,11 +23,11 @@ import { catchError, of } from 'rxjs';
   imports: [TableModule, InputTextModule, IconFieldModule, InputIconModule, FormsModule, SelectModule, ButtonModule, ConfirmDialogModule, TagModule, EmptyStateComponent],
   providers: [ConfirmationService],
   templateUrl: './users-list.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './users-list.css'
 })
 export class UsersListComponent implements OnInit {
-  users: UserRow[] = [];
+  readonly users = signal<UserRow[]>([]);
   clonedUsers: Record<string, UserRow> = {};
   expandedRows: Record<string, boolean> = {};
   private readonly userService = inject(UserService);
@@ -35,7 +35,7 @@ export class UsersListComponent implements OnInit {
   private readonly confirmationService = inject(ConfirmationService);
   private readonly kurinService = inject(KurinService);
   /** Краї by code, to name one where two kurins' headings would read the same. */
-  private kraiNames = new Map<string, string>();
+  private readonly kraiNames = signal<Map<string, string>>(new Map<string, string>());
 
   // System-level roles only. Kurin offices are managed on the Leadership screen.
   // Posted by name, so the backend enum's order is not part of the contract.
@@ -47,16 +47,16 @@ export class UsersListComponent implements OnInit {
   ngOnInit() {
     this.loadUsers();
     this.kurinService.getKrais().pipe(catchError(() => of([]))).subscribe(krais => {
-      this.kraiNames = new Map(krais.map(krai => [krai.code, krai.name]));
-      this.users = usersByKurin(this.users, this.kraiNames);
+      this.kraiNames.set(new Map(krais.map(krai => [krai.code, krai.name])));
+      this.users.set(usersByKurin(this.users(), this.kraiNames()));
     });
   }
 
   loadUsers() {
     this.userService.getAllUsers().subscribe({
       next: (users) => {
-        this.users = usersByKurin(users, this.kraiNames);
-        this.users.forEach(user => this.expandedRows[user.group] = false);
+        this.users.set(usersByKurin(users, this.kraiNames()));
+        this.users().forEach(user => this.expandedRows[user.group] = false);
       },
       error: () => this.messageService.add({ severity: 'error', summary: 'Помилка', detail: 'Не вдалося завантажити користувачів' })
     });
@@ -76,7 +76,7 @@ export class UsersListComponent implements OnInit {
       accept: () => {
         this.userService.deleteUser(user.userId).subscribe({
           next: () => {
-            this.users = this.users.filter(u => u.userId !== user.userId);
+            this.users.set(this.users().filter(u => u.userId !== user.userId));
             this.messageService.add({ severity: 'success', summary: 'Готово', detail: 'Користувача видалено' });
           },
           error: (err) => {
@@ -144,8 +144,7 @@ export class UsersListComponent implements OnInit {
     
     if (newRoleValue === undefined) {
       this.messageService.add({ severity: 'error', summary: 'Помилка', detail: 'Обрано некоректну роль.' });
-      this.users[this.users.findIndex(u => u.userId === user.userId)] = this.clonedUsers[user.userId];
-      delete this.clonedUsers[user.userId];
+      this.restoreRow(user);
       return;
     }
 
@@ -156,14 +155,18 @@ export class UsersListComponent implements OnInit {
       },
       error: (err) => {
         this.messageService.add({ severity: 'error', summary: 'Помилка', detail: err.error?.message || 'Не вдалося оновити роль' });
-        this.users[this.users.findIndex(u => u.userId === user.userId)] = this.clonedUsers[user.userId];
-        delete this.clonedUsers[user.userId];
+        this.restoreRow(user);
       }
     });
   }
 
-  onRowEditCancel(user: UserRow, index: number) {
-    this.users[index] = this.clonedUsers[user.userId];
+  onRowEditCancel(user: UserRow) {
+    this.restoreRow(user);
+  }
+
+  private restoreRow(user: UserRow): void {
+    const saved = this.clonedUsers[user.userId];
+    this.users.update(users => users.map(row => row.userId === user.userId ? saved : row));
     delete this.clonedUsers[user.userId];
   }
 }

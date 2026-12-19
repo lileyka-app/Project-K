@@ -120,6 +120,10 @@ public sealed record ScoreMemberRowDto
     public required Guid MembershipKey { get; init; }
     public required Guid MemberKey { get; init; }
     public required string FullName { get; init; }
+
+    /// <summary>A пластунка: her standing reads «переведена», «вибула».</summary>
+    public bool IsPlastunka { get; init; }
+
     /// <summary><c>Current</c> in the гурток, <c>Moved</c> to another, or <c>Left</c> the kurin.</summary>
     public required string Standing { get; init; }
     public required int Total { get; init; }

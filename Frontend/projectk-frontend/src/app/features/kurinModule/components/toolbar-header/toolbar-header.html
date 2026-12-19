@@ -30,6 +30,6 @@
         </ng-template>
     </p-toolbar>
 
-    <app-sidebar-menu [visible]="sidebarVisible" [state$]="state$" (visibleChange)="sidebarVisible = $event" />
+    <app-sidebar-menu [visible]="sidebarVisible()" [state$]="state$" (visibleChange)="sidebarVisible.set($event)" />
     }
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.Extensions.Configuration;
 using ProjectK.Infrastructure.Integrations.Jwt;
@@ -21,7 +22,7 @@ public class JwtServiceTests
         };
         if (trustDays is { } days)
         {
-            settings["Security:MfaTrustDays"] = days.ToString();
+            settings["Security:MfaTrustDays"] = days.ToString(CultureInfo.InvariantCulture);
         }
 
         return new JwtService(new ConfigurationBuilder().AddInMemoryCollection(settings).Build(), TimeProvider.System);
@@ -56,7 +57,7 @@ public class JwtServiceTests
         var token = service.GenerateAccessToken(Guid.NewGuid().ToString(), "a@b.c", ["Member"], null, false);
 
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(token);
-        Assert.Equal(mintedAt.ToUnixTimeSeconds().ToString(), jwt.Claims.Single(c => c.Type == "iat").Value);
+        Assert.Equal(mintedAt.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture), jwt.Claims.Single(c => c.Type == "iat").Value);
         // Read as a NumericDate, so it went out as a number and not as a string.
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(mintedAt.ToUnixTimeSeconds()).UtcDateTime, jwt.IssuedAt);
     }
@@ -76,7 +77,7 @@ public class JwtServiceTests
         var trust = service.ReadMfaTrust(grant.Token);
 
         Assert.NotNull(trust);
-        Assert.Equal(userId, trust!.UserId);
+        Assert.Equal(userId, trust.UserId);
         Assert.Equal("stamp-1", trust.SecurityStamp);
     }
 

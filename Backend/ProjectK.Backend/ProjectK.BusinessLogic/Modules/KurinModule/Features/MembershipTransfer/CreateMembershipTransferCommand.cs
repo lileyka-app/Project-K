@@ -147,7 +147,7 @@ internal sealed class CreateMembershipTransferCommandHandler(
             CreatedByUserKey = currentUser.UserId,
             ExpiresAtUtc = now + RequestEntity.Lifetime
         };
-        unitOfWork.MembershipTransfers.Create(created);
+        unitOfWork.MembershipTransfers.Create(created, cancellationToken);
 
         await events.PublishAsync(
             new MembershipTransferOpened(

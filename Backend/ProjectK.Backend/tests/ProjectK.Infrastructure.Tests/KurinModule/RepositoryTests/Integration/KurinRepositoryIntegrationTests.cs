@@ -4,7 +4,7 @@ namespace ProjectK.BusinessLogic.Tests.KurinModule.RepositoryTests.Integration;
 
 public class KurinRepositoryIntegrationTests
 {
-    private AppDbContext CreateInMemoryDbContext()
+    private static AppDbContext CreateInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>().AddAppDbContextInterceptors()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -30,7 +30,7 @@ public class KurinRepositoryIntegrationTests
             // Assert
             var fetched = await unitOfWork.Kurins.GetByKeyAsync(kurinKey);
             Assert.NotNull(fetched);
-            Assert.Equal(10, fetched!.Number);
+            Assert.Equal(10, fetched.Number);
             Assert.Equal(kurinKey, fetched.KurinKey);
         }
     }
@@ -56,7 +56,7 @@ public class KurinRepositoryIntegrationTests
             // Assert
             var updated = await unitOfWork.Kurins.GetByKeyAsync(kurinKey);
             Assert.NotNull(updated);
-            Assert.Equal(20, updated!.Number);
+            Assert.Equal(20, updated.Number);
         }
     }
 
@@ -97,7 +97,7 @@ public class KurinRepositoryIntegrationTests
             var fetched = await unitOfWork.Kurins.GetByNumberAsync("ua", 15);
             // Assert
             Assert.NotNull(fetched);
-            Assert.Equal(15, fetched!.Number);
+            Assert.Equal(15, fetched.Number);
         }
     }
 
@@ -135,7 +135,7 @@ public class KurinRepositoryIntegrationTests
 
         context.ChangeTracker.Clear();
         var read = await unitOfWork.Kurins.GetByKeyAsync(order.KurinKey);
-        Assert.Equal([new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20)], read!.Numbering);
+        Assert.Equal([new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20)], read!.Numbering());
     }
 
     [Fact]

@@ -1,9 +1,9 @@
 <main class="login-page">
   <section class="login-panel" aria-labelledby="login-title">
     <div class="login-heading">
-      <h1 id="login-title">{{ showOtpInput ? 'Підтвердження входу' : (addingAccount ? 'Додати акаунт' : 'Вхід') }}</h1>
+      <h1 id="login-title">{{ showOtpInput() ? 'Підтвердження входу' : (addingAccount ? 'Додати акаунт' : 'Вхід') }}</h1>
       <p>
-        @if (showOtpInput) {
+        @if (showOtpInput()) {
           Введи код із застосунку автентифікації.
         } @else if (addingAccount) {
           Увійди в інший обліковий запис. Поточний лишиться в перемикачі акаунтів.
@@ -14,7 +14,7 @@
     </div>
 
     <form (ngSubmit)="onSubmit()" class="login-form">
-      @if (!showOtpInput) {
+      @if (!showOtpInput()) {
         <p-floatlabel variant="on" class="field">
           <input
             pInputText
@@ -42,13 +42,13 @@
           <label for="password">Пароль</label>
         </p-floatlabel>
       } @else {
-        @if (!useRecoveryCode) {
+        @if (!useRecoveryCode()) {
           <div class="otp-field">
             <label for="otp">Код підтвердження</label>
             <p-inputotp
               inputId="otp"
               name="otp"
-              [ngModel]="otpValue"
+              [ngModel]="otpValue()"
               (ngModelChange)="onOtpChange($event)"
               [length]="6"
               [integerOnly]="true"
@@ -58,12 +58,12 @@
           </div>
         }
 
-        @if (useRecoveryCode) {
+        @if (useRecoveryCode()) {
           <p-floatlabel variant="on" class="field">
             <input
               pInputText
               id="recoveryCode"
-              [ngModel]="otpValue"
+              [ngModel]="otpValue()"
               (ngModelChange)="onRecoveryCodeChange($event)"
               name="recoveryCode"
               autocomplete="one-time-code"
@@ -76,16 +76,16 @@
 
       <div class="login-actions">
         <p-button
-          [label]="showOtpInput ? 'Підтвердити і увійти' : 'Увійти'"
-          [loading]="loading"
+          [label]="showOtpInput() ? 'Підтвердити і увійти' : 'Увійти'"
+          [loading]="loading()"
           [disabled]="!canSubmit"
           type="submit"
           styleClass="w-full"
         />
 
-        @if (showOtpInput) {
+        @if (showOtpInput()) {
           <p-button
-            [label]="useRecoveryCode ? 'Ввести код із застосунку' : 'Ввести резервний код'"
+            [label]="useRecoveryCode() ? 'Ввести код із застосунку' : 'Ввести резервний код'"
             type="button"
             variant="text"
             (onClick)="toggleRecoveryCode()"
@@ -112,7 +112,7 @@
       </div>
     </form>
 
-    @if (!showOtpInput && isDemo && !addingAccount) {
+    @if (!showOtpInput() && isDemo && !addingAccount) {
       <section class="demo-entry" aria-labelledby="demo-title">
         <h2 id="demo-title">Демо-курінь</h2>
         <p>
@@ -120,14 +120,14 @@
           повертаються до початкового стану.
         </p>
         <div class="demo-entry__seats">
-          <p-button label="Звʼязковий" icon="pi pi-flag" [outlined]="true" [loading]="demoLoading === 'Zvyazkovyi'" [disabled]="!!demoLoading" (onClick)="enterDemo('Zvyazkovyi')" />
-          <p-button label="Впорядник" icon="pi pi-users" [outlined]="true" [loading]="demoLoading === 'Vykhovnyk'" [disabled]="!!demoLoading" (onClick)="enterDemo('Vykhovnyk')" />
-          <p-button label="Юнак" icon="pi pi-user" [outlined]="true" [loading]="demoLoading === 'Youth'" [disabled]="!!demoLoading" (onClick)="enterDemo('Youth')" />
+          <p-button label="Звʼязковий" icon="pi pi-flag" [outlined]="true" [loading]="demoLoading() === 'Zvyazkovyi'" [disabled]="!!demoLoading()" (onClick)="enterDemo('Zvyazkovyi')" />
+          <p-button label="Впорядник" icon="pi pi-users" [outlined]="true" [loading]="demoLoading() === 'Vykhovnyk'" [disabled]="!!demoLoading()" (onClick)="enterDemo('Vykhovnyk')" />
+          <p-button label="Юнак" icon="pi pi-user" [outlined]="true" [loading]="demoLoading() === 'Youth'" [disabled]="!!demoLoading()" (onClick)="enterDemo('Youth')" />
         </div>
       </section>
     }
 
-    @if (!showOtpInput && !addingAccount) {
+    @if (!showOtpInput() && !addingAccount) {
       <p class="join-link">
         <a routerLink="/forgot-password">Забув пароль?</a>
       </p>

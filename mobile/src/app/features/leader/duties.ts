@@ -62,7 +62,7 @@ export function dutyRows(duties: MyDutyDto[], today: Date, namesKurin: boolean):
       link,
       queryParams: link ? queryOf(duty) : null,
       canSayNotHeld:
-        duty.kind === 'EventWithoutAttendance' && duty.kurin.isCurrent && !!duty.agendaItemKey && !!duty.occurrenceStartUtc,
+        duty.kind === 'EventWithoutAttendance' && !!duty.canSayNotHeld && duty.kurin.isCurrent && !!duty.agendaItemKey && !!duty.occurrenceStartUtc,
       canHide: !!duty.key,
     };
   });

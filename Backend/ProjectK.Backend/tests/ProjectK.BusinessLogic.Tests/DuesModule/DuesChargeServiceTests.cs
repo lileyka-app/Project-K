@@ -105,7 +105,7 @@ public class DuesChargeServiceTests
     public async Task UpyuKurin_DoesNotChargeSomeoneOutsideAGroup()
     {
         RateFrom(new DuesQuarterModel(2026, 1));
-        Member(null, new DateTime(2025, 1, 1));
+        Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
 
         await Charges().ChargeKurinAsync(Kurin);
 
@@ -116,8 +116,8 @@ public class DuesChargeServiceTests
     public async Task SeniorKurin_ChargesEveryMemberInTheKurinsOwnBox_ProvidToo()
     {
         RateFrom(new DuesQuarterModel(2026, 1));
-        var member = Member(null, new DateTime(2025, 1, 1));
-        var provid = Member(null, new DateTime(2025, 1, 1), MembershipKind.Staff);
+        var member = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var provid = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc), MembershipKind.Staff);
         Senior();
 
         await Charges().ChargeKurinAsync(Kurin);
@@ -137,8 +137,8 @@ public class DuesChargeServiceTests
         _rates.Add(new KurinDuesRate { KurinKey = Kurin, TagKey = usp, FromQuarter = new DuesQuarterModel(2026, 1).Index, KurinShare = 300 });
         // The УПС rate is higher, but only from the second quarter.
         _rates.Add(new KurinDuesRate { KurinKey = Kurin, TagKey = ups, FromQuarter = new DuesQuarterModel(2026, 2).Index, KurinShare = 450 });
-        var both = Member(null, new DateTime(2025, 1, 1));
-        var untagged = Member(null, new DateTime(2025, 1, 1));
+        var both = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        var untagged = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         Senior((both.MemberKey, [usp, ups]), (untagged.MemberKey, [other]));
 
         await Charges().ChargeKurinAsync(Kurin);
@@ -151,7 +151,7 @@ public class DuesChargeServiceTests
     [Fact]
     public async Task WithoutAKurinRate_NothingIsCharged()
     {
-        Member(GroupA, new DateTime(2025, 1, 1));
+        Member(GroupA, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
 
         await Charges().ChargeKurinAsync(Kurin);
 
@@ -162,7 +162,7 @@ public class DuesChargeServiceTests
     public async Task Youth_IsChargedFromTheFirstRateUpToTheCurrentQuarter()
     {
         RateFrom(new DuesQuarterModel(2025, 4));
-        var youth = Member(GroupA, new DateTime(2024, 3, 1));
+        var youth = Member(GroupA, new DateTime(2024, 3, 1, 0, 0, 0, DateTimeKind.Utc));
 
         await Charges().ChargeKurinAsync(Kurin);
 
@@ -174,7 +174,7 @@ public class DuesChargeServiceTests
     public async Task Youth_IsChargedFromTheQuarterTheyJoined()
     {
         RateFrom(new DuesQuarterModel(2025, 1));
-        var youth = Member(GroupA, new DateTime(2026, 2, 20));
+        var youth = Member(GroupA, new DateTime(2026, 2, 20, 0, 0, 0, DateTimeKind.Utc));
 
         await Charges().ChargeKurinAsync(Kurin);
 
@@ -200,7 +200,7 @@ public class DuesChargeServiceTests
         _time = new FixedTimeProvider(new DateTimeOffset(2026, 6, 30, 22, 30, 0, TimeSpan.Zero));
         _zone = "America/Toronto";
         RateFrom(new DuesQuarterModel(2026, 1));
-        var youth = Member(GroupA, new DateTime(2026, 5, 1));
+        var youth = Member(GroupA, new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc));
 
         await Charges().ChargeKurinAsync(Kurin);
 
@@ -211,8 +211,8 @@ public class DuesChargeServiceTests
     public async Task StaffAndPeopleOutsideAGroup_AreNotCharged()
     {
         RateFrom(new DuesQuarterModel(2026, 1));
-        Member(null, new DateTime(2025, 1, 1));
-        Member(GroupA, new DateTime(2025, 1, 1), MembershipKind.Staff);
+        Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        Member(GroupA, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc), MembershipKind.Staff);
 
         await Charges().ChargeKurinAsync(Kurin);
 
@@ -223,7 +223,7 @@ public class DuesChargeServiceTests
     public async Task Leaving_IsNotChargedTheQuarterTheyLeftIn()
     {
         RateFrom(new DuesQuarterModel(2025, 3));
-        var youth = Member(GroupA, new DateTime(2025, 1, 1), left: new DateTime(2025, 11, 2));
+        var youth = Member(GroupA, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc), left: new DateTime(2025, 11, 2, 0, 0, 0, DateTimeKind.Utc));
 
         await Charges().ChargeKurinAsync(Kurin);
 
@@ -235,7 +235,7 @@ public class DuesChargeServiceTests
     {
         _settings = new KurinDuesSettings { KurinKey = Kurin, ChargeTiming = DuesChargeTiming.InArrears };
         RateFrom(new DuesQuarterModel(2025, 4));
-        var youth = Member(GroupA, new DateTime(2024, 3, 1));
+        var youth = Member(GroupA, new DateTime(2024, 3, 1, 0, 0, 0, DateTimeKind.Utc));
 
         await Charges().ChargeKurinAsync(Kurin);
 
@@ -247,7 +247,7 @@ public class DuesChargeServiceTests
     {
         _settings = new KurinDuesSettings { KurinKey = Kurin, ChargeTiming = DuesChargeTiming.InArrears };
         RateFrom(new DuesQuarterModel(2025, 4));
-        var youth = Member(GroupA, new DateTime(2024, 3, 1), left: new DateTime(2026, 4, 3));
+        var youth = Member(GroupA, new DateTime(2024, 3, 1, 0, 0, 0, DateTimeKind.Utc), left: new DateTime(2026, 4, 3, 0, 0, 0, DateTimeKind.Utc));
 
         await Charges().ChargeKurinAsync(Kurin);
 
@@ -258,7 +258,7 @@ public class DuesChargeServiceTests
     public async Task Charging_TwiceChargesNothingTwice()
     {
         RateFrom(new DuesQuarterModel(2026, 1));
-        Member(GroupA, new DateTime(2025, 1, 1));
+        Member(GroupA, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
 
         await Charges().ChargeKurinAsync(Kurin);
         await Charges().ChargeKurinAsync(Kurin);
@@ -271,7 +271,7 @@ public class DuesChargeServiceTests
     public async Task MovingAPerson_ChargesTheQuartersSoFarToTheGroupTheyLeave()
     {
         RateFrom(new DuesQuarterModel(2026, 1));
-        var youth = Member(GroupB, new DateTime(2025, 1, 1));
+        var youth = Member(GroupB, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         var handler = new MembershipMovedToGroupEventHandler(Charges());
 
         await handler.Handle(
@@ -305,7 +305,7 @@ public class DuesChargeServiceTests
     {
         var usp = Guid.NewGuid();
         RateFrom(new DuesQuarterModel(2025, 4));
-        var person = Member(null, new DateTime(2025, 1, 1));
+        var person = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         Senior((person.MemberKey, [usp]));
         var q4 = Charged(person, new DuesQuarterModel(2025, 4));
         var q1 = Charged(person, new DuesQuarterModel(2026, 1));
@@ -329,7 +329,7 @@ public class DuesChargeServiceTests
         var usp = Guid.NewGuid();
         RateFrom(new DuesQuarterModel(2026, 1));
         TagRate(usp, new DuesQuarterModel(2026, 1), 300);
-        var gone = Member(null, new DateTime(2025, 1, 1), left: new DateTime(2026, 4, 2));
+        var gone = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc), left: new DateTime(2026, 4, 2, 0, 0, 0, DateTimeKind.Utc));
         var q1 = Charged(gone, new DuesQuarterModel(2026, 1), usp);
         Senior();
 
@@ -344,7 +344,7 @@ public class DuesChargeServiceTests
         var usp = Guid.NewGuid();
         RateFrom(new DuesQuarterModel(2025, 4));
         TagRate(usp, new DuesQuarterModel(2025, 4), 300);
-        var person = Member(null, new DateTime(2025, 1, 1));
+        var person = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         var q4 = Charged(person, new DuesQuarterModel(2025, 4), usp);
         var q1 = Charged(person, new DuesQuarterModel(2026, 1), usp);
         // The tag's rate is 345 a quarter: the first quarter is paid and keeps the price it was paid at.
@@ -363,7 +363,7 @@ public class DuesChargeServiceTests
         var usp = Guid.NewGuid();
         RateFrom(new DuesQuarterModel(2026, 1));
         TagRate(usp, new DuesQuarterModel(2026, 1), 300);
-        var person = Member(null, new DateTime(2025, 1, 1));
+        var person = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         Charged(person, new DuesQuarterModel(2026, 1), usp);
         Charged(person, new DuesQuarterModel(2026, 2), usp);
         Senior((person.MemberKey, [usp]));
@@ -378,7 +378,7 @@ public class DuesChargeServiceTests
     {
         var usp = Guid.NewGuid();
         RateFrom(new DuesQuarterModel(2026, 1));
-        var person = Member(null, new DateTime(2025, 1, 1));
+        var person = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         Senior((person.MemberKey, [usp]));
         var q1 = Charged(person, new DuesQuarterModel(2026, 1));
         var q2 = Charged(person, new DuesQuarterModel(2026, 2));
@@ -396,7 +396,7 @@ public class DuesChargeServiceTests
         var usp = Guid.NewGuid();
         RateFrom(new DuesQuarterModel(2026, 1));
         TagRate(usp, new DuesQuarterModel(2026, 1), 300);
-        var person = Member(null, new DateTime(2025, 1, 1));
+        var person = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         var q1 = Charged(person, new DuesQuarterModel(2026, 1));
         var q2 = Charged(person, new DuesQuarterModel(2026, 2));
         Senior((person.MemberKey, [usp]));
@@ -413,7 +413,7 @@ public class DuesChargeServiceTests
         var usp = Guid.NewGuid();
         RateFrom(new DuesQuarterModel(2026, 1));
         TagRate(usp, new DuesQuarterModel(2026, 1), 300);
-        var person = Member(null, new DateTime(2025, 1, 1));
+        var person = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         Charged(person, new DuesQuarterModel(2026, 1), usp);
         var q2 = Charged(person, new DuesQuarterModel(2026, 2), usp);
         // With the kurin's tags off nobody carries one, as when the tag is taken off.
@@ -430,7 +430,7 @@ public class DuesChargeServiceTests
         var usp = Guid.NewGuid();
         RateFrom(new DuesQuarterModel(2026, 2));
         TagRate(usp, new DuesQuarterModel(2026, 2), 300);
-        var person = Member(null, new DateTime(2025, 1, 1));
+        var person = Member(null, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         var q2 = Charged(person, new DuesQuarterModel(2026, 2), usp);
         Paid(person, 300);
         Senior();
@@ -445,7 +445,7 @@ public class DuesChargeServiceTests
     public async Task AnUpyuKurin_IsNeverRepriced()
     {
         RateFrom(new DuesQuarterModel(2026, 1));
-        var youth = Member(GroupA, new DateTime(2025, 1, 1));
+        var youth = Member(GroupA, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
         Charged(youth, new DuesQuarterModel(2026, 1));
 
         await Charges().RepriceKurinAsync(Kurin, new DuesQuarterModel(2026, 1));
@@ -466,8 +466,8 @@ public class DuesChargeServiceTests
     public async Task MovingFromAnotherKurin_StartsAfterTheQuarterTheOldKurinKept(bool senior)
     {
         RateFrom(new DuesQuarterModel(2025, 4));
-        var arrived = Member(senior ? null : GroupA, new DateTime(2026, 2, 10));
-        var before = LeftElsewhere(new DateTime(2024, 9, 1), new DateTime(2026, 2, 9));
+        var arrived = Member(senior ? null : GroupA, new DateTime(2026, 2, 10, 0, 0, 0, DateTimeKind.Utc));
+        var before = LeftElsewhere(new DateTime(2024, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 2, 9, 0, 0, 0, DateTimeKind.Utc));
         _elsewhere.Add(new DuesCharge { KurinKey = Guid.NewGuid(), MembershipKey = before.MembershipKey, Quarter = new DuesQuarterModel(2026, 1).Index });
         if (senior)
         {
@@ -483,8 +483,8 @@ public class DuesChargeServiceTests
     public async Task MovingFromAnotherKurin_ThatDroppedTheUnpaidQuarter_IsChargedItHere()
     {
         RateFrom(new DuesQuarterModel(2025, 4));
-        var arrived = Member(GroupA, new DateTime(2026, 2, 10));
-        LeftElsewhere(new DateTime(2024, 9, 1), new DateTime(2026, 2, 9));
+        var arrived = Member(GroupA, new DateTime(2026, 2, 10, 0, 0, 0, DateTimeKind.Utc));
+        LeftElsewhere(new DateTime(2024, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 2, 9, 0, 0, 0, DateTimeKind.Utc));
 
         await Charges().ChargeKurinAsync(Kurin);
 
@@ -495,8 +495,8 @@ public class DuesChargeServiceTests
     public async Task MovingFromAnotherKurin_InAnEarlierQuarter_ChargesTheQuarterOfArrival()
     {
         RateFrom(new DuesQuarterModel(2025, 4));
-        var arrived = Member(GroupA, new DateTime(2026, 2, 10));
-        var before = LeftElsewhere(new DateTime(2024, 9, 1), new DateTime(2025, 12, 20));
+        var arrived = Member(GroupA, new DateTime(2026, 2, 10, 0, 0, 0, DateTimeKind.Utc));
+        var before = LeftElsewhere(new DateTime(2024, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2025, 12, 20, 0, 0, 0, DateTimeKind.Utc));
         _elsewhere.Add(new DuesCharge { KurinKey = Guid.NewGuid(), MembershipKey = before.MembershipKey, Quarter = new DuesQuarterModel(2025, 4).Index });
 
         await Charges().ChargeKurinAsync(Kurin);

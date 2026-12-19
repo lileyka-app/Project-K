@@ -3,6 +3,7 @@ using Azure;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
@@ -10,14 +11,14 @@ using ProjectK.Common.Options.Shared;
 
 namespace ProjectK.Infrastructure.Integrations.Blobs;
 
-public class AzureBlobPhotoService : IPhotoService
+public sealed partial class AzureBlobPhotoService : IPhotoService, IDisposable
 {
     private readonly BlobContainerClient _container;
     private readonly BlobStorageOptions _options;
     private volatile bool _containerInitialized;
     private readonly SemaphoreSlim _containerInitLock = new(1, 1);
     private readonly IBlobReadLinkService _links;
-    private readonly ILogger<AzureBlobPhotoService>? _logger;
+    private readonly ILogger _logger;
     private readonly PhotoEncodingService _encoding;
 
     private readonly ConcurrentDictionary<string, bool> _usageCache = new();
@@ -35,7 +36,7 @@ public class AzureBlobPhotoService : IPhotoService
         var blobServiceClient = new BlobServiceClient(_options.ConnectionString);
         _container = blobServiceClient.GetBlobContainerClient(_options.ContainerName);
         _links = links;
-        _logger = logger;
+        _logger = logger ?? NullLogger<AzureBlobPhotoService>.Instance;
         _encoding = new PhotoEncodingService(logger);
     }
 
@@ -52,8 +53,7 @@ public class AzureBlobPhotoService : IPhotoService
             throw new ArgumentException("Порожній вміст файлу.", nameof(photoStream));
         if (string.IsNullOrWhiteSpace(fileName))
             throw new ArgumentException("Порожня назва файлу.", nameof(fileName));
-        if (uploadContext is null)
-            throw new ArgumentNullException(nameof(uploadContext));
+        ArgumentNullException.ThrowIfNull(uploadContext);
 
         await EnsureContainerAsync(cancellationToken).ConfigureAwait(false);
 
@@ -200,7 +200,7 @@ public class AzureBlobPhotoService : IPhotoService
             return;
 
         await _container.SetAccessPolicyAsync(PublicAccessType.None, cancellationToken: cancellationToken).ConfigureAwait(false);
-        _logger?.LogWarning("Closed public access on blob container {Container}; photos are now read through signed links.", _container.Name);
+        LogClosedPublicAccessOnBlobContainer(_logger, _container.Name);
     }
 
     internal static string BuildBlobName(BlobUploadContextModel uploadContext, string extension)
@@ -240,4 +240,9 @@ public class AzureBlobPhotoService : IPhotoService
 
         return normalized;
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Closed public access on blob container {Container}; photos are now read through signed links.")]
+    private static partial void LogClosedPublicAccessOnBlobContainer(ILogger logger, string container);
+
+    public void Dispose() => _containerInitLock.Dispose();
 }

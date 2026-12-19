@@ -48,7 +48,7 @@ public class ImpersonateMemberCommandHandlerTests
         return user;
     }
 
-    private MemberSummaryModel Person(AppUser? account, Guid ownKurin, params Guid[] standsIn)
+    private MemberSummaryModel Person(AppUser? account, params Guid[] standsIn)
     {
         var summary = new MemberSummaryModel(Guid.NewGuid(), account?.Id, "Марта", "Сова", "m@example.com", null);
         _members.Setup(d => d.FindAsync(summary.MemberKey, It.IsAny<CancellationToken>())).ReturnsAsync(summary);
@@ -64,7 +64,7 @@ public class ImpersonateMemberCommandHandlerTests
     public async Task Handle_ShouldSignInAsThePerson_InTheKurinOnScreen_WhenTheyStandThere()
     {
         var account = Account("m@example.com");
-        var person = Person(account, ownKurin: Guid.NewGuid(), Guid.NewGuid(), _onScreenKurin);
+        var person = Person(account, Guid.NewGuid(), _onScreenKurin);
 
         var result = await Handler().Handle(new ImpersonateMemberCommand(person.MemberKey), CancellationToken.None);
 
@@ -82,7 +82,7 @@ public class ImpersonateMemberCommandHandlerTests
     {
         var account = Account("m@example.com");
         var elsewhere = Guid.NewGuid();
-        var person = Person(account, ownKurin: elsewhere, elsewhere);
+        var person = Person(account, elsewhere);
 
         var result = await Handler().Handle(new ImpersonateMemberCommand(person.MemberKey), CancellationToken.None);
 
@@ -94,7 +94,7 @@ public class ImpersonateMemberCommandHandlerTests
     [Fact]
     public async Task Handle_ShouldSayWhenThePersonHasNoAccount()
     {
-        var person = Person(account: null, ownKurin: _onScreenKurin);
+        var person = Person(account: null);
 
         var result = await Handler().Handle(new ImpersonateMemberCommand(person.MemberKey), CancellationToken.None);
 
@@ -117,7 +117,7 @@ public class ImpersonateMemberCommandHandlerTests
     public async Task Handle_ShouldNotBorrowAnotherAdministratorsSeat()
     {
         var other = Account("root@example.com", admin: true);
-        var person = Person(other, ownKurin: _onScreenKurin, _onScreenKurin);
+        var person = Person(other, _onScreenKurin);
 
         var result = await Handler().Handle(new ImpersonateMemberCommand(person.MemberKey), CancellationToken.None);
 

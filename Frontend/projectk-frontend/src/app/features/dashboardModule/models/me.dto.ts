@@ -129,6 +129,8 @@ export interface MyDutyDto {
   title: string | null;
   /** For waiting ступені: whose card they are on. */
   memberKey?: string | null;
+  /** For an event: whether the viewer may say it did not take place. */
+  canSayNotHeld?: boolean;
   /** Which duty this is, the same on every read: what hiding it names. Empty from a server that cannot hide. */
   key: string;
   /** How big it is now; hidden, it comes back when this grows. */
@@ -139,6 +141,17 @@ export interface MyDutyDto {
 export interface MyDutiesDto {
   items: MyDutyDto[];
   hiddenCount: number;
+}
+
+/** The «Я» page in one read; a part the server could not read is null. */
+export interface MyDashboardDto {
+  events: MyEventDto[] | null;
+  tasks: MyTaskDto[] | null;
+  groups: MyGroupDto[] | null;
+  growth: MyGrowthDto | null;
+  dues: MyDuesDto[] | null;
+  score: MyScoreDto[] | null;
+  duties: MyDutiesDto | null;
 }
 
 /** A гурток the person is in as a youth, or leads. */

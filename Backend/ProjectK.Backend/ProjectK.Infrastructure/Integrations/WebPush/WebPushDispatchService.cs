@@ -12,7 +12,7 @@ namespace ProjectK.Infrastructure.Integrations.WebPush;
 /// no longer knows (404/410) — a phone that dropped the app or was reset. Other failures are logged
 /// and left: the next notification tries again, with no retry loop of its own.
 /// </summary>
-public sealed class WebPushDispatchService(
+public sealed partial class WebPushDispatchService(
     IUnitOfWork unitOfWork,
     WebPushSendService sender,
     ILogger<WebPushDispatchService> logger)
@@ -44,7 +44,7 @@ public sealed class WebPushDispatchService(
         if (gone > 0)
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("Web push: forgot {Count} device(s) the push service no longer knows.", gone);
+            LogWebPushForgotDevices(logger, gone);
         }
     }
 
@@ -58,7 +58,7 @@ public sealed class WebPushDispatchService(
             var outcome = await sender.SendAsync(device, payload, cancellationToken);
             if (outcome == WebPushOutcome.Failed)
             {
-                logger.LogWarning("Web push to {Host} was refused.", HostOf(device.Endpoint));
+                LogWebPushToWasRefused(logger, HostOf(device.Endpoint));
             }
 
             return outcome;
@@ -66,16 +66,28 @@ public sealed class WebPushDispatchService(
         catch (Exception ex) when (ex is FormatException or ArgumentException or CryptographicException)
         {
             // Keys that cannot be read will never work; the device subscribes again when it opens the app.
-            logger.LogWarning(ex, "Web push: the device's keys are unusable; forgetting it.");
+            LogWebPushUnusableKeys(logger, ex);
             return WebPushOutcome.Gone;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
-            logger.LogWarning(ex, "Web push to {Host} did not go through.", HostOf(device.Endpoint));
+            LogWebPushToDidNotGo(logger, ex, HostOf(device.Endpoint));
             return WebPushOutcome.Failed;
         }
     }
 
     private static string HostOf(string endpoint) =>
         Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) ? uri.Host : "?";
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Web push: forgot {Count} device(s) the push service no longer knows.")]
+    private static partial void LogWebPushForgotDevices(ILogger logger, int count);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Web push to {Host} was refused.")]
+    private static partial void LogWebPushToWasRefused(ILogger logger, string host);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Web push: the device's keys are unusable; forgetting it.")]
+    private static partial void LogWebPushUnusableKeys(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Web push to {Host} did not go through.")]
+    private static partial void LogWebPushToDidNotGo(ILogger logger, Exception exception, string host);
 }

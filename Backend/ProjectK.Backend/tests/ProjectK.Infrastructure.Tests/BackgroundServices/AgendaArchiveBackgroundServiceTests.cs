@@ -1,18 +1,15 @@
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Entities.AgendaModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Infrastructure.BackgroundServices;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 
-namespace ProjectK.API.Tests.Services;
+namespace ProjectK.Infrastructure.Tests.BackgroundServices;
 
 /// <summary>The nightly sweep follows each kurin's own periods, and never touches events.</summary>
-public class AgendaArchiveBackgroundServiceTests : IDisposable
+public sealed class AgendaArchiveBackgroundServiceTests : IDisposable
 {
     private static readonly DateTime Now = new(2026, 10, 8, 3, 0, 0, DateTimeKind.Utc);
 

@@ -1,6 +1,6 @@
 <p-confirmdialog />
 <div class="lil-page">
-    @if (member) {
+    @if (member(); as member) {
     <app-tile-board [boardKey]="isLifeView ? 'member-life' : 'member-card'" class="member-tiles block">
         @if (isLifeView) {
         <ng-template [appTileDef]="{ key: 'life-head', span: 'full', pinned: true, label: 'Пластовий життєпис' }">
@@ -12,7 +12,7 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <p-button (onClick)="openCard()" label="Назад" icon="pi pi-arrow-left" severity="secondary" variant="text" />
-                    <p-button (onClick)="downloadLifePdf()" label="PDF" icon="pi pi-file-pdf" severity="secondary" [outlined]="true" [loading]="lifePdfLoading" data-testid="life-pdf" />
+                    <p-button (onClick)="downloadLifePdf()" label="PDF" icon="pi pi-file-pdf" severity="secondary" [outlined]="true" [loading]="lifePdfLoading()" data-testid="life-pdf" />
                 </div>
             </div>
         </section>
@@ -77,7 +77,7 @@
                             {{ member.firstName }} {{ member.lastName }}
                         </h1>
 
-                        <app-profile-verification-badge [enabled]="profileVerificationEnabled"
+                        <app-profile-verification-badge [enabled]="profileVerificationEnabled()"
                             [status]="member.profileVerificationStatus" />
 
                         @if (hasActiveWarnings) {
@@ -111,7 +111,7 @@
                         }
                         }
 
-                        <p-tag [value]="member.latestPlastLevelDisplay || member.latestPlastLevel || 'Рівень не вказано'"
+                        <p-tag [value]="member.latestPlastLevelDisplay || 'Рівень не вказано'"
                             severity="info"
                             styleClass="rounded-full !text-xs"
                          />
@@ -185,7 +185,7 @@
                             <span class="member-summary-value">{{ line.value }}</span>
                         </p>
                         }
-                        @if (profileVerificationEnabled && profileVerifiedAtDisplay) {
+                        @if (profileVerificationEnabled() && profileVerifiedAtDisplay) {
                         <p class="member-summary-line text-sm sm:col-span-2">
                             <span class="member-summary-label">Верифіковано: </span>
                             <span class="member-summary-value"> {{ profileVerifiedAtDisplay }}</span>
@@ -209,7 +209,7 @@
                         label="Верифікувати"
                         icon="pi pi-verified"
                         severity="secondary"
-                        [loading]="profileVerificationSubmitting"
+                        [loading]="profileVerificationSubmitting()"
                      />
                     }
                     @if (moreMenuItems.length) {
@@ -250,7 +250,7 @@
                      />
                 </div>
 
-                @if (isSkillsLoading) {
+                @if (isSkillsLoading()) {
                 <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
                     @for (item of [1, 2, 3, 4]; track item) {
                     <p-skeleton width="100%" height="6.25rem" borderRadius="0.75rem" />
@@ -262,7 +262,7 @@
                 </div>
                 } @else {
                 <div class="skills-preview-grid grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-                    @for (skill of skillsSummary.orderedPreview; track skill.badgeId) {
+                    @for (skill of skillsSummary().orderedPreview; track skill.badgeId) {
                     <app-skill-mini-card [title]="skill.title"
                         [imageUrl]="getSkillBadgeImageUrl(skill.imageUrl)"
                         [isPendingConfirmation]="skill.isPendingConfirmation"
@@ -270,7 +270,7 @@
                     }
                 </div>
 
-                @if (skillsLoadFailed) {
+                @if (skillsLoadFailed()) {
                 <p class="member-warning-text mt-3 text-xs">
                     Частина даних тимчасово недоступна. Спробуй оновити сторінку.
                 </p>
@@ -290,7 +290,7 @@
                     </div>
                 </div>
 
-                @if (isProbesLoading) {
+                @if (isProbesLoading()) {
                 <div class="space-y-2.5">
                     @for (item of [1, 2, 3]; track item) {
                     <p-skeleton width="100%" height="3.5rem" borderRadius="0.75rem" />
@@ -298,7 +298,7 @@
                 </div>
                 } @else {
                 <div class="space-y-2.5">
-                    @for (probe of probeRows; track probe.probeId) {
+                    @for (probe of probeRows(); track probe.probeId) {
                     <div
                         class="probe-summary-row rounded-lg px-3 py-2.5"
                         [class.probe-summary-row--completed]="probe.isCompleted"
@@ -340,7 +340,7 @@
                     }
                 </div>
 
-                @if (probesLoadFailed) {
+                @if (probesLoadFailed()) {
                 <p class="member-warning-text mt-3 text-xs">
                     Частина даних про проби тимчасово недоступна. Спробуй оновити сторінку.
                 </p>
@@ -354,8 +354,8 @@
             <app-member-awards-tile [awards]="youthAwards"
                 [kurinStamps]="kurinStamps"
                 [canEdit]="canEditYouthAwards"
-                [confirmLevels]="youthRecordLocked ? [] : abilities.awards.confirm"
-                [canRemove]="abilities.awards.remove && !youthRecordLocked"
+                [confirmLevels]="youthRecordLocked ? [] : abilities().awards.confirm"
+                [canRemove]="abilities().awards.remove && !youthRecordLocked"
                 [viewerUserKey]="currentUserKey"
                 [ownCard]="isOwnCard"
                 (saveAward)="onSaveAward($event)"
@@ -373,7 +373,7 @@
                 [histories]="member.plastLevelHistories"
                 [canEdit]="canEditMember"
                 [canConfirm]="canConfirmLevels"
-                [busyKey]="levelAnswering"
+                [busyKey]="levelAnswering()"
                 (edit)="onEditMember()"
                 (confirm)="confirmLevel($event)"
                 (reject)="rejectLevel($event)" />
@@ -418,7 +418,7 @@
                 [awards]="member.awards ?? []"
                 [canAdd]="canAddSeniorAwards"
                 [ownCard]="isOwnCard"
-                [canRemove]="isSeniorKurinCard && abilities.awards.remove"
+                [canRemove]="isSeniorKurinCard && abilities().awards.remove"
                 (saveAward)="onSaveAward($event)"
                 (deleteAward)="onDeleteAward($event)"
                 (pinAward)="onPinAward($event)" />
@@ -482,7 +482,7 @@
         </ng-template>
         }
 
-        @if (!isLifeView && dues; as d) {
+        @if (!isLifeView && dues(); as d) {
         <ng-template [appTileDef]="{ key: 'dues', span: 'half', label: 'Вкладка' }">
             <section class="member-tile h-full rounded-2xl p-4 md:p-5" data-testid="dues-tile">
                 <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -523,7 +523,7 @@
                 <ul class="dues-tile-accounts">
                     @for (account of d.accounts; track account.groupKey) {
                     <li>
-                        <span>{{ account.groupName }}@if (duesStandingLabels[account.standing]; as standing) { <span class="member-section-subtitle">· {{ standing }}</span> }</span>
+                        <span>{{ account.groupName }}@if (duesStanding(account); as standing) { <span class="member-section-subtitle">· {{ standing }}</span> }</span>
                         <span class="dues-tile-number" [class.dues-tile-number--debt]="account.balance < 0">{{ account.balance === 0 ? 'сплачено' : money(account.balance) }}</span>
                     </li>
                     }
@@ -577,13 +577,13 @@
                     <p class="member-section-subtitle text-sm">Де ця людина є і де була</p>
                 </div>
                 <app-member-memberships-tile
-                    [memberships]="memberships"
-                    [isLoading]="isMembershipsLoading"
-                    [loadFailed]="membershipsLoadFailed"
+                    [memberships]="memberships()"
+                    [isLoading]="isMembershipsLoading()"
+                    [loadFailed]="membershipsLoadFailed()"
                     [scopedKurinKey]="scopedKurinKey"
                     [canManage]="canManagePlacement && !isLifeView"
-                    [reachableKurinKeys]="reachableKurinKeys"
-                    [switchingTo]="switchingKurinTo"
+                    [reachableKurinKeys]="reachableKurinKeys()"
+                    [switchingTo]="switchingKurinTo()"
                     (openKurin)="openMembershipKurin($event)"
                     (moveToGroup)="openMoveToGroup($event)"
                     (leaveKurin)="confirmLeaveKurin($event)" />
@@ -597,7 +597,7 @@
                 [awards]="member.awards ?? []"
                 [canAdd]="canEditMember"
                 [ownCard]="isOwnCard"
-                [canRemove]="abilities.awards.remove"
+                [canRemove]="abilities().awards.remove"
                 (saveAward)="onSaveAward($event)"
                 (deleteAward)="onDeleteAward($event)"
                 (pinAward)="onPinAward($event)" />
@@ -631,14 +631,14 @@
 
         <ng-template [appTileDef]="{ key: 'life-trainings', span: 'half', label: 'Вишколи' }">
             <section class="member-tile h-full rounded-2xl p-4 md:p-5">
-                <app-life-entries-tile mode="training" [entries]="lifeEntries" [saving]="lifeSaving"
+                <app-life-entries-tile mode="training" [entries]="lifeEntries()" [saving]="lifeSaving()"
                     (save)="onSaveLifeEntry($event)" (remove)="onDeleteLifeEntry($event)" />
             </section>
         </ng-template>
 
         <ng-template [appTileDef]="{ key: 'life-outings', span: 'half', label: 'Табори й заходи' }">
             <section class="member-tile h-full rounded-2xl p-4 md:p-5">
-                <app-life-entries-tile mode="outings" [entries]="lifeEntries" [saving]="lifeSaving"
+                <app-life-entries-tile mode="outings" [entries]="lifeEntries()" [saving]="lifeSaving()"
                     (save)="onSaveLifeEntry($event)" (remove)="onDeleteLifeEntry($event)" />
             </section>
         </ng-template>
@@ -653,7 +653,7 @@
         [dismissableMask]="true"
         [style]="{ width: 'min(92vw, 52rem)' }"
     >
-        @if (isSkillsLoading) {
+        @if (isSkillsLoading()) {
         <div class="space-y-3">
             <p-skeleton width="40%" height="1.5rem" />
             @for (item of [1, 2, 3, 4]; track item) {
@@ -671,7 +671,7 @@
                 <p class="member-empty-state rounded-xl p-3 text-sm">Підтверджених вмілостей поки немає.</p>
                 } @else {
                 <div class="space-y-2">
-                    @for (skill of skillsSummary.recentConfirmed; track skill.badgeId) {
+                    @for (skill of skillsSummary().recentConfirmed; track skill.badgeId) {
                     <div class="dialog-skill-row rounded-xl px-3 py-2">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex min-w-0 items-center gap-3">
@@ -725,7 +725,7 @@
                 <p class="member-empty-state rounded-xl p-3 text-sm">Немає вмілостей, що очікують підтвердження.</p>
                 } @else {
                 <div class="space-y-2">
-                    @for (skill of skillsSummary.pendingConfirmation; track skill.badgeId) {
+                    @for (skill of skillsSummary().pendingConfirmation; track skill.badgeId) {
                     <div class="dialog-skill-row dialog-skill-row--pending rounded-xl px-3 py-2">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex min-w-0 items-center gap-3">
@@ -770,12 +770,12 @@
                 }
             </section>
 
-            @if (inlineModerationMessage) {
+            @if (inlineModerationMessage(); as inlineModerationMessage) {
             <p
                 class="text-sm"
-                [class.dialog-success-text]="inlineModerationSeverity === 'success'"
-                [class.dialog-warn-text]="inlineModerationSeverity === 'warn'"
-                [class.dialog-error-text]="inlineModerationSeverity === 'error'"
+                [class.dialog-success-text]="inlineModerationSeverity() === 'success'"
+                [class.dialog-warn-text]="inlineModerationSeverity() === 'warn'"
+                [class.dialog-error-text]="inlineModerationSeverity() === 'error'"
             >
                 {{ inlineModerationMessage }}
             </p>
@@ -803,7 +803,7 @@
                 </div>
             </div>
 
-            @if (addSkillSuccessMessage) {
+            @if (addSkillSuccessMessage(); as addSkillSuccessMessage) {
             <p class="dialog-success-text text-sm">{{ addSkillSuccessMessage }}</p>
             }
         </div>
@@ -831,14 +831,14 @@
                         pInputText
                         class="w-full"
                         type="text"
-                        [ngModel]="addSkillSearchTerm"
-                        (ngModelChange)="addSkillSearchTerm = $event; onAddSkillSearchTermChange()"
+                        [ngModel]="addSkillSearchTerm()"
+                        (ngModelChange)="addSkillSearchTerm.set($event); onAddSkillSearchTermChange()"
                         placeholder="Пошук вмілості за назвою, спеціалізацією або країною"
                     />
                 </p-iconfield>
             </div>
 
-            @if (addSkillErrorMessage) {
+            @if (addSkillErrorMessage(); as addSkillErrorMessage) {
             <p class="dialog-error-text text-sm">{{ addSkillErrorMessage }}</p>
             }
 
@@ -880,7 +880,7 @@
                         <p-button (onClick)="submitBadge(badge.id)"
                             [label]="getSubmitBadgeButtonLabel(badge.id)"
                             icon="pi pi-plus"
-                            [disabled]="!canSubmitBadge(badge.id) || isSubmittingSkill"
+                            [disabled]="!canSubmitBadge(badge.id) || isSubmittingSkill()"
                             severity="secondary"
                             styleClass="!rounded-lg !px-3 !py-2 !text-xs"
                          />
@@ -904,7 +904,7 @@
         </div>
     </p-dialog>
 
-    <app-badge-details-dialog [(visible)]="isBadgeDetailsVisible" [badgeId]="badgeDetailsId" />
+    <app-badge-details-dialog [(visible)]="isBadgeDetailsVisible" [badgeId]="badgeDetailsId()" />
     } @else {
     <section class="member-tile mx-auto w-full max-w-6xl rounded-2xl p-4 md:p-5">
         <div class="grid gap-4 md:grid-cols-[210px_1fr_auto] md:items-start">
@@ -935,7 +935,7 @@
     </p>
 
     <p-select
-        [options]="groupOptions"
+        [options]="groupOptions()"
         [(ngModel)]="selectedGroupKey"
         optionLabel="name"
         optionValue="groupKey"
@@ -944,17 +944,17 @@
         styleClass="w-full" />
 
     <ng-template #footer>
-        <p-button label="Скасувати" variant="text" severity="secondary" (onClick)="isMoveToGroupDialogVisible = false" />
-        <p-button label="Перевести" [loading]="isMovingToGroup" (onClick)="saveMoveToGroup()" />
+        <p-button label="Скасувати" variant="text" severity="secondary" (onClick)="isMoveToGroupDialogVisible.set(false)" />
+        <p-button label="Перевести" [loading]="isMovingToGroup()" (onClick)="saveMoveToGroup()" />
     </ng-template>
 </p-dialog>
 
-@if (member && canManageWarnings) {
+@if (canManageWarnings && member(); as member) {
 <app-member-warnings-dialog [(visible)]="isWarningsDialogVisible"
     [memberKey]="member.memberKey"
     [warnings]="member.warnings ?? []"
     [currentUserKey]="currentUserKey"
-    [giveLevels]="abilities.warnings.give"
-    [cancelAbility]="abilities.warnings.cancel"
+    [giveLevels]="abilities().warnings.give"
+    [cancelAbility]="abilities().warnings.cancel"
     (changed)="onWarningsChanged()" />
 }

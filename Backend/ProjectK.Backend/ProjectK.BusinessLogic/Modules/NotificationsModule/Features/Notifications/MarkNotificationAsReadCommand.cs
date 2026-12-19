@@ -25,7 +25,7 @@ internal sealed class MarkNotificationAsReadCommandHandler(
             cancellationToken);
 
         return notification is null
-            ? ServiceResult<AppNotificationDto>.Failure(ResultType.NotFound, NotificationsErrors.NotificationNotFound, "The notification was not found.")
+            ? ServiceResult.NotFound(NotificationsErrors.NotificationNotFound, "The notification was not found.")
             : new ServiceResult<AppNotificationDto>(ResultType.Success, notification);
     }
 }

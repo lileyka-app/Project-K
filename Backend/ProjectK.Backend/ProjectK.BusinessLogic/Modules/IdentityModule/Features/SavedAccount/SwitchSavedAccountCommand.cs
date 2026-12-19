@@ -17,13 +17,13 @@ public sealed record SwitchSavedAccountCommand(
     IReadOnlyList<string> ActiveTokens) : IRequest<ServiceResult<SwitchedAccountModel>>;
 
 internal sealed class SwitchSavedAccountCommandHandler(
-    ISavedSessionService saved,
+    ISavedSessionService savedSessionService,
     ISessionService refreshTokens,
     UserManager<AppUser> userManager,
     ILoginResponseService loginResponses)
     : IRequestHandler<SwitchSavedAccountCommand, ServiceResult<SwitchedAccountModel>>
 {
-    private readonly ISavedSessionService _saved = saved;
+    private readonly ISavedSessionService _saved = savedSessionService;
 
     public async Task<ServiceResult<SwitchedAccountModel>> Handle(SwitchSavedAccountCommand request, CancellationToken cancellationToken)
     {

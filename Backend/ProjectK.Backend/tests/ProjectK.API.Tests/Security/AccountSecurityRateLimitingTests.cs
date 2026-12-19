@@ -15,7 +15,7 @@ public class AccountSecurityRateLimitingTests
         var attribute = action.GetCustomAttribute<EnableRateLimitingAttribute>();
 
         Assert.NotNull(attribute);
-        Assert.Equal("AccountSecurityLimit", attribute!.PolicyName);
+        Assert.Equal("AccountSecurityLimit", attribute.PolicyName);
     }
 
     public static IEnumerable<object[]> AccountSecurityEndpoints()

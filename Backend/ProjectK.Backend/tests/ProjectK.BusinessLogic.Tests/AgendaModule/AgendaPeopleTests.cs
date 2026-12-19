@@ -41,7 +41,7 @@ public sealed class AgendaPeopleTests
         ]);
 
         selection.Should().NotBeNull();
-        selection!.MemberKeys.Should().Equal(member);
+        selection.MemberKeys.Should().Equal(member);
         selection.GroupKeys.Should().ContainSingle("a гурток closed as a whole is a label, its people are not listed").Which.Should().Be(groupPerMember);
         selection.AccountKeys.Should().BeEquivalentTo([author, mover]);
     }
@@ -62,7 +62,7 @@ public sealed class AgendaPeopleTests
         var selection = AgendaMemberSelectionRules.ToLabel([Item(author, Target(AgendaTargetType.Kurin, Kurin))]);
 
         selection.Should().NotBeNull();
-        selection!.MemberKeys.Should().BeEmpty();
+        selection.MemberKeys.Should().BeEmpty();
         selection.GroupKeys.Should().BeEmpty();
         selection.AccountKeys.Should().Equal(author);
     }
@@ -77,7 +77,7 @@ public sealed class AgendaPeopleTests
         var everyone = AgendaMemberSelectionRules.ToNotify(Item(Guid.NewGuid(), Target(AgendaTargetType.Group, group), Target(AgendaTargetType.Kurin, Kurin)));
 
         some.Should().NotBeNull();
-        some!.MemberKeys.Should().Equal(member);
+        some.MemberKeys.Should().Equal(member);
         some.GroupKeys.Should().Equal(group);
         some.AccountKeys.Should().BeEmpty();
         everyone.Should().BeNull();

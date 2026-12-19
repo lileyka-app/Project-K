@@ -14,8 +14,8 @@ public class ApplyRosterRequest
     public IReadOnlyList<RosterColumnMappingDto> Mapping { get; set; } = [];
 
     /// <summary>Open the гуртки the file names and the kurin does not have.</summary>
-    public bool CreateMissingGroups { get; set; }
+    public bool? CreateMissingGroups { get; set; }
 
     /// <summary>Report what would happen without writing anything.</summary>
-    public bool DryRun { get; set; }
+    public bool? DryRun { get; set; }
 }

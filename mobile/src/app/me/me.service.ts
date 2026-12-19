@@ -7,6 +7,7 @@ import {
   AgendaItemStatus,
   AgendaRsvpStatus,
   MemberDto,
+  MyDashboardDto,
   MyDuesDto,
   MyDutiesDto,
   MyDutyDto,
@@ -21,6 +22,11 @@ import {
 export class MeService {
   private readonly http = inject(HttpClient);
   private readonly api = apiUrl();
+
+  /** Everything Головна shows of the person's own, in one request. */
+  dashboard(days = 14): Promise<MyDashboardDto> {
+    return this.get(`me/dashboard?days=${days}`);
+  }
 
   events(days = 14): Promise<MyEventDto[]> {
     return this.get(`me/events?days=${days}`);

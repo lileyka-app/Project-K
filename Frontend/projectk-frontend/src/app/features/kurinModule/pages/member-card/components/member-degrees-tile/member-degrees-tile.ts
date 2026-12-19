@@ -17,7 +17,7 @@ import { currentDegree, DEGREE_LADDER, degreeRows } from './member-degrees.funct
   selector: 'app-member-degrees-tile',
   imports: [ButtonModule, TagModule, DatePipe],
   templateUrl: './member-degrees-tile.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './member-degrees-tile.css'
 })
 export class MemberDegreesTileComponent {

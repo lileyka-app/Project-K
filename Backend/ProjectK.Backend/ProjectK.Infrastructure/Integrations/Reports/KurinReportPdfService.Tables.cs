@@ -139,7 +139,7 @@ public sealed partial class KurinReportPdfService
                         BodyCell(table, member.GroupName ?? "-");
                     }
 
-                    BodyCell(table, KurinReportRules.PlastLevel(member.LatestPlastLevel));
+                    BodyCell(table, KurinReportRules.PlastLevel(member.LatestPlastLevel, member.IsPlastunka));
                     BodyCell(table, member.PhoneNumber);
                     if (showsTags)
                     {
@@ -277,7 +277,7 @@ public sealed partial class KurinReportPdfService
                     BodyCell(table, member.FullName);
                     BodyCell(table, member.Email);
                     BodyCell(table, member.PhoneNumber ?? "-");
-                    BodyCell(table, KurinReportRules.PlastLevel(member.LatestPlastLevel));
+                    BodyCell(table, KurinReportRules.PlastLevel(member.LatestPlastLevel, member.IsPlastunka));
                 }
             });
         });

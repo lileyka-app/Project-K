@@ -127,7 +127,7 @@ public class SubmitWaitlistRegistrationCommandValidatorTests
             "Kovalenko",
             "ihor.kovalenko@example.com",
             "+38 (099) 111-22-33",
-            new DateTime(1995, 5, 15),
+            new DateTime(1995, 5, 15, 0, 0, 0, DateTimeKind.Utc),
             stanytsia,
             regionOrCountry,
             isKurinLeaderCandidate,

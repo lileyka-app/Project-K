@@ -36,7 +36,7 @@ internal sealed class SetKurinKraiCommandHandler(
         }
 
         // The numbers travel with the kurin, so each has to be free in its гілка of the край it moves to.
-        foreach (var numbering in kurin.Numbering)
+        foreach (var numbering in kurin.Numbering())
         {
             if (numbering.Number is int number
                 && await unitOfWork.Kurins.IsNumberTakenAsync(kraiCode, numbering.Branch, number, kurin.KurinKey, cancellationToken))

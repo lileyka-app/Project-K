@@ -22,6 +22,7 @@ import { closeLastPrimeDialog } from './support/ui';
 test.describe.configure({ mode: 'serial' });
 
 test.describe('Senior kurin card', () => {
+  // Chromium only: a second sign-in into the shared seeded account would end the first browser's session.
   test.skip(({ browserName, isMobile }) => browserName !== 'chromium' || isMobile, 'signs in as a shared seeded account');
 
   let kurinKey: string;

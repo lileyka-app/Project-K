@@ -100,9 +100,12 @@ internal sealed class ReviewBadgeProgressCommandHandler : IRequestHandler<Review
         await _audit.RecordAsync(
             new KurinJournalEntryModel(
                 JournalArea.Badge,
-                approved ? JournalActionRules.Badge.Confirmed
-                    : canRemoveConfirmed ? JournalActionRules.Badge.ConfirmationRemoved
-                    : JournalActionRules.Badge.Rejected,
+                (approved, canRemoveConfirmed) switch
+                {
+                    (true, _) => JournalActionRules.Badge.Confirmed,
+                    (_, true) => JournalActionRules.Badge.ConfirmationRemoved,
+                    _ => JournalActionRules.Badge.Rejected
+                },
                 progress.BadgeProgressKey,
                 ProgressJournalRules.Badge(_badges.GetBadgeById(progress.BadgeId), progress.BadgeId),
                 progress.MemberKey,

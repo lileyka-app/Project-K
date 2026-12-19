@@ -57,6 +57,18 @@ describe('memberViewMapper', () => {
     expect(result).toBe('ст. пл. гетьм. скоб');
   });
 
+  it('localizeLatestPlastLevel names the скоб of a пластунка «вірл.»', () => {
+    expect(localizeLatestPlastLevel(createMember({ latestPlastLevel: PlastLevel.Skob, isPlastunka: true }))).toBe('пл. вірл.');
+    expect(localizeLatestPlastLevel(createMember({ latestPlastLevel: PlastLevel.HetmanskiySkob, isPlastunka: true }))).toBe('пл. гетьм. вірл.');
+    expect(localizeLatestPlastLevel(createMember({
+      latestPlastLevel: PlastLevel.Starshoplastun,
+      isPlastunka: true,
+      plastLevelHistories: [{ plastLevel: PlastLevel.Skob }]
+    }))).toBe('ст. пл. вірл.');
+    expect(localizeLatestPlastLevel(createMember({ latestPlastLevel: PlastLevel.Uchasnyk, isPlastunka: true }))).toBe('пл. уч.');
+    expect(localizeLatestPlastLevel(createMember({ latestPlastLevel: PlastLevel.Skob }))).toBe('пл. скоб');
+  });
+
   it('mapMemberForView should inject latestPlastLevelDisplay', () => {
     const member = createMember({ latestPlastLevel: PlastLevel.SeniorDovirja });
 

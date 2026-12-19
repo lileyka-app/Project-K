@@ -82,7 +82,9 @@ describe('DashboardComponent', () => {
     fixture = TestBed.createComponent(DashboardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    TestBed.inject(HttpTestingController).match(r => r.url.endsWith('/me/groups')).forEach(r => r.flush(groups));
+    TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/me/dashboard')).flush({
+      events: [], tasks: [], groups, growth: null, dues: [], score: [], duties: { items: [], hiddenCount: 0 }
+    });
     fixture.detectChanges();
   });
 
@@ -162,12 +164,25 @@ describe('DashboardComponent', () => {
     expect(component.dutiesHidden()).toBe(0);
   });
 
-  it('reads the bare list an older server or the static demo sends as nothing hidden', () => {
-    TestBed.inject(HttpTestingController).match(r => r.url.endsWith('/me/duties/board')).forEach(r => r.flush([
-      { kind: 'BadgesToReview', kurin: { kurinKey: 'k1', kurinNumber: 1, namedAfter: null, isCurrent: true }, count: 2, groupKey: null, groupName: null, agendaItemKey: null, occurrenceStartUtc: null, title: null }
-    ]));
+  it('reads everything in one request, and a part the server could not read marks only its tile', () => {
+    expect(component.eventsFailed()).toBe(false);
+    expect(component.groups()).toEqual(groups);
+    expect(component.growthFailed()).toBe(true);
+    expect(component.growthLoading()).toBe(false);
+  });
 
-    expect(component.duties()[0].key).toBe('');
-    expect(component.dutiesHidden()).toBe(0);
+  it('reads part by part where the dashboard read is missing, and the bare list the static demo sends as nothing hidden', () => {
+    const http = TestBed.inject(HttpTestingController);
+    const older = TestBed.createComponent(DashboardComponent);
+    older.detectChanges();
+    http.expectOne(r => r.url.endsWith('/me/dashboard')).flush('', { status: 404, statusText: 'Not Found' });
+    http.expectOne(r => r.url.endsWith('/me/groups')).flush(groups);
+    http.expectOne(r => r.url.endsWith('/me/duties/board')).flush([
+      { kind: 'BadgesToReview', kurin: { kurinKey: 'k1', kurinNumber: 1, namedAfter: null, isCurrent: true }, count: 2, groupKey: null, groupName: null, agendaItemKey: null, occurrenceStartUtc: null, title: null }
+    ]);
+
+    expect(older.componentInstance.groups()).toEqual(groups);
+    expect(older.componentInstance.duties()[0].key).toBe('');
+    expect(older.componentInstance.dutiesHidden()).toBe(0);
   });
 });

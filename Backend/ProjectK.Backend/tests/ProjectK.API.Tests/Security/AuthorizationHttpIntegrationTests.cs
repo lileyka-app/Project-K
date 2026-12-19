@@ -1,12 +1,10 @@
-using System.Net;
+using System.Globalization;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectK.API.Controllers.IdentityModule;
-using ProjectK.API.Security;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -19,7 +17,7 @@ public class AuthorizationHttpIntegrationTests
     public async Task Anonymous_RequestToProtectedEndpoint_ShouldReturn401(string routeTemplate)
     {
         await using var host = await SecurityTestHost.StartAsync();
-        var route = string.Format(routeTemplate, Guid.NewGuid());
+        var route = string.Format(CultureInfo.InvariantCulture, routeTemplate, Guid.NewGuid());
 
         var response = await host.Client.GetAsync(route);
 
@@ -41,7 +39,7 @@ public class AuthorizationHttpIntegrationTests
     {
         await using var host = await SecurityTestHost.StartAsync(roleClaim);
         var route = routeTemplate.Contains("{0}")
-            ? string.Format(routeTemplate, Guid.NewGuid())
+            ? string.Format(CultureInfo.InvariantCulture, routeTemplate, Guid.NewGuid())
             : routeTemplate;
 
         var response = await host.Client.GetAsync(route);

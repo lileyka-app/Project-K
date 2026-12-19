@@ -1,4 +1,5 @@
 using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
@@ -129,6 +130,7 @@ internal sealed class GetAttendanceSheetQueryHandler(
             Groups = groups,
             Items = book.Items.Where(i => !i.IsArchived).Select(i => i.ToDto()).ToList(),
             CanManage = await access.MayManageAsync(request.KurinKey, cancellationToken),
+            CanSayNotHeld = ScoreEntryRules.MaySayNotHeld(item.IsAimedAtKurin, item.GroupKeys, key => CanScore(key)),
             NotHeld = notHeld is null
                 ? null
                 : new OccurrenceNotHeldDto { MarkedByName = book.NameOfAccount(notHeld.MarkedByUserKey), MarkedAtUtc = DateTime.SpecifyKind(notHeld.MarkedAtUtc, DateTimeKind.Utc) }

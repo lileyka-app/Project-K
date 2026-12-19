@@ -52,7 +52,7 @@ public class SeniorDuesSeamTests
     }
 
     private static readonly KurinMembershipModel Membership =
-        new(Guid.NewGuid(), MemberKey, null, MembershipKind.Youth, new DateTime(2025, 1, 1), null);
+        new(Guid.NewGuid(), MemberKey, null, MembershipKind.Youth, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc), null);
 
     private static KurinDuesModel Ledger() => new(
         [

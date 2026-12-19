@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using ProjectK.Common.Dtos.IdentityModule;
 
 namespace ProjectK.API.Security;
@@ -14,6 +15,8 @@ public static class RefreshTokenCookie
     /// <summary>Hands out the session a sign-in, refresh or switch just issued.</summary>
     public static void Set(HttpContext context, RefreshTokenDto token) => Set(context, token.Token, token.Expires);
 
+    [SuppressMessage("Security", "S2092:Creating cookies without the \"secure\" flag is security-sensitive",
+        Justification = "Secure follows the request's scheme (AuthCookie.IsSecure): on behind https, off only on a plain-http dev stack where the browser would drop it.")]
     public static void Set(HttpContext context, string token, DateTime expires)
     {
         Delete(context);
@@ -29,6 +32,8 @@ public static class RefreshTokenCookie
     }
 
     /// <summary>Deletes under every path the cookie has ever been written with, so an old copy cannot linger.</summary>
+    [SuppressMessage("Security", "S2092:Creating cookies without the \"secure\" flag is security-sensitive",
+        Justification = "Secure follows the request's scheme (AuthCookie.IsSecure): on behind https, off only on a plain-http dev stack where the browser would drop it.")]
     public static void Delete(HttpContext context)
     {
         var isSecureRequest = AuthCookie.IsSecure(context.Request);

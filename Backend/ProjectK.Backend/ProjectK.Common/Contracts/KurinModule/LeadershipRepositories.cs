@@ -35,6 +35,13 @@ public interface ILeadershipRepository
     Task<IReadOnlyList<Guid>> CloseForGroupAsync(Guid groupKey, DateOnly on, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Ends every role a person still holds in one kurin — its own провід and its гуртки' — on
+    /// <paramref name="on"/>, and reports them with their провід. Someone who leaves a kurin takes no
+    /// role of it along, and one who comes back is given roles anew.
+    /// </summary>
+    Task<IReadOnlyList<Office>> CloseForMemberInKurinAsync(Guid memberKey, Guid kurinKey, DateOnly on, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Marks every office in a kurin for deletion — its own and its гуртки's — and reports the keys.
     /// <para>
     /// Both <c>Leadership.KurinKey</c> and <c>Leadership.GroupKey</c> are <c>NO ACTION</c>. Гуртки cascade

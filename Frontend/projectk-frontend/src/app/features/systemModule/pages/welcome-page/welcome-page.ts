@@ -20,7 +20,7 @@ export const PREVIEW_FRAME_MS = 6000;
   selector: 'app-welcome-page',
   imports: [RouterLink, ButtonModule, DividerModule, TagModule],
   templateUrl: './welcome-page.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './welcome-page.css'
 })
 export class WelcomePageComponent {

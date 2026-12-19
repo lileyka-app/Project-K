@@ -45,6 +45,7 @@ public sealed record DutyViewerModel(Guid KurinKey, AgendaViewerContextModel Age
 /// <param name="OccurrenceStartUtc">For an event: which occurrence.</param>
 /// <param name="Title">For an event: its title; for a person's waiting ступені: their name.</param>
 /// <param name="MemberKey">For a person's waiting ступені: whose card they are on.</param>
+/// <param name="CanSayNotHeld">For an event: whether the viewer may say it did not take place.</param>
 public sealed record PendingDutyModel(
     MyDutyKind Kind,
     int Count,
@@ -53,4 +54,5 @@ public sealed record PendingDutyModel(
     Guid? AgendaItemKey = null,
     DateTime? OccurrenceStartUtc = null,
     string? Title = null,
-    Guid? MemberKey = null);
+    Guid? MemberKey = null,
+    bool CanSayNotHeld = false);

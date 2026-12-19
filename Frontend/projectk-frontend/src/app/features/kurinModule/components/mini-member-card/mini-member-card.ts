@@ -16,7 +16,7 @@ import { initials } from '../../../dashboardModule/functions/greeting.function';
   selector: 'app-mini-member-card',
   imports: [ButtonModule, TagModule, TooltipModule, ProfileVerificationBadgeComponent, DatePipe],
   templateUrl: './mini-member-card.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './mini-member-card.css'
 })
 export class MiniMemberCardComponent {

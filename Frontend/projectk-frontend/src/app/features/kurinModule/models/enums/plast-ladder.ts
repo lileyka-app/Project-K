@@ -88,6 +88,18 @@ export function branchOfLevel(level: PlastLevel): KurinBranch {
   return SENIOR_LEVELS.has(level) ? KurinBranch.UPS : KurinBranch.UPYu;
 }
 
+/**
+ * Чи рахує курінь УПЮ людину в юнацтві за ступенем: усіх поза кадрою і тих із кадри, хто ще має юнацький
+ * ступінь — Пласт рахує юначку, що веде гурток, як юнацтво. Дзеркалить `PlastLevelRules.CountsAsYouth`.
+ */
+export function countsAsYouth(isStaff: boolean | null | undefined, latest: string | null | undefined): boolean {
+  if (!isStaff) {
+    return true;
+  }
+
+  return !!latest && (PLAST_LADDER as readonly string[]).includes(latest) && branchOfLevel(latest as PlastLevel) === KurinBranch.UPYu;
+}
+
 /** Найвищий ступінь за місцем на драбині, а не за значенням enum. */
 export function highestLevel(levels: readonly PlastLevel[]): PlastLevel | null {
   return levels.reduce<PlastLevel | null>(

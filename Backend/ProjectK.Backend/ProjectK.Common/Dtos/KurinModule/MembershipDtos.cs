@@ -48,7 +48,8 @@ public sealed record MembershipCandidateMemberDto(
     string LastName,
     string? ProfilePhotoBlobName,
     int CurrentMembershipCount,
-    string FullName);
+    string FullName,
+    bool IsPlastunka = false);
 
 /// <summary>
 /// One stretch of belonging, as the kurin module reports it. Carries the kurin's own details so the

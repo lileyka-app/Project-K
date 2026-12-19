@@ -93,6 +93,6 @@ describe('AwardBlocksComponent', () => {
 
     expect(pins.map(p => p.key)).toEqual(['b']);
     expect(opened).toEqual(['b1']);
-    expect(component.detailsVisible).toBe(false);
+    expect(component.detailsVisible()).toBe(false);
   });
 });

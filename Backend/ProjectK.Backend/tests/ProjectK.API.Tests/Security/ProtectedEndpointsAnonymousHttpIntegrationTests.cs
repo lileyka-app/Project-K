@@ -1,13 +1,10 @@
-using System.Net;
 using System.Text;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectK.API.Controllers.IdentityModule;
-using ProjectK.API.Security;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -24,7 +21,7 @@ public class ProtectedEndpointsAnonymousHttpIntegrationTests
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    public static IEnumerable<object[]> ProtectedRoutes()
+    public static IEnumerable<object?[]> ProtectedRoutes()
     {
         var g = "11111111-1111-1111-1111-111111111111";
 
@@ -36,27 +33,21 @@ public class ProtectedEndpointsAnonymousHttpIntegrationTests
 
         // Member module
         yield return Row("GET", $"/api/member/{g}");
-        yield return Row("GET", $"/api/member/groups/{g}/members");
-        yield return Row("GET", $"/api/member/kurins/{g}/members");
         yield return Row("POST", "/api/member", "{}");
         yield return Row("PUT", $"/api/member/{g}", "{}");
         yield return Row("DELETE", $"/api/member/{g}");
-        yield return Row("GET", $"/api/member/members/kv/{g}");
 
         // Group module
         yield return Row("GET", $"/api/group/{g}");
         yield return Row("GET", $"/api/group/exists/{g}");
-        yield return Row("GET", $"/api/group/groups?kurinKey={g}");
         yield return Row("POST", "/api/group", "{}");
         yield return Row("PUT", $"/api/group/{g}", "{}");
         yield return Row("POST", $"/api/group/{g}/silhouette");
         yield return Row("DELETE", $"/api/group/{g}/silhouette");
         yield return Row("DELETE", $"/api/group/{g}");
-        yield return Row("GET", $"/api/group/groups/{g}/mentor-assignments");
 
         // Kurin module
         yield return Row("GET", $"/api/kurin/{g}");
-        yield return Row("GET", "/api/kurin/kurins");
         yield return Row("POST", "/api/kurin", "1");
         yield return Row("PUT", $"/api/kurin/{g}", "1");
         yield return Row("DELETE", $"/api/kurin/{g}");
@@ -68,9 +59,6 @@ public class ProtectedEndpointsAnonymousHttpIntegrationTests
         yield return Row("GET", $"/api/kurin/{g}/mentor-candidates");
         yield return Row("GET", $"/api/group/{g}/members");
         yield return Row("GET", "/api/kurin");
-        // Old addresses, kept for one release while PWAs still run the previous build.
-        yield return Row("POST", $"/api/member/kurins/{g}/members");
-        yield return Row("GET", $"/api/member/members/mentor-candidates/{g}");
 
         // Leadership module
         yield return Row("GET", $"/api/leadership/type/kurin/{g}");
@@ -105,7 +93,7 @@ public class ProtectedEndpointsAnonymousHttpIntegrationTests
         yield return Row("DELETE", "/api/notifications/push/subscriptions?endpoint=https%3A%2F%2Ffcm.googleapis.com%2Fx");
     }
 
-    private static object[] Row(string method, string route, string? body = null) => [method, route, body];
+    private static object?[] Row(string method, string route, string? body = null) => [method, route, body];
 
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, string method, string route, string? body)
     {

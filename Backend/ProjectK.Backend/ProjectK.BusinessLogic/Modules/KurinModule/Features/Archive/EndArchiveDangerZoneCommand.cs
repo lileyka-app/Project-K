@@ -25,7 +25,12 @@ internal sealed class EndArchiveDangerZoneCommandHandler(
             return Unit.Value;
         }
 
-        var reason = timedOut ? "time" : request.Reason == ArchiveDangerZoneEnd.Left ? "left" : "manual";
+        var reason = (timedOut, request.Reason) switch
+        {
+            (true, _) => "time",
+            (_, ArchiveDangerZoneEnd.Left) => "left",
+            _ => "manual"
+        };
         await audit.RecordAsync(
             ArchiveService.JournalEntry(JournalActionRules.Archive.DangerZoneEnded, userKey, request.KurinKey, "reason", reason),
             cancellationToken);

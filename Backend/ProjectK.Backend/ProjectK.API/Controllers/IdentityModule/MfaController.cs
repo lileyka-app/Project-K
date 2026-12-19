@@ -90,12 +90,12 @@ public class MfaController(IMediator mediator) : ControllerBase
     {
         var command = new VerifyMfaLoginCommand(request.Email, request.Code, request.RememberMe, request.MfaToken);
         var response = await mediator.Send(command);
-        if (response.Type == ResultType.Success && response.Data.Tokens != null)
+        if (response.Type == ResultType.Success && response.Data is { Tokens: not null })
         {
             await SavedSessionsCookie.KeepPreviousAsync(HttpContext, mediator, addAccount, response.Data.UserKey);
             RefreshTokenCookie.Set(HttpContext, response.Data.Tokens.RefreshToken);
         }
-        if (response.Type == ResultType.Success && response.Data.MfaTrust is { } trust)
+        if (response.Type == ResultType.Success && response.Data?.MfaTrust is { } trust)
         {
             MfaTrustCookie.Set(HttpContext, trust.Token, trust.ExpiresUtc);
         }

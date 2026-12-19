@@ -56,9 +56,9 @@ public interface IAgendaItemRepository : IBaseEntityRepository<AgendaItem>
         DateTime? toUtc,
         bool onlyDated,
         AgendaItemKind? kind,
-        CancellationToken token = default,
         bool archived = false,
-        bool includeKurinSchedules = false);
+        bool includeKurinSchedules = false,
+        CancellationToken token = default);
 }
 
 public interface IAgendaResponseRepository : IBaseEntityRepository<AgendaResponse>

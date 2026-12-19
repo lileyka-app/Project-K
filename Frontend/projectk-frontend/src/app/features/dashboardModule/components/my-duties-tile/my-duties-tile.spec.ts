@@ -75,18 +75,19 @@ describe('MyDutiesTileComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('a.duties-tile__row')).toHaveLength(0);
   });
 
-  it('offers «Сходин не було» on an event of the kurin acted in, and hands the duty up', () => {
-    const event = duty({ kind: 'EventWithoutAttendance', agendaItemKey: 'e1', occurrenceStartUtc: '2026-10-05T14:00:00Z', title: 'Сходини' });
+  it('offers «Сходин не було» on an event of the kurin acted in that the server allows, and hands the duty up', () => {
+    const event = duty({ kind: 'EventWithoutAttendance', agendaItemKey: 'e1', occurrenceStartUtc: '2026-10-05T14:00:00Z', title: 'Сходини', canSayNotHeld: true });
     const elsewhere = duty({
-      kind: 'EventWithoutAttendance', agendaItemKey: 'e2', occurrenceStartUtc: '2026-10-05T14:00:00Z', title: 'Сходини',
+      kind: 'EventWithoutAttendance', agendaItemKey: 'e2', occurrenceStartUtc: '2026-10-05T14:00:00Z', title: 'Сходини', canSayNotHeld: true,
       kurin: { kurinKey: 'k2', kurinNumber: 7, namedAfter: null, isCurrent: false }
     });
-    fixture.componentRef.setInput('duties', [duty({ count: 2 }), event, elsewhere]);
+    const wholeKurin = duty({ kind: 'EventWithoutAttendance', agendaItemKey: 'e3', occurrenceStartUtc: '2026-10-05T14:00:00Z', title: 'Сходини куреня', canSayNotHeld: false });
+    fixture.componentRef.setInput('duties', [duty({ count: 2 }), event, elsewhere, wholeKurin]);
     fixture.detectChanges();
     const emitted: MyDutyDto[] = [];
     fixture.componentInstance.notHeld.subscribe(d => emitted.push(d));
 
-    expect(fixture.componentInstance.rows().map(r => r.canSayNotHeld)).toEqual([false, true, false]);
+    expect(fixture.componentInstance.rows().map(r => r.canSayNotHeld)).toEqual([false, true, false, false]);
     const button = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.duties-tile__actions button'))
       .find(b => b.textContent?.includes('Сходин не було')) as HTMLButtonElement;
     expect(button.textContent).toContain('Сходин не було');

@@ -30,7 +30,7 @@ public class KurinTagCarriersFollowMembershipTests
         context.SaveChanges();
     }
 
-    private KurinTagRepository Repository(AppDbContext context) => new(context);
+    private static KurinTagRepository Repository(AppDbContext context) => new(context);
 
     [Fact]
     public async Task TheRosterOfATag_HoldsOnlyWhoIsInTheKurinNow()

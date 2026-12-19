@@ -293,7 +293,9 @@ const SHELVES: { value: Shelf; label: string }[] = [
                 <ion-card-content>
                   <p><strong>Сходин не було</strong> · {{ notHeldLine(notHeld) }}</p>
                   <p>Відмітити присутність можна, коли це повернуть.</p>
-                  <ion-button fill="clear" size="small" [disabled]="savingNotHeld()" (click)="saveNotHeld(false)">Повернути</ion-button>
+                  @if (d.canSayNotHeld) {
+                    <ion-button fill="clear" size="small" [disabled]="savingNotHeld()" (click)="saveNotHeld(false)">Повернути</ion-button>
+                  }
                 </ion-card-content>
               </ion-card>
             }
@@ -307,7 +309,7 @@ const SHELVES: { value: Shelf; label: string }[] = [
                     @if (d.canManage) { · {{ d.hasOwnRate ? 'своя ставка' : 'змінити' }} }
                   </ion-note>
                 </ion-item>
-                @if (!d.notHeld && !markedCount()) {
+                @if (d.canSayNotHeld && !d.notHeld && !markedCount()) {
                   <ion-item [button]="true" [detail]="false" [disabled]="savingNotHeld()" (click)="confirmNotHeld()" data-testid="sheet-say-not-held">
                     <ion-label color="primary">Сходин не було</ion-label>
                   </ion-item>

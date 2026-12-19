@@ -33,8 +33,8 @@ public sealed record KurinScopeOptionDto(
 
 public class CheckEntityAccessRequest
 {
-    public string EntityType { get; set; }
-    public string EntityKey { get; set; }
+    public string EntityType { get; set; } = string.Empty;
+    public string EntityKey { get; set; } = string.Empty;
     public string? Action { get; set; }
 
     // Kept for backward compatibility with existing clients.

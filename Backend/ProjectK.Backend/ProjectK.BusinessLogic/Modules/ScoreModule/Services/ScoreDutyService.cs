@@ -1,3 +1,4 @@
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Enums.AgendaModule;
@@ -54,7 +55,10 @@ internal sealed class ScoreDutyService(
                     1,
                     AgendaItemKey: item.AgendaItemKey,
                     OccurrenceStartUtc: DateTime.SpecifyKind(startUtc, DateTimeKind.Utc),
-                    Title: item.Title)))
+                    Title: item.Title,
+                    CanSayNotHeld: ScoreEntryRules.MaySayNotHeld(item.IsAimedAtKurin, item.GroupTargetKeys, key => key is { } groupKey
+                        ? viewer.Rights.ForGroup(ResourceType.GroupScore, ResourceAction.Create, groupKey)
+                        : viewer.Rights.WholeKurin(ResourceType.GroupScore, ResourceAction.Create)))))
             .ToList();
     }
 }

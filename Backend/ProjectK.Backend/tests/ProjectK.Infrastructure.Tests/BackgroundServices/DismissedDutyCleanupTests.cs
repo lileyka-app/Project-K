@@ -1,16 +1,14 @@
 using System.Reflection;
 using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Infrastructure.BackgroundServices;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 
-namespace ProjectK.API.Tests.Services;
+namespace ProjectK.Infrastructure.Tests.BackgroundServices;
 
 /// <summary>A duty someone hid comes back on its own a month later: the daily cleanup forgets the hiding.</summary>
-public class DismissedDutyCleanupTests : IDisposable
+public sealed class DismissedDutyCleanupTests : IDisposable
 {
     private readonly SqliteConnection _connection;
     private readonly DbContextOptions<AppDbContext> _options;

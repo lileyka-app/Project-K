@@ -138,10 +138,10 @@ internal static class KurinErrors
     public const string ArchiveMembershipOverlap = "ArchiveMembershipOverlap";
 
     public static ServiceResult<T> NotFound<T>() =>
-        ServiceResult<T>.Failure(ResultType.NotFound, KurinNotFound, "Kurin was not found.");
+        ServiceResult.NotFound(KurinNotFound, "Kurin was not found.");
 
     public static ServiceResult<T> GroupMissing<T>() =>
-        ServiceResult<T>.Failure(ResultType.NotFound, GroupNotFound, "Group was not found.");
+        ServiceResult.NotFound(GroupNotFound, "Group was not found.");
 
     public static ServiceResult.Failure ChangedMeanwhile() =>
         ServiceResult.Conflict(TagsChangedMeanwhile, "The tags were changed by someone else at the same time.");

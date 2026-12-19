@@ -6,10 +6,10 @@ public sealed record GetMigrationPreflightReportQuery : IRequest<ServiceResult<M
 
 internal sealed class GetMigrationPreflightReportQueryHandler(
     IUnitOfWork unitOfWork,
-    IMemberModule members)
+    IMemberModule memberModule)
     : IRequestHandler<GetMigrationPreflightReportQuery, ServiceResult<MigrationPreflightReportDto>>
 {
-    private readonly IMemberModule _members = members;
+    private readonly IMemberModule _members = memberModule;
 
     public async Task<ServiceResult<MigrationPreflightReportDto>> Handle(GetMigrationPreflightReportQuery request, CancellationToken cancellationToken)
     {

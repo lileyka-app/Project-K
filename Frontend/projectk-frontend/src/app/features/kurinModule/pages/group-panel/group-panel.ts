@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnInit, ChangeDetectionStrategy, viewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, ChangeDetectionStrategy, viewChild, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TableModule } from '@openng/optimus-ui/table';
 import { MemberService } from '../../services/member-service/member.service';
@@ -44,7 +44,7 @@ import { KurinProbeEditionsComponent } from '../../components/kurin-probe-editio
     KurinProbeEditionsComponent
   ],
   templateUrl: './group-panel.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './group-panel.css'
 })
 export class GroupPanelComponent implements OnInit {
@@ -58,35 +58,35 @@ export class GroupPanelComponent implements OnInit {
   private readonly permissionService = inject(PermissionService);
   private readonly fb = inject(FormBuilder);
 
-  groupKey = '';
-  group: GroupDto | null = null;
-  members: MemberDto[] = [];
-  selectedMember: MemberDto | null = null;
-  mentorDialogVisible = false;
-  mentorCandidates: MemberLookupDto[] = [];
-  assignedMentors: MemberLookupDto[] = [];
-  selectedMentorUserKeys: string[] = [];
-  initialMentorUserKeys: string[] = [];
-  mentorSaveInProgress = false;
-  canCreateMembers = false;
-  canEditGroupProfile = false;
-  probeEditionSaving = false;
+  readonly groupKey = signal('');
+  readonly group = signal<GroupDto | null>(null);
+  readonly members = signal<MemberDto[]>([]);
+  readonly selectedMember = signal<MemberDto | null>(null);
+  readonly mentorDialogVisible = signal(false);
+  readonly mentorCandidates = signal<MemberLookupDto[]>([]);
+  readonly assignedMentors = signal<MemberLookupDto[]>([]);
+  readonly selectedMentorUserKeys = signal<string[]>([]);
+  readonly initialMentorUserKeys = signal<string[]>([]);
+  readonly mentorSaveInProgress = signal(false);
+  readonly canCreateMembers = signal(false);
+  readonly canEditGroupProfile = signal(false);
+  readonly probeEditionSaving = signal(false);
   // Both rights arrive together; until they do, the action menu is not offered at all.
-  accessResolved = false;
-  profileEditMode = false;
-  profileSaving = false;
-  descriptionExpanded = false;
-  silhouetteSaving = false;
-  silhouetteDialogVisible = false;
-  silhouetteProcessing = false;
-  silhouetteError: string | null = null;
-  silhouetteImageFile?: File;
-  silhouetteCroppedBlob: Blob | null = null;
-  silhouetteProcessedBlob: Blob | null = null;
-  silhouettePreviewUrl: string | null = null;
-  silhouetteUseGrayscale = true;
-  silhouetteUseOutline = true;
-  silhouetteOutlineWidth = 8;
+  readonly accessResolved = signal(false);
+  readonly profileEditMode = signal(false);
+  readonly profileSaving = signal(false);
+  readonly descriptionExpanded = signal(false);
+  readonly silhouetteSaving = signal(false);
+  readonly silhouetteDialogVisible = signal(false);
+  readonly silhouetteProcessing = signal(false);
+  readonly silhouetteError = signal<string | null>(null);
+  readonly silhouetteImageFile = signal<File | undefined>(undefined);
+  readonly silhouetteCroppedBlob = signal<Blob | null>(null);
+  readonly silhouetteProcessedBlob = signal<Blob | null>(null);
+  readonly silhouettePreviewUrl = signal<string | null>(null);
+  readonly silhouetteUseGrayscale = signal(true);
+  readonly silhouetteUseOutline = signal(true);
+  readonly silhouetteOutlineWidth = signal(8);
 
   readonly descriptionCollapseLimit = 220;
   readonly silhouetteMaxBytes = 5 * 1024 * 1024;
@@ -105,7 +105,7 @@ export class GroupPanelComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
-      this.groupKey = params.get('groupKey')!;
+      this.groupKey.set(params.get('groupKey')!);
     });
     this.refreshData();
   }
@@ -115,11 +115,11 @@ export class GroupPanelComponent implements OnInit {
   }
 
   get canManageMembers(): boolean {
-    return this.canCreateMembers;
+    return this.canCreateMembers();
   }
 
   get descriptionText(): string {
-    return this.group?.description?.trim() ?? '';
+    return this.group()?.description?.trim() ?? '';
   }
 
   get isDescriptionLong(): boolean {
@@ -127,16 +127,16 @@ export class GroupPanelComponent implements OnInit {
   }
 
   get hasGroupEditActions(): boolean {
-    return this.canEditGroupProfile || this.canManageMentors;
+    return this.canEditGroupProfile() || this.canManageMentors;
   }
 
   get groupEditMenuItems(): MenuItem[] {
     return this.groupEditMenuCache.get(
       [
-        this.canEditGroupProfile,
+        this.canEditGroupProfile(),
         this.canManageMentors,
-        !!this.group?.silhouetteUrl,
-        this.silhouetteSaving
+        !!this.group()?.silhouetteUrl,
+        this.silhouetteSaving()
       ],
       () => this.buildGroupEditMenuItems());
   }
@@ -144,7 +144,7 @@ export class GroupPanelComponent implements OnInit {
   private buildGroupEditMenuItems(): MenuItem[] {
     const items: MenuItem[] = [];
 
-    if (this.canEditGroupProfile) {
+    if (this.canEditGroupProfile()) {
       items.push({
         label: 'Редагувати профіль',
         icon: 'pi pi-pencil',
@@ -160,21 +160,21 @@ export class GroupPanelComponent implements OnInit {
       });
     }
 
-    if (this.canEditGroupProfile) {
+    if (this.canEditGroupProfile()) {
       items.push({
-        label: this.group?.silhouetteUrl ? 'Замінити сильветку' : 'Завантажити сильветку',
+        label: this.group()?.silhouetteUrl ? 'Замінити сильветку' : 'Завантажити сильветку',
         icon: 'pi pi-upload',
-        disabled: this.silhouetteSaving,
+        disabled: this.silhouetteSaving(),
         command: () => this.openSilhouettePicker()
       });
     }
 
-    if (this.canEditGroupProfile && this.group?.silhouetteUrl) {
+    if (this.canEditGroupProfile() && this.group()?.silhouetteUrl) {
       items.push({
         label: 'Видалити сильветку',
         icon: 'pi pi-trash',
         styleClass: 'group-edit-menu__danger',
-        disabled: this.silhouetteSaving,
+        disabled: this.silhouetteSaving(),
         command: () => this.deleteSilhouette()
       });
     }
@@ -183,7 +183,7 @@ export class GroupPanelComponent implements OnInit {
   }
 
   get mentorOptions(): { label: string; value: string; }[] {
-    return this.mentorCandidates
+    return this.mentorCandidates()
       .filter(candidate => !!candidate.userKey)
       .map(candidate => {
         const middleName = candidate.middleName ? ` ${candidate.middleName}` : '';
@@ -195,17 +195,17 @@ export class GroupPanelComponent implements OnInit {
   }
 
   refreshData(): void {
-    this.groupService.exists(this.groupKey).subscribe({
+    this.groupService.exists(this.groupKey()).subscribe({
       next: (exists) => {
         if (!exists) {
           this.router.navigate(['/panel'], { replaceUrl: true });
         }
       }
     });
-    this.groupService.getByKey(this.groupKey).subscribe({
+    this.groupService.getByKey(this.groupKey()).subscribe({
       next: (group) => {
-        this.group = group;
-        this.descriptionExpanded = false;
+        this.group.set(group);
+        this.descriptionExpanded.set(false);
         this.patchProfileForm(group);
         if (this.canManageMentors) {
           this.loadMentorManagementData();
@@ -213,9 +213,9 @@ export class GroupPanelComponent implements OnInit {
       }
     });
     this.updateGroupAccess();
-    this.memberService.getAll(this.groupKey).subscribe({
+    this.memberService.getAll(this.groupKey()).subscribe({
       next: (members) => {
-        this.members = members;
+        this.members.set(members);
       },
       error: (err) => {
         console.error('Error fetching members:', err);
@@ -224,11 +224,11 @@ export class GroupPanelComponent implements OnInit {
   }
 
   onMemberSelect(): void {
-    this.router.navigate(['/member', this.selectedMember?.memberKey]);
+    this.router.navigate(['/member', this.selectedMember()?.memberKey]);
   }
 
   onMemberCreate(): void {
-    this.router.navigate(['/group', this.groupKey, 'member', 'upsert']);
+    this.router.navigate(['/group', this.groupKey(), 'member', 'upsert']);
   }
 
   openMentorDialog(): void {
@@ -237,27 +237,29 @@ export class GroupPanelComponent implements OnInit {
     }
 
     this.loadMentorManagementData();
-    this.mentorDialogVisible = true;
+    this.mentorDialogVisible.set(true);
   }
 
   startProfileEdit(): void {
-    if (!this.group || !this.canEditGroupProfile) {
+    const group = this.group();
+    if (!group || !this.canEditGroupProfile()) {
       return;
     }
 
-    this.profileEditMode = true;
-    this.patchProfileForm(this.group);
+    this.profileEditMode.set(true);
+    this.patchProfileForm(group);
   }
 
   cancelProfileEdit(): void {
-    this.profileEditMode = false;
-    if (this.group) {
-      this.patchProfileForm(this.group);
+    this.profileEditMode.set(false);
+    const group = this.group();
+    if (group) {
+      this.patchProfileForm(group);
     }
   }
 
   toggleDescription(): void {
-    this.descriptionExpanded = !this.descriptionExpanded;
+    this.descriptionExpanded.set(!this.descriptionExpanded());
   }
 
   onSilhouetteSelected(event: Event): void {
@@ -265,68 +267,70 @@ export class GroupPanelComponent implements OnInit {
     const file = input.files?.[0] ?? null;
     input.value = '';
 
-    if (!file || !this.canEditGroupProfile) {
+    if (!file || !this.canEditGroupProfile()) {
       return;
     }
 
     if (!this.allowedSilhouetteTypes.has(file.type)) {
-      this.silhouetteError = 'Підтримуються лише PNG, JPEG або WebP.';
+      this.silhouetteError.set('Підтримуються лише PNG, JPEG або WebP.');
       return;
     }
 
     if (file.size > this.silhouetteMaxBytes) {
-      this.silhouetteError = 'Файл має бути не більший за 5 МБ.';
+      this.silhouetteError.set('Файл має бути не більший за 5 МБ.');
       return;
     }
 
     this.resetSilhouetteEditor();
-    this.silhouetteImageFile = file;
-    this.silhouetteError = null;
-    this.silhouetteDialogVisible = true;
+    this.silhouetteImageFile.set(file);
+    this.silhouetteError.set(null);
+    this.silhouetteDialogVisible.set(true);
   }
 
   onSilhouetteCropped(blob: Blob): void {
-    this.silhouetteCroppedBlob = blob;
+    this.silhouetteCroppedBlob.set(blob);
     this.renderSilhouettePreview(blob);
   }
 
   onSilhouetteOptionsChange(): void {
-    if (this.silhouetteCroppedBlob) {
-      this.renderSilhouettePreview(this.silhouetteCroppedBlob);
+    const blob = this.silhouetteCroppedBlob();
+    if (blob) {
+      this.renderSilhouettePreview(blob);
     }
   }
 
   uploadProcessedSilhouette(): void {
-    const blob = this.silhouetteProcessedBlob ?? this.silhouetteCroppedBlob;
+    const blob = this.silhouetteProcessedBlob() ?? this.silhouetteCroppedBlob();
     if (!blob) {
-      this.silhouetteError = 'Обери область зображення перед завантаженням.';
+      this.silhouetteError.set('Обери область зображення перед завантаженням.');
       return;
     }
 
-    const fileName = this.buildSilhouetteFileName(this.silhouetteImageFile?.name ?? 'silhouette.png');
+    const fileName = this.buildSilhouetteFileName(this.silhouetteImageFile()?.name ?? 'silhouette.png');
     const file = new File([blob], fileName, { type: 'image/png' });
     this.uploadSilhouetteFile(file);
   }
 
   uploadOriginalSilhouette(): void {
-    if (!this.silhouetteImageFile) {
+    const file = this.silhouetteImageFile();
+    if (!file) {
       return;
     }
 
-    this.uploadSilhouetteFile(this.silhouetteImageFile);
+    this.uploadSilhouetteFile(file);
   }
 
   cancelSilhouetteEditor(): void {
-    if (this.silhouetteSaving) {
+    if (this.silhouetteSaving()) {
       return;
     }
 
-    this.silhouetteDialogVisible = false;
+    this.silhouetteDialogVisible.set(false);
     this.resetSilhouetteEditor();
   }
 
   openSilhouettePicker(): void {
-    if (this.silhouetteSaving) {
+    if (this.silhouetteSaving()) {
       return;
     }
 
@@ -334,107 +338,109 @@ export class GroupPanelComponent implements OnInit {
   }
 
   deleteSilhouette(): void {
-    if (!this.group?.silhouetteUrl || !this.canEditGroupProfile || this.silhouetteSaving) {
+    if (!this.group()?.silhouetteUrl || !this.canEditGroupProfile() || this.silhouetteSaving()) {
       return;
     }
 
-    this.silhouetteSaving = true;
-    this.silhouetteError = null;
-    this.groupService.deleteSilhouette(this.groupKey).subscribe({
+    this.silhouetteSaving.set(true);
+    this.silhouetteError.set(null);
+    this.groupService.deleteSilhouette(this.groupKey()).subscribe({
       next: (updated) => {
-        this.group = updated;
+        this.group.set(updated);
         this.patchProfileForm(updated);
-        this.silhouetteSaving = false;
+        this.silhouetteSaving.set(false);
       },
       error: (err) => {
         console.error('Error deleting group silhouette:', err);
-        this.silhouetteError = 'Не вдалося видалити сильветку.';
-        this.silhouetteSaving = false;
+        this.silhouetteError.set('Не вдалося видалити сильветку.');
+        this.silhouetteSaving.set(false);
       }
     });
   }
 
   /** Зберігає пробу гуртка; розділ сам перечитує, як стало. */
   saveProbeEdition(editions: KurinProbeEditionsComponent): void {
-    this.probeEditionSaving = true;
+    this.probeEditionSaving.set(true);
     editions.save().subscribe({
-      next: () => (this.probeEditionSaving = false),
+      next: () => (this.probeEditionSaving.set(false)),
       error: (err) => {
         console.error('Error saving the group probe edition:', err);
-        this.probeEditionSaving = false;
+        this.probeEditionSaving.set(false);
       }
     });
   }
 
   saveProfile(): void {
-    if (!this.group || this.profileForm.invalid) {
+    const group = this.group();
+    if (!group || this.profileForm.invalid) {
       return;
     }
 
     const raw = this.profileForm.value;
     const request = {
-      name: this.group.name,
+      name: group.name,
       description: this.normalizeText(raw.description)
     };
 
-    this.profileSaving = true;
-    this.groupService.update(this.groupKey, request).subscribe({
+    this.profileSaving.set(true);
+    this.groupService.update(this.groupKey(), request).subscribe({
       next: (updated) => {
-        this.group = updated;
-        this.descriptionExpanded = false;
+        this.group.set(updated);
+        this.descriptionExpanded.set(false);
         this.patchProfileForm(updated);
-        this.profileEditMode = false;
-        this.profileSaving = false;
+        this.profileEditMode.set(false);
+        this.profileSaving.set(false);
       },
       error: (err) => {
         console.error('Error updating group profile:', err);
-        this.profileSaving = false;
+        this.profileSaving.set(false);
       }
     });
   }
 
   private uploadSilhouetteFile(file: File | Blob): void {
     if (isImageTooLarge(file)) {
-      this.silhouetteError = IMAGE_TOO_LARGE_DETAIL;
+      this.silhouetteError.set(IMAGE_TOO_LARGE_DETAIL);
       return;
     }
 
-    this.silhouetteSaving = true;
-    this.silhouetteError = null;
-    this.groupService.uploadSilhouette(this.groupKey, file).subscribe({
+    this.silhouetteSaving.set(true);
+    this.silhouetteError.set(null);
+    this.groupService.uploadSilhouette(this.groupKey(), file).subscribe({
       next: (updated) => {
-        this.group = updated;
+        this.group.set(updated);
         this.patchProfileForm(updated);
-        this.silhouetteSaving = false;
-        this.silhouetteDialogVisible = false;
+        this.silhouetteSaving.set(false);
+        this.silhouetteDialogVisible.set(false);
         this.resetSilhouetteEditor();
       },
       error: (err) => {
         console.error('Error uploading group silhouette:', err);
-        this.silhouetteError = 'Не вдалося завантажити сильветку.';
-        this.silhouetteSaving = false;
+        this.silhouetteError.set('Не вдалося завантажити сильветку.');
+        this.silhouetteSaving.set(false);
       }
     });
   }
 
   private loadMentorManagementData(): void {
-    if (!this.group?.kurinKey) {
+    const kurinKey = this.group()?.kurinKey;
+    if (!kurinKey) {
       return;
     }
 
     forkJoin({
-      mentorCandidates: this.memberService.getMentorCandidates(this.group.kurinKey),
-      assigned: this.groupService.getMentors(this.groupKey)
+      mentorCandidates: this.memberService.getMentorCandidates(kurinKey),
+      assigned: this.groupService.getMentors(this.groupKey())
     }).subscribe({
       next: ({ mentorCandidates, assigned }) => {
-        this.mentorCandidates = mentorCandidates;
-        this.assignedMentors = assigned;
+        this.mentorCandidates.set(mentorCandidates);
+        this.assignedMentors.set(assigned);
         const assignedUserKeys = assigned
           .map(m => m.userKey)
           .filter((key): key is string => !!key);
 
-        this.initialMentorUserKeys = [...assignedUserKeys];
-        this.selectedMentorUserKeys = [...assignedUserKeys];
+        this.initialMentorUserKeys.set([...assignedUserKeys]);
+        this.selectedMentorUserKeys.set([...assignedUserKeys]);
       },
       error: (err) => {
         console.error('Error loading mentor management data:', err);
@@ -443,45 +449,45 @@ export class GroupPanelComponent implements OnInit {
   }
 
   saveMentorAssignments(): void {
-    if (this.mentorSaveInProgress) {
+    if (this.mentorSaveInProgress()) {
       return;
     }
 
-    const initial = new Set(this.initialMentorUserKeys);
-    const selected = new Set(this.selectedMentorUserKeys);
+    const initial = new Set(this.initialMentorUserKeys());
+    const selected = new Set(this.selectedMentorUserKeys());
 
     const toAssign = [...selected].filter(key => !initial.has(key));
     const toRevoke = [...initial].filter(key => !selected.has(key));
 
     if (toAssign.length === 0 && toRevoke.length === 0) {
-      this.mentorDialogVisible = false;
+      this.mentorDialogVisible.set(false);
       return;
     }
 
-    const assignRequests = toAssign.map(userKey => this.groupService.assignMentor(this.groupKey, userKey));
-    const revokeRequests = toRevoke.map(userKey => this.groupService.revokeMentor(this.groupKey, userKey));
+    const assignRequests = toAssign.map(userKey => this.groupService.assignMentor(this.groupKey(), userKey));
+    const revokeRequests = toRevoke.map(userKey => this.groupService.revokeMentor(this.groupKey(), userKey));
     const requests = [...assignRequests, ...revokeRequests];
 
-    this.mentorSaveInProgress = true;
+    this.mentorSaveInProgress.set(true);
     (requests.length ? forkJoin(requests) : of([])).subscribe({
       next: () => {
-        this.mentorSaveInProgress = false;
-        this.mentorDialogVisible = false;
+        this.mentorSaveInProgress.set(false);
+        this.mentorDialogVisible.set(false);
         this.loadMentorManagementData();
       },
       error: (err) => {
         console.error('Error saving mentor assignments:', err);
-        this.mentorSaveInProgress = false;
+        this.mentorSaveInProgress.set(false);
       }
     });
   }
 
   private updateGroupAccess(): void {
     // Rights from the previous load are not carried over while the new answer is in flight.
-    this.accessResolved = false;
-    this.canCreateMembers = false;
-    this.canEditGroupProfile = false;
-    if (!this.groupKey) {
+    this.accessResolved.set(false);
+    this.canCreateMembers.set(false);
+    this.canEditGroupProfile.set(false);
+    if (!this.groupKey()) {
       return;
     }
 
@@ -489,12 +495,12 @@ export class GroupPanelComponent implements OnInit {
     // first, and whoever clicked at once saw it without «Редагувати профіль» — once in six full
     // e2e runs, which is exactly often enough to be a flake and never a bug report.
     forkJoin({
-      canCreate: this.entityService.checkEntityAccess('group', this.groupKey, 'Create').pipe(catchError(() => of(false))),
-      canUpdate: this.entityService.checkEntityAccess('group', this.groupKey, 'Update').pipe(catchError(() => of(false)))
+      canCreate: this.entityService.checkEntityAccess('group', this.groupKey(), 'Create').pipe(catchError(() => of(false))),
+      canUpdate: this.entityService.checkEntityAccess('group', this.groupKey(), 'Update').pipe(catchError(() => of(false)))
     }).subscribe(({ canCreate, canUpdate }) => {
-      this.canCreateMembers = canCreate;
-      this.canEditGroupProfile = canUpdate;
-      this.accessResolved = true;
+      this.canCreateMembers.set(canCreate);
+      this.canEditGroupProfile.set(canUpdate);
+      this.accessResolved.set(true);
     });
   }
 
@@ -511,19 +517,19 @@ export class GroupPanelComponent implements OnInit {
   }
 
   private renderSilhouettePreview(blob: Blob): void {
-    this.silhouetteProcessing = true;
+    this.silhouetteProcessing.set(true);
     this.buildProcessedSilhouette(blob)
       .then((processed) => {
-        this.silhouetteProcessedBlob = processed;
+        this.silhouetteProcessedBlob.set(processed);
         this.setSilhouettePreviewUrl(URL.createObjectURL(processed));
       })
       .catch((err) => {
         console.error('Error processing group silhouette:', err);
-        this.silhouetteProcessedBlob = null;
-        this.silhouetteError = 'Не вдалося обробити зображення.';
+        this.silhouetteProcessedBlob.set(null);
+        this.silhouetteError.set('Не вдалося обробити зображення.');
       })
       .finally(() => {
-        this.silhouetteProcessing = false;
+        this.silhouetteProcessing.set(false);
       });
   }
 
@@ -536,7 +542,7 @@ export class GroupPanelComponent implements OnInit {
         URL.revokeObjectURL(sourceUrl);
 
         const imageSize = 512;
-        const outlineWidth = this.silhouetteUseOutline ? Math.max(0, Math.min(32, this.silhouetteOutlineWidth)) : 0;
+        const outlineWidth = this.silhouetteUseOutline() ? Math.max(0, Math.min(32, this.silhouetteOutlineWidth())) : 0;
         const canvasSize = imageSize + outlineWidth * 2;
         const canvas = document.createElement('canvas');
         canvas.width = canvasSize;
@@ -554,7 +560,7 @@ export class GroupPanelComponent implements OnInit {
         ctx.beginPath();
         ctx.arc(center, center, imageSize / 2, 0, Math.PI * 2);
         ctx.clip();
-        ctx.filter = this.silhouetteUseGrayscale ? 'grayscale(1)' : 'none';
+        ctx.filter = this.silhouetteUseGrayscale() ? 'grayscale(1)' : 'none';
         ctx.drawImage(image, outlineWidth, outlineWidth, imageSize, imageSize);
         ctx.restore();
 
@@ -586,21 +592,22 @@ export class GroupPanelComponent implements OnInit {
   }
 
   private resetSilhouetteEditor(): void {
-    this.silhouetteImageFile = undefined;
-    this.silhouetteCroppedBlob = null;
-    this.silhouetteProcessedBlob = null;
-    this.silhouetteUseGrayscale = true;
-    this.silhouetteUseOutline = true;
-    this.silhouetteOutlineWidth = 8;
+    this.silhouetteImageFile.set(undefined);
+    this.silhouetteCroppedBlob.set(null);
+    this.silhouetteProcessedBlob.set(null);
+    this.silhouetteUseGrayscale.set(true);
+    this.silhouetteUseOutline.set(true);
+    this.silhouetteOutlineWidth.set(8);
     this.setSilhouettePreviewUrl(null);
   }
 
   private setSilhouettePreviewUrl(url: string | null): void {
-    if (this.silhouettePreviewUrl) {
-      URL.revokeObjectURL(this.silhouettePreviewUrl);
+    const previous = this.silhouettePreviewUrl();
+    if (previous) {
+      URL.revokeObjectURL(previous);
     }
 
-    this.silhouettePreviewUrl = url;
+    this.silhouettePreviewUrl.set(url);
   }
 
   private buildSilhouetteFileName(fileName: string): string {

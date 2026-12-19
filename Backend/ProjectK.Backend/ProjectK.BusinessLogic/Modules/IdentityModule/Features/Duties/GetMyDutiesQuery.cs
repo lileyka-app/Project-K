@@ -28,12 +28,12 @@ internal sealed class GetMyDutiesQueryHandler(
     IScoreModule score,
     IKurinModule kurins,
     IProbesAndBadgesModule progress,
-    IPermissionService permissions,
+    IPermissionService permissionService,
     IUnitOfWork unitOfWork,
     ICurrentUserContext currentUser)
     : IRequestHandler<GetMyDutiesQuery, ServiceResult<MyDutiesDto>>
 {
-    private readonly IPermissionService _permissions = permissions;
+    private readonly IPermissionService _permissions = permissionService;
 
     public async Task<ServiceResult<MyDutiesDto>> Handle(GetMyDutiesQuery request, CancellationToken cancellationToken)
     {
@@ -85,7 +85,8 @@ internal sealed class GetMyDutiesQueryHandler(
             AgendaItemKey = duty.AgendaItemKey,
             OccurrenceStartUtc = duty.OccurrenceStartUtc,
             Title = duty.Title,
-            MemberKey = duty.MemberKey
+            MemberKey = duty.MemberKey,
+            CanSayNotHeld = duty.CanSayNotHeld
         };
         return dto with { Key = DutyDismissalRules.KeyOf(dto), Fingerprint = DutyDismissalRules.FingerprintOf(dto) };
     }

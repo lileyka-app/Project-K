@@ -143,6 +143,8 @@ export interface DuesAccountDto {
   membershipKey: string;
   memberKey: string;
   fullName: string;
+  /** A пластунка: «переведена», «вибула». */
+  isPlastunka?: boolean;
   standing: DuesAccountStanding;
   isConcessionNow: boolean;
   quarters: DuesAccountQuarterDto[];

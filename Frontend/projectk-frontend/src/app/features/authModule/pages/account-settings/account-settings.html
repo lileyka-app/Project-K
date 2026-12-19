@@ -5,24 +5,24 @@
         <h1>Налаштування акаунта</h1>
         <p>Контактні дані, пароль, двофакторна автентифікація, картка і календар.</p>
       </div>
-      @if (settings) {
+      @if (settings()) {
         <p-tag [value]="roleTag.label" [severity]="roleTag.severity" />
       }
     </header>
 
     <app-page-tabs [tabs]="tabs" label="Розділи налаштувань" />
 
-    @if (loading || confirmingEmail) {
+    @if (loading() || confirmingEmail()) {
       <div class="settings-loading">
-        {{ confirmingEmail ? 'Підтвердження email...' : 'Завантаження...' }}
+        {{ confirmingEmail() ? 'Підтвердження email...' : 'Завантаження...' }}
       </div>
     }
 
-    @if (!loading && settings) {
+    @if (!loading() && settings(); as current) {
       <section class="settings-section">
         <div class="section-copy">
           <h2>Контакти</h2>
-          @if (settings.memberKey) {
+          @if (current.memberKey) {
             <p>
               Пошта зміниться після підтвердження з нової адреси.
             </p>
@@ -32,10 +32,10 @@
         <form class="settings-form" (ngSubmit)="saveProfile()">
           <div class="field">
             <label for="profile-email">Email</label>
-            <input pInputText id="profile-email" type="email" name="email" [(ngModel)]="profileForm.email" required />
+            <input pInputText id="profile-email" type="email" name="email" [(ngModel)]="profileForm().email" required />
           </div>
 
-          @if (pendingEmail) {
+          @if (pendingEmail(); as pendingEmail) {
             <div class="pending-email">
               Очікує підтвердження: <strong>{{ pendingEmail }}</strong>
             </div>
@@ -43,7 +43,7 @@
 
           <div class="field">
             <label for="profile-phone">Телефон</label>
-            <app-phone-input inputId="profile-phone" name="phoneNumber" [(ngModel)]="profileForm.phoneNumber" />
+            <app-phone-input inputId="profile-phone" name="phoneNumber" [(ngModel)]="profileForm().phoneNumber" />
           </div>
 
           @if (isEmailChanged) {
@@ -52,7 +52,7 @@
               <p-password
                 inputId="profile-current-password"
                 name="profileCurrentPassword"
-                [(ngModel)]="profileForm.currentPassword"
+                [(ngModel)]="profileForm().currentPassword"
                 [feedback]="false"
                 [toggleMask]="true"
                 styleClass="w-full"
@@ -66,7 +66,7 @@
             label="Зберегти контакти"
             icon="pi pi-save"
             type="submit"
-            [loading]="savingProfile"
+            [loading]="savingProfile()"
             [disabled]="!canSaveProfile"
           />
         </form>
@@ -86,7 +86,7 @@
             <p-password
               inputId="password-current"
               name="currentPassword"
-              [(ngModel)]="passwordForm.currentPassword"
+              [(ngModel)]="passwordForm().currentPassword"
               [feedback]="false"
               [toggleMask]="true"
               styleClass="w-full"
@@ -100,7 +100,7 @@
             <p-password
               inputId="password-new"
               name="newPassword"
-              [(ngModel)]="passwordForm.newPassword"
+              [(ngModel)]="passwordForm().newPassword"
               [feedback]="false"
               [toggleMask]="true"
               autocomplete="new-password"
@@ -108,7 +108,7 @@
               inputStyleClass="w-full"
               required
             />
-            <app-password-rules [password]="passwordForm.newPassword" />
+            <app-password-rules [password]="passwordForm().newPassword" />
           </div>
 
           <div class="field">
@@ -116,7 +116,7 @@
             <p-password
               inputId="password-confirm"
               name="confirmPassword"
-              [(ngModel)]="passwordForm.confirmPassword"
+              [(ngModel)]="passwordForm().confirmPassword"
               [feedback]="false"
               [toggleMask]="true"
               styleClass="w-full"
@@ -129,7 +129,7 @@
             label="Змінити пароль"
             icon="pi pi-key"
             type="submit"
-            [loading]="changingPassword"
+            [loading]="changingPassword()"
             [disabled]="!canChangePassword"
           />
         </form>
@@ -140,7 +140,7 @@
       <section class="settings-section">
         <div class="section-copy">
           <h2>MFA</h2>
-          @if (settings.twoFactorEnabled) {
+          @if (current.twoFactorEnabled) {
             <p>
               Можна скинути ключ застосунку-автентифікатора й налаштувати MFA заново.
             </p>
@@ -161,13 +161,13 @@
           <div class="mfa-status">
             <span>Статус</span>
             <p-tag
-              [severity]="settings.twoFactorEnabled ? 'success' : 'warn'"
-              [value]="settings.twoFactorEnabled ? 'Увімкнено' : 'Вимкнено'"
+              [severity]="current.twoFactorEnabled ? 'success' : 'warn'"
+              [value]="current.twoFactorEnabled ? 'Увімкнено' : 'Вимкнено'"
             />
           </div>
 
           <div class="mfa-actions">
-            @if (settings.twoFactorEnabled) {
+            @if (current.twoFactorEnabled) {
               <div class="mfa-password">
                 <label for="mfa-reset-password">Поточний пароль</label>
                 <p-password
@@ -183,29 +183,29 @@
               </div>
             }
 
-            @if (settings.twoFactorEnabled && isPrivileged) {
+            @if (current.twoFactorEnabled && isPrivileged) {
               <p-button
                 label="Скинути MFA"
                 icon="pi pi-refresh"
                 severity="danger"
-                [loading]="resettingMfa"
+                [loading]="resettingMfa()"
                 [disabled]="!canResetMfa"
                 (onClick)="resetMfa()"
               />
             }
 
-            @if (settings.twoFactorEnabled && !isPrivileged) {
+            @if (current.twoFactorEnabled && !isPrivileged) {
               <p-button
                 label="Вимкнути MFA"
                 icon="pi pi-shield"
                 severity="danger"
-                [loading]="resettingMfa"
+                [loading]="resettingMfa()"
                 [disabled]="!canDisableMfa"
                 (onClick)="disableMfa()"
               />
             }
 
-            @if (!settings.twoFactorEnabled) {
+            @if (!current.twoFactorEnabled) {
               <p-button
                 label="Налаштувати MFA"
                 icon="pi pi-shield"
@@ -215,7 +215,7 @@
             }
           </div>
 
-          @if (settings.twoFactorEnabled) {
+          @if (current.twoFactorEnabled) {
             <div class="recovery-panel">
               <div class="mfa-password">
                 <label for="mfa-recovery-password">Поточний пароль</label>
@@ -235,14 +235,14 @@
                 label="Оновити резервні коди"
                 icon="pi pi-refresh"
                 severity="secondary"
-                [loading]="rotatingRecoveryCodes"
+                [loading]="rotatingRecoveryCodes()"
                 [disabled]="!canRotateRecoveryCodes"
                 (onClick)="rotateRecoveryCodes()"
               />
 
-              @if (recoveryCodes.length > 0) {
+              @if (recoveryCodes().length > 0) {
                 <div class="recovery-grid">
-                  @for (code of recoveryCodes; track $index) {
+                  @for (code of recoveryCodes(); track $index) {
                     <code>{{ code }}</code>
                   }
                 </div>
@@ -254,7 +254,7 @@
 
       <p-divider />
 
-      @if (settings.memberKey) {
+      @if (current.memberKey) {
       <section class="settings-section" id="card">
         <div class="section-copy">
           <h2>Моя картка</h2>

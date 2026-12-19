@@ -17,7 +17,7 @@ namespace ProjectK.Infrastructure.Integrations.Catalog;
 /// </summary>
 internal sealed class CatalogService : IBadgesCatalogService, IProbesCatalogService, ICatalogKraiNameService, IAwardsCatalogService
 {
-    private readonly object _gate = new();
+    private readonly Lock _gate = new();
     private CatalogStateModel _fetched = CatalogStateModel.Empty;
     private Dictionary<string, string> _kraiNames = new(StringComparer.OrdinalIgnoreCase);
     private CatalogStateModel _state = CatalogStateModel.Empty;

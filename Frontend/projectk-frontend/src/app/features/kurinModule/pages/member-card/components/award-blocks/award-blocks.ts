@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { DialogModule } from '@openng/optimus-ui/dialog';
@@ -15,7 +15,7 @@ import { AwardBlock, orderBlocks } from './award-blocks.function';
   selector: 'app-award-blocks',
   imports: [DatePipe, NgTemplateOutlet, ButtonModule, DialogModule, TagModule],
   templateUrl: './award-blocks.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './award-blocks.css'
 })
 export class AwardBlocksComponent {
@@ -32,23 +32,23 @@ export class AwardBlocksComponent {
   readonly ordered = computed(() => orderBlocks(this.blocks()));
   readonly shown = computed(() => this.ordered().slice(0, this.preview()));
 
-  detailsVisible = false;
-  allVisible = false;
-  selectedKey: string | null = null;
+  readonly detailsVisible = signal(false);
+  readonly allVisible = signal(false);
+  readonly selectedKey = signal<string | null>(null);
 
   /** The open block, read again from the input so a pin or a change shows at once. */
   get selected(): AwardBlock | null {
-    return this.ordered().find(block => block.key === this.selectedKey) ?? null;
+    return this.ordered().find(block => block.key === this.selectedKey()) ?? null;
   }
 
   openDetails(block: AwardBlock): void {
-    this.selectedKey = block.key;
-    this.allVisible = false;
-    this.detailsVisible = true;
+    this.selectedKey.set(block.key);
+    this.allVisible.set(false);
+    this.detailsVisible.set(true);
   }
 
   open(award: MemberAwardDto): void {
-    this.detailsVisible = false;
+    this.detailsVisible.set(false);
     this.openGrant.emit(award);
   }
 

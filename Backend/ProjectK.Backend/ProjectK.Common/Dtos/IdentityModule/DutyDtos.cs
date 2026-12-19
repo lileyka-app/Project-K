@@ -1,7 +1,26 @@
+using ProjectK.Common.Dtos.AgendaModule;
+using ProjectK.Common.Dtos.DuesModule;
 using ProjectK.Common.Dtos.KurinModule;
+using ProjectK.Common.Dtos.ProbesAndBadgesModule;
+using ProjectK.Common.Dtos.ScoreModule;
 using ProjectK.Common.Enums.IdentityModule;
 
 namespace ProjectK.Common.Dtos.IdentityModule;
+
+/// <summary>
+/// The «Я» page in one read: what the separate <c>api/me/*</c> reads give, each part on its own. A part
+/// that could not be read is null, and only its tile says so.
+/// </summary>
+public sealed record MyDashboardDto
+{
+    public IReadOnlyList<MyEventDto>? Events { get; init; }
+    public IReadOnlyList<MyTaskDto>? Tasks { get; init; }
+    public IReadOnlyList<MyGroupDto>? Groups { get; init; }
+    public MyGrowthDto? Growth { get; init; }
+    public IReadOnlyList<MyDuesDto>? Dues { get; init; }
+    public IReadOnlyList<MyScoreDto>? Score { get; init; }
+    public MyDutiesDto? Duties { get; init; }
+}
 
 /// <summary>«Справи»: what waits on the person, less what they hid, and how many they hid.</summary>
 public sealed record MyDutiesDto
@@ -25,6 +44,8 @@ public sealed record MyDutyDto
     public Guid? AgendaItemKey { get; init; }
     public DateTime? OccurrenceStartUtc { get; init; }
     public string? Title { get; init; }
+    /// <summary>For an event: whether the viewer marks everyone it was for, and so may say it did not take place.</summary>
+    public bool CanSayNotHeld { get; init; }
     /// <summary>For a person's waiting ступені: whose card to open; the person's name is the title.</summary>
     public Guid? MemberKey { get; init; }
     /// <summary>Which duty this is, the same on every read: what hiding it names.</summary>

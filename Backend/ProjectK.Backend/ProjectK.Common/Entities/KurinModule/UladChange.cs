@@ -35,7 +35,7 @@ public class UladChange : Entity
     public Guid? ReviewedByUserKey { get; set; }
 
     /// <summary>The гілки the kurin asks to have, УСП first.</summary>
-    public IReadOnlyList<KurinNumberingDto> WantedUlads =>
+    public IReadOnlyList<KurinNumberingDto> WantedUlads() =>
     [
         .. UspNumber is int usp ? [new KurinNumberingDto(Ulad.USP, usp)] : Array.Empty<KurinNumberingDto>(),
         .. UpsNumber is int ups ? [new KurinNumberingDto(Ulad.UPS, ups)] : Array.Empty<KurinNumberingDto>()

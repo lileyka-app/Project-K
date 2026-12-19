@@ -1,5 +1,5 @@
 <div class="kv-panel">
-  <p-table [value]="kvRows" styleClass="kv-table project-table" [loading]="isLoading">
+  <p-table [value]="kvRows()" styleClass="kv-table project-table" [loading]="isLoading()">
     <ng-template #caption>
       <div class="lil-tile-head">
         <div>
@@ -163,8 +163,8 @@
 
   <ng-template pTemplate="footer">
     <div class="kv-dialog-actions">
-      <p-button label="Скасувати" severity="secondary" [outlined]="true" (onClick)="assignmentDialogVisible = false" />
-      <p-button label="Зберегти" [loading]="assignmentSaveInProgress" [disabled]="!selectedMentorUserKey" (onClick)="saveAssignments()" />
+      <p-button label="Скасувати" severity="secondary" [outlined]="true" (onClick)="assignmentDialogVisible.set(false)" />
+      <p-button label="Зберегти" [loading]="assignmentSaveInProgress()" [disabled]="!selectedMentorUserKey()" (onClick)="saveAssignments()" />
     </div>
   </ng-template>
 </p-dialog>
@@ -192,8 +192,8 @@
 
   <ng-template pTemplate="footer">
     <div class="kv-dialog-actions">
-      <p-button label="Скасувати" severity="secondary" [outlined]="true" (onClick)="transferDialogVisible = false" />
-      <p-button label="Передати" severity="warn" [loading]="transferInProgress" [disabled]="!selectedManagerUserKey" (onClick)="transferManagerRole()" />
+      <p-button label="Скасувати" severity="secondary" [outlined]="true" (onClick)="transferDialogVisible.set(false)" />
+      <p-button label="Передати" severity="warn" [loading]="transferInProgress()" [disabled]="!selectedManagerUserKey()" (onClick)="transferManagerRole()" />
     </div>
   </ng-template>
 </p-dialog>

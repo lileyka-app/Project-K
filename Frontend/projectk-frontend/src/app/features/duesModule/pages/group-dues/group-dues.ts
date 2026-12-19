@@ -146,6 +146,9 @@ export class GroupDuesComponent implements OnInit {
 
   readonly groupRateNow = computed(() => this.effectiveRate(this.data()?.groupRates ?? [], r => r.fromQuarter)?.groupShare ?? null);
   readonly kurinRateNow = computed(() => this.effectiveRate(this.data()?.kurinRates ?? [], r => r.fromQuarter));
+
+  /** The kurin never set its rates, so no гурток charges anything yet. */
+  readonly noKurinRates = computed(() => this.data()?.kurinRates.length === 0);
   readonly quarterTotal = computed(() => {
     const kurin = this.kurinRateNow();
     const group = this.groupRateNow() ?? 0;

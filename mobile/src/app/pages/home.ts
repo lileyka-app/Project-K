@@ -643,14 +643,31 @@ export class HomePage implements OnInit, OnDestroy, ViewWillEnter {
       memberKey
         ? this.me.member(memberKey).then((m) => this.firstName.set(m.firstName), () => undefined)
         : Promise.resolve(),
-      settle(this.me.events(), this.events),
-      settle(this.me.tasks(), this.tasks),
-      settle(this.me.growth(), this.growth),
-      settle(this.me.score(), this.score),
-      settle(this.me.dues(), this.dues),
-      settle(this.me.duties(), this.dutyList),
+      this.loadOwn(),
       this.loadLayout(),
     ]);
+  }
+
+  /** The person's own parts in one request; a server a deploy has not reached yet is read part by part. */
+  private async loadOwn(): Promise<void> {
+    try {
+      const own = await this.me.dashboard();
+      place(own.events, this.events);
+      place(own.tasks, this.tasks);
+      place(own.growth, this.growth);
+      place(own.score, this.score);
+      place(own.dues, this.dues);
+      place(own.duties, this.dutyList);
+    } catch {
+      await Promise.all([
+        settle(this.me.events(), this.events),
+        settle(this.me.tasks(), this.tasks),
+        settle(this.me.growth(), this.growth),
+        settle(this.me.score(), this.score),
+        settle(this.me.dues(), this.dues),
+        settle(this.me.duties(), this.dutyList),
+      ]);
+    }
   }
 
   /** Read only: what the person hid or moved on the web's Головна. No layout, or a failed read with none kept, shows every tile. */
@@ -685,6 +702,11 @@ function valueOf<T>(loaded: Loaded<T>): T | null {
 }
 
 /** Fills one section; a failed read keeps what was shown before a refresh, if anything. */
+/** One part of the dashboard read: its value, or its tile marked failed. */
+function place<T>(part: T | null | undefined, target: { set(v: Loaded<T>): void }): void {
+  target.set(part === null || part === undefined ? { state: 'failed' } : { state: 'ready', value: part });
+}
+
 async function settle<T>(request: Promise<T>, target: { set(v: Loaded<T>): void; (): Loaded<T> }): Promise<void> {
   try {
     target.set({ state: 'ready', value: await request });

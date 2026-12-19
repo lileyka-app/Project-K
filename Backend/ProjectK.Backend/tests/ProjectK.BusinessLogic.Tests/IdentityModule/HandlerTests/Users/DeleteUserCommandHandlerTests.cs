@@ -30,7 +30,7 @@ public class DeleteUserCommandHandlerTests
         // Arrange
         var userId = Guid.NewGuid();
         _userManagerMock.Setup(x => x.FindByIdAsync(userId.ToString()))
-            .ReturnsAsync((AppUser)null);
+            .ReturnsAsync((AppUser?)null);
 
         var command = new DeleteUserCommand(userId);
 

@@ -118,7 +118,7 @@ public class AgendaRecurrenceRulesTests
         var occ = AgendaRecurrenceRules.Expand(item, Utc(2026, 8, 1), Utc(2026, 9, 30), TimeZoneInfo.Utc).ToList();
 
         occ.Should().HaveCount(3);
-        occ.Last().StartUtc.Should().Be(Utc(2026, 8, 17));
+        occ[^1].StartUtc.Should().Be(Utc(2026, 8, 17));
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public class AgendaRecurrenceRulesTests
 
         occ.Select(o => o.StartUtc).Should().Equal(
             Utc(2026, 1, 15, 18), Utc(2026, 2, 15, 18), Utc(2026, 3, 15, 18), Utc(2026, 4, 15, 18));
-        occ.First().EndUtc.Should().Be(Utc(2026, 1, 15, 20));
+        occ[0].EndUtc.Should().Be(Utc(2026, 1, 15, 20));
     }
 
     [Fact]

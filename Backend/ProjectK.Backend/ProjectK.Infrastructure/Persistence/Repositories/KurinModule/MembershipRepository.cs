@@ -61,6 +61,7 @@ public partial class MembershipRepository(
                     person.FirstName,
                     person.MiddleName,
                     person.LastName,
+                    person.IsPlastunka,
                     membership.GroupKey,
                     GroupName = Context.Groups.Where(g => g.GroupKey == membership.GroupKey).Select(g => g.Name).FirstOrDefault(),
                     membership.JoinedAtUtc,
@@ -80,7 +81,8 @@ public partial class MembershipRepository(
                 row.GroupKey,
                 row.GroupName,
                 row.JoinedAtUtc,
-                row.LeftAtUtc))
+                row.LeftAtUtc,
+                row.IsPlastunka))
             .OrderByDescending(person => person.LeftAtUtc)
             .ToList();
     }

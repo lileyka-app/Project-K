@@ -23,8 +23,10 @@ namespace ProjectK.Common.Rules.Shared;
 /// </summary>
 public static class SecretRules
 {
-    public const string CalendarFeedPrefix = "/api/calendar/feed/";
-    public const string PublicCardPrefix = "/api/public/card/";
+    public const string CalendarFeedRoute = "api/calendar/feed";
+    public const string PublicCardRoute = "api/public/card";
+    public const string CalendarFeedPrefix = "/" + CalendarFeedRoute + "/";
+    public const string PublicCardPrefix = "/" + PublicCardRoute + "/";
     private const string Masked = "***";
 
     private static readonly string[] Prefixes = [CalendarFeedPrefix, PublicCardPrefix];

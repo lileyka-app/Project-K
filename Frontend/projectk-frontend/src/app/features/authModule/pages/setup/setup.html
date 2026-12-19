@@ -8,7 +8,7 @@
     </div>
 
     <form [formGroup]="setupForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-6">
-      @if (error) {
+      @if (error(); as error) {
         <p-message severity="error" [text]="error" styleClass="w-full" />
       }
 
@@ -99,8 +99,8 @@
       <p-button
         type="submit"
         label="Ініціалізувати систему"
-        [loading]="isSubmitting"
-        [disabled]="setupForm.invalid || isSubmitting"
+        [loading]="isSubmitting()"
+        [disabled]="setupForm.invalid || isSubmitting()"
         styleClass="w-full"
       />
     </form>

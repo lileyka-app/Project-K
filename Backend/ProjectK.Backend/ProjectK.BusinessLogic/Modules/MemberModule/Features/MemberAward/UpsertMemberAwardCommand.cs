@@ -106,7 +106,7 @@ internal sealed class UpsertMemberAwardCommandHandler : IRequestHandler<UpsertMe
 
             return SeniorStandingRules.IsAdult(member.DateOfBirth, DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime))
                 ? await UpsertSeniorAsync(request, member, actingKurinKey, existingAward, cancellationToken)
-                : ServiceResult<MemberAwardDto>.Failure(
+                : new ServiceResult.Failure(
                     ResultType.Forbidden, MemberErrors.OwnSeniorAwardNeedsAdult, "A senior відзначення on one's own card outside a senior kurin is recorded by an adult.");
         }
 

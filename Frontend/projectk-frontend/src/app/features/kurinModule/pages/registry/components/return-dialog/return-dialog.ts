@@ -13,7 +13,7 @@ import {
   MembershipService
 } from '../../../../services/membership-service/membership.service';
 import {
-  MEMBERSHIP_KIND_OPTIONS,
+  membershipKindOptions,
   kurinName,
   requestErrorText,
   requestSentMessage,
@@ -46,7 +46,7 @@ export class ReturnDialogComponent {
 
   protected readonly kindOptions = computed(() => kindOptionsFor(this.person()?.offer));
   protected readonly sendLabel = computed(() => askButtonLabel(this.person()?.offer, 'Повернути'));
-  protected readonly membershipKindOptions = MEMBERSHIP_KIND_OPTIONS;
+  protected readonly membershipKindOptions = computed(() => membershipKindOptions(this.person()?.former.isPlastunka));
   protected readonly standsIn = standsInLine;
 
   readonly kind = signal<MembershipRequestKind>('Transfer');

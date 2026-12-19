@@ -48,7 +48,7 @@ public class UpsertMemberProfileCommandHandlerTests
         _kurinDataMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
         _journal = new JournalRecorder(_currentUserContextMock.Object);
-        _access.Setup(a => a.CheckSeniorYouthRecordAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+        _access.Setup(a => a.CheckSeniorYouthRecordAsync(It.IsAny<ResourceType>(), It.IsAny<ResourceAction>(), It.IsAny<Guid>(), It.IsAny<bool>(), null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Allow());
         _handler = Handler(FieldAccess.SeesEverything());
     }
@@ -71,7 +71,7 @@ public class UpsertMemberProfileCommandHandlerTests
         return new Group("G", k) { GroupKey = Guid.NewGuid(), Kurin = new Kurin(10) { KurinKey = k } };
     }
 
-    private static Member MakeExistingMember(Guid? groupKey, Guid kurinKey) =>
+    private static Member MakeExistingMember() =>
         new()
         {
             MemberKey = Guid.NewGuid(),
@@ -134,7 +134,7 @@ public class UpsertMemberProfileCommandHandlerTests
         result.Type.Should().Be(ResultType.Success);
         result.Data!.IsCreated.Should().BeTrue();
         created.Should().NotBeNull();
-        created!.FirstName.Should().Be("Ivan");
+        created.FirstName.Should().Be("Ivan");
         created.ProfileVerificationStatus.Should().Be(MemberProfileVerificationStatus.Unverified);
         _memberRepoMock.Verify(r => r.Create(It.IsAny<Member>(), It.IsAny<CancellationToken>()), Times.Once);
 
@@ -295,7 +295,7 @@ public class UpsertMemberProfileCommandHandlerTests
         await _handler.Handle(cmd, CancellationToken.None);
 
         created.Should().NotBeNull();
-        created!.PlastLevelHistory.Should().HaveCount(2);
+        created.PlastLevelHistory.Should().HaveCount(2);
         created.PlastLevelHistory.Select(entry => entry.PlastLevel)
             .Should().BeEquivalentTo([PlastLevel.Uchasnyk, PlastLevel.Skob]);
         created.LatestPlastLevel.Should().Be(PlastLevel.Skob);
@@ -321,7 +321,7 @@ public class UpsertMemberProfileCommandHandlerTests
         };
         ExistingMemberIs(existing, memberKey);
         GroupIs(group);
-        _access.Setup(a => a.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, memberKey, true, It.IsAny<CancellationToken>()))
+        _access.Setup(a => a.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, memberKey, true, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Deny("kurin-wide only"));
 
         var result = await _handler.Handle(new UpsertMemberProfileCommand
@@ -390,7 +390,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_Update_VerifiedCurrentMember_WhenProfileFieldChanges_ShouldMarkVerifiedStale()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.ProfileVerificationStatus = MemberProfileVerificationStatus.VerifiedCurrent;
         existing.ProfileVerifiedAtUtc = DateTime.UtcNow.AddDays(-1);
         existing.ProfileVerifiedByUserKey = Guid.NewGuid();
@@ -414,7 +414,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_Update_RecordsOnlyWhatChanged_PrivateFieldsWithoutTheirValues()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.Address = "Стара 1";
         existing.ProfileVerificationStatus = MemberProfileVerificationStatus.VerifiedCurrent;
         var cmd = ProfileCommandFor(existing, group, firstName: "Changed", phone: "+380509999999");
@@ -444,7 +444,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_Update_VerifiedCurrentMember_WhenProfileDoesNotChange_ShouldKeepVerifiedCurrent()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.ProfileVerificationStatus = MemberProfileVerificationStatus.VerifiedCurrent;
 
         var cmd = ProfileCommandFor(existing, group);
@@ -464,7 +464,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_Update_ShouldReportThePhotoItIsReplacing()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         var cmd = ProfileCommandFor(existing, group, firstName: "Changed");
 
         ExistingMemberIs(existing, existing.MemberKey);
@@ -480,7 +480,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_Update_LinkedMember_ByLeadership_ShouldPreserveEmail()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = Guid.NewGuid();
         var cmd = ProfileCommandFor(existing, group, firstName: "NewName", email: "different@example.com", phone: "+380502222222");
 
@@ -504,7 +504,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_Update_PendingAccount_ByLeadership_ShouldCorrectEmailAndAskTheAccountToFollow()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = Guid.NewGuid();
         var cmd = ProfileCommandFor(existing, group, email: "fixed@example.com");
 
@@ -524,7 +524,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_Update_PendingAccount_WhenAddressIsTaken_ShouldRefuseAndWriteNothing()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = Guid.NewGuid();
         var cmd = ProfileCommandFor(existing, group, email: "someone.else@example.com");
 
@@ -547,7 +547,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_Update_LinkedMember_ByAdmin_ShouldAllowManualEmailChange()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = Guid.NewGuid();
         var cmd = ProfileCommandFor(existing, group, firstName: "NewName", email: "admin.changed@example.com", phone: "+380502222222");
 
@@ -570,7 +570,7 @@ public class UpsertMemberProfileCommandHandlerTests
     {
         var group = MakeGroup();
         var ownerUserKey = Guid.NewGuid();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = ownerUserKey;
         var cmd = ProfileCommandFor(existing, group, firstName: "SelfUpdated", email: "different@example.com", phone: "+380502222222");
 
@@ -591,7 +591,7 @@ public class UpsertMemberProfileCommandHandlerTests
     {
         var group = MakeGroup();
         var ownerUserKey = Guid.NewGuid();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = ownerUserKey;
         existing.ProfileVerificationStatus = MemberProfileVerificationStatus.VerifiedCurrent;
         var cmd = ProfileCommandFor(existing, group);
@@ -615,7 +615,7 @@ public class UpsertMemberProfileCommandHandlerTests
     {
         var group = MakeGroup();
         var ownerUserKey = Guid.NewGuid();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = ownerUserKey;
         var skob = new PlastLevelHistory { PlastLevelHistoryKey = Guid.NewGuid(), MemberKey = existing.MemberKey, PlastLevel = PlastLevel.Skob, DateAchieved = new DateOnly(2020, 4, 22) };
         existing.PlastLevelHistory = [skob];
@@ -644,7 +644,7 @@ public class UpsertMemberProfileCommandHandlerTests
     {
         var group = MakeGroup();
         var ownerUserKey = Guid.NewGuid();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = ownerUserKey;
         var starshyi = new PlastLevelHistory { PlastLevelHistoryKey = Guid.NewGuid(), MemberKey = existing.MemberKey, PlastLevel = PlastLevel.Starshoplastun, DateAchieved = new DateOnly(2021, 4, 22) };
         existing.PlastLevelHistory = [starshyi];
@@ -673,7 +673,7 @@ public class UpsertMemberProfileCommandHandlerTests
     {
         var group = MakeGroup();
         var ownerUserKey = Guid.NewGuid();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = ownerUserKey;
         var cmd = ProfileCommandFor(existing, group);
         cmd.PlastLevelHistories = [new PlastLevelHistoryDto { PlastLevel = PlastLevel.Starshoplastun, DateAchieved = new DateOnly(2025, 10, 1) }];
@@ -697,7 +697,7 @@ public class UpsertMemberProfileCommandHandlerTests
         var youth = MakeGroup();
         var senior = MakeGroup();
         var ownerUserKey = Guid.NewGuid();
-        var existing = MakeExistingMember(youth.GroupKey, youth.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = ownerUserKey;
         var cmd = ProfileCommandFor(existing, senior);
         cmd.PlastLevelHistories = [new PlastLevelHistoryDto { PlastLevel = PlastLevel.Starshoplastun, DateAchieved = new DateOnly(2025, 10, 1) }];
@@ -728,7 +728,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_Update_ByLeadership_ASeniorLevel_CountsAtOnce()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = Guid.NewGuid();
         var cmd = ProfileCommandFor(existing, group);
         cmd.PlastLevelHistories = [new PlastLevelHistoryDto { PlastLevel = PlastLevel.Starshoplastun, DateAchieved = new DateOnly(2025, 10, 1) }];
@@ -746,12 +746,63 @@ public class UpsertMemberProfileCommandHandlerTests
         existing.LatestPlastLevel.Should().Be(PlastLevel.Starshoplastun);
     }
 
+    [Theory]
+    [InlineData(null, true, true)]
+    [InlineData(null, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, false)]
+    public async Task Handle_Update_SettlesThePlastunka_AndEveryLevelFollows(bool? sent, bool rowSaysPlastunka, bool expected)
+    {
+        var group = MakeGroup();
+        var existing = MakeExistingMember();
+        existing.UserKey = Guid.NewGuid();
+        var cmd = ProfileCommandFor(existing, group);
+        cmd.IsPlastunka = sent;
+        cmd.PlastLevelHistories =
+        [
+            new PlastLevelHistoryDto { PlastLevel = PlastLevel.Uchasnyk, DateAchieved = new DateOnly(2022, 10, 1), IsPlastunka = rowSaysPlastunka },
+            new PlastLevelHistoryDto { PlastLevel = PlastLevel.Skob, DateAchieved = new DateOnly(2024, 10, 1) }
+        ];
+
+        _currentUserContextMock.SetupGet(x => x.UserId).Returns(Guid.NewGuid());
+        _currentUserContextMock.Setup(x => x.Roles).Returns(new[] { "KV.Zvyazkovyi" });
+        ExistingMemberIs(existing, existing.MemberKey);
+        AlreadyPlacedIn(existing.MemberKey, group.KurinKey, group.GroupKey);
+        GroupIs(group);
+
+        var result = await _handler.Handle(cmd, CancellationToken.None);
+
+        result.Type.Should().Be(ResultType.Success);
+        existing.IsPlastunka.Should().Be(expected);
+        existing.PlastLevelHistory.Should().OnlyContain(entry => entry.IsPlastunka == expected);
+    }
+
+    [Fact]
+    public async Task Handle_Update_WithoutLevels_AndWithoutTheFlag_KeepsThePlastunka()
+    {
+        var group = MakeGroup();
+        var existing = MakeExistingMember();
+        existing.IsPlastunka = true;
+        var cmd = ProfileCommandFor(existing, group);
+        cmd.IsPlastunka = null;
+        cmd.PlastLevelHistories = [];
+
+        ExistingMemberIs(existing, existing.MemberKey);
+        AlreadyPlacedIn(existing.MemberKey, group.KurinKey, group.GroupKey);
+        GroupIs(group);
+
+        var result = await _handler.Handle(cmd, CancellationToken.None);
+
+        result.Type.Should().Be(ResultType.Success);
+        existing.IsPlastunka.Should().BeTrue();
+    }
+
     [Fact]
     public async Task Handle_Update_RecordsTheLevels_AsTheyWereAndAsTheyAre()
     {
         var group = MakeGroup();
         var ownerUserKey = Guid.NewGuid();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = ownerUserKey;
         var cmd = ProfileCommandFor(existing, group);
         cmd.PlastLevelHistories = [new PlastLevelHistoryDto { PlastLevel = PlastLevel.Skob, DateAchieved = new DateOnly(2024, 4, 22) }];
@@ -765,14 +816,14 @@ public class UpsertMemberProfileCommandHandlerTests
         await _handler.Handle(cmd, CancellationToken.None);
 
         _journal.Entries.Single().Changes.Should().Equal(
-            new JournalChangeDto("plastLevels", null, $"{PlastLevelRules.Of(PlastLevel.Skob)} (2024-04-22)"));
+            new JournalChangeDto("plastLevels", null, "пл. скоб (2024-04-22)"));
     }
 
     [Fact]
     public async Task Handle_Update_ByRegularUserForAnotherMember_ShouldIgnoreLevels()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = Guid.NewGuid();
         existing.ProfileVerificationStatus = MemberProfileVerificationStatus.VerifiedCurrent;
         var cmd = ProfileCommandFor(existing, group);
@@ -793,7 +844,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_Update_LinkedMember_ByRegularUserForAnotherMember_WhenContactInfoChanges_ShouldReturnBadRequest()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = Guid.NewGuid();
         var cmd = ProfileCommandFor(existing, group, firstName: "NewName", email: "different@example.com", phone: "+380502222222");
 
@@ -829,7 +880,7 @@ public class UpsertMemberProfileCommandHandlerTests
     {
         var here = MakeGroup();
         var elsewhere = MakeGroup();
-        var existing = MakeExistingMember(here.GroupKey, here.KurinKey);
+        var existing = MakeExistingMember();
 
         // The form was opened from another гурток, so the request names it. Editing a profile is
         // not how someone is moved — the membership they already have has the last word.
@@ -857,7 +908,7 @@ public class UpsertMemberProfileCommandHandlerTests
     {
         var first = MakeGroup();
         var second = MakeGroup();
-        var existing = MakeExistingMember(first.GroupKey, first.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = Guid.NewGuid();
         var cmd = ProfileCommandFor(existing, second, firstName: "Changed");
 
@@ -918,7 +969,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_FromTheForm_KeepsWhatTheWriterMayNotSee()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         existing.UserKey = Guid.NewGuid();
         existing.Address = "Stored St";
         existing.School = "Stored School";
@@ -977,7 +1028,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_KeepsTheContacts_OfAWriterWhoMayNotSeeThem()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         ExistingMemberIs(existing, existing.MemberKey);
         AlreadyPlacedIn(existing.MemberKey, group.KurinKey, group.GroupKey);
         GroupIs(group);
@@ -1003,7 +1054,7 @@ public class UpsertMemberProfileCommandHandlerTests
     public async Task Handle_RefusesAnEmptyEmail_FromAWriterWhoSeesTheContacts()
     {
         var group = MakeGroup();
-        var existing = MakeExistingMember(group.GroupKey, group.KurinKey);
+        var existing = MakeExistingMember();
         ExistingMemberIs(existing, existing.MemberKey);
         AlreadyPlacedIn(existing.MemberKey, group.KurinKey, group.GroupKey);
         GroupIs(group);

@@ -146,7 +146,7 @@ internal sealed class GetKurinProbeEditionsQueryHandler(
 public sealed record GetMyGroupsQuery : IRequest<ServiceResult<IReadOnlyList<MyGroupDto>>>;
 
 internal sealed class GetMyGroupsQueryHandler(
-    ICurrentMember me,
+    ICurrentMember currentMember,
     IOfficeService offices,
     IUnitOfWork unitOfWork,
     IBlobReadLinkService links,
@@ -154,7 +154,7 @@ internal sealed class GetMyGroupsQueryHandler(
     IIdentityModule scopeReader)
     : IRequestHandler<GetMyGroupsQuery, ServiceResult<IReadOnlyList<MyGroupDto>>>
 {
-    private readonly ICurrentMember _me = me;
+    private readonly ICurrentMember _me = currentMember;
 
     public async Task<ServiceResult<IReadOnlyList<MyGroupDto>>> Handle(GetMyGroupsQuery request, CancellationToken cancellationToken)
     {

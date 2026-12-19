@@ -26,7 +26,7 @@
             ariaLabel="Пластовий рік"
             styleClass="dues-year" />
         }
-        @if (d.viewer.canSetKurinRates) {
+        @if (d.viewer.canSetKurinRates && !noKurinRates()) {
           <p-button label="Ставки куреня" icon="pi pi-percentage" severity="secondary" (onClick)="kurinRateDialogVisible.set(true)" />
         }
         @if (d.viewer.canKeep) {
@@ -59,6 +59,16 @@
       </app-empty-state>
     </section>
   } @else if (data(); as d) {
+
+    @if (noKurinRates()) {
+      <section class="kurin-tile">
+        <app-empty-state art="list" title="Ставок ще немає" body="Без ставок куреня вкладка не нараховується.">
+          @if (d.viewer.canSetKurinRates) {
+            <p-button label="Задати ставки куреня" icon="pi pi-percentage" (onClick)="kurinRateDialogVisible.set(true)" />
+          }
+        </app-empty-state>
+      </section>
+    }
 
     <section class="kurin-tile">
       <div class="lil-tile-head">
@@ -129,7 +139,7 @@
             Курінь {{ money(kurin.kurinShare) }}@if (kurin.kurinReduced !== kurin.kurinShare) { (з пільгою {{ money(kurin.kurinReduced) }})}.
             Гурткову частину ще не задано — поки вона нуль.
           }
-        } @else {
+        } @else if (!noKurinRates()) {
           <i class="pi pi-info-circle"></i>
           Курінь ще не задав своїх статей вкладки.
           @if (groupRateNow(); as share) {

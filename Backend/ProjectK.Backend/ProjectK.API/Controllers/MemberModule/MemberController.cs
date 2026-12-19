@@ -133,16 +133,17 @@ public class MemberController(IMediator mediator) : ControllerBase
             KurinKey = request.KurinKey,
             FirstName = request.FirstName,
             LastName = request.LastName,
-            MiddleName = request.MiddleName,
+            MiddleName = request.MiddleName ?? string.Empty,
             Email = request.Email ?? string.Empty,
-            PhoneNumber = request.PhoneNumber,
-            DateOfBirth = request.DateOfBirth,
+            PhoneNumber = request.PhoneNumber ?? string.Empty,
+            DateOfBirth = request.DateOfBirth ?? default,
             Address = request.Address,
             School = request.School,
             PlastLevelHistories = request.PlastLevelHistories,
+            IsPlastunka = request.IsPlastunka,
             CardExtras = request.CardExtras,
             ApplyCardFields = true,
-            CreateUserAccount = request.CreateUserAccount,
+            CreateUserAccount = request.CreateUserAccount ?? false,
             BlobContent = request.Blob is { Length: > 0 } ? request.Blob.OpenReadStream() : null,
             BlobFileName = request.Blob?.FileName,
             BlobContentType = request.Blob?.ContentType
@@ -154,8 +155,6 @@ public class MemberController(IMediator mediator) : ControllerBase
     /// <summary>Creates a member against a kurin rather than a specific group.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
     [HttpPost("~/api/kurin/{kurinKey:guid}/members")]
-    // Old address, kept for PWAs still on the previous build; drop in 1.5.
-    [HttpPost("kurins/{kurinKey:guid}/members")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Create, "route:kurinKey")]
     [RequestSizeLimit(ImageUploadRules.MaxRequestBytes)]
     [Consumes("multipart/form-data")]
@@ -177,16 +176,17 @@ public class MemberController(IMediator mediator) : ControllerBase
             GroupKey = null,
             FirstName = request.FirstName,
             LastName = request.LastName,
-            MiddleName = request.MiddleName,
+            MiddleName = request.MiddleName ?? string.Empty,
             Email = request.Email ?? string.Empty,
-            PhoneNumber = request.PhoneNumber,
-            DateOfBirth = request.DateOfBirth,
+            PhoneNumber = request.PhoneNumber ?? string.Empty,
+            DateOfBirth = request.DateOfBirth ?? default,
             Address = request.Address,
             School = request.School,
             PlastLevelHistories = request.PlastLevelHistories,
+            IsPlastunka = request.IsPlastunka,
             CardExtras = request.CardExtras,
             ApplyCardFields = true,
-            CreateUserAccount = request.CreateUserAccount,
+            CreateUserAccount = request.CreateUserAccount ?? false,
             BlobContent = request.Blob is { Length: > 0 } ? request.Blob.OpenReadStream() : null,
             BlobFileName = request.Blob?.FileName,
             BlobContentType = request.Blob?.ContentType
@@ -225,17 +225,18 @@ public class MemberController(IMediator mediator) : ControllerBase
             KurinKey = request.KurinKey,
             FirstName = request.FirstName,
             LastName = request.LastName,
-            MiddleName = request.MiddleName,
+            MiddleName = request.MiddleName ?? string.Empty,
             Email = request.Email ?? string.Empty,
-            PhoneNumber = request.PhoneNumber,
-            DateOfBirth = request.DateOfBirth,
+            PhoneNumber = request.PhoneNumber ?? string.Empty,
+            DateOfBirth = request.DateOfBirth ?? default,
             Address = request.Address,
             School = request.School,
             PlastLevelHistories = request.PlastLevelHistories,
+            IsPlastunka = request.IsPlastunka,
             CardExtras = request.CardExtras,
             ApplyCardFields = true,
             RemoveProfilePhoto = request.RemoveProfilePhoto ?? false,
-            CreateUserAccount = request.CreateUserAccount,
+            CreateUserAccount = request.CreateUserAccount ?? false,
             BlobContent = request.Blob is { Length: > 0 } ? request.Blob.OpenReadStream() : null,
             BlobFileName = request.Blob?.FileName,
             BlobContentType = request.Blob?.ContentType

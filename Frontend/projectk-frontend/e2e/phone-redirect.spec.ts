@@ -71,6 +71,7 @@ test.describe('on a phone', () => {
 });
 
 test('leaves a computer on the web, with no phone banners', async ({ page, isMobile }) => {
+  // Phones skip: they are redirected to /m/, which the tests above cover.
   test.skip(isMobile, 'the computer’s case');
   await page.goto('/login');
   await expect(page).toHaveURL(/\/login$/);

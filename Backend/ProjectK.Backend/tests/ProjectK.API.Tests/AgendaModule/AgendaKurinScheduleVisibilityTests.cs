@@ -4,10 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Enums.AgendaModule;
+using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Infrastructure.Persistence;
 using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
-using ProjectK.Common.Models.AgendaModule;
 
 namespace ProjectK.API.Tests.AgendaModule;
 
@@ -15,7 +15,7 @@ namespace ProjectK.API.Tests.AgendaModule;
 /// AGENDA-03: a youth of Соколи sees the сходини of Кельти only with «Графіки гуртків» on, and only
 /// for a group marked «графік куреня». Run on SQLite so the category filter is translated for real.
 /// </summary>
-public class AgendaKurinScheduleVisibilityTests : IDisposable
+public sealed class AgendaKurinScheduleVisibilityTests : IDisposable
 {
     private readonly SqliteConnection _connection;
     private readonly DbContextOptions<AppDbContext> _options;

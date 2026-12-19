@@ -17,7 +17,7 @@ import { MemberDto } from '../../../../models/member.dto';
 import { KurinBranch, hasGroups } from '../../../../models/enums/kurin-branch.enum';
 import { EmptyStateComponent } from '../../../../../../shared/empty-state/empty-state';
 import { PlastLevel } from '../../../../models/enums/plast-level.enum';
-import { PLAST_LEVEL_COLUMN_LABELS, tallyLevelsFor } from '../../../../models/enums/plast-ladder';
+import { countsAsYouth, PLAST_LEVEL_COLUMN_LABELS, tallyLevelsFor } from '../../../../models/enums/plast-ladder';
 import { REGISTRY_COLUMNS, RegistryColumn, columnsFor, defaultColumnIdsFor, staffColumnsOf } from './registry-columns';
 import { emailHref, phoneHref } from '../../../../../../shared/functions/contact-href.function';
 import { fileNameFrom, saveBlob } from '../../../../../../shared/functions/save-file.function';
@@ -113,11 +113,14 @@ export class RosterComponent implements OnInit {
   });
 
   /**
-   * Чисельність за ступенями — лише юнацтво: впорядники рахуються як кадра, не як склад юнаків.
-   * Рядки — драбина цієї гілки, тож УСП- і УПС-курінь рахують свої ступені, а не юнацькі.
+   * Чисельність за ступенями — юнацтво куреня, разом із впорядниками, що ще мають юнацький ступінь
+   * (`countsAsYouth`). Рахує весь склад, а не знайдене пошуком. Рядки — драбина цієї гілки, тож УСП- і
+   * УПС-курінь рахують свої ступені й усіх своїх членів.
    */
   readonly tally = computed<TallyRow[]>(() => {
-    const youth = this.youth();
+    const youth = this.hasGroups()
+      ? this.members().filter(member => countsAsYouth(member.isStaff, member.latestPlastLevel))
+      : this.members();
     const levels = tallyLevelsFor(this.branch());
     const rows: TallyRow[] = levels.map(level => ({
       label: PLAST_LEVEL_COLUMN_LABELS[level],

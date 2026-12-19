@@ -55,7 +55,7 @@ public class NotificationServiceTests
 
         result.Should().NotBeNull();
         created.Should().NotBeNull();
-        created!.RecipientUserKey.Should().Be(_currentUserKey);
+        created.RecipientUserKey.Should().Be(_currentUserKey);
         created.Type.Should().Be(AppNotificationType.MemberProfileVerified);
         created.Severity.Should().Be(AppNotificationSeverity.Success);
         created.Title.Should().Be("Profile verified");
@@ -133,7 +133,7 @@ public class NotificationServiceTests
 
         steps.Should().Equal("saved", "queued");
         queued.Should().BeSameAs(result);
-        queued!.RecipientUserKey.Should().Be(_currentUserKey);
+        queued.RecipientUserKey.Should().Be(_currentUserKey);
         queued.Title.Should().Be("Задачу призначено вам");
     }
 

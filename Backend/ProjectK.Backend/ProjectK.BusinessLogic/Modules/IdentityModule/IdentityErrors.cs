@@ -96,7 +96,7 @@ internal static class IdentityErrors
     /// record: the caller holds a token for an account that is not there.
     /// </summary>
     public static ServiceResult<T> AccountMissing<T>() =>
-        ServiceResult<T>.Failure(ResultType.Unauthorized, Unauthorized, "User not found or unauthorized.");
+        ServiceResult.Unauthorized(Unauthorized, "User not found or unauthorized.");
 
     /// <summary>
     /// A kept session is gone, spent or belongs to an account that may not sign in. One answer for

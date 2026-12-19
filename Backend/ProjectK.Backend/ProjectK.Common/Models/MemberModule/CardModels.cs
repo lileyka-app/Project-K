@@ -19,7 +19,8 @@ public sealed record MemberCardModel(
     string PublicId,
     string FirstName,
     string LastName,
-    string? ProfilePhotoBlobName)
+    string? ProfilePhotoBlobName,
+    bool IsPlastunka = false)
 {
     public string FullName => NameRules.FirstLast(FirstName, LastName);
 }

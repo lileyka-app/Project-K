@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -33,7 +33,7 @@ import { MemberLookupDto } from '../../models/requests/member/member-lookup.dto'
     DividerModule,
     FloatLabelModule
 ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="max-w-5xl mx-auto p-6">
       <div class="flex items-center gap-4 mb-6">
@@ -138,7 +138,7 @@ import { MemberLookupDto } from '../../models/requests/member/member-lookup.dto'
                   </p-panel>
     
                   <div class="flex justify-end gap-4 mt-6 pb-10">
-                    <p-button label="Створити й розрахувати" icon="pi pi-cog" type="submit" [loading]="loading" />
+                    <p-button label="Створити й розрахувати" icon="pi pi-cog" type="submit" [loading]="loading()" />
                   </div>
                 </form>
               </div>
@@ -151,8 +151,8 @@ export class CreatePlanningComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
-  kurinKey = '';
-  loading = false;
+  readonly kurinKey = signal('');
+  readonly loading = signal(false);
   weightOptions = RoleWeightOptions;
 
   form = this.fb.group({
@@ -169,9 +169,9 @@ export class CreatePlanningComponent implements OnInit {
 
   ngOnInit() {
     this.route.paramMap.subscribe(params => {
-      this.kurinKey = params.get('kurinKey')!;
-      if (this.kurinKey) {
-        this.form.patchValue({ kurinKey: this.kurinKey });
+      this.kurinKey.set(params.get('kurinKey')!);
+      if (this.kurinKey()) {
+        this.form.patchValue({ kurinKey: this.kurinKey() });
         this.setDefaultDates();
         this.loadMembers();
       }
@@ -188,15 +188,15 @@ export class CreatePlanningComponent implements OnInit {
   }
 
   loadMembers() {
-    this.loading = true;
-    this.memberService.getKVMembers(this.kurinKey).subscribe({
+    this.loading.set(true);
+    this.memberService.getKVMembers(this.kurinKey()).subscribe({
       next: (members) => {
         members.forEach(m => {
           this.participantsArray.push(this.createParticipantGroup(m));
         });
-        this.loading = false;
+        this.loading.set(false);
       },
-      error: () => this.loading = false
+      error: () => this.loading.set(false)
     });
   }
 
@@ -231,7 +231,7 @@ export class CreatePlanningComponent implements OnInit {
   submit() {
     if (this.form.invalid) return;
 
-    this.loading = true;
+    this.loading.set(true);
     const formVal = this.form.value;
     const participants = (formVal.participants ?? []) as {
       memberKey: string;
@@ -259,14 +259,14 @@ export class CreatePlanningComponent implements OnInit {
 
     this.planningService.createSession(payload).subscribe({
       next: () => {
-        this.loading = false;
-        this.router.navigate(['/planning', this.kurinKey]);
+        this.loading.set(false);
+        this.router.navigate(['/planning', this.kurinKey()]);
       },
-      error: () => this.loading = false
+      error: () => this.loading.set(false)
     });
   }
 
   goBack() {
-    this.router.navigate(['/planning', this.kurinKey]);
+    this.router.navigate(['/planning', this.kurinKey()]);
   }
 }

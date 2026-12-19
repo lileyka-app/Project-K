@@ -26,7 +26,7 @@ import 'chartjs-adapter-date-fns';
     DividerModule,
     DatePipe
 ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
 <p-dialog
   [(visible)]="visible"
@@ -70,16 +70,16 @@ import 'chartjs-adapter-date-fns';
           </div>
           <div class="border border-surface rounded-xl p-2 md:p-4 overflow-hidden bg-[var(--p-content-background)]">
             <h3 class="font-bold text-color mb-4 ml-2">Графік зайнятості</h3>
-            @if (chartData) {
+            @if (chartData(); as chartData) {
               <div class="relative w-full">
                 <p-chart type="bar"
                   [data]="chartData"
-                  [options]="chartOptions"
+                  [options]="chartOptions()"
                   [height]="calculateHeight()"
                   [responsive]="true" />
               </div>
             }
-            @if (!chartData) {
+            @if (!chartData()) {
               <div class="text-center p-4 text-muted-color">
                 Немає даних для відображення
               </div>
@@ -111,7 +111,7 @@ export class PlanningDetailComponent implements OnChanges {
   adding = signal(false);
 
   // Дані для Chart.js
-  chartData: {
+  readonly chartData = signal<{
     labels: string[];
     datasets: {
       label: string;
@@ -121,8 +121,8 @@ export class PlanningDetailComponent implements OnChanges {
       barPercentage: number;
       data: { x: [string, string]; y: string }[];
     }[];
-  } | null = null;
-  chartOptions: Record<string, unknown> | null = null;
+  } | null>(null);
+  readonly chartOptions = signal<Record<string, unknown> | null>(null);
 
   ngOnChanges(changes: SimpleChanges) {
     const sessionId = this.sessionId();
@@ -218,7 +218,7 @@ export class PlanningDetailComponent implements OnChanges {
       });
     });
 
-    this.chartData = {
+    this.chartData.set({
       labels: labels,
       datasets: [
         {
@@ -238,9 +238,9 @@ export class PlanningDetailComponent implements OnChanges {
           data: busyData
         }
       ]
-    };
+    });
 
-    this.chartOptions = {
+    this.chartOptions.set({
       indexAxis: 'y',
       maintainAspectRatio: false,
       aspectRatio: 0.8,
@@ -291,6 +291,6 @@ export class PlanningDetailComponent implements OnChanges {
           }
         }
       }
-    };
+    });
   }
 }

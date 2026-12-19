@@ -50,8 +50,9 @@ internal sealed class DeleteArchivedOfficeCommandHandler(
             return ArchiveService.Closed();
         }
 
-        var role = KurinRoleRules.Label(office.Role, await unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken));
-        var holder = (await members.GetByKeysAsync([office.MemberKey], cancellationToken)).FirstOrDefault()?.FullName;
+        var person = (await members.GetByKeysAsync([office.MemberKey], cancellationToken)).FirstOrDefault();
+        var role = KurinRoleRules.Label(office.Role, await unitOfWork.Archive.GetRoleNamesAsync(request.KurinKey, cancellationToken), person?.IsPlastunka ?? false);
+        var holder = person?.FullName;
 
         await unitOfWork.Archive.RemoveOfficeAsync(office.HistoryKey, cancellationToken);
         await audit.RecordAsync(

@@ -16,7 +16,7 @@ namespace ProjectK.API.Controllers.TestModule;
 [ApiController]
 [AllowAnonymous]
 [Route("api/test/e2e")]
-public sealed class E2ETestController(
+public sealed partial class E2ETestController(
     IWebHostEnvironment environment,
     IConfiguration configuration,
     IServiceProvider services,
@@ -34,9 +34,10 @@ public sealed class E2ETestController(
     /// </remarks>
     [AllowAnonymous]
     [HttpPost("reset")]
-    public async Task<IActionResult> Reset(CancellationToken cancellationToken)
+    public async Task<IActionResult> Reset(
+        [FromHeader(Name = ResetTokenHeader)] string? resetToken, CancellationToken cancellationToken)
     {
-        var guard = ValidateE2ERequest();
+        var guard = ValidateE2ERequest(resetToken);
         if (guard != null)
         {
             return guard;
@@ -66,9 +67,10 @@ public sealed class E2ETestController(
     /// <summary>Returns the newest invitation token for an address, standing in for reading the email.</summary>
     [AllowAnonymous]
     [HttpGet("invitations/by-email")]
-    public async Task<IActionResult> GetLatestInvitationByEmail([FromQuery] string email, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetLatestInvitationByEmail(
+        [FromQuery] string email, [FromHeader(Name = ResetTokenHeader)] string? resetToken, CancellationToken cancellationToken)
     {
-        var guard = ValidateE2ERequest();
+        var guard = ValidateE2ERequest(resetToken);
         if (guard != null)
         {
             return guard;
@@ -79,13 +81,14 @@ public sealed class E2ETestController(
             return this.Failure(ResultType.BadRequest, "EmailRequired", "Email is required.");
         }
 
-        var normalizedEmail = email.Trim().ToUpperInvariant();
+        var trimmedEmail = email.Trim();
+        var normalizedEmail = trimmedEmail.ToUpperInvariant();
         var invitation = await dbContext.AccountInvitations
             .AsNoTracking()
             .Include(item => item.WaitlistEntry)
             .Include(item => item.TargetUser)
             .Where(item =>
-                item.WaitlistEntry.Email.ToUpper() == normalizedEmail ||
+                item.WaitlistEntry.Email == trimmedEmail ||
                 (item.TargetUser != null && item.TargetUser.NormalizedEmail == normalizedEmail))
             .OrderByDescending(item => item.WaitlistEntry.InvitationSentAtUtc)
             .ThenByDescending(item => item.ExpiresAtUtc)
@@ -109,7 +112,7 @@ public sealed class E2ETestController(
         });
     }
 
-    private IActionResult? ValidateE2ERequest()
+    private IActionResult? ValidateE2ERequest(string? providedToken)
     {
         if (!environment.IsEnvironment("E2E"))
         {
@@ -120,16 +123,18 @@ public sealed class E2ETestController(
         var expectedToken = configuration["E2E:ResetToken"];
         if (string.IsNullOrWhiteSpace(expectedToken))
         {
-            logger.LogWarning("E2E endpoint requested, but E2E:ResetToken is not configured.");
+            LogE2EEndpointRequestedButE2E(logger);
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "E2E reset is not configured." });
         }
 
-        if (!Request.Headers.TryGetValue(ResetTokenHeader, out var providedToken)
-            || !SecretRules.Matches(providedToken.ToString(), expectedToken))
+        if (providedToken is null || !SecretRules.Matches(providedToken, expectedToken))
         {
             return this.Failure(ResultType.Unauthorized, "InvalidResetToken", "Invalid E2E reset token.");
         }
 
         return null;
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "E2E endpoint requested, but E2E:ResetToken is not configured.")]
+    private static partial void LogE2EEndpointRequestedButE2E(ILogger logger);
 }

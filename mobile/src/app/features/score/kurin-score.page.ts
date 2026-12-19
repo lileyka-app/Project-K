@@ -205,7 +205,7 @@ import { ScoreService } from './score.service';
                           <ion-label>
                             <h2>{{ person.fullName }}</h2>
                             @if (person.standing === 'Left') {
-                              <p>вибув</p>
+                              <p>{{ person.isPlastunka ? 'вибула' : 'вибув' }}</p>
                             }
                             <div class="bar" aria-hidden="true">
                               <div [class.lead]="i === 0" [style.width]="personBarWidth(person)"></div>

@@ -10,7 +10,7 @@ import { ButtonModule } from '@openng/optimus-ui/button';
   selector: 'app-forbidden-component',
   imports: [RouterLink, ButtonModule],
   templateUrl: './forbidden.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './forbidden.css'
 })
 export class ForbiddenComponent {

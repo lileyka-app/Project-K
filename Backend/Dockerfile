@@ -2,6 +2,9 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
+# The analyzer rules live in the root .editorconfig; without it the build sees warnings that the
+# repository turned off, and warnings fail the build.
+COPY .editorconfig ./
 COPY Backend/ProjectK.Backend/ Backend/ProjectK.Backend/
 # The GitHub Packages token reaches only this step, as a BuildKit secret: it is never an ARG or ENV,
 # so it stays out of the image layers and the build history.

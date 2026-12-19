@@ -29,8 +29,8 @@
       <p-button severity="danger" [label]="actionLabel()" (onClick)="submit()" />
     </div>
   } @else {
-    @if (ready) {
-      <form class="manage-panel-form" [formGroup]="form" (ngSubmit)="submit()">
+    @if (ready()) {
+      <form class="manage-panel-form" [formGroup]="form()" (ngSubmit)="submit()">
         @for (f of config().fields; track f) {
           @if (!isHidden(f)) {
             <div class="field">
@@ -77,7 +77,7 @@
                   [formControlName]="f.name"></textarea>
                 }
               }
-              @if (form.get(f.name)?.touched && form.get(f.name)?.invalid) {
+              @if (form().get(f.name)?.touched && form().get(f.name)?.invalid) {
                 <small class="error">
                   Поле обов'язкове
                 </small>
@@ -94,7 +94,7 @@
           <p-button label="Скасувати" severity="secondary" variant="text" (onClick)="hide()" />
           <p-button type="submit"
             [label]="actionLabel()"
-            [disabled]="parameter() !== 'delete' && form.invalid" />
+            [disabled]="parameter() !== 'delete' && form().invalid" />
         </div>
       </form>
     }

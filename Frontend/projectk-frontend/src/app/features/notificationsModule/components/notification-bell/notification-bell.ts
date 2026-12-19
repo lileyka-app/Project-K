@@ -1,5 +1,4 @@
-import { Component, DestroyRef, ElementRef, HostListener, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { NgClass } from '@angular/common';
+import { Component, DestroyRef, ElementRef, HostListener, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -9,9 +8,9 @@ import { LocalUtcDatePipe } from '../../../../shared/pipes/local-utc-date.pipe';
 
 @Component({
   selector: 'app-notification-bell',
-  imports: [ButtonModule, LocalUtcDatePipe, NgClass],
+  imports: [ButtonModule, LocalUtcDatePipe],
   templateUrl: './notification-bell.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './notification-bell.css'
 })
 export class NotificationBellComponent implements OnInit {
@@ -20,53 +19,53 @@ export class NotificationBellComponent implements OnInit {
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly router = inject(Router);
 
-  notifications: AppNotification[] = [];
-  unreadCount = 0;
-  isOpen = false;
-  isLoading = false;
+  readonly notifications = signal<AppNotification[]>([]);
+  readonly unreadCount = signal(0);
+  readonly isOpen = signal(false);
+  readonly isLoading = signal(false);
 
   ngOnInit(): void {
     this.notificationService.unreadCount$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(count => {
-        this.unreadCount = count;
+        this.unreadCount.set(count);
       });
 
     this.refreshUnreadCount();
   }
 
   toggle(): void {
-    this.isOpen = !this.isOpen;
-    if (this.isOpen) {
+    this.isOpen.set(!this.isOpen());
+    if (this.isOpen()) {
       this.loadInbox();
     }
   }
 
   @HostListener('document:click', ['$event'])
   closeOnOutsideClick(event: MouseEvent): void {
-    if (this.isOpen && !this.elementRef.nativeElement.contains(event.target as Node | null)) {
-      this.isOpen = false;
+    if (this.isOpen() && !this.elementRef.nativeElement.contains(event.target as Node | null)) {
+      this.isOpen.set(false);
     }
   }
 
   loadInbox(): void {
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.notificationService.getInbox(false, 10)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: notifications => {
-          this.notifications = notifications;
-          this.isLoading = false;
+          this.notifications.set(notifications);
+          this.isLoading.set(false);
         },
         error: () => {
-          this.notifications = [];
-          this.isLoading = false;
+          this.notifications.set([]);
+          this.isLoading.set(false);
         }
       });
   }
 
   markAllAsRead(): void {
-    if (!this.notifications.some(notification => !notification.isRead)) {
+    if (!this.notifications().some(notification => !notification.isRead)) {
       return;
     }
 
@@ -74,18 +73,18 @@ export class NotificationBellComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         const readAtUtc = new Date().toISOString();
-        this.notifications = this.notifications.map(notification => ({
+        this.notifications.set(this.notifications().map(notification => ({
           ...notification,
           isRead: true,
           readAtUtc: notification.readAtUtc ?? readAtUtc
-        }));
+        })));
       });
   }
 
   openNotification(notification: AppNotification): void {
     const route = notification.route;
     const navigate = (): void => {
-      this.isOpen = false;
+      this.isOpen.set(false);
       if (route) {
         this.router.navigateByUrl(route);
       }
@@ -100,10 +99,10 @@ export class NotificationBellComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: updated => {
-          this.notifications = this.notifications.map(item =>
+          this.notifications.set(this.notifications().map(item =>
             item.notificationKey === updated.notificationKey ? updated : item
-          );
-          this.notificationService.setUnreadCount(this.unreadCount - 1);
+          ));
+          this.notificationService.setUnreadCount(this.unreadCount() - 1);
           navigate();
         },
         error: () => navigate()

@@ -37,10 +37,6 @@ public static class KurinUladRules
     /// </summary>
     public static string InText(ProjectK.Common.Entities.KurinModule.Kurin kurin) => InText(NumberingOf(kurin));
 
-    /// <summary>The kurin's гілки, or its main one alone when the rows were not read.</summary>
-    public static IReadOnlyList<KurinNumberingDto> NumberingOf(ProjectK.Common.Entities.KurinModule.Kurin kurin)
-        => kurin.Numbering is { Count: > 0 } numbering ? numbering : [new KurinNumberingDto(kurin.Branch, kurin.Number)];
-
     /// <inheritdoc cref="InText(ProjectK.Common.Entities.KurinModule.Kurin)"/>
     public static string InText(IReadOnlyCollection<KurinNumberingDto> branches)
     {
@@ -53,8 +49,12 @@ public static class KurinUladRules
         return branches.FirstOrDefault()?.Number is int number ? $"к. ч. {number}" : "підг. курінь";
     }
 
+    /// <summary>The kurin's гілки, or its main one alone when the rows were not read.</summary>
+    public static IReadOnlyList<KurinNumberingDto> NumberingOf(ProjectK.Common.Entities.KurinModule.Kurin kurin)
+        => kurin.Numbering() is { Count: > 0 } numbering ? numbering : [new KurinNumberingDto(kurin.Branch, kurin.Number)];
+
     /// <summary>The kurin's number in a downloaded file's name, or <c>pidhotovchyi</c> for a підготовчий курінь.</summary>
-    public static string InFileName(int? number) => number?.ToString(CultureInfo.CurrentCulture) ?? "pidhotovchyi";
+    public static string InFileName(int? number) => number?.ToString(CultureInfo.InvariantCulture) ?? "pidhotovchyi";
 
     /// <summary>The order гілки are listed and shown in; the first one a kurin holds is its main гілка.</summary>
     private static readonly Ulad[] Order = [Ulad.UPYu, Ulad.USP, Ulad.UPS];

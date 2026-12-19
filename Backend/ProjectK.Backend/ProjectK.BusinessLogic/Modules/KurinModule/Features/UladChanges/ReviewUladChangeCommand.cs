@@ -49,7 +49,7 @@ internal sealed class ReviewUladChangeCommandHandler(
 
         if (request.Approve)
         {
-            foreach (var numbering in pending.WantedUlads)
+            foreach (var numbering in pending.WantedUlads())
             {
                 if (await unitOfWork.Kurins.IsNumberTakenAsync(kurin.KraiCode, numbering.Branch, numbering.Number!.Value, kurin.KurinKey, cancellationToken))
                 {
@@ -57,8 +57,8 @@ internal sealed class ReviewUladChangeCommandHandler(
                 }
             }
 
-            var before = KurinUladRules.DescribeSenior(kurin.Numbering);
-            kurin.SetUlads(pending.WantedUlads);
+            var before = KurinUladRules.DescribeSenior(kurin.Numbering());
+            kurin.SetUlads(pending.WantedUlads());
             unitOfWork.Kurins.Update(kurin, cancellationToken);
             await audit.RecordAsync(
                 new KurinJournalEntryModel(
@@ -66,7 +66,7 @@ internal sealed class ReviewUladChangeCommandHandler(
                     JournalActionRules.Settings.KurinChanged,
                     kurin.KurinKey,
                     Label,
-                    Changes: JournalChangeRules.Of(("branches", before, KurinUladRules.DescribeSenior(kurin.Numbering))),
+                    Changes: JournalChangeRules.Of(("branches", before, KurinUladRules.DescribeSenior(kurin.Numbering()))),
                     KurinKey: kurin.KurinKey),
                 cancellationToken);
         }
@@ -90,7 +90,7 @@ internal sealed class ReviewUladChangeCommandHandler(
                 pending.UladChangeKey,
                 kurin.KurinKey,
                 request.Approve,
-                KurinUladRules.DescribeSenior(request.Approve ? kurin.Numbering : pending.WantedUlads),
+                KurinUladRules.DescribeSenior(request.Approve ? kurin.Numbering() : pending.WantedUlads()),
                 pending.RequestedByUserKey,
                 currentUser.UserId),
             cancellationToken);

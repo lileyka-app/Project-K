@@ -182,7 +182,7 @@ public class KurinDuesHandlerTests
         var membershipKey = Guid.NewGuid();
         var directory = new Mock<IKurinModule>();
         directory.Setup(m => m.GetInKurinAsync(Kurin, It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new KurinMembershipModel(membershipKey, Guid.NewGuid(), null, MembershipKind.Staff, new DateTime(2026, 9, 1), null)]);
+            .ReturnsAsync([new KurinMembershipModel(membershipKey, Guid.NewGuid(), null, MembershipKind.Staff, new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc), null)]);
         _dues.SetupGet(d => d.DuesCharges).Returns(Mock.Of<IDuesChargeRepository>(r =>
             r.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<DuesCharge>>(new List<DuesCharge>())));
         _shape.Setup(s => s.IsSeniorAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(true);

@@ -42,6 +42,12 @@ public sealed class UpsertMemberProfileCommand : IRequest<ServiceResult<MemberPr
     public string? FatherPhone { get; set; }
     public ICollection<PlastLevelHistoryDto> PlastLevelHistories { get; set; } = [];
 
+    /// <summary>
+    /// A пластунка rather than a пластун. Null from a client that does not send it (older forms, the import):
+    /// the ступені then say it (<see cref="PlastLevelHistoryRules.ApplySex"/>).
+    /// </summary>
+    public bool? IsPlastunka { get; set; }
+
     /// <summary>Values of the край's own card fields, by key. A key left out keeps its value.</summary>
     public IDictionary<string, string>? CardExtras { get; set; }
 
@@ -188,6 +194,7 @@ internal sealed class UpsertMemberProfileCommandHandler
                     existing.PlastLevelHistory);
             }
 
+            PlastLevelHistoryRules.ApplySex(existing, request.IsPlastunka);
             existing.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(existing.PlastLevelHistory);
 
             _kurinData.Members.Create(existing, cancellationToken);
@@ -202,7 +209,7 @@ internal sealed class UpsertMemberProfileCommandHandler
             // marked the profile stale over ступені it never wrote.
             if (CanEditPlastLevels(existing)
                 && PlastLevelHistoryRules.Differs(request.PlastLevelHistories, existing.PlastLevelHistory)
-                && await _identity.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, existing.MemberKey, ownerMayChange: true, cancellationToken) is { IsAllowed: false } senior)
+                && await _identity.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, existing.MemberKey, ownerMayChange: true, cancellationToken: cancellationToken) is { IsAllowed: false } senior)
             {
                 return ServiceResult.Forbidden(MemberErrors.SeniorYouthRecord, senior.Reason);
             }
@@ -279,6 +286,7 @@ internal sealed class UpsertMemberProfileCommandHandler
                 existing.LatestPlastLevel = PlastLevelHistoryRules.LatestOf(existing.PlastLevelHistory);
             }
 
+            PlastLevelHistoryRules.ApplySex(existing, request.IsPlastunka);
             _kurinData.Members.Update(existing, cancellationToken);
         }
 

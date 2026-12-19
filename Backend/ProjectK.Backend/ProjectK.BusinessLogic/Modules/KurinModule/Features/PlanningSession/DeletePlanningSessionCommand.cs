@@ -15,7 +15,7 @@ internal sealed class DeletePlanningSessionCommandHandler(
         var session = await uow.PlanningSessions.GetByKeyAsync(request.planningSessionKey, cancellationToken);
         if (session == null)
         {
-            return ServiceResult<string>.Failure(Common.Enums.Shared.ResultType.NotFound, KurinErrors.PlanningSessionNotFound, "Planning session was not found.");
+            return new ServiceResult.Failure(Common.Enums.Shared.ResultType.NotFound, KurinErrors.PlanningSessionNotFound, "Planning session was not found.");
         }
         uow.PlanningSessions.Delete(session, cancellationToken);
         await uow.SaveChangesAsync(cancellationToken);

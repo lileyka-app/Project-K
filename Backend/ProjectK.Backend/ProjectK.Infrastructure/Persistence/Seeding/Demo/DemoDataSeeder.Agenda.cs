@@ -1,6 +1,7 @@
 using ProjectK.Common.Entities.AgendaModule;
 using ProjectK.Common.Enums.AgendaModule;
 using ProjectK.Common.Enums.KurinModule;
+using ProjectK.Common.Rules.AgendaModule;
 
 namespace ProjectK.Infrastructure.Persistence.Seeding.Demo;
 
@@ -16,13 +17,10 @@ public partial class DemoDataSeeder
         DemoMember zvyazkovyi,
         IReadOnlyDictionary<OfficeRole, DemoMember> kurinOffices)
     {
-        // The seven closed colours the category manager offers (BRANDBOOK §2).
-        var skhodyny = Category(kurinKey, "Сходини", "#2F855A", "pi pi-users", rsvp: false, duration: 120, reminder: 60);
-        // Every гурток's сходини are one schedule the whole kurin sees (AGENDA-03).
-        skhodyny.IsKurinSchedule = true;
-        var tabory = Category(kurinKey, "Табори", "#B7791F", "pi pi-sun", rsvp: true, duration: null, reminder: 24 * 60,
-            capacity: 30, waitlist: true, template: "Що взяти: спальник, каремат, посуд, документи, гроші на дорогу.");
-        var zakhody = Category(kurinKey, "Заходи", "#2B6CB0", "pi pi-flag", rsvp: true, duration: 180, reminder: 120);
+        // The three every kurin starts with, then the demo's own; colours from the closed palette (BRANDBOOK §2).
+        var templates = AgendaCategoryTemplateRules.For(kurinKey);
+        _dbContext.AgendaCategories.AddRange(templates);
+        var (skhodyny, zakhody, tabory) = (templates[0], templates[1], templates[2]);
         var vyshkoly = Category(kurinKey, "Вишколи", "#0E7490", "pi pi-compass", rsvp: true, duration: 240, reminder: 24 * 60);
         var sviata = Category(kurinKey, "Свята", "#6B46C1", "pi pi-star", rsvp: false, duration: 150, reminder: 60);
         var pratsia = Category(kurinKey, "Праця", "#4A5568", "pi pi-briefcase", rsvp: false, duration: 180, reminder: null);

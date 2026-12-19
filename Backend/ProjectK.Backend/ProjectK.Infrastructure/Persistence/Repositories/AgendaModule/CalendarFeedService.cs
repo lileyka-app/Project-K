@@ -6,7 +6,7 @@ namespace ProjectK.Infrastructure.Persistence.Repositories.AgendaModule;
 
 /// <inheritdoc />
 public sealed class CalendarFeedService(
-    AppDbContext context,
+    AppDbContext appDbContext,
     DbContextOptions<AppDbContext> options,
     TimeProvider timeProvider)
     : ICalendarFeedService
@@ -14,12 +14,12 @@ public sealed class CalendarFeedService(
     private static readonly TimeSpan FetchStampInterval = TimeSpan.FromHours(1);
 
     public Task<CalendarFeed?> FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default) =>
-        context.CalendarFeeds
+        appDbContext.CalendarFeeds
             .AsNoTracking()
             .FirstOrDefaultAsync(feed => feed.TokenHash == tokenHash, cancellationToken);
 
     public Task<CalendarFeed?> GetLatestForUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
-        context.CalendarFeeds
+        appDbContext.CalendarFeeds
             .AsNoTracking()
             .Where(feed => feed.UserId == userId)
             .OrderBy(feed => feed.RevokedAtUtc == null ? 0 : 1)
@@ -27,7 +27,7 @@ public sealed class CalendarFeedService(
             .FirstOrDefaultAsync(cancellationToken);
 
     /// <summary>
-    /// Added through a context of its own, for the reason <see cref="RefreshTokenStore.IssueAsync"/>
+    /// Added through a context of its own, for the reason <see cref="IdentityModule.SessionService.IssueAsync"/>
     /// gives: the scoped context is shared with the unit of work.
     /// </summary>
     public async Task IssueAsync(Guid userId, string tokenHash, bool includeSchedules, bool includeTasks, CancellationToken cancellationToken = default)
@@ -49,7 +49,7 @@ public sealed class CalendarFeedService(
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
-        var updated = await context.CalendarFeeds
+        var updated = await appDbContext.CalendarFeeds
             .Where(feed => feed.UserId == userId && feed.RevokedAtUtc == null)
             .ExecuteUpdateAsync(
                 feed => feed
@@ -65,7 +65,7 @@ public sealed class CalendarFeedService(
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
-        var revoked = await context.CalendarFeeds
+        var revoked = await appDbContext.CalendarFeeds
             .Where(feed => feed.UserId == userId && feed.RevokedAtUtc == null)
             .ExecuteUpdateAsync(
                 feed => feed
@@ -81,7 +81,7 @@ public sealed class CalendarFeedService(
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var staleBefore = now - FetchStampInterval;
 
-        await context.CalendarFeeds
+        await appDbContext.CalendarFeeds
             .Where(feed => feed.CalendarFeedKey == calendarFeedKey
                 && (feed.LastFetchedAtUtc == null || feed.LastFetchedAtUtc < staleBefore))
             .ExecuteUpdateAsync(feed => feed.SetProperty(row => row.LastFetchedAtUtc, now), cancellationToken);

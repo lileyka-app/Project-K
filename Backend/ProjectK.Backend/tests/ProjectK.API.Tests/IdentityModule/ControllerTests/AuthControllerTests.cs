@@ -224,17 +224,4 @@ public class AuthControllerTests
                 && q.ActiveKurinKey == null),
             default), Times.Once);
     }
-
-    private void SetCurrentUser(Guid userKey)
-    {
-        var claims = new[] { new Claim(ClaimTypes.NameIdentifier, userKey.ToString()) };
-        _controller.ControllerContext = new ControllerContext
-        {
-            HttpContext = new DefaultHttpContext
-            {
-                User = new ClaimsPrincipal(new ClaimsIdentity(claims))
-            }
-        };
-    }
-
 }

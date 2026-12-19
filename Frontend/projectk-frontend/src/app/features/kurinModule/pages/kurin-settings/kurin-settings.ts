@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy, viewChild } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, viewChild, signal } from '@angular/core';
 import { forkJoin, of } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -65,7 +65,7 @@ function prefixed(names: Record<string, string>): Record<string, string> {
     KurinCardSharingComponent
   ],
   templateUrl: './kurin-settings.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './kurin-settings.css'
 })
 export class KurinSettingsComponent implements OnInit {
@@ -86,56 +86,57 @@ export class KurinSettingsComponent implements OnInit {
 
   /** Рядки «Назви ролей»: звична назва і те, як її називає курінь (порожнє — звична). */
   protected readonly renamableRoles = RENAMABLE_ROLES.map(role => ({ role, usual: ROLE_DISPLAY_NAMES[role] }));
-  protected roleNames: Record<string, string> = {};
+  protected readonly roleNames = signal<Record<string, string>>({});
 
   private trimmedRoleNames(): Record<string, string> {
-    return Object.fromEntries(Object.entries(this.roleNames).map(([role, name]) => [role, name.trim()]).filter(([, name]) => name));
+    return Object.fromEntries(Object.entries(this.roleNames()).map(([role, name]) => [role, name.trim()]).filter(([, name]) => name));
   }
 
   /** A senior kurin's numbers are the admin's to change, so its settings ask instead of edit. */
   get isSenior(): boolean {
-    return isSeniorBranch(this.kurin?.branch);
+    return isSeniorBranch(this.kurin()?.branch);
   }
 
   get title(): string {
-    if (!this.kurin) return '-';
-    if (this.isSenior) return this.kurin.namedAfter || kurinBranchesName(this.kurin.branches);
-    return `${this.kurin.number ?? 'Підготовчий'} курінь`;
+    const kurin = this.kurin();
+    if (!kurin) return '-';
+    if (this.isSenior) return kurin.namedAfter || kurinBranchesName(kurin.branches);
+    return `${kurin.number ?? 'Підготовчий'} курінь`;
   }
 
   /** The КВ reads the page whole; only who may change the kurin edits it. */
   readonly readOnly = !inject(PermissionService).canManageKurinSettings();
 
-  kurinKey = '';
+  readonly kurinKey = signal('');
   private readonly pageGroups = inject(PageGroups);
   /** Налаштування куреня й акаунта — одне місце в меню, дві вкладки. */
-  tabs: PageTab[] = [];
-  kurin: KurinDto | null = null;
-  profileVerificationEnabled = false;
+  readonly tabs = signal<PageTab[]>([]);
+  readonly kurin = signal<KurinDto | null>(null);
+  readonly profileVerificationEnabled = signal(false);
   /** Точкування в цьому курені; вимкнене зникає з меню, плиток і сторінок, а бали лишаються. */
-  scoreEnabled = true;
+  readonly scoreEnabled = signal(true);
   /** A підготовчий курінь has no number; clearing the box asks for one. */
-  preparatory = false;
-  number: number | null = null;
+  readonly preparatory = signal(false);
+  readonly number = signal<number | null>(null);
   /** The server says the real range; this is its default until it answers. */
-  numberRange: KurinNumberRange = { min: 1, max: 200 };
-  loading = true;
-  saving = false;
-  errorMessage: string | null = null;
+  readonly numberRange = signal<KurinNumberRange>({ min: 1, max: 200 });
+  readonly loading = signal(true);
+  readonly saving = signal(false);
+  readonly errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
-    this.kurinKey = this.route.snapshot.paramMap.get('kurinKey') ?? '';
-    this.tabs = this.pageGroups.settings(this.kurinKey || null);
+    this.kurinKey.set(this.route.snapshot.paramMap.get('kurinKey') ?? '');
+    this.tabs.set(this.pageGroups.settings(this.kurinKey() || null));
 
-    if (!this.kurinKey) {
-      this.errorMessage = 'Не вдалося визначити курінь для налаштувань.';
-      this.loading = false;
+    if (!this.kurinKey()) {
+      this.errorMessage.set('Не вдалося визначити курінь для налаштувань.');
+      this.loading.set(false);
       return;
     }
 
     this.loadSettings();
     this.onboardingService.getKurinNumberRange().subscribe({
-      next: range => this.numberRange = range,
+      next: range => this.numberRange.set(range),
       // The default range stands in; the server still checks the real one.
       error: () => undefined
     });
@@ -143,59 +144,61 @@ export class KurinSettingsComponent implements OnInit {
 
   /** A kurin may keep the number it has, even one outside the range (the team's kurin 0). */
   get keepsOwnNumber(): boolean {
-    return this.number !== null && this.number === this.kurin?.number;
+    return this.number() !== null && this.number() === this.kurin()?.number;
   }
 
   get numberProblem(): string | null {
-    if (this.preparatory || this.loading) return null;
-    if (this.number === null) return 'Впиши число куреня або познач його підготовчим.';
-    if (!this.keepsOwnNumber && (this.number < this.numberRange.min || this.number > this.numberRange.max)) {
-      return `Число куреня від ${this.numberRange.min} до ${this.numberRange.max}.`;
+    if (this.preparatory() || this.loading()) return null;
+    const number = this.number();
+    if (number === null) return 'Впиши число куреня або познач його підготовчим.';
+    if (!this.keepsOwnNumber && (number < this.numberRange().min || number > this.numberRange().max)) {
+      return `Число куреня від ${this.numberRange().min} до ${this.numberRange().max}.`;
     }
     return null;
   }
 
   loadSettings(): void {
-    this.loading = true;
-    this.errorMessage = null;
+    this.loading.set(true);
+    this.errorMessage.set(null);
 
-    this.kurinService.getByKey(this.kurinKey).subscribe({
+    this.kurinService.getByKey(this.kurinKey()).subscribe({
       next: (kurin) => {
-        this.kurin = kurin;
-        this.profileVerificationEnabled = kurin.profileVerificationEnabled ?? false;
-        this.scoreEnabled = kurin.scoreEnabled ?? true;
-        this.roleNames = { ...(kurin.roleNames ?? {}) };
-        this.preparatory = kurin.number === null;
-        this.number = kurin.number;
-        this.loading = false;
+        this.kurin.set(kurin);
+        this.profileVerificationEnabled.set(kurin.profileVerificationEnabled ?? false);
+        this.scoreEnabled.set(kurin.scoreEnabled ?? true);
+        this.roleNames.set({ ...(kurin.roleNames ?? {}) });
+        this.preparatory.set(kurin.number === null);
+        this.number.set(kurin.number);
+        this.loading.set(false);
       },
       error: (error) => {
         console.error('Error loading kurin settings:', error);
-        this.errorMessage = 'Не вдалося завантажити налаштування куреня.';
-        this.loading = false;
+        this.errorMessage.set('Не вдалося завантажити налаштування куреня.');
+        this.loading.set(false);
       }
     });
   }
 
   save(): void {
-    if (!this.kurin || this.saving || this.numberProblem) return;
+    const kurin = this.kurin();
+    if (!kurin || this.saving() || this.numberProblem) return;
 
     const archive = this.archivePolicy();
     if (archive && !archive.pending()) {
-      this.errorMessage = 'Строк архіву — від 1 до 3650 днів.';
+      this.errorMessage.set('Строк архіву — від 1 до 3650 днів.');
       return;
     }
 
     const request: KurinDto = {
-      ...this.kurin,
-      roleNames: this.kurin?.canRenameRoles ? this.trimmedRoleNames() : this.kurin?.roleNames,
-      number: this.preparatory ? null : this.number,
-      profileVerificationEnabled: this.profileVerificationEnabled,
-      scoreEnabled: this.scoreEnabled
+      ...kurin,
+      roleNames: kurin.canRenameRoles ? this.trimmedRoleNames() : kurin.roleNames,
+      number: this.preparatory() ? null : this.number(),
+      profileVerificationEnabled: this.profileVerificationEnabled(),
+      scoreEnabled: this.scoreEnabled()
     };
 
-    this.saving = true;
-    this.errorMessage = null;
+    this.saving.set(true);
+    this.errorMessage.set(null);
 
     const cardFields = this.cardFields();
     const accessPolicy = this.accessPolicy();
@@ -212,20 +215,20 @@ export class KurinSettingsComponent implements OnInit {
       cardSharing ? cardSharing.save() : of(undefined)
     ]).subscribe({
       next: ([updated]) => {
-        this.kurin = updated;
-        this.profileVerificationEnabled = updated.profileVerificationEnabled ?? false;
-        this.scoreEnabled = updated.scoreEnabled ?? true;
-        this.roleNames = { ...(updated.roleNames ?? {}) };
+        this.kurin.set(updated);
+        this.profileVerificationEnabled.set(updated.profileVerificationEnabled ?? false);
+        this.scoreEnabled.set(updated.scoreEnabled ?? true);
+        this.roleNames.set({ ...(updated.roleNames ?? {}) });
         rememberKurinRoleNames(updated.kurinKey, updated.roleNames);
-        this.preparatory = updated.number === null;
-        this.number = updated.number;
-        this.saving = false;
+        this.preparatory.set(updated.number === null);
+        this.number.set(updated.number);
+        this.saving.set(false);
         // «Збережено» comes from the request feedback, once for the click; a toast here would be a second one.
       },
       error: (error: HttpErrorResponse) => {
         console.error('Error saving kurin settings:', error);
-        this.errorMessage = this.saveFailure(error.error?.error);
-        this.saving = false;
+        this.errorMessage.set(this.saveFailure(error.error?.error));
+        this.saving.set(false);
       }
     });
   }
@@ -233,9 +236,9 @@ export class KurinSettingsComponent implements OnInit {
   private saveFailure(code: string | undefined): string {
     switch (code) {
       case 'KurinNumberTaken':
-        return `Курінь з числом ${this.number} уже є в Лілейці. Перевір число.`;
+        return `Курінь з числом ${this.number()} уже є в Лілейці. Перевір число.`;
       case 'KurinNumberOutOfRange':
-        return `Число куреня від ${this.numberRange.min} до ${this.numberRange.max}.`;
+        return `Число куреня від ${this.numberRange().min} до ${this.numberRange().max}.`;
       case 'ProbeEditionNotOffered':
         return 'Пробу гуртка не збережено: такої проби для твого краю вже немає. Онови сторінку.';
       case 'AccessPolicyInvalid':
@@ -254,8 +257,8 @@ export class KurinSettingsComponent implements OnInit {
    * each, and whatever each section counts as its own.
    */
   changeCount(): number {
-    const kurin = this.kurin;
-    if (!kurin || this.loading) {
+    const kurin = this.kurin();
+    if (!kurin || this.loading()) {
       return 0;
     }
 
@@ -267,9 +270,9 @@ export class KurinSettingsComponent implements OnInit {
         ...prefixed(kurin.canRenameRoles ? kurin.roleNames ?? {} : {})
       },
       {
-        profileVerification: this.profileVerificationEnabled,
-        score: this.scoreEnabled,
-        number: this.preparatory ? null : this.number,
+        profileVerification: this.profileVerificationEnabled(),
+        score: this.scoreEnabled(),
+        number: this.preparatory() ? null : this.number(),
         ...prefixed(kurin.canRenameRoles ? this.trimmedRoleNames() : {})
       });
 

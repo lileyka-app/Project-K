@@ -42,7 +42,7 @@ public class RosterMappingTests
     public void ToDto_FromARosterRow_ShouldDecideStaffAndRole_ByTheSharedRules()
     {
         var kurinKey = Guid.NewGuid();
-        MemberListOfficeModel Office(LeadershipType type, OfficeRole role, Guid? officeKurin, DateOnly? until = null) =>
+        static MemberListOfficeModel Office(LeadershipType type, OfficeRole role, Guid? officeKurin, DateOnly? until = null) =>
             new(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), role, type, officeKurin, null, new DateOnly(2024, 1, 1), until, null);
 
         var hurtkovyi = Row(kurinKey) with { Offices = [Office(LeadershipType.Group, OfficeRole.Hurtkoviy, null)] };

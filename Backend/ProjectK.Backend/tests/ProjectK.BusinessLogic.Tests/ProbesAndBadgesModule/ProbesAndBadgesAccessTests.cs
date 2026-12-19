@@ -59,14 +59,6 @@ public class ProbesAndBadgesAccessTests
     }
 
     [Fact]
-    public async Task ALeaderOnTheirOwnThirdProbe_WritesIt()
-    {
-        _members.Setup(m => m.FindAccountKeyAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(_userKey);
-
-        (await _access.CanEditAsync(_memberKey)).Should().BeTrue();
-    }
-
-    [Fact]
     public async Task SomeoneElse_MayNot()
     {
         _members.Setup(m => m.FindAccountKeyAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(Guid.NewGuid());

@@ -90,7 +90,7 @@ public sealed class ScoreRuleHandlerTests
         result.Type.Should().Be(ResultType.Success);
         _rules.Should().HaveCount(2);
         september.Points.Should().Be(2, "what was earned in September keeps its rate");
-        _rules.Last().Should().Match<ScoreRule>(r => r.Points == 3 && r.FromDate == new DateOnly(2026, 10, 15));
+        _rules[^1].Should().Match<ScoreRule>(r => r.Points == 3 && r.FromDate == new DateOnly(2026, 10, 15));
     }
 
     [Fact]

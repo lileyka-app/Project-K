@@ -91,7 +91,7 @@ internal static class MemberErrors
     public const string NotAMember = "NotAMember";
 
     public static ServiceResult<T> NoMember<T>() =>
-        ServiceResult<T>.Failure(ResultType.Forbidden, NotAMember, "The account has no member record.");
+        ServiceResult.Forbidden(NotAMember, "The account has no member record.");
 
     /// <summary>The card's allowance does not cover a permanent link.</summary>
     public const string CardLinkNotAllowed = "CardLinkNotAllowed";
@@ -112,5 +112,5 @@ internal static class MemberErrors
     public const string LifeStoryFull = "LifeStoryFull";
 
     public static ServiceResult<T> NoCard<T>() =>
-        ServiceResult<T>.Failure(ResultType.NotFound, CardNotFound, "No such card.");
+        ServiceResult.NotFound(CardNotFound, "No such card.");
 }

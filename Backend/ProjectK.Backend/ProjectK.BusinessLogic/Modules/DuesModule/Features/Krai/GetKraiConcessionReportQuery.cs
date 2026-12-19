@@ -145,7 +145,7 @@ internal sealed class GetKraiConcessionReportQueryHandler(
                     KurinKey = k.Key,
                     Number = k.Value.Kurin.Number,
                     Branch = k.Value.Kurin.Branch,
-                    Branches = k.Value.Kurin.Numbering,
+                    Branches = k.Value.Kurin.Numbering(),
                     NamedAfter = k.Value.Kurin.NamedAfter,
                     People = k.Value.People.Count,
                     Reduction = k.Value.Off

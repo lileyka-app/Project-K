@@ -9,7 +9,7 @@ import { TagModule } from '@openng/optimus-ui/tag';
 import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state';
 import { DEFAULT_CURRENCY, DEFAULT_NUMBER_LOCALE, money, quarterLabel, quarterShort, sameQuarter } from '../../functions/dues-format.function';
-import { DUES_STANDING_LABELS } from '../../models/dues.enums';
+import { duesStandingLabel } from '../../models/dues.enums';
 import { DuesAccountDto, DuesAccountQuarterDto, DuesTagDto, PlastYearDto, QuarterDto } from '../../models/group-dues.dto';
 import { RegisterRow, registerCsv, registerRow } from './dues-register.function';
 
@@ -96,7 +96,7 @@ export class DuesRegisterComponent {
   }
 
   standingLabel(account: DuesAccountDto): string | null {
-    return DUES_STANDING_LABELS[account.standing];
+    return duesStandingLabel(account.standing, account.isPlastunka);
   }
 
   cellFor(row: RegisterRow, quarter: QuarterDto): DuesAccountQuarterDto | null {

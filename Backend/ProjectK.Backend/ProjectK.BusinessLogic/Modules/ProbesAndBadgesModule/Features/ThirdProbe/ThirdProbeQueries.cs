@@ -26,11 +26,11 @@ public sealed record GetThirdProbersQuery(Guid KurinKey) : IRequest<ServiceResul
 internal sealed class GetThirdProbersQueryHandler(
     IUnitOfWork unitOfWork,
     IKurinModule memberships,
-    IMemberProbeSequenceService line,
+    IMemberProbeSequenceService memberProbeSequenceService,
     IProbesAndBadgesAccessService access)
     : IRequestHandler<GetThirdProbersQuery, ServiceResult<IReadOnlyList<ThirdProberStatusDto>>>
 {
-    private readonly IMemberProbeSequenceService _line = line;
+    private readonly IMemberProbeSequenceService _line = memberProbeSequenceService;
 
     public async Task<ServiceResult<IReadOnlyList<ThirdProberStatusDto>>> Handle(GetThirdProbersQuery request, CancellationToken cancellationToken)
     {

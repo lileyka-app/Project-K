@@ -263,7 +263,7 @@ const SEARCH_FROM = 9;
                 <ion-item [button]="true" [detail]="true" [routerLink]="['/tabs/kurin/member', office.member.memberKey]">
                   <ion-label class="ion-text-wrap">
                     <h3>{{ name(office.member) }}</h3>
-                    <app-role-tags [tags]="[officeTag(office)]" />
+                    <app-role-tags [tags]="[officeTag(office, office.member.isPlastunka)]" />
                   </ion-label>
                 </ion-item>
               } @empty {

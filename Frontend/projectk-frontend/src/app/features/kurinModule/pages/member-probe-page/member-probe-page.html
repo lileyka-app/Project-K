@@ -5,25 +5,27 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0">
                     <h1 class="probe-page-title">
-                        {{ groupedProbe?.title || 'Деталі проби' }}
+                        {{ groupedProbe()?.title || 'Деталі проби' }}
                     </h1>
                     <p class="probe-page-subtitle mt-1">
-                        Учасник: {{ member?.firstName || '—' }} {{ member?.lastName || '' }}
+                        {{ member()?.isPlastunka ? 'Учасниця' : 'Учасник' }}: {{ member()?.firstName || '—' }} {{ member()?.lastName || '' }}
                     </p>
                     @if (isArchive) {
                     <p class="probe-page-subtitle">Архів юнацтва · тільки перегляд</p>
                     }
-                    @if (groupedProbe?.pointsCount) {
+                    @if (groupedProbe(); as probe) {
+                    @if (probe.pointsCount) {
                     <p class="probe-page-subtitle">
-                        Розділів: {{ groupedProbe.sectionsCount }} · Точок: {{ groupedProbe.pointsCount }}
+                        Розділів: {{ probe.sectionsCount }} · Точок: {{ probe.pointsCount }}
                     </p>
+                    }
                     }
 
                     @if (completionPercent !== null) {
                     <div class="probe-progress mt-3">
                         <p-progressbar [value]="completionPercent" [showValue]="false" styleClass="probe-progress__bar" />
                         <p class="probe-page-subtitle mt-1">
-                            Підписано {{ signedPointsCount }} з {{ probeDetailPointRows.length }} точок · {{ completionPercent }}%
+                            Підписано {{ signedPointsCount }} з {{ probeDetailPointRows().length }} точок · {{ completionPercent }}%
                         </p>
                     </div>
                     }
@@ -37,32 +39,34 @@
             </div>
         </section>
 
-        @if (memberKey && probeId) {
-        <app-third-probe [memberKey]="memberKey" [probeId]="probeId" [member]="member" [readOnly]="isArchive" />
+        @let probeMemberKey = memberKey();
+        @let probeKey = probeId();
+        @if (probeMemberKey && probeKey) {
+        <app-third-probe [memberKey]="probeMemberKey" [probeId]="probeKey" [member]="member()" [readOnly]="isArchive" />
         }
 
         @if (!hasNoPoints) {
         <section class="kurin-tile">
-            @if (isLoading) {
+            @if (isLoading()) {
             <div class="space-y-3">
                 @for (item of [1, 2, 3]; track item) {
                 <p-skeleton width="100%" height="4.5rem" borderRadius="0.75rem" />
                 }
             </div>
-            } @else if (loadFailed || !groupedProbe) {
+            } @else if (loadFailed() || !groupedProbe()) {
             <p class="probe-warning-text text-sm">Не вдалося завантажити деталі проби. Спробуй оновити сторінку.</p>
             } @else {
-            @if (hasPartialDataWarning) {
+            @if (hasPartialDataWarning()) {
             <p class="probe-warning-text mb-3 text-xs">
                 Частина даних про статуси недоступна. Показано структуру проби та доступні дані.
             </p>
             }
 
-            @if (reviewerActionSuccessMessage) {
+            @if (reviewerActionSuccessMessage(); as reviewerActionSuccessMessage) {
             <p class="probe-action-success-text mb-3 text-xs">{{ reviewerActionSuccessMessage }}</p>
             }
 
-            @if (reviewerActionErrorMessage) {
+            @if (reviewerActionErrorMessage(); as reviewerActionErrorMessage) {
             <p class="probe-action-error-text mb-3 text-xs">{{ reviewerActionErrorMessage }}</p>
             }
 
@@ -76,7 +80,7 @@
 
                     <p-button label="Здати і закрити пробу"
                         icon="pi pi-check-circle"
-                        [disabled]="isUpdatingProbeStatus"
+                        [disabled]="isUpdatingProbeStatus()"
                         (onClick)="onCloseProbe()"
                      />
                 </div>
@@ -90,7 +94,7 @@
             }
 
             <p-accordion [multiple]="true">
-                @for (section of probeSections; track section.sectionId; let sectionIndex = $index) {
+                @for (section of probeSections(); track section.sectionId; let sectionIndex = $index) {
                 <p-accordion-panel [value]="getSectionPanelValue(section, sectionIndex)">
                     <p-accordion-header>
                         <div class="flex w-full min-w-0 items-center justify-between gap-3 pr-2">
@@ -130,7 +134,7 @@
                                         icon="pi pi-check"
                                         size="small"
                                         severity="success"
-                                        [disabled]="isUpdatingProbeStatus"
+                                        [disabled]="isUpdatingProbeStatus()"
                                         (onClick)="onSignPoint(point)"
                                      />
                                     } @else if (point.isSigned && canUnsignProbePoints) {
@@ -139,7 +143,7 @@
                                         size="small"
                                         severity="secondary"
                                         [outlined]="true"
-                                        [disabled]="isUpdatingProbeStatus"
+                                        [disabled]="isUpdatingProbeStatus()"
                                         (onClick)="onUnsignPoint(point)"
                                      />
                                     }

@@ -80,7 +80,7 @@ public class MemberWarningHandlerTests
 
         result.Type.Should().Be(ResultType.Created);
         created.Should().NotBeNull();
-        created!.MemberKey.Should().Be(memberKey);
+        created.MemberKey.Should().Be(memberKey);
         created.Level.Should().Be(MemberWarningLevel.Level1);
         created.IssuedByUserKey.Should().Be(userKey);
         created.IssuedAtUtc.Should().BeOnOrAfter(before).And.BeOnOrBefore(after);
@@ -157,7 +157,7 @@ public class MemberWarningHandlerTests
         activeWarning.RevokedByUserKey.Should().BeNull();
         activeWarning.IssuedByUserKey.Should().Be(level1AuthorKey);
         created.Should().NotBeNull();
-        created!.Level.Should().Be(MemberWarningLevel.Level2);
+        created.Level.Should().Be(MemberWarningLevel.Level2);
         created.MemberKey.Should().Be(memberKey);
 
         _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -189,7 +189,7 @@ public class MemberWarningHandlerTests
         created.Should().NotBeNull();
         _eventsMock.Verify(x => x.PublishAsync(
             It.Is<MemberWarningAssigned>(raised =>
-                raised.MemberWarningKey == created!.MemberWarningKey
+                raised.MemberWarningKey == created.MemberWarningKey
                 && raised.MemberKey == memberKey
                 && raised.MemberUserKey == memberUserKey
                 && raised.Level == MemberWarningLevel.Level1

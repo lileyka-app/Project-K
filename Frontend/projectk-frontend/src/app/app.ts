@@ -15,7 +15,7 @@ import { installBannerRoute } from './features/systemModule/functions/install-ap
   selector: 'app-root',
   imports: [RouterOutlet, ToolbarHeaderComponent, ColdStartBannerComponent, MfaSetupDialogComponent, DevRoleSwitcherComponent, ToastModule, InstallAppBannerComponent],
   templateUrl: './app.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app.css'
 })
 export class App implements AfterViewInit {

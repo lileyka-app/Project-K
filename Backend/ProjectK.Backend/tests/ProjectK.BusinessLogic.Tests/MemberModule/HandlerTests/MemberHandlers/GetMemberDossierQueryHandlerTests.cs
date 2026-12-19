@@ -185,7 +185,7 @@ public class GetMemberDossierHandlerTests
                 new MembershipDto(Guid.NewGuid(), KurinKey, 42, Ulad.UPYu, null,
                     GroupKey, "Гурток", MembershipKind.Youth, DateTime.UtcNow.AddYears(-1), null)
             ]);
-        MemberFieldMaskModel MaskOver(params Guid[] groups) => new(
+        static MemberFieldMaskModel MaskOver(params Guid[] groups) => new(
             Guid.NewGuid(),
             new Dictionary<MemberDataGroup, CapabilityScope> { [MemberDataGroup.BirthDate] = CapabilityScope.OwnGroup },
             groups);

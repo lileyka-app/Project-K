@@ -79,14 +79,14 @@ describe('KvPanelComponent', () => {
   });
 
   it('should place the manager before mentor rows', () => {
-    component.manager = {
+    component.manager.set({
       memberKey: 'manager-member',
       firstName: 'Manager',
       lastName: 'Member',
       middleName: null,
       userRole: 'Manager'
-    };
-    component.mentorRows = [{
+    });
+    component.mentorRows.set([{
       mentor: {
         memberKey: 'mentor-member',
         firstName: 'Mentor',
@@ -95,32 +95,32 @@ describe('KvPanelComponent', () => {
         userRole: 'Mentor'
       },
       groups: []
-    }];
+    }]);
 
-    expect(component.kvRows.map(row => row.mentor.memberKey))
+    expect(component.kvRows().map(row => row.mentor.memberKey))
       .toEqual(['manager-member', 'mentor-member']);
-    expect(component.kvRows[0].isManager).toBe(true);
+    expect(component.kvRows()[0].isManager).toBe(true);
   });
 
   it('shows the Звʼязковий once, with the гуртки they are actually assigned to', () => {
     const manager = { memberKey: 'manager-member', userKey: 'manager-user', firstName: 'Manager', lastName: 'Member', middleName: null, userRole: 'Manager' };
     const group = { groupKey: 'g1', name: 'Кицьки' } as GroupDto;
-    component.manager = manager;
-    component.mentorRows = [
+    component.manager.set(manager);
+    component.mentorRows.set([
       { mentor: { ...manager }, groups: [group] },
       { mentor: { memberKey: 'mentor-member', userKey: 'mentor-user', firstName: 'Mentor', lastName: 'Member', middleName: null, userRole: 'Mentor' }, groups: [] }
-    ];
+    ]);
 
-    expect(component.kvRows.map(row => row.mentor.memberKey)).toEqual(['manager-member', 'mentor-member']);
-    expect(component.kvRows[0].groups).toEqual([group]);
+    expect(component.kvRows().map(row => row.mentor.memberKey)).toEqual(['manager-member', 'mentor-member']);
+    expect(component.kvRows()[0].groups).toEqual([group]);
   });
 
   it('hands the table the same rows until the data changes', () => {
-    component.manager = { memberKey: 'manager-member', userKey: 'manager-user', firstName: 'Manager', lastName: 'Member', middleName: null, userRole: 'KV.Zvyazkovyi' };
-    component.mentorRows = [];
+    component.manager.set({ memberKey: 'manager-member', userKey: 'manager-user', firstName: 'Manager', lastName: 'Member', middleName: null, userRole: 'KV.Zvyazkovyi' });
+    component.mentorRows.set([]);
 
-    expect(component.kvRows).toBe(component.kvRows);
-    expect(component.kvRows[0]).toBe(component.kvRows[0]);
+    expect(component.kvRows()).toBe(component.kvRows());
+    expect(component.kvRows()[0]).toBe(component.kvRows()[0]);
   });
 
   it('should navigate to the selected member profile', () => {
@@ -146,8 +146,8 @@ describe('KvPanelComponent', () => {
 
     component.loadData();
 
-    expect(component.kvRows.map(row => row.mentor.memberKey)).toEqual(['manager-member', 'instructor-member']);
-    expect(component.getStatusLabel(component.kvRows[1])).toBe('Інструктор');
+    expect(component.kvRows().map(row => row.mentor.memberKey)).toEqual(['manager-member', 'instructor-member']);
+    expect(component.getStatusLabel(component.kvRows()[1])).toBe('Інструктор');
   });
 
   it('names the status by the гуртки, not by the seat', () => {
@@ -200,9 +200,9 @@ describe('KvPanelComponent', () => {
       memberService.getKVMembers.mockReturnValue(of([]));
       memberService.getMentorCandidates.mockReturnValue(of([]));
       fixture.componentRef.setInput('kurinKey', 'kurin-1');
-      component.mentorCandidates = [person];
-      component.selectedMentorUserKey = 'new-user';
-      component.selectedGroupKeys = groupKeys;
+      component.mentorCandidates.set([person]);
+      component.selectedMentorUserKey.set('new-user');
+      component.selectedGroupKeys.set(groupKeys);
 
       component.saveAssignments();
     }

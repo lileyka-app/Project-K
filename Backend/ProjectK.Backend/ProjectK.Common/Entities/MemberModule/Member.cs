@@ -23,11 +23,11 @@ public class Member : Entity, IParentContactsModel
     /// </summary>
     public string PublicId { get; set; } = string.Empty;
     public Guid? UserKey { get; set; }
-    public string FirstName { get; set; }
+    public string FirstName { get; set; } = null!;
     public string? MiddleName { get; set; }
-    public string LastName { get; set; }
-    public string Email { get; set; }
-    public string PhoneNumber { get; set; }
+    public string LastName { get; set; } = null!;
+    public string Email { get; set; } = null!;
+    public string PhoneNumber { get; set; } = null!;
     public DateOnly DateOfBirth { get; set; }
     public string? Address { get; set; }
     public string? School { get; set; }
@@ -55,6 +55,12 @@ public class Member : Entity, IParentContactsModel
     /// that awaits confirmation is left out, so this never says more than the Звʼязковий confirmed.
     /// </summary>
     public PlastLevel? LatestPlastLevel { get; set; }
+
+    /// <summary>
+    /// A пластунка rather than a пластун — the one place the card keeps the person's sex. Her ступені,
+    /// roles and standing are named by it, and every <see cref="PlastLevelHistory"/> row follows it.
+    /// </summary>
+    public bool IsPlastunka { get; set; }
     public ICollection<PlastLevelHistory> PlastLevelHistory { get; set; } = new List<PlastLevelHistory>();
     public ICollection<MemberWarning> MemberWarnings { get; set; } = new List<MemberWarning>();
     public ICollection<MemberAward> MemberAwards { get; set; } = new List<MemberAward>();

@@ -70,7 +70,7 @@ describe('ManagePanelComponent', () => {
       expect(component.visible()).toBe(false);
       expect(component.parameter()).toBe('undef');
       expect(component.entity()).toBeNull();
-      expect(component.ready).toBe(false);
+      expect(component.ready()).toBe(false);
     });
 
     it('should build form when config is provided', () => {
@@ -79,9 +79,9 @@ describe('ManagePanelComponent', () => {
         config: new SimpleChange(null, mockConfig, true)
       });
 
-      expect(component.form).toBeDefined();
-      expect(component.ready).toBe(true);
-      expect(Object.keys(component.form.controls)).toHaveLength(4);
+      expect(component.form()).toBeDefined();
+      expect(component.ready()).toBe(true);
+      expect(Object.keys(component.form().controls)).toHaveLength(4);
     });
   });
 
@@ -101,8 +101,8 @@ describe('ManagePanelComponent', () => {
         config: new SimpleChange(mockConfig, newConfig, false)
       });
 
-      expect(component.form).toBeDefined();
-      expect(component.ready).toBe(true);
+      expect(component.form()).toBeDefined();
+      expect(component.ready()).toBe(true);
     });
 
     it('should patch entity when entity changes', () => {
@@ -111,9 +111,9 @@ describe('ManagePanelComponent', () => {
         entity: new SimpleChange(null, mockEntity, false)
       });
 
-      expect(component.form.get('name')?.value).toBe('Test Item');
-      expect(component.form.get('description')?.value).toBe('Test Description');
-      expect(component.form.get('value')?.value).toBe(100);
+      expect(component.form().get('name')?.value).toBe('Test Item');
+      expect(component.form().get('description')?.value).toBe('Test Description');
+      expect(component.form().get('value')?.value).toBe(100);
     });
 
     it('should apply state when parameter changes', () => {
@@ -122,7 +122,7 @@ describe('ManagePanelComponent', () => {
         parameter: new SimpleChange('undef', 'create', false)
       });
 
-      expect(component.form.get('id')?.disabled).toBe(false);
+      expect(component.form().get('id')?.disabled).toBe(false);
     });
 
     it('should reset form when creating new entity', () => {
@@ -134,8 +134,8 @@ describe('ManagePanelComponent', () => {
         parameter: new SimpleChange('undef', 'create', false)
       });
 
-      expect(component.form.get('name')?.pristine).toBe(true);
-      expect(component.form.get('name')?.untouched).toBe(true);
+      expect(component.form().get('name')?.pristine).toBe(true);
+      expect(component.form().get('name')?.untouched).toBe(true);
     });
 
     it('should patch entity when visible for update', () => {
@@ -147,7 +147,7 @@ describe('ManagePanelComponent', () => {
         visible: new SimpleChange(false, true, false)
       });
 
-      expect(component.form.get('name')?.value).toBe('Test Item');
+      expect(component.form().get('name')?.value).toBe('Test Item');
     });
   });
 
@@ -158,10 +158,10 @@ describe('ManagePanelComponent', () => {
         config: new SimpleChange(null, mockConfig, true)
       });
 
-      expect(component.form.get('id')).toBeDefined();
-      expect(component.form.get('name')).toBeDefined();
-      expect(component.form.get('description')).toBeDefined();
-      expect(component.form.get('value')).toBeDefined();
+      expect(component.form().get('id')).toBeDefined();
+      expect(component.form().get('name')).toBeDefined();
+      expect(component.form().get('description')).toBeDefined();
+      expect(component.form().get('value')).toBeDefined();
     });
 
     it('should add required validators to required fields', () => {
@@ -170,8 +170,8 @@ describe('ManagePanelComponent', () => {
         config: new SimpleChange(null, mockConfig, true)
       });
 
-      const nameControl = component.form.get('name');
-      const descriptionControl = component.form.get('description');
+      const nameControl = component.form().get('name');
+      const descriptionControl = component.form().get('description');
 
       expect(nameControl?.hasValidator(Validators.required)).toBe(true);
       expect(descriptionControl?.hasValidator(Validators.required)).toBe(false);
@@ -184,8 +184,8 @@ describe('ManagePanelComponent', () => {
         config: new SimpleChange(null, mockConfig, true)
       });
 
-      expect(component.form.get('name')?.value).toBe('');
-      expect(component.form.get('value')?.value).toBe(0);
+      expect(component.form().get('name')?.value).toBe('');
+      expect(component.form().get('value')?.value).toBe(0);
     });
 
     it('should use entity values when provided', () => {
@@ -195,8 +195,8 @@ describe('ManagePanelComponent', () => {
         config: new SimpleChange(null, mockConfig, true)
       });
 
-      expect(component.form.get('name')?.value).toBe('Test Item');
-      expect(component.form.get('value')?.value).toBe(100);
+      expect(component.form().get('name')?.value).toBe('Test Item');
+      expect(component.form().get('value')?.value).toBe(100);
     });
   });
 
@@ -214,10 +214,10 @@ describe('ManagePanelComponent', () => {
         parameter: new SimpleChange('undef', 'delete', false)
       });
 
-      expect(component.form.get('id')?.disabled).toBe(true);
-      expect(component.form.get('name')?.disabled).toBe(true);
-      expect(component.form.get('description')?.disabled).toBe(true);
-      expect(component.form.get('value')?.disabled).toBe(true);
+      expect(component.form().get('id')?.disabled).toBe(true);
+      expect(component.form().get('name')?.disabled).toBe(true);
+      expect(component.form().get('description')?.disabled).toBe(true);
+      expect(component.form().get('value')?.disabled).toBe(true);
     });
 
     it('should disable fields based on disabledOn configuration for update', () => {
@@ -226,8 +226,8 @@ describe('ManagePanelComponent', () => {
         parameter: new SimpleChange('undef', 'update', false)
       });
 
-      expect(component.form.get('id')?.disabled).toBe(true);
-      expect(component.form.get('name')?.disabled).toBe(false);
+      expect(component.form().get('id')?.disabled).toBe(true);
+      expect(component.form().get('name')?.disabled).toBe(false);
     });
 
     it('should enable all non-restricted fields for create', () => {
@@ -236,10 +236,10 @@ describe('ManagePanelComponent', () => {
         parameter: new SimpleChange('undef', 'create', false)
       });
 
-      expect(component.form.get('id')?.disabled).toBe(false);
-      expect(component.form.get('name')?.disabled).toBe(false);
-      expect(component.form.get('description')?.disabled).toBe(false);
-      expect(component.form.get('value')?.disabled).toBe(false);
+      expect(component.form().get('id')?.disabled).toBe(false);
+      expect(component.form().get('name')?.disabled).toBe(false);
+      expect(component.form().get('description')?.disabled).toBe(false);
+      expect(component.form().get('value')?.disabled).toBe(false);
     });
 
     it('should disable hidden fields', () => {
@@ -248,7 +248,7 @@ describe('ManagePanelComponent', () => {
         parameter: new SimpleChange('undef', 'delete', false)
       });
 
-      expect(component.form.get('description')?.disabled).toBe(true);
+      expect(component.form().get('description')?.disabled).toBe(true);
     });
   });
 
@@ -274,13 +274,13 @@ describe('ManagePanelComponent', () => {
     });
 
     it('should reset form', () => {
-      component.form.get('name')?.setValue('Test');
+      component.form().get('name')?.setValue('Test');
       component.hide();
-      expect(component.form.get('name')?.value).toBeNull();
+      expect(component.form().get('name')?.value).toBeNull();
     });
 
     it('should reset control states', () => {
-      const nameControl = component.form.get('name');
+      const nameControl = component.form().get('name');
       nameControl?.setValue('Test');
       nameControl?.markAsDirty();
       nameControl?.markAsTouched();
@@ -311,7 +311,7 @@ describe('ManagePanelComponent', () => {
     it('should emit actionPerformed for create action', () => {
       vi.spyOn(component.actionPerformed, 'emit').mockReturnValue(undefined);
       fixture.componentRef.setInput('parameter', 'create');
-      component.form.patchValue({ name: 'New Item', value: 50 });
+      component.form().patchValue({ name: 'New Item', value: 50 });
 
       component.submit();
 
@@ -333,7 +333,7 @@ describe('ManagePanelComponent', () => {
       component.ngOnChanges({
         entity: new SimpleChange(null, mockEntity, false)
       });
-      component.form.patchValue({ name: 'Updated Item' });
+      component.form().patchValue({ name: 'Updated Item' });
 
       component.submit();
 
@@ -371,7 +371,7 @@ describe('ManagePanelComponent', () => {
     it('should apply mapOut function when provided', () => {
       vi.spyOn(component.actionPerformed, 'emit').mockReturnValue(undefined);
       fixture.componentRef.setInput('parameter', 'create');
-      component.form.patchValue({ name: 'Test', value: 10 });
+      component.form().patchValue({ name: 'Test', value: 10 });
 
       component.submit();
 
@@ -393,7 +393,7 @@ describe('ManagePanelComponent', () => {
       component.ngOnChanges({
         entity: new SimpleChange(null, component.entity(), false)
       });
-      component.form.patchValue({ name: 'New' });
+      component.form().patchValue({ name: 'New' });
 
       component.submit();
 
@@ -574,7 +574,7 @@ describe('ManagePanelComponent', () => {
         visible: new SimpleChange(false, true, false)
       });
 
-      component.form.patchValue({
+      component.form().patchValue({
         name: 'New Entity',
         description: 'Description',
         value: 200
@@ -607,7 +607,7 @@ describe('ManagePanelComponent', () => {
         visible: new SimpleChange(false, true, false)
       });
 
-      component.form.patchValue({ name: 'Updated Name' });
+      component.form().patchValue({ name: 'Updated Name' });
       component.submit();
 
       expect(component.actionPerformed.emit).toHaveBeenCalledWith({
@@ -652,15 +652,15 @@ describe('ManagePanelComponent', () => {
       });
 
       // Очищаємо required поля
-      component.form.patchValue({
+      component.form().patchValue({
         name: '',
         value: null
       });
 
       // Don't fill required fields
-      expect(component.form.valid).toBe(false);
-      expect(component.form.get('name')?.errors?.['required']).toBe(true);
-      expect(component.form.get('value')?.errors?.['required']).toBe(true);
+      expect(component.form().valid).toBe(false);
+      expect(component.form().get('name')?.errors?.['required']).toBe(true);
+      expect(component.form().get('value')?.errors?.['required']).toBe(true);
     });
   });
 });

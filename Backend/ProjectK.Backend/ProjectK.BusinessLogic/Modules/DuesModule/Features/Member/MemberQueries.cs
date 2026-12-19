@@ -19,17 +19,17 @@ public sealed record GetMemberDuesQuery(Guid MemberKey) : IRequest<ServiceResult
 internal sealed class GetMemberDuesQueryHandler(
     DuesReadService reads,
     IUnitOfWork unitOfWork,
-    IKurinModule memberships,
+    IKurinModule kurinModule,
     IMemberModule members,
     IIdentityModule resourceAccess,
     ICurrentUserContext currentUser,
     TimeProvider time,
-    IKraiModule krai)
+    IKraiModule kraiModule)
     : IRequestHandler<GetMemberDuesQuery, ServiceResult<MemberDuesDto>>
 {
     private const int RecentEntries = 8;
-    private readonly IKurinModule _kurin = memberships;
-    private readonly IKraiModule _krai = krai;
+    private readonly IKurinModule _kurin = kurinModule;
+    private readonly IKraiModule _krai = kraiModule;
 
     public async Task<ServiceResult<MemberDuesDto>> Handle(GetMemberDuesQuery request, CancellationToken cancellationToken)
     {
@@ -203,15 +203,15 @@ internal sealed class GetMemberDuesQueryHandler(
 public sealed record GetMyDuesQuery : IRequest<ServiceResult<IReadOnlyList<MyDuesDto>>>;
 
 internal sealed class GetMyDuesQueryHandler(
-    ICurrentMember me,
+    ICurrentMember currentMember,
     DuesReadService reads,
     ICurrentUserContext currentUser,
     TimeProvider time,
-    IKraiModule krai)
+    IKraiModule kraiModule)
     : IRequestHandler<GetMyDuesQuery, ServiceResult<IReadOnlyList<MyDuesDto>>>
 {
-    private readonly ICurrentMember _me = me;
-    private readonly IKraiModule _krai = krai;
+    private readonly ICurrentMember _me = currentMember;
+    private readonly IKraiModule _krai = kraiModule;
 
     public async Task<ServiceResult<IReadOnlyList<MyDuesDto>>> Handle(GetMyDuesQuery request, CancellationToken cancellationToken)
     {

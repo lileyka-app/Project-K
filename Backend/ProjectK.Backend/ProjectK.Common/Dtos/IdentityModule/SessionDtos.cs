@@ -28,6 +28,9 @@ public sealed record LoginUserDto
 {
     public required Guid UserKey { get; init; }
     public required Guid? MemberKey { get; init; }
+
+    /// <summary>Whether the person behind the account is a пластунка, so her own role tag reads in the feminine form.</summary>
+    public bool IsPlastunka { get; init; }
     public required string Email { get; init; }
     public required bool IsAdmin { get; init; }
     public required IReadOnlyCollection<string> Permissions { get; init; }
@@ -87,6 +90,9 @@ public class SavedAccountDto
     public string FullName { get; set; } = string.Empty;
 
     public string? ProfilePhotoUrl { get; set; }
+
+    /// <summary>Whether the person behind the account is a пластунка, for her role tag.</summary>
+    public bool IsPlastunka { get; set; }
     public bool IsAdmin { get; set; }
 
     /// <summary>System-role names for the kurin the account was last in, for display only.</summary>
@@ -110,8 +116,8 @@ public sealed class LoadTestLoginRequest
 
 public class LoginUserRequest
 {
-    public string Email { get; set; }
-    public string Password { get; set; }
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
 }
 
 /// <summary>Body of <c>POST api/dev/return</c>: the ticket an impersonation handed out.</summary>

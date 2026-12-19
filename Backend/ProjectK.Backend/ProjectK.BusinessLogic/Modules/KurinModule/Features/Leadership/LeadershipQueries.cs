@@ -79,7 +79,7 @@ internal sealed class GetLeadershipByTypeQueryHandler(
         }
         var current = currentLeadership.FirstOrDefault();
         var leadershipResponse = current?.ToDto(await members.GetLookupsAsync(current.HolderKeys(), cancellationToken));
-        return leadershipResponse;
+        return new ServiceResult<LeadershipDto>(ResultType.Success, leadershipResponse);
     }
 }
 

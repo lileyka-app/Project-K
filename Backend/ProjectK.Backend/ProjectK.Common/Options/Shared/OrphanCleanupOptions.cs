@@ -17,7 +17,7 @@ public sealed class OrphanCleanupOptions
     public int MaxDeletesPerRun { get; init; } = 500;
 
     // If true, only log actions without actual deletions.
-    public bool DryRun { get; init; } = false;
+    public bool DryRun { get; init; }
 
     // Additional random delay (jitter) in seconds (0..JitterSeconds).
     public int JitterSeconds { get; init; } = 30;

@@ -102,10 +102,10 @@ describe('MemberListComponent', () => {
       fixture.componentRef.setInput('typeKey', 'g1');
       component.ngOnInit();
       expect(memberServiceSpy.getAll).toHaveBeenCalledWith('g1');
-      expect(component.membersLookup).toHaveLength(1);
-      expect(component.membersLookup[0].phoneNumber).toBeUndefined();
-      expect(component.membersLookup[0].fullNameSort).toBe('doe john m');
-      expect(component.membersLookup[0].roleSortWeight).toBe(Number.MAX_SAFE_INTEGER);
+      expect(component.membersLookup()).toHaveLength(1);
+      expect(component.membersLookup()[0].phoneNumber).toBeUndefined();
+      expect(component.membersLookup()[0].fullNameSort).toBe('doe john m');
+      expect(component.membersLookup()[0].roleSortWeight).toBe(Number.MAX_SAFE_INTEGER);
     });
 
     it('should load members for kurin type', () => {
@@ -113,7 +113,7 @@ describe('MemberListComponent', () => {
       fixture.componentRef.setInput('typeKey', 'k1');
       component.ngOnInit();
       expect(memberServiceSpy.getAll).toHaveBeenCalledWith(undefined, 'k1');
-      expect(component.membersLookup).toHaveLength(1);
+      expect(component.membersLookup()).toHaveLength(1);
     });
 
     it('should give a manager a higher status priority than a kurinnuy', () => {
@@ -151,8 +151,8 @@ describe('MemberListComponent', () => {
 
       component.ngOnInit();
 
-      const manager = component.membersLookup.find(member => member.memberKey === 'manager');
-      const kurinnuy = component.membersLookup.find(member => member.memberKey === 'kurinnuy');
+      const manager = component.membersLookup().find(member => member.memberKey === 'manager');
+      const kurinnuy = component.membersLookup().find(member => member.memberKey === 'kurinnuy');
       expect(manager!.roleSortWeight).toBeLessThan(kurinnuy!.roleSortWeight!);
     });
 
@@ -166,8 +166,8 @@ describe('MemberListComponent', () => {
 
       component.ngOnInit();
 
-      const mentor = component.membersLookup.find(member => member.memberKey === 'mentor');
-      const youth = component.membersLookup.find(member => member.memberKey === 'youth');
+      const mentor = component.membersLookup().find(member => member.memberKey === 'mentor');
+      const youth = component.membersLookup().find(member => member.memberKey === 'youth');
       expect(mentor!.mentoredGroupNames).toEqual(['Кельти']);
       expect(mentor!.roleSortWeight).toBeLessThan(youth!.roleSortWeight!);
     });
@@ -178,8 +178,8 @@ describe('MemberListComponent', () => {
       fixture.componentRef.setInput('typeKey', 'k1');
       component.ngOnInit();
       expect(leadershipServiceSpy.getLeadershipByTypeAndKey).toHaveBeenCalledWith('kurin', 'k1');
-      expect(component.leadership).toEqual(mockLeadership);
-      expect(component.allHistories).toHaveLength(2);
+      expect(component.leadership()).toEqual(mockLeadership);
+      expect(component.allHistories()).toHaveLength(2);
     });
   });
 
@@ -191,27 +191,27 @@ describe('MemberListComponent', () => {
     });
 
     it('should filter archived rows by default', () => {
-      expect(component.showArchived).toBe(false);
-      expect(component.leadershipHistories).toHaveLength(1);
-      expect(component.leadershipHistories[0].role).toBe(LeadershipRole.Kurinnuy);
+      expect(component.showArchived()).toBe(false);
+      expect(component.leadershipHistories()).toHaveLength(1);
+      expect(component.leadershipHistories()[0].role).toBe(LeadershipRole.Kurinnuy);
     });
 
     it('should show all rows when showArchived is true', () => {
-      component.showArchived = true;
+      component.showArchived.set(true);
       component.refreshList();
-      expect(component.leadershipHistories).toHaveLength(2);
+      expect(component.leadershipHistories()).toHaveLength(2);
     });
 
     it('should sort active rows first', () => {
-      component.showArchived = true;
+      component.showArchived.set(true);
       component.refreshList();
-      const rows = component.leadershipHistories;
+      const rows = component.leadershipHistories();
       expect(rows[0].endDate).toBeFalsy(); // Active
       expect(rows[1].endDate).toBeTruthy(); // Archived
     });
 
     it('should sort active leadership rows by fixed role order before start date', () => {
-      component.allHistories = [
+      component.allHistories.set([
         {
           leadershipKey: 'l1',
           leadershipHistoryKey: 'lh-pysar',
@@ -236,11 +236,11 @@ describe('MemberListComponent', () => {
           endDate: null,
           member: { memberKey: 'm5', firstName: 'Stepan', lastName: 'Middle', middleName: null }
         }
-      ];
+      ]);
 
       component.refreshList();
 
-      expect(component.leadershipHistories.map(row => row.role)).toEqual([
+      expect(component.leadershipHistories().map(row => row.role)).toEqual([
         LeadershipRole.Kurinnuy,
         LeadershipRole.Suddya,
         LeadershipRole.Pysar
@@ -256,7 +256,7 @@ describe('MemberListComponent', () => {
     });
 
     it('onLeadershipSettingsSelect should navigate to edit if leadership exists', () => {
-      component.leadership = mockLeadership;
+      component.leadership.set(mockLeadership);
       fixture.componentRef.setInput('leadershipType', 'kurin');
       fixture.componentRef.setInput('typeKey', 'k1');
       
@@ -266,7 +266,7 @@ describe('MemberListComponent', () => {
     });
 
     it('onLeadershipSettingsSelect should navigate to create if leadership is null', () => {
-      component.leadership = null;
+      component.leadership.set(null);
       fixture.componentRef.setInput('type', 'leadership'); // Ensure context is correct
       fixture.componentRef.setInput('leadershipType', 'kurin');
       fixture.componentRef.setInput('typeKey', 'k1');
@@ -393,13 +393,13 @@ describe('MemberListComponent', () => {
     });
 
     it('should filter members by search query', () => {
-      component.memberSearchQuery = 'smith';
+      component.memberSearchQuery.set('smith');
       expect(component.filteredMembersLookup).toHaveLength(1);
       expect(component.filteredMembersLookup[0].memberKey).toBe('m2');
     });
 
     it('should filter by plast level localized label', () => {
-      component.memberSearchQuery = 'скоб';
+      component.memberSearchQuery.set('скоб');
       expect(component.filteredMembersLookup).toHaveLength(1);
       expect(component.filteredMembersLookup[0].memberKey).toBe('m2');
     });
@@ -412,7 +412,7 @@ describe('MemberListComponent', () => {
       component.ngOnInit();
 
       expect(getItemSpy).toHaveBeenCalledWith('member-list:group-card-view:g42');
-      expect(component.showGroupCardView).toBe(true);
+      expect(component.showGroupCardView()).toBe(true);
     });
 
     it('should persist card view state to session storage on toggle change', () => {
@@ -420,7 +420,7 @@ describe('MemberListComponent', () => {
 
       fixture.componentRef.setInput('type', 'group');
       fixture.componentRef.setInput('typeKey', 'g77');
-      component.showGroupCardView = true;
+      component.showGroupCardView.set(true);
       component.onGroupCardViewToggleChange();
 
       expect(setItemSpy).toHaveBeenCalledWith('member-list:group-card-view:g77', 'true');
@@ -448,7 +448,7 @@ describe('MemberListComponent', () => {
       fixture.componentRef.setInput('typeKey', 'g1');
       component.ngOnInit();
 
-      expect(component.hasUpcomingBirthdays).toBe(false);
+      expect(component.hasUpcomingBirthdays()).toBe(false);
     });
   });
 });

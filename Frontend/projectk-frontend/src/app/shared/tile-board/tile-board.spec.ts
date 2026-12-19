@@ -7,7 +7,7 @@ import { TileDefDirective } from './tile-def.directive';
 
 @Component({
   imports: [TileBoardComponent, TileDefDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-tile-board boardKey="member-card">
       <ng-template [appTileDef]="{ key: 'profile', span: 'full', pinned: true, label: 'Профіль' }">

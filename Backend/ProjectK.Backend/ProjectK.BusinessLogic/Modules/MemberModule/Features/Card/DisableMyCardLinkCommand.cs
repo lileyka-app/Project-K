@@ -7,12 +7,12 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 public sealed record DisableMyCardLinkCommand : IRequest<ServiceResult<MyCardDto>>;
 
 internal sealed class DisableMyCardLinkCommandHandler(
-    ICurrentMember me,
+    ICurrentMember currentMember,
     MemberCardService cards,
     IUnitOfWork unitOfWork)
     : IRequestHandler<DisableMyCardLinkCommand, ServiceResult<MyCardDto>>
 {
-    private readonly ICurrentMember _me = me;
+    private readonly ICurrentMember _me = currentMember;
 
     public async Task<ServiceResult<MyCardDto>> Handle(DisableMyCardLinkCommand request, CancellationToken cancellationToken)
     {

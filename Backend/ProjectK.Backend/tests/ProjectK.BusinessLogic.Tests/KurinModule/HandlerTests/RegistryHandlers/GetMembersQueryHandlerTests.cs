@@ -12,14 +12,12 @@ public class GetMembersHandlerTests
 {
     private readonly Mock<IUnitOfWork> _uowMock;
     private readonly Mock<IMembershipRepository> _memberRepoMock;
-    private readonly Mock<IMentorAssignmentRepository> _mentorRepoMock;
     private readonly Mock<ICurrentUserContext> _currentUserContextMock;
     private readonly GetMembersQueryHandler _handler;
 
     public GetMembersHandlerTests()
     {
         _memberRepoMock = new Mock<IMembershipRepository>();
-        _mentorRepoMock = new Mock<IMentorAssignmentRepository>();
         _uowMock = new Mock<IUnitOfWork>();
         _uowMock.Setup(u => u.Memberships).Returns(_memberRepoMock.Object);
 
@@ -43,7 +41,7 @@ public class GetMembersHandlerTests
             FirstName = first,
             MiddleName = "M",
             LastName = last,
-            Email = $"{first.ToLower()}@example.com",
+            Email = $"{first.ToLowerInvariant()}@example.com",
             PhoneNumber = "123456",
             DateOfBirth = new DateOnly(2000, 1, 1),
             Address = null,
@@ -82,7 +80,7 @@ public class GetMembersHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         result.Data.Should().HaveCount(2);
-        var list = result.Data!.ToList();
+        var list = result.Data.ToList();
         list[0].FirstName.Should().Be("A");
         list[0].ProfilePhotoUrl.Should().Be("https://cdn.test/a.png?sig=read");
         list[1].FirstName.Should().Be("B");
@@ -112,7 +110,7 @@ public class GetMembersHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         result.Data.Should().HaveCount(2);
-        result.Data!.Select(x => x.FirstName).Should().BeEquivalentTo(new[] { "C", "D" });
+        result.Data.Select(x => x.FirstName).Should().BeEquivalentTo("C", "D");
 
         _memberRepoMock.Verify(r => r.GetRosterRowsByKurinAsync(kurinKey, It.IsAny<CancellationToken>()), Times.Once);
         _memberRepoMock.Verify(r => r.GetRosterRowsByGroupAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -212,7 +210,7 @@ public class GetMembersHandlerTests
         var ownGroup = Guid.NewGuid();
         var otherGroup = Guid.NewGuid();
         var kurinKey = Guid.NewGuid();
-        MemberListRowModel Lived(MemberListRowModel row) => row with { Address = "Street 1", DateOfBirth = new DateOnly(2011, 3, 9) };
+        static MemberListRowModel Lived(MemberListRowModel row) => row with { Address = "Street 1", DateOfBirth = new DateOnly(2011, 3, 9) };
         var mate = Lived(MakeItem(ownGroup, kurinKey, "Mate", "Own"));
         var stranger = Lived(MakeItem(otherGroup, kurinKey, "Stranger", "Other"));
         var self = Lived(MakeItem(otherGroup, kurinKey, "Self", "Me", userKey: viewer));

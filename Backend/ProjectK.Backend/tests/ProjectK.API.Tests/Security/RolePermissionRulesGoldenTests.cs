@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
@@ -68,11 +69,11 @@ public class RolePermissionRulesGoldenTests
             "Unsigning a probe became its own right (UnsignProbe); the впорядник keeps it for his гурток.",
             [Vykhovnyk, Instruktor]),
         new(ChangeKind.Removed, "AgendaItem:Create:KurinWide",
-            "Whom an item is assigned to became the kurin's policy (Assign*); a впорядник and a гурток's провід reach their own гурток by default.",
-            [Vykhovnyk, Instruktor, .. GroupOffices]),
+            "Whom an item is assigned to became the kurin's policy (Assign*); an інструктор and a гурток's провід reach their own гурток by default, a впорядник the whole kurin.",
+            [Instruktor, .. GroupOffices]),
         new(ChangeKind.Added, "AgendaItem:Create:OwnGroups",
-            "Whom an item is assigned to became the kurin's policy (Assign*); a впорядник and a гурток's провід reach their own гурток by default.",
-            [Vykhovnyk, Instruktor, .. GroupOffices]),
+            "Whom an item is assigned to became the kurin's policy (Assign*); an інструктор and a гурток's провід reach their own гурток by default, a впорядник the whole kurin.",
+            [Instruktor, .. GroupOffices]),
         .. AdminCoversTheNewResources(),
         .. new[] { "Create", "Delete", "Manage" }.Select(action => new IntendedChange(
             ChangeKind.Added, $"MemberTag:{action}:KurinWide",
@@ -151,7 +152,7 @@ public class RolePermissionRulesGoldenTests
         var report = new StringBuilder();
         foreach (var stale in staleChanges)
         {
-            report.AppendLine($"Intended change no longer differs from the fixture: {stale}");
+            report.AppendLine(CultureInfo.InvariantCulture, $"Intended change no longer differs from the fixture: {stale}");
         }
 
         foreach (var role in expected.Keys.Union(actual.Keys).Order(StringComparer.Ordinal))
@@ -166,8 +167,8 @@ public class RolePermissionRulesGoldenTests
             }
 
             report.AppendLine(role);
-            missing.ForEach(permission => report.AppendLine($"  - {permission}"));
-            extra.ForEach(permission => report.AppendLine($"  + {permission}"));
+            missing.ForEach(permission => report.AppendLine(CultureInfo.InvariantCulture, $"  - {permission}"));
+            extra.ForEach(permission => report.AppendLine(CultureInfo.InvariantCulture, $"  + {permission}"));
         }
 
         Assert.True(

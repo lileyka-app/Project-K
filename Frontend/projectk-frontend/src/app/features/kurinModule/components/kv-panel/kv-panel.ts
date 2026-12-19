@@ -1,5 +1,5 @@
 
-import { Component, OnChanges, inject, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, OnChanges, inject, ChangeDetectionStrategy, input, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable, catchError, forkJoin, of, switchMap } from 'rxjs';
@@ -51,7 +51,7 @@ interface MentorAssignmentRow {
     EmptyStateComponent
 ],
   templateUrl: './kv-panel.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './kv-panel.css'
 })
 export class KvPanelComponent implements OnChanges {
@@ -66,23 +66,23 @@ export class KvPanelComponent implements OnChanges {
   private readonly leadershipService = inject(LeadershipService);
   private readonly router = inject(Router);
 
-  groups: GroupDto[] = [];
-  kvMembers: MemberLookupDto[] = [];
-  mentorCandidates: MemberLookupDto[] = [];
-  mentorAssignments: MentorAssignmentDto[] = [];
-  mentorRows: MentorAssignmentRow[] = [];
-  manager: MemberLookupDto | null = null;
-  isLoading = false;
+  readonly groups = signal<GroupDto[]>([]);
+  readonly kvMembers = signal<MemberLookupDto[]>([]);
+  readonly mentorCandidates = signal<MemberLookupDto[]>([]);
+  readonly mentorAssignments = signal<MentorAssignmentDto[]>([]);
+  readonly mentorRows = signal<MentorAssignmentRow[]>([]);
+  readonly manager = signal<MemberLookupDto | null>(null);
+  readonly isLoading = signal(false);
   showArchived = false;
 
-  assignmentDialogVisible = false;
-  selectedMentorUserKey: string | null = null;
-  selectedGroupKeys: string[] = [];
-  assignmentSaveInProgress = false;
+  readonly assignmentDialogVisible = signal(false);
+  readonly selectedMentorUserKey = signal<string | null>(null);
+  readonly selectedGroupKeys = signal<string[]>([]);
+  readonly assignmentSaveInProgress = signal(false);
 
-  transferDialogVisible = false;
-  selectedManagerUserKey: string | null = null;
-  transferInProgress = false;
+  readonly transferDialogVisible = signal(false);
+  readonly selectedManagerUserKey = signal<string | null>(null);
+  readonly transferInProgress = signal(false);
 
   ngOnChanges(): void {
     if (this.kurinKey()) {
@@ -95,7 +95,7 @@ export class KvPanelComponent implements OnChanges {
   }
 
   get mentorOptions(): { label: string; value: string }[] {
-    return this.mentorCandidates
+    return this.mentorCandidates()
       .filter(candidate => !!candidate.userKey)
       .map(candidate => ({
         label: memberDisplayName(candidate),
@@ -104,12 +104,12 @@ export class KvPanelComponent implements OnChanges {
   }
 
   get groupOptions(): { label: string; value: string }[] {
-    return this.groups.map(group => ({ label: group.name, value: group.groupKey }));
+    return this.groups().map(group => ({ label: group.name, value: group.groupKey }));
   }
 
   get managerTransferOptions(): { label: string; value: string }[] {
-    return this.mentorCandidates
-      .filter(candidate => !!candidate.userKey && candidate.userKey !== this.manager?.userKey)
+    return this.mentorCandidates()
+      .filter(candidate => !!candidate.userKey && candidate.userKey !== this.manager()?.userKey)
       .map(candidate => ({
         label: memberDisplayName(candidate),
         value: candidate.userKey as string
@@ -119,34 +119,25 @@ export class KvPanelComponent implements OnChanges {
   // The table tracks rows by identity, so the Звʼязковий's row is built once per data change, not
   // on every check: a fresh object each time re-rendered that row between mousedown and click, and
   // its pencil never opened the dialog.
-  private kvRowsCache: { manager: MemberLookupDto | null; mentorRows: MentorAssignmentRow[]; rows: MentorAssignmentRow[] } | null = null;
-
-  get kvRows(): MentorAssignmentRow[] {
-    if (this.kvRowsCache?.manager === this.manager && this.kvRowsCache.mentorRows === this.mentorRows) {
-      return this.kvRowsCache.rows;
-    }
-
-    this.kvRowsCache = { manager: this.manager, mentorRows: this.mentorRows, rows: this.buildKvRows() };
-    return this.kvRowsCache.rows;
-  }
+  readonly kvRows = computed(() => this.buildKvRows());
 
   private buildKvRows(): MentorAssignmentRow[] {
-    if (!this.manager) {
-      return this.mentorRows;
+    const manager = this.manager();
+    if (!manager) {
+      return this.mentorRows();
     }
 
-    const manager = this.manager;
     const managerRow: MentorAssignmentRow = {
       mentor: manager,
-      groups: this.mentorRows.find(row => this.isSameUserMember(row.mentor, manager))?.groups ?? [],
+      groups: this.mentorRows().find(row => this.isSameUserMember(row.mentor, manager))?.groups ?? [],
       isManager: true
     };
 
-    return [managerRow, ...this.mentorRows.filter(row => !this.isSameUserMember(row.mentor, manager))];
+    return [managerRow, ...this.mentorRows().filter(row => !this.isSameUserMember(row.mentor, manager))];
   }
 
   loadData(): void {
-    this.isLoading = true;
+    this.isLoading.set(true);
 
     forkJoin({
       groups: this.groupService.getAllByKurinKey(this.kurinKey()),
@@ -155,17 +146,17 @@ export class KvPanelComponent implements OnChanges {
       mentorCandidates: this.canManageKv ? this.memberService.getMentorCandidates(this.kurinKey()) : of([] as MemberLookupDto[])
     }).subscribe({
       next: ({ groups, kvMembers, mentorAssignments, mentorCandidates }) => {
-        this.groups = groups;
-        this.kvMembers = kvMembers;
-        this.mentorAssignments = mentorAssignments;
-        this.mentorCandidates = this.canManageKv ? mentorCandidates : kvMembers;
-        this.manager = this.kvMembers.find(member => this.isUserRole(member, 'Manager')) ?? null;
+        this.groups.set(groups);
+        this.kvMembers.set(kvMembers);
+        this.mentorAssignments.set(mentorAssignments);
+        this.mentorCandidates.set(this.canManageKv ? mentorCandidates : kvMembers);
+        this.manager.set(this.kvMembers().find(member => this.isUserRole(member, 'Manager')) ?? null);
         this.buildMentorRows(groups, mentorAssignments);
-        this.isLoading = false;
+        this.isLoading.set(false);
       },
       error: (err) => {
         console.error('Error loading KV data:', err);
-        this.isLoading = false;
+        this.isLoading.set(false);
       }
     });
   }
@@ -175,46 +166,47 @@ export class KvPanelComponent implements OnChanges {
       return;
     }
 
-    this.selectedMentorUserKey = row?.mentor.userKey ?? null;
-    this.selectedGroupKeys = row?.groups.map(group => group.groupKey) ?? [];
-    this.assignmentDialogVisible = true;
+    this.selectedMentorUserKey.set(row?.mentor.userKey ?? null);
+    this.selectedGroupKeys.set(row?.groups.map(group => group.groupKey) ?? []);
+    this.assignmentDialogVisible.set(true);
   }
 
   saveAssignments(): void {
-    if (!this.selectedMentorUserKey || this.assignmentSaveInProgress) {
+    const mentorUserKey = this.selectedMentorUserKey();
+    if (!mentorUserKey || this.assignmentSaveInProgress()) {
       return;
     }
 
-    const currentGroupKeys = new Set(this.getGroupsForUser(this.selectedMentorUserKey).map(group => group.groupKey));
-    const selectedGroupKeys = new Set(this.selectedGroupKeys);
+    const currentGroupKeys = new Set(this.getGroupsForUser(mentorUserKey).map(group => group.groupKey));
+    const selectedGroupKeys = new Set(this.selectedGroupKeys());
     const toAssign = [...selectedGroupKeys].filter(groupKey => !currentGroupKeys.has(groupKey));
     const toRevoke = [...currentGroupKeys].filter(groupKey => !selectedGroupKeys.has(groupKey));
     const requests: Observable<unknown>[] = [
-      ...toAssign.map(groupKey => this.groupService.assignMentor(groupKey, this.selectedMentorUserKey as string)),
-      ...toRevoke.map(groupKey => this.groupService.revokeMentor(groupKey, this.selectedMentorUserKey as string))
+      ...toAssign.map(groupKey => this.groupService.assignMentor(groupKey, mentorUserKey)),
+      ...toRevoke.map(groupKey => this.groupService.revokeMentor(groupKey, mentorUserKey))
     ];
 
-    const person = this.kvRows.find(row => row.mentor.userKey === this.selectedMentorUserKey)?.mentor
-      ?? this.mentorCandidates.find(candidate => candidate.userKey === this.selectedMentorUserKey);
+    const person = this.kvRows().find(row => row.mentor.userKey === mentorUserKey)?.mentor
+      ?? this.mentorCandidates().find(candidate => candidate.userKey === mentorUserKey);
     if (person && !this.isUserRole(person, 'Manager')) {
       requests.push(this.syncKvSeat(person, selectedGroupKeys.size > 0));
     }
 
     if (requests.length === 0) {
-      this.assignmentDialogVisible = false;
+      this.assignmentDialogVisible.set(false);
       return;
     }
 
-    this.assignmentSaveInProgress = true;
+    this.assignmentSaveInProgress.set(true);
     forkJoin(requests).subscribe({
       next: () => {
-        this.assignmentSaveInProgress = false;
-        this.assignmentDialogVisible = false;
+        this.assignmentSaveInProgress.set(false);
+        this.assignmentDialogVisible.set(false);
         this.loadData();
       },
       error: (err) => {
         console.error('Error saving mentor assignments:', err);
-        this.assignmentSaveInProgress = false;
+        this.assignmentSaveInProgress.set(false);
       }
     });
   }
@@ -224,24 +216,24 @@ export class KvPanelComponent implements OnChanges {
       return;
     }
 
-    this.selectedManagerUserKey = null;
-    this.transferDialogVisible = true;
+    this.selectedManagerUserKey.set(null);
+    this.transferDialogVisible.set(true);
   }
 
   // Transferring means moving the Зв'язковий office, not changing a system role: access is derived
   // from the офіс. The upsert endpoint diffs the провід, so sending the roster with the new holder
   // ends the outgoing one and seats the incoming one in a single call.
   transferManagerRole(): void {
-    if (!this.selectedManagerUserKey || this.transferInProgress) {
+    if (!this.selectedManagerUserKey() || this.transferInProgress()) {
       return;
     }
 
-    const incoming = this.kvMembers.find(member => member.userKey === this.selectedManagerUserKey);
+    const incoming = this.kvMembers().find(member => member.userKey === this.selectedManagerUserKey());
     if (!incoming) {
       return;
     }
 
-    this.transferInProgress = true;
+    this.transferInProgress.set(true);
     this.leadershipService.getLeadershipByTypeAndKey('kv', this.kurinKey()).pipe(
       switchMap(leadership => {
         const today = toDateOnlyString(new Date()) ?? '';
@@ -266,24 +258,25 @@ export class KvPanelComponent implements OnChanges {
     ).subscribe({
       next: () => {
         this.refreshCurrentUserRoleAfterTransfer();
-        this.transferInProgress = false;
-        this.transferDialogVisible = false;
+        this.transferInProgress.set(false);
+        this.transferDialogVisible.set(false);
         this.loadData();
       },
       error: (err) => {
         console.error('Error transferring manager role:', err);
-        this.transferInProgress = false;
+        this.transferInProgress.set(false);
       }
     });
   }
   // The гуртки decide, not the seat: a впорядник runs at least one, an інструктор none, and the
   // Звʼязковий is himself either way. Each is named the way the kurin renamed it, like everywhere else.
   getStatusLabel(row: MentorAssignmentRow): string {
+    const female = !!row.mentor.isPlastunka;
     if (row.isManager) {
-      return this.managerTitle;
+      return this.roleName(LeadershipRole.Zvyazkovyi, female);
     }
 
-    return this.roleName(row.groups.length ? LeadershipRole.Vykhovnyk : LeadershipRole.Instruktor);
+    return this.roleName(row.groups.length ? LeadershipRole.Vykhovnyk : LeadershipRole.Instruktor, female);
   }
 
   /** The kurin's name for its Звʼязковий: «Великий майстер» where it renamed the office. */
@@ -291,8 +284,8 @@ export class KvPanelComponent implements OnChanges {
     return this.roleName(LeadershipRole.Zvyazkovyi);
   }
 
-  private roleName(role: LeadershipRole): string {
-    return leadershipRoleDisplayName(role, this.kurinKey() || null);
+  private roleName(role: LeadershipRole, female = false): string {
+    return leadershipRoleDisplayName(role, this.kurinKey() || null, female);
   }
 
   getStatusSeverity(row: MentorAssignmentRow): 'danger' | 'success' | 'warn' {
@@ -333,7 +326,7 @@ export class KvPanelComponent implements OnChanges {
       });
 
     // Інструктори and впорядники seated without a гурток are КВ too, so they get a row of their own.
-    this.kvMembers
+    this.kvMembers()
       .filter(member => this.isUserRole(member, 'Mentor') || this.isUserRole(member, 'Instructor'))
       .forEach(mentor => {
         const key = mentor.userKey ?? mentor.memberKey;
@@ -342,11 +335,11 @@ export class KvPanelComponent implements OnChanges {
         }
       });
 
-    this.mentorRows = [...rowMap.values()].sort((a, b) => memberDisplayName(a.mentor).localeCompare(memberDisplayName(b.mentor)));
+    this.mentorRows.set([...rowMap.values()].sort((a, b) => memberDisplayName(a.mentor).localeCompare(memberDisplayName(b.mentor))));
   }
 
   get archivedAssignments(): MentorAssignmentDto[] {
-    return this.mentorAssignments
+    return this.mentorAssignments()
       .filter(assignment => !!assignment.revokedAtUtc)
       .sort((a, b) =>
         (parseUtcDateTime(b.revokedAtUtc)?.getTime() ?? 0)
@@ -418,12 +411,12 @@ export class KvPanelComponent implements OnChanges {
   }
 
   private getGroupsForUser(userKey: string): GroupDto[] {
-    return this.mentorRows.find(row => row.mentor.userKey === userKey)?.groups ?? [];
+    return this.mentorRows().find(row => row.mentor.userKey === userKey)?.groups ?? [];
   }
 
   private getEnrichedMember(member: MemberLookupDto): MemberLookupDto {
-    return this.kvMembers.find(candidate => this.isSameUserMember(candidate, member))
-      ?? this.mentorCandidates.find(candidate => this.isSameUserMember(candidate, member))
+    return this.kvMembers().find(candidate => this.isSameUserMember(candidate, member))
+      ?? this.mentorCandidates().find(candidate => this.isSameUserMember(candidate, member))
       ?? member;
   }
 
@@ -450,7 +443,7 @@ export class KvPanelComponent implements OnChanges {
 
   private refreshCurrentUserRoleAfterTransfer(): void {
     const currentState = this.authService.getAuthStateValue();
-    if (!currentState || currentState.userKey === this.selectedManagerUserKey || !this.permissionService.canManageWholeKurin()) {
+    if (!currentState || currentState.userKey === this.selectedManagerUserKey() || !this.permissionService.canManageWholeKurin()) {
       return;
     }
 

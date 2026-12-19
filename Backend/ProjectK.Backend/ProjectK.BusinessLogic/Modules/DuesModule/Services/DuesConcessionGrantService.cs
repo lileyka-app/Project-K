@@ -38,7 +38,7 @@ internal sealed class DuesConcessionGrantService(
             : (await memberships.GetInKurinAsync(group.KurinKey, cancellationToken)).FirstOrDefault(m => m.MembershipKey == grant.MembershipKey);
         if (grant is null || membership is null || membership.GroupKey != group.GroupKey)
         {
-            return (null, ServiceResult<Unit>.Failure(ResultType.NotFound, DuesErrors.GrantNotFound, "There is no such пільга in this гурток."));
+            return (null, ServiceResult.NotFound(DuesErrors.GrantNotFound, "There is no such пільга in this гурток."));
         }
 
         return (grant, null);

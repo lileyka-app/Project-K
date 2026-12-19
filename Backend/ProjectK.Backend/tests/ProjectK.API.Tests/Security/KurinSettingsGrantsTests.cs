@@ -57,7 +57,7 @@ public class KurinSettingsGrantsTests
             .GetCustomAttributes(typeof(ResourceAuthorizeAttribute), inherit: true)
             .Cast<ResourceAuthorizeAttribute>()
             .Single();
-        return ((ResourceType)attribute.Arguments![1]!, (ResourceAction)attribute.Arguments[3]!);
+        return ((ResourceType)attribute.Arguments![1], (ResourceAction)attribute.Arguments[3]);
     }
 
     [Theory]

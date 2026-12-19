@@ -5,7 +5,7 @@ using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 
-internal sealed class ResourceAccessInstrumentationService(
+internal sealed partial class ResourceAccessInstrumentationService(
     IResourceAccessService inner,
     ILogger<ResourceAccessInstrumentationService> logger)
     : IResourceAccessService
@@ -33,9 +33,7 @@ internal sealed class ResourceAccessInstrumentationService(
 
         sw.Stop();
 
-        logger.LogInformation(
-            "Access check for {ResourceType} {Action} scoped by {ScopeResourceType} {ResourceKey} took {ElapsedMs}ms. Decision: {IsAllowed}. Reason: {Reason}",
-            resourceType, action, scopeResourceType, scopeResourceKey, sw.ElapsedMilliseconds, decision.IsAllowed, decision.Reason);
+        LogAccessCheckForScopedByTook(logger, resourceType, action, scopeResourceType, scopeResourceKey, sw.ElapsedMilliseconds, decision.IsAllowed, decision.Reason);
 
         return decision;
     }
@@ -50,9 +48,7 @@ internal sealed class ResourceAccessInstrumentationService(
         var decision = await inner.CheckCapabilityAsync(capability, scopeResourceType, scopeResourceKey, cancellationToken);
         sw.Stop();
 
-        logger.LogInformation(
-            "Capability check for {Capability} scoped by {ScopeResourceType} {ResourceKey} took {ElapsedMs}ms. Decision: {IsAllowed}. Reason: {Reason}",
-            capability, scopeResourceType, scopeResourceKey, sw.ElapsedMilliseconds, decision.IsAllowed, decision.Reason);
+        LogCapabilityCheckForScopedByTook(logger, capability, scopeResourceType, scopeResourceKey, sw.ElapsedMilliseconds, decision.IsAllowed, decision.Reason);
 
         return decision;
     }
@@ -62,13 +58,19 @@ internal sealed class ResourceAccessInstrumentationService(
         ResourceAction action,
         Guid memberKey,
         bool ownerMayChange = false,
-        CancellationToken cancellationToken = default,
-        KurinCapability? capability = null)
-        => inner.CheckSeniorYouthRecordAsync(resourceType, action, memberKey, ownerMayChange, cancellationToken, capability);
+        KurinCapability? capability = null,
+        CancellationToken cancellationToken = default)
+        => inner.CheckSeniorYouthRecordAsync(resourceType, action, memberKey, ownerMayChange, capability, cancellationToken);
 
     public Task<IReadOnlySet<KurinCapability>> ReachableCapabilitiesAsync(
         ResourceType scopeResourceType,
         Guid scopeResourceKey,
         CancellationToken cancellationToken = default)
         => inner.ReachableCapabilitiesAsync(scopeResourceType, scopeResourceKey, cancellationToken);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Access check for {ResourceType} {Action} scoped by {ScopeResourceType} {ResourceKey} took {ElapsedMs}ms. Decision: {IsAllowed}. Reason: {Reason}")]
+    private static partial void LogAccessCheckForScopedByTook(ILogger logger, ResourceType resourceType, ResourceAction action, ResourceType scopeResourceType, Guid resourceKey, long elapsedMs, bool isAllowed, string reason);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Capability check for {Capability} scoped by {ScopeResourceType} {ResourceKey} took {ElapsedMs}ms. Decision: {IsAllowed}. Reason: {Reason}")]
+    private static partial void LogCapabilityCheckForScopedByTook(ILogger logger, KurinCapability capability, ResourceType scopeResourceType, Guid resourceKey, long elapsedMs, bool isAllowed, string reason);
 }

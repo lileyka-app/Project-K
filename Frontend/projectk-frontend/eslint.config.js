@@ -77,6 +77,14 @@ module.exports = tseslint.config(
     },
   },
   {
+    files: ["e2e/**/*.ts"],
+    rules: {
+      // The checks live in shared helpers (expectAllowedRoute, expectLoginRedirect, loginThroughUi)
+      // in other files, which the rule does not follow.
+      "sonarjs/assertions-in-tests": "off",
+    },
+  },
+  {
     files: ["**/*.html"],
     extends: [
       ...angular.configs.templateRecommended,

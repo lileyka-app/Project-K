@@ -61,10 +61,10 @@ internal static class DuesErrors
     public const string DuesArticlesInUse = "DuesArticlesInUse";
 
     public static ServiceResult<T> Refused<T>() =>
-        ServiceResult<T>.Failure(ResultType.Forbidden, Forbidden, "You do not have access to this resource.");
+        ServiceResult.Forbidden(Forbidden, "You do not have access to this resource.");
 
     public static ServiceResult<T> NoGroup<T>() =>
-        ServiceResult<T>.Failure(ResultType.NotFound, GroupNotFound, "There is no such гурток.");
+        ServiceResult.NotFound(GroupNotFound, "There is no such гурток.");
 
     public static ServiceResult.Failure NoEntry() =>
         ServiceResult.NotFound(EntryNotFound, "There is no such operation here.");

@@ -20,7 +20,7 @@ public class AgendaItem : Entity
     public string? Location { get; set; }
 
     /// <summary>
-    /// Board column. Meaningful for <see cref="AgendaItemKind.Task"/>; events stay Todo. Once the item
+    /// Board column. Meaningful for <see cref="AgendaItemKind.Task"/>; events stay in the first column. Once the item
     /// has targets it is derived from their states on every write (all done → done, any started → in
     /// progress) and kept stored so feeds can filter on it.
     /// </summary>

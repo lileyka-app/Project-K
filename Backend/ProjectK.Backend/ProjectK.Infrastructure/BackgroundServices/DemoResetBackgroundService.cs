@@ -12,7 +12,7 @@ namespace ProjectK.Infrastructure.BackgroundServices;
 /// the seeder itself: it wipes the demo kurin and plants it again, so whatever visitors typed
 /// during the day is gone by morning.
 /// </summary>
-public sealed class DemoResetBackgroundService : BackgroundService
+public sealed partial class DemoResetBackgroundService : BackgroundService
 {
     public const string Environment = "Demo";
 
@@ -50,7 +50,7 @@ public sealed class DemoResetBackgroundService : BackgroundService
             return;
         }
 
-        _logger.LogInformation("Demo reset scheduled daily at {Hour:00}:00 UTC.", _resetHourUtc);
+        LogDemoResetScheduledDailyAt(_logger, _resetHourUtc);
 
         // The startup seed runs before any hosted service starts, so the probe and badge catalogue
         // is still empty then and the demo kurin gets no проби or вмілості. Once the host has
@@ -81,7 +81,7 @@ public sealed class DemoResetBackgroundService : BackgroundService
     {
         var started = new TaskCompletionSource();
         using var onStarted = _lifetime.ApplicationStarted.Register(() => started.TrySetResult());
-        using var onStopping = stoppingToken.Register(() => started.TrySetCanceled());
+        using var onStopping = stoppingToken.Register(() => started.TrySetCanceled(stoppingToken));
         try
         {
             await started.Task;
@@ -97,16 +97,28 @@ public sealed class DemoResetBackgroundService : BackgroundService
     {
         try
         {
-            _logger.LogInformation("Demo reset ({When}): reseeding the demo kurin.", when);
+            LogDemoResetReseeding(_logger, when);
             using (var seeding = _services.CreateScope())
             {
                 await seeding.ServiceProvider.GetRequiredService<DataSeeder>().SeedAsync();
             }
-            _logger.LogInformation("Demo reset done.");
+            LogDemoResetDone(_logger);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogError(ex, "Demo reset failed; the stand keeps the previous data until the next attempt.");
+            LogDemoResetFailed(_logger, ex);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Demo reset scheduled daily at {Hour:00}:00 UTC.")]
+    private static partial void LogDemoResetScheduledDailyAt(ILogger logger, int hour);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Demo reset ({When}): reseeding the demo kurin.")]
+    private static partial void LogDemoResetReseeding(ILogger logger, string when);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Demo reset done.")]
+    private static partial void LogDemoResetDone(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Demo reset failed; the stand keeps the previous data until the next attempt.")]
+    private static partial void LogDemoResetFailed(ILogger logger, Exception exception);
 }

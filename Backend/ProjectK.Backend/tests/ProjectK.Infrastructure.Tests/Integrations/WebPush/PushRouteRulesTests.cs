@@ -15,12 +15,12 @@ public class PushRouteRulesTests
         string? route,
         string? entityType = null,
         Guid? entityKey = null) => new()
-    {
-        Type = type,
-        Route = route,
-        EntityType = entityType,
-        EntityKey = entityKey
-    };
+        {
+            Type = type,
+            Route = route,
+            EntityType = entityType,
+            EntityKey = entityKey
+        };
 
     [Fact]
     public void Member_ShouldOpenTheMembersCard()

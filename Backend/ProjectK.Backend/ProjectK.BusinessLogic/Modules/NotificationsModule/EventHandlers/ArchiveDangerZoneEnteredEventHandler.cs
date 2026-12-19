@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 /// The danger zone of the archive reaches the other Звʼязкові and the курінний: records are about
 /// to go for good, and they are the ones who would want to know who did it.
 /// </summary>
-internal sealed class ArchiveDangerZoneEnteredEventHandler(
+internal sealed partial class ArchiveDangerZoneEnteredEventHandler(
     INotificationService notifications,
     IUnitOfWork unitOfWork,
     ILogger<ArchiveDangerZoneEnteredEventHandler> logger)
@@ -29,7 +29,7 @@ internal sealed class ArchiveDangerZoneEnteredEventHandler(
         }
         catch (Exception exception)
         {
-            logger.LogWarning(exception, "Danger zone opened in kurin {KurinKey}, but its leadership could not be told", raised.KurinKey);
+            LogDangerZoneOpenedInKurinBut(logger, exception, raised.KurinKey);
         }
     }
 
@@ -71,4 +71,7 @@ internal sealed class ArchiveDangerZoneEnteredEventHandler(
             }),
             cancellationToken);
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Danger zone opened in kurin {KurinKey}, but its leadership could not be told")]
+    private static partial void LogDangerZoneOpenedInKurinBut(ILogger logger, Exception exception, Guid kurinKey);
 }

@@ -96,6 +96,8 @@ import { MemberAbilities, NO_ABILITIES, awardRights } from './abilities';
 import { KurinApi, ProtectedImages } from './kurin.service';
 import { MemberAvatar } from './member-avatar';
 import { DEFAULT_CARD_FIELDS, cardExtraRows } from './member-edit';
+import { standingLabel } from '../leader/dues-format';
+import { DuesAccountStanding } from '../leader/leader.models';
 import { RoleTags } from './role-tags';
 import { ProfileEditResult, ProfileEditSheet } from './profile-edit.sheet';
 import { SkillsSheet } from './skills.sheet';
@@ -109,7 +111,6 @@ interface Skills {
   progress: BadgeProgressDto[];
 }
 
-const STANDING: Record<string, string | null> = { Current: null, Moved: 'переведений', Left: 'вибув' };
 /** Why a person who owes cannot be released (`MemberOwesDues`). */
 const OWES_DUES_TEXT = 'Борг не переходить разом із нею: вивести можна, коли вкладку сплачено повністю.';
 
@@ -325,7 +326,7 @@ const OWES_DUES_TEXT = 'Борг не переходить разом із не�
             <ion-back-button defaultHref="/tabs/kurin" text="Назад" />
           }
         </ion-buttons>
-        <ion-title>{{ own() ? 'Профіль' : 'Учасник' }}</ion-title>
+        <ion-title>{{ own() ? 'Профіль' : memberValue()?.isPlastunka ? 'Учасниця' : 'Учасник' }}</ion-title>
         @if (canEditProfile()) {
           <ion-buttons slot="end">
             <ion-button (click)="editProfile()" data-testid="edit-profile">Редагувати</ion-button>
@@ -654,11 +655,11 @@ const OWES_DUES_TEXT = 'Борг не переходить разом із не�
                   @for (group of mentoredGroups(); track group.name) {
                     @if (group.groupKey) {
                       <ion-item [button]="true" [detail]="true" [routerLink]="['/tabs/kurin/group', group.groupKey]">
-                        <ion-label class="ion-text-wrap"><h3>{{ group.name }}</h3><app-role-tags [tags]="mentorTag" /></ion-label>
+                        <ion-label class="ion-text-wrap"><h3>{{ group.name }}</h3><app-role-tags [tags]="mentorTag()" /></ion-label>
                       </ion-item>
                     } @else {
                       <ion-item>
-                        <ion-label class="ion-text-wrap"><h3>{{ group.name }}</h3><app-role-tags [tags]="mentorTag" /></ion-label>
+                        <ion-label class="ion-text-wrap"><h3>{{ group.name }}</h3><app-role-tags [tags]="mentorTag()" /></ion-label>
                       </ion-item>
                     }
                   }
@@ -779,8 +780,12 @@ export class MemberPage implements OnInit {
 
   protected readonly failedText = FAILED_TEXT;
   protected readonly scopedKurin = this.auth.user()?.kurinKey ?? null;
-  protected readonly officeTag = officeTag;
-  protected readonly mentorTag: RoleTag[] = [{ label: 'Впорядник гуртка', tone: roleTone('Vykhovnyk') }];
+  protected officeTag(office: Parameters<typeof officeTag>[0]): RoleTag {
+    return officeTag(office, !!this.memberValue()?.isPlastunka);
+  }
+  protected readonly mentorTag = computed<RoleTag[]>(() => [
+    { label: this.memberValue()?.isPlastunka ? 'Впорядниця гуртка' : 'Впорядник гуртка', tone: roleTone('Vykhovnyk') },
+  ]);
   protected readonly awardTitle = awardTitle;
   protected readonly probeMeta = probeMeta;
   protected readonly warningText = warningText;
@@ -1070,7 +1075,7 @@ export class MemberPage implements OnInit {
   }
 
   protected standing(value: string): string {
-    const label = STANDING[value];
+    const label = standingLabel(value as DuesAccountStanding, this.memberValue()?.isPlastunka);
     return label ? ` · ${label}` : '';
   }
 

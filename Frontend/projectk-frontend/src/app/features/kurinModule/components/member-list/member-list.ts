@@ -1,6 +1,6 @@
 import { KurinTagService } from '../../services/kurin-tag-service/kurin-tag.service';
 import { KurinTagChipsComponent } from '../kurin-tag-chips/kurin-tag-chips';
-import { Component, inject, OnInit, ChangeDetectionStrategy, input, output, effect, untracked } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, input, output, effect, untracked, signal } from '@angular/core';
 import { MemberService } from '../../services/member-service/member.service';
 import { TableModule } from '@openng/optimus-ui/table';
 import { InputIconModule } from '@openng/optimus-ui/inputicon';
@@ -51,7 +51,7 @@ import { LeadershipRole } from '../../models/enums/leadership-role.enum';
 ],
   templateUrl: './member-list.html',
   styleUrl: './member-list.css',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DatePipe]
 })
 export class MemberListComponent implements OnInit {
@@ -88,16 +88,16 @@ export class MemberListComponent implements OnInit {
     return this.permissionService.canSetupLeadership(this.leadershipType());
   }
 
-  membersLookup: MemberLookupDto[] = [];
+  readonly membersLookup = signal<MemberLookupDto[]>([]);
   
-  leadership: LeadershipDto | null = null;
-  leadershipHistories: LeadershipHistoryDto[] = [];
-  allHistories: LeadershipHistoryDto[] = [];
+  readonly leadership = signal<LeadershipDto | null>(null);
+  readonly leadershipHistories = signal<LeadershipHistoryDto[]>([]);
+  readonly allHistories = signal<LeadershipHistoryDto[]>([]);
 
-  showArchived = false;
-  showGroupCardView = false;
-  hasUpcomingBirthdays = false;
-  memberSearchQuery = '';
+  readonly showArchived = signal(false);
+  readonly showGroupCardView = signal(false);
+  readonly hasUpcomingBirthdays = signal(false);
+  readonly memberSearchQuery = signal('');
 
   ngOnInit(): void {
     const type = this.type();
@@ -137,7 +137,7 @@ export class MemberListComponent implements OnInit {
 
     request$.subscribe({
       next: (members) => {
-        this.membersLookup = members.map(m => ({
+        this.membersLookup.set(members.map(m => ({
           memberKey: m.memberKey,
           userKey: m.userKey,
           userRole: m.userRole,
@@ -151,6 +151,7 @@ export class MemberListComponent implements OnInit {
           profilePhotoUrl: m.profilePhotoUrl,
           latestPlastLevel: m.latestPlastLevel ?? null,
           latestPlastLevelDisplay: m.latestPlastLevelDisplay ?? null,
+          isPlastunka: m.isPlastunka ?? false,
           phoneNumber: m.phoneNumber,
           dateOfBirth: m.dateOfBirth,
           birthday: m.birthday,
@@ -160,8 +161,8 @@ export class MemberListComponent implements OnInit {
           profileVerificationNote: m.profileVerificationNote,
           warnings: m.warnings ?? [],
           tagKeys: m.tagKeys ?? []
-        }));
-        this.hasUpcomingBirthdays = buildUpcomingBirthdays(this.membersLookup, this.upcomingBirthdaysWindowDays).length > 0;
+        })));
+        this.hasUpcomingBirthdays.set(buildUpcomingBirthdays(this.membersLookup(), this.upcomingBirthdaysWindowDays).length > 0);
       }
     });
   }
@@ -171,14 +172,14 @@ export class MemberListComponent implements OnInit {
   }
 
   get filteredMembersLookup(): MemberLookupDto[] {
-    const query = this.memberSearchQuery.trim().toLowerCase();
+    const query = this.memberSearchQuery().trim().toLowerCase();
     if (!query) {
-      return this.membersLookup;
+      return this.membersLookup();
     }
 
-    return this.membersLookup.filter(member => {
+    return this.membersLookup().filter(member => {
       const fullName = `${member.lastName} ${member.firstName} ${member.middleName ?? ''}`.toLowerCase();
-      const latestPlastLevel = (member.latestPlastLevelDisplay ?? member.latestPlastLevel ?? '').toLowerCase();
+      const latestPlastLevel = (member.latestPlastLevelDisplay ?? '').toLowerCase();
       const phoneNumber = (member.phoneNumber ?? '').toLowerCase();
 
       return fullName.includes(query)
@@ -210,7 +211,7 @@ export class MemberListComponent implements OnInit {
         return;
       }
 
-      this.showGroupCardView = savedValue === 'true';
+      this.showGroupCardView.set(savedValue === 'true');
     } catch {
       // Ignore storage access errors (private mode / blocked storage).
     }
@@ -222,7 +223,7 @@ export class MemberListComponent implements OnInit {
     }
 
     try {
-      window.sessionStorage.setItem(this.getGroupCardViewStorageKey(), String(this.showGroupCardView));
+      window.sessionStorage.setItem(this.getGroupCardViewStorageKey(), String(this.showGroupCardView()));
     } catch {
       // Ignore storage access errors (private mode / blocked storage).
     }
@@ -231,23 +232,23 @@ export class MemberListComponent implements OnInit {
   private loadLeadership(): void {
     this.leadershipService.getLeadershipByTypeAndKey(this.leadershipType(), this.typeKey()).subscribe({
       next: (leadership) => {
-        this.leadership = leadership;
-        this.allHistories = leadership.leadershipHistories;
+        this.leadership.set(leadership);
+        this.allHistories.set(leadership.leadershipHistories);
         this.refreshList();
       }
     });
   }
 
   refreshList(): void {
-    let filtered = [...this.allHistories];
-    if (!this.showArchived) {
+    let filtered = [...this.allHistories()];
+    if (!this.showArchived()) {
       filtered = filtered.filter(h => !h.endDate);
     }
     filtered.sort(compareLeadershipHistoriesByDefault);
-    this.leadershipHistories = filtered.map(h => ({
+    this.leadershipHistories.set(filtered.map(h => ({
       ...h,
-      roleNameUA: this.getRoleDisplayName(h.role)
-    }));
+      roleNameUA: this.getRoleDisplayName(h.role, h.member?.isPlastunka)
+    })));
   }
 
   onMemberSelect(member: MemberLookupDto): void {
@@ -266,16 +267,17 @@ export class MemberListComponent implements OnInit {
 
   onLeadershipSettingsSelect(): void {
     const typeKey = this.typeKey();
-    if (this.leadership) {
-      this.router.navigate(['/leadership', this.leadership.leadershipKey, this.leadershipType(), this.typeKey()]);
+    const leadership = this.leadership();
+    if (leadership) {
+      this.router.navigate(['/leadership', leadership.leadershipKey, this.leadershipType(), this.typeKey()]);
     } else if (this.type() && typeKey) {
       this.router.navigate(['/leadership/create', this.leadershipType(), typeKey]);
     }
   }
 
   /** Template adapter — the map lives in leadershipRoleDisplay.function.ts. */
-  getRoleDisplayName(role: string): string {
-    return leadershipRoleDisplayName(role);
+  getRoleDisplayName(role: string, female?: boolean | null): string {
+    return leadershipRoleDisplayName(role, undefined, !!female);
   }
 
   /**
@@ -295,7 +297,7 @@ export class MemberListComponent implements OnInit {
       .filter(history => !history.endDate)
       .sort(compareLeadershipHistoriesByDefault);
     const tags = active.map(history => ({
-      label: this.getMemberRoleLabel(history),
+      label: this.getMemberRoleLabel(history, !!member.isPlastunka),
       severity: leadershipRoleSeverity(history)
     }));
 
@@ -304,7 +306,7 @@ export class MemberListComponent implements OnInit {
       return tags;
     }
 
-    const label = `${leadershipRoleDisplayName(LeadershipRole.Vykhovnyk)}: ${mentoredGroups.join(', ')}`;
+    const label = `${leadershipRoleDisplayName(LeadershipRole.Vykhovnyk, undefined, !!member.isPlastunka)}: ${mentoredGroups.join(', ')}`;
     const seated = active.findIndex(history => history.role === LeadershipRole.Vykhovnyk);
     if (seated >= 0) {
       tags[seated] = { ...tags[seated], label };
@@ -339,9 +341,9 @@ export class MemberListComponent implements OnInit {
     return office ? getLeadershipRoleSortWeight(office.role) : Number.MAX_SAFE_INTEGER;
   }
 
-  private getMemberRoleLabel(history: LeadershipHistoryDto): string {
+  private getMemberRoleLabel(history: LeadershipHistoryDto, female: boolean): string {
     // Named by the kurin the office is in, not by the one the list is in.
-    const roleName = leadershipRoleDisplayName(history.role, history.kurinKey ?? undefined);
+    const roleName = leadershipRoleDisplayName(history.role, history.kurinKey ?? undefined, female);
     const type = (history.leadershipType ?? '').toLowerCase();
     if (type === 'group' && history.groupName) {
       return `${roleName}: ${history.groupName}`;

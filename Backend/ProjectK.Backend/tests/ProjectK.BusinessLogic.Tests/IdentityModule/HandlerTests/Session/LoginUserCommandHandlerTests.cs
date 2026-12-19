@@ -20,8 +20,7 @@ public class LoginUserCommandHandlerTests
     private readonly Mock<IAccessContextService> _accessMock = FakeAccessContext.Resolver();
     private readonly Mock<SignInManager<AppUser>> _signInManagerMock;
     private readonly Mock<IJwtService> _jwtServiceMock;
-    private readonly Mock<IUnitOfWork> _uowMock;
-    private Mock<IMemberModule> _memberDirectoryMock;
+    private readonly Mock<IMemberModule> _memberDirectoryMock;
     private readonly ILoginResponseService _loginResponseService;
     private readonly Mock<IActivityLogService> _activityLoggerMock;
     private readonly Mock<IConfiguration> _configurationMock;
@@ -53,7 +52,6 @@ public class LoginUserCommandHandlerTests
         _memberDirectoryMock = new Mock<IMemberModule>();
         _memberDirectoryMock.Setup(r => r.FindByAccountAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MemberSummaryModel?)null);
-        _uowMock = new Mock<IUnitOfWork>();
 
         _refreshTokensMock = new Mock<ISessionService>();
         _loginResponseService = new LoginResponseService(_accessMock.Object, _jwtServiceMock.Object, _memberDirectoryMock.Object, _refreshTokensMock.Object, new PermissionService(new FixedKurinAccessPolicyProvider()));
@@ -198,6 +196,8 @@ public class LoginUserCommandHandlerTests
         Assert.Equal(email, result.Data.Email);
         Assert.False(result.Data.IsAdmin);
         Assert.Equal(kurinKey.ToString(), result.Data.KurinKey);
+        Assert.NotNull(result.Data);
+        Assert.NotNull(result.Data.Tokens);
         Assert.Equal(accessToken, result.Data.Tokens.AccessToken);
         Assert.Equal(refreshToken.Token, result.Data.Tokens.RefreshToken.Token);
 
@@ -473,6 +473,8 @@ public class LoginUserCommandHandlerTests
         Assert.Equal(ResultType.Success, result.Type);
         Assert.NotNull(result.Data);
         Assert.True(result.Data.IsAdmin);
+        Assert.NotNull(result.Data);
+        Assert.NotNull(result.Data.Tokens);
         Assert.Equal(accessToken, result.Data.Tokens.AccessToken);
 
         _jwtServiceMock.Verify(x => x.GenerateAccessToken(userId.ToString(), email, roles, kurinKey.ToString(), It.IsAny<bool>()), Times.Once);

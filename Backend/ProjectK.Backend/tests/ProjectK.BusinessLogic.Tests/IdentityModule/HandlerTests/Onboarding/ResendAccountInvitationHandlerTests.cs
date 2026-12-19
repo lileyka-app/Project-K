@@ -61,7 +61,7 @@ public sealed class ResendAccountInvitationHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         issued.Should().NotBeNull();
-        issued!.TargetUserKey.Should().Be(user.Id);
+        issued.TargetUserKey.Should().Be(user.Id);
         _emailService.Verify(service => service.SendAccountInvitationEmailAsync(
             entry.Email,
             It.IsAny<string>(),
@@ -102,7 +102,7 @@ public sealed class ResendAccountInvitationHandlerTests
         result.Type.Should().Be(ResultType.Success);
         existing.IsRevoked.Should().BeTrue();
         issued.Should().NotBeNull();
-        issued!.TargetUserKey.Should().Be(existing.TargetUserKey);
+        issued.TargetUserKey.Should().Be(existing.TargetUserKey);
     }
 
     [Fact]

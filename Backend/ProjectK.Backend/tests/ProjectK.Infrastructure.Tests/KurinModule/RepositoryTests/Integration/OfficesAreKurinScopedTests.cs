@@ -119,7 +119,7 @@ public class OfficesAreKurinScopedTests
         Seats(context, person, LeadershipType.KV, OfficeRole.Zvyazkovyi, kurinKey: kurinKey);
         await context.SaveChangesAsync();
 
-        var membership = context.Memberships.Single(ms => ms.MemberKey == person.MemberKey);
+        var membership = await context.Memberships.SingleAsync(ms => ms.MemberKey == person.MemberKey);
         membership.LeftAtUtc = DateTime.UtcNow;
         await context.SaveChangesAsync();
 
@@ -140,7 +140,7 @@ public class OfficesAreKurinScopedTests
             .GetActiveOfficesForAccountInKurinAsync(person.UserKey, kurinKey);
         Assert.Equal(Zvyazkovyi, Assert.Single(stillHolds));
 
-        context.Offices.Single().EndDate = DateOnly.FromDateTime(DateTime.UtcNow);
+        (await context.Offices.SingleAsync()).EndDate = DateOnly.FromDateTime(DateTime.UtcNow);
         await context.SaveChangesAsync();
 
         Assert.Empty(await new LeadershipRepository(context)
@@ -242,5 +242,36 @@ public class OfficesAreKurinScopedTests
         var here = Assert.Single(Assert.Single(await repository.GetRosterRowsByKurinAsync(whereTheyLead)).Offices);
         Assert.Equal(whereTheyLead, here.OfficeKurinKey);
         Assert.Empty(Assert.Single(await repository.GetRosterRowsByKurinAsync(whereTheyJustBelong)).Offices);
+    }
+
+    /// <summary>
+    /// Leaving ends the person's roles in the kurin they leave — its own and its гуртки' — and no
+    /// other: what they hold in another kurin stays, and so does a role already over.
+    /// </summary>
+    [Fact]
+    public async Task ClosingForAMemberInAKurin_EndsTheirRolesThereOnly()
+    {
+        await using var context = NewContext();
+        var kurinKey = Guid.NewGuid();
+        var otherKurin = Guid.NewGuid();
+        var group = new Group("Соколи", kurinKey) { GroupKey = Guid.NewGuid() };
+        context.Kurins.Add(new Kurin(1) { KurinKey = kurinKey });
+        context.Groups.Add(group);
+
+        var person = Belonging(context, kurinKey, group.GroupKey);
+        Belonging(context, otherKurin, who: person);
+        Seats(context, person, LeadershipType.Group, OfficeRole.Hurtkoviy, groupKey: group.GroupKey);
+        Seats(context, person, LeadershipType.KV, OfficeRole.Zvyazkovyi, kurinKey: kurinKey);
+        Seats(context, person, LeadershipType.KV, OfficeRole.Vykhovnyk, kurinKey: otherKurin);
+        await context.SaveChangesAsync();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var ended = await new LeadershipRepository(context).CloseForMemberInKurinAsync(person.MemberKey, kurinKey, today);
+        await context.SaveChangesAsync();
+
+        Assert.Equal([OfficeRole.Hurtkoviy, OfficeRole.Zvyazkovyi], ended.Select(office => office.Role).Order());
+        Assert.All(ended, office => Assert.Equal(today, office.EndDate));
+        var elsewhere = Assert.Single(context.Offices.Where(office => office.EndDate == null));
+        Assert.Equal(OfficeRole.Vykhovnyk, elsewhere.Role);
     }
 }

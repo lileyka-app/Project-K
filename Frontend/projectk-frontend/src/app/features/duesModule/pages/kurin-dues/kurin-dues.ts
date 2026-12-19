@@ -141,6 +141,9 @@ export class KurinDuesComponent implements OnInit {
 
   readonly rateNow = computed(() => this.rateInForce(null));
 
+  /** The kurin never set a rate: nothing is charged, so the page leads with setting one. */
+  readonly noRates = computed(() => this.data()?.rates.length === 0);
+
   /** A senior kurin's rates in force now: per tag that has one, then the one for everyone else. */
   readonly tagRatesNow = computed(() => {
     const data = this.data();

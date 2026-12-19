@@ -62,10 +62,10 @@ public class GetMyGroupsQueryTests
         result.Type.Should().Be(ResultType.Success);
         result.Data!.Select(g => g.Name).Should().Equal("Соколи", "Кельти");
         result.Data![0].IsOwn.Should().BeTrue();
-        result.Data![0].SilhouetteUrl.Should().Be("https://blob/sokoly.png");
-        result.Data![1].IsLed.Should().BeTrue();
-        result.Data![1].SilhouetteUrl.Should().BeNull();
-        result.Data!.Should().OnlyContain(g => g.Kurin.KurinNumber == 51 && g.Kurin.IsCurrent);
+        result.Data[0].SilhouetteUrl.Should().Be("https://blob/sokoly.png");
+        result.Data[1].IsLed.Should().BeTrue();
+        result.Data[1].SilhouetteUrl.Should().BeNull();
+        result.Data.Should().OnlyContain(g => g.Kurin.KurinNumber == 51 && g.Kurin.IsCurrent);
     }
 
     [Fact]

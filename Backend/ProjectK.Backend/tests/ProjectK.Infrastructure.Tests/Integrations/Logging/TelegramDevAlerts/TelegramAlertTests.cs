@@ -5,7 +5,7 @@ using Serilog.Context;
 using Serilog.Core;
 using Serilog.Events;
 
-namespace ProjectK.API.Tests.Services;
+namespace ProjectK.Infrastructure.Tests.Integrations.Logging.TelegramDevAlerts;
 
 /// <summary>
 /// The alerts the developers' chat gets: readable at a glance, only the fields that carry something,
@@ -58,7 +58,7 @@ public class TelegramAlertTests
 
         text.Should().Contain("PRODUCTION · Ліміт запитів перевищено");
         text.Should().Contain("<code>GET /project/.git/config</code>");
-        text.Should().Contain("<b>IP:</b> 93.123.x.x · BG");
+        text.Should().Contain("<b>IP:</b> 93.123.x.x · 🇧🇬 BG");
         text.Should().Contain("<code>Mozilla/5.0 zgrab/0.x</code>");
         text.Should().Contain("<b>Хто:</b> анонім");
         text.Should().Contain("<b>Ліміт:</b> global");
@@ -95,7 +95,7 @@ public class TelegramAlertTests
         grouper.Due(Now.AddMinutes(1), "Production").Should().BeEmpty("the window is still open");
         var digest = grouper.Due(Now.AddMinutes(5), "Production").Should().ContainSingle().Subject;
         digest.Should().Contain("Ліміт запитів перевищено · ще 39 за 5 хв");
-        digest.Should().Contain("93.123.x.x · BG");
+        digest.Should().Contain("93.123.x.x · 🇧🇬 BG");
         digest.Should().Contain("Шляхи</b> (40, усі — пошук службових файлів)");
         digest.Should().Contain("… і ще 32");
     }
@@ -149,12 +149,58 @@ public class TelegramAlertTests
         error.Text.Should().Contain("🔴").And.Contain("Помилка: InvalidOperationException");
         error.Text.Should().Contain("Sequence contains no elements");
         error.Text.Should().Contain("<code>GET /api/agenda/board</code>");
-        error.Text.Should().Contain("<b>Де:</b>").And.Contain("ProjectK.API.Tests.Services.TelegramAlertTests");
+        error.Text.Should().Contain("<b>Де:</b>").And.Contain("ProjectK.Infrastructure.Tests.Integrations.Logging.TelegramDevAlerts.TelegramAlertTests");
         error.Text.Should().Contain("<code>ExceptionHandlerMiddleware</code>");
 
         var grouper = new TelegramAlertGroupService(TimeSpan.FromMinutes(5));
         grouper.Offer(error, Now).Should().NotBeNull();
         grouper.Offer(Describe(capture.Events[1]), Now.AddMilliseconds(5)).Should().BeNull("the 500 of the same trace is the same failure");
+    }
+
+    /// <summary>An account's new device, shaped as <c>ActivityLogService.TrackIpChange</c> writes it.</summary>
+    private static LogEvent NewDevice(string ip)
+    {
+        var capture = new Capture();
+        using var logger = new LoggerConfiguration().Enrich.FromLogContext().WriteTo.Sink(capture).CreateLogger();
+        using (LogContext.PushProperty("EventType", "Security.Suspicious"))
+        {
+            logger.Warning("Security event: {Action}. {@Payload}", "Auth.IpChanged", new
+            {
+                Action = "Auth.IpChanged",
+                ActorUserId = "e29b0589-4404-4408-a5d4-f4dc39abe204",
+                Email = "r***n@example.com",
+                Ip = ip,
+                KnownNetworks = "176.121.x.x, 188.163.x.x",
+                Device = "Edge · Windows",
+                NewDevice = true,
+                Path = "/api/notifications/unread-count",
+                Method = "GET",
+                CountryCode = "UA"
+            });
+        }
+        return capture.Events.Single();
+    }
+
+    [Fact]
+    public void ANewDevice_SaysWhoWhatDeviceAndWhereTheyWereBefore_WithoutTheEmail()
+    {
+        var text = Describe(NewDevice("93.123.x.x")).Text;
+
+        text.Should().Contain("PRODUCTION · Новий пристрій з нової мережі");
+        text.Should().Contain("<b>Хто:</b> <code>e29b0589-4404-4408-a5d4-f4dc39abe204</code>");
+        text.Should().Contain("<b>IP:</b> 93.123.x.x · 🇺🇦 UA");
+        text.Should().Contain("<b>Пристрій:</b> Edge · Windows (новий)");
+        text.Should().Contain("<b>Раніше з:</b> 176.121.x.x, 188.163.x.x");
+        text.Should().NotContain("example.com").And.NotContain("Зміна IP");
+    }
+
+    [Fact]
+    public void OneAccountsAlerts_FoldTogether_WhicheverNetworkTheyCameFrom()
+    {
+        var grouper = new TelegramAlertGroupService(TimeSpan.FromMinutes(5));
+
+        grouper.Offer(Describe(NewDevice("93.123.x.x")), Now).Should().NotBeNull();
+        grouper.Offer(Describe(NewDevice("5.58.x.x")), Now.AddMinutes(1)).Should().BeNull();
     }
 
     [Fact]

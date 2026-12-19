@@ -60,6 +60,17 @@ export const STANDING_LABELS: Record<DuesAccountStanding, string | null> = {
   Left: 'вибув',
 };
 
+const FEMININE_STANDING_LABELS: Record<DuesAccountStanding, string | null> = {
+  Current: null,
+  Moved: 'переведена',
+  Left: 'вибула',
+};
+
+/** One person's standing in a word: «переведена», «вибула» for a пластунка (web duesStandingLabel). */
+export function standingLabel(standing: DuesAccountStanding, female?: boolean | null): string | null {
+  return (female ? FEMININE_STANDING_LABELS : STANDING_LABELS)[standing];
+}
+
 const INCOMING: ReadonlySet<DuesEntryKind> = new Set<DuesEntryKind>(['Contribution', 'OtherIncome']);
 const ROMAN = ['I', 'II', 'III', 'IV'];
 

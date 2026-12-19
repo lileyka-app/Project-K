@@ -5,8 +5,8 @@ using ProjectK.BusinessLogic.Shared.Models;
 
 namespace ProjectK.BusinessLogic.Shared.Services;
 
-public sealed class MemoryBackendCacheService(
-    IMemoryCache cache,
+public sealed partial class MemoryBackendCacheService(
+    IMemoryCache memoryCache,
     ILogger<MemoryBackendCacheService> logger)
     : IBackendCacheService
 {
@@ -24,11 +24,9 @@ public sealed class MemoryBackendCacheService(
     {
         var cacheKey = BuildCacheKey(policy, key, scopeContext);
 
-        if (cache.TryGetValue(cacheKey, out T? cachedValue))
+        if (memoryCache.TryGetValue(cacheKey, out T? cachedValue))
         {
-            logger.LogDebug(
-                "Cache Hit: PolicyPrefix={PolicyPrefix}, Scope={Scope}, NormalizedKey={NormalizedKey}",
-                policy.Prefix, policy.Scope, cacheKey);
+            LogCacheHit(logger, policy.Prefix, policy.Scope, cacheKey);
             return cachedValue!;
         }
 
@@ -36,20 +34,16 @@ public sealed class MemoryBackendCacheService(
         await keyLock.WaitAsync(cancellationToken);
         try
         {
-            if (cache.TryGetValue(cacheKey, out cachedValue))
+            if (memoryCache.TryGetValue(cacheKey, out cachedValue))
             {
-                logger.LogDebug(
-                    "Cache Hit: PolicyPrefix={PolicyPrefix}, Scope={Scope}, NormalizedKey={NormalizedKey}",
-                    policy.Prefix, policy.Scope, cacheKey);
+                LogCacheHit(logger, policy.Prefix, policy.Scope, cacheKey);
                 return cachedValue!;
             }
 
-            logger.LogDebug(
-                "Cache Miss: PolicyPrefix={PolicyPrefix}, Scope={Scope}, NormalizedKey={NormalizedKey}",
-                policy.Prefix, policy.Scope, cacheKey);
+            LogCacheMiss(logger, policy.Prefix, policy.Scope, cacheKey);
 
             var value = await factory(cancellationToken);
-            cache.Set(
+            memoryCache.Set(
                 cacheKey,
                 value,
                 new MemoryCacheEntryOptions
@@ -88,14 +82,12 @@ public sealed class MemoryBackendCacheService(
 
         foreach (var key in _knownKeys.Keys.Where(key => key.StartsWith(cachePrefix, StringComparison.Ordinal)))
         {
-            cache.Remove(key);
+            memoryCache.Remove(key);
             ForgetKey(key);
             invalidatedCount++;
         }
 
-        logger.LogDebug(
-            "Cache Invalidate: Prefix={Prefix}, NormalizedPrefix={NormalizedPrefix}, Generation={Generation}, InvalidatedCount={InvalidatedCount}",
-            prefix, normalizedPrefix, _prefixGenerations[normalizedPrefix], invalidatedCount);
+        LogCacheInvalidate(logger, prefix, normalizedPrefix, _prefixGenerations[normalizedPrefix], invalidatedCount);
     }
 
     private string BuildCacheKey(CachePolicyModel policy, string key, CacheScopeContextModel? scopeContext)
@@ -158,4 +150,13 @@ public sealed class MemoryBackendCacheService(
             .Replace(':', '_')
             .ToLowerInvariant();
     }
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Cache Hit: PolicyPrefix={PolicyPrefix}, Scope={Scope}, NormalizedKey={NormalizedKey}")]
+    private static partial void LogCacheHit(ILogger logger, string policyPrefix, CacheScope scope, string normalizedKey);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Cache Miss: PolicyPrefix={PolicyPrefix}, Scope={Scope}, NormalizedKey={NormalizedKey}")]
+    private static partial void LogCacheMiss(ILogger logger, string policyPrefix, CacheScope scope, string normalizedKey);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Cache Invalidate: Prefix={Prefix}, NormalizedPrefix={NormalizedPrefix}, Generation={Generation}, InvalidatedCount={InvalidatedCount}")]
+    private static partial void LogCacheInvalidate(ILogger logger, string prefix, string normalizedPrefix, long generation, int invalidatedCount);
 }

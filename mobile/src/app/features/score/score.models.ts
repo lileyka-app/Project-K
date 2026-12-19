@@ -119,6 +119,8 @@ export interface ScorePersonRowDto {
   membershipKey: string;
   memberKey: string;
   fullName: string;
+  /** A пластунка: «переведена», «вибула». */
+  isPlastunka?: boolean;
   standing: ScorePersonStanding;
   total: number;
   bySource: Partial<Record<ScoreSource, number>>;
@@ -188,6 +190,8 @@ export interface AttendanceSheetDto {
   groups: SheetGroupDto[];
   items: ScoreItemDto[];
   canManage: boolean;
+  /** Whether the viewer marks everyone the event was for, and so may say it did not take place or take that back. */
+  canSayNotHeld: boolean;
   /** Set when someone said the occurrence did not take place; nobody can be marked then. */
   notHeld: OccurrenceNotHeldDto | null;
 }

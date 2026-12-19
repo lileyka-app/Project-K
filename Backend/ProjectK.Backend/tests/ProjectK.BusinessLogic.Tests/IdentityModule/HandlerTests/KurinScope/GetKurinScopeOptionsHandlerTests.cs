@@ -27,6 +27,7 @@ public class GetKurinScopeOptionsHandlerTests
         var result = await _handler.Handle(new GetKurinScopeOptionsQuery(_userKey), CancellationToken.None);
 
         result.Data!.Select(o => o.KurinNumber).Should().Equal(7, 42);
+        Assert.NotNull(result.Data);
         result.Data.Last().Branch.Should().Be(Ulad.USP);
         result.Data.Last().Kind.Should().Be(MembershipKind.Staff);
     }

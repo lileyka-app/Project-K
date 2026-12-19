@@ -17,7 +17,7 @@ export const ordenKozak: E2eUser = { role: 'member', email: lifeStoryEmail, pass
 
 export async function getLifeStoryMemberKey(request: APIRequestContext): Promise<string> {
   const login = await loginViaApi(request, ordenZvyazkovyi);
-  const response = await request.get(`${e2eApiUrl}/member/kurins/${login.kurinKey}/members`, {
+  const response = await request.get(`${e2eApiUrl}/kurin/${login.kurinKey}/members`, {
     headers: { Authorization: `Bearer ${login.tokens!.accessToken}` }
   });
   expect(response.ok(), `Failed to load the Order's members: ${response.status()} ${await response.text()}`).toBe(true);

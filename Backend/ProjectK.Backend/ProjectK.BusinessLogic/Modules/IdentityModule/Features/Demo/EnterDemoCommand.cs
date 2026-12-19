@@ -39,7 +39,7 @@ internal sealed class EnterDemoCommandHandler(
             return ServiceResult.NotFound(IdentityErrors.NotDemo, "There is no demo here.");
         }
 
-        var kurin = await unitOfWork.Kurins.GetByNumberAsync(Krai.Ukraine, DemoKurinNumber, cancellationToken);
+        var kurin = await unitOfWork.Kurins.GetByNumberAsync(Krai.Ukraine, DemoKurinNumber, token: cancellationToken);
         if (kurin is null)
         {
             return ServiceResult.NotFound(IdentityErrors.NoDemoKurin, "The demo kurin is not seeded.");

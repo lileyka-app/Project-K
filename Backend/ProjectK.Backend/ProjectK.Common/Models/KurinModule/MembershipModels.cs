@@ -80,6 +80,9 @@ public sealed record MemberListRowModel
     public required Guid? ProfileVerifiedByUserKey { get; init; }
     public required string? ProfileVerificationNote { get; init; }
 
+    /// <summary>A пластунка rather than a пластун: her ступінь and roles are named by it.</summary>
+    public bool IsPlastunka { get; init; }
+
     /// <summary>
     /// Every ступінь this person has reached, with the date. Read here and not only on the card
     /// because the registry is a column per ступінь across the whole kurin.
@@ -114,6 +117,7 @@ public sealed record MemberListWarningModel(
 /// A person as a picker shows them, with the office that names them in the kurin asked about, or
 /// none. The office is read as stored: a виховник closed over a гурток but never seated comes back
 /// without one, and counting the assignment as an office is <c>MentorOfficeRules</c>' to do.
+/// <see cref="IsPlastunka"/> names her office in its feminine form.
 /// </summary>
 public sealed record MemberLookupRowModel(
     Guid MemberKey,
@@ -122,7 +126,8 @@ public sealed record MemberLookupRowModel(
     string? MiddleName,
     string LastName,
     string? ProfilePhotoBlobName,
-    OfficeModel? Office);
+    OfficeModel? Office,
+    bool IsPlastunka = false);
 
 /// <summary>
 /// Which of a kurin's people a caller needs: these members, everyone in these гуртки, and the

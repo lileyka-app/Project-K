@@ -75,8 +75,8 @@ describe('LoginComponent', () => {
     authService.login.mockReturnValue(of(createLoginResponse()));
     authService.getAuthStateValue.mockReturnValue(state);
 
-    component.email = 'test@example.com';
-    component.password = 'password123';
+    component.email.set('test@example.com');
+    component.password.set('password123');
 
     component.onSubmit();
 
@@ -89,16 +89,16 @@ describe('LoginComponent', () => {
   it('should show otp input when login requires mfa', () => {
     authService.login.mockReturnValue(of(createLoginResponse({ requiresMfa: true, tokens: null })));
 
-    component.email = 'mfa@example.com';
-    component.password = 'password123';
-    component.otpValue = '123456';
-    component.useRecoveryCode = true;
+    component.email.set('mfa@example.com');
+    component.password.set('password123');
+    component.otpValue.set('123456');
+    component.useRecoveryCode.set(true);
 
     component.onSubmit();
 
-    expect(component.showOtpInput).toBe(true);
-    expect(component.otpValue).toBe('');
-    expect(component.useRecoveryCode).toBe(false);
+    expect(component.showOtpInput()).toBe(true);
+    expect(component.otpValue()).toBe('');
+    expect(component.useRecoveryCode()).toBe(false);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
@@ -107,10 +107,10 @@ describe('LoginComponent', () => {
     authService.verifyMfaLogin.mockReturnValue(of(state));
     authService.getAuthStateValue.mockReturnValue(state);
 
-    component.email = 'mfa@example.com';
-    component.showOtpInput = true;
-    component.otpValue = '123456';
-    component.mfaToken = 'challenge';
+    component.email.set('mfa@example.com');
+    component.showOtpInput.set(true);
+    component.otpValue.set('123456');
+    component.mfaToken.set('challenge');
 
     component.onSubmit();
 
@@ -123,8 +123,8 @@ describe('LoginComponent', () => {
     authService.login.mockReturnValue(of(createLoginResponse()));
     authService.getAuthStateValue.mockReturnValue(state);
 
-    component.email = 'admin@example.com';
-    component.password = 'password123';
+    component.email.set('admin@example.com');
+    component.password.set('password123');
 
     component.onSubmit();
 
@@ -136,8 +136,8 @@ describe('LoginComponent', () => {
     authService.login.mockReturnValue(of(createLoginResponse()));
     authService.getAuthStateValue.mockReturnValue(state);
 
-    component.email = 'admin@example.com';
-    component.password = 'password123';
+    component.email.set('admin@example.com');
+    component.password.set('password123');
 
     component.onSubmit();
 
@@ -149,8 +149,8 @@ describe('LoginComponent', () => {
     authService.login.mockReturnValue(of(createLoginResponse()));
     authService.getAuthStateValue.mockReturnValue(state);
 
-    component.email = 'manager@example.com';
-    component.password = 'password123';
+    component.email.set('manager@example.com');
+    component.password.set('password123');
 
     component.onSubmit();
 
@@ -162,8 +162,8 @@ describe('LoginComponent', () => {
     authService.login.mockReturnValue(of(createLoginResponse()));
     authService.getAuthStateValue.mockReturnValue(state);
 
-    component.email = 'manager@example.com';
-    component.password = 'password123';
+    component.email.set('manager@example.com');
+    component.password.set('password123');
 
     component.onSubmit();
 
@@ -175,8 +175,8 @@ describe('LoginComponent', () => {
     authService.login.mockReturnValue(of(createLoginResponse()));
     authService.getAuthStateValue.mockReturnValue(state);
 
-    component.email = 'manager@example.com';
-    component.password = 'password123';
+    component.email.set('manager@example.com');
+    component.password.set('password123');
 
     component.onSubmit();
 
@@ -188,8 +188,8 @@ describe('LoginComponent', () => {
     authService.login.mockReturnValue(of(createLoginResponse()));
     authService.getAuthStateValue.mockReturnValue(state);
 
-    component.email = 'user@example.com';
-    component.password = 'password123';
+    component.email.set('user@example.com');
+    component.password.set('password123');
 
     component.onSubmit();
 
@@ -201,8 +201,8 @@ describe('LoginComponent', () => {
       error: { error: 'InvalidCredentials', message: 'Email or password is incorrect.' }
     })));
 
-    component.email = 'user@example.com';
-    component.password = 'wrong-password';
+    component.email.set('user@example.com');
+    component.password.set('wrong-password');
 
     component.onSubmit();
 
@@ -221,8 +221,8 @@ describe('LoginComponent', () => {
       error: { error: 'SomethingElse', message: 'An unexpected error occurred.' }
     })));
 
-    component.email = 'user@example.com';
-    component.password = 'wrong-password';
+    component.email.set('user@example.com');
+    component.password.set('wrong-password');
 
     component.onSubmit();
 
@@ -235,28 +235,28 @@ describe('LoginComponent', () => {
   it('should sanitize otp input to six digits', () => {
     component.onOtpChange('12a-34567');
 
-    expect(component.otpValue).toBe('123456');
+    expect(component.otpValue()).toBe('123456');
   });
 
   it('should switch between password and recovery code modes', () => {
-    component.otpValue = '123456';
+    component.otpValue.set('123456');
 
     component.toggleRecoveryCode();
 
-    expect(component.useRecoveryCode).toBe(true);
-    expect(component.otpValue).toBe('');
+    expect(component.useRecoveryCode()).toBe(true);
+    expect(component.otpValue()).toBe('');
   });
 
   it('should return to password step from otp step', () => {
-    component.showOtpInput = true;
-    component.otpValue = '123456';
-    component.useRecoveryCode = true;
+    component.showOtpInput.set(true);
+    component.otpValue.set('123456');
+    component.useRecoveryCode.set(true);
 
     component.backToPassword();
 
-    expect(component.showOtpInput).toBe(false);
-    expect(component.otpValue).toBe('');
-    expect(component.useRecoveryCode).toBe(false);
+    expect(component.showOtpInput()).toBe(false);
+    expect(component.otpValue()).toBe('');
+    expect(component.useRecoveryCode()).toBe(false);
   });
 
   function createAuthState(overrides: Partial<AuthState> = {}): AuthState {

@@ -7,7 +7,7 @@ namespace ProjectK.Common.Contracts.Shared;
 /// The person behind the request's token — the backend's one answer to "who am I". The person is
 /// read once per request and kept for the rest of it, so every check, signature and journal entry of
 /// one request sees the same person. A key that names somebody else is a question for
-/// <see cref="IMemberModule.FindByAccountAsync"/>, not for this.
+/// <see cref="MemberModule.IMemberModule.FindByAccountAsync"/>, not for this.
 /// </summary>
 public interface ICurrentMember
 {

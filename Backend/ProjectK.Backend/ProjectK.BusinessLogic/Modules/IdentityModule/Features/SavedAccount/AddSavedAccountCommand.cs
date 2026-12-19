@@ -16,10 +16,10 @@ public sealed record AddSavedAccountCommand(
     Guid SignedInUserKey) : IRequest<ServiceResult<IReadOnlyList<SavedSessionModel>>>;
 
 internal sealed class AddSavedAccountCommandHandler(
-    ISavedSessionService saved)
+    ISavedSessionService savedSessionService)
     : IRequestHandler<AddSavedAccountCommand, ServiceResult<IReadOnlyList<SavedSessionModel>>>
 {
-    private readonly ISavedSessionService _saved = saved;
+    private readonly ISavedSessionService _saved = savedSessionService;
 
     public async Task<ServiceResult<IReadOnlyList<SavedSessionModel>>> Handle(AddSavedAccountCommand request, CancellationToken cancellationToken)
     {

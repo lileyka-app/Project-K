@@ -253,7 +253,7 @@ public class KurinTagHandlerTests
 
         result.Data!.MemberCount.Should().Be(1);
         _tags.Verify(t => t.RemoveAssignment(It.Is<MemberTag>(a => a.MemberKey == other)), Times.Once);
-        _journal.Select(entry => entry.Action).Should().BeEquivalentTo([JournalActionRules.Tag.Put, JournalActionRules.Tag.TakenOff]);
+        _journal.Select(entry => entry.Action).Should().BeEquivalentTo(JournalActionRules.Tag.Put, JournalActionRules.Tag.TakenOff);
     }
 
     /// <summary>Who left the kurin is not in the list sent back from the screen; their tag waits for a return.</summary>

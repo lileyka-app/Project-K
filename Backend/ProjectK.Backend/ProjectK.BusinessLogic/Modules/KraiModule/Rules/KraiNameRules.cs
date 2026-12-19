@@ -13,7 +13,7 @@ internal static class KraiNameRules
     public static async Task<bool> TakenAsync(IUnitOfWork unitOfWork, string name, string? except, CancellationToken cancellationToken)
     {
         return (await unitOfWork.Krais.GetAllAsync(cancellationToken))
-            .Any(k => k.Code != except && string.Equals(k.Name.Trim(), name, StringComparison.CurrentCultureIgnoreCase));
+            .Any(k => k.Code != except && string.Equals(k.Name.Trim(), name, StringComparison.OrdinalIgnoreCase));
     }
 
     public static ServiceResult<KraiDto> Taken(string name) =>

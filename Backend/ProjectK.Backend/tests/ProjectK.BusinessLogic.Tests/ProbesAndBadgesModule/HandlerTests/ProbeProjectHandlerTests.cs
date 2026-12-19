@@ -1,3 +1,4 @@
+using System.Globalization;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.ThirdProbe;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
@@ -114,7 +115,7 @@ public class ProbeProjectHandlerTests
         }
 
         (await SaveHandler().Handle(Save(null, Input()), CancellationToken.None)).Type.Should().Be(ResultType.Created);
-        _stored.Last().IsSpare.Should().BeTrue();
+        _stored[^1].IsSpare.Should().BeTrue();
 
         var seventh = await SaveHandler().Handle(Save(null, Input()), CancellationToken.None);
         seventh.ErrorCode.Should().Be("TooManyProjects");
@@ -481,7 +482,7 @@ public class ProbeProjectHandlerTests
         _journal.Entries.Should().ContainSingle(e => e.Action == JournalActionRules.Probe.StagesChanged);
     }
 
-    private static DateOnly? Day(string? day) => day is null ? null : DateOnly.Parse(day);
+    private static DateOnly? Day(string? day) => day is null ? null : DateOnly.Parse(day, CultureInfo.InvariantCulture);
 
     private static SetThirdProbeStagesCommand.ThirdProbeStagesInput Closing(
         string? recommended = null, string? submitted = null, string? named = null, string? frozen = null, string? archived = null) =>

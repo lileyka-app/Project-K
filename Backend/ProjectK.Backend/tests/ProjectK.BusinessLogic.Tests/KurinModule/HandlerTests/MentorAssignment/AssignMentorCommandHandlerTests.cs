@@ -15,7 +15,6 @@ public class AssignMentorCommandHandlerTests
     private readonly Mock<IUnitOfWork> _uowMock = new();
     private readonly Mock<IMemberModule> _memberDirectory = new();
     private readonly Mock<IGroupRepository> _groupRepoMock = new();
-    private readonly Mock<IMemberRepository> _memberRepoMock = new();
     private readonly Mock<IMentorAssignmentRepository> _mentorAssignmentRepoMock = new();
     private readonly Mock<IMembershipRepository> _membershipRepoMock = new();
     private readonly Mock<IBackendCacheService> _cacheMock = new();
@@ -76,6 +75,27 @@ public class AssignMentorCommandHandlerTests
         entry.SubjectMemberKey.Should().Be(member.MemberKey);
         entry.SubjectLabel.Should().Be("Впорядник");
         entry.Changes.Should().Equal(new JournalChangeDto("group", null, "G"));
+    }
+
+    [Fact]
+    public async Task Handle_ForAPlastunka_NamesHerVporiadnytsia()
+    {
+        var groupKey = Guid.NewGuid();
+        var kurinKey = Guid.NewGuid();
+        var mentorUserKey = Guid.NewGuid();
+        var (group, member) = BuildFixture(groupKey, kurinKey, mentorUserKey);
+
+        _groupRepoMock.Setup(x => x.GetByKeyAsync(groupKey, It.IsAny<CancellationToken>())).ReturnsAsync(group);
+        _mentorAssignmentRepoMock.Setup(x => x.GetSpecificAssignmentAsync(mentorUserKey, groupKey, It.IsAny<CancellationToken>())).ReturnsAsync((MentorAssignmentEntity?)null);
+        _memberDirectory
+            .Setup(d => d.FindByAccountAsync(mentorUserKey, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new MemberSummaryModel(member.MemberKey, mentorUserKey, "A", "B", "a@example.com", null, IsPlastunka: true));
+        BelongsTo(kurinKey, member.MemberKey, mentorUserKey);
+        var handler = new AssignMentorCommandHandler(_uowMock.Object, _memberDirectory.Object, _cacheMock.Object, _accessChanges.Object, _journal.Audit);
+
+        await handler.Handle(new AssignMentorCommand(mentorUserKey, groupKey), CancellationToken.None);
+
+        _journal.Entries.Should().ContainSingle().Subject.SubjectLabel.Should().Be("Впорядниця");
     }
 
     [Fact]

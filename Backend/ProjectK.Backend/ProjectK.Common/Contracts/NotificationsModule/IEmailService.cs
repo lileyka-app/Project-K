@@ -6,6 +6,7 @@ public interface IEmailService
     Task SendAccountInvitationEmailAsync(string to, string token, CancellationToken cancellationToken = default);
     Task SendPasswordResetEmailAsync(string to, string token, CancellationToken cancellationToken = default);
     Task SendEmailChangeConfirmationEmailAsync(string to, string currentEmail, string confirmationUrl, CancellationToken cancellationToken = default);
+    /// <summary>Tells the administrators that someone asked to open a kurin.</summary>
     /// <param name="claimedKurin">The kurin as the letter names it: «курінь 47», «5-й курінь УСП · 20-й курінь УПС».</param>
     Task SendWaitlistSubmittedEmailAsync(string to, string applicantName, string? claimedKurin, CancellationToken cancellationToken = default);
 

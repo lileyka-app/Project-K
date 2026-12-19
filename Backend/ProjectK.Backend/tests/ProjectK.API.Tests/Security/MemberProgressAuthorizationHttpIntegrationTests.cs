@@ -1,19 +1,16 @@
-using System.Net;
+using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectK.API.Controllers.ProbesAndBadgesModule;
 using ProjectK.API.Hosting;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Badge;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
 using ProjectK.BusinessLogic.Shared.Services;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Dtos.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
@@ -40,7 +37,7 @@ public class MemberProgressAuthorizationHttpIntegrationTests
             currentUserGroupKey: Guid.NewGuid(),
             targetMemberGroupKey: Guid.NewGuid());
 
-        var response = await SendAsync(host.Client, method, string.Format(routeTemplate, targetMemberKey), jsonBody);
+        var response = await SendAsync(host.Client, method, string.Format(CultureInfo.InvariantCulture, routeTemplate, targetMemberKey), jsonBody);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -62,7 +59,7 @@ public class MemberProgressAuthorizationHttpIntegrationTests
             currentUserGroupKey: groupKey,
             targetMemberGroupKey: groupKey);
 
-        var response = await SendAsync(host.Client, method, string.Format(routeTemplate, memberKey), jsonBody);
+        var response = await SendAsync(host.Client, method, string.Format(CultureInfo.InvariantCulture, routeTemplate, memberKey), jsonBody);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }

@@ -62,7 +62,8 @@ public class InviteKurinFounderHandlerTests
             TimeProvider.System,
             Options.Create(new KraiOptions()),
             _cache.Object,
-            NullLogger<InviteKurinFounderCommandHandler>.Instance);
+            NullLogger<InviteKurinFounderCommandHandler>.Instance,
+            Mock.Of<IDomainEventPublisher>());
     }
 
     private static InviteKurinFounderCommand Command(int? number = 47, string? krai = null, string email = " founder@example.com ") =>
@@ -168,7 +169,7 @@ public class InviteKurinFounderHandlerTests
     {
         _provisioning
             .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ServiceResult<AccountProvisioningModel>.Failure(ResultType.BadRequest, "UserNotCreated", "Invalid email."));
+            .ReturnsAsync(ServiceResult.Failed<AccountProvisioningModel>(ResultType.BadRequest, "UserNotCreated", "Invalid email."));
 
         var result = await _handler.Handle(Command(), CancellationToken.None);
 

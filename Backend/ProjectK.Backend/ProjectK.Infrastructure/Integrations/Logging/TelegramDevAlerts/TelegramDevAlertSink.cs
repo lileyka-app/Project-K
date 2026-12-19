@@ -166,9 +166,9 @@ public sealed class TelegramDevAlertSink : ILogEventSink, IDisposable
 
     private string BuildEndpoint()
     {
-        var baseUrl = string.IsNullOrWhiteSpace(_options.BaseUrl)
-            ? "https://api.telegram.org"
-            : _options.BaseUrl.TrimEnd('/');
+        var baseUrl = (string.IsNullOrWhiteSpace(_options.BaseUrl)
+            ? new TelegramDevAlertOptions().BaseUrl
+            : _options.BaseUrl).TrimEnd('/');
 
         return $"{baseUrl}/bot{_options.BotToken}/sendMessage";
     }

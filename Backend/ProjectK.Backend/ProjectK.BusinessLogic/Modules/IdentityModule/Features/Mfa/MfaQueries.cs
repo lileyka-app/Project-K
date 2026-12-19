@@ -1,3 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Text;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Identity;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
@@ -15,7 +18,10 @@ internal sealed class GetMfaSetupQueryHandler(
     UrlEncoder urlEncoder)
     : IRequestHandler<GetMfaSetupQuery, ServiceResult<MfaSetupResponseDto>>
 {
-    private const string AuthenticatorUriFormat = "otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6";
+    [SuppressMessage("Major Code Smell", "S1075:URIs should not be hardcoded",
+        Justification = "The otpauth scheme is the authenticator apps' fixed format, not an address to configure.")]
+    private static readonly CompositeFormat AuthenticatorUriFormat =
+        CompositeFormat.Parse("otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6");
 
     public async Task<ServiceResult<MfaSetupResponseDto>> Handle(GetMfaSetupQuery request, CancellationToken cancellationToken)
     {
@@ -33,7 +39,7 @@ internal sealed class GetMfaSetupQueryHandler(
         }
 
         var email = await userManager.GetEmailAsync(user);
-        var authenticatorUri = string.Format(
+        var authenticatorUri = string.Format(CultureInfo.InvariantCulture,
             AuthenticatorUriFormat,
             urlEncoder.Encode("Project-K"),
             urlEncoder.Encode(email!),

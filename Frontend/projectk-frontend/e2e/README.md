@@ -86,7 +86,7 @@ Playwright is the UI automation layer for Stage 8 of `0.13.0-beta`.
 - Check the archive's danger zone (`kurin-archive-danger.spec.ts`):
   - a wrong password is refused, the right one opens the zone with ten deletions;
   - one deletion at a time, after a confirmation;
-  - a membership with dues and one whose role is still held are refused, each with its message;
+  - a membership with dues is refused with its message; a role ends when its holder leaves, so it does not stop the deletion;
   - another tab of the «Реєстр» ends the zone on the server, with a message: its ticket no longer deletes.
 - Check «Пластовий життєпис» (`life-story.spec.ts`):
   - someone else's story is closed: the direct link lands on the card and «Ще» has no item for it (both projects);

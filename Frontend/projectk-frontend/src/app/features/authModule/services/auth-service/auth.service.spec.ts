@@ -133,6 +133,19 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
+    it('keeps a пластунка signed in as one, in memory and in storage', () => new Promise<void>(done => {
+      service.login({ email: 'test@example.com', password: 'password123' }).subscribe(() => {
+        expect(service.getAuthStateValue()?.isPlastunka).toBe(true);
+        expect(JSON.parse(localStorage.getItem('authState') ?? '{}').isPlastunka).toBe(true);
+        done();
+      });
+
+      httpMock.expectOne(`${apiUrl}/auth/login`).flush({
+        userKey: 'user-123', memberKey: 'm', isPlastunka: true, email: 'test@example.com', isAdmin: false,
+        permissions: [], roles: [], kurinKey: 'kurin-456', requiresMfa: false, tokens: { accessToken: 'a' }
+      } satisfies LoginResponse);
+    }));
+
     it('should send login request and update auth state', () => new Promise<void>(done => {
       const credentials: LoginRequest = {
         email: 'test@example.com',

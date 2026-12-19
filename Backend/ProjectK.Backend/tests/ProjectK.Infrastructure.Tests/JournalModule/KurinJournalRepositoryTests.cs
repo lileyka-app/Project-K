@@ -1,32 +1,31 @@
 using System.Reflection;
 using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.JournalModule;
+using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Rules.JournalModule;
 using ProjectK.Infrastructure.BackgroundServices;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Repositories.JournalModule;
 using InfraUnitOfWork = ProjectK.Infrastructure.Persistence.UnitOfWork;
 
-namespace ProjectK.API.Tests.Services;
+namespace ProjectK.Infrastructure.Tests.JournalModule;
 
 /// <summary>
 /// The journal against a real relational database: an entry commits with the change it describes or
 /// not at all, the filters and the own-group reach run in SQL, and a year-old entry is swept.
 /// </summary>
-public class KurinJournalStoreTests : IDisposable
+public sealed class KurinJournalRepositoryTests : IDisposable
 {
     private readonly SqliteConnection _connection;
     private readonly DbContextOptions<AppDbContext> _options;
     private readonly Guid _kurinKey = Guid.NewGuid();
 
-    public KurinJournalStoreTests()
+    public KurinJournalRepositoryTests()
     {
         _connection = new SqliteConnection("DataSource=:memory:;Foreign Keys=False");
         _connection.Open();

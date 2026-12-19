@@ -126,19 +126,31 @@ describe('RosterComponent', () => {
     expect(component.allColumns().map(column => column.id)).not.toContain('mentoredGroups');
   });
 
-  it('should count only юнаки, one row per ступінь', () => {
+  it('should count юнацтво and впорядники with a youth ступінь, one row per ступінь', () => {
     load([
       member({ lastName: 'Один', latestPlastLevel: PlastLevel.Uchasnyk }),
       member({ lastName: 'Два', latestPlastLevel: PlastLevel.Uchasnyk }),
       member({ lastName: 'Три', latestPlastLevel: PlastLevel.Skob }),
-      member({ lastName: 'Виховна', latestPlastLevel: PlastLevel.Uchasnyk, isStaff: true })
+      member({ lastName: 'Виховна', latestPlastLevel: PlastLevel.Uchasnyk, isStaff: true }),
+      member({ lastName: 'Старший', latestPlastLevel: PlastLevel.Starshoplastun, isStaff: true })
     ]);
 
     const counts = new Map(component.tally().map(row => [row.label, row.count]));
 
-    expect(counts.get('пл. уч.')).toBe(2);
+    expect(counts.get('пл. уч.')).toBe(3);
     expect(counts.get('пл. скоб / вірл.')).toBe(1);
-    expect(counts.get('Разом')).toBe(3);
+    expect(counts.get('Разом')).toBe(4);
+  });
+
+  it('should keep the count whatever the search finds', () => {
+    load([
+      member({ lastName: 'Один', latestPlastLevel: PlastLevel.Uchasnyk }),
+      member({ lastName: 'Два', latestPlastLevel: PlastLevel.Skob })
+    ]);
+
+    component.search.set('Один');
+
+    expect(component.tally().find(row => row.kind === 'total')?.count).toBe(2);
   });
 
   /** Незаписаний ступінь — саме те, заради чого цю табличку й читають. */

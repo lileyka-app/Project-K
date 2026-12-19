@@ -14,7 +14,7 @@ public class JournalChangeRulesTests
         var changes = JournalChangeRules.Of(
             ("level", MemberAwardLevel.First, MemberAwardLevel.Second),
             ("note", "та сама", "та сама"),
-            ("dateAcquired", new DateTime(2026, 5, 1), new DateTime(2026, 5, 1)));
+            ("dateAcquired", new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc)));
 
         changes.Should().Equal(new JournalChangeDto("level", "First", "Second"));
     }
@@ -49,7 +49,7 @@ public class JournalChangeRulesTests
     [Fact]
     public void Format_WritesDatesWithoutATime_WhenThereIsNone()
     {
-        JournalChangeRules.Format(new DateTime(2026, 5, 1)).Should().Be("2026-05-01");
+        JournalChangeRules.Format(new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc)).Should().Be("2026-05-01");
         JournalChangeRules.Format(new DateOnly(2026, 5, 1)).Should().Be("2026-05-01");
         JournalChangeRules.Format(new DateTime(2026, 5, 1, 9, 30, 0, DateTimeKind.Utc)).Should().Be("2026-05-01T09:30:00Z");
     }

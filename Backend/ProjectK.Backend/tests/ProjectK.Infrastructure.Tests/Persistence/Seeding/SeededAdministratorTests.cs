@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
-using Moq;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Infrastructure.Persistence.Seeding;

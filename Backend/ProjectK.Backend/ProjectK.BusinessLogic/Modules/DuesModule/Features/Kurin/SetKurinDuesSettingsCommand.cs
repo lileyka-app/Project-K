@@ -36,7 +36,7 @@ internal sealed class SetKurinDuesSettingsCommandHandler(
         if (settings is null)
         {
             settings = new KurinDuesSettings { KurinKey = request.KurinKey };
-            dues.KurinDuesSettings.Create(settings);
+            dues.KurinDuesSettings.Create(settings, cancellationToken);
         }
 
         settings.ChargeTiming = request.ChargeTiming;

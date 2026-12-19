@@ -57,7 +57,8 @@ internal static class LeadershipMapping
         FirstName = member.FirstName,
         LastName = member.LastName,
         ProfilePhotoBlobName = member.ProfilePhotoBlobName,
-        ProfilePhotoUrl = links.For(member.ProfilePhotoBlobName)
+        ProfilePhotoUrl = links.For(member.ProfilePhotoBlobName),
+        IsPlastunka = member.IsPlastunka
     };
 
     /// <summary>
@@ -72,6 +73,7 @@ internal static class LeadershipMapping
         MiddleName = row.MiddleName,
         LastName = row.LastName,
         ProfilePhotoBlobName = row.ProfilePhotoBlobName,
+        IsPlastunka = row.IsPlastunka,
         UserRole = row.Office is null ? null : SystemRoleRules.ForOffice(row.Office.Type, row.Office.Role)
     };
 }

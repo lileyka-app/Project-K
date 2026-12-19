@@ -17,6 +17,7 @@ public static partial class PushRouteRules
 
     private static readonly char[] PathEnd = ['?', '#'];
 
+    /// <summary>The app route a push notification opens.</summary>
     /// <param name="notification">The saved notification.</param>
     /// <param name="activeKurinKey">
     /// The kurin the recipient's app is in (<c>null</c> when unknown). The review queue opens for the

@@ -399,7 +399,7 @@ public class KurinAccessPolicyTests
 
     // Kurin · Vykhovnyk · Instruktor · Kurinnyy · KurinProvid · Hurtkovyy · GroupProvid · Youth.
     [Theory]
-    [InlineData(KurinCapability.AssignKurin, "KNNKKNNN")]
+    [InlineData(KurinCapability.AssignKurin, "KKNKKNNN")]
     [InlineData(KurinCapability.AssignGroups, "KGGKKGGN")]
     [InlineData(KurinCapability.AssignMembers, "KGGKKGGN")]
     [InlineData(KurinCapability.AssignProvid, "KGGKKGGN")]

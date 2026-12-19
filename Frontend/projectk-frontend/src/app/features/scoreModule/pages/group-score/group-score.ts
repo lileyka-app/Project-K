@@ -133,11 +133,15 @@ export class GroupScoreComponent implements OnInit {
     return person.bySource[source] ?? 0;
   }
 
+  /** «переведена», «вибула» for a пластунка. */
   standingLabel(person: ScorePersonRowDto): string | null {
     if (person.standing === 'Current') {
       return null;
     }
-    return person.standing === 'Moved' ? 'переведений' : 'вибув';
+    if (person.standing === 'Moved') {
+      return person.isPlastunka ? 'переведена' : 'переведений';
+    }
+    return person.isPlastunka ? 'вибула' : 'вибув';
   }
 
   whatLabel(entry: ScoreEntryDto): string {

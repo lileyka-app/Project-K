@@ -42,8 +42,8 @@ public class ThirdProbeReaderTests
             .ReturnsAsync(new ProbeProgress { ProbeId = "probe-2", Status = ProbeProgressStatus.Completed, CompletedAtUtc = new DateTime(2026, 3, 1, 12, 0, 0, DateTimeKind.Utc) });
         _badges.Setup(b => b.GetByMemberKeyAsync(_memberKey, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            Badge("swimmer", new DateTime(2025, 6, 1)),
-            Badge("biker", new DateTime(2026, 4, 10)),
+            Badge("swimmer", new DateTime(2025, 6, 1, 0, 0, 0, DateTimeKind.Utc)),
+            Badge("biker", new DateTime(2026, 4, 10, 0, 0, 0, DateTimeKind.Utc)),
             new BadgeProgress { BadgeId = "pending", Status = BadgeProgressStatus.Submitted }
         ]);
         _catalog.Setup(c => c.GetBadgeById("biker")).Returns(new BadgeDto("biker", "Велосипедист", "img", "", "Велосипедна", "", null, "", "", "", [], [], "", []));

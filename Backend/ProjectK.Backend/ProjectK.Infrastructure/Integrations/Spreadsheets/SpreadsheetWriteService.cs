@@ -23,7 +23,7 @@ public sealed class SpreadsheetWriteService : ISpreadsheetWriteService
 
         // A workbook with no sheets is not a file Excel will open. Reaching this means every table
         // was empty, and an empty реєстр is still an answer — so it gets a sheet saying so.
-        if (!workbook.Worksheets.Any())
+        if (workbook.Worksheets.Count == 0)
         {
             WriteSheet(workbook, new SheetTableModel("Порожньо", ["Немає даних"], []));
         }

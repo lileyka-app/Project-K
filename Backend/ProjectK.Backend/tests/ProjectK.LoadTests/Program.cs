@@ -102,6 +102,8 @@ static class Program
     }
 
     /// <summary>Simple argument parsing: --url &lt;url&gt; --api-key &lt;key&gt;.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1075:URIs should not be hardcoded",
+        Justification = "The local API's address as the default; --url points the run anywhere else.")]
     private static (string BaseUrl, string ApiKey) ParseArgs(string[] args)
     {
         var baseUrl = "http://localhost:5037";

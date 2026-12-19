@@ -10,7 +10,7 @@ namespace ProjectK.Infrastructure.BackgroundServices;
 /// the archive, and archived tasks kept past the retention are deleted for good. A kurin that set
 /// either period to empty keeps that step off. Events are never touched — the calendar is history.
 /// </summary>
-public class AgendaArchiveBackgroundService(
+public partial class AgendaArchiveBackgroundService(
     IServiceProvider serviceProvider,
     ILogger<AgendaArchiveBackgroundService> logger,
     TimeProvider time)
@@ -28,7 +28,7 @@ public class AgendaArchiveBackgroundService(
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error occurred archiving or purging agenda tasks.");
+                LogErrorOccurredArchivingOrPurgingAgenda(logger, ex);
             }
 
             await Task.Delay(_checkInterval, stoppingToken);
@@ -75,7 +75,13 @@ public class AgendaArchiveBackgroundService(
 
         if (archived > 0 || purged > 0)
         {
-            logger.LogInformation("Archived {Archived} done tasks, purged {Purged} archived tasks.", archived, purged);
+            LogArchivedDoneTasksPurgedArchivedTasks(logger, archived, purged);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Error occurred archiving or purging agenda tasks.")]
+    private static partial void LogErrorOccurredArchivingOrPurgingAgenda(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Archived {Archived} done tasks, purged {Purged} archived tasks.")]
+    private static partial void LogArchivedDoneTasksPurgedArchivedTasks(ILogger logger, int archived, int purged);
 }

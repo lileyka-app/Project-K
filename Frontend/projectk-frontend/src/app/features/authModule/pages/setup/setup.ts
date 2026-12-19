@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -24,13 +24,13 @@ import { passwordRulesValidator } from '../../../../shared/functions/password-ru
     PasswordModule,
     ToggleSwitchModule
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './setup.html'
 })
 export class SetupComponent {
   setupForm: FormGroup;
-  isSubmitting = false;
-  error: string | null = null;
+  readonly isSubmitting = signal(false);
+  readonly error = signal<string | null>(null);
 
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
@@ -48,12 +48,12 @@ export class SetupComponent {
   }
 
   onSubmit(): void {
-    if (this.setupForm.invalid || this.isSubmitting) {
+    if (this.setupForm.invalid || this.isSubmitting()) {
       return;
     }
 
-    this.isSubmitting = true;
-    this.error = null;
+    this.isSubmitting.set(true);
+    this.error.set(null);
 
     const request: InitializeSetupRequest = this.setupForm.getRawValue();
     this.authService.initializeSetup(request).subscribe({
@@ -71,8 +71,8 @@ export class SetupComponent {
           errorMessage = err.message;
         }
 
-        this.error = errorMessage;
-        this.isSubmitting = false;
+        this.error.set(errorMessage);
+        this.isSubmitting.set(false);
       }
     });
   }

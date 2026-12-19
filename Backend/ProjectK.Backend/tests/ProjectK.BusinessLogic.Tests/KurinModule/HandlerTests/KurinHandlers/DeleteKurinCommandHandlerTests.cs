@@ -13,7 +13,6 @@ public class DeleteKurinHandlerTests
     private readonly Mock<IBadgeProgressRepository> _badgeProgressRepositoryMock;
     private readonly Mock<IKurinRepository> _kurinRepositoryMock;
     private readonly DeleteKurinCommandHandler _handler;
-    private readonly Mock<IMemberRepository> _memberRepositoryMock;
     private readonly Mock<ILeadershipRepository> _leadershipRepositoryMock;
     private readonly Mock<IMembershipRepository> _membershipRepositoryMock = new();
     private readonly Mock<IAppUserRepository> _usersMock = new();
@@ -23,7 +22,6 @@ public class DeleteKurinHandlerTests
     {
         _kurinRepositoryMock = new Mock<IKurinRepository>();
         _unitOfWorkMock = new Mock<IUnitOfWork>();
-        _memberRepositoryMock = new Mock<IMemberRepository>();
         _leadershipRepositoryMock = new Mock<ILeadershipRepository>();
         _cacheMock = new Mock<IBackendCacheService>();
 
