@@ -35,7 +35,7 @@ public sealed record MyGroupDto
 
 public class CreateGroupRequest
 {
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
     public Guid KurinKey { get; set; }
 
     [MaxLength(1000)]
@@ -44,7 +44,7 @@ public class CreateGroupRequest
 
 public class UpdateGroupRequest
 {
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
 
     [MaxLength(1000)]
     public string? Description { get; set; }

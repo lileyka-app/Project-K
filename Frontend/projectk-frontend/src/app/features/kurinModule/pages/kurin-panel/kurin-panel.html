@@ -2,7 +2,7 @@
 <section class="kurin-tile kurin-header">
     <div class="kurin-header-main">
         <div class="kurin-number-slot">
-            <app-kurin-mark [number]="kurinNumber" [branch]="kurinData?.branch" [emblemUrl]="kurinData?.emblemUrl" [name]="kurinData?.namedAfter" />
+            <app-kurin-mark [number]="kurinNumber()" [branch]="kurinData()?.branch" [emblemUrl]="kurinData()?.emblemUrl" [name]="kurinData()?.namedAfter" />
             <input #emblemInput type="file" class="kurin-emblem-input" accept="image/png,image/jpeg,image/webp"
                 (change)="onEmblemPicked($event)" aria-label="Файл емблеми куреня" />
         </div>
@@ -12,31 +12,31 @@
                 <div class="kurin-title-block">
                     <h1 class="kurin-title">
                         @if (isSenior) {
-                            <span>{{ kurinData?.namedAfter || seniorTitle }}</span>
+                            <span>{{ kurinData()?.namedAfter || seniorTitle }}</span>
                         } @else {
-                            <span>{{ kurinData ? (kurinNumber === null ? 'Підготовчий' : kurinNumber) : '-' }} курінь</span>
-                            @if (kurinData?.namedAfter) {
-                                <span class="kurin-title__patron">ім. {{ kurinData.namedAfter }}</span>
+                            <span>{{ kurinData() ? (kurinNumber() === null ? 'Підготовчий' : kurinNumber()) : '-' }} курінь</span>
+                            @if (kurinData()?.namedAfter) {
+                                <span class="kurin-title__patron">ім. {{ kurinData()?.namedAfter }}</span>
                             }
                         }
                     </h1>
-                    @if (isSenior && kurinData?.namedAfter) {
+                    @if (isSenior && kurinData()?.namedAfter) {
                         <p class="kurin-title__branches">{{ seniorTitle }}</p>
                     } @else {
                         <p-tag [value]="branchLabel" severity="secondary" pTooltip="Пластова гілка куреня" tooltipPosition="bottom" />
                     }
                 </div>
 
-                @if (!profileEditMode && (hasKurinEditActions || canManageGroups)) {
+                @if (!profileEditMode() && (hasKurinEditActions || canManageGroups())) {
                     <div class="kurin-head-actions">
-                        @if (canManageGroups) {
+                        @if (canManageGroups()) {
                             <p-button
                                 label="Звіт PDF"
                                 icon="pi pi-file-pdf"
                                 severity="secondary"
                                 variant="text"
-                                [loading]="reportDownloading"
-                                [disabled]="!kurinKey"
+                                [loading]="reportDownloading()"
+                                [disabled]="!kurinKey()"
                                 (onClick)="downloadReportPdf()" />
                         }
                         @if (hasKurinEditActions) {
@@ -53,28 +53,28 @@
                 }
             </div>
 
-            @if (!profileEditMode) {
+            @if (!profileEditMode()) {
                 <dl class="identity-grid">
                     <div>
                         <dt>Станиця</dt>
-                        <dd>{{ kurinData?.stanytsia || '-' }}</dd>
+                        <dd>{{ kurinData()?.stanytsia || '-' }}</dd>
                     </div>
                     <div>
                         <dt>Край</dt>
-                        <dd>{{ kurinData?.regionOrCountry || '-' }}</dd>
+                        <dd>{{ kurinData()?.regionOrCountry || '-' }}</dd>
                     </div>
                 </dl>
             }
         </div>
     </div>
 
-    @if (!profileEditMode) {
+    @if (!profileEditMode()) {
         @if (descriptionText) {
             <div class="kurin-description">
                 <div class="kurin-description__label">Опис</div>
                 <p
                     class="kurin-description__text"
-                    [class.kurin-description__text--collapsed]="isDescriptionLong && !descriptionExpanded">
+                    [class.kurin-description__text--collapsed]="isDescriptionLong && !descriptionExpanded()">
                     {{ descriptionText }}
                 </p>
                 @if (isDescriptionLong) {
@@ -82,8 +82,8 @@
                         type="button"
                         severity="secondary"
                         variant="text"
-                        [label]="descriptionExpanded ? 'Згорнути' : 'Розгорнути'"
-                        [icon]="descriptionExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                        [label]="descriptionExpanded() ? 'Згорнути' : 'Розгорнути'"
+                        [icon]="descriptionExpanded() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
                         (onClick)="toggleDescription()" />
                 }
             </div>
@@ -108,7 +108,7 @@
             </label>
             <div class="profile-actions">
                 <p-button label="Скасувати" type="button" severity="secondary" variant="text" (onClick)="cancelProfileEdit()" />
-                <p-button label="Зберегти" type="submit" icon="pi pi-save" [loading]="profileSaving" [disabled]="profileForm.invalid || profileSaving" />
+                <p-button label="Зберегти" type="submit" icon="pi pi-save" [loading]="profileSaving()" [disabled]="profileForm.invalid || profileSaving()" />
             </div>
         </form>
     }
@@ -117,14 +117,14 @@
 <div class="group-panel">
     @if (!isSenior) {
     <section class="kurin-tile">
-        <p-table [value]="groups" styleClass="project-table">
+        <p-table [value]="groups()" styleClass="project-table">
             <ng-template #caption>
                 <div class="lil-tile-head">
                     <div>
                         <h2>Гуртки</h2>
-                        <p>{{ groups.length }} активних</p>
+                        <p>{{ groups().length }} активних</p>
                     </div>
-                    @if (canManageGroups && groups.length > 0) {
+                    @if (canManageGroups() && groups().length > 0) {
                         <p-button
                             label="Створити"
                             (onClick)="onGroupActionClick(null, 'create')"
@@ -147,11 +147,11 @@
                         </div>
                     </td>
                     <td class="group-actions" data-mobile-label="Дії">
-                        @if (canManageGroups) {
+                        @if (canManageGroups()) {
                             <p-splitButton label="Відкрити"
                                 icon="pi pi-arrow-right"
                                 (onClick)="onOpenClick(group.groupKey)"
-                                [model]="actions"
+                                [model]="actions()"
                                 (onDropdownClick)="prepareItemActions(group)" />
                         } @else {
                             <p-button icon="pi pi-arrow-right"
@@ -162,12 +162,12 @@
                 </tr>
             </ng-template>
         </p-table>
-        @if (groups.length === 0) {
+        @if (groups().length === 0) {
             <div class="table-empty-state">
                 <app-empty-state
                     title="Гуртків поки немає"
                     body="Курінь без гуртків — як мандрівка без стежки.">
-                    @if (canManageGroups) {
+                    @if (canManageGroups()) {
                         <p-button label="Створити гурток" icon="pi pi-plus" (onClick)="onGroupActionClick(null, 'create')" />
                     }
                 </app-empty-state>
@@ -178,33 +178,33 @@
 
     <div class="kurin-side-tiles">
         <section class="kurin-tile">
-            <app-kv-panel [kurinKey]="kurinKey" />
+            <app-kv-panel [kurinKey]="kurinKey()" />
         </section>
 
         <section class="kurin-tile">
-            <app-leadership-panel [leadershipType]="'kurin'" [typeKey]="kurinKey" />
+            <app-leadership-panel [leadershipType]="'kurin'" [typeKey]="kurinKey()" />
         </section>
     </div>
 
     <section class="kurin-tile">
-        <app-member-list [type]="'kurin'" [typeKey]="kurinKey"
-            [addLabel]="canManageMembers ? 'Додати учасника' : null" (add)="onMemberCreate()" />
+        <app-member-list [type]="'kurin'" [typeKey]="kurinKey()"
+            [addLabel]="canManageMembers() ? 'Додати учасника' : null" (add)="onMemberCreate()" />
     </section>
 </div>
 </div>
 
 <app-manage-panel [(visible)]="groupPanelVisible"
-  [parameter]="groupPanelParameter"
-  [entity]="selectedGroup"
+  [parameter]="groupPanelParameter()"
+  [entity]="selectedGroup()"
   [config]="groupPanelConfig"
   (actionPerformed)="onGroupManage($event)" />
 
 <app-image-crop-dialog
   [(visible)]="emblemDialogVisible"
   header="Емблема куреня"
-  [file]="emblemFile"
+  [file]="emblemFile()"
   [aspectRatio]="null"
-  [saving]="emblemSaving"
+  [saving]="emblemSaving()"
   previewAlt="Попередній перегляд емблеми"
   (save)="uploadCroppedEmblem($event)"
   (cancelled)="cancelEmblemCrop()" />

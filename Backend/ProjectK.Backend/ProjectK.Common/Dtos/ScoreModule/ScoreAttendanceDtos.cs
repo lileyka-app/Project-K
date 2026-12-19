@@ -30,6 +30,8 @@ public sealed record AttendanceSheetDto
     public required IReadOnlyList<SheetGroupDto> Groups { get; init; }
     public required IReadOnlyList<ScoreItemDto> Items { get; init; }
     public required bool CanManage { get; init; }
+    /// <summary>Whether the caller marks everyone the event was for, and so may say it did not take place.</summary>
+    public required bool CanSayNotHeld { get; init; }
     /// <summary>Set when someone said the occurrence did not take place; nobody is marked then.</summary>
     public required OccurrenceNotHeldDto? NotHeld { get; init; }
 }

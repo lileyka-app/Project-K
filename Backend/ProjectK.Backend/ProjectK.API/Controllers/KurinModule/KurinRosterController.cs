@@ -85,8 +85,8 @@ public class KurinRosterController(IMediator mediator) : ControllerBase
                 kurinKey,
                 request.Rows,
                 request.Mapping,
-                request.CreateMissingGroups,
-                request.DryRun),
+                request.CreateMissingGroups ?? false,
+                request.DryRun ?? false),
             cancellationToken);
 
         return result.ToActionResult(this);

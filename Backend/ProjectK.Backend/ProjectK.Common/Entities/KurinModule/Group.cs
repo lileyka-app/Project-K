@@ -23,7 +23,7 @@ public class Group : Entity
     /// kurin that keeps its record only here, deleting them would erase who led whom.
     /// </summary>
     public DateTime? DissolvedAtUtc { get; set; }
-    public Kurin Kurin { get; set; }
+    public Kurin Kurin { get; set; } = null!;
 
     public Group(string name, Guid kurinKey, string? description = null)
     {

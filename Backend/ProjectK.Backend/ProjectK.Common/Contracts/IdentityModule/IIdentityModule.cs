@@ -58,8 +58,8 @@ public interface IIdentityModule
         ResourceAction action,
         Guid memberKey,
         bool ownerMayChange = false,
-        CancellationToken cancellationToken = default,
-        KurinCapability? capability = null);
+        KurinCapability? capability = null,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Every capability the caller may exercise on the resource, worked out from one read of its
@@ -72,6 +72,9 @@ public interface IIdentityModule
 
     /// <summary>Every permission the caller holds here.</summary>
     Task<IReadOnlyCollection<PermissionModel>> GetAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>The kurin's policy; the defaults when it has set nothing or is not there.</summary>
+    Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>The widest scope at which the caller holds (resource, action), if any.</summary>
     Task<Scope?> WidestScopeAsync(ResourceType resource, ResourceAction action, CancellationToken cancellationToken = default);
@@ -100,9 +103,6 @@ public interface IIdentityModule
         ResourceType resourceType,
         Guid resourceKey,
         CancellationToken cancellationToken = default);
-
-    /// <summary>The kurin's policy; the defaults when it has set nothing or is not there.</summary>
-    Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default);
 
     /// <summary>Drops every cached policy, so a save is seen by the next request.</summary>
     void Invalidate();

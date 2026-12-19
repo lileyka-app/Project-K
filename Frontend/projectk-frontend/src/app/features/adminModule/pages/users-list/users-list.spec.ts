@@ -88,7 +88,7 @@ describe('UsersListComponent', () => {
         options.accept?.();
         return confirmation;
       });
-      const user = component.users[0];
+      const user = component.users()[0];
 
       component.suspendUser(user);
 
@@ -100,14 +100,14 @@ describe('UsersListComponent', () => {
       const confirmation = confirmationService();
       vi.spyOn(confirmation, 'confirm').mockReturnValue(confirmation);
 
-      component.suspendUser(component.users[0]);
+      component.suspendUser(component.users()[0]);
 
       expect(mockUserService.suspendUser).not.toHaveBeenCalled();
-      expect(component.users[0].isSuspended).toBeFalsy();
+      expect(component.users()[0].isSuspended).toBeFalsy();
     });
 
     it('clears the mark once the account is restored', () => {
-      const user = component.users[1];
+      const user = component.users()[1];
       user.isSuspended = true;
 
       component.restoreUser(user);
@@ -118,7 +118,7 @@ describe('UsersListComponent', () => {
 
     it('leaves the mark in place when restoring failed', () => {
       mockUserService.restoreUser.mockReturnValue(throwError(() => new Error('down')));
-      const user = component.users[1];
+      const user = component.users()[1];
       user.isSuspended = true;
 
       component.restoreUser(user);
@@ -129,7 +129,7 @@ describe('UsersListComponent', () => {
 
   describe('Component initialization', () => {
     it('should initialize with empty users array', () => {
-      expect(component.users).toEqual([]);
+      expect(component.users()).toEqual([]);
       expect(component.clonedUsers).toEqual({});
     });
 
@@ -143,18 +143,18 @@ describe('UsersListComponent', () => {
       fixture.detectChanges();
 
       expect(mockUserService.getAllUsers).toHaveBeenCalled();
-      expect(component.users).toMatchObject(mockUsers);
-      expect(component.users.map(user => user.groupTitle)).toEqual(['Курінь ч. 101 УПЮ', 'Курінь ч. 101 УПЮ', 'Без куреня']);
-      expect(new Set(component.users.map(user => user.group)).size).toBe(3);
-      expect(component.users).toHaveLength(3);
+      expect(component.users()).toMatchObject(mockUsers);
+      expect(component.users().map(user => user.groupTitle)).toEqual(['Курінь ч. 101 УПЮ', 'Курінь ч. 101 УПЮ', 'Без куреня']);
+      expect(new Set(component.users().map(user => user.group)).size).toBe(3);
+      expect(component.users()).toHaveLength(3);
     });
 
     it('should handle empty users list', () => {
       mockUserService.getAllUsers.mockReturnValue(of([]));
       fixture.detectChanges();
 
-      expect(component.users).toEqual([]);
-      expect(component.users).toHaveLength(0);
+      expect(component.users()).toEqual([]);
+      expect(component.users()).toHaveLength(0);
     });
 
     it('should handle error when loading users', () => {
@@ -171,11 +171,11 @@ describe('UsersListComponent', () => {
     it('should populate users with correct data structure', () => {
       fixture.detectChanges();
 
-      expect(component.users[0].userId).toBe('user-1');
-      expect(component.users[0].email).toBe('user1@example.com');
-      expect(component.users[0].role).toBe('Member');
-      expect(component.users[1].userId).toBe('user-2');
-      expect(component.users[1].role).toBe('Admin');
+      expect(component.users()[0].userId).toBe('user-1');
+      expect(component.users()[0].email).toBe('user1@example.com');
+      expect(component.users()[0].role).toBe('Member');
+      expect(component.users()[1].userId).toBe('user-2');
+      expect(component.users()[1].role).toBe('Admin');
     });
   });
 
@@ -185,7 +185,7 @@ describe('UsersListComponent', () => {
     });
 
     it('should clone user when edit is initiated', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       component.onRowEditInit(user);
 
       expect(component.clonedUsers[user.userId as string]).toBeDefined();
@@ -193,7 +193,7 @@ describe('UsersListComponent', () => {
     });
 
     it('should create a deep copy of the user', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       component.onRowEditInit(user);
 
       const clonedUser = component.clonedUsers[user.userId as string];
@@ -202,7 +202,7 @@ describe('UsersListComponent', () => {
     });
 
     it('should store cloned user with userId as key', () => {
-      const user = component.users[1];
+      const user = component.users()[1];
       component.onRowEditInit(user);
 
       expect(component.clonedUsers['user-2']).toBeDefined();
@@ -210,8 +210,8 @@ describe('UsersListComponent', () => {
     });
 
     it('should handle multiple users being edited simultaneously', () => {
-      const user1 = component.users[0];
-      const user2 = component.users[1];
+      const user1 = component.users()[0];
+      const user2 = component.users()[1];
 
       component.onRowEditInit(user1);
       component.onRowEditInit(user2);
@@ -222,7 +222,7 @@ describe('UsersListComponent', () => {
     });
 
     it('should overwrite existing clone if same user is edited again', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       
       component.onRowEditInit(user);
       const firstClone = component.clonedUsers[user.userId as string];
@@ -242,7 +242,7 @@ describe('UsersListComponent', () => {
     });
 
     it('should delete cloned user when save is successful', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       component.onRowEditInit(user);
 
       expect(component.clonedUsers[user.userId as string]).toBeDefined();
@@ -253,8 +253,8 @@ describe('UsersListComponent', () => {
     });
 
     it('should remove the correct cloned user', () => {
-      const user1 = component.users[0];
-      const user2 = component.users[1];
+      const user1 = component.users()[0];
+      const user2 = component.users()[1];
 
       component.onRowEditInit(user1);
       component.onRowEditInit(user2);
@@ -266,9 +266,9 @@ describe('UsersListComponent', () => {
     });
 
     it('should not affect other cloned users', () => {
-      const user1 = component.users[0];
-      const user2 = component.users[1];
-      const user3 = component.users[2];
+      const user1 = component.users()[0];
+      const user2 = component.users()[1];
+      const user3 = component.users()[2];
 
       component.onRowEditInit(user1);
       component.onRowEditInit(user2);
@@ -282,13 +282,13 @@ describe('UsersListComponent', () => {
     });
 
     it('should keep modified user data in users array', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       component.onRowEditInit(user);
 
       user.firstName = 'Updated';
       component.onRowEditSave(user);
 
-      expect(component.users[0].firstName).toBe('Updated');
+      expect(component.users()[0].firstName).toBe('Updated');
     });
   });
 
@@ -298,42 +298,42 @@ describe('UsersListComponent', () => {
     });
 
     it('should restore original user data when cancel is clicked', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       const originalFirstName = user.firstName;
       
       component.onRowEditInit(user);
       user.firstName = 'Modified';
       
-      component.onRowEditCancel(user, 0);
+      component.onRowEditCancel(user);
 
-      expect(component.users[0].firstName).toBe(originalFirstName);
+      expect(component.users()[0].firstName).toBe(originalFirstName);
     });
 
     it('should delete cloned user after cancel', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       component.onRowEditInit(user);
 
-      component.onRowEditCancel(user, 0);
+      component.onRowEditCancel(user);
 
       expect(component.clonedUsers[user.userId as string]).toBeUndefined();
     });
 
     it('should restore user at correct index', () => {
-      const user = component.users[1];
+      const user = component.users()[1];
       const originalEmail = user.email;
       
       component.onRowEditInit(user);
       user.email = 'modified@example.com';
       
-      component.onRowEditCancel(user, 1);
+      component.onRowEditCancel(user);
 
-      expect(component.users[1].email).toBe(originalEmail);
-      expect(component.users[0].email).toBe('user1@example.com'); // Other users unchanged
-      expect(component.users[2].email).toBe('user3@example.com');
+      expect(component.users()[1].email).toBe(originalEmail);
+      expect(component.users()[0].email).toBe('user1@example.com'); // Other users unchanged
+      expect(component.users()[2].email).toBe('user3@example.com');
     });
 
     it('should handle cancel for different user properties', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       const originalUser = { ...user };
       
       component.onRowEditInit(user);
@@ -341,14 +341,14 @@ describe('UsersListComponent', () => {
       user.lastName = 'Modified Last';
       user.role = 'Admin';
       
-      component.onRowEditCancel(user, 0);
+      component.onRowEditCancel(user);
 
-      expect(component.users[0]).toEqual(originalUser);
+      expect(component.users()[0]).toEqual(originalUser);
     });
 
     it('should not affect other users when canceling edit', () => {
-      const user1 = component.users[0];
-      const user2 = component.users[1];
+      const user1 = component.users()[0];
+      const user2 = component.users()[1];
       
       component.onRowEditInit(user1);
       component.onRowEditInit(user2);
@@ -356,10 +356,10 @@ describe('UsersListComponent', () => {
       user1.firstName = 'Modified1';
       user2.firstName = 'Modified2';
       
-      component.onRowEditCancel(user1, 0);
+      component.onRowEditCancel(user1);
 
-      expect(component.users[0].firstName).not.toBe('Modified1');
-      expect(component.users[1].firstName).toBe('Modified2');
+      expect(component.users()[0].firstName).not.toBe('Modified1');
+      expect(component.users()[1].firstName).toBe('Modified2');
     });
   });
 
@@ -369,7 +369,7 @@ describe('UsersListComponent', () => {
     });
 
     it('should handle complete edit flow', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       
       // Start editing
       component.onRowEditInit(user);
@@ -381,11 +381,11 @@ describe('UsersListComponent', () => {
       // Save changes
       component.onRowEditSave(user);
       expect(component.clonedUsers[user.userId as string]).toBeUndefined();
-      expect(component.users[0].firstName).toBe('Updated Name');
+      expect(component.users()[0].firstName).toBe('Updated Name');
     });
 
     it('should handle complete cancel flow', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       const originalUser = { ...user };
       
       // Start editing
@@ -396,15 +396,15 @@ describe('UsersListComponent', () => {
       user.lastName = 'Modified';
       
       // Cancel changes
-      component.onRowEditCancel(user, 0);
+      component.onRowEditCancel(user);
       
-      expect(component.users[0]).toEqual(originalUser);
+      expect(component.users()[0]).toEqual(originalUser);
       expect(component.clonedUsers[user.userId as string]).toBeUndefined();
     });
 
     it('should handle editing multiple users sequentially', () => {
-      const user1 = component.users[0];
-      const user2 = component.users[1];
+      const user1 = component.users()[0];
+      const user2 = component.users()[1];
       
       // Edit first user
       component.onRowEditInit(user1);
@@ -416,14 +416,14 @@ describe('UsersListComponent', () => {
       user2.firstName = 'Updated2';
       component.onRowEditSave(user2);
       
-      expect(component.users[0].firstName).toBe('Updated1');
-      expect(component.users[1].firstName).toBe('Updated2');
+      expect(component.users()[0].firstName).toBe('Updated1');
+      expect(component.users()[1].firstName).toBe('Updated2');
       expect(Object.keys(component.clonedUsers)).toHaveLength(0);
     });
 
     it('should handle mix of save and cancel operations', () => {
-      const user1 = component.users[0];
-      const user2 = component.users[1];
+      const user1 = component.users()[0];
+      const user2 = component.users()[1];
       const originalUser2 = { ...user2 };
       
       // Edit and save first user
@@ -434,23 +434,23 @@ describe('UsersListComponent', () => {
       // Edit and cancel second user
       component.onRowEditInit(user2);
       user2.firstName = 'Modified2';
-      component.onRowEditCancel(user2, 1);
+      component.onRowEditCancel(user2);
       
-      expect(component.users[0].firstName).toBe('Updated1');
-      expect(component.users[1]).toEqual(originalUser2);
+      expect(component.users()[0].firstName).toBe('Updated1');
+      expect(component.users()[1]).toEqual(originalUser2);
     });
 
     it('should maintain data integrity when loading and editing users', () => {
-      expect(component.users).toHaveLength(3);
+      expect(component.users()).toHaveLength(3);
       
-      const user = component.users[0];
+      const user = component.users()[0];
       component.onRowEditInit(user);
       user.role = 'Admin';
       component.onRowEditSave(user);
       
-      expect(component.users).toHaveLength(3);
-      expect(component.users[0].userId).toBe('user-1');
-      expect(component.users[0].role).toBe('Admin');
+      expect(component.users()).toHaveLength(3);
+      expect(component.users()[0].userId).toBe('user-1');
+      expect(component.users()[0].role).toBe('Admin');
     });
   });
 
@@ -460,37 +460,37 @@ describe('UsersListComponent', () => {
     });
 
     it('should handle user with null kurinKey', () => {
-      const user = component.users[2]; // In no kurin, so listed last
+      const user = component.users()[2]; // In no kurin, so listed last
       component.onRowEditInit(user);
       
       expect(component.clonedUsers[user.userId as string].kurinKey).toBeNull();
     });
 
     it('should handle saving without any modifications', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       const originalUser = { ...user };
       
       component.onRowEditInit(user);
       component.onRowEditSave(user);
       
-      expect(component.users[0]).toEqual(originalUser);
+      expect(component.users()[0]).toEqual(originalUser);
     });
 
     it('should handle canceling without any modifications', () => {
-      const user = component.users[0];
+      const user = component.users()[0];
       const originalUser = { ...user };
       
       component.onRowEditInit(user);
-      component.onRowEditCancel(user, 0);
+      component.onRowEditCancel(user);
       
-      expect(component.users[0]).toEqual(originalUser);
+      expect(component.users()[0]).toEqual(originalUser);
     });
 
     it('should handle empty users array gracefully', () => {
       mockUserService.getAllUsers.mockReturnValue(of([]));
       component.ngOnInit();
       
-      expect(component.users).toHaveLength(0);
+      expect(component.users()).toHaveLength(0);
       expect(() => component.onRowEditInit({} as UserRow)).not.toThrow();
     });
   });

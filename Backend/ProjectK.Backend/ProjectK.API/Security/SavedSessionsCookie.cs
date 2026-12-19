@@ -66,7 +66,7 @@ public static class SavedSessionsCookie
             return;
         }
 
-        var saved = await mediator.Send(new AddSavedAccountCommand(Read(context.Request), previous, signedInUserKey));
+        var saved = await mediator.Send(new AddSavedAccountCommand(Read(context.Request), previous, signedInUserKey), context.RequestAborted);
         if (saved.Type == ResultType.Success && saved.Data is not null)
         {
             Write(context, saved.Data);

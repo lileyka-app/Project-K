@@ -1,16 +1,13 @@
-using System.Net;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectK.API.Controllers.IdentityModule;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Behaviors;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
@@ -18,7 +15,6 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.AgendaModule;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.KurinModule;
 using ProjectK.Common.Contracts.MemberModule;
@@ -205,7 +201,7 @@ public class OnboardingBaselineHttpIntegrationTests
                 LastName = "User",
                 Email = "test@example.com",
                 PhoneNumber = "+38 (099) 000-00-00",
-                DateOfBirth = new DateTime(2000, 1, 1),
+                DateOfBirth = new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc),
                 IsKurinLeaderCandidate = true,
                 VerificationStatus = WaitlistVerificationStatus.Submitted
             };

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using ProjectK.Common.Models.NotificationsModule;
 
@@ -50,7 +51,7 @@ public static class GitHubIssueBodyRules
             foreach (var url in attachedOnly)
             {
                 n++;
-                body.AppendLine($"![скриншот {n}]({url})");
+                body.AppendLine(CultureInfo.InvariantCulture, $"![скриншот {n}]({url})");
                 body.AppendLine();
             }
         }
@@ -59,14 +60,14 @@ public static class GitHubIssueBodyRules
         body.AppendLine();
         body.AppendLine("| | |");
         body.AppendLine("|---|---|");
-        body.AppendLine($"| Сторінка | `{Cell(report.Route) ?? "—"}` |");
-        body.AppendLine($"| Застосунок | `{Cell(report.AppVersion) ?? "—"}` |");
-        body.AppendLine($"| API | `{Cell(apiVersion) ?? "—"}` |");
-        body.AppendLine($"| Роль | {(report.Roles.Count == 0 ? "—" : string.Join(", ", report.Roles.Select(r => $"`{Cell(r)}`")))} |");
-        body.AppendLine($"| Курінь | `{(report.KurinKey is { } k ? k.ToString() : "—")}` |");
-        body.AppendLine($"| Акаунт | `{report.ReporterUserKey}` |");
-        body.AppendLine($"| Браузер | {Cell(report.UserAgent) ?? "—"} |");
-        body.AppendLine($"| Надіслано | {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC |");
+        body.AppendLine(CultureInfo.InvariantCulture, $"| Сторінка | `{Cell(report.Route) ?? "—"}` |");
+        body.AppendLine(CultureInfo.InvariantCulture, $"| Застосунок | `{Cell(report.AppVersion) ?? "—"}` |");
+        body.AppendLine(CultureInfo.InvariantCulture, $"| API | `{Cell(apiVersion) ?? "—"}` |");
+        body.AppendLine(CultureInfo.InvariantCulture, $"| Роль | {(report.Roles.Count == 0 ? "—" : string.Join(", ", report.Roles.Select(r => $"`{Cell(r)}`")))} |");
+        body.AppendLine(CultureInfo.InvariantCulture, $"| Курінь | `{(report.KurinKey is { } k ? k.ToString() : "—")}` |");
+        body.AppendLine(CultureInfo.InvariantCulture, $"| Акаунт | `{report.ReporterUserKey}` |");
+        body.AppendLine(CultureInfo.InvariantCulture, $"| Браузер | {Cell(report.UserAgent) ?? "—"} |");
+        body.AppendLine(CultureInfo.InvariantCulture, $"| Надіслано | {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC |");
         body.AppendLine();
         body.AppendLine("_Відкрито з застосунку через «Повідомити про проблему»._");
 

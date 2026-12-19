@@ -31,6 +31,6 @@ public class AgendaAssignment : Entity
 
     public AgendaItem AgendaItem { get; set; } = null!;
 
-    /// <summary>One row per person who has moved their part, in <see cref="AgendaCompletionMode.PerMember"/>; no row is Todo.</summary>
+    /// <summary>One row per person who has moved their part, in <see cref="AgendaCompletionMode.PerMember"/>; no row means not started.</summary>
     public ICollection<AgendaAssignmentProgress> Progress { get; set; } = new List<AgendaAssignmentProgress>();
 }

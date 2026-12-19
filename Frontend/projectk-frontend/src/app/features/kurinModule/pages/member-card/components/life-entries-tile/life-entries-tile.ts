@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { DatePickerModule } from '@openng/optimus-ui/datepicker';
@@ -32,7 +32,7 @@ const OUTING_KINDS: { value: LifeEntryKind; label: string }[] = [
   imports: [FormsModule, ButtonModule, DatePickerModule, DialogModule, InputNumberModule, InputTextModule, SelectModule, EmptyStateComponent],
   templateUrl: './life-entries-tile.html',
   styleUrl: './life-entries-tile.css',
-  changeDetection: ChangeDetectionStrategy.Eager
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LifeEntriesTileComponent {
   readonly mode = input.required<LifeEntriesMode>();
@@ -56,77 +56,81 @@ export class LifeEntriesTileComponent {
         .join(' · ')
     })));
 
-  dialogVisible = false;
-  editing: LifeEntryDto | null = null;
-  kind: LifeEntryKind = 'Training';
-  course: TrainingCourse | null = null;
-  title = '';
-  number: number | null = null;
-  startDate: Date | null = null;
-  endDate: Date | null = null;
-  place = '';
-  commandant = '';
-  role = '';
+  readonly dialogVisible = signal(false);
+  readonly editing = signal<LifeEntryDto | null>(null);
+  readonly kind = signal<LifeEntryKind>('Training');
+  readonly course = signal<TrainingCourse | null>(null);
+  readonly title = signal('');
+  readonly number = signal<number | null>(null);
+  readonly startDate = signal<Date | null>(null);
+  readonly endDate = signal<Date | null>(null);
+  readonly place = signal('');
+  readonly commandant = signal('');
+  readonly role = signal('');
 
   get heading(): string {
     return this.mode() === 'training' ? 'Вишколи' : 'Табори й заходи';
   }
 
   get lifeTitle(): string {
-    return this.editing ? lifeEntryTitle(this.editing) : '';
+    const editing = this.editing();
+    return editing ? lifeEntryTitle(editing) : '';
   }
 
   get needsTitle(): boolean {
-    return this.kind !== 'Training' || this.course === 'Other';
+    return this.kind() !== 'Training' || this.course() === 'Other';
   }
 
   get canSave(): boolean {
-    const datesFit = !this.endDate || !this.startDate || this.endDate >= this.startDate;
-    const named = this.kind === 'Training' ? !!this.course && (!this.needsTitle || !!this.title.trim()) : !!this.title.trim();
-    return named && !!this.startDate && datesFit && !this.saving();
+    const endDate = this.endDate();
+    const startDate = this.startDate();
+    const datesFit = !endDate || !startDate || endDate >= startDate;
+    const named = this.kind() === 'Training' ? !!this.course() && (!this.needsTitle || !!this.title().trim()) : !!this.title().trim();
+    return named && !!this.startDate() && datesFit && !this.saving();
   }
 
   open(entry: LifeEntryDto | null): void {
-    this.editing = entry;
-    this.kind = entry?.kind ?? (this.mode() === 'training' ? 'Training' : 'Camp');
-    this.course = entry?.course ?? null;
-    this.title = entry?.title ?? '';
-    this.number = entry?.number ?? null;
-    this.startDate = parseDateOnlyString(entry?.startDate ?? null);
-    this.endDate = parseDateOnlyString(entry?.endDate ?? null);
-    this.place = entry?.place ?? '';
-    this.commandant = entry?.commandant ?? '';
-    this.role = entry?.role ?? '';
-    this.dialogVisible = true;
+    this.editing.set(entry);
+    this.kind.set(entry?.kind ?? (this.mode() === 'training' ? 'Training' : 'Camp'));
+    this.course.set(entry?.course ?? null);
+    this.title.set(entry?.title ?? '');
+    this.number.set(entry?.number ?? null);
+    this.startDate.set(parseDateOnlyString(entry?.startDate ?? null));
+    this.endDate.set(parseDateOnlyString(entry?.endDate ?? null));
+    this.place.set(entry?.place ?? '');
+    this.commandant.set(entry?.commandant ?? '');
+    this.role.set(entry?.role ?? '');
+    this.dialogVisible.set(true);
   }
 
   submit(): void {
-    const start = toDateOnlyString(this.startDate);
+    const start = toDateOnlyString(this.startDate());
     if (!this.canSave || !start) {
       return;
     }
 
     this.save.emit({
-      key: this.editing?.memberLifeEntryKey ?? null,
+      key: this.editing()?.memberLifeEntryKey ?? null,
       request: {
-        kind: this.kind,
-        course: this.kind === 'Training' ? this.course : null,
-        title: this.needsTitle ? this.title.trim() : null,
-        number: this.kind === 'Training' ? this.number : null,
+        kind: this.kind(),
+        course: this.kind() === 'Training' ? this.course() : null,
+        title: this.needsTitle ? this.title().trim() : null,
+        number: this.kind() === 'Training' ? this.number() : null,
         startDate: start,
-        endDate: toDateOnlyString(this.endDate),
-        place: this.place.trim() || null,
-        commandant: this.commandant.trim() || null,
-        role: this.role.trim() || null
+        endDate: toDateOnlyString(this.endDate()),
+        place: this.place().trim() || null,
+        commandant: this.commandant().trim() || null,
+        role: this.role().trim() || null
       }
     });
-    this.dialogVisible = false;
+    this.dialogVisible.set(false);
   }
 
   delete(): void {
-    if (this.editing) {
-      this.remove.emit(this.editing.memberLifeEntryKey);
-      this.dialogVisible = false;
+    const editing = this.editing();
+    if (editing) {
+      this.remove.emit(editing.memberLifeEntryKey);
+      this.dialogVisible.set(false);
     }
   }
 

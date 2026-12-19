@@ -28,7 +28,7 @@ internal sealed class SetKurinCardSharingCommandHandler(
         if (settings is null)
         {
             settings = new KurinCardSharing { KurinKey = request.KurinKey };
-            unitOfWork.KurinCardSharing.Create(settings);
+            unitOfWork.KurinCardSharing.Create(settings, cancellationToken);
         }
 
         settings.MinorsMayShare = request.MinorsMayShare;

@@ -33,11 +33,11 @@ internal interface IAccessContextService
 /// <inheritdoc />
 internal sealed class AccessContextService(
     UserManager<AppUser> userManager,
-    IKurinModule offices,
+    IKurinModule kurinModule,
     IUnitOfWork unitOfWork)
     : IAccessContextService
 {
-    private readonly IKurinModule _kurin = offices;
+    private readonly IKurinModule _kurin = kurinModule;
 
     public async Task<AccessContextModel> ResolveAsync(Guid userKey, CancellationToken cancellationToken = default)
     {

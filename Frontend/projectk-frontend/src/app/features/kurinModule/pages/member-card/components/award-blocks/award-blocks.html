@@ -7,7 +7,7 @@
     @if (ordered().length > shown().length) {
         <div class="award-blocks-more">
             <p-button [label]="'Переглянути всі (' + ordered().length + ')'" icon="pi pi-arrow-right" iconPos="right"
-                [text]="true" size="small" (onClick)="allVisible = true" data-testid="awards-all" />
+                [text]="true" size="small" (onClick)="allVisible.set(true)" data-testid="awards-all" />
         </div>
     }
 } @else {

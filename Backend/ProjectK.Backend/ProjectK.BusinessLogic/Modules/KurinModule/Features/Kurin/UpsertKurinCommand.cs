@@ -224,12 +224,12 @@ internal sealed class UpsertKurinCommandHandler : IRequestHandler<UpsertKurinCom
             return ServiceResult.BadRequest(KurinErrors.KurinNumberOutOfRange, _numbers.OutOfRangeMessage);
         }
 
-        var existingByNumber = await _unitOfWork.Kurins.GetByNumberAsync(kraiCode, number, cancellationToken, existing?.Branch ?? Ulad.UPYu);
+        var existingByNumber = await _unitOfWork.Kurins.GetByNumberAsync(kraiCode, number, existing?.Branch ?? Ulad.UPYu, cancellationToken);
         if (existingByNumber is not null)
         {
             return existing is null
                 ? new ServiceResult<KurinDto>(ResultType.Conflict, existingByNumber.ToDto(_links, await _memberships.CountCurrentInKurinAsync(existingByNumber.KurinKey, cancellationToken)))
-                : ServiceResult<KurinDto>.Failure(ResultType.Conflict, KurinErrors.KurinNumberTaken, "A kurin with this number already exists in this край.");
+                : ServiceResult.Conflict(KurinErrors.KurinNumberTaken, "A kurin with this number already exists in this край.");
         }
 
         return null;

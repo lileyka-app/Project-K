@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -23,18 +23,18 @@ import { passwordRulesValidator } from '../../../../../shared/functions/password
 @Component({
   selector: 'app-account-activation',
   imports: [ReactiveFormsModule, InputTextModule, PasswordModule, ButtonModule, CardModule, MessageModule, PasswordRulesComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="flex justify-center items-center min-h-screen p-4">
       <p-card header="Активація акаунта" [style]="{ width: 'min(100%, 420px)' }">
-        @if (loading && !validationData) {
+        @if (loading() && !validationData()) {
           <div class="text-center p-4">
             <i class="pi pi-spin pi-spinner text-4xl"></i>
             <p>Перевіряємо запрошення…</p>
           </div>
         }
 
-        @if (!loading && !validationData?.isValid) {
+        @if (!loading() && !validationData()?.isValid) {
           <div class="flex flex-col gap-4">
             <p-message severity="warn" styleClass="w-full" text="Посилання недійсне або прострочене." />
             <p class="text-muted-color m-0">
@@ -47,7 +47,7 @@ import { passwordRulesValidator } from '../../../../../shared/functions/password
           </div>
         }
 
-        @if (validationData?.isValid && !activated) {
+        @if (!activated() && validationData()?.isValid && validationData(); as validationData) {
           <div class="flex flex-col gap-4">
             <p-message severity="info" styleClass="w-full"
               [text]="'Вітаємо, ' + validationData.firstName + '! Обери пароль для акаунта ' + validationData.email + '.'" />
@@ -66,12 +66,12 @@ import { passwordRulesValidator } from '../../../../../shared/functions/password
                 }
               </div>
 
-              <p-button label="Активувати і увійти" type="submit" [disabled]="form.invalid || submitting" [loading]="submitting" styleClass="w-full" />
+              <p-button label="Активувати і увійти" type="submit" [disabled]="form.invalid || submitting()" [loading]="submitting()" styleClass="w-full" />
             </form>
           </div>
         }
 
-        @if (activated) {
+        @if (activated()) {
           <p-message severity="success" styleClass="w-full" text="Акаунт активовано. Заходимо…" />
         }
       </p-card>
@@ -79,11 +79,11 @@ import { passwordRulesValidator } from '../../../../../shared/functions/password
   `
 })
 export class AccountActivationComponent implements OnInit {
-  token: string | null = null;
-  loading = true;
-  submitting = false;
-  activated = false;
-  validationData: InvitationValidationResponse | null = null;
+  readonly token = signal<string | null>(null);
+  readonly loading = signal(true);
+  readonly submitting = signal(false);
+  readonly activated = signal(false);
+  readonly validationData = signal<InvitationValidationResponse | null>(null);
   form: FormGroup;
 
   private readonly route = inject(ActivatedRoute);
@@ -101,22 +101,22 @@ export class AccountActivationComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.token = this.route.snapshot.paramMap.get('token');
-    if (this.token) {
+    this.token.set(this.route.snapshot.paramMap.get('token'));
+    if (this.token()) {
       this.validateToken();
     } else {
-      this.loading = false;
+      this.loading.set(false);
     }
   }
 
   validateToken() {
-    this.onboardingService.validateInvitation(this.token!).subscribe({
+    this.onboardingService.validateInvitation(this.token()!).subscribe({
       next: (data) => {
-        this.validationData = data;
-        this.loading = false;
+        this.validationData.set(data);
+        this.loading.set(false);
       },
       error: () => {
-        this.loading = false;
+        this.loading.set(false);
       }
     });
   }
@@ -128,23 +128,23 @@ export class AccountActivationComponent implements OnInit {
   onSubmit() {
     if (this.form.invalid) return;
 
-    this.submitting = true;
+    this.submitting.set(true);
     const payload = {
-      token: this.token,
+      token: this.token(),
       password: this.form.value.password
     };
 
     this.onboardingService.activateAccount(payload).subscribe({
       next: (session) => {
-        this.activated = true;
-        this.submitting = false;
+        this.activated.set(true);
+        this.submitting.set(false);
         this.authService.applyLoginResponse(session);
         this.messageService.add({ severity: 'success', summary: 'Активовано', detail: 'Вітаємо в Лілейці!' });
         this.router.navigate(authenticatedHomeRoute(this.authService.getAuthStateValue()));
       },
       error: (err) => {
         this.messageService.add({ severity: 'error', summary: 'Не вдалося активувати', detail: failureDetail(err, 'Спробуй ще раз або замов нове запрошення.') });
-        this.submitting = false;
+        this.submitting.set(false);
       }
     });
   }

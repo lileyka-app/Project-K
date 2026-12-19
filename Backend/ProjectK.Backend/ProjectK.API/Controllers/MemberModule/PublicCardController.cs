@@ -12,10 +12,11 @@ namespace ProjectK.API.Controllers.MemberModule;
 /// log masks it (<see cref="SecretRules.PublicCardPrefix"/>), and nothing is cached.
 /// </summary>
 [ApiController]
+[Route(SecretRules.PublicCardRoute)]
 public class PublicCardController(IMediator mediator) : ControllerBase
 {
     [AllowAnonymous]
-    [HttpGet(SecretRules.PublicCardPrefix + "check/{token}")]
+    [HttpGet("check/{token}")]
     [EnableRateLimiting("PublicCardLimit")]
     [ProducesResponseType(typeof(PublicCardDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -23,7 +24,7 @@ public class PublicCardController(IMediator mediator) : ControllerBase
         Answer(await mediator.Send(new ReadCheckedCardQuery(token), cancellationToken));
 
     [AllowAnonymous]
-    [HttpGet(SecretRules.PublicCardPrefix + "link/{token}")]
+    [HttpGet("link/{token}")]
     [EnableRateLimiting("PublicCardLimit")]
     [ProducesResponseType(typeof(PublicCardDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -77,6 +77,7 @@ public sealed record AgendaViewerItemModel(
     bool IsAddressedToViewer,
     bool IsByViewer,
     IReadOnlyList<Guid> GroupTargetKeys,
+    bool IsAimedAtKurin,
     AgendaItemStatus? ViewerStatus,
     bool CanChangeStatus,
     IReadOnlyList<AgendaViewerOccurrenceModel> Occurrences);

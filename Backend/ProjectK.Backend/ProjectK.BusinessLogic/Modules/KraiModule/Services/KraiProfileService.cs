@@ -18,7 +18,7 @@ namespace ProjectK.BusinessLogic.Modules.KraiModule.Services;
 /// Builds a край's profile: the values in code first, the край's latest saved revision over them.
 /// The values in code are how Lilejka worked before profiles, so an empty profile changes nothing.
 /// </summary>
-internal sealed class KraiProfileService(
+internal sealed partial class KraiProfileService(
     IUnitOfWork unitOfWork,
     IBackendCacheService cache,
     ILogger<KraiProfileService> logger)
@@ -75,7 +75,7 @@ internal sealed class KraiProfileService(
         {
             // A broken profile must not take the kurins of its край down with it; they work on
             // the values in code until an admin saves a good one.
-            logger.LogError(exception, "Profile revision {Revision} of край {Krai} is not valid JSON; using the defaults.", revision.Revision, revision.KraiCode);
+            LogProfileRevisionOfIsNotValid(logger, exception, revision.Revision, revision.KraiCode);
             return new KraiProfileDocumentDto();
         }
     }
@@ -167,4 +167,7 @@ internal sealed class KraiProfileService(
     {
         return ids?.Select(TextRules.TrimOrNull).OfType<string>().Distinct().ToList() ?? [];
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Profile revision {Revision} of край {Krai} is not valid JSON; using the defaults.")]
+    private static partial void LogProfileRevisionOfIsNotValid(ILogger logger, Exception exception, int revision, string krai);
 }

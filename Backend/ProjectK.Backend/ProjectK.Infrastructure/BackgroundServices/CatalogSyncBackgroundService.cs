@@ -15,7 +15,7 @@ namespace ProjectK.Infrastructure.BackgroundServices;
 /// failed fetch keeps what is already loaded. Until the service has answered once (or a copy on disk
 /// stands in for it), it retries sooner: one minute, doubling up to the normal interval.
 /// </summary>
-internal sealed class CatalogSyncBackgroundService : BackgroundService
+internal sealed partial class CatalogSyncBackgroundService : BackgroundService
 {
     internal const string SeedResourceName = "ProjectK.Infrastructure.Catalog.Seed.json";
     internal static readonly TimeSpan FirstRetry = TimeSpan.FromMinutes(1);
@@ -129,7 +129,7 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
             var fetched = await _client.FetchAsync(_store.IsLoaded ? _etag : null, cancellationToken);
             if (fetched is null)
             {
-                _logger.LogDebug("Catalogue unchanged (revision {Revision}).", _store.State.Revision);
+                LogCatalogueUnchanged(_logger, _store.State.Revision);
                 return true;
             }
 
@@ -137,16 +137,14 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
             var state = CatalogMapping.ToState(CatalogDownloadService.Parse(body), _options.BaseUrl, DateTimeOffset.UtcNow);
             if (state.Badges.Count == 0 && state.Probes.Count == 0 && _store.IsLoaded)
             {
-                _logger.LogWarning("The catalogue answered with no вмілості and no проби; keeping revision {Revision}.", _store.State.Revision);
+                LogTheCatalogueAnsweredWithNoAnd(_logger, _store.State.Revision);
                 return false;
             }
 
             _store.Replace(state);
             _etag = etag;
             SaveSnapshot(body, etag);
-            _logger.LogInformation(
-                "Catalogue revision {Revision} loaded from {Url}: {Badges} вмілостей, {Probes} проб.",
-                state.Revision, _client.CatalogUrl, state.Badges.Count, state.Probes.Count);
+            LogCatalogueRevisionLoadedFrom(_logger, state.Revision, _client.CatalogUrl, state.Badges.Count, state.Probes.Count);
             return true;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -155,9 +153,7 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex,
-                "Could not fetch the catalogue from {Url}; keeping revision {Revision} ({Badges} вмілостей).",
-                _client.CatalogUrl, _store.State.Revision, _store.State.Badges.Count);
+            LogCouldNotFetchTheCatalogueFrom(_logger, ex, _client.CatalogUrl, _store.State.Revision, _store.State.Badges.Count);
             return false;
         }
     }
@@ -176,10 +172,11 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            // The host is stopping; the names come with the next start.
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Could not read the краї names; вмілості keep the names they show.");
+            LogCouldNotReadTheNames(_logger, ex);
         }
     }
 
@@ -197,11 +194,11 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
             _store.Replace(CatalogMapping.ToState(CatalogDownloadService.Parse(body), _options.BaseUrl, fetchedAt));
             _etag = File.Exists(EtagPath) ? File.ReadAllText(EtagPath).Trim() : null;
             _hasServiceCopy = _store.IsLoaded;
-            _logger.LogInformation("Catalogue revision {Revision} loaded from {Path}.", _store.State.Revision, _snapshotPath);
+            LogCatalogueRevisionLoadedFromFile(_logger, _store.State.Revision, _snapshotPath);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Ignoring the unreadable catalogue copy at {Path}.", _snapshotPath);
+            LogIgnoringTheUnreadableCatalogueCopyAt(_logger, ex, _snapshotPath);
         }
     }
 
@@ -212,13 +209,11 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
         try
         {
             LoadBuiltIn(_store, _options.BaseUrl);
-            _logger.LogWarning(
-                "The catalogue service did not answer; serving the built-in copy (revision {Revision}) until it does.",
-                _store.State.Revision);
+            LogTheCatalogueServiceDidNotAnswer(_logger, _store.State.Revision);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Could not load the built-in catalogue copy; the catalogue stays empty until the service answers.");
+            LogCouldNotLoadTheBuiltIn(_logger, ex);
         }
     }
 
@@ -232,7 +227,7 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
             ?? throw new InvalidOperationException($"The assembly carries no {SeedResourceName}.");
         using var buffer = new MemoryStream();
         stream.CopyTo(buffer);
-        store.Replace(CatalogMapping.ToState(CatalogDownloadService.Parse(buffer.ToArray()), baseUrl, null));
+        store.Replace(CatalogMapping.ToState(CatalogDownloadService.Parse(buffer.ToArray()), baseUrl ?? string.Empty, null));
     }
 
     private void SaveSnapshot(byte[] body, string? etag)
@@ -254,9 +249,39 @@ internal sealed class CatalogSyncBackgroundService : BackgroundService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Could not save the catalogue copy to {Path}; the next restart fetches it again.", _snapshotPath);
+            LogCouldNotSaveTheCatalogueCopy(_logger, ex, _snapshotPath);
         }
     }
 
     private string EtagPath => _snapshotPath + ".etag";
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Catalogue unchanged (revision {Revision}).")]
+    private static partial void LogCatalogueUnchanged(ILogger logger, long revision);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The catalogue answered with no вмілості and no проби; keeping revision {Revision}.")]
+    private static partial void LogTheCatalogueAnsweredWithNoAnd(ILogger logger, long revision);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Catalogue revision {Revision} loaded from {Url}: {Badges} вмілостей, {Probes} проб.")]
+    private static partial void LogCatalogueRevisionLoadedFrom(ILogger logger, long revision, string url, int badges, int probes);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not fetch the catalogue from {Url}; keeping revision {Revision} ({Badges} вмілостей).")]
+    private static partial void LogCouldNotFetchTheCatalogueFrom(ILogger logger, Exception exception, string url, long revision, int badges);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not read the краї names; вмілості keep the names they show.")]
+    private static partial void LogCouldNotReadTheNames(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Catalogue revision {Revision} loaded from {Path}.")]
+    private static partial void LogCatalogueRevisionLoadedFromFile(ILogger logger, long revision, string path);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Ignoring the unreadable catalogue copy at {Path}.")]
+    private static partial void LogIgnoringTheUnreadableCatalogueCopyAt(ILogger logger, Exception exception, string path);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The catalogue service did not answer; serving the built-in copy (revision {Revision}) until it does.")]
+    private static partial void LogTheCatalogueServiceDidNotAnswer(ILogger logger, long revision);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Could not load the built-in catalogue copy; the catalogue stays empty until the service answers.")]
+    private static partial void LogCouldNotLoadTheBuiltIn(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not save the catalogue copy to {Path}; the next restart fetches it again.")]
+    private static partial void LogCouldNotSaveTheCatalogueCopy(ILogger logger, Exception exception, string path);
 }

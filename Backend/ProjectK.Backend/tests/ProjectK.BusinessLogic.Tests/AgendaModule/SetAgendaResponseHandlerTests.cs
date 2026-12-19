@@ -17,7 +17,6 @@ public class SetAgendaResponseHandlerTests
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IAgendaItemRepository> _items = new();
     private readonly Mock<IAgendaResponseRepository> _responses = new();
-    private readonly Mock<IMemberRepository> _members = new();
     private readonly Mock<IAgendaCategoryRepository> _categories = new();
     private readonly SetAgendaResponseCommandHandler _handler;
 

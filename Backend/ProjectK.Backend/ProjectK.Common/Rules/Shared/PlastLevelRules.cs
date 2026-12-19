@@ -204,9 +204,11 @@ public static class PlastLevelRules
     public static PlastLevel? CarriedSkob(IEnumerable<PlastLevel> held)
     {
         var levels = held.ToHashSet();
-        return levels.Contains(PlastLevel.HetmanskiySkob) ? PlastLevel.HetmanskiySkob
-            : levels.Contains(PlastLevel.Skob) ? PlastLevel.Skob
-            : null;
+        if (levels.Contains(PlastLevel.HetmanskiySkob))
+        {
+            return PlastLevel.HetmanskiySkob;
+        }
+        return levels.Contains(PlastLevel.Skob) ? PlastLevel.Skob : null;
     }
 
     /// <summary>How the carried скоб reads after «Старший пластун» or «Старша пластунка».</summary>
@@ -219,6 +221,12 @@ public static class PlastLevelRules
     };
 
     /// <summary>The catalogue id, or null for a level with no відзнака (<see cref="PlastLevel.Entry"/>).</summary>
-    public static string? CatalogId(PlastLevel level, bool isPlastunka) =>
-        Ids.TryGetValue(level, out var ids) ? (isPlastunka ? ids.Plastunka : ids.Plastun) : null;
+    public static string? CatalogId(PlastLevel level, bool isPlastunka)
+    {
+        if (!Ids.TryGetValue(level, out var ids))
+        {
+            return null;
+        }
+        return isPlastunka ? ids.Plastunka : ids.Plastun;
+    }
 }

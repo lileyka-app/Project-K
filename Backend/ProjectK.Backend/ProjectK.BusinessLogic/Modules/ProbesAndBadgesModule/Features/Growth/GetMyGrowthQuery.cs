@@ -10,20 +10,20 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Growth;
 public sealed record GetMyGrowthQuery : IRequest<ServiceResult<MyGrowthDto>>;
 
 internal sealed class GetMyGrowthQueryHandler(
-    ICurrentMember me,
-    MemberProgressService progress,
+    ICurrentMember currentMember,
+    MemberProgressService memberProgressService,
     IProbeCatalogService probes,
     IBadgeCatalogService badges,
-    IMemberProbeSequenceService line,
+    IMemberProbeSequenceService memberProbeSequenceService,
     TimeProvider time)
     : IRequestHandler<GetMyGrowthQuery, ServiceResult<MyGrowthDto>>
 {
     private const int NextPointsShown = 3;
     private const int ConfirmedShown = 6;
 
-    private readonly ICurrentMember _me = me;
-    private readonly MemberProgressService _progress = progress;
-    private readonly IMemberProbeSequenceService _line = line;
+    private readonly ICurrentMember _me = currentMember;
+    private readonly MemberProgressService _progress = memberProgressService;
+    private readonly IMemberProbeSequenceService _line = memberProbeSequenceService;
 
     public async Task<ServiceResult<MyGrowthDto>> Handle(GetMyGrowthQuery request, CancellationToken cancellationToken)
     {

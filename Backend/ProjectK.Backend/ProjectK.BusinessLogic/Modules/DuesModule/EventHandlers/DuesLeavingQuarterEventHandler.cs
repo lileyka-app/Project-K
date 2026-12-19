@@ -17,10 +17,10 @@ namespace ProjectK.BusinessLogic.Modules.DuesModule.EventHandlers;
 internal sealed class DuesLeavingQuarterEventHandler(
     IUnitOfWork dues,
     DuesReadService reads,
-    IKraiModule krai)
+    IKraiModule kraiModule)
     : INotificationHandler<DomainEventNotification<MembershipLeft>>
 {
-    private readonly IKraiModule _krai = krai;
+    private readonly IKraiModule _krai = kraiModule;
 
     public async Task Handle(DomainEventNotification<MembershipLeft> notification, CancellationToken cancellationToken)
     {

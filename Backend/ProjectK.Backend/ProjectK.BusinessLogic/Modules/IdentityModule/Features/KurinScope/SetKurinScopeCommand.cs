@@ -8,6 +8,7 @@ using ProjectK.Common.Rules.IdentityModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
 
+/// <summary>Moves the signed-in account into one kurin, or back to the system-wide scope, with fresh tokens.</summary>
 /// <param name="KurinKey">Kurin to step into, or null to return to system-wide scope.</param>
 public sealed record SetKurinScopeCommand(Guid UserKey, Guid? KurinKey)
     : IRequest<ServiceResult<LoginUserDto>>;

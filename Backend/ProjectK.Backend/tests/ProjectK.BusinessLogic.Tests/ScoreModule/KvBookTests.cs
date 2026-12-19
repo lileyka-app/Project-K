@@ -86,7 +86,7 @@ public class KvBookTests
         return new ScoreAccessService(user.Object, _resourceAccess.Object);
     }
 
-    private ICurrentUserContext User()
+    private static ICurrentUserContext User()
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(Actor);

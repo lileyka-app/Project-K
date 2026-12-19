@@ -130,39 +130,39 @@ describe('SkillsReviewPageComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
-    expect(component.reviewItems).toHaveLength(1);
-    expect(component.reviewItems[0].badgeTitle).toBe('Вузли');
-    expect(component.reviewItems[0].memberDisplayName).toBe('Іван Петренко');
+    expect(component.reviewItems()).toHaveLength(1);
+    expect(component.reviewItems()[0].badgeTitle).toBe('Вузли');
+    expect(component.reviewItems()[0].memberDisplayName).toBe('Іван Петренко');
   });
 
   it('should open review dialog and approve a pending skill from dialog', () => {
     createComponent();
     fixture.detectChanges();
 
-    const reviewItem = component.reviewItems[0];
+    const reviewItem = component.reviewItems()[0];
     component.onReview(reviewItem, true);
 
-    expect(component.isReviewDialogVisible).toBe(true);
-    expect(component.pendingReviewItem?.reviewKey).toBe(reviewItem.reviewKey);
-    expect(component.pendingReviewIsApproved).toBe(true);
+    expect(component.isReviewDialogVisible()).toBe(true);
+    expect(component.pendingReviewItem()?.reviewKey).toBe(reviewItem.reviewKey);
+    expect(component.pendingReviewIsApproved()).toBe(true);
 
-    component.pendingReviewNote = '  '; // should be trimmed to null
+    component.pendingReviewNote.set('  '); // should be trimmed to null
     component.confirmReviewDialog();
 
     expect(memberProgressServiceSpy.reviewBadgeProgress).toHaveBeenCalledWith('member-1', 'badge-1', {
       isApproved: true,
       note: null
     });
-    expect(component.reviewItems).toHaveLength(0);
+    expect(component.reviewItems()).toHaveLength(0);
   });
 
   it('should send note text from dialog when rejecting skill', () => {
     createComponent();
     fixture.detectChanges();
 
-    const reviewItem = component.reviewItems[0];
+    const reviewItem = component.reviewItems()[0];
     component.onReview(reviewItem, false);
-    component.pendingReviewNote = 'Потрібно допрацювати';
+    component.pendingReviewNote.set('Потрібно допрацювати');
     component.confirmReviewDialog();
 
     expect(memberProgressServiceSpy.reviewBadgeProgress).toHaveBeenCalledWith('member-1', 'badge-1', {
@@ -184,9 +184,9 @@ describe('SkillsReviewPageComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    expect(component.roleRestricted).toBe(true);
+    expect(component.roleRestricted()).toBe(true);
     expect(memberProgressServiceSpy.getBadgeReviewQueue).not.toHaveBeenCalled();
-    expect(component.reviewItems).toHaveLength(0);
+    expect(component.reviewItems()).toHaveLength(0);
   });
 
 });

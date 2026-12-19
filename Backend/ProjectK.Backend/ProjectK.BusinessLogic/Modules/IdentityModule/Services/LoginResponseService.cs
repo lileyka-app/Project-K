@@ -9,14 +9,14 @@ internal interface ILoginResponseService
 }
 
 internal sealed class LoginResponseService(
-    IAccessContextService access,
+    IAccessContextService accessContextService,
     IJwtService jwtService,
     IMemberModule members,
     ISessionService refreshTokens,
     IPermissionService permissions)
     : ILoginResponseService
 {
-    private readonly IAccessContextService _access = access;
+    private readonly IAccessContextService _access = accessContextService;
 
     public async Task<LoginUserDto> CreateAsync(AppUser user, CancellationToken cancellationToken)
     {

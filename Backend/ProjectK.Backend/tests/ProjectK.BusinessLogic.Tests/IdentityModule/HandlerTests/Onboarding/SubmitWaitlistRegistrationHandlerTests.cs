@@ -92,7 +92,7 @@ public class SubmitWaitlistRegistrationHandlerTests
 
         result.Type.Should().Be(ResultType.Created);
         capturedEntry.Should().NotBeNull();
-        capturedEntry!.Stanytsia.Should().Be("Kyiv");
+        capturedEntry.Stanytsia.Should().Be("Kyiv");
         capturedEntry.RegionOrCountry.Should().Be("Ukraine");
         capturedEntry.IsKurinLeaderCandidate.Should().BeTrue();
         capturedEntry.ClaimedKurinNameOrNumber.Should().Be("97");
@@ -201,7 +201,7 @@ public class SubmitWaitlistRegistrationHandlerTests
             "Kovalenko",
             "ihor.kovalenko@example.com",
             "+38 (099) 111-22-33",
-            new DateTime(1995, 5, 15),
+            new DateTime(1995, 5, 15, 0, 0, 0, DateTimeKind.Utc),
             stanytsia,
             regionOrCountry,
             isKurinLeaderCandidate,

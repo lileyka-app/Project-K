@@ -12,7 +12,7 @@ namespace ProjectK.API.Tests.KurinModule;
 /// Runs against a real relational schema, because the rule under test lives in a unique index
 /// that the in-memory provider does not enforce.
 /// </summary>
-public class MentorAssignmentPersistenceTests : IDisposable
+public sealed class MentorAssignmentPersistenceTests : IDisposable
 {
     private readonly SqliteConnection _connection;
     private readonly DbContextOptions<AppDbContext> _options;

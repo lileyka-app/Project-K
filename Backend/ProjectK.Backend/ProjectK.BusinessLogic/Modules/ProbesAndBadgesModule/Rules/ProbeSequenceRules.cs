@@ -17,6 +17,7 @@ namespace ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 /// </summary>
 internal static class ProbeSequenceRules
 {
+    /// <summary>The probes one person walks, in order: their edition's line, plus any place they already began in another.</summary>
     /// <param name="progress">The person's probes that have a progress row, by id.</param>
     /// <param name="groupEdition">The edition their гурток walks; null for the unnamed one.</param>
     public static IReadOnlyList<ProbeSummaryDto> Of(
@@ -24,9 +25,15 @@ internal static class ProbeSequenceRules
         IReadOnlyDictionary<string, ProbeProgressStatus> progress,
         string? groupEdition)
     {
-        var edition = BoundBy(catalog, progress) is { } held
-            ? held.Edition
-            : catalog.Any(probe => probe.Edition == groupEdition) ? groupEdition : null;
+        string? edition = null;
+        if (BoundBy(catalog, progress) is { } held)
+        {
+            edition = held.Edition;
+        }
+        else if (catalog.Any(probe => probe.Edition == groupEdition))
+        {
+            edition = groupEdition;
+        }
 
         var own = catalog.Where(probe => probe.Edition == edition).ToList();
         var places = own.Select(probe => probe.Order).ToHashSet();

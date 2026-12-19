@@ -1,4 +1,3 @@
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Models.IdentityModule;
 using ProjectK.Common.Models.KurinModule;

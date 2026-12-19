@@ -1,5 +1,4 @@
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Models.IdentityModule;
 
 namespace ProjectK.API.Tests.TestHelpers;

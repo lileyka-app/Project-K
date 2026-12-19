@@ -59,7 +59,7 @@ public class GetLeadershipByKeyHandlerTests
 
         Assert.Equal(ResultType.Success, result.Type);
         Assert.NotNull(result.Data);
-        Assert.Equal(entity.LeadershipKey, result.Data!.LeadershipKey);
+        Assert.Equal(entity.LeadershipKey, result.Data.LeadershipKey);
         Assert.Equal(entity.KurinKey, result.Data.EntityKey); // Kurin maps to KurinKey
         Assert.Equal(LeadershipType.Kurin, result.Data.Type);
     }
@@ -79,7 +79,7 @@ public class GetLeadershipByKeyHandlerTests
 
         Assert.Equal(ResultType.Success, result.Type);
         Assert.NotNull(result.Data);
-        Assert.Equal(entity.KurinKey, result.Data!.EntityKey); // KV treated like Kurin
+        Assert.Equal(entity.KurinKey, result.Data.EntityKey); // KV treated like Kurin
         Assert.Equal(LeadershipType.KV, result.Data.Type);
     }
 
@@ -98,7 +98,7 @@ public class GetLeadershipByKeyHandlerTests
 
         Assert.Equal(ResultType.Success, result.Type);
         Assert.NotNull(result.Data);
-        Assert.Equal(entity.GroupKey, result.Data!.EntityKey);
+        Assert.Equal(entity.GroupKey, result.Data.EntityKey);
         Assert.Equal(LeadershipType.Group, result.Data.Type);
     }
 

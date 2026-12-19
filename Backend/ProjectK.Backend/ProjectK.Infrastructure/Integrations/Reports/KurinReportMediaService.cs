@@ -6,7 +6,7 @@ using ProjectK.Common.Options.Shared;
 
 namespace ProjectK.Infrastructure.Integrations.Reports;
 
-public sealed class KurinReportMediaService : IKurinReportMediaService
+public sealed partial class KurinReportMediaService : IKurinReportMediaService
 {
     private const long MaxReportImageBytes = 5 * 1024 * 1024;
 
@@ -41,11 +41,7 @@ public sealed class KurinReportMediaService : IKurinReportMediaService
 
             if (properties.Value.ContentLength > MaxReportImageBytes)
             {
-                _logger.LogWarning(
-                    "Skipping report image {BlobName}: content length {ContentLength} exceeds {MaxReportImageBytes}",
-                    blobName,
-                    properties.Value.ContentLength,
-                    MaxReportImageBytes);
+                LogSkippingReportImage(_logger, blobName, properties.Value.ContentLength, MaxReportImageBytes);
                 return null;
             }
 
@@ -54,13 +50,22 @@ public sealed class KurinReportMediaService : IKurinReportMediaService
         }
         catch (RequestFailedException ex) when (ex.Status == 404)
         {
-            _logger.LogWarning("Skipping missing report image blob {BlobName}", blobName);
+            LogSkippingMissingReportImageBlob(_logger, blobName);
             return null;
         }
         catch (Exception ex) when (ex is RequestFailedException or InvalidOperationException)
         {
-            _logger.LogWarning(ex, "Failed to load report image blob {BlobName}", blobName);
+            LogFailedToLoadReportImageBlob(_logger, ex, blobName);
             return null;
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Skipping report image {BlobName}: content length {ContentLength} exceeds {MaxReportImageBytes}")]
+    private static partial void LogSkippingReportImage(ILogger logger, string blobName, long contentLength, long maxReportImageBytes);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Skipping missing report image blob {BlobName}")]
+    private static partial void LogSkippingMissingReportImageBlob(ILogger logger, string blobName);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Failed to load report image blob {BlobName}")]
+    private static partial void LogFailedToLoadReportImageBlob(ILogger logger, Exception exception, string blobName);
 }

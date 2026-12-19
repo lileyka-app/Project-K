@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using ProjectK.API.Controllers.DevModule;
 using ProjectK.API.Hosting;
-using ProjectK.API.Security;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -46,6 +45,6 @@ public class DevToolsGatingTests
         var authorize = action.GetCustomAttribute<AuthorizeAttribute>();
 
         Assert.NotNull(authorize);
-        Assert.Equal(AuthorizationPolicies.RequireAdmin, authorize!.Policy);
+        Assert.Equal(AuthorizationPolicies.RequireAdmin, authorize.Policy);
     }
 }

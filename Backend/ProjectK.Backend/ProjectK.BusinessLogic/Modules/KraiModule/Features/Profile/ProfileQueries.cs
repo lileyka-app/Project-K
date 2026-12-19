@@ -68,7 +68,7 @@ internal sealed class GetKurinCardFieldsQueryHandler(
         var kurin = await unitOfWork.Kurins.GetByKeyAsync(request.KurinKey, cancellationToken);
         var profile = kurin is null ? null : await profiles.GetForKraiAsync(kurin.KraiCode, cancellationToken);
         return kurin is null || profile is null
-            ? ServiceResult<IReadOnlyList<KurinCardFieldDto>>.Failure(ResultType.NotFound, KraiErrors.KurinNotFound, "Kurin not found.")
+            ? ServiceResult.NotFound(KraiErrors.KurinNotFound, "Kurin not found.")
             : new ServiceResult<IReadOnlyList<KurinCardFieldDto>>(ResultType.Success, profile.CardFields.ToCardFieldDtos(kurin.HiddenCardFields));
     }
 }
@@ -84,7 +84,7 @@ internal sealed class GetKurinProfileQueryHandler(
     {
         var profile = await profiles.GetForKurinAsync(request.KurinKey, cancellationToken);
         return profile is null
-            ? ServiceResult<KraiProfileDto>.Failure(ResultType.NotFound, KraiErrors.KurinNotFound, "Kurin not found.")
+            ? ServiceResult.NotFound(KraiErrors.KurinNotFound, "Kurin not found.")
             : new ServiceResult<KraiProfileDto>(ResultType.Success, profile);
     }
 }

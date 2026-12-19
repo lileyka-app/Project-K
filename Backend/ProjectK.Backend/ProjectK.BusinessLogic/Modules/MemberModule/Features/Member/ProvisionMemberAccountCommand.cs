@@ -14,7 +14,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// </summary>
 public sealed record ProvisionMemberAccountCommand(Guid MemberKey) : IRequest<ServiceResult<MemberAccountInvitationModel>>;
 
-internal sealed class ProvisionMemberAccountCommandHandler(
+internal sealed partial class ProvisionMemberAccountCommandHandler(
     IUnitOfWork unitOfWork,
     IIdentityModule accountProvisioning,
     IDomainEventPublisher events,
@@ -55,7 +55,7 @@ internal sealed class ProvisionMemberAccountCommandHandler(
 
         if (provisioned.Type != ResultType.Success || provisioned.Data is null)
         {
-            return ServiceResult<MemberAccountInvitationModel>.Failure(
+            return new ServiceResult.Failure(
                 provisioned.Type,
                 provisioned.ErrorCode ?? MemberErrors.UserNotCreated,
                 provisioned.ErrorMessage ?? "Failed to create user account for member.");
@@ -86,10 +86,13 @@ internal sealed class ProvisionMemberAccountCommandHandler(
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "An account was opened for a member, but the invitation letter could not be sent.");
+            LogAnAccountWasOpenedForA(logger, exception);
             return new MemberAccountInvitationModel(provisioned.Data.UserKey, Sent: false);
         }
 
         return new MemberAccountInvitationModel(provisioned.Data.UserKey, Sent: true);
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "An account was opened for a member, but the invitation letter could not be sent.")]
+    private static partial void LogAnAccountWasOpenedForA(ILogger logger, Exception exception);
 }

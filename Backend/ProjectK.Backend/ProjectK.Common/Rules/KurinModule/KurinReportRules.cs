@@ -37,7 +37,12 @@ public static class KurinReportRules
     /// catalogue has not been read.
     /// </summary>
     public static string Award(MemberAwardLevel? level, string? catalogId, Func<string, string?> catalogTitle)
-        => level is { } value ? AwardLevel(value) : (catalogId is null ? "-" : catalogTitle(catalogId) ?? catalogId);
+        => (level, catalogId) switch
+        {
+            ({ } value, _) => AwardLevel(value),
+            (null, null) => "-",
+            (null, { } id) => catalogTitle(id) ?? id
+        };
 
     public static string LeadershipType(LeadershipType value)
         => LeadershipTypeLabels.GetValueOrDefault(value, value.ToString());

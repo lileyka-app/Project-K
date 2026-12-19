@@ -5,8 +5,8 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Access;
 
 public sealed class CheckEntityAccessQuery : IRequest<ServiceResult<bool>>
 {
-    public string EntityType { get; set; }
-    public string EntityKey { get; set; }
+    public string EntityType { get; set; } = string.Empty;
+    public string EntityKey { get; set; } = string.Empty;
     public string? Action { get; set; }
 
     // Deprecated: ignored by handler. Kept only for compatibility.

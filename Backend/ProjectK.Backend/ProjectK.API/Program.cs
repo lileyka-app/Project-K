@@ -18,7 +18,7 @@ using Serilog.Enrichers.Sensitive;
 
 namespace ProjectK.API;
 
-public static class Program
+public static partial class Program
 {
     public static async Task Main(string[] args)
     {
@@ -88,7 +88,7 @@ public static class Program
                 ValidIssuer = builder.Configuration["Jwt:Issuer"],
                 ValidAudience = builder.Configuration["Jwt:Audience"],
                 IssuerSigningKey = new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
+                    Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"] ?? string.Empty)),
 
                 RoleClaimType = ClaimTypes.Role,
                 NameClaimType = JwtRegisteredClaimNames.Sub
@@ -315,8 +315,10 @@ public static class Program
 
         if (devAlerts.Enabled && (string.IsNullOrWhiteSpace(devAlerts.BotToken) || string.IsNullOrWhiteSpace(devAlerts.ChatId)))
         {
-            app.Logger.LogWarning(
-                "Telegram dev alerts are enabled but BotToken or ChatId is missing. Alerts will not be delivered.");
+            LogTelegramDevAlertsAreEnabledBut(app.Logger);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Telegram dev alerts are enabled but BotToken or ChatId is missing. Alerts will not be delivered.")]
+    private static partial void LogTelegramDevAlertsAreEnabledBut(Microsoft.Extensions.Logging.ILogger logger);
 }

@@ -1,5 +1,6 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Dtos.JournalModule;
 using ProjectK.Common.Enums.JournalModule;
@@ -17,6 +18,8 @@ public class MembershipJournalTests
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IGroupRepository> _groups = new();
+    private readonly Mock<ILeadershipRepository> _leaderships = new();
+    private readonly List<Office> _heldHere = [];
     private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
@@ -34,6 +37,14 @@ public class MembershipJournalTests
 
         _unitOfWork.SetupGet(u => u.Memberships).Returns(_memberships.Object);
         _unitOfWork.SetupGet(u => u.Groups).Returns(_groups.Object);
+        _unitOfWork.SetupGet(u => u.Leaderships).Returns(_leaderships.Object);
+        _unitOfWork.SetupGet(u => u.Kurins).Returns(Mock.Of<IKurinRepository>());
+        _leaderships.Setup(r => r.CloseForMemberInKurinAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid _, Guid _, DateOnly on, CancellationToken _) =>
+            {
+                _heldHere.ForEach(office => office.EndDate = on);
+                return _heldHere;
+            });
         _unitOfWork.SetupGet(u => u.MembershipTransfers).Returns(NoMembershipTransfers.Repository());
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
         _memberships.Setup(r => r.GetActiveAsync(_membership.MemberKey, _kurinKey, It.IsAny<CancellationToken>())).ReturnsAsync(_membership);
@@ -49,7 +60,7 @@ public class MembershipJournalTests
         new(_unitOfWork.Object, Mock.Of<IDomainEventPublisher>(), Mock.Of<IIdentityModule>(), _members.Object, _journal.Audit, _currentUser.Object);
 
     private LeaveKurinCommandHandler Leave() =>
-        new(_unitOfWork.Object, Mock.Of<IIdentityModule>(), _members.Object, new MembershipMoveService(_unitOfWork.Object, _journal.Audit, Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesModule>(), TimeProvider.System, Mock.Of<IMemberModule>()), _currentUser.Object);
+        new(_unitOfWork.Object, Mock.Of<IIdentityModule>(), _members.Object, new MembershipMoveService(_unitOfWork.Object, _journal.Audit, Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesModule>(), TimeProvider.System, Mock.Of<IMemberModule>(), Mock.Of<IBackendCacheService>()), _currentUser.Object);
 
     private void SignedInAsThem()
     {
@@ -74,6 +85,28 @@ public class MembershipJournalTests
         entry.Changes.Should().Equal(
             new JournalChangeDto("kind", "Youth", null),
             new JournalChangeDto("group", "Соколи", null));
+    }
+
+    /// <summary>
+    /// UX-35: a гуртковий who leaves stays гуртковий nowhere. The role ends with the membership and
+    /// the journal says so; coming back later brings no role with it.
+    /// </summary>
+    [Fact]
+    public async Task Leaving_EndsTheirRolesInThisKurin_AndRecordsEachOne()
+    {
+        var provid = new Leadership { LeadershipKey = Guid.NewGuid(), Type = LeadershipType.Group, GroupKey = _sokoly.GroupKey };
+        _heldHere.Add(new Office { MemberKey = _membership.MemberKey, LeadershipKey = provid.LeadershipKey, Leadership = provid, Role = OfficeRole.Hurtkoviy, StartDate = new DateOnly(2025, 9, 1) });
+
+        await Leave().Handle(new LeaveKurinCommand(_membership.MemberKey, _kurinKey), default);
+
+        _leaderships.Verify(r => r.CloseForMemberInKurinAsync(_membership.MemberKey, _kurinKey, DateOnly.FromDateTime(_membership.LeftAtUtc!.Value), It.IsAny<CancellationToken>()), Times.Once);
+        _heldHere.Should().OnlyContain(office => office.EndDate != null);
+        var ended = _journal.Entries.Should().ContainSingle(entry => entry.Area == JournalArea.Office).Subject;
+        ended.Action.Should().Be(JournalActionRules.Office.Ended);
+        ended.KurinKey.Should().Be(_kurinKey);
+        ended.SubjectKey.Should().Be(provid.LeadershipKey);
+        ended.SubjectMemberKey.Should().Be(_membership.MemberKey);
+        ended.Changes.Should().Equal(new JournalChangeDto("holder", "Олесь Юнак", null));
     }
 
     [Fact]

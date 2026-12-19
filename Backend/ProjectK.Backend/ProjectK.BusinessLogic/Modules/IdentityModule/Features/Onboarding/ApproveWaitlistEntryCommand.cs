@@ -15,13 +15,14 @@ using ProjectK.Common.Options.KurinModule;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
+/// <summary>Approves one waitlist entry.</summary>
 /// <param name="KraiCode">
 /// The край the admin settled on, overriding the applicant's pick. Without it the entry's own край
 /// stands, and without that the instance's default.
 /// </param>
 public sealed record ApproveWaitlistEntryCommand(Guid WaitlistEntryKey, string? KraiCode = null) : IRequest<ServiceResult<WaitlistApprovalDto>>;
 
-internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<ApproveWaitlistEntryCommand, ServiceResult<WaitlistApprovalDto>>
+internal sealed partial class ApproveWaitlistEntryCommandHandler : IRequestHandler<ApproveWaitlistEntryCommand, ServiceResult<WaitlistApprovalDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAccountProvisioningService _accountProvisioning;
@@ -118,7 +119,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
 
         if (provisioned.Type != ResultType.Success || provisioned.Data is null)
         {
-            return ServiceResult<WaitlistApprovalDto>.Failure(
+            return new ServiceResult.Failure(
                 provisioned.Type,
                 provisioned.ErrorCode ?? IdentityErrors.UserNotCreated,
                 provisioned.ErrorMessage ?? "Failed to create user.");
@@ -162,7 +163,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            _logger.LogError(exception, "Waitlist entry {WaitlistEntryKey} was approved, but the invitation letter could not be sent.", entry.WaitlistEntryKey);
+            LogWaitlistEntryWasApprovedButThe(_logger, exception, entry.WaitlistEntryKey);
             return new WaitlistApprovalDto(provisioned.Data.InvitationKey, InvitationSent: false);
         }
 
@@ -172,4 +173,7 @@ internal sealed class ApproveWaitlistEntryCommandHandler : IRequestHandler<Appro
 
         return new WaitlistApprovalDto(provisioned.Data.InvitationKey, InvitationSent: true);
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Waitlist entry {WaitlistEntryKey} was approved, but the invitation letter could not be sent.")]
+    private static partial void LogWaitlistEntryWasApprovedButThe(ILogger logger, Exception exception, Guid waitlistEntryKey);
 }

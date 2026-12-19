@@ -92,6 +92,9 @@ public static class KurinRoleRules
             kept[role.ToString()] = name;
         }
 
-        return kept.Count == 0 ? null : JsonSerializer.Serialize(kept, new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        return kept.Count == 0 ? null : JsonSerializer.Serialize(kept, NamesJson);
     }
+
+    private static readonly JsonSerializerOptions NamesJson =
+        new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 }

@@ -72,13 +72,20 @@ public class SeniorAwardHandlerTests
         _access.Setup(a => a.CheckCapabilityAsync(capability, It.IsAny<ResourceType>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Deny("Refused by the test."));
 
-    private UpsertMemberAwardCommandHandler Upsert() => new(
-_currentUser.Object, _events.Object, UnitOfWorks.WithScopes(_scope.Object, _kurinData), IdentityDoor.Over(_access.Object, scopes: ScopeFacts.Reader(_scope.Object)),
-        (_journal = new JournalRecorder(_currentUser.Object)).Audit, _honours.Object, TimeProvider.System);
+    private UpsertMemberAwardCommandHandler Upsert()
+    {
+        _journal = new JournalRecorder(_currentUser.Object);
+        return new(
+            _currentUser.Object, _events.Object, UnitOfWorks.WithScopes(_scope.Object, _kurinData),
+            IdentityDoor.Over(_access.Object, scopes: ScopeFacts.Reader(_scope.Object)),
+            _journal.Audit, _honours.Object, TimeProvider.System);
+    }
 
-    private DeleteMemberAwardCommandHandler Delete() => new(
-_currentUser.Object, _directory.Object, _access.Object,
-        (_journal = new JournalRecorder(_currentUser.Object)).Audit, _honours.Object, _kurinData.Object);
+    private DeleteMemberAwardCommandHandler Delete()
+    {
+        _journal = new JournalRecorder(_currentUser.Object);
+        return new(_currentUser.Object, _directory.Object, _access.Object, _journal.Audit, _honours.Object, _kurinData.Object);
+    }
 
     private Task<Common.Models.Shared.ServiceResult<MemberAwardDto>> Record(string? catalogId, MemberAwardLevel? level = null) =>
         Upsert().Handle(new UpsertMemberAwardCommand
@@ -86,7 +93,7 @@ _currentUser.Object, _directory.Object, _access.Object,
             MemberKey = _member.MemberKey,
             CatalogId = catalogId,
             Level = level,
-            DateAcquired = new DateTime(2018, 4, 23)
+            DateAcquired = new DateTime(2018, 4, 23, 0, 0, 0, DateTimeKind.Utc)
         }, CancellationToken.None);
 
     [Fact]
@@ -241,7 +248,7 @@ _currentUser.Object, _directory.Object, _access.Object,
             MemberKey = _member.MemberKey,
             MemberAwardKey = _stored.Single().MemberAwardKey,
             CatalogId = "orden-sv-yuriia-sribla",
-            DateAcquired = new DateTime(2018, 4, 23)
+            DateAcquired = new DateTime(2018, 4, 23, 0, 0, 0, DateTimeKind.Utc)
         }, CancellationToken.None);
 
         _journal.Entries.Single().Changes.Should().Equal(
@@ -262,11 +269,11 @@ _currentUser.Object, _directory.Object, _access.Object,
             MemberKey = _member.MemberKey,
             MemberAwardKey = award.MemberAwardKey,
             CatalogId = "orden-sv-yuriia-bronza",
-            DateAcquired = new DateTime(2019, 1, 1)
+            DateAcquired = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Utc)
         }, CancellationToken.None);
 
         change.Type.Should().Be(ResultType.Forbidden);
-        award.DateAcquired.Should().Be(new DateTime(2018, 4, 23));
+        award.DateAcquired.Should().Be(new DateTime(2018, 4, 23, 0, 0, 0, DateTimeKind.Utc));
     }
 
     [Fact]
@@ -288,8 +295,8 @@ _currentUser.Object, _directory.Object, _access.Object,
     public void AnAward_IsEitherALevelOrACatalogueOne()
     {
         var validator = new UpsertMemberAwardCommandValidator(TimeProvider.System);
-        UpsertMemberAwardCommand Command(MemberAwardLevel? level, string? catalogId) =>
-            new() { MemberKey = Guid.NewGuid(), Level = level, CatalogId = catalogId, DateAcquired = new DateTime(2020, 1, 1) };
+        static UpsertMemberAwardCommand Command(MemberAwardLevel? level, string? catalogId) =>
+            new() { MemberKey = Guid.NewGuid(), Level = level, CatalogId = catalogId, DateAcquired = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc) };
 
         validator.Validate(Command(MemberAwardLevel.First, null)).IsValid.Should().BeTrue();
         validator.Validate(Command(null, "orden-sv-yuriia-bronza")).IsValid.Should().BeTrue();

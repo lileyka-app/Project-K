@@ -4,7 +4,7 @@ using ProjectK.Common.Models.ProbesAndBadgesModule;
 namespace ProjectK.Common.Contracts.DuesModule;
 
 /// <summary>
-// The dues module's door: what it tells others about who has paid, and what money waits on the провід. The whole of the way in: nobody
+/// The dues module's door: what it tells others about who has paid, and what money waits on the провід. The whole of the way in: nobody
 /// outside reads a box or a balance, and a quarter counts as paid only by the ledger's own rules.
 /// </summary>
 public interface IDuesModule

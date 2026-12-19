@@ -20,7 +20,6 @@ public class DeleteAgendaItemHandlerTests
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<IAgendaItemRepository> _agendaRepo = new();
-    private readonly Mock<IMemberRepository> _memberRepo = new();
     private readonly DeleteAgendaItemCommandHandler _handler;
     private readonly JournalRecorder _journal;
 

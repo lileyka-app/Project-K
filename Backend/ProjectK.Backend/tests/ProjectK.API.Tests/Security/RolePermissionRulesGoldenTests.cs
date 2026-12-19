@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
@@ -151,7 +152,7 @@ public class RolePermissionRulesGoldenTests
         var report = new StringBuilder();
         foreach (var stale in staleChanges)
         {
-            report.AppendLine($"Intended change no longer differs from the fixture: {stale}");
+            report.AppendLine(CultureInfo.InvariantCulture, $"Intended change no longer differs from the fixture: {stale}");
         }
 
         foreach (var role in expected.Keys.Union(actual.Keys).Order(StringComparer.Ordinal))
@@ -166,8 +167,8 @@ public class RolePermissionRulesGoldenTests
             }
 
             report.AppendLine(role);
-            missing.ForEach(permission => report.AppendLine($"  - {permission}"));
-            extra.ForEach(permission => report.AppendLine($"  + {permission}"));
+            missing.ForEach(permission => report.AppendLine(CultureInfo.InvariantCulture, $"  - {permission}"));
+            extra.ForEach(permission => report.AppendLine(CultureInfo.InvariantCulture, $"  + {permission}"));
         }
 
         Assert.True(

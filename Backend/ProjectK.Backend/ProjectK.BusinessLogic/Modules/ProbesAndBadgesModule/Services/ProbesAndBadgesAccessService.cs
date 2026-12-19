@@ -31,13 +31,13 @@ internal interface IProbesAndBadgesAccessService
 }
 
 internal sealed class ProbesAndBadgesAccessService(
-    IMemberProbeSequenceService line,
+    IMemberProbeSequenceService memberProbeSequenceService,
     IMemberModule members,
     ICurrentUserContext currentUser,
     IIdentityModule access)
     : IProbesAndBadgesAccessService
 {
-    private readonly IMemberProbeSequenceService _line = line;
+    private readonly IMemberProbeSequenceService _line = memberProbeSequenceService;
 
     public async Task<bool> IsProjectProbeAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default)
     {

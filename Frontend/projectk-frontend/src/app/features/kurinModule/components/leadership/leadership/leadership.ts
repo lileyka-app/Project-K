@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { LeadershipDto, LeadershipHistoryDto } from '../../../models/requests/leadership/leadership.dto';
 import { MemberLookupDto } from '../../../models/requests/member/member-lookup.dto';
@@ -58,7 +58,7 @@ type LeadershipType = 'kurin' | 'group';
     IconFieldModule,
     InputIconModule
 ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './leadership.html',
 })
 export class LeadershipComponent implements OnInit {
@@ -69,15 +69,15 @@ export class LeadershipComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
 
   leadershipForm: FormGroup;
-  leadershipKey: string | null = null;
-  leadershipType: LeadershipType | null = null;
-  entityKey: string | null = null;
-  isLoading = false;
+  readonly leadershipKey = signal<string | null>(null);
+  readonly leadershipType = signal<LeadershipType | null>(null);
+  readonly entityKey = signal<string | null>(null);
+  readonly isLoading = signal(false);
   
-  allMembers: MemberLookupDto[] = [];
+  readonly allMembers = signal<MemberLookupDto[]>([]);
   
-  showArchived = false;
-  searchTerm = '';
+  readonly showArchived = signal(false);
+  readonly searchTerm = signal('');
 
   constructor() {
     this.leadershipForm = this.fb.group({
@@ -86,19 +86,21 @@ export class LeadershipComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.route.paramMap.subscribe(params => {
-      this.leadershipKey = params.get('leadershipKey');
+      this.leadershipKey.set(params.get('leadershipKey'));
       const rawType = params.get('type');
-      this.leadershipType = rawType ? rawType.toLowerCase() as LeadershipType : null;
-      this.entityKey = params.get('entityKey');
+      this.leadershipType.set(rawType ? rawType.toLowerCase() as LeadershipType : null);
+      this.entityKey.set(params.get('entityKey'));
 
-      if (this.leadershipKey) {
-        this.loadData(this.leadershipKey);
-      } else if (this.leadershipType && this.entityKey) {
+      const leadershipKey = this.leadershipKey();
+      const leadershipType = this.leadershipType();
+      if (leadershipKey) {
+        this.loadData(leadershipKey);
+      } else if (leadershipType && this.entityKey()) {
         this.loadAllMembers(); 
-        this.buildFormRowsFromDefaults(this.leadershipType);
-        this.isLoading = false;
+        this.buildFormRowsFromDefaults(leadershipType);
+        this.isLoading.set(false);
       }
     });
   }
@@ -106,24 +108,25 @@ export class LeadershipComponent implements OnInit {
   loadData(key: string): void {
     this.leadershipService.getLeadershipByKey(key).subscribe({
       next: (leadership) => {
-        this.leadershipType = leadership.type!.toLowerCase() as LeadershipType;
-        this.entityKey = leadership.entityKey!;
+        this.leadershipType.set(leadership.type!.toLowerCase() as LeadershipType);
+        this.entityKey.set(leadership.entityKey!);
         this.loadAllMembers(); 
         this.patchForm(leadership);
-        this.isLoading = false;
+        this.isLoading.set(false);
       },
       error: (err) => console.error(err)
     });
   }
 
   loadAllMembers(): void {
-    if (!this.leadershipType) return;
+    const leadershipType = this.leadershipType();
+    if (!leadershipType) return;
     let groupKey: string | undefined = undefined;
     let kurinKey: string | undefined = undefined;
-    const type = this.leadershipType.toLowerCase();
+    const type = leadershipType.toLowerCase();
 
-    if (type === 'group') groupKey = this.entityKey ?? undefined;
-    else if (type === 'kurin') kurinKey = this.entityKey ?? undefined;
+    if (type === 'group') groupKey = this.entityKey() ?? undefined;
+    else if (type === 'kurin') kurinKey = this.entityKey() ?? undefined;
 
     this.memberService.getAll(groupKey, kurinKey).pipe(
       map((fullMembers: MemberDto[]) => 
@@ -135,7 +138,7 @@ export class LeadershipComponent implements OnInit {
         }))
       )
     ).subscribe({
-      next: (lookupMembers) => this.allMembers = lookupMembers,
+      next: (lookupMembers) => this.allMembers.set(lookupMembers),
       error: (err) => console.error(err)
     });
   }
@@ -143,7 +146,7 @@ export class LeadershipComponent implements OnInit {
   patchForm(data: LeadershipDto): void {
     this.leadershipHistories.clear();
 
-    const typeKey = this.leadershipType?.toLowerCase() || '';
+    const typeKey = this.leadershipType()?.toLowerCase() || '';
     const rolesForType = LEADERSHIP_ROLE_MAP[typeKey] || [];
     const rolesFromData = new Map<LeadershipRole, LeadershipHistoryDto[]>();
 
@@ -190,7 +193,7 @@ export class LeadershipComponent implements OnInit {
       startDate: [data?.startDate ? new Date(data.startDate) : null],
       endDate: [data?.endDate ? new Date(data.endDate) : null],
       leadershipHistoryKey: [data?.leadershipHistoryKey || null],
-      leadershipKey: [data?.leadershipKey || this.leadershipKey || null]
+      leadershipKey: [data?.leadershipKey || this.leadershipKey() || null]
     });
   }
 
@@ -199,12 +202,12 @@ export class LeadershipComponent implements OnInit {
     const val = control.getRawValue();
     const isArchived = !!val.endDate;
 
-    if (!this.showArchived && isArchived) {
+    if (!this.showArchived() && isArchived) {
         return false;
     }
 
-    if (this.searchTerm) {
-        const term = this.searchTerm.toLowerCase();
+    if (this.searchTerm()) {
+        const term = this.searchTerm().toLowerCase();
         const roleName = leadershipRoleDisplayName(val.role, undefined, !!val.member?.isPlastunka).toLowerCase();
         const memberName = val.member 
             ? `${val.member.lastName} ${val.member.firstName}`.toLowerCase() 
@@ -238,7 +241,7 @@ export class LeadershipComponent implements OnInit {
    * закрити їхні ролі.
    */
   get canSave(): boolean {
-    return !!this.leadershipKey
+    return !!this.leadershipKey()
       || this.leadershipHistories.getRawValue().some((h: LeadershipHistoryDto) => h.member && !h.endDate);
   }
 
@@ -247,13 +250,13 @@ export class LeadershipComponent implements OnInit {
       this.leadershipForm.markAllAsTouched();
       return;
     }
-    this.isLoading = true;
+    this.isLoading.set(true);
     const formOutput = this.leadershipForm.getRawValue();
 
     const payload: LeadershipDto = {
-      leadershipKey: this.leadershipKey,
-      type: (this.leadershipType![0].toUpperCase() + this.leadershipType?.slice(1)) as 'kurin' | 'group',
-      entityKey: this.entityKey!,
+      leadershipKey: this.leadershipKey(),
+      type: (this.leadershipType()![0].toUpperCase() + this.leadershipType()?.slice(1)) as 'kurin' | 'group',
+      entityKey: this.entityKey()!,
       startDate: toDateOnlyString(new Date())!,
       endDate: null,
       
@@ -273,21 +276,22 @@ export class LeadershipComponent implements OnInit {
         }))
     };
 
-    const saveOperation = this.leadershipKey 
-      ? this.leadershipService.update(this.leadershipKey, payload)
+    const leadershipKey = this.leadershipKey();
+    const saveOperation = leadershipKey
+      ? this.leadershipService.update(leadershipKey, payload)
       : this.leadershipService.create(payload);
 
     saveOperation.subscribe({
       next: (response) => {
-        this.isLoading = false;
+        this.isLoading.set(false);
         this.patchForm(response);
-        const type = this.leadershipType?.toLowerCase();
+        const type = this.leadershipType()?.toLowerCase();
         if (type == 'kurin') this.router.navigate(['/kurin']);
-        else if (type == 'group') this.router.navigate(['/group', this.entityKey]);
+        else if (type == 'group') this.router.navigate(['/group', this.entityKey()]);
       },
       error: (err) => {
         console.error(err);
-        this.isLoading = false;
+        this.isLoading.set(false);
       }
     });
   }

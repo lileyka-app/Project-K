@@ -5,28 +5,28 @@
     </div>
   </header>
 
-  @if (feedbackMessage) {
-    <p-message [severity]="feedbackSeverity" styleClass="skills-review__message">{{ feedbackMessage }}</p-message>
+  @if (feedbackMessage(); as feedbackMessage) {
+    <p-message [severity]="feedbackSeverity()" styleClass="skills-review__message">{{ feedbackMessage }}</p-message>
   }
 
-  @if (roleRestricted) {
+  @if (roleRestricted()) {
     <p-message severity="warn" styleClass="skills-review__message">Роль користувача не має доступу до модерації вмілостей.</p-message>
-  } @else if (loadFailed) {
+  } @else if (loadFailed()) {
     <p-message severity="error" styleClass="skills-review__message">Не вдалося завантажити чергу модерації. Спробуй оновити сторінку.</p-message>
   } @else {
     <section class="kurin-tile">
-      <p-table [value]="reviewItems" styleClass="project-table">
+      <p-table [value]="reviewItems()" styleClass="project-table">
         <ng-template #caption>
           <div class="lil-tile-head">
             <div>
               <h2>Черга</h2>
-              <p>{{ isLoading ? 'завантажується…' : queueCountLabel }}</p>
+              <p>{{ isLoading() ? 'завантажується…' : queueCountLabel }}</p>
             </div>
             <p-button
               icon="pi pi-refresh"
               severity="secondary"
               [text]="true"
-              [loading]="isLoading"
+              [loading]="isLoading()"
               ariaLabel="Оновити чергу"
               pTooltip="Оновити"
               tooltipPosition="left"
@@ -97,7 +97,7 @@
         </ng-template>
 
         <ng-template #emptymessage>
-          @if (isLoading) {
+          @if (isLoading()) {
             <tr class="skills-review-row skills-review-row--skeleton">
               <td colspan="5" class="lil-empty-cell">
                 <div class="skills-review__skeleton">
@@ -131,10 +131,10 @@
     [style]="{ width: 'min(92vw, 32rem)' }"
     (onHide)="cancelReviewDialog()"
   >
-    @if (pendingReviewItem; as item) {
+    @if (pendingReviewItem(); as item) {
       <div class="skills-review-dialog">
         <p class="skills-review-dialog__text">
-          @if (pendingReviewIsApproved) {
+          @if (pendingReviewIsApproved()) {
             Підтвердити вмілість «{{ item.badgeTitle }}» для {{ item.memberDisplayName }}?
           } @else {
             Відхилити вмілість «{{ item.badgeTitle }}» для {{ item.memberDisplayName }}?
@@ -161,7 +161,7 @@
             (onClick)="cancelReviewDialog()"
            />
           <p-button [label]="getReviewDialogActionLabel()"
-            [severity]="pendingReviewIsApproved ? 'primary' : 'danger'"
+            [severity]="pendingReviewIsApproved() ? 'primary' : 'danger'"
             (onClick)="confirmReviewDialog()"
            />
         </div>
@@ -169,5 +169,5 @@
     }
   </p-dialog>
 
-  <app-badge-details-dialog [(visible)]="isBadgeDetailsVisible" [badgeId]="badgeDetailsId" />
+  <app-badge-details-dialog [(visible)]="isBadgeDetailsVisible" [badgeId]="badgeDetailsId()" />
 </section>

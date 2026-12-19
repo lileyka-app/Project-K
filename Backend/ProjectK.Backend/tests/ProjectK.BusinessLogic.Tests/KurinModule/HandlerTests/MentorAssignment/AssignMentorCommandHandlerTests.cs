@@ -15,7 +15,6 @@ public class AssignMentorCommandHandlerTests
     private readonly Mock<IUnitOfWork> _uowMock = new();
     private readonly Mock<IMemberModule> _memberDirectory = new();
     private readonly Mock<IGroupRepository> _groupRepoMock = new();
-    private readonly Mock<IMemberRepository> _memberRepoMock = new();
     private readonly Mock<IMentorAssignmentRepository> _mentorAssignmentRepoMock = new();
     private readonly Mock<IMembershipRepository> _membershipRepoMock = new();
     private readonly Mock<IBackendCacheService> _cacheMock = new();

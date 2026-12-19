@@ -116,8 +116,8 @@ public sealed class LoadTestLoginRequest
 
 public class LoginUserRequest
 {
-    public string Email { get; set; }
-    public string Password { get; set; }
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
 }
 
 /// <summary>Body of <c>POST api/dev/return</c>: the ticket an impersonation handed out.</summary>

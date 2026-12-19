@@ -61,13 +61,13 @@ internal sealed class SetKurinDuesRateCommandValidator : AbstractValidator<SetKu
 
 internal sealed class SetKurinDuesRateCommandHandler(
     ICurrentUserContext currentUser,
-    IKraiModule krai,
+    IKraiModule kraiModule,
     IDuesKurinService shape,
     IUnitOfWork unitOfWork,
     IDuesChargeService accrual)
     : IRequestHandler<SetKurinDuesRateCommand, ServiceResult<Unit>>
 {
-    private readonly IKraiModule _krai = krai;
+    private readonly IKraiModule _krai = kraiModule;
 
     public async Task<ServiceResult<Unit>> Handle(SetKurinDuesRateCommand request, CancellationToken cancellationToken)
     {

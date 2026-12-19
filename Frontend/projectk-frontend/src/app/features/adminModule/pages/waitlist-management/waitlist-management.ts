@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 
 import { KraiOption, OnboardingService, WaitlistEntry } from '../../../authModule/services/onboarding-service/onboarding.service';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -91,14 +91,14 @@ const BRANCH_STATUS: Record<KurinBranchRequestDto['status'], { label: string; se
 
     <p-dialog [(visible)]="rejectionDialogVisible" header="Відхилити заявку" [modal]="true" [style]="{ width: 'min(92vw, 450px)' }">
         <div class="flex flex-col gap-4">
-            <p>Відхилити заявку <strong>{{ selectedEntry?.firstName }} {{ selectedEntry?.lastName }}</strong>?</p>
+            <p>Відхилити заявку <strong>{{ selectedEntry()?.firstName }} {{ selectedEntry()?.lastName }}</strong>?</p>
             <div class="flex flex-col gap-2">
                 <label for="note">Причина відмови (не обовʼязково)</label>
                 <textarea id="note" pTextarea [(ngModel)]="rejectionNote" rows="3" class="w-full"></textarea>
             </div>
         </div>
         <ng-template pTemplate="footer">
-            <p-button label="Скасувати" icon="pi pi-times" text (onClick)="rejectionDialogVisible = false" />
+            <p-button label="Скасувати" icon="pi pi-times" text (onClick)="rejectionDialogVisible.set(false)" />
             <p-button label="Відхилити" icon="pi pi-check" severity="danger" (onClick)="confirmReject()" />
         </ng-template>
     </p-dialog>
@@ -106,15 +106,15 @@ const BRANCH_STATUS: Record<KurinBranchRequestDto['status'], { label: string; se
     <p-dialog [(visible)]="approvalDialogVisible" header="Схвалити заявку" [modal]="true" [style]="{ width: 'min(92vw, 450px)' }">
         <div class="flex flex-col gap-4">
             <p class="m-0">
-                Схвалити заявку <strong>{{ approvalEntry?.firstName }} {{ approvalEntry?.lastName }}</strong>?
-                На {{ approvalEntry?.email }} піде лист із запрошенням.
+                Схвалити заявку <strong>{{ approvalEntry()?.firstName }} {{ approvalEntry()?.lastName }}</strong>?
+                На {{ approvalEntry()?.email }} піде лист із запрошенням.
             </p>
-            @if (approvalEntry?.isKurinLeaderCandidate && krais.length) {
+            @if (approvalEntry()?.isKurinLeaderCandidate && krais().length) {
                 <div class="flex flex-col gap-2">
                     <label for="approval-krai">Край куреня</label>
                     <p-select
                         inputId="approval-krai"
-                        [options]="krais"
+                        [options]="krais()"
                         optionLabel="name"
                         optionValue="code"
                         [(ngModel)]="approvalKrai"
@@ -124,16 +124,16 @@ const BRANCH_STATUS: Record<KurinBranchRequestDto['status'], { label: string; se
                         styleClass="w-full" />
                     <small class="text-muted-color">
                         Курінь відкриється в цьому краї, і його число має бути вільним саме тут.
-                        @if (!approvalEntry.kraiCode && approvalEntry.regionOrCountry) {
-                            Заявник написав: «{{ approvalEntry.regionOrCountry }}».
+                        @if (!approvalEntry()?.kraiCode && approvalEntry()?.regionOrCountry) {
+                            Заявник написав: «{{ approvalEntry()?.regionOrCountry }}».
                         }
                     </small>
                 </div>
             }
         </div>
         <ng-template pTemplate="footer">
-            <p-button label="Скасувати" icon="pi pi-times" text (onClick)="approvalDialogVisible = false" />
-            <p-button label="Схвалити" icon="pi pi-check" [loading]="approving" (onClick)="confirmApproval()" />
+            <p-button label="Скасувати" icon="pi pi-times" text (onClick)="approvalDialogVisible.set(false)" />
+            <p-button label="Схвалити" icon="pi pi-check" [loading]="approving()" (onClick)="confirmApproval()" />
         </ng-template>
     </p-dialog>
 
@@ -149,8 +149,8 @@ const BRANCH_STATUS: Record<KurinBranchRequestDto['status'], { label: string; se
       <div class="lil-tile-head inbox__head">
         <h2 id="inbox-title" class="sr-only">Усі заявки й запити</h2>
         <p-selectButton
-          [options]="stateOptions"
-          [ngModel]="stateFilter"
+          [options]="stateOptions()"
+          [ngModel]="stateFilter()"
           (ngModelChange)="setState($event)"
           optionLabel="label"
           optionValue="value"
@@ -158,7 +158,7 @@ const BRANCH_STATUS: Record<KurinBranchRequestDto['status'], { label: string; se
           ariaLabel="Які заявки показати" />
         <p-select
           [options]="kindOptions"
-          [ngModel]="kindFilter"
+          [ngModel]="kindFilter()"
           (ngModelChange)="setKind($event)"
           optionLabel="label"
           optionValue="value"
@@ -166,11 +166,11 @@ const BRANCH_STATUS: Record<KurinBranchRequestDto['status'], { label: string; se
           styleClass="inbox__kind" />
       </div>
 
-      @if (loading) {
+      @if (loading()) {
         <p-progressBar mode="indeterminate" [style]="{ height: '4px' }" />
-      } @else if (visibleItems.length) {
+      } @else if (visibleItems().length) {
         <ul class="inbox">
-          @for (item of visibleItems; track item.kind + item.key) {
+          @for (item of visibleItems(); track item.kind + item.key) {
             <li class="inbox__item">
               <div class="inbox__body">
                 <div class="inbox__top">
@@ -198,9 +198,9 @@ const BRANCH_STATUS: Record<KurinBranchRequestDto['status'], { label: string; se
               <div class="inbox__actions">
                 @if (item.request; as request) {
                   @if (item.waiting) {
-                    <p-button icon="pi pi-check" severity="success" rounded text [loading]="decidingKey === request.kurinBranchRequestKey"
+                    <p-button icon="pi pi-check" severity="success" rounded text [loading]="decidingKey() === request.kurinBranchRequestKey"
                               (onClick)="decideBranchRequest(request, true)" pTooltip="Схвалити: курінь отримає ці улади й числа" ariaLabel="Схвалити запит" />
-                    <p-button icon="pi pi-times" severity="danger" rounded text [disabled]="decidingKey !== null"
+                    <p-button icon="pi pi-times" severity="danger" rounded text [disabled]="decidingKey() !== null"
                               (onClick)="decideBranchRequest(request, false)" pTooltip="Відхилити" ariaLabel="Відхилити запит" />
                   }
                 } @else if (item.entry; as entry) {
@@ -222,13 +222,13 @@ const BRANCH_STATUS: Record<KurinBranchRequestDto['status'], { label: string; se
       } @else {
         <app-empty-state
           art="list"
-          [title]="stateFilter === 'waiting' ? 'Нічого не чекає' : 'Заявок немає'"
-          [body]="stateFilter === 'waiting' ? 'Нові заявки й запити куренів зʼявляться тут.' : 'Тут будуть заявки на приєднання й запити куренів.'" />
+          [title]="stateFilter() === 'waiting' ? 'Нічого не чекає' : 'Заявок немає'"
+          [body]="stateFilter() === 'waiting' ? 'Нові заявки й запити куренів зʼявляться тут.' : 'Тут будуть заявки на приєднання й запити куренів.'" />
       }
     </section>
     </section>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .inbox__head {
       flex-wrap: wrap;
@@ -293,27 +293,27 @@ const BRANCH_STATUS: Record<KurinBranchRequestDto['status'], { label: string; se
   `]
 })
 export class WaitlistManagementComponent implements OnInit {
-  entries: WaitlistEntry[] = [];
-  branchRequests: KurinBranchRequestDto[] = [];
+  readonly entries = signal<WaitlistEntry[]>([]);
+  readonly branchRequests = signal<KurinBranchRequestDto[]>([]);
   /** Every application and every kurin's request, newest first. */
-  items: InboxItem[] = [];
-  loading = true;
+  readonly items = signal<InboxItem[]>([]);
+  readonly loading = signal(true);
 
   /** What waits for a decision by default: that is what the page is opened for. */
-  stateFilter: InboxState = 'waiting';
-  kindFilter: InboxKind | 'all' = 'all';
-  stateOptions: { label: string; value: InboxState }[] = [];
+  readonly stateFilter = signal<InboxState>('waiting');
+  readonly kindFilter = signal<InboxKind | 'all'>('all');
+  readonly stateOptions = signal<{ label: string; value: InboxState }[]>([]);
   readonly kindOptions: { label: string; value: InboxKind | 'all' }[] = [
     { label: 'Усі види', value: 'all' },
     { label: KIND_LABEL.join, value: 'join' },
     { label: KIND_LABEL.branch, value: 'branch' },
     { label: KIND_LABEL.direct, value: 'direct' }
   ];
-  visibleItems: InboxItem[] = [];
+  readonly visibleItems = signal<InboxItem[]>([]);
 
-  rejectionDialogVisible = false;
-  rejectionNote = '';
-  selectedEntry: WaitlistEntry | null = null;
+  readonly rejectionDialogVisible = signal(false);
+  readonly rejectionNote = signal('');
+  readonly selectedEntry = signal<WaitlistEntry | null>(null);
 
   private readonly onboardingService = inject(OnboardingService);
   private readonly messageService = inject(MessageService);
@@ -321,16 +321,16 @@ export class WaitlistManagementComponent implements OnInit {
   private readonly waitlistAttention = inject(WaitlistAttentionService);
   private readonly branchRequestService = inject(KurinBranchRequestService);
 
-  decidingKey: string | null = null;
+  readonly decidingKey = signal<string | null>(null);
 
-  krais: KraiOption[] = [];
-  approvalDialogVisible = false;
-  approvalEntry: WaitlistEntry | null = null;
-  approvalKrai: string | null = null;
-  approving = false;
+  readonly krais = signal<KraiOption[]>([]);
+  readonly approvalDialogVisible = signal(false);
+  readonly approvalEntry = signal<WaitlistEntry | null>(null);
+  readonly approvalKrai = signal<string | null>(null);
+  readonly approving = signal(false);
 
-  private entriesLoaded = false;
-  private requestsLoaded = false;
+  private readonly entriesLoaded = signal(false);
+  private readonly requestsLoaded = signal(false);
 
   ngOnInit() {
     this.rebuild();
@@ -338,7 +338,7 @@ export class WaitlistManagementComponent implements OnInit {
     this.loadBranchRequests();
     this.onboardingService.getKrais().subscribe({
       next: krais => {
-        this.krais = krais;
+        this.krais.set(krais);
         this.rebuild();
       },
       // Without the list the rows show what the applicant wrote, and approval keeps their край.
@@ -347,12 +347,12 @@ export class WaitlistManagementComponent implements OnInit {
   }
 
   setState(state: InboxState): void {
-    this.stateFilter = state;
+    this.stateFilter.set(state);
     this.applyFilters();
   }
 
   setKind(kind: InboxKind | 'all'): void {
-    this.kindFilter = kind ?? 'all';
+    this.kindFilter.set(kind ?? 'all');
     this.applyFilters();
   }
 
@@ -361,7 +361,7 @@ export class WaitlistManagementComponent implements OnInit {
   }
 
   kraiName(entry: WaitlistEntry): string {
-    return this.krais.find(krai => krai.code === entry.kraiCode)?.name
+    return this.krais().find(krai => krai.code === entry.kraiCode)?.name
       ?? entry.kraiCode
       ?? entry.regionOrCountry
       ?? '-';
@@ -370,14 +370,14 @@ export class WaitlistManagementComponent implements OnInit {
   loadEntries() {
     this.onboardingService.getWaitlistEntries().subscribe({
       next: (data) => {
-        this.entries = data;
-        this.entriesLoaded = true;
+        this.entries.set(data);
+        this.entriesLoaded.set(true);
         this.waitlistAttention.countFrom(data);
         this.rebuild();
       },
       error: () => {
         this.messageService.add({ severity: 'error', summary: 'Помилка', detail: 'Не вдалося завантажити заявки' });
-        this.entriesLoaded = true;
+        this.entriesLoaded.set(true);
         this.rebuild();
       }
     });
@@ -386,13 +386,13 @@ export class WaitlistManagementComponent implements OnInit {
   loadBranchRequests(): void {
     this.branchRequestService.getAll().subscribe({
       next: requests => {
-        this.branchRequests = requests;
-        this.requestsLoaded = true;
+        this.branchRequests.set(requests);
+        this.requestsLoaded.set(true);
         this.waitlistAttention.countRequests(requests);
         this.rebuild();
       },
       error: () => {
-        this.requestsLoaded = true;
+        this.requestsLoaded.set(true);
         this.rebuild();
       }
     });
@@ -413,20 +413,20 @@ export class WaitlistManagementComponent implements OnInit {
   }
 
   decideBranchRequest(request: KurinBranchRequestDto, approve: boolean): void {
-    this.decidingKey = request.kurinBranchRequestKey;
+    this.decidingKey.set(request.kurinBranchRequestKey);
     const decision = approve
       ? this.branchRequestService.approve(request.kurinBranchRequestKey)
       : this.branchRequestService.reject(request.kurinBranchRequestKey);
     decision.subscribe({
       next: () => {
-        this.decidingKey = null;
+        this.decidingKey.set(null);
         this.messageService.add(approve
           ? { severity: 'success', summary: 'Схвалено', detail: `Тепер це ${kurinBranchesName(request.wantedBranches)}.` }
           : { severity: 'info', summary: 'Відхилено', detail: 'Курінь отримає сповіщення.' });
         this.loadBranchRequests();
       },
       error: (error: HttpErrorResponse) => {
-        this.decidingKey = null;
+        this.decidingKey.set(null);
         this.messageService.add({
           severity: 'error',
           summary: 'Не вдалося',
@@ -441,28 +441,28 @@ export class WaitlistManagementComponent implements OnInit {
 
   /** A leader's approval opens their kurin, so the admin sees its край and may change it first. */
   approve(entry: WaitlistEntry) {
-    this.approvalEntry = entry;
-    this.approvalKrai = entry.kraiCode ?? this.krais.find(krai => krai.isDefault)?.code ?? null;
-    this.approvalDialogVisible = true;
+    this.approvalEntry.set(entry);
+    this.approvalKrai.set(entry.kraiCode ?? this.krais().find(krai => krai.isDefault)?.code ?? null);
+    this.approvalDialogVisible.set(true);
   }
 
   confirmApproval() {
-    const entry = this.approvalEntry;
-    if (!entry || this.approving) return;
+    const entry = this.approvalEntry();
+    if (!entry || this.approving()) return;
 
-    const kraiCode = entry.isKurinLeaderCandidate ? this.approvalKrai : null;
-    this.approving = true;
+    const kraiCode = entry.isKurinLeaderCandidate ? this.approvalKrai() : null;
+    this.approving.set(true);
     this.onboardingService.approveWaitlistEntry(entry.waitlistEntryKey, kraiCode).subscribe({
         next: (approval) => {
-          this.approving = false;
-          this.approvalDialogVisible = false;
+          this.approving.set(false);
+          this.approvalDialogVisible.set(false);
           this.messageService.add(approval?.invitationSent === false
             ? { severity: 'warn', summary: 'Схвалено', detail: 'Лист не надіслано. Надішли запрошення ще раз.' }
             : { severity: 'success', summary: 'Схвалено', detail: 'Запрошення надіслано' });
           this.loadEntries();
         },
         error: (err) => {
-          this.approving = false;
+          this.approving.set(false);
           this.messageService.add({
             severity: 'error',
             summary: 'Помилка',
@@ -474,18 +474,19 @@ export class WaitlistManagementComponent implements OnInit {
   }
 
   reject(entry: WaitlistEntry) {
-    this.selectedEntry = entry;
-    this.rejectionNote = '';
-    this.rejectionDialogVisible = true;
+    this.selectedEntry.set(entry);
+    this.rejectionNote.set('');
+    this.rejectionDialogVisible.set(true);
   }
 
   confirmReject() {
-    if (!this.selectedEntry) return;
+    const entry = this.selectedEntry();
+    if (!entry) return;
 
-    this.onboardingService.rejectWaitlistEntry(this.selectedEntry.waitlistEntryKey, this.rejectionNote).subscribe({
+    this.onboardingService.rejectWaitlistEntry(entry.waitlistEntryKey, this.rejectionNote()).subscribe({
       next: () => {
         this.messageService.add({ severity: 'info', summary: 'Відхилено', detail: 'Заявку відхилено' });
-        this.rejectionDialogVisible = false;
+        this.rejectionDialogVisible.set(false);
         this.loadEntries();
       },
       error: () => {
@@ -523,33 +524,36 @@ export class WaitlistManagementComponent implements OnInit {
   }
 
   private rebuild(): void {
-    this.loading = !this.entriesLoaded || !this.requestsLoaded;
-    this.items = [
-      ...this.entries.map(entry => this.fromEntry(entry)),
-      ...this.branchRequests.map(request => this.fromRequest(request))
-    ].sort((a, b) => Date.parse(b.submittedAtUtc) - Date.parse(a.submittedAtUtc));
-    const waiting = this.items.filter(item => item.waiting).length;
-    this.stateOptions = [
+    this.loading.set(!this.entriesLoaded() || !this.requestsLoaded());
+    this.items.set([
+      ...this.entries().map(entry => this.fromEntry(entry)),
+      ...this.branchRequests().map(request => this.fromRequest(request))
+    ].sort((a, b) => Date.parse(b.submittedAtUtc) - Date.parse(a.submittedAtUtc)));
+    const waiting = this.items().filter(item => item.waiting).length;
+    this.stateOptions.set([
       { label: waiting ? `Чекають · ${waiting}` : 'Чекають', value: 'waiting' },
       { label: 'Вирішені', value: 'settled' },
       { label: 'Усі', value: 'all' }
-    ];
+    ]);
     this.applyFilters();
   }
 
   private applyFilters(): void {
-    this.visibleItems = this.items.filter(item =>
-      (this.kindFilter === 'all' || item.kind === this.kindFilter)
-      && (this.stateFilter === 'all' || item.waiting === (this.stateFilter === 'waiting')));
+    this.visibleItems.set(this.items().filter(item =>
+      (this.kindFilter() === 'all' || item.kind === this.kindFilter())
+      && (this.stateFilter() === 'all' || item.waiting === (this.stateFilter() === 'waiting'))));
+  }
+
+  private claimOf(entry: WaitlistEntry): string | null {
+    if (entry.isSeniorKurin) return this.seniorClaim(entry);
+    if (entry.isPreparatoryKurin) return 'Підготовчий курінь';
+    if (entry.isKurinLeaderCandidate) return this.youthClaim(entry);
+    return null;
   }
 
   private fromEntry(entry: WaitlistEntry): InboxItem {
     const direct = entry.source === 'DirectAdd';
-    const claim = direct ? null
-      : entry.isSeniorKurin ? this.seniorClaim(entry)
-      : entry.isPreparatoryKurin ? 'Підготовчий курінь'
-      : entry.isKurinLeaderCandidate ? this.youthClaim(entry)
-      : null;
+    const claim = direct ? null : this.claimOf(entry);
     return {
       key: entry.waitlistEntryKey,
       kind: direct ? 'direct' : 'join',

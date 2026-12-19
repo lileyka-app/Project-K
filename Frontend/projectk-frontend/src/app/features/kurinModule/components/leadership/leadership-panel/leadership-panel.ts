@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnChanges, inject, ChangeDetectionStrategy, input } from '@angular/core';
+import { Component, OnChanges, inject, ChangeDetectionStrategy, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -34,7 +34,7 @@ import { leadershipRoleSeverity, leadershipRoleDisplayName, memberDisplayName } 
     DatePipe
 ],
   templateUrl: './leadership-panel.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './leadership-panel.css'
 })
 export class LeadershipPanelComponent implements OnChanges {
@@ -47,11 +47,11 @@ export class LeadershipPanelComponent implements OnChanges {
   private readonly permissionService = inject(PermissionService);
   private readonly router = inject(Router);
 
-  leadership: LeadershipDto | null = null;
-  histories: LeadershipHistoryDto[] = [];
-  showArchived = false;
+  readonly leadership = signal<LeadershipDto | null>(null);
+  readonly histories = signal<LeadershipHistoryDto[]>([]);
+  readonly showArchived = signal(false);
   searchTerm = '';
-  isLoading = false;
+  readonly isLoading = signal(false);
 
   ngOnChanges(): void {
     if (this.typeKey()) {
@@ -69,8 +69,8 @@ export class LeadershipPanelComponent implements OnChanges {
 
   get visibleHistories(): LeadershipHistoryDto[] {
     const search = this.searchTerm.trim().toLowerCase();
-    return this.histories
-      .filter(history => this.showArchived || !history.endDate)
+    return this.histories()
+      .filter(history => this.showArchived() || !history.endDate)
       .filter(history => {
         if (!search) {
           return true;
@@ -84,24 +84,25 @@ export class LeadershipPanelComponent implements OnChanges {
   }
 
   loadLeadership(): void {
-    this.isLoading = true;
+    this.isLoading.set(true);
     this.leadershipService.getLeadershipByTypeAndKey(this.leadershipType(), this.typeKey()).subscribe({
       next: (leadership) => {
-        this.leadership = leadership;
-        this.histories = leadership?.leadershipHistories ?? [];
-        this.isLoading = false;
+        this.leadership.set(leadership);
+        this.histories.set(leadership?.leadershipHistories ?? []);
+        this.isLoading.set(false);
       },
       error: () => {
-        this.leadership = null;
-        this.histories = [];
-        this.isLoading = false;
+        this.leadership.set(null);
+        this.histories.set([]);
+        this.isLoading.set(false);
       }
     });
   }
 
   onSettingsSelect(): void {
-    if (this.leadership) {
-      this.router.navigate(['/leadership', this.leadership.leadershipKey, this.leadershipType(), this.typeKey()]);
+    const leadership = this.leadership();
+    if (leadership) {
+      this.router.navigate(['/leadership', leadership.leadershipKey, this.leadershipType(), this.typeKey()]);
       return;
     }
 

@@ -209,7 +209,7 @@ internal sealed class UpsertMemberProfileCommandHandler
             // marked the profile stale over ступені it never wrote.
             if (CanEditPlastLevels(existing)
                 && PlastLevelHistoryRules.Differs(request.PlastLevelHistories, existing.PlastLevelHistory)
-                && await _identity.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, existing.MemberKey, ownerMayChange: true, cancellationToken) is { IsAllowed: false } senior)
+                && await _identity.CheckSeniorYouthRecordAsync(ResourceType.Member, ResourceAction.Update, existing.MemberKey, ownerMayChange: true, cancellationToken: cancellationToken) is { IsAllowed: false } senior)
             {
                 return ServiceResult.Forbidden(MemberErrors.SeniorYouthRecord, senior.Reason);
             }

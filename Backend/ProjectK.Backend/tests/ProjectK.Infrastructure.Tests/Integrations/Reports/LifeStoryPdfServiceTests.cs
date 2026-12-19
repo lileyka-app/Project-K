@@ -2,9 +2,9 @@ using ProjectK.Common.Models.MemberModule;
 using ProjectK.Infrastructure.Integrations.Reports;
 using QuestPDF.Infrastructure;
 
-namespace ProjectK.API.Tests.Services.Reports;
+namespace ProjectK.Infrastructure.Tests.Integrations.Reports;
 
-public sealed class LifeStoryPdfRendererTests
+public sealed class LifeStoryPdfServiceTests
 {
     private static string Render(LifeStoryDataModel story)
     {

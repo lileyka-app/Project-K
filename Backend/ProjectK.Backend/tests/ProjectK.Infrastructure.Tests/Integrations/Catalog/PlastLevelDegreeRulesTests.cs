@@ -32,8 +32,8 @@ public class PlastLevelDegreeRulesTests
             {
                 var id = PlastLevelRules.CatalogId(level, plastunka);
                 Assert.NotNull(id);
-                Assert.True(degrees.TryGetValue(id!, out var degree), $"{level} ({(plastunka ? "пластунка" : "пластун")}): {id} is not in the catalogue");
-                Assert.Equal(CatalogAwardKind.PlastLevel, degree!.Kind);
+                Assert.True(degrees.TryGetValue(id, out var degree), $"{level} ({(plastunka ? "пластунка" : "пластун")}): {id} is not in the catalogue");
+                Assert.Equal(CatalogAwardKind.PlastLevel, degree.Kind);
             }
         }
 

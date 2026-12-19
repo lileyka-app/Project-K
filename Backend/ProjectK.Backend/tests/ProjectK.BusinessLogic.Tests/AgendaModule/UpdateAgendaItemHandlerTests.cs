@@ -20,7 +20,6 @@ public class UpdateAgendaItemHandlerTests
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly Mock<IDomainEventPublisher> _events = new();
     private readonly Mock<IAgendaItemRepository> _agendaRepo = new();
-    private readonly Mock<IMemberRepository> _memberRepo = new();
     private readonly UpdateAgendaItemCommandHandler _handler;
     private readonly JournalRecorder _journal;
     private readonly List<Group> _groups = [];
@@ -251,10 +250,44 @@ public class UpdateAgendaItemHandlerTests
         target.CompletionMode.Should().Be(AgendaCompletionMode.PerMember);
     }
 
-    // Assigning is adding a target. One the item already has stays even when the kurin has since
-    // narrowed the editor's reach, so a fix to the title still saves; a new one is still checked.
+    // Assigning is adding a target or taking one away. One the item keeps stays even when the kurin
+    // has since narrowed the editor's reach, so a fix to the title still saves; a change is checked.
     [Fact]
-    public async Task Handle_ChecksOnlyTheTargetsItAdds()
+    public async Task Handle_ChecksTheTargetsItRemoves()
+    {
+        var group = Guid.NewGuid();
+        var kept = new AgendaTargetRequest { TargetType = AgendaTargetType.Group, TargetKey = group };
+        var item = new AgendaItem
+        {
+            AgendaItemKey = Guid.NewGuid(),
+            KurinKey = _kurinKey,
+            Kind = AgendaItemKind.Event,
+            Title = "Свічкова",
+            Assignments = new List<AgendaAssignment>
+            {
+                new() { TargetType = AgendaTargetType.Kurin, TargetKey = _kurinKey },
+                new() { TargetType = AgendaTargetType.Group, TargetKey = group }
+            }
+        };
+        _agendaRepo.Setup(r => r.GetByKeyWithAssignmentsAsync(item.AgendaItemKey, It.IsAny<CancellationToken>())).ReturnsAsync(item);
+        _access.Setup(a => a.AuthorizeTargetAsync(It.Is<AgendaTargetRequest>(t => t.TargetType == AgendaTargetType.Kurin), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ResourceAccessDecisionModel.Deny("The kurin's policy does not give AssignKurin."));
+
+        var narrowed = await _handler.Handle(new UpdateAgendaItemCommand
+        {
+            AgendaItemKey = item.AgendaItemKey,
+            Kind = AgendaItemKind.Event,
+            Title = "Свічкова",
+            Targets = [kept]
+        }, default);
+
+        narrowed.Type.Should().Be(ResultType.Forbidden);
+        narrowed.ErrorCode.Should().Be("AgendaTargetForbidden");
+        item.Assignments.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Handle_ChecksOnlyTheTargetsItChanges()
     {
         var kept = new AgendaTargetRequest { TargetType = AgendaTargetType.Kurin, TargetKey = _kurinKey };
         var added = new AgendaTargetRequest { TargetType = AgendaTargetType.Member, TargetKey = Guid.NewGuid() };

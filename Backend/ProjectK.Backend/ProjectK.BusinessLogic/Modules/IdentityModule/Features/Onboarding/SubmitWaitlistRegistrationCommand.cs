@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
@@ -15,6 +16,7 @@ using ProjectK.Common.Rules.Shared;
 
 namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 
+/// <summary>A request to open a kurin, sent from the public registration form.</summary>
 /// <param name="KraiCode">
 /// The край picked on the form. Optional: without it the kurin opens in the instance's default край.
 /// </param>
@@ -92,7 +94,7 @@ internal sealed class SubmitWaitlistRegistrationCommandValidator : AbstractValid
             RuleFor(command => command.ClaimedKurinNameOrNumber)
                 .NotEmpty().WithMessage("Kurin number is required.")
                 .Must(BeNumeric).WithMessage("Kurin number must contain only digits.")
-                .Must(value => range.IsAllowed(int.Parse(value!.Trim())))
+                .Must(value => range.IsAllowed(int.Parse(value!.Trim(), CultureInfo.InvariantCulture)))
                 .WithMessage(range.OutOfRangeMessage);
         });
     }
@@ -109,7 +111,7 @@ internal sealed class SubmitWaitlistRegistrationCommandValidator : AbstractValid
     }
 }
 
-internal sealed class SubmitWaitlistRegistrationCommandHandler(
+internal sealed partial class SubmitWaitlistRegistrationCommandHandler(
     IUnitOfWork unitOfWork,
     IMemberModule members,
     UserManager<AppUser> userManager,
@@ -190,10 +192,13 @@ internal sealed class SubmitWaitlistRegistrationCommandHandler(
         {
             var admins = await userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
             var applicant = $"{entry.FirstName} {entry.LastName}";
-            var kurin = entry.IsSeniorKurin
-                ? KurinUladRules.DescribeSenior(entry.ClaimedSeniorBranches)
-                : entry.IsPreparatoryKurin ? "підготовчий курінь"
-                : string.IsNullOrWhiteSpace(entry.ClaimedKurinNameOrNumber) ? null : $"курінь {entry.ClaimedKurinNameOrNumber}";
+            var kurin = entry switch
+            {
+                { IsSeniorKurin: true } => KurinUladRules.DescribeSenior(entry.ClaimedSeniorBranches),
+                { IsPreparatoryKurin: true } => "підготовчий курінь",
+                _ when string.IsNullOrWhiteSpace(entry.ClaimedKurinNameOrNumber) => null,
+                _ => $"курінь {entry.ClaimedKurinNameOrNumber}"
+            };
 
             await notifications.NotifyManyAsync(
                 admins.Select(admin => new NotificationRequest
@@ -217,7 +222,10 @@ internal sealed class SubmitWaitlistRegistrationCommandHandler(
         }
         catch (Exception exception)
         {
-            logger.LogWarning(exception, "Waitlist entry {WaitlistEntryKey} saved, but administrators could not be told", entry.WaitlistEntryKey);
+            LogWaitlistEntrySavedButAdministratorsCould(logger, exception, entry.WaitlistEntryKey);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Waitlist entry {WaitlistEntryKey} saved, but administrators could not be told")]
+    private static partial void LogWaitlistEntrySavedButAdministratorsCould(ILogger logger, Exception exception, Guid waitlistEntryKey);
 }

@@ -61,7 +61,7 @@ public class UladChangeHandlerTests
 
         kurin.Branch.Should().Be(Ulad.USP);
         kurin.Number.Should().Be(5);
-        kurin.Numbering.Should().Equal(new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20));
+        kurin.Numbering().Should().Equal(new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20));
 
         kurin.SetUlads([new KurinNumberingDto(Ulad.UPS, 20)]);
 
@@ -135,7 +135,7 @@ public class UladChangeHandlerTests
         _events.Verify(e => e.PublishAsync(
             It.Is<UladChangeSubmitted>(raised => raised.Kurin == "«Сторожі Горган» · 5-й курінь УСП" && raised.Wanted == "5-й курінь УСП · 20-й курінь УПС"),
             It.IsAny<CancellationToken>()), Times.Once);
-        kurin.Numbering.Should().ContainSingle("nothing changes before an administrator approves");
+        kurin.Numbering().Should().ContainSingle("nothing changes before an administrator approves");
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public class UladChangeHandlerTests
         var result = await Reviewer().Handle(new ReviewUladChangeCommand(pending.UladChangeKey, Approve: true), default);
 
         result.Type.Should().Be(ResultType.Success);
-        kurin.Numbering.Should().Equal(new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20));
+        kurin.Numbering().Should().Equal(new KurinNumberingDto(Ulad.USP, 5), new KurinNumberingDto(Ulad.UPS, 20));
         pending.Status.Should().Be(UladChangeStatus.Approved);
         _events.Verify(e => e.PublishAsync(
             It.Is<UladChangeReviewed>(raised => raised.Approved && raised.RequesterUserKey == pending.RequestedByUserKey),
@@ -206,7 +206,7 @@ public class UladChangeHandlerTests
         var result = await Reviewer().Handle(new ReviewUladChangeCommand(pending.UladChangeKey, Approve: false), default);
 
         result.Type.Should().Be(ResultType.Success);
-        kurin.Numbering.Should().Equal(new KurinNumberingDto(Ulad.USP, 5));
+        kurin.Numbering().Should().Equal(new KurinNumberingDto(Ulad.USP, 5));
         pending.Status.Should().Be(UladChangeStatus.Rejected);
     }
 
@@ -222,6 +222,6 @@ public class UladChangeHandlerTests
 
         result.Type.Should().Be(ResultType.Conflict);
         pending.Status.Should().Be(UladChangeStatus.Pending);
-        kurin.Numbering.Should().ContainSingle();
+        kurin.Numbering().Should().ContainSingle();
     }
 }

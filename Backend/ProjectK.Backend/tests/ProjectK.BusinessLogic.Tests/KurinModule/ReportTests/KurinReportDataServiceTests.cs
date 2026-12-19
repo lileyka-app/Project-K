@@ -76,7 +76,7 @@ public sealed class KurinReportDataServiceTests
             .ReturnsAsync(shows ?? ((_, _) => enabled));
     }
 
-    private (Member Alpha, Member Beta) TaggedInBothGroups()
+    private void TaggedInBothGroups()
     {
         var alpha = Person("Альфа", _alphaKey);
         var beta = Person("Бета", _betaKey);
@@ -87,7 +87,6 @@ public sealed class KurinReportDataServiceTests
             new MemberTag { KurinTagKey = tag.KurinTagKey, MemberKey = alpha.MemberKey },
             new MemberTag { KurinTagKey = tag.KurinTagKey, MemberKey = beta.MemberKey }
         ]);
-        return (alpha, beta);
     }
 
     /// <summary>The report names tags by the reader's own «Бачити теги людей»: a гурток's reach shows that гурток only.</summary>

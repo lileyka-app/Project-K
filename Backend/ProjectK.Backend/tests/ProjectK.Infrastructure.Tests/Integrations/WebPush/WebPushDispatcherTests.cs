@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using Moq;
 using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.NotificationsModule;
 using ProjectK.Common.Contracts.Shared;
@@ -22,7 +21,7 @@ namespace ProjectK.Infrastructure.Tests.Integrations.WebPush;
 /// One notification out to every device of its recipient: what goes over the wire, what the device
 /// reads after decrypting, and which devices are forgotten afterwards (404/410 only).
 /// </summary>
-public class WebPushDispatcherTests
+public sealed class WebPushDispatcherTests : IDisposable
 {
     // A throwaway pair for these tests only.
     private const string VapidPublic = "BDeLW-FFPXDIu7DhSQo_OnzzEmrLljJO2-0bszZ5cxFscIcrosM2WTzjOGuZZOCWwujNEObZm0iLGconJxSdIcg";
@@ -36,6 +35,15 @@ public class WebPushDispatcherTests
     private readonly List<WebPushSubscription> _registered = [];
     private readonly Dictionary<string, ECDiffieHellman> _deviceKeys = new();
     private readonly Dictionary<string, byte[]> _deviceAuth = new();
+
+    public void Dispose()
+    {
+        _pushService.Dispose();
+        foreach (var key in _deviceKeys.Values)
+        {
+            key.Dispose();
+        }
+    }
 
     public WebPushDispatcherTests()
     {

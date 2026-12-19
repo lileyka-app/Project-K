@@ -20,13 +20,13 @@ internal sealed class GetKurinDuesQueryHandler(
     IDuesChargeService accrual,
     IIdentityModule resourceAccess,
     TimeProvider time,
-    IKraiModule krai,
+    IKraiModule kraiModule,
     IDuesKurinService shape,
     DuesAccountRowService rows,
     DuesReadService reads)
     : IRequestHandler<GetKurinDuesQuery, ServiceResult<KurinDuesDto>>
 {
-    private readonly IKraiModule _krai = krai;
+    private readonly IKraiModule _krai = kraiModule;
 
     public async Task<ServiceResult<KurinDuesDto>> Handle(GetKurinDuesQuery request, CancellationToken cancellationToken)
     {

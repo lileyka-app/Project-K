@@ -7,16 +7,16 @@ using ProjectK.Common.Rules.AgendaModule;
 namespace ProjectK.BusinessLogic.Modules.AgendaModule.Services;
 
 /// <inheritdoc />
-internal sealed class AgendaReadService(IUnitOfWork uow, AgendaRosterService roster)
+internal sealed class AgendaReadService(IUnitOfWork uow, AgendaRosterService agendaRosterService)
 {
-    private readonly AgendaRosterService _roster = roster;
+    private readonly AgendaRosterService _roster = agendaRosterService;
 
     public async Task<IReadOnlyList<AgendaViewerItemModel>> GetTasksForViewerAsync(
         AgendaViewerContextModel viewer,
         CancellationToken cancellationToken = default)
     {
         var scope = viewer.ToScope();
-        var items = (await uow.AgendaItems.GetForViewerAsync(scope, null, null, onlyDated: false, kind: AgendaItemKind.Task, cancellationToken)).ToList();
+        var items = (await uow.AgendaItems.GetForViewerAsync(scope, null, null, onlyDated: false, kind: AgendaItemKind.Task, token: cancellationToken)).ToList();
         var roster = await _roster.LoadAsync(viewer.KurinKey, items, cancellationToken);
         return items.Select(item => ToViewerItem(item, viewer, scope, roster, [])).ToList();
     }
@@ -29,7 +29,7 @@ internal sealed class AgendaReadService(IUnitOfWork uow, AgendaRosterService ros
         var scope = viewer.ToScope();
         var items = (await uow.AgendaItems.GetForViewerAsync(
                 scope, window.FromUtc, window.ToUtc, onlyDated: true, kind: window.Kind,
-                cancellationToken, includeKurinSchedules: window.IncludeKurinSchedules))
+                includeKurinSchedules: window.IncludeKurinSchedules, token: cancellationToken))
             .ToList();
         if (items.Count == 0)
         {
@@ -144,6 +144,7 @@ internal sealed class AgendaReadService(IUnitOfWork uow, AgendaRosterService ros
             IsAddressedToViewer: AgendaVisibilityRules.IsAddressedTo(item, scope),
             IsByViewer: item.CreatedByUserKey == viewer.ViewerUserKey,
             GroupTargetKeys: item.Assignments.Where(a => a.TargetType == AgendaTargetType.Group).Select(a => a.TargetKey).ToList(),
+            IsAimedAtKurin: item.Assignments.Any(a => a.TargetType == AgendaTargetType.Kurin),
             ViewerStatus: isTask && AgendaCompletionRules.FindPartOf(item, viewer) is not null
                 ? AgendaCompletionRules.ViewerStatus(item, viewer, roster)
                 : null,

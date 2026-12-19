@@ -145,9 +145,9 @@ describe('MemberProbePageComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
-    expect(component.probeSections).toHaveLength(1);
-    expect(component.probeSections[0].points).toHaveLength(2);
-    expect(component.probeSections[0].points[0].isSigned).toBe(false);
+    expect(component.probeSections()).toHaveLength(1);
+    expect(component.probeSections()[0].points).toHaveLength(2);
+    expect(component.probeSections()[0].points[0].isSigned).toBe(false);
   });
 
   it('should detect reviewer role access', () => {
@@ -179,10 +179,10 @@ describe('MemberProbePageComponent', () => {
 
     expect(component.isArchive).toBe(true);
     expect(component.canManageProbePoints).toBe(false);
-    expect(component.probeSections[0].points).toHaveLength(2);
+    expect(component.probeSections()[0].points).toHaveLength(2);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Архів юнацтва');
 
-    component.onSignPoint(component.probeSections[0].points[0]);
+    component.onSignPoint(component.probeSections()[0].points[0]);
     expect(memberProgressServiceSpy.signProbePoint).not.toHaveBeenCalled();
   });
 
@@ -192,7 +192,7 @@ describe('MemberProbePageComponent', () => {
     const confirmationService = fixture.debugElement.injector.get(ConfirmationService);
     const confirmSpy = vi.spyOn(confirmationService, 'confirm').mockReturnThis();
 
-    const point = component.probeSections[0].points[0];
+    const point = component.probeSections()[0].points[0];
     component.onSignPoint(point);
 
     expect(confirmSpy).not.toHaveBeenCalled();
@@ -208,7 +208,7 @@ describe('MemberProbePageComponent', () => {
 
     expect(component.canSignProbePoints).toBe(true);
     expect(component.canUnsignProbePoints).toBe(false);
-    const signed = { ...component.probeSections[0].points[0], isSigned: true };
+    const signed = { ...component.probeSections()[0].points[0], isSigned: true };
     component.onUnsignPoint(signed);
     expect(memberProgressServiceSpy.unsignProbePoint).not.toHaveBeenCalled();
   });
@@ -228,7 +228,7 @@ describe('MemberProbePageComponent', () => {
     const confirmationService = fixture.debugElement.injector.get(ConfirmationService);
     const confirmSpy = vi.spyOn(confirmationService, 'confirm').mockReturnThis();
 
-    const point = component.probeSections[0].points[0];
+    const point = component.probeSections()[0].points[0];
     component.onSignPoint(point);
 
     expect(component.canManageProbePoints).toBe(false);
@@ -260,7 +260,7 @@ describe('MemberProbePageComponent', () => {
       return confirmationService;
     });
 
-    const point = component.probeSections[0].points[0];
+    const point = component.probeSections()[0].points[0];
     component.onUnsignPoint(point);
 
     expect(confirmSpy).toHaveBeenCalled();
@@ -320,10 +320,10 @@ describe('MemberProbePageComponent', () => {
       return confirmationService;
     });
 
-    const point = component.probeSections[0].points[0];
+    const point = component.probeSections()[0].points[0];
     component.onUnsignPoint(point);
 
-    expect(component.reviewerActionErrorMessage).toContain('Конфлікт оновлення');
+    expect(component.reviewerActionErrorMessage()).toContain('Конфлікт оновлення');
   });
 
   it('should allow closing probe when all points are signed', () => {

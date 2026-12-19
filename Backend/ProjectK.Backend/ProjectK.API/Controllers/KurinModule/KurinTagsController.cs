@@ -10,11 +10,12 @@ namespace ProjectK.API.Controllers.KurinModule;
 /// by default); the switches are kurin settings.
 /// </summary>
 [ApiController]
+[Route("api")]
 public class KurinTagsController(IMediator mediator) : ControllerBase
 {
     /// <summary>The kurin's tags, for anyone in it. Empty, with <c>enabled: false</c>, when the kurin has tags off.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-    [HttpGet("api/kurin/{kurinKey:guid}/tags")]
+    [HttpGet("kurin/{kurinKey:guid}/tags")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Read, "route:kurinKey")]
     [ProducesResponseType(typeof(KurinTagsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -26,7 +27,7 @@ public class KurinTagsController(IMediator mediator) : ControllerBase
 
     /// <summary>Creates a tag. The name is unique in the kurin; the colour is one of the palette's.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-    [HttpPost("api/kurin/{kurinKey:guid}/tags")]
+    [HttpPost("kurin/{kurinKey:guid}/tags")]
     [ResourceAuthorize(ResourceType.MemberTag, ResourceAction.Update, "route:kurinKey", ResourceType.Kurin)]
     [ProducesResponseType(typeof(KurinTagDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -39,7 +40,7 @@ public class KurinTagsController(IMediator mediator) : ControllerBase
 
     /// <summary>Renames or recolours a tag.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-    [HttpPut("api/kurin/{kurinKey:guid}/tags/{tagKey:guid}")]
+    [HttpPut("kurin/{kurinKey:guid}/tags/{tagKey:guid}")]
     [ResourceAuthorize(ResourceType.MemberTag, ResourceAction.Update, "route:kurinKey", ResourceType.Kurin)]
     [ProducesResponseType(typeof(KurinTagDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -57,7 +58,7 @@ public class KurinTagsController(IMediator mediator) : ControllerBase
 
     /// <summary>Deletes a tag and takes it off everyone who carried it.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-    [HttpDelete("api/kurin/{kurinKey:guid}/tags/{tagKey:guid}")]
+    [HttpDelete("kurin/{kurinKey:guid}/tags/{tagKey:guid}")]
     [ResourceAuthorize(ResourceType.MemberTag, ResourceAction.Update, "route:kurinKey", ResourceType.Kurin)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -69,7 +70,7 @@ public class KurinTagsController(IMediator mediator) : ControllerBase
 
     /// <summary>Makes the people named exactly those who carry the tag.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-    [HttpPut("api/kurin/{kurinKey:guid}/tags/{tagKey:guid}/members")]
+    [HttpPut("kurin/{kurinKey:guid}/tags/{tagKey:guid}/members")]
     [ResourceAuthorize(ResourceType.MemberTag, ResourceAction.Update, "route:kurinKey", ResourceType.Kurin)]
     [ProducesResponseType(typeof(KurinTagDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -86,7 +87,7 @@ public class KurinTagsController(IMediator mediator) : ControllerBase
 
     /// <summary>Makes the tags named exactly those the person carries in the kurin the caller acts in.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-    [HttpPut("api/member/{memberKey:guid}/tags")]
+    [HttpPut("member/{memberKey:guid}/tags")]
     [ResourceAuthorize(ResourceType.MemberTag, ResourceAction.Update, "route:memberKey", ResourceType.Member)]
     [ProducesResponseType(typeof(IReadOnlyList<Guid>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -98,7 +99,7 @@ public class KurinTagsController(IMediator mediator) : ControllerBase
 
     /// <summary>The kurin's tag switches: on or off, and whether people see their own.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-    [HttpGet("api/kurin/{kurinKey:guid}/tag-settings")]
+    [HttpGet("kurin/{kurinKey:guid}/tag-settings")]
     [ResourceAuthorize(ResourceType.KurinSettings, ResourceAction.Read, "route:kurinKey")]
     [ProducesResponseType(typeof(KurinTagSettingsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -110,7 +111,7 @@ public class KurinTagsController(IMediator mediator) : ControllerBase
 
     /// <summary>Turns tags on or off and says whether people see their own. Off keeps every tag for later.</summary>
     [Authorize(Policy = AuthorizationPolicies.RequireUser)]
-    [HttpPut("api/kurin/{kurinKey:guid}/tag-settings")]
+    [HttpPut("kurin/{kurinKey:guid}/tag-settings")]
     [ResourceAuthorize(ResourceType.Kurin, ResourceAction.Update, "route:kurinKey")]
     [ProducesResponseType(typeof(KurinTagSettingsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

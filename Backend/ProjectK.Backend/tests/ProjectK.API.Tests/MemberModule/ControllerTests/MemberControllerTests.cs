@@ -81,7 +81,7 @@ public class MemberControllerTests
             TestMemberDto.Blank with
             {
                 MemberKey = key,
-                GroupKey = request.GroupKey!.Value,
+                GroupKey = request.GroupKey.Value,
                 KurinKey = Guid.NewGuid(),
                 FirstName = request.FirstName,
                 MiddleName = request.MiddleName,
@@ -160,7 +160,7 @@ public class MemberControllerTests
             TestMemberDto.Blank with
             {
                 MemberKey = memberKey,
-                GroupKey = request.GroupKey!.Value,
+                GroupKey = request.GroupKey.Value,
                 KurinKey = Guid.NewGuid(),
                 FirstName = request.FirstName,
                 MiddleName = request.MiddleName,

@@ -75,7 +75,7 @@ public class ResendMemberAccountInvitationCommandHandlerTests
         var member = GivenMember(Guid.NewGuid());
         _accountsMock
             .Setup(a => a.ReissueAccountInvitationAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ServiceResult<AccountProvisioningModel>.Failure(ResultType.Conflict, "AccountNotPending", "active"));
+            .ReturnsAsync(ServiceResult.Failed<AccountProvisioningModel>(ResultType.Conflict, "AccountNotPending", "active"));
 
         var result = await _handler.Handle(new ResendMemberAccountInvitationCommand(member.MemberKey), CancellationToken.None);
 

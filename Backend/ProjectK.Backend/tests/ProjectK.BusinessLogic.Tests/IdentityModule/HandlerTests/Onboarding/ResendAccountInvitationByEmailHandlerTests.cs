@@ -121,10 +121,10 @@ public sealed class ResendAccountInvitationByEmailHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         rebuilt.Should().NotBeNull();
-        rebuilt!.Email.Should().Be(user.Email);
+        rebuilt.Email.Should().Be(user.Email);
         rebuilt.VerificationStatus.Should().Be(WaitlistVerificationStatus.ApprovedForInvitation);
         issued.Should().NotBeNull();
-        issued!.WaitlistEntryKey.Should().Be(rebuilt.WaitlistEntryKey);
+        issued.WaitlistEntryKey.Should().Be(rebuilt.WaitlistEntryKey);
         issued.TargetUserKey.Should().Be(user.Id);
         _emailService.Verify(service => service.SendAccountInvitationEmailAsync(
             user.Email!,

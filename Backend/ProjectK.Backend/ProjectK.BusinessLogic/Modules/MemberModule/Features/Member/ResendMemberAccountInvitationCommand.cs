@@ -11,7 +11,7 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Member;
 /// </summary>
 public sealed record ResendMemberAccountInvitationCommand(Guid MemberKey) : IRequest<ServiceResult<Guid>>;
 
-internal sealed class ResendMemberAccountInvitationCommandHandler(
+internal sealed partial class ResendMemberAccountInvitationCommandHandler(
     IUnitOfWork unitOfWork,
     IIdentityModule accounts,
     IEmailService emailService,
@@ -36,7 +36,7 @@ internal sealed class ResendMemberAccountInvitationCommandHandler(
         var reissued = await accounts.ReissueAccountInvitationAsync(member.UserKey.Value, member.Email, cancellationToken);
         if (reissued.Type != ResultType.Success || reissued.Data is null)
         {
-            return ServiceResult<Guid>.Failure(
+            return new ServiceResult.Failure(
                 reissued.Type,
                 reissued.ErrorCode ?? MemberErrors.InvitationNotIssued,
                 reissued.ErrorMessage ?? "Could not issue a new invitation.");
@@ -50,7 +50,7 @@ internal sealed class ResendMemberAccountInvitationCommandHandler(
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "A replacement invitation for a member could not be sent; no invitation was changed.");
+            LogAReplacementInvitationForAMember(logger, exception);
             return ServiceResult.InternalServerError(
                 MemberErrors.InvitationNotSent,
                 "The invitation letter could not be sent.");
@@ -64,4 +64,7 @@ internal sealed class ResendMemberAccountInvitationCommandHandler(
 
         return reissued.Data.UserKey;
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "A replacement invitation for a member could not be sent; no invitation was changed.")]
+    private static partial void LogAReplacementInvitationForAMember(ILogger logger, Exception exception);
 }

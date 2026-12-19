@@ -2,9 +2,9 @@
   <p-table
     [value]="visibleHistories"
     styleClass="leadership-table project-table"
-    [loading]="isLoading"
-    [scrollable]="showArchived"
-    [scrollHeight]="showArchived ? archiveScrollHeight : undefined">
+    [loading]="isLoading()"
+    [scrollable]="showArchived()"
+    [scrollHeight]="showArchived() ? archiveScrollHeight : undefined">
     <ng-template #caption>
       <div class="lil-tile-head">
         <div>
@@ -12,7 +12,7 @@
         </div>
 
         <div class="lil-tile-head__actions">
-          @if (showArchived) {
+          @if (showArchived()) {
             <p-iconfield iconPosition="left" class="leadership-search">
               <p-inputicon>
                 <i class="pi pi-search"></i>
@@ -50,7 +50,7 @@
       <tr>
         <th scope="col">Роль</th>
         <th scope="col">Учасник</th>
-        @if (showArchived) {
+        @if (showArchived()) {
           <th scope="col">Період</th>
         }
       </tr>
@@ -64,7 +64,7 @@
         <td data-mobile-label="Учасник">
           <span class="leadership-member-name">{{ getMemberName(history.member) }}</span>
         </td>
-        @if (showArchived) {
+        @if (showArchived()) {
           <td data-mobile-label="Період">
             <span class="leadership-period">
               {{ history.startDate | date:'dd.MM.yy' }}
@@ -81,7 +81,7 @@
 
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td [attr.colspan]="showArchived ? 3 : 2" class="lil-empty-cell">
+        <td [attr.colspan]="showArchived() ? 3 : 2" class="lil-empty-cell">
           <app-empty-state
             art="list"
             title="Проводу ще немає"

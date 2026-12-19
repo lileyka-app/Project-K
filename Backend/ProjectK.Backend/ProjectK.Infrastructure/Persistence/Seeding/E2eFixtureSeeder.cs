@@ -18,9 +18,6 @@ namespace ProjectK.Infrastructure.Persistence.Seeding;
 /// </summary>
 public sealed class E2eFixtureSeeder(AppDbContext dbContext, UserManager<AppUser> userManager)
 {
-    private readonly AppDbContext _dbContext = dbContext;
-    private readonly UserManager<AppUser> _userManager = userManager;
-
     private const int KurinNumber = 2;
 
     /// <summary>
@@ -36,9 +33,6 @@ public sealed class E2eFixtureSeeder(AppDbContext dbContext, UserManager<AppUser
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
-        var dbContext = _dbContext;
-        var userManager = _userManager;
-
         var kurin = await dbContext.Kurins.FirstOrDefaultAsync(k => k.Branch == Ulad.UPYu && k.Number == KurinNumber, cancellationToken);
         if (kurin == null)
         {

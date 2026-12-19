@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using ProjectK.API.Hosting;
 
@@ -38,7 +39,7 @@ public class UtcDateTimeConverterTests
     {
         var local = new DateTime(2026, 8, 26, 9, 30, 0, DateTimeKind.Local);
 
-        var expected = "\"" + local.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss") + "Z\"";
+        var expected = "\"" + local.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture) + "Z\"";
         Assert.Equal(expected, JsonSerializer.Serialize(local, Options));
     }
 

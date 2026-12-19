@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
@@ -16,13 +17,15 @@ namespace ProjectK.Infrastructure.Integrations.Feedback;
 /// touches GitHub and never sees the token; the issue carries no name or e-mail, only the opaque
 /// account key so the maintainer can look the reporter up.
 /// </summary>
-public sealed class GitHubProblemReportService : IProblemReportService
+public sealed partial class GitHubProblemReportService : IProblemReportService
 {
     private readonly HttpClient _http;
     private readonly GitHubFeedbackOptions _options;
     private readonly string? _apiVersion;
     private readonly ILogger<GitHubProblemReportService> _logger;
 
+    [SuppressMessage("Major Code Smell", "S1075:URIs should not be hardcoded",
+        Justification = "The trailing slash lets relative request paths resolve under a BaseUrl that has a path of its own.")]
     public GitHubProblemReportService(
         HttpClient http,
         IOptions<FeedbackOptions> options,
@@ -34,7 +37,7 @@ public sealed class GitHubProblemReportService : IProblemReportService
         _apiVersion = configuration["ReleaseInfo:Version"];
         _logger = logger;
 
-        _http.BaseAddress ??= new Uri(_options.BaseUrl.TrimEnd('/') + "/");
+        _http.BaseAddress ??= new Uri(_options.BaseUrl.TrimEnd('/') + '/');
         _http.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Lileyka", _apiVersion ?? "dev"));
         _http.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
@@ -52,12 +55,12 @@ public sealed class GitHubProblemReportService : IProblemReportService
         if (!response.IsSuccessStatusCode)
         {
             var detail = await response.Content.ReadAsStringAsync(cancellationToken);
-            _logger.LogError("GitHub refused the issue: {Status}. {Detail}", (int)response.StatusCode, Truncate(detail));
+            LogGitHubRefusedTheIssue(_logger, (int)response.StatusCode, Truncate(detail));
             throw new InvalidOperationException($"GitHub answered {(int)response.StatusCode}.");
         }
 
         var issue = await response.Content.ReadFromJsonAsync<CreatedIssue>(cancellationToken);
-        _logger.LogInformation("Problem report became issue #{Number}.", issue?.Number);
+        LogProblemReportBecameIssue(_logger, issue?.Number);
         return new ProblemReportReceiptDto(issue?.HtmlUrl, issue?.Number);
     }
 
@@ -71,4 +74,10 @@ public sealed class GitHubProblemReportService : IProblemReportService
     private sealed record CreatedIssue(
         [property: JsonPropertyName("number")] int Number,
         [property: JsonPropertyName("html_url")] string HtmlUrl);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "GitHub refused the issue: {Status}. {Detail}")]
+    private static partial void LogGitHubRefusedTheIssue(ILogger logger, int status, string detail);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Problem report became issue #{Number}.")]
+    private static partial void LogProblemReportBecameIssue(ILogger logger, int? number);
 }

@@ -34,7 +34,7 @@ import { PageGroups } from '../../services/page-groups/page-groups.service';
         }
       </header>
 
-      <app-page-tabs [tabs]="tabs" label="Календар і планування" />
+      <app-page-tabs [tabs]="tabs()" label="Календар і планування" />
 
       <section class="kurin-tile">
 
@@ -85,13 +85,13 @@ import { PageGroups } from '../../services/page-groups/page-groups.service';
         </p-table>
       </section>
 
-      @if (detailsVisible) {
+      @if (detailsVisible()) {
         <app-planning-detail [(visible)]="detailsVisible"
-          [sessionId]="selectedSessionId" />
+          [sessionId]="selectedSessionId()" />
       }
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [`
     .planning-name {
       font-weight: 650;
@@ -168,13 +168,13 @@ export class PlanningListComponent implements OnInit {
 
   sessions = signal<PlanningSessionDto[]>([]);
 
-  detailsVisible = false;
-  selectedSessionId: string | null = null;
+  readonly detailsVisible = signal(false);
+  readonly selectedSessionId = signal<string | null>(null);
 
-  kurinKey = '';
+  readonly kurinKey = signal('');
   private readonly pageGroups = inject(PageGroups);
   /** Календар і Планування — одне місце в меню, дві вкладки. */
-  tabs: PageTab[] = [];
+  readonly tabs = signal<PageTab[]>([]);
 
   get canCreatePlanning(): boolean {
     return this.permissionService.canCreatePlanning();
@@ -182,21 +182,21 @@ export class PlanningListComponent implements OnInit {
 
   ngOnInit() {
     this.route.paramMap.subscribe(params => {
-      this.kurinKey = params.get('kurinKey')!;
-      this.tabs = this.pageGroups.calendar(this.kurinKey);
+      this.kurinKey.set(params.get('kurinKey')!);
+      this.tabs.set(this.pageGroups.calendar(this.kurinKey()));
     });
     this.loadData();
   }
 
   loadData() {
-    this.planningService.getSessions(this.kurinKey)
+    this.planningService.getSessions(this.kurinKey())
       .subscribe(data => {
         this.sessions.set(data);
       });
   }
 
   createNew() {
-    this.router.navigate(['/planning/create', this.kurinKey]);
+    this.router.navigate(['/planning/create', this.kurinKey()]);
   }
 
   delete(session: PlanningSessionDto) {
@@ -213,7 +213,7 @@ export class PlanningListComponent implements OnInit {
   }
 
   openDetails(id: string) {
-    this.selectedSessionId = id;
-    this.detailsVisible = true;
+    this.selectedSessionId.set(id);
+    this.detailsVisible.set(true);
   }
 }

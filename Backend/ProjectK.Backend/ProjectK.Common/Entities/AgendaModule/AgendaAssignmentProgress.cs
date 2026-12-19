@@ -6,7 +6,7 @@ namespace ProjectK.Common.Entities.AgendaModule;
 /// <summary>
 /// One person's part of a task done «кожному окремо». A row appears the first time the part moves; a
 /// person with no row has not started. The people counted are those in the target when it is read,
-/// so a newcomer starts at Todo and a leaver's row stays as history without counting.
+/// so a newcomer starts as not started and a leaver's row stays as history without counting.
 /// </summary>
 public class AgendaAssignmentProgress : Entity
 {

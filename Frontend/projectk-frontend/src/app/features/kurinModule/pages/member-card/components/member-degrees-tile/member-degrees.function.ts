@@ -64,8 +64,9 @@ export function degreeRows(
       const item = history.catalogId ? byId.get(history.catalogId) : undefined;
       // «Старший пластун скоб», «Старша пластунка гетьманська вірлиця»: the УПЮ скоб goes with the ступінь.
       const names = skob ? CARRIED_SKOB_NAMES[skob.plastLevel as PlastLevel.Skob | PlastLevel.HetmanskiySkob] : undefined;
-      const title = history.plastLevel === PlastLevel.Starshoplastun && names
-        ? `${titleOf(history)} ${(history.isPlastunka ?? skob?.isPlastunka) ? names.plastunka : names.plastun}`
+      const carried = names && ((history.isPlastunka ?? skob?.isPlastunka) ? names.plastunka : names.plastun);
+      const title = history.plastLevel === PlastLevel.Starshoplastun && carried
+        ? `${titleOf(history)} ${carried}`
         : titleOf(history);
       return {
         key: history.plastLevelHistoryKey ?? history.plastLevel,

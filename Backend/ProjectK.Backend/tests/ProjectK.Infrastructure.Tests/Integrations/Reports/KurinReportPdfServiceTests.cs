@@ -1,10 +1,11 @@
+using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.KurinModule;
 using ProjectK.Infrastructure.Integrations.Reports;
 using QuestPDF.Infrastructure;
 
-namespace ProjectK.API.Tests.Services.Reports;
+namespace ProjectK.Infrastructure.Tests.Integrations.Reports;
 
-public sealed class KurinReportPdfRendererTests
+public sealed class KurinReportPdfServiceTests
 {
     /// <summary>
     /// The report records are long and positional, and a test that spells every argument out breaks

@@ -8,15 +8,18 @@ namespace ProjectK.Common.Dtos.KurinModule;
 /// <param name="DeletionsLeft"></param>
 public sealed record ArchiveDangerZoneDto(string Ticket, DateTime ExpiresAtUtc, int DeletionsLeft);
 
+/// <summary>What is left of the danger zone after one deletion.</summary>
 /// <param name="DeletionsLeft">What the ticket still allows; at zero the zone has ended.</param>
 public sealed record ArchiveDeletionDto(int DeletionsLeft);
 
+/// <summary>One stretch a membership spent in a гурток.</summary>
 /// <param name="GroupKey"></param>
 /// <param name="GroupName">Null once the гурток is deleted for good.</param>
 /// <param name="From">Null for a stretch already running when the record began.</param>
 /// <param name="To"></param>
 public sealed record ArchivedGroupPeriodDto(Guid GroupKey, string? GroupName, DateOnly? From, DateOnly? To);
 
+/// <summary>A membership that has ended, as the archive lists it.</summary>
 /// <param name="MembershipKey"></param>
 /// <param name="MemberKey"></param>
 /// <param name="MemberName"></param>
@@ -37,6 +40,7 @@ public sealed record ArchivedMembershipDto(
     bool CanCorrect,
     bool IsOwn);
 
+/// <summary>A role someone held, as the archive lists it.</summary>
 /// <param name="HistoryKey"></param>
 /// <param name="Type"></param>
 /// <param name="Role"></param>

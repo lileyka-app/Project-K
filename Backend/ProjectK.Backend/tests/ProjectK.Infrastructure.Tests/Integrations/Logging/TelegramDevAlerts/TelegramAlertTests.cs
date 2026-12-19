@@ -5,7 +5,7 @@ using Serilog.Context;
 using Serilog.Core;
 using Serilog.Events;
 
-namespace ProjectK.API.Tests.Services;
+namespace ProjectK.Infrastructure.Tests.Integrations.Logging.TelegramDevAlerts;
 
 /// <summary>
 /// The alerts the developers' chat gets: readable at a glance, only the fields that carry something,
@@ -149,7 +149,7 @@ public class TelegramAlertTests
         error.Text.Should().Contain("🔴").And.Contain("Помилка: InvalidOperationException");
         error.Text.Should().Contain("Sequence contains no elements");
         error.Text.Should().Contain("<code>GET /api/agenda/board</code>");
-        error.Text.Should().Contain("<b>Де:</b>").And.Contain("ProjectK.API.Tests.Services.TelegramAlertTests");
+        error.Text.Should().Contain("<b>Де:</b>").And.Contain("ProjectK.Infrastructure.Tests.Integrations.Logging.TelegramDevAlerts.TelegramAlertTests");
         error.Text.Should().Contain("<code>ExceptionHandlerMiddleware</code>");
 
         var grouper = new TelegramAlertGroupService(TimeSpan.FromMinutes(5));

@@ -9,7 +9,7 @@ namespace ProjectK.Infrastructure.Integrations.Catalog;
 /// Відзначення pictures, fetched from the catalogue once and kept. Their URLs carry a content hash,
 /// so a URL never changes what it points at and the cache needs no expiry.
 /// </summary>
-internal sealed class AwardImagesCatalogService(
+internal sealed partial class AwardImagesCatalogService(
     CatalogService store,
     IHttpClientFactory httpClients,
     ILogger<AwardImagesCatalogService> logger)
@@ -46,8 +46,11 @@ internal sealed class AwardImagesCatalogService(
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            logger.LogWarning(ex, "Could not fetch the award image {Url}.", url);
+            LogCouldNotFetchTheAwardImage(logger, ex, url);
             return null;
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not fetch the award image {Url}.")]
+    private static partial void LogCouldNotFetchTheAwardImage(ILogger logger, Exception exception, string url);
 }

@@ -28,6 +28,7 @@ describeRole('manager', 'Чужий пластовий життєпис', ({ use
  * the middle of a run takes over that account's session, so this half stays on chromium.
  */
 test.describe('Свій пластовий життєпис', () => {
+  // Phones skip: a second sign-in into the shared seeded account would end chromium's session.
   test.skip(({ isMobile }) => isMobile, 'Signs in as shared seeded accounts; chromium reads it.');
 
   test('старший відкриває свій з «Ще»: усі етапи, вишкіл і PDF', async ({ page, request }) => {

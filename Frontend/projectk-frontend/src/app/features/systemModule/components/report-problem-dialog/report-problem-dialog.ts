@@ -47,7 +47,7 @@ export const SCREENSHOT_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
   selector: 'app-report-problem-dialog',
   imports: [FormsModule, DialogModule, EditorModule, InputTextModule, TextareaModule, ButtonModule, MessageModule],
   templateUrl: './report-problem-dialog.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './report-problem-dialog.css'
 })
 export class ReportProblemDialogComponent {

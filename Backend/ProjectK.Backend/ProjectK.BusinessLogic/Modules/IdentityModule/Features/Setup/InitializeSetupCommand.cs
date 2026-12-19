@@ -33,7 +33,7 @@ internal sealed class InitializeSetupCommandHandler(
         try
         {
             var adminUsers = await userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
-            if (adminUsers.Any())
+            if (adminUsers.Count != 0)
             {
                 return ServiceResult.Forbidden(IdentityErrors.AlreadyInitialized, "System is already initialized.");
             }

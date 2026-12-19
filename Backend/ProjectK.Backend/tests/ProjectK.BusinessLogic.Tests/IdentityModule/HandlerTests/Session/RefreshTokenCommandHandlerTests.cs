@@ -145,7 +145,7 @@ public class RefreshTokenCommandHandlerTests
 
         _jwtServiceMock.Verify(
             service => service.GenerateAccessToken(
-                user.Id.ToString(), user.Email, It.IsAny<IEnumerable<string>>(), kurinKey.ToString(), It.IsAny<bool>()),
+                user.Id.ToString(), user.Email!, It.IsAny<IEnumerable<string>>(), kurinKey.ToString(), It.IsAny<bool>()),
             Times.Once);
     }
 
@@ -154,8 +154,8 @@ public class RefreshTokenCommandHandlerTests
     {
         // Revoked, expired and never-issued all look the same from here: the store answers null.
         _refreshTokensMock
-            .Setup<Task<Common.Entities.IdentityModule.Session>>(store => store.FindActiveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync<ISessionService, Common.Entities.IdentityModule.Session>((Common.Entities.IdentityModule.Session?)null);
+            .Setup(store => store.FindActiveAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Common.Entities.IdentityModule.Session?)null);
 
         var result = await _handler.Handle(new RefreshTokenCommand("spent-token"), CancellationToken.None);
 

@@ -21,7 +21,7 @@ internal sealed class ResendAccountInvitationByEmailCommandValidator : AbstractV
     }
 }
 
-internal sealed class ResendAccountInvitationByEmailCommandHandler(
+internal sealed partial class ResendAccountInvitationByEmailCommandHandler(
     UserManager<AppUser> userManager,
     IUnitOfWork unitOfWork,
     IEmailService emailService,
@@ -44,13 +44,13 @@ internal sealed class ResendAccountInvitationByEmailCommandHandler(
         var user = await userManager.FindByEmailAsync(request.Email);
         if (user is null)
         {
-            logger.LogInformation("An invitation resend was asked for an address no account holds; nothing was sent.");
+            LogResendForUnknownAddress(logger);
             return Unit.Value;
         }
 
         if (user.OnboardingStatus != OnboardingStatus.PendingActivation)
         {
-            logger.LogInformation("An invitation resend was asked for an account that is not awaiting activation; nothing was sent.");
+            LogResendForActiveAccount(logger);
             return Unit.Value;
         }
 
@@ -64,8 +64,7 @@ internal sealed class ResendAccountInvitationByEmailCommandHandler(
         entry ??= OpenApprovedWaitlistEntry(user, now);
         if (entryIsNew)
         {
-            logger.LogWarning(
-                "An account awaiting activation had no waitlist entry for an invitation to hang off; one was rebuilt from the account.");
+            LogAnAccountAwaitingActivationHadNo(logger);
         }
 
         var newInvitation = new AccountInvitation
@@ -88,7 +87,7 @@ internal sealed class ResendAccountInvitationByEmailCommandHandler(
         {
             // Answering differently here would say the address is one we know. The caller is told
             // the same thing an unknown address is told, and the failure is left in the log.
-            logger.LogError(exception, "Could not send a replacement invitation; nothing was changed for the account.");
+            LogCouldNotSendAReplacementInvitation(logger, exception);
 
             return Unit.Value;
         }
@@ -117,7 +116,7 @@ internal sealed class ResendAccountInvitationByEmailCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        logger.LogInformation("A replacement invitation was sent.");
+        LogAReplacementInvitationWasSent(logger);
 
         return Unit.Value;
     }
@@ -142,4 +141,19 @@ internal sealed class ResendAccountInvitationByEmailCommandHandler(
         ApprovedAtUtc = now,
         InvitationSentAtUtc = now
     };
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "An invitation resend was asked for an address no account holds; nothing was sent.")]
+    private static partial void LogResendForUnknownAddress(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "An invitation resend was asked for an account that is not awaiting activation; nothing was sent.")]
+    private static partial void LogResendForActiveAccount(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "An account awaiting activation had no waitlist entry for an invitation to hang off; one was rebuilt from the account.")]
+    private static partial void LogAnAccountAwaitingActivationHadNo(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Could not send a replacement invitation; nothing was changed for the account.")]
+    private static partial void LogCouldNotSendAReplacementInvitation(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "A replacement invitation was sent.")]
+    private static partial void LogAReplacementInvitationWasSent(ILogger logger);
 }

@@ -10,10 +10,10 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Services;
 internal sealed class CurrentMemberService(
     ICurrentUserContext currentUser,
     IMemberModule members,
-    IKurinModule memberships)
+    IKurinModule kurinModule)
     : ICurrentMember
 {
-    private readonly IKurinModule _kurin = memberships;
+    private readonly IKurinModule _kurin = kurinModule;
 
     private bool _personRead;
     private MemberSummaryModel? _person;

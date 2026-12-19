@@ -23,12 +23,12 @@ internal sealed class GetGroupDuesQueryHandler(
     IDuesChargeService accrual,
     IIdentityModule resourceAccess,
     TimeProvider time,
-    IKraiModule krai,
+    IKraiModule kraiModule,
     DuesAccountRowService rows,
     DuesReadService reads)
     : IRequestHandler<GetGroupDuesQuery, ServiceResult<GroupDuesDto>>
 {
-    private readonly IKraiModule _krai = krai;
+    private readonly IKraiModule _krai = kraiModule;
 
     public async Task<ServiceResult<GroupDuesDto>> Handle(GetGroupDuesQuery request, CancellationToken cancellationToken)
     {

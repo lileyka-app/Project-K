@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentValidation;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -59,7 +60,7 @@ internal sealed class InviteKurinFounderCommandValidator : AbstractValidator<Inv
 /// Activation then takes the founder into the kurin and seats them as Зв'язковий, as it does for an
 /// application — so there is one path by which a kurin gets its first Зв'язковий, not two.
 /// </summary>
-internal sealed class InviteKurinFounderCommandHandler
+internal sealed partial class InviteKurinFounderCommandHandler
     : IRequestHandler<InviteKurinFounderCommand, ServiceResult<KurinFounderAccountInvitationDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
@@ -143,7 +144,7 @@ internal sealed class InviteKurinFounderCommandHandler
             KraiCode = kraiCode,
             IsKurinLeaderCandidate = true,
             IsPreparatoryKurin = request.KurinNumber is null,
-            ClaimedKurinNameOrNumber = request.KurinNumber?.ToString(),
+            ClaimedKurinNameOrNumber = request.KurinNumber?.ToString(CultureInfo.InvariantCulture),
             FoundedKurinKey = kurin.KurinKey,
             Source = WaitlistEntrySource.DirectAdd,
             VerificationStatus = WaitlistVerificationStatus.ApprovedForInvitation,
@@ -163,7 +164,7 @@ internal sealed class InviteKurinFounderCommandHandler
 
         if (provisioned.Type != ResultType.Success || provisioned.Data is null)
         {
-            return ServiceResult<KurinFounderAccountInvitationDto>.Failure(
+            return new ServiceResult.Failure(
                 provisioned.Type,
                 provisioned.ErrorCode ?? IdentityErrors.UserNotCreated,
                 provisioned.ErrorMessage ?? "Failed to create user.");
@@ -183,7 +184,7 @@ internal sealed class InviteKurinFounderCommandHandler
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "A kurin and its founder's account were opened, but the invitation letter could not be sent.");
+            LogFounderInvitationNotSent(_logger, exception);
             sent = false;
         }
 
@@ -191,4 +192,7 @@ internal sealed class InviteKurinFounderCommandHandler
             ResultType.Created,
             new KurinFounderAccountInvitationDto(kurin.KurinKey, provisioned.Data.UserKey, email, sent));
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "A kurin and its founder's account were opened, but the invitation letter could not be sent.")]
+    private static partial void LogFounderInvitationNotSent(ILogger logger, Exception exception);
 }

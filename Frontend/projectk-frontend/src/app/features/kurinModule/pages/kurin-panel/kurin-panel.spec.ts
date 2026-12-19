@@ -115,19 +115,19 @@ describe('KurinPanelComponent', () => {
   });
 
   it('initial state before ngOnInit', () => {
-    expect(component.kurinKey).toBe('');
-    expect(component.groups).toEqual([]);
-    expect(component.groupPanelVisible).toBe(false);
-    expect(component.groupPanelParameter).toBe('undef');
+    expect(component.kurinKey()).toBe('');
+    expect(component.groups()).toEqual([]);
+    expect(component.groupPanelVisible()).toBe(false);
+    expect(component.groupPanelParameter()).toBe('undef');
   });
 
   it('on init gets kurinKey from authState and calls refreshData', () => {
     fixture.detectChanges(); // triggers ngOnInit
     expect(authService.getAuthState).toHaveBeenCalled();
-    expect(component.kurinKey).toBe('k1');
+    expect(component.kurinKey()).toBe('k1');
     expect(groupService.getAllByKurinKey).toHaveBeenCalledWith('k1');
     expect(kurinService.getByKey).toHaveBeenCalledWith('k1');
-    expect(component.groups).toEqual(mockGroups);
+    expect(component.groups()).toEqual(mockGroups);
   });
 
   it('authState emission updates kurinKey', () => {
@@ -138,7 +138,7 @@ describe('KurinPanelComponent', () => {
       kurinKey: 'k2'
     };
     authState$.next(newAuthState);
-    expect(component.kurinKey).toBe('k2');
+    expect(component.kurinKey()).toBe('k2');
   });
 
   it('does not allow mentor to add kurin-level members', () => {
@@ -150,12 +150,12 @@ describe('KurinPanelComponent', () => {
     authState$.next(mentorState);
     fixture.detectChanges();
 
-    expect(component.canManageMembers).toBe(false);
+    expect(component.canManageMembers()).toBe(false);
   });
 
   it('manual refresh uses current kurinKey from component', () => {
     fixture.detectChanges();
-    component.kurinKey = 'k2';
+    component.kurinKey.set('k2');
     groupService.getAllByKurinKey.mockClear();
     kurinService.getByKey.mockClear();
     component.refreshData();
@@ -169,18 +169,18 @@ describe('KurinPanelComponent', () => {
     }
 
     it('opens the crop before anything is uploaded', () => {
-      component.kurinKey = 'k1';
+      component.kurinKey.set('k1');
       const file = new File(['img'], 'shield.jpg', { type: 'image/jpeg' });
 
       pick(file);
 
-      expect(component.emblemDialogVisible).toBe(true);
-      expect(component.emblemFile).toBe(file);
+      expect(component.emblemDialogVisible()).toBe(true);
+      expect(component.emblemFile()).toBe(file);
       expect(kurinService.uploadEmblem).not.toHaveBeenCalled();
     });
 
     it('uploads the cropped area as PNG and closes the crop', () => {
-      component.kurinKey = 'k1';
+      component.kurinKey.set('k1');
       kurinService.uploadEmblem.mockReturnValue(of({ kurinKey: 'k1', emblemUrl: 'e.png' } as KurinDto));
       pick(new File(['img'], 'shield.jpg', { type: 'image/jpeg' }));
 
@@ -189,47 +189,47 @@ describe('KurinPanelComponent', () => {
       const sent = kurinService.uploadEmblem.mock.calls[0][1] as File;
       expect(sent.name).toBe('shield.png');
       expect(sent.type).toBe('image/png');
-      expect(component.emblemDialogVisible).toBe(false);
-      expect(component.emblemFile).toBeUndefined();
+      expect(component.emblemDialogVisible()).toBe(false);
+      expect(component.emblemFile()).toBeUndefined();
     });
   });
 
   describe('prepareItemActions', () => {
     it('sets the edit and dissolve actions', () => {
       component.prepareItemActions(mockGroups[0]);
-      expect(component.actions).toHaveLength(2);
-      expect(component.actions[0].label).toBe('Редагувати');
-      expect(component.actions[1].label).toBe('Розформувати');
+      expect(component.actions()).toHaveLength(2);
+      expect(component.actions()[0].label).toBe('Редагувати');
+      expect(component.actions()[1].label).toBe('Розформувати');
     });
   });
 
   describe('kurinEditMenuItems', () => {
     it('holds only what edits the kurin: its data, and the emblem of a senior kurin', () => {
-      component.kurinKey = 'k1';
-      component.canEditKurinProfile = true;
-      component.canManageGroups = true;
+      component.kurinKey.set('k1');
+      component.canEditKurinProfile.set(true);
+      component.canManageGroups.set(true);
 
       expect(component.kurinEditMenuItems.map(item => item.label)).toEqual(['Дані куреня']);
     });
 
     it('keeps same reference until menu state changes', () => {
-      component.kurinKey = 'k1';
-      component.canEditKurinProfile = true;
-      component.canManageGroups = true;
+      component.kurinKey.set('k1');
+      component.canEditKurinProfile.set(true);
+      component.canManageGroups.set(true);
 
       const first = component.kurinEditMenuItems;
       const second = component.kurinEditMenuItems;
 
       expect(second).toBe(first);
 
-      component.reportDownloading = true;
+      component.reportDownloading.set(true);
 
       expect(component.kurinEditMenuItems).not.toBe(first);
     });
 
     it('opens the one thing to edit at once instead of a menu of one', () => {
-      component.kurinKey = 'k1';
-      component.canEditKurinProfile = true;
+      component.kurinKey.set('k1');
+      component.canEditKurinProfile.set(true);
       const menu = { toggle: vi.fn() };
       const start = vi.spyOn(component, 'startProfileEdit');
 
@@ -243,22 +243,22 @@ describe('KurinPanelComponent', () => {
   describe('onGroupActionClick', () => {
     it('create: resets selectedGroup', () => {
       component.onGroupActionClick(null, 'create');
-      expect(component.selectedGroup).toBeNull();
-      expect(component.groupPanelParameter).toBe('create');
-      expect(component.groupPanelVisible).toBe(true);
+      expect(component.selectedGroup()).toBeNull();
+      expect(component.groupPanelParameter()).toBe('create');
+      expect(component.groupPanelVisible()).toBe(true);
     });
 
     it('update: sets selectedGroup', () => {
       component.onGroupActionClick(mockGroups[0], 'update');
-      expect(component.selectedGroup).toBe(mockGroups[0]);
-      expect(component.groupPanelParameter).toBe('update');
-      expect(component.groupPanelVisible).toBe(true);
+      expect(component.selectedGroup()).toBe(mockGroups[0]);
+      expect(component.groupPanelParameter()).toBe('update');
+      expect(component.groupPanelVisible()).toBe(true);
     });
   });
 
   describe('onGroupManage', () => {
     beforeEach(() => {
-      component.kurinKey = 'k1';
+      component.kurinKey.set('k1');
       groupService.create.mockReturnValue(of(mockGroups[0]));
       groupService.update.mockReturnValue(of(mockGroups[0]));
       groupService.delete.mockReturnValue(of(void 0));

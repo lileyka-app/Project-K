@@ -43,7 +43,7 @@ function startsGroup(block: MenuItem[]): MenuItem[] {
 @Component({
   selector: 'app-sidebar-menu',
   imports: [DrawerModule, ButtonModule, PanelMenuModule, MenuModule, AsyncPipe, RouterLink, ReportProblemDialogComponent, AccountSwitcherComponent, InstallOnPhoneDialogComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './sidebar-menu.html',
 })
 export class SidebarMenuComponent implements OnChanges {

@@ -100,7 +100,7 @@ internal sealed class MemberCardService
         }
 
         var share = new MemberCardShare { MemberKey = memberKey };
-        _unitOfWork.MemberCardShares.Create(share);
+        _unitOfWork.MemberCardShares.Create(share, cancellationToken);
         return share;
     }
 

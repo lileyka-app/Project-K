@@ -127,7 +127,7 @@ public class MemberReadsFollowMembershipTests
             Joining(elsewhere.MemberKey, otherKurin, group));
         await context.SaveChangesAsync();
 
-        var selection = new MemberSelectionModel([byKey.MemberKey, elsewhere.MemberKey], [group], [byAccount.UserKey!.Value]);
+        var selection = new MemberSelectionModel([byKey.MemberKey, elsewhere.MemberKey], [group], [byAccount.UserKey.Value]);
         var found = await uow.Memberships.GetMembersInKurinAsync(kurinKey, selection);
 
         Assert.Equal(
@@ -151,7 +151,7 @@ public class MemberReadsFollowMembershipTests
         var summary = await uow.Members.GetSummaryByKeyAsync(person.MemberKey);
 
         Assert.NotNull(summary);
-        Assert.Equal(person.MemberKey, summary!.MemberKey);
+        Assert.Equal(person.MemberKey, summary.MemberKey);
         Assert.Null(await uow.Memberships.FindInLatestKurinAsync(person.MemberKey));
     }
 
@@ -224,7 +224,7 @@ public class MemberReadsFollowMembershipTests
         var current = await uow.Memberships.GetActiveForMemberAsync(person.MemberKey);
         Assert.Equal(2, current.Count);
         Assert.Equal(newGroup, current.Single(ms => ms.KurinKey == movesTo).GroupKey);
-        Assert.Null(context.Memberships.Single(ms => ms.KurinKey == wasIn).LeftAtUtc);
+        Assert.Null((await context.Memberships.SingleAsync(ms => ms.KurinKey == wasIn)).LeftAtUtc);
     }
 
     [Fact]

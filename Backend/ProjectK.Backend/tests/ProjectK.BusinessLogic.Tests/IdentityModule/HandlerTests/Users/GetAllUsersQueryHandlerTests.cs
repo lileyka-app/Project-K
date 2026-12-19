@@ -198,6 +198,7 @@ public class GetAllUsersQueryHandlerTests
 
         // Assert
         Assert.Equal(ResultType.Success, result.Type);
+        Assert.NotNull(result.Data);
         Assert.Single(result.Data);
         Assert.Equal("Admin", result.Data.First().Role); // Should return first role
     }
@@ -228,6 +229,7 @@ public class GetAllUsersQueryHandlerTests
 
         // Assert
         Assert.Equal(ResultType.Success, result.Type);
+        Assert.NotNull(result.Data);
         Assert.Single(result.Data);
         Assert.Equal("Member", result.Data.First().Role);
     }
@@ -259,6 +261,7 @@ public class GetAllUsersQueryHandlerTests
 
         // Assert
         Assert.Equal(ResultType.Success, result.Type);
+        Assert.NotNull(result.Data);
         Assert.Single(result.Data);
         Assert.Null(result.Data.First().KurinKey);
     }
@@ -311,6 +314,7 @@ public class GetAllUsersQueryHandlerTests
 
         // Assert
         Assert.Equal(ResultType.Success, result.Type);
+        Assert.NotNull(result.Data);
         Assert.Equal(3, result.Data.Count());
 
         var userList = result.Data.ToList();
@@ -349,6 +353,7 @@ public class GetAllUsersQueryHandlerTests
 
         // Assert
         Assert.Equal(ResultType.Success, result.Type);
+        Assert.NotNull(result.Data);
         Assert.Single(result.Data);
 
         var userDto = result.Data.First();
@@ -429,6 +434,7 @@ public class GetAllUsersQueryHandlerTests
 
         // Assert
         Assert.Equal(ResultType.Success, result.Type);
+        Assert.NotNull(result.Data);
         Assert.Equal(100, result.Data.Count());
         _userManagerMock.Verify(x => x.IsInRoleAsync(It.IsAny<AppUser>(), SystemRoleRules.Admin), Times.Exactly(100));
     }

@@ -116,7 +116,7 @@ export class MyDutiesTileComponent {
       label: (duty.kind === 'EventWithoutAttendance' || duty.kind === 'LevelsToConfirm') && duty.title ? `${meta.label}: ${duty.title}` : meta.label,
       detail: parts.join(' · '),
       link: duty.kurin.isCurrent ? linkOf(duty) : null,
-      canSayNotHeld: duty.kind === 'EventWithoutAttendance' && duty.kurin.isCurrent && !!duty.agendaItemKey && !!duty.occurrenceStartUtc,
+      canSayNotHeld: duty.kind === 'EventWithoutAttendance' && !!duty.canSayNotHeld && duty.kurin.isCurrent && !!duty.agendaItemKey && !!duty.occurrenceStartUtc,
       canHide: !!duty.key
     };
   }

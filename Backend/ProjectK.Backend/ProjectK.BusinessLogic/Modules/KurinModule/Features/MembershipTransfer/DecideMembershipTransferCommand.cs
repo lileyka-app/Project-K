@@ -90,7 +90,7 @@ internal sealed class DecideMembershipTransferCommandHandler(
 
             if (asked.Kind == MembershipTransferKind.Move)
             {
-                await moves.CloseAsync(here, person.FullName, cancellationToken);
+                await moves.CloseAsync(here, person, cancellationToken);
             }
 
             if (await unitOfWork.Memberships.GetActiveAsync(asked.MemberKey, asked.ToKurinKey, cancellationToken) is null)

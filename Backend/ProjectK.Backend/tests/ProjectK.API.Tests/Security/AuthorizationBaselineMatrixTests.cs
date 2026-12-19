@@ -15,7 +15,6 @@ using ProjectK.API.Controllers.ProbesAndBadgesModule;
 using ProjectK.API.Controllers.ScoreModule;
 using ProjectK.API.Controllers.TestModule;
 using ProjectK.API.Requests;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.AgendaModule.Features.Agenda;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Features.Onboarding;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.PlanningSession;
@@ -45,7 +44,7 @@ public class AuthorizationBaselineMatrixTests
             ?? action.DeclaringType?.GetCustomAttribute<AuthorizeAttribute>();
 
         Assert.NotNull(authorize);
-        Assert.Equal(policy, authorize!.Policy);
+        Assert.Equal(policy, authorize.Policy);
     }
 
     [Theory]
@@ -198,6 +197,7 @@ public class AuthorizationBaselineMatrixTests
         yield return Row<Action<MyDutiesController>>(nameof(MyDutiesController.GetDutiesBoard), "RequireUser");
         yield return Row<Action<MyDutiesController, DismissDutyRequest>>(nameof(MyDutiesController.DismissDuty), "RequireUser");
         yield return Row<Action<MyDutiesController, string?>>(nameof(MyDutiesController.RestoreDuties), "RequireUser");
+        yield return Row<Action<MyDashboardController, int>>(nameof(MyDashboardController.GetDashboard), "RequireUser");
         yield return Row<Action<MyGroupsController>>(nameof(MyGroupsController.GetGroups), "RequireUser");
         yield return Row<Action<MyCalendarFeedController>>(nameof(MyCalendarFeedController.GetCalendarFeed), "RequireUser");
         yield return Row<Action<MyCalendarFeedController, CalendarFeedOptionsRequest>>(nameof(MyCalendarFeedController.IssueCalendarFeed), "RequireUser");

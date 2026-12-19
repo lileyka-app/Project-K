@@ -51,7 +51,7 @@ public class ReportProblemCommandHandlerTests
         Assert.Equal(ResultType.Success, result.Type);
         Assert.Equal(7, result.Data!.IssueNumber);
         Assert.NotNull(sent);
-        Assert.Equal(_userKey, sent!.ReporterUserKey);
+        Assert.Equal(_userKey, sent.ReporterUserKey);
         Assert.Equal(_kurinKey, sent.KurinKey);
         Assert.Contains("Manager", sent.Roles);
         Assert.Equal("Mozilla/5.0", sent.UserAgent);

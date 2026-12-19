@@ -10,10 +10,10 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.KurinScope;
 public sealed record GetKurinScopeOptionsQuery(Guid UserKey)
     : IRequest<ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>>;
 
-internal sealed class GetKurinScopeOptionsQueryHandler(IKurinModule memberships)
+internal sealed class GetKurinScopeOptionsQueryHandler(IKurinModule kurinModule)
     : IRequestHandler<GetKurinScopeOptionsQuery, ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>>
 {
-    private readonly IKurinModule _kurin = memberships;
+    private readonly IKurinModule _kurin = kurinModule;
 
     public async Task<ServiceResult<IReadOnlyCollection<KurinScopeOptionDto>>> Handle(
         GetKurinScopeOptionsQuery request,

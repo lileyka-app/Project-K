@@ -71,11 +71,10 @@ public class ActivateAccountHandlerTests
         return invitation;
     }
 
-    private AppUser GivenUser(Guid userKey)
+    private void GivenUser(Guid userKey)
     {
         var user = new AppUser { Id = userKey, Email = "leader@example.com" };
         _userManager.Setup(x => x.FindByIdAsync(userKey.ToString())).ReturnsAsync(user);
-        return user;
     }
 
     /// <summary>The queue entry; for a founder, also the kurin their approval opened.</summary>

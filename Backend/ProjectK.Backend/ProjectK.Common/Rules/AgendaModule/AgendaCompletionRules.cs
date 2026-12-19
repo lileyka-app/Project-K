@@ -59,6 +59,10 @@ public static class AgendaCompletionRules
         ModeOf(assignment) == AgendaCompletionMode.PerMember
         && (Runs(item, assignment, viewer) || viewer.ViewerMemberKey == memberKey);
 
+    public static bool CanMovePart(AgendaItem item, AgendaAssignmentPartModel part, AgendaViewerContextModel viewer) => part.MemberKey is { } memberKey
+        ? CanMovePart(item, part.Assignment, viewer, memberKey)
+        : CanMoveTarget(item, part.Assignment, viewer);
+
     /// <summary>
     /// The viewer's own part, in the order it is meant: a task handed to them by name; then a target
     /// done each on their own that they run by office — as a whole, since the гуртковий answers for
@@ -108,10 +112,6 @@ public static class AgendaCompletionRules
         var part = FindPartOf(item, viewer);
         return part is null ? ItemStatus(item, roster) : StatusOf(part);
     }
-
-    public static bool CanMovePart(AgendaItem item, AgendaAssignmentPartModel part, AgendaViewerContextModel viewer) => part.MemberKey is { } memberKey
-        ? CanMovePart(item, part.Assignment, viewer, memberKey)
-        : CanMoveTarget(item, part.Assignment, viewer);
 
     /// <summary>
     /// What a drag on the board moves. The viewer's own part when they have one; otherwise every

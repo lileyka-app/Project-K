@@ -37,7 +37,7 @@ public class TileLayoutHandlersTests
 
         Assert.Equal(ResultType.Success, result.Type);
         Assert.NotNull(created);
-        Assert.Equal("[\"profile\",\"skills\",\"probes\"]", created!.TileOrderJson);
+        Assert.Equal("[\"profile\",\"skills\",\"probes\"]", created.TileOrderJson);
         _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -106,8 +106,8 @@ public class TileLayoutHandlersTests
 
         Assert.Equal(ResultType.Success, result.Type);
         Assert.NotNull(result.Data);
-        Assert.Single(result.Data!);
-        var dto = result.Data!.Single();
+        Assert.Single(result.Data);
+        var dto = result.Data.Single();
         Assert.Equal(TileBoardRules.MemberCard, dto.BoardKey);
         Assert.Equal(new[] { "profile", "skills" }, dto.TileKeys);
     }

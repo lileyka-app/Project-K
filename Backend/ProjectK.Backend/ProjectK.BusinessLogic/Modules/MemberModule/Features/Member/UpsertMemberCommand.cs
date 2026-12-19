@@ -59,10 +59,10 @@ internal sealed class UpsertMemberCommandHandler(
     IIdentityModule accountProvisioning,
     ICurrentUserContext currentUserContext,
     IDomainEventPublisher events,
-    IKurinModule offices)
+    IKurinModule kurinModule)
     : IRequestHandler<UpsertMemberCommand, ServiceResult<MemberDto>>
 {
-    private readonly IKurinModule _kurin = offices;
+    private readonly IKurinModule _kurin = kurinModule;
 
     public async Task<ServiceResult<MemberDto>> Handle(
         UpsertMemberCommand request,
@@ -174,7 +174,7 @@ internal sealed class UpsertMemberCommandHandler(
     }
 
     private static ServiceResult<MemberDto> Propagate<T>(ServiceResult<T> step) =>
-        ServiceResult<MemberDto>.Failure(
+        new ServiceResult.Failure(
             step.Type,
             step.ErrorCode ?? MemberErrors.MemberNotSaved,
             step.ErrorMessage ?? "The member could not be saved.");

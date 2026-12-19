@@ -72,7 +72,7 @@ public class BaseEntityRepositoryModelTests
         var primaryKey = context.Model.FindEntityType(entityType)?.FindPrimaryKey();
 
         Assert.True(primaryKey != null, $"{entityType.Name} is queried by key through the base repository.");
-        Assert.True(primaryKey!.Properties.Count == 1, $"{entityType.Name} must be looked up by a single key column.");
+        Assert.True(primaryKey.Properties.Count == 1, $"{entityType.Name} must be looked up by a single key column.");
         Assert.True(primaryKey.Properties[0].ClrType == typeof(Guid),
             $"{entityType.Name} is read as EF.Property<Guid> by the base repository, but its key is {primaryKey.Properties[0].ClrType.Name}.");
     }

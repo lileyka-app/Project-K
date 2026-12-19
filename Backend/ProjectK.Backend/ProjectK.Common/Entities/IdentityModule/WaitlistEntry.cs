@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Entities.Shared;
 using ProjectK.Common.Enums.IdentityModule;
@@ -63,6 +64,8 @@ public class WaitlistEntry : Entity
     public bool IsSeniorKurin => ClaimedUspNumber.HasValue || ClaimedUpsNumber.HasValue;
 
     /// <summary>The senior гілки applied for with their numbers, УСП first.</summary>
+    [SuppressMessage("Major Code Smell", "S2365:Properties should not make collection or array copies",
+        Justification = "The waitlist response carries it as claimedSeniorBranches; the JSON shape is frozen.")]
     public IReadOnlyList<KurinNumberingDto> ClaimedSeniorBranches =>
     [
         .. ClaimedUspNumber is int usp ? [new KurinNumberingDto(Ulad.USP, usp)] : Array.Empty<KurinNumberingDto>(),

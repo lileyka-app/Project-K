@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy, viewChild, HostListener } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, viewChild, HostListener, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormsModule, NgForm } from '@angular/forms';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
@@ -39,13 +39,13 @@ import { LeavesWithUnsavedChanges } from '../../../../shared/guards/unsaved-chan
   imports: [SelectButtonModule, FormsModule, InputTextModule, PhoneInputComponent, DatePickerModule, ButtonModule, ConfirmDialogModule, MinAgeValidatorDirective, ImageCropperComponent, DialogModule, TagModule, ProfileVerificationBadgeComponent],
   providers: [ConfirmationService],
   templateUrl: './upsert-member.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './upsert-member.css'
 })
 export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
   readonly form = viewChild.required<NgForm>('form');
 
-  member: MemberDto = {
+  readonly member = signal<MemberDto>({
     memberKey: '',
     groupKey: '',
     kurinKey: '',
@@ -58,16 +58,16 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
     plastLevelHistories: [],
     leadershipHistories: [],
     profilePhotoUrl: null,
-  };
+  });
 
-  memberKey = '';
-  groupKey = '';
-  kurinKey = '';
+  readonly memberKey = signal('');
+  readonly groupKey = signal('');
+  readonly kurinKey = signal('');
   // Every new member gets an account: the letter is how they get in, and the box that used
   // to make it optional was mostly left unticked by accident.
-  createUserAccount = true;
+  readonly createUserAccount = signal(true);
   /** The country a new number starts in: the kurin's край's. */
-  phoneCountry: CountryCode = DEFAULT_PHONE_COUNTRY;
+  readonly phoneCountry = signal<CountryCode>(DEFAULT_PHONE_COUNTRY);
 
   route = inject(ActivatedRoute);
   router = inject(Router);
@@ -79,15 +79,15 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
   confirmationService = inject(ConfirmationService);
   private readonly messages = inject(MessageService);
 
-  private cameFromMember = false;
+  private readonly cameFromMember = signal(false);
   /** Saved or deleted: the page goes away on purpose, nothing to ask about. */
-  private done = false;
+  private readonly done = signal(false);
 
-  isCreate = false;
+  readonly isCreate = signal(false);
   // Адреса, на яку пішов лист. Поки поле з нею не збігається, «надіслати ще раз» пошле на стару.
-  private savedEmail = '';
-  invitationSending = false;
-  profileVerificationEnabled = false;
+  private readonly savedEmail = signal('');
+  readonly invitationSending = signal(false);
+  readonly profileVerificationEnabled = signal(false);
 
   plastLevelMap: Record<PlastLevel, PlastLevelHistoryDto> = {} as Record<PlastLevel, PlastLevelHistoryDto>;
   readonly PlastLevel = PlastLevel;
@@ -116,12 +116,12 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
   /** Groups on screen: Пласт and УПЮ always, the rest once they have a date or are asked for. */
   private readonly shownLevelGroups = new Set<LevelGroupKey>(['base', 'upu']);
 
-  imageFile?: File;
-  croppedImage = '';
-  croppedFile: File | null = null;
-  displayCropper = false;
-  fileToUpload: Blob | null = null;
-  removeProfilePhoto = false;
+  readonly imageFile = signal<File | undefined>(undefined);
+  readonly croppedImage = signal('');
+  readonly croppedFile = signal<File | null>(null);
+  readonly displayCropper = signal(false);
+  readonly fileToUpload = signal<Blob | null>(null);
+  readonly removeProfilePhoto = signal(false);
 
   private objectUrlToRevoke: string | null = null;
 
@@ -130,34 +130,34 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
   readonly today = new Date();
 
   /** What the member's край asks of the card; the card as it always was until it loads. */
-  cardFields: CardFieldsDto = DEFAULT_CARD_FIELDS;
+  readonly cardFields = signal<CardFieldsDto>(DEFAULT_CARD_FIELDS);
   /** The край's own fields as the form edits them: text, or a date for a date field. */
-  cardExtras: Record<string, string | Date | null> = {};
+  readonly cardExtras = signal<Record<string, string | Date | null>>({});
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
-      this.memberKey = params.get('memberKey') ?? '';
+      this.memberKey.set(params.get('memberKey') ?? '');
       // Guid.Empty reaches the URL whenever a groupless member is linked to; taking it as
       // a real key would send it back to the API as the member's group on save.
-      this.groupKey = this.usableParam(params.get('groupKey'));
-      this.kurinKey = this.usableParam(params.get('kurinKey'));
+      this.groupKey.set(this.usableParam(params.get('groupKey')));
+      this.kurinKey.set(this.usableParam(params.get('kurinKey')));
     });
-    if (this.memberKey) {
+    if (this.memberKey()) {
       this.loadData();
-      this.isCreate = false;
+      this.isCreate.set(false);
     } else {
       this.ensurePlastLevelMap();
       this.showLevelGroupsWithDates();
-      this.isCreate = true;
-      this.loadCardFields(this.kurinKey);
+      this.isCreate.set(true);
+      this.loadCardFields(this.kurinKey());
     }
     const currentNavigation = this.router.currentNavigation();
     const navState = (currentNavigation?.extras.state as { fromMember?: boolean } | undefined) ?? history.state;
-    this.cameFromMember = navState?.fromMember === true;
+    this.cameFromMember.set(navState?.fromMember === true);
   }
 
   private loadData(): void {
-    this.memberService.getByKey(this.memberKey).subscribe({
+    this.memberService.getByKey(this.memberKey()).subscribe({
       next: (member) => {
         const plastLevelHistories = (member.plastLevelHistories ?? []).map(history => ({
           ...history,
@@ -170,8 +170,8 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
           plastLevelHistories
         };
 
-        this.member = memberForEdit;
-        this.savedEmail = memberForEdit.email;
+        this.member.set(memberForEdit);
+        this.savedEmail.set(memberForEdit.email);
         this.ensurePlastLevelMap();
         this.showLevelGroupsWithDates();
         this.loadProfileVerificationToggle(memberForEdit.kurinKey);
@@ -185,7 +185,7 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
   }
 
   fieldMode(field: StandardCardField): CardFieldMode {
-    return cardFieldMode(this.cardFields, field);
+    return cardFieldMode(this.cardFields(), field);
   }
 
   // A new member placed in a гурток has no kurin in the route; they join the kurin being worked in.
@@ -195,27 +195,27 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
       return;
     }
 
-    this.kurinService.getPhoneCountry(key).subscribe(country => this.phoneCountry = country);
+    this.kurinService.getPhoneCountry(key).subscribe(country => this.phoneCountry.set(country));
     this.kurinService.getCardFields(key).subscribe(card => {
-      this.cardFields = card;
-      this.cardExtras = Object.fromEntries(card.extra.map(field => [field.key, this.editableExtra(field)]));
+      this.cardFields.set(card);
+      this.cardExtras.set(Object.fromEntries(card.extra.map(field => [field.key, this.editableExtra(field)])));
     });
   }
 
   private editableExtra(field: CardExtraFieldDto): string | Date | null {
-    const value = this.member.cardExtras?.[field.key] ?? '';
+    const value = this.member().cardExtras?.[field.key] ?? '';
     return field.type === 'date' ? parseDateOnlyString(value) : value;
   }
 
   // Only what was changed goes back, an emptied field as '' to clear it. A card loaded without
   // the private details shows these blank, and sending the blanks would wipe what is stored.
   private cardExtrasPayload(): Record<string, string> {
-    return Object.fromEntries(this.cardFields.extra
+    return Object.fromEntries(this.cardFields().extra
       .map(field => {
-        const value = this.cardExtras[field.key];
+        const value = this.cardExtras()[field.key];
         return [field.key, value instanceof Date ? toDateOnlyString(value) ?? '' : (value ?? '').trim()];
       })
-      .filter(([key, value]) => value !== (this.member.cardExtras?.[key] ?? '')));
+      .filter(([key, value]) => value !== (this.member().cardExtras?.[key] ?? '')));
   }
 
   private usableParam(value: string | null): string {
@@ -225,7 +225,7 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
   // Where to land when the member page itself is gone: their group if we know it,
   // otherwise the kurin.
   private scopeRoute(): unknown[] {
-    return this.groupKey ? ['/group', this.groupKey] : ['/kurin'];
+    return this.groupKey() ? ['/group', this.groupKey()] : ['/kurin'];
   }
 
   // A group with a date stays on screen: hiding it would hide a ступінь that is saved.
@@ -250,7 +250,7 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
   }
 
   get photoInitials(): string {
-    return initials(this.member.firstName, this.member.lastName);
+    return initials(this.member().firstName, this.member().lastName);
   }
 
   /** The «Батьки» block: a row of name, surname and phone for the mother, then the father. */
@@ -264,7 +264,7 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
    * shown and not sent: the server keeps what it has, and blanks would not wipe it anyway.
    */
   hides(group: MemberDataGroup): boolean {
-    return !this.isCreate && (this.member.hiddenData?.includes(group) ?? false);
+    return !this.isCreate() && (this.member().hiddenData?.includes(group) ?? false);
   }
 
   /** Whether the form shows the email: the editor may change it and may see the person's contacts. */
@@ -283,9 +283,9 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
       return undefined;
     }
 
-    const changed = this.isCreate || !!this.form()?.controls[field]?.dirty;
+    const changed = this.isCreate() || !!this.form()?.controls[field]?.dirty;
     const mode = this.fieldMode(PARENT_FIELDS.includes(field) ? 'parents' : field as 'address' | 'school');
-    return changed && mode !== 'hidden' ? (this.member[field] ?? '').trim() : undefined;
+    return changed && mode !== 'hidden' ? (this.member()[field] ?? '').trim() : undefined;
   }
 
   /** The required fields still empty or wrong, named as the form names them. */
@@ -317,23 +317,23 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
     if (labels[name]) {
       return labels[name];
     }
-    const extra = this.cardFields.extra.find(field => `extra-${field.key}` === name);
+    const extra = this.cardFields().extra.find(field => `extra-${field.key}` === name);
     return extra ? extra.label.toLowerCase() : null;
   }
 
   cancel(): void {
-    if (this.cameFromMember) {
+    if (this.cameFromMember()) {
       this.location.back();
-    } else if (this.isCreate) {
+    } else if (this.isCreate()) {
       this.router.navigate(this.scopeRoute());
     } else {
-      this.router.navigate(['/member', this.memberKey]);
+      this.router.navigate(['/member', this.memberKey()]);
     }
   }
 
   /** Edits on screen that nobody saved. */
   get hasUnsavedChanges(): boolean {
-    return !this.done && !!this.form()?.dirty;
+    return !this.done() && !!this.form()?.dirty;
   }
 
   confirmLeave(): boolean | Promise<boolean> {
@@ -367,7 +367,7 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
       return null;
     }
 
-    const birth = toDateOnlyString(this.member.dateOfBirth);
+    const birth = toDateOnlyString(this.member().dateOfBirth);
     if (birth && date < birth) {
       return 'Раніше за дату народження.';
     }
@@ -396,49 +396,49 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
   }
 
   private loadProfileVerificationToggle(kurinKey: string | null | undefined): void {
-    this.profileVerificationEnabled = false;
+    this.profileVerificationEnabled.set(false);
     if (!kurinKey) {
       return;
     }
 
     this.kurinService.getByKey(kurinKey).subscribe({
       next: (kurin) => {
-        this.profileVerificationEnabled = kurin.profileVerificationEnabled ?? false;
+        this.profileVerificationEnabled.set(kurin.profileVerificationEnabled ?? false);
       },
       error: () => {
-        this.profileVerificationEnabled = false;
+        this.profileVerificationEnabled.set(false);
       }
     });
   }
 
   /** Акаунт є, але запрошення ще ніхто не прийняв — пошту можна виправити, а лист переслати. */
   get isPendingAccount(): boolean {
-    return !this.isCreate
-      && !!this.member.userKey
-      && this.member.accountStatus === AccountStatus.PendingActivation;
+    return !this.isCreate()
+      && !!this.member().userKey
+      && this.member().accountStatus === AccountStatus.PendingActivation;
   }
 
   get emailChangedSinceSave(): boolean {
-    return this.member.email.trim().toLowerCase() !== this.savedEmail.trim().toLowerCase();
+    return this.member().email.trim().toLowerCase() !== this.savedEmail().trim().toLowerCase();
   }
 
   canEditEmail(): boolean {
-    return this.isCreate || !this.member.userKey || this.isPendingAccount || this.permissionService.isAdmin();
+    return this.isCreate() || !this.member().userKey || this.isPendingAccount || this.permissionService.isAdmin();
   }
 
   resendInvitation(): void {
-    if (!this.isPendingAccount || this.emailChangedSinceSave || this.invitationSending) {
+    if (!this.isPendingAccount || this.emailChangedSinceSave || this.invitationSending()) {
       return;
     }
 
-    this.invitationSending = true;
-    this.memberService.resendInvitation(this.memberKey).pipe(
-      finalize(() => this.invitationSending = false)
+    this.invitationSending.set(true);
+    this.memberService.resendInvitation(this.memberKey()).pipe(
+      finalize(() => this.invitationSending.set(false))
     ).subscribe({
       next: () => this.messages.add({
         severity: 'success',
         summary: 'Лист надіслано',
-        detail: `Нове посилання пішло на ${this.savedEmail}. Попереднє більше не діє.`
+        detail: `Нове посилання пішло на ${this.savedEmail()}. Попереднє більше не діє.`
       }),
       error: (error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 409) {
@@ -459,45 +459,45 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
   }
 
   canDeleteMember(): boolean {
-    return !this.isCreate && (this.permissionService.isAdmin() || this.permissionService.canManageWholeKurin());
+    return !this.isCreate() && (this.permissionService.isAdmin() || this.permissionService.canManageWholeKurin());
   }
 
   /** Пластун or пластунка: the person's own flag, which names their ступені, roles and standing; every row follows it. */
-  isPlastunka = false;
+  readonly isPlastunka = signal(false);
   readonly plastunOptions = [{ label: 'Пластун', value: false }, { label: 'Пластунка', value: true }];
 
   private ensurePlastLevelMap() {
-    this.isPlastunka = this.member.isPlastunka ?? this.member.plastLevelHistories.some(x => x.isPlastunka);
+    this.isPlastunka.set(this.member().isPlastunka ?? this.member().plastLevelHistories.some(x => x.isPlastunka));
     this.levelGroups.flatMap(group => group.levels).forEach(config => {
-      let rec = this.member.plastLevelHistories.find(x => x.plastLevel === config.level);
+      let rec = this.member().plastLevelHistories.find(x => x.plastLevel === config.level);
       if (!rec) {
         rec = { plastLevel: config.level, dateAchieved: null };
-        this.member.plastLevelHistories.push(rec);
+        this.member().plastLevelHistories.push(rec);
       }
       this.plastLevelMap[config.level] = rec;
     });
   }
 
   private buildPlastLevelsPayload() {
-    const history = this.member?.plastLevelHistories ?? [];
+    const history = this.member()?.plastLevelHistories ?? [];
     const filteredHistory = history.filter(x => x.dateAchieved != null);
     filteredHistory.forEach(x => {
       x.dateAchieved = toDateOnlyString(x.dateAchieved);
-      x.isPlastunka = this.isPlastunka;
+      x.isPlastunka = this.isPlastunka();
     });
     return filteredHistory;
   }
 
   submit(): void {
     const baseDto: UpsertMemberDto = {
-      firstName: this.member.firstName,
-      middleName: this.member.middleName,
-      lastName: this.member.lastName,
-      email: this.hides('contacts') ? undefined : this.member.email,
-      phoneNumber: this.hides('contacts') ? undefined : this.member.phoneNumber,
-      dateOfBirth: this.hides('birthDate') ? undefined : toDateOnlyString(this.member.dateOfBirth)!,
+      firstName: this.member().firstName,
+      middleName: this.member().middleName,
+      lastName: this.member().lastName,
+      email: this.hides('contacts') ? undefined : this.member().email,
+      phoneNumber: this.hides('contacts') ? undefined : this.member().phoneNumber,
+      dateOfBirth: this.hides('birthDate') ? undefined : toDateOnlyString(this.member().dateOfBirth)!,
       plastLevelHistories: this.buildPlastLevelsPayload(),
-      isPlastunka: this.isPlastunka,
+      isPlastunka: this.isPlastunka(),
       // Private: someone who could not see them gets them blank, so they go only when touched here.
       // Left out, the server keeps what it has; sent empty, it clears them.
       address: this.privateFieldValue('address'),
@@ -508,21 +508,21 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
 
     // Куди людину поставити — сказано лише при заведенні. Редагування профілю нікого не переносить:
     // належність живе в членстві, і міняється діями «перевести в гурток» та «вивести з куреня».
-    if (this.isCreate) {
-      if (this.groupKey) {
-        baseDto.groupKey = this.groupKey;
-      } else if (this.kurinKey) {
-        baseDto.kurinKey = this.kurinKey;
+    if (this.isCreate()) {
+      if (this.groupKey()) {
+        baseDto.groupKey = this.groupKey();
+      } else if (this.kurinKey()) {
+        baseDto.kurinKey = this.kurinKey();
       }
     }
 
-    const saveObs = this.isCreate 
-      ? this.memberService.create({ ...baseDto, createUserAccount: this.createUserAccount }, this.fileToUpload)
-      : this.memberService.update(this.memberKey, { ...baseDto, removeProfilePhoto: this.removeProfilePhoto }, this.fileToUpload);
+    const saveObs = this.isCreate() 
+      ? this.memberService.create({ ...baseDto, createUserAccount: this.createUserAccount() }, this.fileToUpload())
+      : this.memberService.update(this.memberKey(), { ...baseDto, removeProfilePhoto: this.removeProfilePhoto() }, this.fileToUpload());
 
     saveObs.subscribe({
       next: (savedMember) => {
-        this.done = true;
+        this.done.set(true);
         if (savedMember.invitationSent === false) {
           this.messages.add({
             severity: 'warn',
@@ -531,7 +531,7 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
             life: 10000
           });
         }
-        if (this.cameFromMember) {
+        if (this.cameFromMember()) {
           this.location.back();
         } else {
           this.router.navigate(['/member', savedMember.memberKey], { replaceUrl: true });
@@ -552,7 +552,7 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
           return;
         }
 
-        if (this.isCreate) {
+        if (this.isCreate()) {
           console.error('Error creating member:', error, { isCreate: true });
         } else {
           console.error('Error updating member:', error);
@@ -581,9 +581,9 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
           },
 
           accept: () => {
-            this.memberService.delete(this.memberKey).subscribe({
+            this.memberService.delete(this.memberKey()).subscribe({
               next: () => {
-                this.done = true;
+                this.done.set(true);
                 this.router.navigate(this.scopeRoute());
               },
               error: (error) => {
@@ -608,46 +608,45 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
       URL.revokeObjectURL(this.objectUrlToRevoke);
       this.objectUrlToRevoke = null;
     }
-    this.imageFile = file;
-    this.croppedImage = '';
-    this.croppedFile = null;
+    this.imageFile.set(file);
+    this.croppedImage.set('');
+    this.croppedFile.set(null);
     
-    this.removeProfilePhoto = false;
+    this.removeProfilePhoto.set(false);
     
-    this.displayCropper = true;
+    this.displayCropper.set(true);
   }
 
   imageCropped(event: ImageCroppedEvent) {
     if (event.base64) {
-      this.croppedImage = event.base64;
-      this.croppedFile = null;
+      this.croppedImage.set(event.base64);
+      this.croppedFile.set(null);
       return;
     }
-
     if (event.blob) {
-      this.croppedFile = new File(
+      this.croppedFile.set(new File(
         [event.blob],
-        this.imageFile?.name?.replace(/\.[^.]+$/, '.jpg') || 'profile.jpg',
+        this.imageFile()?.name?.replace(/\.[^.]+$/, '.jpg') || 'profile.jpg',
         { type: event.blob.type || 'image/jpeg' }
-      );
+      ));
 
       const url = event.objectUrl || URL.createObjectURL(event.blob);
       if (this.objectUrlToRevoke && this.objectUrlToRevoke !== url) {
         URL.revokeObjectURL(this.objectUrlToRevoke);
       }
       this.objectUrlToRevoke = url;
-      this.croppedImage = url;
+      this.croppedImage.set(url);
     } else {
       console.warn('Crop event без base64 і blob', event);
     }
   }
 
   save(form: FormGroup) {
-    this.displayCropper = false;
-    this.fileToUpload = this.croppedFile ?? (this.croppedImage ? base64ToBlob(this.croppedImage) : null);
+    this.displayCropper.set(false);
+    this.fileToUpload.set(this.croppedFile() ?? (this.croppedImage() ? base64ToBlob(this.croppedImage()) : null));
 
-    if (this.fileToUpload) {
-      this.removeProfilePhoto = false;
+    if (this.fileToUpload()) {
+      this.removeProfilePhoto.set(false);
       form.markAsDirty();
     }
     else {
@@ -656,8 +655,8 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
   }
 
   onCancelCrop() {
-    this.displayCropper = false;
-    this.croppedImage = '';
+    this.displayCropper.set(false);
+    this.croppedImage.set('');
   }
 
   clearProfilePhoto(form: FormGroup) {
@@ -665,14 +664,14 @@ export class UpsertMemberComponent implements OnInit, LeavesWithUnsavedChanges {
       URL.revokeObjectURL(this.objectUrlToRevoke);
       this.objectUrlToRevoke = null;
     }
-    this.imageFile = undefined;
-    this.croppedImage = '';
-    this.croppedFile = null;
-    this.fileToUpload = null;
-    this.member.profilePhotoUrl = null;
+    this.imageFile.set(undefined);
+    this.croppedImage.set('');
+    this.croppedFile.set(null);
+    this.fileToUpload.set(null);
+    this.member.update(member => ({ ...member, profilePhotoUrl: null }));
 
     form.markAsDirty();
-    this.removeProfilePhoto = true;
+    this.removeProfilePhoto.set(true);
   }
 }
 

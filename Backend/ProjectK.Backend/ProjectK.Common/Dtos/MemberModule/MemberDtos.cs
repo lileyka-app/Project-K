@@ -179,9 +179,9 @@ public class MemberLookupDto
 {
     public Guid MemberKey { get; set; }
     public Guid? UserKey { get; set; }
-    public string FirstName { get; set; }
+    public string FirstName { get; set; } = string.Empty;
     public string? MiddleName { get; set; }
-    public string LastName { get; set; }
+    public string LastName { get; set; } = string.Empty;
     public string? UserRole { get; set; }
     public MemberProfileVerificationStatus ProfileVerificationStatus { get; set; }
     public DateTime? ProfileVerifiedAtUtc { get; set; }
@@ -221,6 +221,7 @@ public class OfficeDto
     public DateOnly? EndDate { get; set; }
 }
 
+/// <summary>What the viewer may do with this person's probes.</summary>
 /// <param name="Sign">Sign points, complete and verify.</param>
 /// <param name="Unsign">Remove a signature, take a проба back from verified.</param>
 public sealed record ProbeAbilitiesDto(bool Sign, bool Unsign);

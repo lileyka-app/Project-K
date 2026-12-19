@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -8,7 +9,7 @@ internal static class ActivityLogRules
 {
     public static string? MaskEmail(string? email)
     {
-        if (string.IsNullOrWhiteSpace(email) || !email.Contains("@", StringComparison.Ordinal))
+        if (string.IsNullOrWhiteSpace(email) || !email.Contains('@', StringComparison.Ordinal))
         {
             return null;
         }
@@ -37,7 +38,7 @@ internal static class ActivityLogRules
             return null;
         }
 
-        if (ip.Contains(".", StringComparison.Ordinal))
+        if (ip.Contains('.', StringComparison.Ordinal))
         {
             var segments = ip.Split('.');
             if (segments.Length == 4)
@@ -47,7 +48,7 @@ internal static class ActivityLogRules
             return "x.x.x.x";
         }
 
-        if (ip.Contains(":", StringComparison.Ordinal))
+        if (ip.Contains(':', StringComparison.Ordinal))
         {
             var segments = ip.Split(':', StringSplitOptions.RemoveEmptyEntries);
             if (segments.Length >= 3)
@@ -89,7 +90,7 @@ internal static class ActivityLogRules
         var builder = new StringBuilder(12);
         for (var i = 0; i < 6; i++)
         {
-            builder.Append(hash[i].ToString("x2"));
+            builder.Append(hash[i].ToString("x2", CultureInfo.InvariantCulture));
         }
         return builder.ToString();
     }

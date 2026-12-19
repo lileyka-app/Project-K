@@ -7,7 +7,7 @@ namespace ProjectK.Infrastructure.Tests.KurinModule.RepositoryTests.Integration;
 
 public class GroupRepositoryIntegrationTests
 {
-    private AppDbContext CreateInMemoryDbContext()
+    private static AppDbContext CreateInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>().AddAppDbContextInterceptors()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -32,7 +32,7 @@ public class GroupRepositoryIntegrationTests
         var fetched = await uow.Groups.GetByKeyAsync(group.GroupKey);
 
         Assert.NotNull(fetched);
-        Assert.Equal(group.GroupKey, fetched!.GroupKey);
+        Assert.Equal(group.GroupKey, fetched.GroupKey);
         Assert.Equal("Alpha", fetched.Name);
         Assert.Equal(kurin.KurinKey, fetched.KurinKey);
         Assert.NotNull(fetched.Kurin);
@@ -100,7 +100,7 @@ public class GroupRepositoryIntegrationTests
 
         var fetched = await uow.Groups.GetByKeyAsync(group.GroupKey);
         Assert.NotNull(fetched);
-        Assert.Equal("NewName", fetched!.Name);
+        Assert.Equal("NewName", fetched.Name);
     }
 
     [Fact]
@@ -244,10 +244,10 @@ public class GroupRepositoryIntegrationTests
         await uow.SaveChangesAsync();
 
         // The гурток's own assignment goes; the person keeps theirs, because the person stays.
-        var left = context.AgendaAssignments
+        var left = await context.AgendaAssignments
             .Where(a => a.AgendaItemKey == item.AgendaItemKey)
             .OrderBy(a => a.TargetType)
-            .ToList();
+            .ToListAsync();
         Assert.Equal(2, left.Count);
         Assert.Contains(left, a => a.TargetType == AgendaTargetType.Member && a.TargetKey == memberKey);
         Assert.Contains(left, a => a.TargetType == AgendaTargetType.Kurin);

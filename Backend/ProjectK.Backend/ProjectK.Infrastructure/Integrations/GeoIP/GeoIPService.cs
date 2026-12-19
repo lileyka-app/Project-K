@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Http.Json;
 using System.Net.Sockets;
@@ -7,7 +8,7 @@ using ProjectK.Common.Contracts.Shared;
 
 namespace ProjectK.Infrastructure.Integrations.GeoIP;
 
-public sealed class GeoIPService(
+public sealed partial class GeoIPService(
     HttpClient httpClient,
     IMemoryCache cache,
     ILogger<GeoIPService> logger)
@@ -17,6 +18,10 @@ public sealed class GeoIPService(
     // Cap it well below the 100s HttpClient default: a slow or throttled provider must
     // never hold a request open.
     private static readonly TimeSpan LookupTimeout = TimeSpan.FromSeconds(3);
+
+    [SuppressMessage("Security", "S5332:Using clear-text protocols is security-sensitive",
+        Justification = "ip-api.com answers its free tier over http only; the request carries the address alone and the answer is a country code.")]
+    private static string LookupUrl(string ip) => $"http://ip-api.com/json/{ip}?fields=status,countryCode";
     // ip-api.com allows 45 requests/min and answers with 429 beyond that. Without a
     // negative entry every subsequent request retries and stalls again.
     private static readonly TimeSpan FailureCacheDuration = TimeSpan.FromMinutes(5);
@@ -49,10 +54,7 @@ public sealed class GeoIPService(
         {
             using var timeout = new CancellationTokenSource(LookupTimeout);
 
-            // Using ip-api.com (free for non-commercial use, 45 requests/min)
-            var response = await httpClient.GetFromJsonAsync<IpApiResponse>(
-                $"http://ip-api.com/json/{ip}?fields=status,countryCode",
-                timeout.Token);
+            var response = await httpClient.GetFromJsonAsync<IpApiResponse>(LookupUrl(ip), timeout.Token);
 
             if (response?.status == "success" && !string.IsNullOrEmpty(response.countryCode))
             {
@@ -62,7 +64,7 @@ public sealed class GeoIPService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error fetching GeoIP data for {IP}", ip);
+            LogErrorFetchingGeoIPDataFor(logger, ex, ip);
         }
 
         // Unknown country is not blocked upstream, so caching the miss only trades a
@@ -102,4 +104,7 @@ public sealed class GeoIPService(
     }
 
     private sealed record IpApiResponse(string status, string countryCode);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Error fetching GeoIP data for {IP}")]
+    private static partial void LogErrorFetchingGeoIPDataFor(ILogger logger, Exception exception, string iP);
 }

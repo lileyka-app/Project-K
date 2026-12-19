@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { FormsModule } from '@angular/forms';
 import { FloatLabel } from '@openng/optimus-ui/floatlabel';
@@ -23,7 +23,7 @@ const LOGIN_ERROR_TEXT: Record<string, string> = {
   selector: 'app-login-component',
   imports: [InputTextModule, FormsModule, FloatLabel, PasswordModule, ButtonModule, InputOtpModule, RouterLink],
   templateUrl: './login.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './login.css'
 })
 export class LoginComponent implements OnInit {
@@ -42,16 +42,16 @@ export class LoginComponent implements OnInit {
 
   /** The demo stand offers three chairs instead of a password. */
   readonly isDemo = DemoService.isDemo();
-  demoLoading: DemoSeat | null = null;
+  readonly demoLoading = signal<DemoSeat | null>(null);
 
-  email = '';
-  password = '';
-  showOtpInput = false;
-  otpValue = '';
-  loading = false;
-  useRecoveryCode = false;
+  readonly email = signal('');
+  readonly password = signal('');
+  readonly showOtpInput = signal(false);
+  readonly otpValue = signal('');
+  readonly loading = signal(false);
+  readonly useRecoveryCode = signal(false);
   /** What the password step handed back; goes with the code so the server knows the password was proved. */
-  mfaToken: string | null = null;
+  readonly mfaToken = signal<string | null>(null);
 
   ngOnInit() {
     this.authService.getSetupStatus().subscribe({
@@ -67,13 +67,13 @@ export class LoginComponent implements OnInit {
   }
 
   get canSubmit(): boolean {
-    if (this.loading) {
+    if (this.loading()) {
       return false;
     }
 
-    return this.showOtpInput
-      ? this.otpValue.trim().length > 0
-      : this.email.trim().length > 0 && this.password.length > 0;
+    return this.showOtpInput()
+      ? this.otpValue().trim().length > 0
+      : this.email().trim().length > 0 && this.password().length > 0;
   }
 
   onSubmit(): void {
@@ -81,83 +81,83 @@ export class LoginComponent implements OnInit {
       return;
     }
 
-    if (this.showOtpInput) {
+    if (this.showOtpInput()) {
       this.verifyOtp();
       return;
     }
 
     const loginRequest: LoginRequest = {
-      email: this.email,
-      password: this.password
+      email: this.email(),
+      password: this.password()
     };
 
-    this.loading = true;
+    this.loading.set(true);
     this.authService.login(loginRequest, this.addingAccount).subscribe({
       next: (response) => {
-        this.loading = false;
+        this.loading.set(false);
         if (response.requiresMfa) {
-          this.showOtpInput = true;
-          this.otpValue = '';
-          this.useRecoveryCode = false;
-          this.mfaToken = response.mfaToken ?? null;
+          this.showOtpInput.set(true);
+          this.otpValue.set('');
+          this.useRecoveryCode.set(false);
+          this.mfaToken.set(response.mfaToken ?? null);
         } else {
           this.navigateToPanel();
         }
       },
       error: (error) => {
-        this.loading = false;
+        this.loading.set(false);
         this.showError(this.errorText(error, 'Не вдалося увійти.'));
       }
     });
   }
 
   verifyOtp(): void {
-    this.loading = true;
-    this.authService.verifyMfaLogin(this.email, this.otpValue, this.mfaToken, this.addingAccount).subscribe({
+    this.loading.set(true);
+    this.authService.verifyMfaLogin(this.email(), this.otpValue(), this.mfaToken(), this.addingAccount).subscribe({
       next: () => {
-        this.loading = false;
+        this.loading.set(false);
         this.navigateToPanel();
       },
       error: (error) => {
-        this.loading = false;
+        this.loading.set(false);
         this.showError(this.errorText(error, 'Неправильний код підтвердження.'));
       }
     });
   }
 
   onOtpChange(value: string | number | null): void {
-    this.otpValue = String(value ?? '').replace(/\D/g, '').slice(0, 6);
+    this.otpValue.set(String(value ?? '').replace(/\D/g, '').slice(0, 6));
   }
 
   onRecoveryCodeChange(value: string): void {
-    this.otpValue = value;
+    this.otpValue.set(value);
   }
 
   backToPassword(): void {
-    this.showOtpInput = false;
-    this.otpValue = '';
-    this.useRecoveryCode = false;
-    this.mfaToken = null;
+    this.showOtpInput.set(false);
+    this.otpValue.set('');
+    this.useRecoveryCode.set(false);
+    this.mfaToken.set(null);
   }
 
   toggleRecoveryCode(): void {
-    this.useRecoveryCode = !this.useRecoveryCode;
-    this.otpValue = '';
+    this.useRecoveryCode.set(!this.useRecoveryCode());
+    this.otpValue.set('');
   }
 
   enterDemo(seat: DemoSeat): void {
-    if (this.demoLoading) {
+    if (this.demoLoading()) {
       return;
     }
 
-    this.demoLoading = seat;
+    this.demoLoading.set(seat);
     this.demo.enter(seat).subscribe({
       next: () => {
-        this.demoLoading = null;
+        this.demoLoading.set(null);
         this.navigateToPanel();
       },
       error: () => {
-        this.demoLoading = null;
+        this.demoLoading.set(null);
         this.messageService.add({ severity: 'error', summary: 'Демо зараз недоступне', detail: 'Спробуй за хвилину.' });
       }
     });

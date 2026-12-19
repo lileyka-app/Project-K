@@ -25,11 +25,11 @@ internal interface IMemberProbeSequenceService
 
 internal sealed class MemberProbeSequenceService(
     IUnitOfWork unitOfWork,
-    IProbeCatalogService catalog,
+    IProbeCatalogService probeCatalogService,
     IKurinModule memberships)
     : IMemberProbeSequenceService
 {
-    private readonly IProbeCatalogService _catalog = catalog;
+    private readonly IProbeCatalogService _catalog = probeCatalogService;
 
     public async Task<IReadOnlyList<ProbeSummaryDto>> ForMemberAsync(Guid memberKey, CancellationToken cancellationToken = default)
     {

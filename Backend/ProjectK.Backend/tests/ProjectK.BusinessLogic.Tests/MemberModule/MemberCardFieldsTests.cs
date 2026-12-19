@@ -181,7 +181,7 @@ public class MemberCardFieldsTests
     {
         KraiCardFieldsSettingsDto.Default.ModeOf(KraiCardFieldRules.Address).Should().Be(KraiCardFieldRules.Optional);
         KraiCardFieldsSettingsDto.Default.Hideable().Select(field => field.Key)
-            .Should().BeEquivalentTo([KraiCardFieldRules.Address, KraiCardFieldRules.School, KraiCardFieldRules.Parents]);
+            .Should().BeEquivalentTo(KraiCardFieldRules.Address, KraiCardFieldRules.School, KraiCardFieldRules.Parents);
     }
 
     [Fact]

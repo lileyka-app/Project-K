@@ -2,8 +2,8 @@
   header="Налаштування MFA"
   [(visible)]="visible"
   [modal]="true"
-  [closable]="!mandatory"
-  [closeOnEscape]="!mandatory"
+  [closable]="!mandatory()"
+  [closeOnEscape]="!mandatory()"
   [draggable]="false"
   [resizable]="false"
   [style]="{ width: 'min(92vw, 34rem)' }"
@@ -18,13 +18,13 @@
       </p>
     </div>
 
-    @if (loadingSetup) {
+    @if (loadingSetup()) {
       <div class="mfa-loading">
         Завантаження...
       </div>
     }
 
-    @if (!loadingSetup && setup && recoveryCodes.length === 0) {
+    @if (!loadingSetup() && recoveryCodes().length === 0 && setup(); as setup) {
       <div class="mfa-qr">
         <img [src]="setup.qrCodeBase64" alt="QR-код для налаштування MFA" />
       </div>
@@ -39,7 +39,7 @@
         <p-inputotp
           inputId="mfa-code"
           name="mfa-code"
-          [ngModel]="verificationCode"
+          [ngModel]="verificationCode()"
           (ngModelChange)="onCodeChange($event)"
           [length]="6"
           [integerOnly]="true"
@@ -51,7 +51,7 @@
         <p-button
           label="Увімкнути MFA"
           icon="pi pi-shield"
-          [loading]="saving"
+          [loading]="saving()"
           [disabled]="!canEnable"
           (onClick)="enable()"
           styleClass="w-full"
@@ -59,12 +59,12 @@
       </div>
     }
 
-    @if (recoveryCodes.length > 0) {
+    @if (recoveryCodes().length > 0) {
       <div class="mfa-recovery">
       <h2>Резервні коди</h2>
       <p>Збережи ці коди зараз. Кожен спрацьовує один раз, якщо втратиш доступ до застосунку-автентифікатора.</p>
       <div class="recovery-grid">
-        @for (code of recoveryCodes; track $index) {
+        @for (code of recoveryCodes(); track $index) {
           <code>{{ code }}</code>
         }
       </div>

@@ -5,7 +5,7 @@ namespace ProjectK.BusinessLogic.Modules.AgendaModule.Models;
 /// <summary>
 /// How far the current user may assign agenda items in one kurin, as the kurin's policy says: one
 /// reach per kind of target, and the гуртки an own-group reach covers. Answers the same question as
-/// <see cref="IAgendaAccessService.AuthorizeTargetAsync"/> for many targets at once, without a read per target.
+/// <see cref="Services.IAgendaAccessService.AuthorizeTargetAsync"/> for many targets at once, without a read per target.
 /// </summary>
 /// <param name="Kurin">The reach of <see cref="KurinCapability.AssignKurin"/>.</param>
 /// <param name="Groups">The reach of <see cref="KurinCapability.AssignGroups"/>.</param>

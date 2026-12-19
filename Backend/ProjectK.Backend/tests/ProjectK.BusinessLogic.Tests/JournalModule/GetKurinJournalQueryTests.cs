@@ -73,7 +73,7 @@ public class GetKurinJournalQueryTests
 
         result.Type.Should().Be(ResultType.Success);
         _filter!.Visibility.Should().NotBeNull();
-        _filter.Visibility!.GroupKeys.Should().BeEquivalentTo([_access.GroupKey]);
+        _filter.Visibility.GroupKeys.Should().BeEquivalentTo([_access.GroupKey]);
         _filter.Visibility.OwnMemberKey.Should().Be(_ownMemberKey);
     }
 

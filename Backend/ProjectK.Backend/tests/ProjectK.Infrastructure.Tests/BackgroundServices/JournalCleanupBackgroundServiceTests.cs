@@ -1,21 +1,20 @@
 using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Entities.NotificationsModule;
+using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.NotificationsModule;
 using ProjectK.Infrastructure.BackgroundServices;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 
-namespace ProjectK.API.Tests.Services;
+namespace ProjectK.Infrastructure.Tests.BackgroundServices;
 
-public class AuditCleanupBackgroundServiceTests : IDisposable
+public sealed class JournalCleanupBackgroundServiceTests : IDisposable
 {
     private readonly SqliteConnection _connection;
     private readonly DbContextOptions<AppDbContext> _options;
 
-    public AuditCleanupBackgroundServiceTests()
+    public JournalCleanupBackgroundServiceTests()
     {
         _connection = new SqliteConnection("DataSource=:memory:;Foreign Keys=False");
         _connection.Open();

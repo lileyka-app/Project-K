@@ -82,8 +82,7 @@ public class AccessContextResolverTests
         var access = await _resolver.ResolveAsync(user);
 
         access.KurinKey.Should().Be(kurinKey);
-        access.Roles.Should().BeEquivalentTo(
-            [SystemRoleRules.Member, SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk)]);
+        access.Roles.Should().BeEquivalentTo(SystemRoleRules.Member, SystemRoleRules.ForOffice(LeadershipType.KV, OfficeRole.Vykhovnyk));
     }
 
     [Fact]
@@ -99,7 +98,7 @@ public class AccessContextResolverTests
         var access = await _resolver.ResolveAsync(user);
 
         access.KurinKey.Should().Be(steppedInto);
-        access.Roles.Should().BeEquivalentTo([SystemRoleRules.Member, SystemRoleRules.Admin]);
+        access.Roles.Should().BeEquivalentTo(SystemRoleRules.Member, SystemRoleRules.Admin);
         _memberships.Verify(
             d => d.GetForAccountInKurinAsync(user.Id, ownKurin, It.IsAny<CancellationToken>()),
             Times.Never);
@@ -114,7 +113,7 @@ public class AccessContextResolverTests
 
         access.KurinKey.Should().BeNull();
         access.IsAdmin.Should().BeTrue();
-        access.Roles.Should().BeEquivalentTo([SystemRoleRules.Member, SystemRoleRules.Admin]);
+        access.Roles.Should().BeEquivalentTo(SystemRoleRules.Member, SystemRoleRules.Admin);
         _memberships.Verify(
             d => d.GetForAccountInKurinAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never);

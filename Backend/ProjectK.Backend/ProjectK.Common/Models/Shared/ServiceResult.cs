@@ -17,19 +17,10 @@ public record ServiceResult<T>(
     public string? ErrorCode { get; init; }
     public string? ErrorMessage { get; init; }
 
-    public static ServiceResult<T> Failure(ResultType type, string errorCode, string errorMessage)
-    {
-        return new ServiceResult<T>(type)
-        {
-            ErrorCode = errorCode,
-            ErrorMessage = errorMessage
-        };
-    }
-
     public static implicit operator ServiceResult<T>(T data) => new(ResultType.Success, data);
 
     public static implicit operator ServiceResult<T>(ServiceResult.Failure failure) =>
-        Failure(failure.Type, failure.ErrorCode, failure.ErrorMessage);
+        ServiceResult.Failed<T>(failure.Type, failure.ErrorCode, failure.ErrorMessage);
 }
 
 /// <summary>Failures by kind, with the code from the module's <c>&lt;M&gt;Errors</c> catalogue.</summary>
@@ -37,6 +28,10 @@ public static class ServiceResult
 {
     /// <summary>A failure before it knows which result it answers; it becomes any <see cref="ServiceResult{T}"/>.</summary>
     public sealed record Failure(ResultType Type, string ErrorCode, string ErrorMessage);
+
+    /// <summary>A failure already typed as the result it answers, for where no conversion picks the type.</summary>
+    public static ServiceResult<T> Failed<T>(ResultType type, string errorCode, string errorMessage) =>
+        new(type) { ErrorCode = errorCode, ErrorMessage = errorMessage };
 
     public static Failure NotFound(string errorCode, string errorMessage) => new(ResultType.NotFound, errorCode, errorMessage);
 

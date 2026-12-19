@@ -14,13 +14,13 @@ using static ProjectK.Infrastructure.Integrations.Logging.ActivityLogRules;
 
 namespace ProjectK.Infrastructure.Integrations.Logging;
 
-public sealed class ActivityLogService : IActivityLogService
+public sealed partial class ActivityLogService : IActivityLogService
 {
     private readonly ILogger<ActivityLogService> _logger;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IMemoryCache _cache;
     private readonly SecurityMonitoringOptions _options;
-    private readonly object _cacheLock = new();
+    private readonly Lock _cacheLock = new();
 
     public ActivityLogService(
         ILogger<ActivityLogService> logger,
@@ -71,7 +71,7 @@ public sealed class ActivityLogService : IActivityLogService
                 Reason = reason
             };
 
-            _logger.LogInformation("Audit action: {Action}. {@Payload}", action, payload);
+            LogAuditAction(_logger, action, payload);
         }
     }
 
@@ -247,7 +247,7 @@ public sealed class ActivityLogService : IActivityLogService
                 Reason = details.Reason
             };
 
-            _logger.Log(level, "Security event: {Action}. {@Payload}", action, payload);
+            LogSecurityEvent(_logger, level, action, payload);
         }
     }
 
@@ -322,4 +322,10 @@ public sealed class ActivityLogService : IActivityLogService
         string? Query,
         string? Country,
         string? Email);
+
+    [LoggerMessage(Message = "Security event: {Action}. {@Payload}")]
+    private static partial void LogSecurityEvent(ILogger logger, LogLevel level, string action, object payload);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Audit action: {Action}. {@Payload}")]
+    private static partial void LogAuditAction(ILogger logger, string action, object? payload);
 }

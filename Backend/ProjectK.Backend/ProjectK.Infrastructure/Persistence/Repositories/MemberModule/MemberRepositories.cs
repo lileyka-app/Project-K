@@ -71,7 +71,6 @@ public class MemberLifeEntryRepository(
 
 public class MemberRepository(AppDbContext context) : BaseEntityRepository<Member>(context), IMemberRepository
 {
-    private readonly string memberMessage = "Member not found.";
 
     public override void Create(Member member, CancellationToken cancellationToken = default)
     {

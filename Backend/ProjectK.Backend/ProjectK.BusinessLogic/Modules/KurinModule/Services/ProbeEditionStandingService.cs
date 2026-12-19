@@ -15,7 +15,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 internal sealed class ProbeEditionStandingService(
     IProbesCatalogService catalog,
     IProbesAndBadgesModule progress,
-    IMemberModule members,
+    IMemberModule memberModule,
     IIdentityModule access,
     IMembershipService memberships)
 {
@@ -35,7 +35,7 @@ internal sealed class ProbeEditionStandingService(
         var placed = await progress.GetMemberProbeEditionsAsync(everyone, cancellationToken);
         var names = everyone.Count == 0
             ? new Dictionary<Guid, string>()
-            : (await members.GetByKeysAsync(everyone, cancellationToken)).ToDictionary(member => member.MemberKey, member => member.FullName);
+            : (await memberModule.GetByKeysAsync(everyone, cancellationToken)).ToDictionary(member => member.MemberKey, member => member.FullName);
 
         var rows = new List<GroupProbeEditionDto>();
         foreach (var group in ordered)

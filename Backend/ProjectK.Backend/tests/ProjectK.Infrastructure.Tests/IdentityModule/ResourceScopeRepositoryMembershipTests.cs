@@ -45,7 +45,7 @@ public class ResourceScopeRepositoryMembershipTests
             .GetScopeAsync(ResourceType.Member, memberKey, kurinKey);
 
         Assert.NotNull(scope);
-        Assert.Equal(kurinKey, scope!.KurinKey);
+        Assert.Equal(kurinKey, scope.KurinKey);
         Assert.Equal(groupKey, scope.GroupKey);
         Assert.Equal(userKey, scope.MemberUserKey);
     }
@@ -166,7 +166,7 @@ public class ResourceScopeRepositoryMembershipTests
         var missing = await reader.GetScopeAsync(ResourceType.KurinJournal, Guid.NewGuid(), kurin.KurinKey);
 
         Assert.NotNull(scope);
-        Assert.Equal(kurin.KurinKey, scope!.KurinKey);
+        Assert.Equal(kurin.KurinKey, scope.KurinKey);
         Assert.Null(scope.GroupKey);
         Assert.Equal(new[] { first.GroupKey, second.GroupKey }.OrderBy(k => k), scope.GroupKeys!.OrderBy(k => k));
         Assert.Null(missing);
@@ -177,11 +177,13 @@ public class ResourceScopeRepositoryMembershipTests
 /// Whether a person's youth record is closed (LIFE-01): they stand in a УСП or УПС kurin now. A
 /// senior kurin they left, or an УПЮ kurin they serve in as staff, does not make them one.
 /// </summary>
-public class ResourceScopeRepositorySeniorTests
+public sealed class ResourceScopeRepositorySeniorTests : IDisposable
 {
     private readonly AppDbContext _context = new(new DbContextOptionsBuilder<AppDbContext>().AddAppDbContextInterceptors()
         .UseInMemoryDatabase(Guid.NewGuid().ToString())
         .Options);
+
+    public void Dispose() => _context.Dispose();
 
     private Guid KurinIn(Ulad branch)
     {

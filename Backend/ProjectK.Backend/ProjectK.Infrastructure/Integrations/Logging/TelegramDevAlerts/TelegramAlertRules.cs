@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Serilog.Events;
@@ -129,7 +130,7 @@ public static class TelegramAlertRules
         }
         else if (!isSecurity)
         {
-            text.AppendLine(Escape(Shorten(logEvent.RenderMessage(), 600)));
+            text.AppendLine(Escape(Shorten(logEvent.RenderMessage(CultureInfo.InvariantCulture), 600)));
         }
     }
 

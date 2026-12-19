@@ -11,7 +11,7 @@ namespace ProjectK.Infrastructure.BackgroundServices;
 /// configured. A failure is logged and the next notification goes on; nothing here can reach back
 /// into the request that raised it.
 /// </summary>
-public sealed class WebPushBackgroundService(
+public sealed partial class WebPushBackgroundService(
     ChannelPushQueueService queue,
     IServiceProvider serviceProvider,
     ILogger<WebPushBackgroundService> logger)
@@ -19,7 +19,7 @@ public sealed class WebPushBackgroundService(
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        logger.LogInformation("Web push is on.");
+        LogWebPushIsOn(logger);
 
         try
         {
@@ -33,7 +33,7 @@ public sealed class WebPushBackgroundService(
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    logger.LogError(ex, "Web push for notification {NotificationKey} failed.", notification.NotificationKey);
+                    LogWebPushForNotificationFailed(logger, ex, notification.NotificationKey);
                 }
             }
         }
@@ -42,4 +42,10 @@ public sealed class WebPushBackgroundService(
             // The host is stopping; what is still queued is dropped with it.
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Web push is on.")]
+    private static partial void LogWebPushIsOn(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Web push for notification {NotificationKey} failed.")]
+    private static partial void LogWebPushForNotificationFailed(ILogger logger, Exception exception, Guid notificationKey);
 }

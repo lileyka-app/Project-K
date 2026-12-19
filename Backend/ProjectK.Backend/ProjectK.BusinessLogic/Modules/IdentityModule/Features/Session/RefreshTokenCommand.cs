@@ -21,11 +21,11 @@ internal sealed class RefreshTokenCommandHandler(
     UserManager<AppUser> userManager,
     IJwtService jwtService,
     ISessionService refreshTokens,
-    IAccessContextService access,
+    IAccessContextService accessContextService,
     IPermissionService permissions)
     : IRequestHandler<RefreshTokenCommand, ServiceResult<RefreshTokenResponseDto>>
 {
-    private readonly IAccessContextService _access = access;
+    private readonly IAccessContextService _access = accessContextService;
 
     public async Task<ServiceResult<RefreshTokenResponseDto>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
     {
@@ -60,7 +60,7 @@ internal sealed class RefreshTokenCommandHandler(
         {
             AccessToken = jwtService.GenerateAccessToken(
                 user.Id.ToString(),
-                user.Email,
+                user.Email ?? string.Empty,
                 access.Roles,
                 access.KurinKey?.ToString(),
                 user.TwoFactorEnabled),

@@ -57,7 +57,7 @@ internal static class PlastLevelHistoryRules
         bool enteredByThemselves = false,
         bool youthBefore = false)
     {
-        if (plastLevelHistoryDto == null || !plastLevelHistoryDto.Any())
+        if (plastLevelHistoryDto == null || plastLevelHistoryDto.Count == 0)
         {
             plastLevelHistory.Clear();
             return;

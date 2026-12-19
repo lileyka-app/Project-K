@@ -38,7 +38,7 @@ public class NamingRules
     {
         var offenders = ConcreteTypes()
             .Select(type => (type, request: ImplementedGeneric(type, typeof(IRequestHandler<,>))?.GetGenericArguments()[0]))
-            .Where(pair => pair.request is not null && pair.type.Name != pair.request!.Name + "Handler")
+            .Where(pair => pair.request is not null && pair.type.Name != pair.request.Name + "Handler")
             .Select(pair => $"{pair.type.Name} handles {pair.request!.Name}")
             .ToList();
 
@@ -51,8 +51,8 @@ public class NamingRules
         var offenders = ConcreteTypes()
             .Select(type => (type, validated: ImplementedGeneric(type, typeof(IValidator<>))?.GetGenericArguments()[0]))
             .Where(pair => pair.validated is not null
-                && ImplementedGeneric(pair.validated!, typeof(IRequest<>)) is not null
-                && pair.type.Name != pair.validated!.Name + "Validator")
+                && ImplementedGeneric(pair.validated, typeof(IRequest<>)) is not null
+                && pair.type.Name != pair.validated.Name + "Validator")
             .Select(pair => $"{pair.type.Name} validates {pair.validated!.Name}")
             .ToList();
 

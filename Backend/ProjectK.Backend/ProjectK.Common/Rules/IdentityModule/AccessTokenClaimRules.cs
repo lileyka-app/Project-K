@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace ProjectK.Common.Rules.IdentityModule;
 
 /// <summary>
@@ -31,5 +33,7 @@ public static class AccessTokenClaimRules
     public const string IssuedAt = "iat";
 
     public const string Mfa = "mfa";
+    [SuppressMessage("Security", "S2068:Hard-coded passwords are security-sensitive",
+        Justification = "The RFC 8176 «amr» value for a password sign-in, not a password.")]
     public const string Password = "pwd";
 }

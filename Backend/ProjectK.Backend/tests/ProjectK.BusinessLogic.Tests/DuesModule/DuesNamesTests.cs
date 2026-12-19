@@ -12,10 +12,10 @@ public class DuesNamesTests
     private static readonly Guid Group = Guid.NewGuid();
 
     private static readonly KurinMembershipModel Staying =
-        new(Guid.NewGuid(), Guid.NewGuid(), Group, MembershipKind.Youth, new DateTime(2025, 9, 1), null);
+        new(Guid.NewGuid(), Guid.NewGuid(), Group, MembershipKind.Youth, new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc), null);
 
     private static readonly KurinMembershipModel Left =
-        new(Guid.NewGuid(), Guid.NewGuid(), Group, MembershipKind.Youth, new DateTime(2024, 9, 1), new DateTime(2026, 6, 1));
+        new(Guid.NewGuid(), Guid.NewGuid(), Group, MembershipKind.Youth, new DateTime(2024, 9, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc));
 
     private readonly Mock<IMemberModule> _members = new();
 

@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { KraiOption, KurinNumberRange, OnboardingService, WaitlistRegistration } from '../../../services/onboarding-service/onboarding.service';
@@ -32,7 +32,7 @@ type Ulad = 'UPYu' | 'USP' | 'UPS';
     SelectButtonModule,
     RouterLink
 ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="flex justify-center items-center min-h-screen p-4">
       <p-card
@@ -40,7 +40,7 @@ type Ulad = 'UPYu' | 'USP' | 'UPS';
         subheader="Залиш заявку, щоб отримати доступ до Лілейки"
         [style]="{ width: 'min(100%, 480px)' }"
       >
-        @if (submitted) {
+        @if (submitted()) {
           <div class="flex flex-col gap-4">
             <p-message severity="success" styleClass="w-full"
               text="Дякуємо! Заявку надіслано. Ми переглянемо її і напишемо на вказану пошту." />
@@ -85,7 +85,7 @@ type Ulad = 'UPYu' | 'USP' | 'UPS';
               <label for="stanytsia">Станиця</label>
               <input pInputText id="stanytsia" formControlName="stanytsia" maxlength="120" autocomplete="address-level2" />
             </div>
-            @if (kraisUnavailable) {
+            @if (kraisUnavailable()) {
               <div class="flex flex-col gap-2">
                 <label for="regionOrCountry">Край</label>
                 <input pInputText id="regionOrCountry" formControlName="regionOrCountry" maxlength="120" autocomplete="country-name" />
@@ -96,7 +96,7 @@ type Ulad = 'UPYu' | 'USP' | 'UPS';
                 <p-select
                   inputId="krai"
                   formControlName="kraiCode"
-                  [options]="krais"
+                  [options]="krais()"
                   optionLabel="name"
                   optionValue="code"
                   [filter]="true"
@@ -172,7 +172,7 @@ type Ulad = 'UPYu' | 'USP' | 'UPS';
                   (input)="onKurinNumberInput($event)"
                 />
                 @if (kurinNumberOutOfRange) {
-                  <small class="text-red-500">Число куреня від {{ numberRange.min }} до {{ numberRange.max }}.</small>
+                  <small class="text-red-500">Число куреня від {{ numberRange().min }} до {{ numberRange().max }}.</small>
                 }
               </div>
             } @else {
@@ -183,8 +183,8 @@ type Ulad = 'UPYu' | 'USP' | 'UPS';
 
           <p-button label="Подати заявку"
             type="submit"
-            [disabled]="form.invalid || loading"
-            [loading]="loading"
+            [disabled]="form.invalid || loading()"
+            [loading]="loading()"
             styleClass="w-full"
            />
           <p class="m-0 text-center text-xs text-muted-color">
@@ -206,14 +206,14 @@ type Ulad = 'UPYu' | 'USP' | 'UPS';
 })
 export class WaitlistRegistrationComponent {
   form: FormGroup;
-  loading = false;
-  submitted = false;
+  readonly loading = signal(false);
+  readonly submitted = signal(false);
   maxDate = new Date();
   /** The server says the real range; this is its default until it answers. */
-  numberRange: KurinNumberRange = { min: 1, max: 200 };
-  krais: KraiOption[] = [];
+  readonly numberRange = signal<KurinNumberRange>({ min: 1, max: 200 });
+  readonly krais = signal<KraiOption[]>([]);
   /** The list did not load: the applicant names the край in words, as the form used to ask. */
-  kraisUnavailable = false;
+  readonly kraisUnavailable = signal(false);
   readonly uladOptions = [
     { label: 'УПЮ', value: 'UPYu' },
     { label: 'УСП', value: 'USP' },
@@ -253,7 +253,7 @@ export class WaitlistRegistrationComponent {
 
     this.onboardingService.getKurinNumberRange().subscribe({
       next: range => {
-        this.numberRange = range;
+        this.numberRange.set(range);
         for (const name of ['claimedKurinNameOrNumber', 'uspNumber', 'upsNumber']) {
           const number = this.form.get(name)!;
           number.setValidators(this.kurinNumberValidators());
@@ -266,7 +266,7 @@ export class WaitlistRegistrationComponent {
 
     this.onboardingService.getKrais().subscribe({
       next: krais => {
-        this.krais = krais;
+        this.krais.set(krais);
         const krai = this.form.get('kraiCode')!;
         // Most applicants are in the default край, so it comes picked.
         if (!krai.value) {
@@ -274,7 +274,7 @@ export class WaitlistRegistrationComponent {
         }
       },
       error: () => {
-        this.kraisUnavailable = true;
+        this.kraisUnavailable.set(true);
         this.form.get('kraiCode')!.disable();
         this.form.get('regionOrCountry')!.enable();
       }
@@ -291,7 +291,7 @@ export class WaitlistRegistrationComponent {
 
   /** Picking УПЮ drops УСП and УПС, and the other way round: a kurin is never both. */
   private pickUlady(ulady: Ulad[]): void {
-    const previous = this.lastUlady;
+    const previous = this.lastUlady();
     const added = ulady.filter(u => !previous.includes(u));
     let next = ulady;
     if (added.includes('UPYu')) {
@@ -299,14 +299,14 @@ export class WaitlistRegistrationComponent {
     } else if (added.some(u => u !== 'UPYu')) {
       next = ulady.filter(u => u !== 'UPYu');
     }
-    this.lastUlady = next;
+    this.lastUlady.set(next);
     if (next.length !== ulady.length) {
       this.form.get('ulady')!.setValue(next, { emitEvent: false });
     }
     this.syncNumberFields();
   }
 
-  private lastUlady: Ulad[] = ['UPYu'];
+  private readonly lastUlady = signal<Ulad[]>(['UPYu']);
 
   /** Each number field is on only while it means something, so a hidden one never blocks the form. */
   private syncNumberFields(): void {
@@ -341,8 +341,8 @@ export class WaitlistRegistrationComponent {
     return [
       Validators.required,
       Validators.pattern(/^\d+$/),
-      Validators.min(this.numberRange.min),
-      Validators.max(this.numberRange.max)
+      Validators.min(this.numberRange().min),
+      Validators.max(this.numberRange().max)
     ];
   }
 
@@ -362,7 +362,9 @@ export class WaitlistRegistrationComponent {
 
   /** What the server takes: a senior kurin's numbers per улад, or the one УПЮ number. */
   private registration(): WaitlistRegistration {
-    const { ulady: _ulady, uspNumber, upsNumber, ...rest } = this.form.value;
+    const { uspNumber, upsNumber, ...withUlady } = this.form.value;
+    const rest = { ...withUlady };
+    delete rest.ulady;
     if (!this.isSenior) {
       return rest;
     }
@@ -378,11 +380,11 @@ export class WaitlistRegistrationComponent {
   onSubmit() {
     if (this.form.invalid) return;
 
-    this.loading = true;
+    this.loading.set(true);
     this.onboardingService.submitWaitlist(this.registration()).subscribe({
       next: () => {
-        this.submitted = true;
-        this.loading = false;
+        this.submitted.set(true);
+        this.loading.set(false);
         this.messageService.add({
           severity: 'success',
           summary: 'Заявку надіслано',
@@ -395,7 +397,7 @@ export class WaitlistRegistrationComponent {
           summary: 'Помилка',
           detail: err.error?.message || 'Не вдалося надіслати заявку'
         });
-        this.loading = false;
+        this.loading.set(false);
       }
     });
   }

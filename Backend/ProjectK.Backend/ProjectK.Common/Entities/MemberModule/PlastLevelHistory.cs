@@ -13,7 +13,7 @@ public class PlastLevelHistory
     /// carry no such context — the level is the person's either way.
     /// </summary>
     public Guid? KurinKey { get; set; }
-    public Member Member { get; set; }
+    public Member Member { get; set; } = null!;
 
     public PlastLevel PlastLevel { get; set; }
 

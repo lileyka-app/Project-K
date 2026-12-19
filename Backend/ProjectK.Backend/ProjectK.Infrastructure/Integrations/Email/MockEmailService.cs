@@ -3,11 +3,11 @@ using ProjectK.Common.Contracts.NotificationsModule;
 
 namespace ProjectK.Infrastructure.Integrations.Email;
 
-public class MockEmailService(ILogger<MockEmailService> logger) : IEmailService
+public partial class MockEmailService(ILogger<MockEmailService> logger) : IEmailService
 {
     public Task SendEmailAsync(string to, string subject, string body, CancellationToken cancellationToken = default)
     {
-        logger.LogInformation("[MOCK EMAIL] To: {To}, Subject: {Subject}, Body: {Body}", to, subject, body);
+        LogMockEmail(logger, to, subject, body);
         return Task.CompletedTask;
     }
 
@@ -40,4 +40,7 @@ public class MockEmailService(ILogger<MockEmailService> logger) : IEmailService
         var body = $"Запит на улади й числа: {kurin} → {wanted}";
         return SendEmailAsync(to, "Лілейка · запит на улади й числа", body, cancellationToken);
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "[MOCK EMAIL] To: {To}, Subject: {Subject}, Body: {Body}")]
+    private static partial void LogMockEmail(ILogger logger, string to, string subject, string body);
 }

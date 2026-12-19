@@ -76,7 +76,7 @@ public class GetMemberByKeyHandlerTests
 
         result.Type.Should().Be(ResultType.Success);
         result.Data.Should().NotBeNull();
-        result.Data!.MemberKey.Should().Be(memberKey);
+        result.Data.MemberKey.Should().Be(memberKey);
         result.Data.GroupKey.Should().Be(groupKey);
         result.Data.KurinKey.Should().Be(kurinKey);
         result.Data.FirstName.Should().Be("Ivan");
@@ -105,7 +105,7 @@ public class GetMemberByKeyHandlerTests
         var result = await _handler.Handle(new GetMemberByKeyQuery(memberKey), CancellationToken.None);
 
         result.Data!.MentoredGroupNames.Should().Equal("Gurtok 1", "Gurtok 2");
-        result.Data!.MentoredGroups.First().GroupKey.Should().Be(groupOne);
+        result.Data.MentoredGroups.First().GroupKey.Should().Be(groupOne);
     }
 
     [Fact]

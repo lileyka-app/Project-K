@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, finalize, forkJoin, of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -53,7 +53,7 @@ interface SkillsReviewItemView {
     BadgeDetailsDialogComponent
   ],
   templateUrl: './skills-review-page.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './skills-review-page.css'
 })
 export class SkillsReviewPageComponent implements OnInit {
@@ -65,25 +65,25 @@ export class SkillsReviewPageComponent implements OnInit {
   private readonly memberProgressService = inject(MemberProgressService);
   private readonly badgeImageBlobService = inject(BadgeImageBlobService);
 
-  kurinKey: string | null = null;
-  reviewItems: SkillsReviewItemView[] = [];
+  readonly kurinKey = signal<string | null>(null);
+  readonly reviewItems = signal<SkillsReviewItemView[]>([]);
 
-  isLoading = false;
-  loadFailed = false;
-  roleRestricted = false;
-  activeReviewKey: string | null = null;
-  isReviewDialogVisible = false;
-  pendingReviewItem: SkillsReviewItemView | null = null;
-  pendingReviewIsApproved = true;
-  pendingReviewNote = '';
-  isBadgeDetailsVisible = false;
-  badgeDetailsId: string | null = null;
+  readonly isLoading = signal(false);
+  readonly loadFailed = signal(false);
+  readonly roleRestricted = signal(false);
+  readonly activeReviewKey = signal<string | null>(null);
+  readonly isReviewDialogVisible = signal(false);
+  readonly pendingReviewItem = signal<SkillsReviewItemView | null>(null);
+  readonly pendingReviewIsApproved = signal(true);
+  readonly pendingReviewNote = signal('');
+  readonly isBadgeDetailsVisible = signal(false);
+  readonly badgeDetailsId = signal<string | null>(null);
 
-  feedbackMessage: string | null = null;
-  feedbackSeverity: 'success' | 'info' | 'warn' | 'error' = 'info';
+  readonly feedbackMessage = signal<string | null>(null);
+  readonly feedbackSeverity = signal<'success' | 'info' | 'warn' | 'error'>('info');
 
   get queueCountLabel(): string {
-    const count = this.reviewItems.length;
+    const count = this.reviewItems().length;
     if (count === 0) {
       return 'нічого на розгляді';
     }
@@ -106,23 +106,23 @@ export class SkillsReviewPageComponent implements OnInit {
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
       const routeKurinKey = params.get('kurinKey');
-      this.kurinKey = routeKurinKey || this.authService.getAuthStateValue()?.kurinKey || null;
-      this.feedbackMessage = null;
+      this.kurinKey.set(routeKurinKey || this.authService.getAuthStateValue()?.kurinKey || null);
+      this.feedbackMessage.set(null);
       this.loadReviewQueue();
     });
   }
 
   refreshQueue(): void {
-    this.feedbackMessage = null;
+    this.feedbackMessage.set(null);
     this.loadReviewQueue();
   }
 
   isReviewing(item: SkillsReviewItemView): boolean {
-    return this.activeReviewKey === item.reviewKey;
+    return this.activeReviewKey() === item.reviewKey;
   }
 
   onReview(item: SkillsReviewItemView, isApproved: boolean): void {
-    if (!this.canReviewSkills || this.activeReviewKey !== null) {
+    if (!this.canReviewSkills || this.activeReviewKey() !== null) {
       return;
     }
 
@@ -130,65 +130,65 @@ export class SkillsReviewPageComponent implements OnInit {
   }
 
   cancelReviewDialog(): void {
-    this.isReviewDialogVisible = false;
-    this.pendingReviewItem = null;
-    this.pendingReviewIsApproved = true;
-    this.pendingReviewNote = '';
+    this.isReviewDialogVisible.set(false);
+    this.pendingReviewItem.set(null);
+    this.pendingReviewIsApproved.set(true);
+    this.pendingReviewNote.set('');
   }
 
   confirmReviewDialog(): void {
-    const item = this.pendingReviewItem;
-    if (!item || !this.canReviewSkills || this.activeReviewKey !== null) {
+    const item = this.pendingReviewItem();
+    if (!item || !this.canReviewSkills || this.activeReviewKey() !== null) {
       return;
     }
 
-    const isApproved = this.pendingReviewIsApproved;
-    const note = this.pendingReviewNote.trim().length > 0 ? this.pendingReviewNote.trim() : null;
+    const isApproved = this.pendingReviewIsApproved();
+    const note = this.pendingReviewNote().trim().length > 0 ? this.pendingReviewNote().trim() : null;
 
     this.cancelReviewDialog();
 
-    this.activeReviewKey = item.reviewKey;
-    this.feedbackMessage = null;
+    this.activeReviewKey.set(item.reviewKey);
+    this.feedbackMessage.set(null);
 
     this.memberProgressService
       .reviewBadgeProgress(item.memberKey, item.badgeId, { isApproved, note })
       .pipe(finalize(() => {
-        this.activeReviewKey = null;
+        this.activeReviewKey.set(null);
       }))
       .subscribe({
         next: () => {
-          this.reviewItems = this.reviewItems.filter(current => current.reviewKey !== item.reviewKey);
-          this.feedbackSeverity = 'success';
-          this.feedbackMessage = isApproved
+          this.reviewItems.set(this.reviewItems().filter(current => current.reviewKey !== item.reviewKey));
+          this.feedbackSeverity.set('success');
+          this.feedbackMessage.set(isApproved
             ? `Вмілість "${item.badgeTitle}" підтверджено.`
-            : `Вмілість "${item.badgeTitle}" відхилено.`;
+            : `Вмілість "${item.badgeTitle}" відхилено.`);
         },
         error: (error) => {
           if (error?.status === 409) {
-            this.reviewItems = this.reviewItems.filter(current => current.reviewKey !== item.reviewKey);
-            this.feedbackSeverity = 'warn';
-            this.feedbackMessage = 'Заявка вже опрацьована в іншому запиті. Список синхронізовано.';
+            this.reviewItems.set(this.reviewItems().filter(current => current.reviewKey !== item.reviewKey));
+            this.feedbackSeverity.set('warn');
+            this.feedbackMessage.set('Заявка вже опрацьована в іншому запиті. Список синхронізовано.');
             return;
           }
 
           if (error?.status === 403) {
-            this.feedbackSeverity = 'error';
-            this.feedbackMessage = failureDetail(error, 'Немає доступу до модерації цієї заявки.');
+            this.feedbackSeverity.set('error');
+            this.feedbackMessage.set(failureDetail(error, 'Немає доступу до модерації цієї заявки.'));
             return;
           }
 
-          this.feedbackSeverity = 'error';
-          this.feedbackMessage = failureDetail(error, 'Не вдалося виконати дію. Спробуй ще раз.');
+          this.feedbackSeverity.set('error');
+          this.feedbackMessage.set(failureDetail(error, 'Не вдалося виконати дію. Спробуй ще раз.'));
         }
       });
   }
 
   getReviewDialogHeader(): string {
-    return this.pendingReviewIsApproved ? 'Підтвердження вмілості' : 'Відхилення вмілості';
+    return this.pendingReviewIsApproved() ? 'Підтвердження вмілості' : 'Відхилення вмілості';
   }
 
   getReviewDialogActionLabel(): string {
-    return this.pendingReviewIsApproved ? 'Підтвердити' : 'Відхилити';
+    return this.pendingReviewIsApproved() ? 'Підтвердити' : 'Відхилити';
   }
 
   formatSubmittedDate(value: string | null): string {
@@ -200,8 +200,8 @@ export class SkillsReviewPageComponent implements OnInit {
   }
 
   openBadgeDetails(badgeId: string): void {
-    this.badgeDetailsId = badgeId;
-    this.isBadgeDetailsVisible = true;
+    this.badgeDetailsId.set(badgeId);
+    this.isBadgeDetailsVisible.set(true);
   }
 
   getBadgeImageUrl(imageUrl: string | null): string | null {
@@ -209,18 +209,19 @@ export class SkillsReviewPageComponent implements OnInit {
   }
 
   private loadReviewQueue(): void {
-    this.roleRestricted = !this.canReviewSkills;
-    this.loadFailed = false;
+    this.roleRestricted.set(!this.canReviewSkills);
+    this.loadFailed.set(false);
 
-    if (this.roleRestricted || !this.kurinKey) {
-      this.reviewItems = [];
+    const kurinKey = this.kurinKey();
+    if (this.roleRestricted() || !kurinKey) {
+      this.reviewItems.set([]);
       return;
     }
 
-    this.isLoading = true;
+    this.isLoading.set(true);
 
     forkJoin({
-      progresses: this.memberProgressService.getBadgeReviewQueue(this.kurinKey).pipe(
+      progresses: this.memberProgressService.getBadgeReviewQueue(kurinKey).pipe(
         catchError((error) => {
           console.error('Error loading badge review queue:', error);
           return of([] as BadgeProgressDto[]);
@@ -235,26 +236,26 @@ export class SkillsReviewPageComponent implements OnInit {
     })
       .pipe(
         finalize(() => {
-          this.isLoading = false;
+          this.isLoading.set(false);
         })
       )
       .subscribe({
         next: ({ progresses, badges }) => {
-          this.reviewItems = this.buildReviewItemsFromQueue(progresses, badges);
+          this.reviewItems.set(this.buildReviewItemsFromQueue(progresses, badges));
         },
         error: (error) => {
           console.error('Error building skills review queue:', error);
-          this.loadFailed = true;
-          this.reviewItems = [];
+          this.loadFailed.set(true);
+          this.reviewItems.set([]);
         }
       });
   }
 
   private openReviewDialog(item: SkillsReviewItemView, isApproved: boolean): void {
-    this.pendingReviewItem = item;
-    this.pendingReviewIsApproved = isApproved;
-    this.pendingReviewNote = '';
-    this.isReviewDialogVisible = true;
+    this.pendingReviewItem.set(item);
+    this.pendingReviewIsApproved.set(isApproved);
+    this.pendingReviewNote.set('');
+    this.isReviewDialogVisible.set(true);
   }
 
   private buildReviewItemsFromQueue(

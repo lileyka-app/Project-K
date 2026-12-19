@@ -19,12 +19,12 @@ internal sealed class GetSavedAccountsQueryHandler(
     ISavedSessionService saved,
     ISessionService refreshTokens,
     UserManager<AppUser> userManager,
-    IAccessContextService access,
+    IAccessContextService accessContextService,
     IMemberModule members,
     IBlobReadLinkService links)
     : IRequestHandler<GetSavedAccountsQuery, ServiceResult<SavedAccountsModel>>
 {
-    private readonly IAccessContextService _access = access;
+    private readonly IAccessContextService _access = accessContextService;
 
     public async Task<ServiceResult<SavedAccountsModel>> Handle(GetSavedAccountsQuery request, CancellationToken cancellationToken)
     {

@@ -169,7 +169,7 @@ public class InviteKurinFounderHandlerTests
     {
         _provisioning
             .Setup(x => x.ProvisionAsync(It.IsAny<AccountProvisioningRequestModel>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ServiceResult<AccountProvisioningModel>.Failure(ResultType.BadRequest, "UserNotCreated", "Invalid email."));
+            .ReturnsAsync(ServiceResult.Failed<AccountProvisioningModel>(ResultType.BadRequest, "UserNotCreated", "Invalid email."));
 
         var result = await _handler.Handle(Command(), CancellationToken.None);
 

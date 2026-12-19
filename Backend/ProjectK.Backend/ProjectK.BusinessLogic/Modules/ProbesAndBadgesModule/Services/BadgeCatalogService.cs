@@ -16,7 +16,7 @@ internal interface IBadgeCatalogService
     BadgeDto? GetBadgeById(string id);
 }
 
-internal sealed class BadgeCatalogService(
+internal sealed partial class BadgeCatalogService(
     IBadgesCatalogService badgesCatalog,
     IMemoryCache cache,
     ILogger<BadgeCatalogService> logger)
@@ -32,19 +32,16 @@ internal sealed class BadgeCatalogService(
 
         if (cache.TryGetValue(cacheKey, out BadgesMetadataDto? cachedMetadata))
         {
-            logger.LogDebug("Badges cache hit. Key={CacheKey}", cacheKey);
+            LogBadgesCacheHit(logger, cacheKey);
             return cachedMetadata!;
         }
 
-        logger.LogDebug("Badges cache miss. Key={CacheKey}", cacheKey);
+        LogBadgesCacheMiss(logger, cacheKey);
 
         var metadata = badgesCatalog.Metadata;
         cache.Set(cacheKey, metadata, CatalogCacheTtl);
 
-        logger.LogDebug(
-            "Badges cache set. Key={CacheKey}, TtlMinutes={TtlMinutes}",
-            cacheKey,
-            CatalogCacheTtl.TotalMinutes);
+        LogBadgesCacheSet(logger, cacheKey, CatalogCacheTtl.TotalMinutes);
 
         return metadata;
     }
@@ -56,26 +53,16 @@ internal sealed class BadgeCatalogService(
 
         if (cache.TryGetValue(cacheKey, out IReadOnlyList<BadgeDto>? cachedBadges))
         {
-            logger.LogDebug(
-                "Badges cache hit. Key={CacheKey}, Take={Take}",
-                cacheKey,
-                safeTake);
+            LogBadgesCacheHitTop(logger, cacheKey, safeTake);
             return cachedBadges!;
         }
 
-        logger.LogDebug(
-            "Badges cache miss. Key={CacheKey}, Take={Take}",
-            cacheKey,
-            safeTake);
+        LogBadgesCacheMissTop(logger, cacheKey, safeTake);
 
         var badges = badgesCatalog.GetAll().Take(safeTake).ToList().AsReadOnly();
         cache.Set(cacheKey, badges, CatalogCacheTtl);
 
-        logger.LogDebug(
-            "Badges cache set. Key={CacheKey}, Take={Take}, TtlMinutes={TtlMinutes}",
-            cacheKey,
-            safeTake,
-            CatalogCacheTtl.TotalMinutes);
+        LogBadgesCacheSetTop(logger, cacheKey, safeTake, CatalogCacheTtl.TotalMinutes);
 
         return badges;
     }
@@ -86,27 +73,53 @@ internal sealed class BadgeCatalogService(
 
         if (cache.TryGetValue(cacheKey, out BadgeDto? cachedBadge))
         {
-            logger.LogDebug("Badges cache hit. Key={CacheKey}, Id={BadgeId}", cacheKey, id);
+            LogBadgeCacheHit(logger, cacheKey, id);
             return cachedBadge;
         }
 
-        logger.LogDebug("Badges cache miss. Key={CacheKey}, Id={BadgeId}", cacheKey, id);
+        LogBadgeCacheMiss(logger, cacheKey, id);
 
         var badge = badgesCatalog.GetById(id);
         if (badge is not null)
         {
             cache.Set(cacheKey, badge, CatalogCacheTtl);
-            logger.LogDebug(
-                "Badges cache set. Key={CacheKey}, Id={BadgeId}, TtlMinutes={TtlMinutes}",
-                cacheKey,
-                id,
-                CatalogCacheTtl.TotalMinutes);
+            LogBadgeCacheSet(logger, cacheKey, id, CatalogCacheTtl.TotalMinutes);
         }
         else
         {
-            logger.LogDebug("Badges cache skip. Key={CacheKey}, Id={BadgeId}, Reason=NotFound", cacheKey, id);
+            LogBadgeCacheSkip(logger, cacheKey, id);
         }
 
         return badge;
     }
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Badges cache hit. Key={CacheKey}")]
+    private static partial void LogBadgesCacheHit(ILogger logger, string cacheKey);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Badges cache miss. Key={CacheKey}")]
+    private static partial void LogBadgesCacheMiss(ILogger logger, string cacheKey);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Badges cache set. Key={CacheKey}, TtlMinutes={TtlMinutes}")]
+    private static partial void LogBadgesCacheSet(ILogger logger, string cacheKey, double ttlMinutes);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Badges cache hit. Key={CacheKey}, Take={Take}")]
+    private static partial void LogBadgesCacheHitTop(ILogger logger, string cacheKey, int take);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Badges cache miss. Key={CacheKey}, Take={Take}")]
+    private static partial void LogBadgesCacheMissTop(ILogger logger, string cacheKey, int take);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Badges cache set. Key={CacheKey}, Take={Take}, TtlMinutes={TtlMinutes}")]
+    private static partial void LogBadgesCacheSetTop(ILogger logger, string cacheKey, int take, double ttlMinutes);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Badges cache hit. Key={CacheKey}, Id={BadgeId}")]
+    private static partial void LogBadgeCacheHit(ILogger logger, string cacheKey, string badgeId);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Badges cache miss. Key={CacheKey}, Id={BadgeId}")]
+    private static partial void LogBadgeCacheMiss(ILogger logger, string cacheKey, string badgeId);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Badges cache set. Key={CacheKey}, Id={BadgeId}, TtlMinutes={TtlMinutes}")]
+    private static partial void LogBadgeCacheSet(ILogger logger, string cacheKey, string badgeId, double ttlMinutes);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Badges cache skip. Key={CacheKey}, Id={BadgeId}, Reason=NotFound")]
+    private static partial void LogBadgeCacheSkip(ILogger logger, string cacheKey, string badgeId);
 }

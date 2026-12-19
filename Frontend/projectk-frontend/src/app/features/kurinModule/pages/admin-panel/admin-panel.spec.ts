@@ -84,7 +84,7 @@ describe('AdminPanelComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.data.map(k => k.kurinKey)).toEqual(['a', 'b', 'c']);
+      expect(component.data().map(k => k.kurinKey)).toEqual(['a', 'b', 'c']);
       expect(component.kraiName('cz')).toBe('Чехія');
       expect(component.kurinCountInKrai('ua')).toBe(2);
     });
@@ -107,7 +107,7 @@ describe('AdminPanelComponent', () => {
 
       await openUlad('/');
 
-      expect(component.data.map(k => k.kurinKey)).toEqual(['youth', 'seven']);
+      expect(component.data().map(k => k.kurinKey)).toEqual(['youth', 'seven']);
       expect(rowsText()[0]).toContain('5 УПЮ');
     });
 
@@ -115,25 +115,25 @@ describe('AdminPanelComponent', () => {
       kurinService.getKurins.mockReturnValue(of([orden, youth, chorty]));
 
       await openUlad('/?ulad=usp');
-      expect(component.data.map(k => k.kurinKey)).toEqual(['orden', 'chorty']);
+      expect(component.data().map(k => k.kurinKey)).toEqual(['orden', 'chorty']);
       expect(rowsText()[0]).toContain('5-й курінь УСП');
       expect(rowsText()[0]).not.toContain('20-й курінь УПС');
 
       await openUlad('/?ulad=ups');
-      expect(component.data.map(k => k.kurinKey)).toEqual(['orden']);
+      expect(component.data().map(k => k.kurinKey)).toEqual(['orden']);
       expect(rowsText()[0]).toContain('20-й курінь УПС');
     });
 
     it('names the kurins in the form as before', () => {
       const senior = orden;
-      expect(component.managePanelConfig.displayName!(youth)).toBe('Курінь ч. 5 УПЮ');
-      expect(component.managePanelConfig.displayName!(senior)).toBe('Сторожі Горган · 5-й курінь УСП · 20-й курінь УПС');
+      expect(component.managePanelConfig().displayName!(youth)).toBe('Курінь ч. 5 УПЮ');
+      expect(component.managePanelConfig().displayName!(senior)).toBe('Сторожі Горган · 5-й курінь УСП · 20-й курінь УПС');
     });
 
     it('offers the краї as choices in the kurin form', () => {
       component.ngOnInit();
 
-      const field = component.managePanelConfig.fields.find(f => f.name === 'kraiCode')!;
+      const field = component.managePanelConfig().fields.find(f => f.name === 'kraiCode')!;
       expect(field.type).toBe('select');
       expect(field.options).toEqual([
         { label: 'Чехія', value: 'cz' },
@@ -168,29 +168,29 @@ describe('AdminPanelComponent', () => {
   });
 
   it('initial state before ngOnInit', () => {
-    expect(component.data).toEqual([]);
-    expect(component.selectedItem).toBeNull();
-    expect(component.managePanelVisible).toBe(false);
-    expect(component.managePanelParameter).toBe('undef');
+    expect(component.data()).toEqual([]);
+    expect(component.selectedItem()).toBeNull();
+    expect(component.managePanelVisible()).toBe(false);
+    expect(component.managePanelParameter()).toBe('undef');
   });
 
   it('should fetch kurins on init', () => {
     component.ngOnInit();
     expect(kurinService.getKurins).toHaveBeenCalledTimes(1);
-    expect(component.data).toEqual(mockKurins);
+    expect(component.data()).toEqual(mockKurins);
   });
 
   it('refreshData sets empty array on null response', () => {
     kurinService.getKurins.mockReturnValue(of(null as unknown as KurinDto[]));
     component.refreshData();
-    expect(component.data).toEqual([]);
+    expect(component.data()).toEqual([]);
   });
 
   it('should show no data message when list empty (template)', () => {
     kurinService.getKurins.mockReturnValue(of([]));
     component.refreshData();
     fixture.detectChanges();
-    expect(component.data).toHaveLength(0);
+    expect(component.data()).toHaveLength(0);
     const empty = fixture.nativeElement.querySelector('app-empty-state');
     expect(empty).toBeTruthy();
     expect(empty.textContent).toContain('Куренів ще немає');
@@ -199,25 +199,25 @@ describe('AdminPanelComponent', () => {
   describe('prepareItemActions', () => {
     it('creates Update/Delete menu items', () => {
       component.prepareItemActions(mockKurins[0]);
-      expect(component.actions).toHaveLength(2);
-      expect(component.actions[0].label).toBe('Редагувати');
-      expect(component.actions[1].label).toBe('Видалити');
+      expect(component.actions()).toHaveLength(2);
+      expect(component.actions()[0].label).toBe('Редагувати');
+      expect(component.actions()[1].label).toBe('Видалити');
     });
   });
 
   describe('onActionClick', () => {
     it('opens panel for update', () => {
       component.onActionClick(mockKurins[0], 'update');
-      expect(component.selectedItem).toBe(mockKurins[0]);
-      expect(component.managePanelVisible).toBe(true);
-      expect(component.managePanelParameter).toBe('update');
+      expect(component.selectedItem()).toBe(mockKurins[0]);
+      expect(component.managePanelVisible()).toBe(true);
+      expect(component.managePanelParameter()).toBe('update');
     });
 
     it('opens panel for create (selectedItem null)', () => {
       component.onActionClick(null, 'create');
-      expect(component.selectedItem).toBeNull();
-      expect(component.managePanelVisible).toBe(true);
-      expect(component.managePanelParameter).toBe('create');
+      expect(component.selectedItem()).toBeNull();
+      expect(component.managePanelVisible()).toBe(true);
+      expect(component.managePanelParameter()).toBe('create');
     });
   });
 
@@ -337,7 +337,7 @@ describe('AdminPanelComponent', () => {
 
   describe('managePanelConfig', () => {
     it('has correct field rules (kurinKey hidden on create)', () => {
-      const kurinKeyField = component.managePanelConfig.fields.find(f => f.name === 'kurinKey')!;
+      const kurinKeyField = component.managePanelConfig().fields.find(f => f.name === 'kurinKey')!;
       expect(kurinKeyField.hiddenOn).toContain('create');
       expect(kurinKeyField.disabledOn).toContain('update');
     });

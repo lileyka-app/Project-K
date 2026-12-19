@@ -73,6 +73,6 @@ describe('MemberAwardsTileComponent', () => {
 
     component.openDialog(waiting);
 
-    expect(component.dialogVisible).toBe(true);
+    expect(component.dialogVisible()).toBe(true);
   });
 });

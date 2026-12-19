@@ -36,7 +36,7 @@ test.describe('Небезпечний режим архіву', () => {
     await expect(confirm).toBeHidden();
   }
 
-  test('пароль відкриває режим, видалення одне й з підтвердженням, внески й відкрита роль його спиняють', async ({ page, request }, testInfo) => {
+  test('пароль відкриває режим, видалення одне й з підтвердженням, внески його спиняють, роль закривається з виходом', async ({ page, request }, testInfo) => {
     const kurin = await openOwnKurin(request, testInfo);
     const sovy = await kurin.api.group('Сови');
     const gone = await kurin.api.member(sovy, 'Ярема', 'Видаленко');
@@ -80,10 +80,10 @@ test.describe('Небезпечний режим архіву', () => {
       await expect(membershipRow(page, payer.name)).toBeVisible();
     });
 
-    await test.step('so does one whose role is still held', async () => {
+    await test.step('leaving ended the role, so it does not stop the deletion', async () => {
       await deleteMembership(page, holder.name);
-      await expect(page.locator('.p-toast').getByText('Роль із того часу ще триває')).toBeVisible();
-      await expect(membershipRow(page, holder.name)).toBeVisible();
+      await expect(membershipRow(page, holder.name)).toHaveCount(0);
+      await expect(banner(page)).toContainText('ще 8 видалень');
     });
   });
 

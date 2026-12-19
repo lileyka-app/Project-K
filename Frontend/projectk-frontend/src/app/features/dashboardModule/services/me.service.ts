@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AgendaRsvpStatus } from '../../kurinModule/models/agenda';
-import { MyDuesDto, MyDutiesDto, MyDutyDto, MyEventDto, MyGroupDto, MyGrowthDto, MyScoreDto, MyTaskDto } from '../models/me.dto';
+import { MyDashboardDto, MyDuesDto, MyDutiesDto, MyDutyDto, MyEventDto, MyGroupDto, MyGrowthDto, MyScoreDto, MyTaskDto } from '../models/me.dto';
 
 /**
  * What the dashboard reads about the person behind the token, across every kurin. Not cached: a
@@ -13,6 +13,11 @@ import { MyDuesDto, MyDutiesDto, MyDutyDto, MyEventDto, MyGroupDto, MyGrowthDto,
 export class MeService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/me`;
+
+  /** Everything the dashboard shows of the person's own, in one request. */
+  getDashboard(days = 14): Observable<MyDashboardDto> {
+    return this.http.get<MyDashboardDto>(`${this.apiUrl}/dashboard`, { params: new HttpParams().set('days', String(days)) });
+  }
 
   getEvents(days = 14): Observable<MyEventDto[]> {
     return this.http.get<MyEventDto[]>(`${this.apiUrl}/events`, { params: new HttpParams().set('days', String(days)) });

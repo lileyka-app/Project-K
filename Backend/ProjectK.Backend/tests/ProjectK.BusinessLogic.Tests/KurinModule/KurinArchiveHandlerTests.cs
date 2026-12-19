@@ -272,7 +272,7 @@ public class KurinArchiveHandlerTests
         _archive.Verify(a => a.CorrectOfficeAsync(theirs.HistoryKey, OfficeRole.Skarbnyk, new DateOnly(2021, 10, 1), new DateOnly(2023, 8, 31), It.IsAny<CancellationToken>()), Times.Once);
         var entry = _journal.Should().ContainSingle().Subject;
         entry.Action.Should().Be(JournalActionRules.Office.Corrected);
-        entry.Changes!.Select(change => change.Field).Should().BeEquivalentTo(["role", "startDate"]);
+        entry.Changes!.Select(change => change.Field).Should().BeEquivalentTo("role", "startDate");
         refused.ErrorCode.Should().Be(KurinErrors.ArchiveOutOfReach);
     }
 

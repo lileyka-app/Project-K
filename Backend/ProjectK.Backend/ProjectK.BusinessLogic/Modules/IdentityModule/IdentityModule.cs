@@ -55,14 +55,14 @@ internal sealed class IdentityModule(
     public Task<IReadOnlyCollection<PermissionModel>> GetAsync(CancellationToken cancellationToken = default) =>
         permissions.Value.GetAsync(cancellationToken);
 
+    public Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
+        policies.Value.GetAsync(kurinKey, cancellationToken);
+
     public Task<Scope?> WidestScopeAsync(ResourceType resource, ResourceAction action, CancellationToken cancellationToken = default) =>
         permissions.Value.WidestScopeAsync(resource, action, cancellationToken);
 
     public Task<CapabilityScope> GetCapabilityScopeAsync(KurinCapability capability, CancellationToken cancellationToken = default) =>
         permissions.Value.GetCapabilityScopeAsync(capability, cancellationToken);
-
-    public Task<KurinAccessPolicyModel> GetAsync(Guid kurinKey, CancellationToken cancellationToken = default) =>
-        policies.Value.GetAsync(kurinKey, cancellationToken);
 
     public void Invalidate() =>
         policies.Value.Invalidate();
@@ -85,8 +85,8 @@ internal sealed class IdentityModule(
     public Task<ResourceAccessDecisionModel> CheckCapabilityAsync(KurinCapability capability, ResourceType scopeResourceType, Guid scopeResourceKey, CancellationToken cancellationToken = default) =>
         access.Value.CheckCapabilityAsync(capability, scopeResourceType, scopeResourceKey, cancellationToken);
 
-    public Task<ResourceAccessDecisionModel> CheckSeniorYouthRecordAsync(ResourceType resourceType, ResourceAction action, Guid memberKey, bool ownerMayChange = false, CancellationToken cancellationToken = default, KurinCapability? capability = null) =>
-        access.Value.CheckSeniorYouthRecordAsync(resourceType, action, memberKey, ownerMayChange, cancellationToken, capability);
+    public Task<ResourceAccessDecisionModel> CheckSeniorYouthRecordAsync(ResourceType resourceType, ResourceAction action, Guid memberKey, bool ownerMayChange = false, KurinCapability? capability = null, CancellationToken cancellationToken = default) =>
+        access.Value.CheckSeniorYouthRecordAsync(resourceType, action, memberKey, ownerMayChange, capability, cancellationToken);
 
     public Task<IReadOnlySet<KurinCapability>> ReachableCapabilitiesAsync(ResourceType scopeResourceType, Guid scopeResourceKey, CancellationToken cancellationToken = default) =>
         access.Value.ReachableCapabilitiesAsync(scopeResourceType, scopeResourceKey, cancellationToken);

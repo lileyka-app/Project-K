@@ -2,10 +2,55 @@ using ProjectK.Common.Enums.MemberModule;
 using ProjectK.Common.Rules.KurinModule;
 using ProjectK.Common.Rules.Shared;
 
-namespace ProjectK.API.Tests.Services.Reports;
+namespace ProjectK.BusinessLogic.Tests.CommonTests;
 
-public sealed class KurinReportNamesTests
+/// <summary>
+/// The report's labels. Every enum value must have one: the frontend mirrors these tables, and a
+/// value left unnamed on one side would print as its raw enum name. Ступені are read from
+/// <see cref="PlastLevelRules"/>, so the report, the реєстр and its .xlsx share one wording.
+/// </summary>
+public sealed class KurinReportRulesTests
 {
+    public static TheoryData<OfficeRole> OfficeRoles()
+    {
+        var data = new TheoryData<OfficeRole>();
+        foreach (var role in Enum.GetValues<OfficeRole>())
+        {
+            data.Add(role);
+        }
+
+        return data;
+    }
+
+    public static TheoryData<PlastLevel> PlastLevels()
+    {
+        var data = new TheoryData<PlastLevel>();
+        foreach (var level in Enum.GetValues<PlastLevel>())
+        {
+            data.Add(level);
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(OfficeRoles))]
+    public void EveryLeadershipRole_HasALabel(OfficeRole role)
+    {
+        var label = KurinReportRules.LeadershipRole(role);
+
+        Assert.True(label != role.ToString(), $"{role} would print as its enum name in the report.");
+    }
+
+    [Theory]
+    [MemberData(nameof(PlastLevels))]
+    public void EveryPlastLevel_HasALabel(PlastLevel level)
+    {
+        var label = KurinReportRules.PlastLevel(level);
+
+        Assert.True(label != level.ToString(), $"{level} would print as its enum name in the report.");
+    }
+
     [Theory]
     [InlineData(MemberWarningLevel.Level1, "1-а пересторога")]
     [InlineData(MemberWarningLevel.Level2, "2-а пересторога")]

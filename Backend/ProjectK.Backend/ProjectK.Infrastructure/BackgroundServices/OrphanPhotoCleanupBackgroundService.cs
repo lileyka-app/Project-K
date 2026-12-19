@@ -13,7 +13,7 @@ namespace ProjectK.Infrastructure.BackgroundServices;
 
 // Background service for cleaning up orphaned blob files (photos).
 // Periodically compares the list of blobs with the set of references in the database.
-public sealed class OrphanPhotoCleanupBackgroundService : BackgroundService
+public sealed partial class OrphanPhotoCleanupBackgroundService : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<OrphanPhotoCleanupBackgroundService> _logger;
@@ -38,12 +38,11 @@ public sealed class OrphanPhotoCleanupBackgroundService : BackgroundService
     {
         if (!_options.Enabled)
         {
-            _logger.LogInformation("OrphanPhotoCleanupBackgroundService disabled (Enabled=false).");
+            LogOrphanPhotoCleanupBackgroundServiceDisabled(_logger);
             return;
         }
 
-        _logger.LogInformation("OrphanPhotoCleanupBackgroundService started. Interval: {Interval}, Grace: {Grace}, MaxDeletes: {Max}",
-            _options.Interval, _options.GracePeriod, _options.MaxDeletesPerRun);
+        LogOrphanPhotoCleanupBackgroundServiceStarted(_logger, _options.Interval, _options.GracePeriod, _options.MaxDeletesPerRun);
 
         // Initial small jitter to avoid mass start after deployment
         // (could be removed if not needed)
@@ -61,7 +60,7 @@ public sealed class OrphanPhotoCleanupBackgroundService : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error while executing orphan photo cleanup.");
+                LogErrorWhileExecutingOrphanPhotoCleanup(_logger, ex);
             }
 
             var jitter = TimeSpan.FromSeconds(_rnd.Next(0, _options.JitterSeconds + 1));
@@ -77,21 +76,21 @@ public sealed class OrphanPhotoCleanupBackgroundService : BackgroundService
             }
         }
 
-        _logger.LogInformation("OrphanPhotoCleanupBackgroundService stopped.");
+        LogOrphanPhotoCleanupBackgroundServiceStopped(_logger);
     }
 
     private async Task RunOnceAsync(CancellationToken ct)
     {
         if (!await _runLock.WaitAsync(0, ct))
         {
-            _logger.LogWarning("Previous cleanup cycle still running – skipping this run.");
+            LogPreviousCleanupCycleStillRunning(_logger);
             return;
         }
 
         try
         {
             var start = DateTime.UtcNow;
-            _logger.LogInformation("Starting orphan photo check...");
+            LogStartingOrphanPhotoCheck(_logger);
 
             using var scope = _scopeFactory.CreateScope();
             var referenceProvider = scope.ServiceProvider.GetRequiredService<IPhotoReferenceService>();
@@ -108,7 +107,7 @@ public sealed class OrphanPhotoCleanupBackgroundService : BackgroundService
             }
 
             var elapsed = DateTime.UtcNow - start;
-            _logger.LogInformation("Cleanup finished. Duration {Elapsed} sec.", elapsed.TotalSeconds);
+            LogCleanupFinished(_logger, elapsed.TotalSeconds);
         }
         finally
         {
@@ -131,14 +130,14 @@ public sealed class OrphanPhotoCleanupBackgroundService : BackgroundService
 
         if (!await container.ExistsAsync(ct))
         {
-            _logger.LogInformation("Container {Container} does not exist – cleanup skipped.", _blobOptions.ContainerName);
+            LogContainerDoesNotExist(_logger, _blobOptions.ContainerName);
             return null;
         }
 
         return container;
     }
 
-    private async Task<List<BlobItem>> GetAllBlobsAsync(BlobContainerClient container, CancellationToken ct)
+    private static async Task<List<BlobItem>> GetAllBlobsAsync(BlobContainerClient container, CancellationToken ct)
     {
         var allBlobs = new List<BlobItem>();
 
@@ -161,8 +160,7 @@ public sealed class OrphanPhotoCleanupBackgroundService : BackgroundService
 
     private List<string> GetOrphanBlobs(List<BlobItem> allBlobs, HashSet<string> referencedSet)
     {
-        _logger.LogInformation("Total blob count in container {Count}, referenced in DB {Referenced}.",
-            allBlobs.Count, referencedSet.Count);
+        LogTotalBlobCountInContainerReferenced(_logger, allBlobs.Count, referencedSet.Count);
 
         var now = DateTimeOffset.UtcNow;
         var graceThreshold = now - _options.GracePeriod;
@@ -187,12 +185,11 @@ public sealed class OrphanPhotoCleanupBackgroundService : BackgroundService
     {
         if (orphans.Count == 0)
         {
-            _logger.LogInformation("No orphan blobs found for deletion.");
+            LogNoOrphanBlobsFoundForDeletion(_logger);
             return;
         }
 
-        _logger.LogInformation("Found {Count} orphan blobs for deletion (per-run limit {Limit}). DryRun={DryRun}",
-            orphans.Count, _options.MaxDeletesPerRun, _options.DryRun);
+        LogFoundOrphanBlobsForDeletion(_logger, orphans.Count, _options.MaxDeletesPerRun, _options.DryRun);
 
         if (_options.DryRun)
         {
@@ -202,14 +199,13 @@ public sealed class OrphanPhotoCleanupBackgroundService : BackgroundService
 
         var deleted = await DeleteOrphanBlobsAsync(container, orphans, ct);
 
-        _logger.LogInformation("Deleted {Deleted} of {Candidates} candidates.",
-            deleted, orphans.Count);
+        LogDeletedOfCandidates(_logger, deleted, orphans.Count);
     }
 
     private void LogDryRunResults(List<string> orphans)
     {
         foreach (var name in orphans)
-            _logger.LogInformation("DryRun: orphan (not deleting) {BlobName}", name);
+            LogDryRunOrphan(_logger, name);
     }
 
     private async Task<int> DeleteOrphanBlobsAsync(BlobContainerClient container, List<string> orphans, CancellationToken ct)
@@ -226,11 +222,11 @@ public sealed class OrphanPhotoCleanupBackgroundService : BackgroundService
                 if (resp.Value)
                     deleted++;
                 else
-                    _logger.LogDebug("Blob {Blob} already absent (possibly deleted in parallel).", name);
+                    LogBlobAlreadyAbsent(_logger, name);
             }
             catch (RequestFailedException ex)
             {
-                _logger.LogWarning(ex, "Error deleting blob {Blob}", name);
+                LogErrorDeletingBlob(_logger, ex, name);
             }
         }
 
@@ -239,4 +235,49 @@ public sealed class OrphanPhotoCleanupBackgroundService : BackgroundService
 
     private static IEnumerable<string> GetCleanupPrefixes()
         => BlobRules.ScenarioFolders;
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "OrphanPhotoCleanupBackgroundService disabled (Enabled=false).")]
+    private static partial void LogOrphanPhotoCleanupBackgroundServiceDisabled(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "OrphanPhotoCleanupBackgroundService started. Interval: {Interval}, Grace: {Grace}, MaxDeletes: {Max}")]
+    private static partial void LogOrphanPhotoCleanupBackgroundServiceStarted(ILogger logger, TimeSpan interval, TimeSpan grace, int max);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Error while executing orphan photo cleanup.")]
+    private static partial void LogErrorWhileExecutingOrphanPhotoCleanup(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "OrphanPhotoCleanupBackgroundService stopped.")]
+    private static partial void LogOrphanPhotoCleanupBackgroundServiceStopped(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Previous cleanup cycle still running – skipping this run.")]
+    private static partial void LogPreviousCleanupCycleStillRunning(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Starting orphan photo check...")]
+    private static partial void LogStartingOrphanPhotoCheck(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Cleanup finished. Duration {Elapsed} sec.")]
+    private static partial void LogCleanupFinished(ILogger logger, double elapsed);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Container {Container} does not exist – cleanup skipped.")]
+    private static partial void LogContainerDoesNotExist(ILogger logger, string container);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Total blob count in container {Count}, referenced in DB {Referenced}.")]
+    private static partial void LogTotalBlobCountInContainerReferenced(ILogger logger, int count, int referenced);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "No orphan blobs found for deletion.")]
+    private static partial void LogNoOrphanBlobsFoundForDeletion(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Found {Count} orphan blobs for deletion (per-run limit {Limit}). DryRun={DryRun}")]
+    private static partial void LogFoundOrphanBlobsForDeletion(ILogger logger, int count, int limit, bool dryRun);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Deleted {Deleted} of {Candidates} candidates.")]
+    private static partial void LogDeletedOfCandidates(ILogger logger, int deleted, int candidates);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "DryRun: orphan (not deleting) {BlobName}")]
+    private static partial void LogDryRunOrphan(ILogger logger, string blobName);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Blob {Blob} already absent (possibly deleted in parallel).")]
+    private static partial void LogBlobAlreadyAbsent(ILogger logger, string blob);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Error deleting blob {Blob}")]
+    private static partial void LogErrorDeletingBlob(ILogger logger, Exception exception, string blob);
 }

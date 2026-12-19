@@ -22,13 +22,13 @@ internal interface IThirdProbeService
 internal sealed class ThirdProbeService(
     IUnitOfWork unitOfWork,
     IProbesAndBadgesAccessService access,
-    IMemberProbeSequenceService line,
+    IMemberProbeSequenceService memberProbeSequenceService,
     IBadgeCatalogService badges,
     IBlobReadLinkService links,
     IMemberModule members)
     : IThirdProbeService
 {
-    private readonly IMemberProbeSequenceService _line = line;
+    private readonly IMemberProbeSequenceService _line = memberProbeSequenceService;
 
     public async Task<ThirdProbeDto> ReadAsync(Guid memberKey, string probeId, CancellationToken cancellationToken = default)
     {

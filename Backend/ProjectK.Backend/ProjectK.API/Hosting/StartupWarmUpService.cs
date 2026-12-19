@@ -11,7 +11,7 @@ namespace ProjectK.API.Hosting;
 /// after a deploy took 13 s, almost all of it JIT and EF query compilation between fast SQL calls.
 /// The reads use an empty key: EF caches a compiled query by its shape, not its parameter values.
 /// </summary>
-public sealed class StartupWarmUpService(
+public sealed partial class StartupWarmUpService(
     IServiceProvider services,
     IHostApplicationLifetime lifetime,
     ILogger<StartupWarmUpService> logger)
@@ -56,15 +56,22 @@ public sealed class StartupWarmUpService(
             await provider.GetRequiredService<IKurinModule>().GetCurrentForAccountAsync(Guid.Empty, stoppingToken);
             await provider.GetRequiredService<IScoreModule>().WarmUpAsync(stoppingToken);
 
-            logger.LogInformation("Warm-up finished in {ElapsedMs} ms.", watch.ElapsedMilliseconds);
+            LogWarmUpFinishedInMs(logger, watch.ElapsedMilliseconds);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
+            // The host is stopping before the warm-up finished; nothing is left to warm.
         }
         catch (Exception ex)
         {
             // A failed warm-up costs only the speed of the first request; it must not take the host down.
-            logger.LogWarning(ex, "Warm-up failed after {ElapsedMs} ms.", watch.ElapsedMilliseconds);
+            LogWarmUpFailedAfterMs(logger, ex, watch.ElapsedMilliseconds);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Warm-up finished in {ElapsedMs} ms.")]
+    private static partial void LogWarmUpFinishedInMs(ILogger logger, long elapsedMs);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Warm-up failed after {ElapsedMs} ms.")]
+    private static partial void LogWarmUpFailedAfterMs(ILogger logger, Exception exception, long elapsedMs);
 }

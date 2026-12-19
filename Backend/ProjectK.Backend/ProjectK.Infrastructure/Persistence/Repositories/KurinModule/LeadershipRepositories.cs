@@ -46,7 +46,7 @@ public class LeadershipRepository(AppDbContext context) : ILeadershipRepository
 
     public void Add(Leadership leadership, CancellationToken cancellationToken = default)
     {
-        context.Leaderships.AddAsync(leadership, cancellationToken);
+        context.Leaderships.Add(leadership);
     }
 
     public void Update(Leadership leadership, CancellationToken cancellationToken = default)
@@ -68,6 +68,25 @@ public class LeadershipRepository(AppDbContext context) : ILeadershipRepository
         context.Leaderships.RemoveRange(leaderships);
 
         return leaderships.Select(leadership => leadership.LeadershipKey).ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Office>> CloseForMemberInKurinAsync(Guid memberKey, Guid kurinKey, DateOnly on, CancellationToken cancellationToken = default)
+    {
+        var offices = await context.Offices
+            .Where(office => office.MemberKey == memberKey
+                && office.EndDate == null
+                && (office.Leadership.KurinKey == kurinKey
+                    || context.Groups.IgnoreQueryFilters().Any(group => group.GroupKey == office.Leadership.GroupKey && group.KurinKey == kurinKey)))
+            .Include(office => office.Leadership)
+            .ToListAsync(cancellationToken);
+
+        foreach (var office in offices)
+        {
+            office.EndDate = on < office.StartDate ? office.StartDate : on;
+        }
+
+        return offices;
     }
 
     /// <inheritdoc />

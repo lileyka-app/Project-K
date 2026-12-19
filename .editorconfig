@@ -29,6 +29,15 @@ csharp_style_prefer_primary_constructors = true:suggestion
 # Reserved exception types hide the failure mode from callers — this one is worth acting on.
 dotnet_diagnostic.CA2201.severity = warning
 
+# CA1716 guards names against Visual Basic keywords (Shared, Private, For, On). Nothing here is
+# consumed from VB, and Microsoft lists a C#-only library as the case to suppress it.
+dotnet_diagnostic.CA1716.severity = none
+
+# CA1859 swaps a private member's IReadOnlyList/IReadOnlyDictionary for the concrete type to save an
+# interface call. The read-only type says the callee leaves the collection alone, and Microsoft
+# lists the rule as safe to suppress where that micro-cost is not the concern.
+dotnet_diagnostic.CA1859.severity = none
+
 # Async suffix on awaitable members.
 dotnet_naming_rule.async_methods_end_in_async.severity = suggestion
 dotnet_naming_rule.async_methods_end_in_async.symbols = any_async_method
@@ -42,6 +51,9 @@ dotnet_naming_style.ends_with_async.capitalization = pascal_case
 # Test names read as Method_Scenario_Expectation on purpose; CA1707 flagged 545 of them and buried
 # every other finding. Suppressed here only — production identifiers are still checked.
 dotnet_diagnostic.CA1707.severity = none
+# A literal array in an assertion reads where it is checked; hoisting each into a static field
+# (CA1861) names it valueArray0…7 and, above a static that reads it, leaves it null.
+dotnet_diagnostic.CA1861.severity = none
 
 # Throwing a bare Exception from a test double is how a failure gets simulated. Production code has
 # none of these, which the analyzer confirmed.
@@ -51,8 +63,9 @@ dotnet_diagnostic.CA2201.severity = none
 dotnet_diagnostic.CS8618.severity = none
 
 [Backend/ProjectK.Backend/**/Migrations/*.cs]
-# EF-generated; not ours to style.
+# EF-generated; not ours to style. Sonar does not read generated_code, so its rules go off here too.
 generated_code = true
+dotnet_analyzer_diagnostic.severity = none
 
 [*.{ts,html,css,scss,js}]
 indent_size = 2

@@ -29,7 +29,7 @@ public enum AgendaCompletionMode
 /// <summary>
 /// Distinguishes a plain calendar event from a trackable board task. Both kinds live in one
 /// <see cref="ProjectK.Common.Entities.AgendaModule.AgendaItem"/> so the calendar can render
-/// either, while only tasks flow through the Todo/InProgress/Done board.
+/// either, while only tasks move through the board's columns.
 /// </summary>
 public enum AgendaItemKind
 {
@@ -40,7 +40,7 @@ public enum AgendaItemKind
 /// <summary>
 /// Board column of a task. Adding a status is a single enum entry here plus a matching label/colour
 /// map on the frontend (agenda-status.config.ts); the value is persisted as int so order is stable.
-/// Events keep <see cref="Todo"/> and ignore this on the UI.
+/// Events keep the first status and ignore this on the UI.
 /// </summary>
 public enum AgendaItemStatus
 {

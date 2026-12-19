@@ -26,13 +26,13 @@ internal interface IScoreFactService
 /// </remarks>
 internal sealed class ScoreFactService(
     IKurinModule memberships,
-    IProbesAndBadgesModule progress,
+    IProbesAndBadgesModule probesAndBadgesModule,
     IMemberModule members,
     IDuesModule dues,
     TimeProvider time)
     : IScoreFactService
 {
-    private readonly IProbesAndBadgesModule _progress = progress;
+    private readonly IProbesAndBadgesModule _progress = probesAndBadgesModule;
 
     public async Task<IReadOnlyList<ScoreFactModel>> ForKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {

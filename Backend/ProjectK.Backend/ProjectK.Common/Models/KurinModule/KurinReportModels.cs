@@ -24,6 +24,7 @@ public sealed record KurinReportBadgeModel(
     string? ReviewedByName,
     string? ReviewedByRole);
 
+/// <summary>Everything the kurin report prints, read once.</summary>
 /// <param name="Staff">
 /// The кадра виховників, by the rule in <c>KurinRosterRules</c> — the same rule the реєстр splits on.
 /// </param>
@@ -85,6 +86,10 @@ public sealed record KurinReportKurinModel(
 /// <summary>One row of the чисельність table: a ступінь and how many юнаки stand at it.</summary>
 public sealed record KurinReportLevelCountModel(string Label, int Count);
 
+/// <summary>One person's page of the kurin report.</summary>
+/// <param name="MentoredGroupNames">The гуртки this person runs as виховник. Empty for a юнак.</param>
+/// <param name="Tags">The kurin's tags on this person, by name. Empty when the kurin has tags off.</param>
+/// <param name="IsPlastunka">A пластунка: her ступінь is printed in its feminine form.</param>
 public sealed record KurinReportMemberModel(
     Guid MemberKey,
     Guid? UserKey,
@@ -100,7 +105,6 @@ public sealed record KurinReportMemberModel(
     string? ProfilePhotoUrl,
     byte[]? ProfilePhotoBytes,
     PlastLevel? LatestPlastLevel,
-    /// <summary>The гуртки this person runs as виховник. Empty for a юнак.</summary>
     IReadOnlyList<string> MentoredGroupNames,
     IReadOnlyList<KurinReportPlastLevelModel> PlastLevels,
     IReadOnlyList<KurinReportProbeModel> Probes,
@@ -108,9 +112,7 @@ public sealed record KurinReportMemberModel(
     IReadOnlyList<KurinReportWarningModel> ActiveWarnings,
     IReadOnlyList<KurinReportAwardModel> Awards,
     IReadOnlyList<KurinReportOfficeModel> LeadershipHistory,
-    /// <summary>The kurin's tags on this person, by name. Empty when the kurin has tags off.</summary>
     IReadOnlyList<string> Tags,
-    /// <summary>A пластунка: her ступінь is printed in its feminine form.</summary>
     bool IsPlastunka = false);
 
 public sealed record KurinReportOfficeModel(

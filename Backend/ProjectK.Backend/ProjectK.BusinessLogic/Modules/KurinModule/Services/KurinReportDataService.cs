@@ -135,7 +135,7 @@ internal sealed class KurinReportDataService
                 kurin.RegionOrCountry,
                 kurin.NamedAfter,
                 kurin.Description,
-                KurinUladRules.IsSenior(kurin.Branch) ? KurinUladRules.DescribeSenior(kurin.Numbering) : null),
+                KurinUladRules.IsSenior(kurin.Branch) ? KurinUladRules.DescribeSenior(kurin.Numbering()) : null),
             reportGroups,
             staff,
             youth,

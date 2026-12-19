@@ -81,8 +81,8 @@ public class CalendarFeedTests
         leaderships.Setup(l => l.GetActiveLeadershipKeysForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
         var agenda = new Mock<IAgendaItemRepository>();
         agenda.Setup(a => a.GetForViewerAsync(It.IsAny<AgendaViewerScopeModel>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), true,
-                It.IsAny<AgendaItemKind?>(), It.IsAny<CancellationToken>(), false, It.IsAny<bool>()))
-            .ReturnsAsync((AgendaViewerScopeModel _, DateTime? _, DateTime? _, bool _, AgendaItemKind? kind, CancellationToken _, bool _, bool _) =>
+                It.IsAny<AgendaItemKind?>(), false, It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((AgendaViewerScopeModel _, DateTime? _, DateTime? _, bool _, AgendaItemKind? kind, bool _, bool _, CancellationToken _) =>
                 _items.Where(i => kind is null || i.Kind == kind).ToList());
         var categories = new Mock<IAgendaCategoryRepository>();
         categories.Setup(c => c.GetForKurinAsync(Kurin, true, It.IsAny<CancellationToken>())).ReturnsAsync([Skhodyny]);

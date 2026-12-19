@@ -4,7 +4,6 @@ using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Shared.Models;
 using ProjectK.BusinessLogic.Shared.Rules;
 using ProjectK.BusinessLogic.Shared.Services;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Common.Models.IdentityModule;
@@ -393,7 +392,6 @@ public class ResourceAccessServiceTests
     public async Task ProbeProgressScopeResolution_ShouldAllow_WhenMemberInSameKurin()
     {
         var kurinKey = Guid.NewGuid();
-        var memberKey = Guid.NewGuid();
         var probeProgressKey = Guid.NewGuid();
 
         var fixture = CreateFixture(true, kurinKey, null, ManagerRole);
@@ -410,7 +408,6 @@ public class ResourceAccessServiceTests
     {
         var userKurinKey = Guid.NewGuid();
         var foreignKurinKey = Guid.NewGuid();
-        var memberKey = Guid.NewGuid();
         var badgeProgressKey = Guid.NewGuid();
 
         var fixture = CreateFixture(true, userKurinKey, null, ManagerRole);

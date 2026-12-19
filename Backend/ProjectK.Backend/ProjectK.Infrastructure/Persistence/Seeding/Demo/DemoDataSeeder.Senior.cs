@@ -84,7 +84,7 @@ public partial class DemoDataSeeder
                 LastName = "Кульчицький",
                 Email = applicantEmail,
                 PhoneNumber = "+380671234508",
-                DateOfBirth = new DateTime(1981, 3, 14),
+                DateOfBirth = new DateTime(1981, 3, 14, 0, 0, 0, DateTimeKind.Utc),
                 Stanytsia = "Івано-Франківськ",
                 KraiCode = Krai.Ukraine,
                 IsKurinLeaderCandidate = true,
@@ -244,10 +244,10 @@ public partial class DemoDataSeeder
         }
 
         _dbContext.MemberAwards.AddRange(
-            Award(leader, "usp-hramota-zasluhy", new DateTime(2012, 10, 20), "За табір «Вогні Карпат»"),
-            Pinned(Award(leader, "orden-sv-yuriia-bronza", new DateTime(2018, 4, 23))),
-            Award(leader, "usp-hramota-zasluhy", new DateTime(2015, 3, 14), "За вишкіл новаків"),
-            Award(members[1], "usp-hramota-podiaky", new DateTime(2024, 6, 9)));
+            Award(leader, "usp-hramota-zasluhy", new DateTime(2012, 10, 20, 0, 0, 0, DateTimeKind.Utc), "За табір «Вогні Карпат»"),
+            Pinned(Award(leader, "orden-sv-yuriia-bronza", new DateTime(2018, 4, 23, 0, 0, 0, DateTimeKind.Utc))),
+            Award(leader, "usp-hramota-zasluhy", new DateTime(2015, 3, 14, 0, 0, 0, DateTimeKind.Utc), "За вишкіл новаків"),
+            Award(members[1], "usp-hramota-podiaky", new DateTime(2024, 6, 9, 0, 0, 0, DateTimeKind.Utc)));
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -52,6 +53,8 @@ public sealed partial class DataSeeder
     /// The password every seeded demo/fixture account gets. Seeded accounts exist only in
     /// non-production environments.
     /// </summary>
+    [SuppressMessage("Security", "S2068:Hard-coded passwords are security-sensitive",
+        Justification = "The shared password of demo and fixture accounts, which exist only outside production.")]
     internal const string SeededPassword = "User@12345";
 
     /// <summary>Finds the named group in the kurin, creating it when it is missing.</summary>

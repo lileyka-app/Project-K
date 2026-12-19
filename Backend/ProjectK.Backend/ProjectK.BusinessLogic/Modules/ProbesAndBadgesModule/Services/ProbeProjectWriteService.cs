@@ -32,7 +32,11 @@ internal sealed class ProbeProjectWriteService(
         var allowed = right is null
             ? await access.CanEditAsync(memberKey, cancellationToken)
             : await right(access);
-        return allowed ? null : ServiceResult<T>.Failure(ResultType.Forbidden, ProbesAndBadgesErrors.ProbeProjectEditNotAllowed, "The third probe of this person is not yours to change.");
+        if (allowed)
+        {
+            return null;
+        }
+        return ServiceResult.Forbidden(ProbesAndBadgesErrors.ProbeProjectEditNotAllowed, "The third probe of this person is not yours to change.");
     }
 
     public async Task<ThirdProbeFile> GetOrAddFileAsync(Guid memberKey, string probeId, CancellationToken cancellationToken)

@@ -6,7 +6,7 @@ import { MemberProfileVerificationStatus } from '../../models/enums/member-profi
   selector: 'app-profile-verification-badge',
   imports: [TooltipModule],
   templateUrl: './profile-verification-badge.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './profile-verification-badge.css'
 })
 export class ProfileVerificationBadgeComponent {

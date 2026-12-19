@@ -166,7 +166,7 @@ public sealed partial class KurinReportPdfService : IKurinReportPdfService
         // мовчки брала запасний шрифт, і ним щоразу виявлялася Lato, яку QuestPDF носить із собою.
         // Написано те, що справді вбудовується у файл; на машині з Arial звіт більше не виглядатиме
         // інакше, ніж у проді.
-        page.DefaultTextStyle(style => style.FontSize(9).FontFamily(Fonts.Lato));
+        page.DefaultTextStyle(style => style.FontSize(9).FontFamily("Lato"));
 
         page.Header().Element(container => ComposePageHeader(container, report, zone));
         page.Footer().AlignCenter().Text(text =>

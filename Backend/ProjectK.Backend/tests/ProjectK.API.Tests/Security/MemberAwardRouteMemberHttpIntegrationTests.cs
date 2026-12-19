@@ -1,18 +1,15 @@
-using System.Net;
+using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectK.API.Controllers.MemberModule;
 using ProjectK.API.Hosting;
-using ProjectK.API.Security;
 using ProjectK.BusinessLogic.Modules.IdentityModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Features.MemberAward;
 using ProjectK.BusinessLogic.Shared.Services;
-using ProjectK.Common.Contracts.IdentityModule;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.MemberModule;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
@@ -42,7 +39,7 @@ public class MemberAwardRouteMemberHttpIntegrationTests
         var award = SubmittedAward(memberKey: Guid.NewGuid());
         await using var host = await AwardTestHost.StartAsync(role, routeMemberKey, award);
 
-        var response = await SendAsync(host.Client, method, string.Format(routeTemplate, routeMemberKey, award.MemberAwardKey), jsonBody);
+        var response = await SendAsync(host.Client, method, string.Format(CultureInfo.InvariantCulture, routeTemplate, routeMemberKey, award.MemberAwardKey), jsonBody);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         host.Awards.Verify(x => x.Update(It.IsAny<MemberAward>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -59,7 +56,7 @@ public class MemberAwardRouteMemberHttpIntegrationTests
         var award = SubmittedAward(memberKey: routeMemberKey);
         await using var host = await AwardTestHost.StartAsync(role, routeMemberKey, award);
 
-        var response = await SendAsync(host.Client, method, string.Format(routeTemplate, routeMemberKey, award.MemberAwardKey), jsonBody);
+        var response = await SendAsync(host.Client, method, string.Format(CultureInfo.InvariantCulture, routeTemplate, routeMemberKey, award.MemberAwardKey), jsonBody);
 
         Assert.Equal(expected, response.StatusCode);
     }

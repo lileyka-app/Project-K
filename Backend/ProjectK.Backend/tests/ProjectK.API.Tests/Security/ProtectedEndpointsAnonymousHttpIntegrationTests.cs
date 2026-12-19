@@ -1,13 +1,10 @@
-using System.Net;
 using System.Text;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProjectK.API.Controllers.IdentityModule;
-using ProjectK.API.Security;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -24,7 +21,7 @@ public class ProtectedEndpointsAnonymousHttpIntegrationTests
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    public static IEnumerable<object[]> ProtectedRoutes()
+    public static IEnumerable<object?[]> ProtectedRoutes()
     {
         var g = "11111111-1111-1111-1111-111111111111";
 
@@ -96,7 +93,7 @@ public class ProtectedEndpointsAnonymousHttpIntegrationTests
         yield return Row("DELETE", "/api/notifications/push/subscriptions?endpoint=https%3A%2F%2Ffcm.googleapis.com%2Fx");
     }
 
-    private static object[] Row(string method, string route, string? body = null) => [method, route, body];
+    private static object?[] Row(string method, string route, string? body = null) => [method, route, body];
 
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, string method, string route, string? body)
     {

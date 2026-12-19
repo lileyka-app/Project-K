@@ -6,7 +6,7 @@ using ProjectK.Common.Contracts.Shared;
 
 namespace ProjectK.Infrastructure.BackgroundServices;
 
-public class MemberWarningExpiryBackgroundService(
+public partial class MemberWarningExpiryBackgroundService(
     IServiceProvider serviceProvider,
     ILogger<MemberWarningExpiryBackgroundService> logger)
     : BackgroundService
@@ -15,7 +15,7 @@ public class MemberWarningExpiryBackgroundService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        logger.LogInformation("Member Warning Expiry Service is starting.");
+        LogMemberWarningExpiryServiceIsStarting(logger);
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -25,13 +25,13 @@ public class MemberWarningExpiryBackgroundService(
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Error occurred executing Member Warning Expiry Service.");
+                LogErrorOccurredExecutingMemberWarningExpiry(logger, ex);
             }
 
             await Task.Delay(_checkInterval, stoppingToken);
         }
 
-        logger.LogInformation("Member Warning Expiry Service is stopping.");
+        LogMemberWarningExpiryServiceIsStopping(logger);
     }
 
     private async Task ExpireWarningsAsync(CancellationToken cancellationToken)
@@ -45,7 +45,19 @@ public class MemberWarningExpiryBackgroundService(
 
         if (expiredWarningsCount > 0)
         {
-            logger.LogInformation("Expired {Count} member warnings.", expiredWarningsCount);
+            LogExpiredMemberWarnings(logger, expiredWarningsCount);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Member Warning Expiry Service is starting.")]
+    private static partial void LogMemberWarningExpiryServiceIsStarting(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Error occurred executing Member Warning Expiry Service.")]
+    private static partial void LogErrorOccurredExecutingMemberWarningExpiry(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Member Warning Expiry Service is stopping.")]
+    private static partial void LogMemberWarningExpiryServiceIsStopping(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Expired {Count} member warnings.")]
+    private static partial void LogExpiredMemberWarnings(ILogger logger, int count);
 }
