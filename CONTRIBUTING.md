@@ -804,9 +804,10 @@ dotnet format Backend/ProjectK.Backend/ProjectK.Backend.sln --exclude "**/Migrat
 колація бази нечутлива до регістру.
 
 Логування йде через `[LoggerMessage]`, як радить Microsoft (CA1848/CA1873): клас робиться `partial`,
-кожне повідомлення — `private static partial void Log<Що>(ILogger logger, …)` унизу класу. Рівень, що
-залежить від даних, передається параметром `LogLevel level` без `Level` в атрибуті. Прямі
-`logger.LogInformation(...)` збірка не пропустить.
+кожне повідомлення — `private static partial void Log<Що>(ILogger logger, …)` унизу класу. Рівень
+завжди стоїть у атрибуті: коли він залежить від даних, пишемо окремий метод на кожен рівень. З параметром
+`LogLevel level` генератор називає властивості за аргументами C# і губить `{@Payload}` як структуру, тож
+сповіщення в Telegram і запити KQL лишаються без полів. Прямі `logger.LogInformation(...)` збірка не пропустить.
 
 ---
 

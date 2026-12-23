@@ -31,6 +31,7 @@ public class MembershipTransferTests
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IMembershipTransferRepository> _requests = new();
     private readonly Mock<IKurinRepository> _kurins = new();
+    private readonly Mock<IMentorAssignmentRepository> _assignments = new();
     private readonly Dictionary<Guid, Ulad> _branches = new();
     private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IDuesModule> _dues = new();
@@ -51,6 +52,8 @@ public class MembershipTransferTests
         _unitOfWork.SetupGet(u => u.Memberships).Returns(_memberships.Object);
         _unitOfWork.SetupGet(u => u.Leaderships).Returns(Mock.Of<ILeadershipRepository>(r =>
             r.CloseForMemberInKurinAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<Office>>(Array.Empty<Office>())));
+        _unitOfWork.SetupGet(u => u.MentorAssignments).Returns(_assignments.Object);
+        _assignments.Setup(r => r.GetActiveGroupsAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _unitOfWork.SetupGet(u => u.MembershipTransfers).Returns(_requests.Object);
         _unitOfWork.SetupGet(u => u.Groups).Returns(Mock.Of<IGroupRepository>());
         _unitOfWork.SetupGet(u => u.Kurins).Returns(_kurins.Object);

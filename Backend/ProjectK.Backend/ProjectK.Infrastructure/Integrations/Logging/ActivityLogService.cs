@@ -186,7 +186,7 @@ public sealed partial class ActivityLogService : IActivityLogService
         }
         else
         {
-            LogSuspicious("Auth.NetworkAdded", context, details with { Reason = "A known browser from a new network." }, LogLevel.Information);
+            LogSuspicious("Auth.NetworkAdded", context, details with { Reason = "A known browser from a new network." }, suspicious: false);
         }
     }
 
@@ -221,9 +221,9 @@ public sealed partial class ActivityLogService : IActivityLogService
         string action,
         RequestContext context,
         SecurityEventDetails details,
-        LogLevel level = LogLevel.Warning)
+        bool suspicious = true)
     {
-        using (LogContext.PushProperty("EventType", level >= LogLevel.Warning ? "Security.Suspicious" : "Security.Activity"))
+        using (LogContext.PushProperty("EventType", suspicious ? "Security.Suspicious" : "Security.Activity"))
         using (LogContext.PushProperty("Action", action))
         {
             var payload = new
@@ -247,7 +247,14 @@ public sealed partial class ActivityLogService : IActivityLogService
                 Reason = details.Reason
             };
 
-            LogSecurityEvent(_logger, level, action, payload);
+            if (suspicious)
+            {
+                LogSuspiciousEvent(_logger, action, payload);
+            }
+            else
+            {
+                LogSecurityActivity(_logger, action, payload);
+            }
         }
     }
 
@@ -323,8 +330,11 @@ public sealed partial class ActivityLogService : IActivityLogService
         string? Country,
         string? Email);
 
-    [LoggerMessage(Message = "Security event: {Action}. {@Payload}")]
-    private static partial void LogSecurityEvent(ILogger logger, LogLevel level, string action, object payload);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Security event: {Action}. {@Payload}")]
+    private static partial void LogSuspiciousEvent(ILogger logger, string action, object payload);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Security event: {Action}. {@Payload}")]
+    private static partial void LogSecurityActivity(ILogger logger, string action, object payload);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Audit action: {Action}. {@Payload}")]
     private static partial void LogAuditAction(ILogger logger, string action, object? payload);

@@ -3,9 +3,11 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Dtos.JournalModule;
+using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Models.MemberModule;
 using ProjectK.Common.Rules.JournalModule;
+using MentorAssignmentEntity = ProjectK.Common.Entities.KurinModule.MentorAssignment;
 
 namespace ProjectK.BusinessLogic.Tests.KurinModule.HandlerTests.MembershipHandlers;
 
@@ -20,6 +22,7 @@ public class MembershipJournalTests
     private readonly Mock<IGroupRepository> _groups = new();
     private readonly Mock<ILeadershipRepository> _leaderships = new();
     private readonly List<Office> _heldHere = [];
+    private readonly Mock<IMentorAssignmentRepository> _assignments = new();
     private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<ICurrentUserContext> _currentUser = new();
     private readonly JournalRecorder _journal = new(Mock.Of<ICurrentUserContext>());
@@ -38,6 +41,7 @@ public class MembershipJournalTests
         _unitOfWork.SetupGet(u => u.Memberships).Returns(_memberships.Object);
         _unitOfWork.SetupGet(u => u.Groups).Returns(_groups.Object);
         _unitOfWork.SetupGet(u => u.Leaderships).Returns(_leaderships.Object);
+        _unitOfWork.SetupGet(u => u.MentorAssignments).Returns(_assignments.Object);
         _unitOfWork.SetupGet(u => u.Kurins).Returns(Mock.Of<IKurinRepository>());
         _leaderships.Setup(r => r.CloseForMemberInKurinAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Guid _, Guid _, DateOnly on, CancellationToken _) =>
@@ -107,6 +111,37 @@ public class MembershipJournalTests
         ended.SubjectKey.Should().Be(provid.LeadershipKey);
         ended.SubjectMemberKey.Should().Be(_membership.MemberKey);
         ended.Changes.Should().Equal(new JournalChangeDto("holder", "Олесь Юнак", null));
+    }
+
+    /// <summary>
+    /// A впорядник who leaves runs no гурток of this kurin any more, so coming back brings neither the
+    /// role nor its write access. What they run in another kurin is not this kurin's to end.
+    /// </summary>
+    [Fact]
+    public async Task Leaving_RevokesTheGroupsTheyRunHere_AndOnlyHere()
+    {
+        var account = Guid.NewGuid();
+        _membership.UserKey = account;
+        var here = new MentorAssignmentEntity { MentorUserKey = account, GroupKey = _orly.GroupKey };
+        var earlier = new MentorAssignmentEntity { MentorUserKey = account, GroupKey = _orly.GroupKey, RevokedAtUtc = DateTime.UtcNow.AddYears(-1) };
+        var elsewhere = new MentorAssignmentEntity { MentorUserKey = account, GroupKey = Guid.NewGuid() };
+        var revokedEarlier = earlier.RevokedAtUtc;
+        _assignments.Setup(r => r.GetActiveGroupsAsync(account, _kurinKey, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new GroupRefDto(_orly.GroupKey, "Орли")]);
+        _assignments.Setup(r => r.GetByMentorUserKeyAsync(account, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([here, earlier, elsewhere]);
+
+        await Leave().Handle(new LeaveKurinCommand(_membership.MemberKey, _kurinKey), default);
+
+        here.RevokedAtUtc.Should().Be(_membership.LeftAtUtc);
+        earlier.RevokedAtUtc.Should().Be(revokedEarlier, "the earlier period stays in the history");
+        elsewhere.RevokedAtUtc.Should().BeNull();
+        var revoked = _journal.Entries.Should().ContainSingle(entry => entry.Action == JournalActionRules.Office.MentorRevoked).Subject;
+        revoked.Area.Should().Be(JournalArea.Office);
+        revoked.KurinKey.Should().Be(_kurinKey);
+        revoked.SubjectKey.Should().Be(here.MentorAssignmentKey);
+        revoked.SubjectMemberKey.Should().Be(_membership.MemberKey);
+        revoked.Changes.Should().Equal(new JournalChangeDto("group", "Орли", null));
     }
 
     [Fact]

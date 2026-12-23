@@ -102,7 +102,7 @@ export class UsersListComponent implements OnInit {
       accept: () => {
         this.userService.suspendUser(user.userId).subscribe({
           next: () => {
-            user.isSuspended = true;
+            this.setSuspended(user.userId, true);
             this.messageService.add({ severity: 'success', summary: 'Призупинено', detail: `${user.firstName} ${user.lastName} більше не може увійти.` });
           },
           error: (error: unknown) => this.messageService.add({
@@ -118,7 +118,7 @@ export class UsersListComponent implements OnInit {
   restoreUser(user: UserDto) {
     this.userService.restoreUser(user.userId).subscribe({
       next: () => {
-        user.isSuspended = false;
+        this.setSuspended(user.userId, false);
         this.messageService.add({ severity: 'success', summary: 'Поновлено', detail: `${user.firstName} ${user.lastName} знову може увійти.` });
       },
       error: (error: unknown) => this.messageService.add({
@@ -162,6 +162,10 @@ export class UsersListComponent implements OnInit {
 
   onRowEditCancel(user: UserRow) {
     this.restoreRow(user);
+  }
+
+  private setSuspended(userId: string, isSuspended: boolean): void {
+    this.users.update(users => users.map(row => row.userId === userId ? { ...row, isSuspended } : row));
   }
 
   private restoreRow(user: UserRow): void {

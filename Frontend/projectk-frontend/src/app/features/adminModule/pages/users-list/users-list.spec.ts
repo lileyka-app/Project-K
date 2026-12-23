@@ -6,7 +6,7 @@ import { UsersListComponent } from './users-list';
 import { provideHttpClient } from '@angular/common/http';
 import { UserService } from '../../services/user-service/user.service';
 import { UserDto } from '../../models/user.dto';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { Confirmation, ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 
 describe('UsersListComponent', () => {
@@ -88,12 +88,11 @@ describe('UsersListComponent', () => {
         options.accept?.();
         return confirmation;
       });
-      const user = component.users()[0];
 
-      component.suspendUser(user);
+      component.suspendUser(component.users()[0]);
 
       expect(mockUserService.suspendUser).toHaveBeenCalledWith('user-1');
-      expect(user.isSuspended).toBe(true);
+      expect(component.users()[0].isSuspended).toBe(true);
     });
 
     it('does nothing until the dialog is confirmed', () => {
@@ -113,7 +112,39 @@ describe('UsersListComponent', () => {
       component.restoreUser(user);
 
       expect(mockUserService.restoreUser).toHaveBeenCalledWith('user-2');
-      expect(user.isSuspended).toBe(false);
+      expect(component.users()[1].isSuspended).toBe(false);
+    });
+
+    it('redraws the row when the API answers, with no other click on the page', () => {
+      const suspended = new Subject<boolean>();
+      const restored = new Subject<boolean>();
+      mockUserService.suspendUser.mockReturnValue(suspended);
+      mockUserService.restoreUser.mockReturnValue(restored);
+      const confirmation = confirmationService();
+      vi.spyOn(confirmation, 'confirm').mockImplementation((options: Confirmation) => {
+        options.accept?.();
+        return confirmation;
+      });
+      const page = fixture.nativeElement as HTMLElement;
+      const button = (label: string) => page.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+      button('Перемкнути групу користувачів')!.click();
+      fixture.detectChanges();
+
+      button('Призупинити акаунт')!.click();
+      fixture.detectChanges();
+      expect(page.querySelector('.users-list-suspended')).toBeNull();
+
+      suspended.next(true);
+      fixture.detectChanges();
+      expect(page.querySelector('.users-list-suspended')).not.toBeNull();
+      expect(button('Призупинити акаунт')).toBeNull();
+
+      button('Поновити акаунт')!.click();
+      fixture.detectChanges();
+      restored.next(true);
+      fixture.detectChanges();
+      expect(page.querySelector('.users-list-suspended')).toBeNull();
+      expect(button('Призупинити акаунт')).not.toBeNull();
     });
 
     it('leaves the mark in place when restoring failed', () => {

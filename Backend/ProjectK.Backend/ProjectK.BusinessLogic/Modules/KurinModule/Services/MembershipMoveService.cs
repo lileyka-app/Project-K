@@ -49,7 +49,8 @@ internal sealed class MembershipMoveService(
     /// <summary>
     /// Closes a membership now, recorded while the гурток is still known. What other kurins still ask
     /// this one about the person lapses: there is nobody here to let go any more. Every role they hold
-    /// in this kurin ends the same day; coming back does not bring it back.
+    /// in this kurin ends the same day, the гуртки they run as впорядник included; coming back does not
+    /// bring it back.
     /// </summary>
     public async Task CloseAsync(MembershipEntity membership, MemberSummaryModel? person, CancellationToken cancellationToken)
     {
@@ -57,6 +58,7 @@ internal sealed class MembershipMoveService(
         var personName = person?.FullName ?? string.Empty;
         membership.LeftAtUtc = now;
         await EndOfficesAsync(membership, person, DateOnly.FromDateTime(now), cancellationToken);
+        await RevokeAssignmentsAsync(membership, person, now, cancellationToken);
 
         // A request answered in this same unit of work is still pending in the database, not here.
         foreach (var asked in (await unitOfWork.MembershipTransfers.GetPendingFromAsync(membership.MemberKey, membership.KurinKey, cancellationToken))
@@ -111,6 +113,40 @@ internal sealed class MembershipMoveService(
         }
 
         // The led-group sets are read from offices and must not lag behind the ones just ended.
+        cache.Invalidate(BackendCacheRules.MentorScopeReads);
+    }
+
+    private async Task RevokeAssignmentsAsync(MembershipEntity membership, MemberSummaryModel? person, DateTime now, CancellationToken cancellationToken)
+    {
+        if ((person?.UserKey ?? membership.UserKey) is not { } userKey)
+        {
+            return;
+        }
+
+        var groupNames = (await unitOfWork.MentorAssignments.GetActiveGroupsAsync(userKey, membership.KurinKey, cancellationToken))
+            .ToDictionary(group => group.GroupKey, group => group.Name);
+        if (groupNames.Count == 0)
+        {
+            return;
+        }
+
+        var active = (await unitOfWork.MentorAssignments.GetByMentorUserKeyAsync(userKey, cancellationToken))
+            .Where(assignment => assignment.RevokedAtUtc is null && groupNames.ContainsKey(assignment.GroupKey));
+        foreach (var assignment in active)
+        {
+            assignment.RevokedAtUtc = now;
+            await audit.RecordAsync(
+                new KurinJournalEntryModel(
+                    JournalArea.Office,
+                    JournalActionRules.Office.MentorRevoked,
+                    assignment.MentorAssignmentKey,
+                    KurinReportRules.LeadershipRole(OfficeRole.Vykhovnyk, person?.IsPlastunka ?? false),
+                    membership.MemberKey,
+                    JournalChangeRules.Removed(("group", groupNames[assignment.GroupKey])),
+                    KurinKey: membership.KurinKey),
+                cancellationToken);
+        }
+
         cache.Invalidate(BackendCacheRules.MentorScopeReads);
     }
 
