@@ -16,7 +16,7 @@ namespace ProjectK.Infrastructure.BackgroundServices;
 /// logged and skipped; it never affects the API. The answer names the latest release, and an older
 /// installation says so in its log.
 /// </summary>
-internal sealed class TelemetryBackgroundService : BackgroundService
+internal sealed partial class TelemetryBackgroundService : BackgroundService
 {
     public const string HttpClientName = "telemetry";
 
@@ -51,7 +51,7 @@ internal sealed class TelemetryBackgroundService : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Telemetry: an anonymous daily ping goes to {Endpoint}; Telemetry:Enabled=false turns it off.", _options.Endpoint);
+        LogTelemetryOn(_logger, _options.Endpoint);
         try
         {
             await Task.Delay(TimeSpan.FromMinutes(Math.Max(0, _options.InitialDelayMinutes)), stoppingToken);
@@ -63,6 +63,7 @@ internal sealed class TelemetryBackgroundService : BackgroundService
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
+            // The host is stopping; the loop ends here.
         }
     }
 
@@ -82,23 +83,23 @@ internal sealed class TelemetryBackgroundService : BackgroundService
             using var response = await _httpClients.CreateClient(HttpClientName).PostAsJsonAsync(_options.Endpoint, report, Json, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
-                _logger.LogWarning("Telemetry ping answered HTTP {Status}.", (int)response.StatusCode);
+                LogTelemetryPingAnsweredHTTP(_logger, (int)response.StatusCode);
                 return;
             }
 
             var answer = await response.Content.ReadFromJsonAsync<PingAnswer>(Json, cancellationToken);
             if (answer?.Latest is { } latest && IsOlder(report.Version, latest))
             {
-                _logger.LogWarning("Lilejka {Latest} is out; this installation runs {Version}.", latest, report.Version);
+                LogLilejkaIsOut(_logger, latest, report.Version);
             }
             else
             {
-                _logger.LogInformation("Telemetry ping sent.");
+                LogTelemetryPingSent(_logger);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            _logger.LogWarning(ex, "Telemetry ping failed; the next one goes in {Hours} h.", _options.IntervalHours);
+            LogTelemetryPingFailed(_logger, ex, _options.IntervalHours);
         }
     }
 
@@ -114,4 +115,19 @@ internal sealed class TelemetryBackgroundService : BackgroundService
     }
 
     private sealed record PingAnswer(bool Ok, string? Latest);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Telemetry: an anonymous daily ping goes to {Endpoint}; Telemetry:Enabled=false turns it off.")]
+    private static partial void LogTelemetryOn(ILogger logger, string endpoint);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Telemetry ping answered HTTP {Status}.")]
+    private static partial void LogTelemetryPingAnsweredHTTP(ILogger logger, int status);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Lilejka {Latest} is out; this installation runs {Version}.")]
+    private static partial void LogLilejkaIsOut(ILogger logger, string latest, string version);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Telemetry ping sent.")]
+    private static partial void LogTelemetryPingSent(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Telemetry ping failed; the next one goes in {Hours} h.")]
+    private static partial void LogTelemetryPingFailed(ILogger logger, Exception exception, int hours);
 }

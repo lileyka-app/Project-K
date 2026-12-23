@@ -1,6 +1,6 @@
 using ProjectK.Infrastructure.Integrations.Reports;
 
-namespace ProjectK.API.Tests.Services.Reports;
+namespace ProjectK.Infrastructure.Tests.Integrations.Reports;
 
 /// <summary>
 /// The звіт prints the reader's hours, not the server's. The zone arrives from the browser, so half

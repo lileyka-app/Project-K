@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -23,7 +23,7 @@ import { AwardBlock } from '../award-blocks/award-blocks.function';
   selector: 'app-member-senior-awards-tile',
   imports: [AwardBlocksComponent, FormsModule, ButtonModule, DatePickerModule, DialogModule, SelectModule, TextareaModule],
   templateUrl: './member-senior-awards-tile.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './member-senior-awards-tile.css'
 })
 export class MemberSeniorAwardsTileComponent {
@@ -45,11 +45,11 @@ export class MemberSeniorAwardsTileComponent {
   readonly options = computed(() => seniorAwardOptions(this.honours()));
   readonly today = new Date();
 
-  dialogVisible = false;
-  editing: MemberAwardDto | null = null;
-  catalogId: string | null = null;
-  dateAcquired: Date | null = null;
-  note = '';
+  readonly dialogVisible = signal(false);
+  readonly editing = signal<MemberAwardDto | null>(null);
+  readonly catalogId = signal<string | null>(null);
+  readonly dateAcquired = signal<Date | null>(null);
+  readonly note = signal('');
 
   /** Changing or removing one is the person's own, or the right to remove awards. */
   get canChange(): boolean {
@@ -61,33 +61,34 @@ export class MemberSeniorAwardsTileComponent {
       return;
     }
 
-    this.editing = award;
-    this.catalogId = award?.catalogId ?? null;
+    this.editing.set(award);
+    this.catalogId.set(award?.catalogId ?? null);
     // Today at midnight: «now» would be past the picker's maxDate and show nothing.
-    this.dateAcquired = parseDateOnlyString(award?.dateAcquired ?? null) ?? (award ? null : new Date(new Date().setHours(0, 0, 0, 0)));
-    this.note = award?.note ?? '';
-    this.dialogVisible = true;
+    this.dateAcquired.set(parseDateOnlyString(award?.dateAcquired ?? null) ?? (award ? null : new Date(new Date().setHours(0, 0, 0, 0))));
+    this.note.set(award?.note ?? '');
+    this.dialogVisible.set(true);
   }
 
   save(): void {
-    const date = toDateOnlyString(this.dateAcquired);
-    if (!this.catalogId || !date) {
+    const date = toDateOnlyString(this.dateAcquired());
+    if (!this.catalogId() || !date) {
       return;
     }
 
     this.saveAward.emit({
-      memberAwardKey: this.editing?.memberAwardKey,
-      catalogId: this.catalogId,
+      memberAwardKey: this.editing()?.memberAwardKey,
+      catalogId: this.catalogId(),
       dateAcquired: date,
-      note: this.note.trim() || undefined
+      note: this.note().trim() || undefined
     });
-    this.dialogVisible = false;
+    this.dialogVisible.set(false);
   }
 
   remove(): void {
-    if (this.editing) {
-      this.deleteAward.emit(this.editing.memberAwardKey);
+    const editing = this.editing();
+    if (editing) {
+      this.deleteAward.emit(editing.memberAwardKey);
     }
-    this.dialogVisible = false;
+    this.dialogVisible.set(false);
   }
 }

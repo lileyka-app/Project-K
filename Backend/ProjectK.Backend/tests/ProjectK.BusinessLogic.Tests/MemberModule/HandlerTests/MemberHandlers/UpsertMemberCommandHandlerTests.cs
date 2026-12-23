@@ -73,7 +73,7 @@ public class UpsertMemberHandlerTests
     public async Task Handle_Create_ShouldWriteTheProfileAndAnswerCreated()
     {
         GivenAccountLink(null);
-        var member = GivenWrittenMember(isCreated: true);
+        GivenWrittenMember(isCreated: true);
 
         var result = await _handler.Handle(
             new UpsertMemberCommand { KurinKey = Guid.NewGuid(), FirstName = "Ivan", LastName = "Petrenko" },
@@ -92,7 +92,7 @@ public class UpsertMemberHandlerTests
         GivenAccountLink(null);
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<UpsertMemberProfileCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ServiceResult<MemberProfileWriteModel>.Failure(
+            .ReturnsAsync(ServiceResult.Failed<MemberProfileWriteModel>(
                 ResultType.BadRequest, "ContactInfoLinked", "nope"));
 
         var result = await _handler.Handle(
@@ -160,7 +160,7 @@ public class UpsertMemberHandlerTests
                 new MemberProfileWriteModel(member.MemberKey, false, false, null, AccountEmailToFollow: true)));
         _mediatorMock
             .Setup(m => m.Send(It.IsAny<MoveMemberAccountEmailCommand>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ServiceResult<Guid>.Failure(
+            .ReturnsAsync(ServiceResult.Failed<Guid>(
                 ResultType.InternalServerError, MemberErrors.InvitationNotSent, "not sent"));
 
         var result = await _handler.Handle(
@@ -266,7 +266,7 @@ public class UpsertMemberHandlerTests
     {
         var memberKey = Guid.NewGuid();
         GivenAccountLink(new MemberAccountLinkModel(memberKey, null));
-        var member = GivenWrittenMember(isCreated: false);
+        GivenWrittenMember(isCreated: false);
 
         await _handler.Handle(
             new UpsertMemberCommand

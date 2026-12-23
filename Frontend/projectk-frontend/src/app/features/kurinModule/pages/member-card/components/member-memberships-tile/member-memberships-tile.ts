@@ -18,7 +18,7 @@ import { kurinLabel } from '../../../../../../shared/functions/kurin-label.funct
   selector: 'app-member-memberships-tile',
   imports: [TagModule, SkeletonModule, ButtonModule, RouterLink],
   templateUrl: './member-memberships-tile.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './member-memberships-tile.css'
 })
 export class MemberMembershipsTileComponent {

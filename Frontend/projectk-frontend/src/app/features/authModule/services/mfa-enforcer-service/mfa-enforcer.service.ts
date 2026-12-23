@@ -92,7 +92,7 @@ export class MfaEnforcerService {
   }
 
   private showRequiredDialog(): void {
-    if (this.dialog && !this.dialog.visible) {
+    if (this.dialog && !this.dialog.visible()) {
       this.dialog.show(true);
     }
   }

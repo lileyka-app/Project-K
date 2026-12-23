@@ -24,7 +24,7 @@ internal sealed class RequestPasswordResetCommandValidator : AbstractValidator<R
     }
 }
 
-internal sealed class RequestPasswordResetCommandHandler(
+internal sealed partial class RequestPasswordResetCommandHandler(
     UserManager<AppUser> userManager,
     IEmailService emailService,
     IActivityLogService activityLogger,
@@ -55,10 +55,13 @@ internal sealed class RequestPasswordResetCommandHandler(
             }
             catch (Exception exception)
             {
-                logger.LogError(exception, "Could not send a password reset email.");
+                LogCouldNotSendAPasswordReset(logger, exception);
             }
         }
 
         return Unit.Value;
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Could not send a password reset email.")]
+    private static partial void LogCouldNotSendAPasswordReset(ILogger logger, Exception exception);
 }

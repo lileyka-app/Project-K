@@ -101,8 +101,8 @@ describe('LeadershipComponent', () => {
       fixture.detectChanges(); 
 
       expect(leadershipServiceSpy.getLeadershipByKey).toHaveBeenCalledWith('l1');
-      expect(component.leadershipKey).toBe('l1');
-      expect(component.leadershipType).toBe('kurin'); 
+      expect(component.leadershipKey()).toBe('l1');
+      expect(component.leadershipType()).toBe('kurin'); 
       expect(memberServiceSpy.getAll).toHaveBeenCalled();
     });
 
@@ -117,8 +117,8 @@ describe('LeadershipComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.leadershipType).toBe('kurin');
-      expect(component.entityKey).toBe('k1');
+      expect(component.leadershipType()).toBe('kurin');
+      expect(component.entityKey()).toBe('k1');
       expect(memberServiceSpy.getAll).toHaveBeenCalled();
       expect(component.leadershipHistories.length).toBeGreaterThan(0);
     });
@@ -138,8 +138,8 @@ describe('LeadershipComponent', () => {
 
   describe('loadAllMembers', () => {
     it('should load members for group type', () => {
-      component.leadershipType = 'group';
-      component.entityKey = 'g1';
+      component.leadershipType.set('group');
+      component.entityKey.set('g1');
       
       component.loadAllMembers();
 
@@ -147,8 +147,8 @@ describe('LeadershipComponent', () => {
     });
 
     it('should load members for kurin type', () => {
-      component.leadershipType = 'kurin';
-      component.entityKey = 'k1';
+      component.leadershipType.set('kurin');
+      component.entityKey.set('k1');
       
       component.loadAllMembers();
 
@@ -156,7 +156,7 @@ describe('LeadershipComponent', () => {
     });
 
     it('should handle error in loadAllMembers', () => {
-      component.leadershipType = 'kurin';
+      component.leadershipType.set('kurin');
       memberServiceSpy.getAll.mockReturnValue(throwError(() => new Error('Err')));
       vi.spyOn(console, 'error').mockReturnValue(undefined);
 
@@ -167,7 +167,7 @@ describe('LeadershipComponent', () => {
 
   describe('patchForm', () => {
     beforeEach(() => {
-      component.leadershipType = 'kurin';
+      component.leadershipType.set('kurin');
     });
 
     it('should create history rows without form-level cadence dates', () => {
@@ -232,7 +232,7 @@ describe('LeadershipComponent', () => {
 
   describe('UI Logic', () => {
     beforeEach(() => {
-      component.leadershipType = 'kurin';
+      component.leadershipType.set('kurin');
       component.buildFormRowsFromDefaults('kurin');
       const control = component.leadershipHistories.at(0);
       control.patchValue({
@@ -243,33 +243,33 @@ describe('LeadershipComponent', () => {
     });
 
     it('isRowVisible should filter archived rows', () => {
-      component.showArchived = false;
+      component.showArchived.set(false);
       expect(component.isRowVisible(0)).toBe(false);
 
-      component.showArchived = true;
+      component.showArchived.set(true);
       expect(component.isRowVisible(0)).toBe(true);
     });
 
     it('isRowVisible should filter by search term (member name)', () => {
-      component.showArchived = true;
-      component.searchTerm = 'John';
+      component.showArchived.set(true);
+      component.searchTerm.set('John');
       expect(component.isRowVisible(0)).toBe(true);
 
-      component.searchTerm = 'Alice';
+      component.searchTerm.set('Alice');
       expect(component.isRowVisible(0)).toBe(false);
     });
 
     it('isRowVisible should filter by search term (role name)', () => {
       vi.spyOn(component, 'getRoleDisplayName').mockReturnValue('Курінний');
-      component.showArchived = true;
-      component.searchTerm = 'Курінний'; 
+      component.showArchived.set(true);
+      component.searchTerm.set('Курінний'); 
       expect(component.isRowVisible(0)).toBe(true);
     });
   });
 
   describe('Row Manipulation', () => {
     beforeEach(() => {
-      component.leadershipType = 'kurin';
+      component.leadershipType.set('kurin');
       component.leadershipHistories.clear();
     });
 
@@ -300,8 +300,8 @@ describe('LeadershipComponent', () => {
 
   describe('saveCadence', () => {
     beforeEach(() => {
-      component.leadershipType = 'kurin';
-      component.entityKey = 'k1';
+      component.leadershipType.set('kurin');
+      component.entityKey.set('k1');
     });
 
     it('should not save if form is invalid', () => {
@@ -351,7 +351,7 @@ describe('LeadershipComponent', () => {
     });
 
     it('should call update when leadershipKey exists', () => {
-      component.leadershipKey = 'l1';
+      component.leadershipKey.set('l1');
       component.addRoleRow(LeadershipRole.Kurinnuy);
       const row = component.leadershipHistories.at(0);
       row.patchValue({
@@ -365,8 +365,8 @@ describe('LeadershipComponent', () => {
     });
 
     it('should navigate to group page if type is group', () => {
-      component.leadershipType = 'group';
-      component.entityKey = 'g1';
+      component.leadershipType.set('group');
+      component.entityKey.set('g1');
       component.addRoleRow(LeadershipRole.Hurtkoviy);
       const row = component.leadershipHistories.at(0);
       row.patchValue({
@@ -390,7 +390,7 @@ describe('LeadershipComponent', () => {
       component.saveCadence();
 
       expect(console.error).toHaveBeenCalled();
-      expect(component.isLoading).toBe(false);
+      expect(component.isLoading()).toBe(false);
     });
   });
   

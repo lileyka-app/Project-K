@@ -16,7 +16,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 /// the bell in the app and a letter. Neither may fail the request — it is saved, and the kurin is not
 /// the one to tell about a mail outage.
 /// </summary>
-internal sealed class UladChangeSubmittedEventHandler(
+internal sealed partial class UladChangeSubmittedEventHandler(
     UserManager<AppUser> userManager,
     INotificationService notifications,
     IEmailService emailService,
@@ -52,7 +52,10 @@ internal sealed class UladChangeSubmittedEventHandler(
         }
         catch (Exception exception)
         {
-            logger.LogWarning(exception, "Kurin branch request {RequestKey} saved, but administrators could not be told", raised.KurinBranchRequestKey);
+            LogKurinBranchRequestSavedButAdministrators(logger, exception, raised.KurinBranchRequestKey);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Kurin branch request {RequestKey} saved, but administrators could not be told")]
+    private static partial void LogKurinBranchRequestSavedButAdministrators(ILogger logger, Exception exception, Guid requestKey);
 }

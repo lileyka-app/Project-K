@@ -47,7 +47,7 @@ public interface IKurinRepository : IListableRepository<Kurin>
     /// A kurin number is unique within its край and гілка only, so a lookup by number names both;
     /// without a гілка it is УПЮ, where every number lived before the older гілки came.
     /// </summary>
-    Task<Kurin?> GetByNumberAsync(string kraiCode, int number, CancellationToken token = default, Ulad branch = Ulad.UPYu);
+    Task<Kurin?> GetByNumberAsync(string kraiCode, int number, Ulad branch = Ulad.UPYu, CancellationToken token = default);
 
     /// <summary>Whether a УПЮ kurin of this край has the number.</summary>
     Task<bool> ExistsAsync(string kraiCode, int number, CancellationToken token = default);

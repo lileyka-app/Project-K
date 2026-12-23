@@ -66,6 +66,8 @@ export interface DuesAccountDto {
   membershipKey: string;
   memberKey: string;
   fullName: string;
+  /** Пластунка: «переведена», «вибула». */
+  isPlastunka?: boolean;
   standing: DuesAccountStanding;
   isConcessionNow: boolean;
   /** The kurin's tags on the person that the viewer may see. */

@@ -22,7 +22,7 @@ internal static class ScoreErrors
     public const string OccurrenceHasAttendance = "OccurrenceHasAttendance";
 
     public static ServiceResult<T> Refused<T>() =>
-        ServiceResult<T>.Failure(ResultType.Forbidden, Forbidden, "You do not have access to this resource.");
+        ServiceResult.Forbidden(Forbidden, "You do not have access to this resource.");
 
     public static ServiceResult<T> NotFound<T>(string what) =>
         ServiceResult.NotFound(ScoreNotFound, what);

@@ -1,5 +1,5 @@
 
-import { Component, OnInit, inject, ChangeDetectionStrategy, viewChild } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, viewChild, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from '@openng/optimus-ui/api';
@@ -40,7 +40,7 @@ import { PageGroups } from '../../../kurinModule/services/page-groups/page-group
     PhoneInputComponent
   ],
   templateUrl: './account-settings.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './account-settings.css'
 })
 export class AccountSettingsComponent implements OnInit {
@@ -57,48 +57,49 @@ export class AccountSettingsComponent implements OnInit {
 
   readonly mfaSetupDialog = viewChild<MfaSetupDialogComponent>('mfaSetupDialog');
 
-  settings: AccountSettings | null = null;
-  loading = false;
-  savingProfile = false;
-  changingPassword = false;
-  resettingMfa = false;
-  confirmingEmail = false;
-  pendingEmail: string | null = null;
+  readonly settings = signal<AccountSettings | null>(null);
+  readonly loading = signal(false);
+  readonly savingProfile = signal(false);
+  readonly changingPassword = signal(false);
+  readonly resettingMfa = signal(false);
+  readonly confirmingEmail = signal(false);
+  readonly pendingEmail = signal<string | null>(null);
 
-  profileForm = {
+  readonly profileForm = signal<{ email: string; phoneNumber: string; currentPassword: string; }>({
     email: '',
     phoneNumber: '',
     currentPassword: ''
-  };
+  });
 
-  passwordForm = {
+  readonly passwordForm = signal<{ currentPassword: string; newPassword: string; confirmPassword: string; }>({
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
-  };
+  });
 
-  mfaResetPassword = '';
-  recoveryCodesPassword = '';
-  recoveryCodes: string[] = [];
-  rotatingRecoveryCodes = false;
+  readonly mfaResetPassword = signal('');
+  readonly recoveryCodesPassword = signal('');
+  readonly recoveryCodes = signal<string[]>([]);
+  readonly rotatingRecoveryCodes = signal(false);
 
   /** The same tag the sidebar footer shows, not the raw role name the settings endpoint answers with. */
   get roleTag(): AccountRoleTag {
-    return signedInRoleTag(this.permissionService, this.authService.getAuthStateValue()?.roles ?? [], this.kurinFeatures.branch());
+    const state = this.authService.getAuthStateValue();
+    return signedInRoleTag(this.permissionService, state?.roles ?? [], this.kurinFeatures.branch(), !!state?.isPlastunka);
   }
 
   get canSaveProfile(): boolean {
-    return this.profileForm.email.trim().length > 0
-      && (!this.isEmailChanged || this.profileForm.currentPassword.length > 0)
-      && !this.savingProfile
-      && !this.confirmingEmail;
+    return this.profileForm().email.trim().length > 0
+      && (!this.isEmailChanged || this.profileForm().currentPassword.length > 0)
+      && !this.savingProfile()
+      && !this.confirmingEmail();
   }
 
   get canChangePassword(): boolean {
-    return this.passwordForm.currentPassword.length > 0
-      && passwordMeetsRules(this.passwordForm.newPassword)
-      && this.passwordForm.newPassword === this.passwordForm.confirmPassword
-      && !this.changingPassword;
+    return this.passwordForm().currentPassword.length > 0
+      && passwordMeetsRules(this.passwordForm().newPassword)
+      && this.passwordForm().newPassword === this.passwordForm().confirmPassword
+      && !this.changingPassword();
   }
 
   get isPrivileged(): boolean {
@@ -106,28 +107,28 @@ export class AccountSettingsComponent implements OnInit {
   }
 
   get isEmailChanged(): boolean {
-    return !!this.settings
-      && this.profileForm.email.trim().toLowerCase() !== this.settings.email.toLowerCase();
+    const settings = this.settings();
+    return !!settings && this.profileForm().email.trim().toLowerCase() !== settings.email.toLowerCase();
   }
 
   get canResetMfa(): boolean {
-    return !!this.settings?.twoFactorEnabled
+    return !!this.settings()?.twoFactorEnabled
       && this.isPrivileged
-      && this.mfaResetPassword.length > 0
-      && !this.resettingMfa;
+      && this.mfaResetPassword().length > 0
+      && !this.resettingMfa();
   }
 
   get canDisableMfa(): boolean {
-    return !!this.settings?.twoFactorEnabled
+    return !!this.settings()?.twoFactorEnabled
       && !this.isPrivileged
-      && this.mfaResetPassword.length > 0
-      && !this.resettingMfa;
+      && this.mfaResetPassword().length > 0
+      && !this.resettingMfa();
   }
 
   get canRotateRecoveryCodes(): boolean {
-    return !!this.settings?.twoFactorEnabled
-      && this.recoveryCodesPassword.length > 0
-      && !this.rotatingRecoveryCodes;
+    return !!this.settings()?.twoFactorEnabled
+      && this.recoveryCodesPassword().length > 0
+      && !this.rotatingRecoveryCodes();
   }
 
   ngOnInit(): void {
@@ -137,14 +138,14 @@ export class AccountSettingsComponent implements OnInit {
   }
 
   load(): void {
-    this.loading = true;
+    this.loading.set(true);
     this.accountService.getSettings().subscribe({
       next: settings => {
         this.applySettings(settings);
-        this.loading = false;
+        this.loading.set(false);
       },
       error: () => {
-        this.loading = false;
+        this.loading.set(false);
         this.showError('Не вдалося завантажити налаштування акаунта.');
       }
     });
@@ -155,16 +156,16 @@ export class AccountSettingsComponent implements OnInit {
       return;
     }
 
-    this.savingProfile = true;
+    this.savingProfile.set(true);
     this.accountService.updateProfile({
-      email: this.profileForm.email.trim(),
-      phoneNumber: this.profileForm.phoneNumber.trim() || null,
-      currentPassword: this.isEmailChanged ? this.profileForm.currentPassword : null
+      email: this.profileForm().email.trim(),
+      phoneNumber: this.profileForm().phoneNumber.trim() || null,
+      currentPassword: this.isEmailChanged ? this.profileForm().currentPassword : null
     }).subscribe({
       next: settings => {
         this.applySettings(settings);
-        this.profileForm.currentPassword = '';
-        this.savingProfile = false;
+        this.profileForm.update(form => ({ ...form, currentPassword: '' }));
+        this.savingProfile.set(false);
 
         if (settings.pendingEmail) {
           this.messageService.add({
@@ -179,7 +180,7 @@ export class AccountSettingsComponent implements OnInit {
         this.messageService.add({ severity: 'success', summary: 'Акаунт', detail: 'Контактні дані оновлено.' });
       },
       error: () => {
-        this.savingProfile = false;
+        this.savingProfile.set(false);
         this.showError('Не вдалося оновити контактні дані. Перевір email.');
       }
     });
@@ -190,18 +191,18 @@ export class AccountSettingsComponent implements OnInit {
       return;
     }
 
-    this.changingPassword = true;
+    this.changingPassword.set(true);
     this.accountService.changePassword({
-      currentPassword: this.passwordForm.currentPassword,
-      newPassword: this.passwordForm.newPassword
+      currentPassword: this.passwordForm().currentPassword,
+      newPassword: this.passwordForm().newPassword
     }).subscribe({
       next: () => {
-        this.passwordForm = { currentPassword: '', newPassword: '', confirmPassword: '' };
-        this.changingPassword = false;
+        this.passwordForm.set({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        this.changingPassword.set(false);
         this.messageService.add({ severity: 'success', summary: 'Акаунт', detail: 'Пароль змінено.' });
       },
       error: () => {
-        this.changingPassword = false;
+        this.changingPassword.set(false);
         this.showError('Не вдалося змінити пароль. Перевір поточний пароль і вимоги до нового.');
       }
     });
@@ -212,15 +213,13 @@ export class AccountSettingsComponent implements OnInit {
       return;
     }
 
-    this.resettingMfa = true;
-    this.accountService.resetMfa({ currentPassword: this.mfaResetPassword }).subscribe({
+    this.resettingMfa.set(true);
+    this.accountService.resetMfa({ currentPassword: this.mfaResetPassword() }).subscribe({
       next: () => {
-        if (this.settings) {
-          this.settings = { ...this.settings, twoFactorEnabled: false };
-        }
+        this.settings.update(settings => settings && { ...settings, twoFactorEnabled: false });
 
-        this.mfaResetPassword = '';
-        this.resettingMfa = false;
+        this.mfaResetPassword.set('');
+        this.resettingMfa.set(false);
         this.messageService.add({
           severity: 'success',
           summary: 'MFA',
@@ -232,7 +231,7 @@ export class AccountSettingsComponent implements OnInit {
         }
       },
       error: () => {
-        this.resettingMfa = false;
+        this.resettingMfa.set(false);
         this.showError('Не вдалося скинути MFA.');
       }
     });
@@ -243,15 +242,13 @@ export class AccountSettingsComponent implements OnInit {
       return;
     }
 
-    this.resettingMfa = true;
-    this.accountService.disableMfa({ currentPassword: this.mfaResetPassword }).subscribe({
+    this.resettingMfa.set(true);
+    this.accountService.disableMfa({ currentPassword: this.mfaResetPassword() }).subscribe({
       next: () => {
-        if (this.settings) {
-          this.settings = { ...this.settings, twoFactorEnabled: false };
-        }
+        this.settings.update(settings => settings && { ...settings, twoFactorEnabled: false });
 
-        this.mfaResetPassword = '';
-        this.resettingMfa = false;
+        this.mfaResetPassword.set('');
+        this.resettingMfa.set(false);
         this.messageService.add({
           severity: 'success',
           summary: 'MFA',
@@ -259,7 +256,7 @@ export class AccountSettingsComponent implements OnInit {
         });
       },
       error: () => {
-        this.resettingMfa = false;
+        this.resettingMfa.set(false);
         this.showError('Не вдалося вимкнути MFA. Перевір поточний пароль.');
       }
     });
@@ -270,9 +267,7 @@ export class AccountSettingsComponent implements OnInit {
   }
 
   onMfaEnabled(): void {
-    if (this.settings) {
-      this.settings = { ...this.settings, twoFactorEnabled: true };
-    }
+    this.settings.update(settings => settings && { ...settings, twoFactorEnabled: true });
     this.mfaEnforcer.markMfaEnabledForCurrentSession();
   }
 
@@ -281,16 +276,16 @@ export class AccountSettingsComponent implements OnInit {
       return;
     }
 
-    this.rotatingRecoveryCodes = true;
-    this.authService.rotateMfaRecoveryCodes(this.recoveryCodesPassword).subscribe({
+    this.rotatingRecoveryCodes.set(true);
+    this.authService.rotateMfaRecoveryCodes(this.recoveryCodesPassword()).subscribe({
       next: response => {
-        this.recoveryCodes = response.recoveryCodes ?? [];
-        this.recoveryCodesPassword = '';
-        this.rotatingRecoveryCodes = false;
+        this.recoveryCodes.set(response.recoveryCodes ?? []);
+        this.recoveryCodesPassword.set('');
+        this.rotatingRecoveryCodes.set(false);
         this.messageService.add({ severity: 'success', summary: 'MFA', detail: 'Резервні коди оновлено.' });
       },
       error: () => {
-        this.rotatingRecoveryCodes = false;
+        this.rotatingRecoveryCodes.set(false);
         this.showError('Не вдалося оновити recovery codes. Перевір поточний пароль.');
       }
     });
@@ -310,17 +305,17 @@ export class AccountSettingsComponent implements OnInit {
       return false;
     }
 
-    this.confirmingEmail = true;
+    this.confirmingEmail.set(true);
     this.accountService.confirmEmailChange({ email, token }).subscribe({
       next: settings => {
         this.applySettings(settings);
         this.authService.updateEmail(settings.email);
-        this.confirmingEmail = false;
+        this.confirmingEmail.set(false);
         this.clearEmailConfirmationQuery();
         this.messageService.add({ severity: 'success', summary: 'Акаунт', detail: 'Email підтверджено та оновлено.' });
       },
       error: () => {
-        this.confirmingEmail = false;
+        this.confirmingEmail.set(false);
         this.clearEmailConfirmationQuery();
         this.showError('Не вдалося підтвердити email. Посилання могло застаріти або вже бути використаним.');
       }
@@ -338,13 +333,13 @@ export class AccountSettingsComponent implements OnInit {
   }
 
   private applySettings(settings: AccountSettings): void {
-    this.settings = settings;
-    this.pendingEmail = settings.pendingEmail;
-    this.profileForm = {
+    this.settings.set(settings);
+    this.pendingEmail.set(settings.pendingEmail);
+    this.profileForm.set({
       email: settings.email,
       phoneNumber: settings.phoneNumber ?? '',
-      currentPassword: this.profileForm.currentPassword
-    };
+      currentPassword: this.profileForm().currentPassword
+    });
   }
 
   private showError(detail: string): void {

@@ -1,5 +1,7 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer;
 using ProjectK.BusinessLogic.Modules.KurinModule.Models;
+using ProjectK.BusinessLogic.Shared.Rules;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Dtos.KurinModule;
@@ -17,7 +19,7 @@ namespace ProjectK.BusinessLogic.Modules.KurinModule.Services;
 
 /// <summary>
 /// Opening and closing a membership the way every path does it: the row, the kurin's journal and,
-/// for a closing, the word to whoever counts time in the kurin; and the route a move takes — who answers
+/// for a closing, the roles held there and the word to whoever counts time in the kurin; and the route a move takes — who answers
 /// a request and which kurins it may ask. Nothing here saves — the caller saves once, so a transfer that
 /// closes one kurin and opens another commits as one change.
 /// </summary>
@@ -27,7 +29,8 @@ internal sealed class MembershipMoveService(
     IDomainEventPublisher events,
     IDuesModule dues,
     TimeProvider time,
-    IMemberModule members)
+    IMemberModule members,
+    IBackendCacheService cache)
 {
     /// <summary>
     /// What keeps a person in a kurin: dues they still owe it for quarters already behind them, over
@@ -45,12 +48,17 @@ internal sealed class MembershipMoveService(
 
     /// <summary>
     /// Closes a membership now, recorded while the гурток is still known. What other kurins still ask
-    /// this one about the person lapses: there is nobody here to let go any more.
+    /// this one about the person lapses: there is nobody here to let go any more. Every role they hold
+    /// in this kurin ends the same day, the гуртки they run as впорядник included; coming back does not
+    /// bring it back.
     /// </summary>
-    public async Task CloseAsync(MembershipEntity membership, string personName, CancellationToken cancellationToken)
+    public async Task CloseAsync(MembershipEntity membership, MemberSummaryModel? person, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow().UtcDateTime;
+        var personName = person?.FullName ?? string.Empty;
         membership.LeftAtUtc = now;
+        await EndOfficesAsync(membership, person, DateOnly.FromDateTime(now), cancellationToken);
+        await RevokeAssignmentsAsync(membership, person, now, cancellationToken);
 
         // A request answered in this same unit of work is still pending in the database, not here.
         foreach (var asked in (await unitOfWork.MembershipTransfers.GetPendingFromAsync(membership.MemberKey, membership.KurinKey, cancellationToken))
@@ -78,6 +86,68 @@ internal sealed class MembershipMoveService(
         await events.PublishAsync(
             new MembershipLeft(membership.MembershipKey, membership.KurinKey, membership.LeftAtUtc.Value),
             cancellationToken);
+    }
+
+    private async Task EndOfficesAsync(MembershipEntity membership, MemberSummaryModel? person, DateOnly on, CancellationToken cancellationToken)
+    {
+        var ended = await unitOfWork.Leaderships.CloseForMemberInKurinAsync(membership.MemberKey, membership.KurinKey, on, cancellationToken);
+        if (ended.Count == 0)
+        {
+            return;
+        }
+
+        var kurin = await unitOfWork.Kurins.GetByKeyAsync(membership.KurinKey, cancellationToken);
+        var kurinNames = KurinRoleRules.Read(kurin?.RoleNames);
+        foreach (var office in ended)
+        {
+            await audit.RecordAsync(
+                new KurinJournalEntryModel(
+                    JournalArea.Office,
+                    JournalActionRules.Office.Ended,
+                    office.LeadershipKey,
+                    KurinRoleRules.Label(office.Role, kurinNames, person?.IsPlastunka ?? false),
+                    membership.MemberKey,
+                    JournalChangeRules.Of(("holder", person?.FullName, null)),
+                    KurinKey: membership.KurinKey),
+                cancellationToken);
+        }
+
+        // The led-group sets are read from offices and must not lag behind the ones just ended.
+        cache.Invalidate(BackendCacheRules.MentorScopeReads);
+    }
+
+    private async Task RevokeAssignmentsAsync(MembershipEntity membership, MemberSummaryModel? person, DateTime now, CancellationToken cancellationToken)
+    {
+        if ((person?.UserKey ?? membership.UserKey) is not { } userKey)
+        {
+            return;
+        }
+
+        var groupNames = (await unitOfWork.MentorAssignments.GetActiveGroupsAsync(userKey, membership.KurinKey, cancellationToken))
+            .ToDictionary(group => group.GroupKey, group => group.Name);
+        if (groupNames.Count == 0)
+        {
+            return;
+        }
+
+        var active = (await unitOfWork.MentorAssignments.GetByMentorUserKeyAsync(userKey, cancellationToken))
+            .Where(assignment => assignment.RevokedAtUtc is null && groupNames.ContainsKey(assignment.GroupKey));
+        foreach (var assignment in active)
+        {
+            assignment.RevokedAtUtc = now;
+            await audit.RecordAsync(
+                new KurinJournalEntryModel(
+                    JournalArea.Office,
+                    JournalActionRules.Office.MentorRevoked,
+                    assignment.MentorAssignmentKey,
+                    KurinReportRules.LeadershipRole(OfficeRole.Vykhovnyk, person?.IsPlastunka ?? false),
+                    membership.MemberKey,
+                    JournalChangeRules.Removed(("group", groupNames[assignment.GroupKey])),
+                    KurinKey: membership.KurinKey),
+                cancellationToken);
+        }
+
+        cache.Invalidate(BackendCacheRules.MentorScopeReads);
     }
 
     /// <summary>Opens a membership in a kurin, outside any гурток.</summary>

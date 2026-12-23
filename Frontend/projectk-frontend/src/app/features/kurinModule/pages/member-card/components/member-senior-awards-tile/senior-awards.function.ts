@@ -15,7 +15,9 @@ export interface SeniorAwardRow {
 export function honourSection(item: CatalogHonour | undefined): string {
   if (!item) return '';
   if (item.group === 'khresty') return 'Хрести';
-  return item.ulad === 'ups' ? 'УПС' : item.ulad === 'usp' ? 'УСП' : '';
+  if (item.ulad === 'ups') return 'УПС';
+  if (item.ulad === 'usp') return 'УСП';
+  return '';
 }
 
 /** The picker's choices, by section (УСП, УПС, Хрести), each in the catalogue's order. */

@@ -7,14 +7,14 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 public sealed record GetMyCardCheckCodeQuery : IRequest<ServiceResult<CardCodeDto>>;
 
 internal sealed class GetMyCardCheckCodeQueryHandler(
-    ICurrentMember me,
+    ICurrentMember currentMember,
     MemberCardService cards,
     ICardTokenService signer,
     IQrCodeService qrCodes,
     TimeProvider time)
     : IRequestHandler<GetMyCardCheckCodeQuery, ServiceResult<CardCodeDto>>
 {
-    private readonly ICurrentMember _me = me;
+    private readonly ICurrentMember _me = currentMember;
 
     public async Task<ServiceResult<CardCodeDto>> Handle(GetMyCardCheckCodeQuery request, CancellationToken cancellationToken)
     {
@@ -39,11 +39,11 @@ internal sealed class GetMyCardCheckCodeQueryHandler(
 public sealed record GetMyCardQuery : IRequest<ServiceResult<MyCardDto>>;
 
 internal sealed class GetMyCardQueryHandler(
-    ICurrentMember me,
+    ICurrentMember currentMember,
     MemberCardService cards)
     : IRequestHandler<GetMyCardQuery, ServiceResult<MyCardDto>>
 {
-    private readonly ICurrentMember _me = me;
+    private readonly ICurrentMember _me = currentMember;
 
     public async Task<ServiceResult<MyCardDto>> Handle(GetMyCardQuery request, CancellationToken cancellationToken)
     {
@@ -61,7 +61,7 @@ internal sealed class GetMyCardQueryHandler(
 public sealed record GetMyTransferCodeQuery : IRequest<ServiceResult<CardCodeDto>>;
 
 internal sealed class GetMyTransferCodeQueryHandler(
-    ICurrentMember me,
+    ICurrentMember currentMember,
     MemberCardService cards,
     IMemberModule members,
     IQrCodeService qrCodes)
@@ -69,7 +69,7 @@ internal sealed class GetMyTransferCodeQueryHandler(
 {
     public const string TransferPath = "/kurin/transfers?code=";
 
-    private readonly ICurrentMember _me = me;
+    private readonly ICurrentMember _me = currentMember;
 
     public async Task<ServiceResult<CardCodeDto>> Handle(GetMyTransferCodeQuery request, CancellationToken cancellationToken)
     {

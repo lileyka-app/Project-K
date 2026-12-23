@@ -19,6 +19,9 @@ namespace ProjectK.BusinessLogic.Tests.MemberModule;
 /// </summary>
 public class MemberCardServiceTests
 {
+    private static readonly System.Text.Json.JsonSerializerOptions EnumsByName =
+        new(System.Text.Json.JsonSerializerDefaults.Web) { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
+
     private static readonly DateTimeOffset Now = new(2026, 10, 31, 12, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly Today = DateOnly.FromDateTime(Now.UtcDateTime);
 
@@ -191,11 +194,8 @@ public class MemberCardServiceTests
     [Fact]
     public void CardFields_GoOutAsANumber_EvenWhereEnumsAreWrittenByName()
     {
-        var options = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
-        options.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
-
         var json = System.Text.Json.JsonSerializer.Serialize(
-            new Common.Dtos.MemberModule.CardAllowanceDto(true, false, CardField.Kurin | CardField.Level, false), options);
+            new Common.Dtos.MemberModule.CardAllowanceDto(true, false, CardField.Kurin | CardField.Level, false), EnumsByName);
 
         json.Should().Contain("\"maxFields\":6");
     }
@@ -204,8 +204,8 @@ public class MemberCardServiceTests
     {
         _members.Setup(m => m.GetConfirmedAwardsAsync(_person, It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new ConfirmedAwardModel(null, "usp-hramota-zaslugy", new DateTime(2025, 5, 1)),
-            new ConfirmedAwardModel(MemberAwardLevel.Second, null, new DateTime(2019, 5, 1))
+            new ConfirmedAwardModel(null, "usp-hramota-zaslugy", new DateTime(2025, 5, 1, 0, 0, 0, DateTimeKind.Utc)),
+            new ConfirmedAwardModel(MemberAwardLevel.Second, null, new DateTime(2019, 5, 1, 0, 0, 0, DateTimeKind.Utc))
         ]);
         _honours.Setup(h => h.GetById("usp-hramota-zaslugy"))
             .Returns(new CatalogAwardDto("usp-hramota-zaslugy", CatalogAwardKind.Award, "Грамота заслуги", "usp-vidznachennia", "usp", 0, "https://catalog.test/hramota.png"));
@@ -249,7 +249,7 @@ public class MemberCardServiceTests
 
         var card = await Cards().ReadAsync(_person, CardField.Awards, null, default);
 
-        card!.Awards.Should().Equal(new Common.Dtos.MemberModule.PublicCardAwardDto(2, "2-е відзначення", null, new DateTime(2019, 5, 1), "UPYu"));
+        card!.Awards.Should().Equal(new Common.Dtos.MemberModule.PublicCardAwardDto(2, "2-е відзначення", null, new DateTime(2019, 5, 1, 0, 0, 0, DateTimeKind.Utc), "UPYu"));
     }
 
     [Fact]
@@ -261,7 +261,7 @@ public class MemberCardServiceTests
 
         var card = await Cards().ReadAsync(_person, CardField.Awards, null, default);
 
-        card!.Awards.Should().Equal(new Common.Dtos.MemberModule.PublicCardAwardDto(null, "Грамота заслуги", "https://catalog.test/hramota.png", new DateTime(2025, 5, 1), "USP"));
+        card!.Awards.Should().Equal(new Common.Dtos.MemberModule.PublicCardAwardDto(null, "Грамота заслуги", "https://catalog.test/hramota.png", new DateTime(2025, 5, 1, 0, 0, 0, DateTimeKind.Utc), "USP"));
     }
 
     [Fact]

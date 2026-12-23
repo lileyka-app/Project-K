@@ -69,7 +69,30 @@ union isfuzzy=true
 traces
 | where timestamp > ago(7d)
 | where customDimensions.Action startswith "Auth." or customDimensions.Action startswith "Mfa."
-| project timestamp, customDimensions.Action, customDimensions.ActorUserId, customDimensions.TargetUserId, message
+| extend p = parse_json(tostring(customDimensions.Payload))
+| project timestamp, Action = tostring(p.Action), Actor = tostring(p.ActorUserId), Target = tostring(p.TargetUserId), message
+| order by timestamp desc
+```
+
+Поля події лежать у `customDimensions.Payload` одним JSON-рядком, тому їх спершу розбирають.
+
+### Нові мережі акаунта
+
+Сервер памʼятає мережі (IP, замаскований до `/16`) і браузери кожного акаунта за останні 14 днів
+(`SecurityMonitoring:IpChangeWindow`). Перший запит після рестарту лише наповнює цю памʼять.
+
+| подія | рівень | коли |
+|---|---|---|
+| `Auth.IpChanged` | Warning, іде в Telegram | і мережа, і браузер для акаунта нові |
+| `Auth.NetworkAdded` | Information, лише в логах | відомий браузер з нової мережі: телефон перейшов з Wi-Fi на мобільний інтернет |
+
+```kusto
+traces
+| where timestamp > ago(7d)
+| where customDimensions.Action in ("Auth.IpChanged", "Auth.NetworkAdded")
+| extend p = parse_json(tostring(customDimensions.Payload))
+| project timestamp, Action = tostring(p.Action), Actor = tostring(p.ActorUserId), Ip = tostring(p.Ip),
+    Known = tostring(p.KnownNetworks), Device = tostring(p.Device), Path = tostring(p.Path)
 | order by timestamp desc
 ```
 

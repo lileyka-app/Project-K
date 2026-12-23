@@ -63,7 +63,7 @@ public class GetMyDutiesQueryTests
         var item = new AgendaItem { AgendaItemKey = Skhodyny, KurinKey = Kurin, Kind = AgendaItemKind.Event, Title = "Сходини", StartUtc = Start };
         var agenda = new Mock<IAgendaItemRepository>();
         agenda.Setup(a => a.GetForViewerAsync(It.IsAny<AgendaViewerScopeModel>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), true, AgendaItemKind.Event,
-                It.IsAny<CancellationToken>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([item]);
         var leaderships = new Mock<ILeadershipRepository>();
         leaderships.Setup(l => l.GetActiveLeadershipKeysForMemberAsync(Person, It.IsAny<CancellationToken>())).ReturnsAsync([]);
@@ -202,7 +202,7 @@ public class GetMyDutiesQueryTests
                 new MyDutyDto
                 {
                     Kind = MyDutyKind.EventWithoutAttendance, Kurin = kurin, Count = 1, AgendaItemKey = Skhodyny, OccurrenceStartUtc = Start,
-                    Title = "Сходини", Key = $"EventWithoutAttendance:{Kurin:N}:-:{Skhodyny:N}:20261006T160000Z", Fingerprint = "1"
+                    Title = "Сходини", CanSayNotHeld = true, Key = $"EventWithoutAttendance:{Kurin:N}:-:{Skhodyny:N}:20261006T160000Z", Fingerprint = "1"
                 },
                 new MyDutyDto
                 {

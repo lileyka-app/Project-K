@@ -41,10 +41,10 @@ internal sealed class UpdateAgendaItemCommandHandler(
     IDomainEventPublisher events,
     IJournalModule audit,
     AgendaNameService targetNames,
-    AgendaRosterService roster)
+    AgendaRosterService agendaRosterService)
     : IRequestHandler<UpdateAgendaItemCommand, ServiceResult<Unit>>
 {
-    private readonly AgendaRosterService _roster = roster;
+    private readonly AgendaRosterService _roster = agendaRosterService;
 
     public async Task<ServiceResult<Unit>> Handle(UpdateAgendaItemCommand request, CancellationToken cancellationToken)
     {
@@ -65,10 +65,15 @@ internal sealed class UpdateAgendaItemCommandHandler(
             return ServiceResult.Forbidden(AgendaErrors.AgendaEditForbidden, "Only the creator or leadership may edit this item.");
         }
 
-        // Only a newly added target is an act of assigning: one the item already has stays when the
-        // kurin narrows the editor's reach, so a title can still be fixed on an item aimed further.
+        // Adding a target and taking one away are both acts of assigning; one the item keeps stays
+        // when the kurin narrows the editor's reach, so a title can still be fixed on an item aimed further.
         var existingTargets = item.Assignments.Select(a => (a.TargetType, a.TargetKey)).ToHashSet();
-        foreach (var target in request.Targets.Where(t => !existingTargets.Contains((t.TargetType, t.TargetKey))))
+        var requestedTargets = request.Targets.Select(t => (t.TargetType, t.TargetKey)).ToHashSet();
+        var added = request.Targets.Where(t => !existingTargets.Contains((t.TargetType, t.TargetKey)));
+        var removed = item.Assignments
+            .Where(a => !requestedTargets.Contains((a.TargetType, a.TargetKey)))
+            .Select(a => new AgendaTargetRequest { TargetType = a.TargetType, TargetKey = a.TargetKey });
+        foreach (var target in added.Concat(removed))
         {
             var decision = await access.AuthorizeTargetAsync(target, cancellationToken);
             if (!decision.IsAllowed)
@@ -185,20 +190,17 @@ internal sealed class UpdateAgendaItemCommandHandler(
             }
         }
 
-        foreach (var target in targets)
+        foreach (var target in targets.Where(target => kept.Add((target.TargetType, target.TargetKey))))
         {
-            if (kept.Add((target.TargetType, target.TargetKey)))
+            var assignment = new AgendaAssignment
             {
-                var assignment = new AgendaAssignment
-                {
-                    AgendaItemKey = item.AgendaItemKey,
-                    TargetType = target.TargetType,
-                    TargetKey = target.TargetKey,
-                    CompletionMode = requestedModes[(target.TargetType, target.TargetKey)]
-                };
-                uow.AgendaItems.AddAssignment(assignment);
-                item.Assignments.Add(assignment);
-            }
+                AgendaItemKey = item.AgendaItemKey,
+                TargetType = target.TargetType,
+                TargetKey = target.TargetKey,
+                CompletionMode = requestedModes[(target.TargetType, target.TargetKey)]
+            };
+            uow.AgendaItems.AddAssignment(assignment);
+            item.Assignments.Add(assignment);
         }
     }
 

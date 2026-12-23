@@ -8,12 +8,12 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 public sealed record SetMyCardFieldsCommand(CardField Fields) : IRequest<ServiceResult<MyCardDto>>;
 
 internal sealed class SetMyCardFieldsCommandHandler(
-    ICurrentMember me,
+    ICurrentMember currentMember,
     MemberCardService cards,
     IUnitOfWork unitOfWork)
     : IRequestHandler<SetMyCardFieldsCommand, ServiceResult<MyCardDto>>
 {
-    private readonly ICurrentMember _me = me;
+    private readonly ICurrentMember _me = currentMember;
 
     public async Task<ServiceResult<MyCardDto>> Handle(SetMyCardFieldsCommand request, CancellationToken cancellationToken)
     {

@@ -98,9 +98,9 @@ public class AgendaItemRepository(
         DateTime? toUtc,
         bool onlyDated,
         AgendaItemKind? kind,
-        CancellationToken token = default,
         bool archived = false,
-        bool includeKurinSchedules = false)
+        bool includeKurinSchedules = false,
+        CancellationToken token = default)
     {
         var query = Context.AgendaItems
             .Where(a => a.KurinKey == viewer.KurinKey);

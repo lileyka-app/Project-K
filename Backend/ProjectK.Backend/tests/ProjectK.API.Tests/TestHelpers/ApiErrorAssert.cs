@@ -32,6 +32,6 @@ public static class ApiErrorAssert
     {
         var property = body.GetType().GetProperty(propertyName);
         Assert.True(property != null, $"The error body has no '{propertyName}' property.");
-        return property!.GetValue(body) as string;
+        return property.GetValue(body) as string;
     }
 }

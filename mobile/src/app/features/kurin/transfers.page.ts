@@ -188,7 +188,7 @@ const kurinNo = (k: MembershipRequestKurinDto): string => kurinInText(k.branches
                 <ion-item [button]="!askedFor().has(p.former.memberKey)" [detail]="false" (click)="takeBack(p)" data-testid="former-member">
                   <ion-label class="ion-text-wrap">
                     <h2>{{ formerName(p) }}</h2>
-                    <p>{{ p.former.groupName ?? 'без гуртка' }} · вибув {{ p.former.leftAtUtc.slice(0, 10).split('-').reverse().join('.') }}</p>
+                    <p>{{ p.former.groupName ?? 'без гуртка' }} · {{ p.former.isPlastunka ? 'вибула' : 'вибув' }} {{ p.former.leftAtUtc.slice(0, 10).split('-').reverse().join('.') }}</p>
                     <p>{{ p.standsIn.length ? 'Зараз у ' + standsIn(p) : 'Зараз ніде не стоїть' }}</p>
                   </ion-label>
                   @if (askedFor().has(p.former.memberKey)) {
@@ -403,8 +403,8 @@ export class TransfersPage implements OnInit {
     const membershipKind = offer.seniorKurin
       ? 'Youth'
       : await this.choose<'Youth' | 'Staff'>(name, offer.joinsAtOnce ? 'Ніде не стоїть. У курені як' : 'У твоєму курені як', [
-          { text: 'Юнак', data: 'Youth' },
-          { text: 'Впорядник', data: 'Staff' },
+          { text: p.former.isPlastunka ? 'Юначка' : 'Юнак', data: 'Youth' },
+          { text: p.former.isPlastunka ? 'Впорядниця' : 'Впорядник', data: 'Staff' },
         ]);
     if (!membershipKind) return;
 

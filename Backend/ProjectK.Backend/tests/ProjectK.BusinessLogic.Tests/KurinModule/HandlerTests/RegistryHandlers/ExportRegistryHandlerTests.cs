@@ -144,21 +144,22 @@ public class ExportRegistryHandlerTests
     }
 
     [Fact]
-    public async Task Tally_ShouldCountYouthByLevel_AndLeaveStaffOut()
+    public async Task Tally_ShouldCountStaffWithAYouthLevel_AndLeaveSeniorStaffOut()
     {
         RosterIs(
             Person("Один", PlastLevel.Uchasnyk),
             Person("Два", PlastLevel.Uchasnyk),
             Person("Три", PlastLevel.Skob),
-            Person("Виховна", PlastLevel.Uchasnyk, isStaff: true));
+            Person("Виховна", PlastLevel.Uchasnyk, isStaff: true),
+            Person("Старший", PlastLevel.Starshoplastun, isStaff: true));
 
         await Export();
 
         var counts = Tally();
 
-        counts["пл. уч."].Should().Be(2, "the виховник is кадра, not юнацтво");
+        counts["пл. уч."].Should().Be(3, "a виховниця who is still a учасниця counts as юнацтво");
         counts["пл. скоб / вірл."].Should().Be(1);
-        counts["Разом"].Should().Be(3);
+        counts["Разом"].Should().Be(4, "a старший пластун on the staff is кадра, not юнацтво");
     }
 
     /// <summary>

@@ -25,7 +25,7 @@ public class GetAgendaBoardHandlerTests
     public GetAgendaBoardHandlerTests()
     {
         var agenda = new Mock<IAgendaItemRepository>();
-        agenda.Setup(r => r.GetForViewerAsync(It.IsAny<AgendaViewerScopeModel>(), null, null, false, AgendaItemKind.Task, It.IsAny<CancellationToken>(), false))
+        agenda.Setup(r => r.GetForViewerAsync(It.IsAny<AgendaViewerScopeModel>(), null, null, false, AgendaItemKind.Task, false, false, It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => _items);
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetAllAsync(_kurinKey, It.IsAny<CancellationToken>()))
@@ -54,7 +54,7 @@ public class GetAgendaBoardHandlerTests
         _handler = new GetAgendaBoardQueryHandler(uow.Object, access.Object, new AgendaNameService(uow.Object, KurinDirectories.Reads(uow.Object, members.Object), userManager.Object), new AgendaRosterService(members.Object));
     }
 
-    private AgendaItem Add(string title, Guid group, AgendaItemStatus status = AgendaItemStatus.Todo, DateTime? due = null)
+    private void Add(string title, Guid group, AgendaItemStatus status = AgendaItemStatus.Todo, DateTime? due = null)
     {
         var item = new AgendaItem
         {
@@ -67,7 +67,6 @@ public class GetAgendaBoardHandlerTests
             Assignments = [new AgendaAssignment { TargetType = AgendaTargetType.Group, TargetKey = group, Status = status }]
         };
         _items.Add(item);
-        return item;
     }
 
     private async Task<AgendaBoardDto> Board(GetAgendaBoardQuery.BoardFilter filter) =>

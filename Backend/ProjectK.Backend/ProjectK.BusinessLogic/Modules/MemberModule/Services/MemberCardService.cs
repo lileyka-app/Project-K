@@ -100,7 +100,7 @@ internal sealed class MemberCardService
         }
 
         var share = new MemberCardShare { MemberKey = memberKey };
-        _unitOfWork.MemberCardShares.Create(share);
+        _unitOfWork.MemberCardShares.Create(share, cancellationToken);
         return share;
     }
 
@@ -171,7 +171,7 @@ internal sealed class MemberCardService
         if (fields.HasFlag(CardField.Level)
             && await _members.GetCurrentPlastLevelAsync(memberKey, cancellationToken) is { } degree)
         {
-            level = PlastLevelRules.Of(degree.Level, degree.CarriedSkob);
+            level = PlastLevelRules.Of(degree.Level, degree.CarriedSkob, person.IsPlastunka);
             levelImage = degree.CatalogId is { } id ? _honours.GetById(id)?.ImageUrl : null;
         }
 

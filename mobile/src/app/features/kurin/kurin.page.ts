@@ -389,7 +389,7 @@ const DESCRIPTION_LIMIT = 360;
                     <ion-item [button]="true" [detail]="true" [routerLink]="['/tabs/kurin/member', office.member.memberKey]">
                       <ion-label class="ion-text-wrap">
                         <h3>{{ name(office.member) }}</h3>
-                        <app-role-tags [tags]="[officeTag(office)]" />
+                        <app-role-tags [tags]="[officeTag(office, office.member.isPlastunka)]" />
                       </ion-label>
                     </ion-item>
                   } @empty {
@@ -580,9 +580,9 @@ export class KurinPage implements OnInit, OnDestroy {
     return kurinBranchesName(kurin.branches);
   }
 
-  /** The ступінь above the office tags; «Учасник» only for someone with neither (web «Статус»). */
+  /** The ступінь above the office tags; «Учасник», «Учасниця» only for someone with neither (web «Статус»). */
   protected levelLine(member: MemberLookupDto): string | null {
-    return plastLevelLabel(member) ?? (memberRoleTags(member).length ? null : 'Учасник');
+    return plastLevelLabel(member) ?? (memberRoleTags(member).length ? null : member.isPlastunka ? 'Учасниця' : 'Учасник');
   }
 
   protected async chooseSort(): Promise<void> {

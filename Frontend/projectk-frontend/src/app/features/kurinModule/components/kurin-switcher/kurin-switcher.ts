@@ -23,7 +23,7 @@ import { isSeniorBranch } from '../../models/enums/kurin-branch.enum';
   selector: 'app-kurin-switcher',
   imports: [ButtonModule, PopoverModule, TagModule, TooltipModule],
   templateUrl: './kurin-switcher.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './kurin-switcher.css'
 })
 export class KurinSwitcherComponent implements OnInit {

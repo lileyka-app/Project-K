@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnInit, ChangeDetectionStrategy, viewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, ChangeDetectionStrategy, viewChild, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpErrorResponse, HttpResponse } from '@angular/common/http';
@@ -53,7 +53,7 @@ import { MenuEndDirective } from '../../../../shared/menu-end/menu-end.directive
     ImageCropDialogComponent
   ],
   templateUrl: './kurin-panel.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './kurin-panel.css'
 })
 export class KurinPanelComponent implements OnInit {
@@ -63,28 +63,28 @@ export class KurinPanelComponent implements OnInit {
   private readonly kurinService = inject(KurinService);
   private readonly messageService = inject(MessageService);
   private readonly emblemInput = viewChild<ElementRef<HTMLInputElement>>('emblemInput');
-  emblemSaving = false;
+  readonly emblemSaving = signal(false);
   /** Картинка, яку обрізають перед завантаженням емблеми. */
-  emblemFile?: File;
-  emblemDialogVisible = false;
+  readonly emblemFile = signal<File | undefined>(undefined);
+  readonly emblemDialogVisible = signal(false);
   private readonly authService = inject(AuthService);
   private readonly permissionService = inject(PermissionService);
   private readonly fb = inject(FormBuilder);
 
-  groups: GroupDto[] = [];
-  actions: MenuItem[] = [];
+  readonly groups = signal<GroupDto[]>([]);
+  readonly actions = signal<MenuItem[]>([]);
 
-  kurinKey = '';
-  kurinNumber: number | null = null;
-  kurinData: KurinDto | null = null;
+  readonly kurinKey = signal('');
+  readonly kurinNumber = signal<number | null>(null);
+  readonly kurinData = signal<KurinDto | null>(null);
 
-  canManageGroups = false;
-  canManageMembers = false;
-  canEditKurinProfile = false;
-  profileEditMode = false;
-  profileSaving = false;
-  reportDownloading = false;
-  descriptionExpanded = false;
+  readonly canManageGroups = signal(false);
+  readonly canManageMembers = signal(false);
+  readonly canEditKurinProfile = signal(false);
+  readonly profileEditMode = signal(false);
+  readonly profileSaving = signal(false);
+  readonly reportDownloading = signal(false);
+  readonly descriptionExpanded = signal(false);
 
   readonly descriptionCollapseLimit = 360;
   private readonly kurinEditMenuCache = new MenuItemsCache();
@@ -127,15 +127,15 @@ export class KurinPanelComponent implements OnInit {
       }
     ],
     displayName: (entity: GroupDto) => entity.name,
-    createFactory: () => ({ groupKey: '', name: '', kurinKey: this.kurinKey })
+    createFactory: () => ({ groupKey: '', name: '', kurinKey: this.kurinKey() })
   };
 
-  groupPanelVisible = false;
-  groupPanelParameter: ManageAction | 'undef' = 'undef';
-  selectedGroup: GroupDto | null = null;
+  readonly groupPanelVisible = signal(false);
+  readonly groupPanelParameter = signal<ManageAction | 'undef'>('undef');
+  readonly selectedGroup = signal<GroupDto | null>(null);
 
   get descriptionText(): string {
-    return this.kurinData?.description?.trim() ?? '';
+    return this.kurinData()?.description?.trim() ?? '';
   }
 
   /** Гілка куреня. Курені, заведені до появи поділу, — УПЮ, і це не заглушка, а те, чим вони є. */
@@ -143,71 +143,71 @@ export class KurinPanelComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
-    if (!file || !this.kurinKey) return;
+    if (!file || !this.kurinKey()) return;
     if (isImageTooLarge(file)) {
       this.messageService.add({ severity: 'error', summary: 'Не завантажено', detail: `Емблема більша за ${MAX_IMAGE_BYTES / 1024 / 1024} МБ. Обери менший файл.` });
       return;
     }
-    this.emblemFile = file;
-    this.emblemDialogVisible = true;
+    this.emblemFile.set(file);
+    this.emblemDialogVisible.set(true);
   }
 
   /** Обрізана емблема йде як PNG: прозоре тло щита лишається прозорим. */
   uploadCroppedEmblem(blob: Blob | null): void {
-    if (!blob || !this.kurinKey || this.emblemSaving) return;
-    const name = (this.emblemFile?.name ?? 'emblem').replace(/\.[^.]+$/, '') || 'emblem';
+    if (!blob || !this.kurinKey() || this.emblemSaving()) return;
+    const name = (this.emblemFile()?.name ?? 'emblem').replace(/\.[^.]+$/, '') || 'emblem';
     const file = new File([blob], `${name}.png`, { type: 'image/png' });
     if (isImageTooLarge(file)) {
       this.messageService.add({ severity: 'error', summary: 'Не завантажено', detail: `Емблема більша за ${MAX_IMAGE_BYTES / 1024 / 1024} МБ. Обери меншу область.` });
       return;
     }
-    this.emblemSaving = true;
-    this.kurinService.uploadEmblem(this.kurinKey, file).subscribe({
+    this.emblemSaving.set(true);
+    this.kurinService.uploadEmblem(this.kurinKey(), file).subscribe({
       next: kurin => {
-        this.emblemDialogVisible = false;
-        this.emblemFile = undefined;
+        this.emblemDialogVisible.set(false);
+        this.emblemFile.set(undefined);
         this.emblemSaved(kurin, 'Емблему збережено');
       },
       error: () => {
-        this.emblemSaving = false;
+        this.emblemSaving.set(false);
         this.messageService.add({ severity: 'error', summary: 'Не завантажено', detail: 'Емблему не збережено. Спробуй ще раз.' });
       }
     });
   }
 
   cancelEmblemCrop(): void {
-    if (this.emblemSaving) return;
-    this.emblemDialogVisible = false;
-    this.emblemFile = undefined;
+    if (this.emblemSaving()) return;
+    this.emblemDialogVisible.set(false);
+    this.emblemFile.set(undefined);
   }
 
   private removeEmblem(): void {
-    if (!this.kurinKey) return;
-    this.emblemSaving = true;
-    this.kurinService.deleteEmblem(this.kurinKey).subscribe({
+    if (!this.kurinKey()) return;
+    this.emblemSaving.set(true);
+    this.kurinService.deleteEmblem(this.kurinKey()).subscribe({
       next: kurin => this.emblemSaved(kurin, 'Емблему прибрано'),
-      error: () => { this.emblemSaving = false; }
+      error: () => { this.emblemSaving.set(false); }
     });
   }
 
   private emblemSaved(kurin: KurinDto, summary: string): void {
-    this.emblemSaving = false;
-    this.kurinData = kurin;
+    this.emblemSaving.set(false);
+    this.kurinData.set(kurin);
     this.messageService.add({ severity: 'success', summary });
   }
 
   get branchLabel(): string {
-    return kurinBranchTags(this.kurinData?.branches, this.kurinData?.branch ?? KurinBranch.UPYu);
+    return kurinBranchTags(this.kurinData()?.branches, this.kurinData()?.branch ?? KurinBranch.UPYu);
   }
 
   /** Старший курінь (УСП, УПС чи обидві) — називається числами в гілках, а не одним числом. */
   get isSenior(): boolean {
-    return isSeniorBranch(this.kurinData?.branch);
+    return isSeniorBranch(this.kurinData()?.branch);
   }
 
   /** «5-й курінь УСП · 20-й курінь УПС». */
   get seniorTitle(): string {
-    return kurinBranchesName(this.kurinData?.branches);
+    return kurinBranchesName(this.kurinData()?.branches);
   }
 
   get isDescriptionLong(): boolean {
@@ -215,7 +215,7 @@ export class KurinPanelComponent implements OnInit {
   }
 
   get hasKurinEditActions(): boolean {
-    return this.canEditKurinProfile;
+    return this.canEditKurinProfile();
   }
 
   /** One thing to edit opens at once; a senior kurin's emblem makes it a menu. */
@@ -231,13 +231,13 @@ export class KurinPanelComponent implements OnInit {
   get kurinEditMenuItems(): MenuItem[] {
     return this.kurinEditMenuCache.get(
       [
-        this.canEditKurinProfile,
-        this.canManageGroups,
+        this.canEditKurinProfile(),
+        this.canManageGroups(),
         this.isSenior,
-        this.kurinData?.emblemUrl ?? null,
-        this.emblemSaving,
-        this.reportDownloading,
-        this.kurinKey
+        this.kurinData()?.emblemUrl ?? null,
+        this.emblemSaving(),
+        this.reportDownloading(),
+        this.kurinKey()
       ],
       () => this.buildKurinEditMenuItems());
   }
@@ -245,7 +245,7 @@ export class KurinPanelComponent implements OnInit {
   private buildKurinEditMenuItems(): MenuItem[] {
     const items: MenuItem[] = [];
 
-    if (this.canEditKurinProfile) {
+    if (this.canEditKurinProfile()) {
       items.push({
         label: 'Дані куреня',
         icon: 'pi pi-pencil',
@@ -254,18 +254,18 @@ export class KurinPanelComponent implements OnInit {
     }
 
     // A senior kurin shows its emblem where УПЮ shows the number plate; it puts it there itself.
-    if (this.canEditKurinProfile && this.isSenior) {
+    if (this.canEditKurinProfile() && this.isSenior) {
       items.push({
-        label: this.kurinData?.emblemUrl ? 'Замінити емблему' : 'Завантажити емблему',
+        label: this.kurinData()?.emblemUrl ? 'Замінити емблему' : 'Завантажити емблему',
         icon: 'pi pi-image',
-        disabled: this.emblemSaving,
+        disabled: this.emblemSaving(),
         command: () => this.emblemInput()?.nativeElement.click()
       });
-      if (this.kurinData?.emblemUrl) {
+      if (this.kurinData()?.emblemUrl) {
         items.push({
           label: 'Прибрати емблему',
           icon: 'pi pi-trash',
-          disabled: this.emblemSaving,
+          disabled: this.emblemSaving(),
           command: () => this.removeEmblem()
         });
       }
@@ -277,32 +277,32 @@ export class KurinPanelComponent implements OnInit {
   ngOnInit() {
     this.authService.getAuthState().subscribe(state => {
       if (state?.kurinKey) {
-        this.kurinKey = state.kurinKey;
-        this.canManageGroups = this.permissionService.canManageGroups();
-        this.canManageMembers = this.permissionService.canManageGroups();
-        this.canEditKurinProfile = this.permissionService.canManageGroups();
+        this.kurinKey.set(state.kurinKey);
+        this.canManageGroups.set(this.permissionService.canManageGroups());
+        this.canManageMembers.set(this.permissionService.canManageGroups());
+        this.canEditKurinProfile.set(this.permissionService.canManageGroups());
         this.refreshData();
       }
     });
   }
 
   refreshData() {
-    if (!this.kurinKey) return;
+    if (!this.kurinKey()) return;
 
-    this.groupService.getAllByKurinKey(this.kurinKey).subscribe({
+    this.groupService.getAllByKurinKey(this.kurinKey()).subscribe({
       next: (groups) => {
-        this.groups = groups;
+        this.groups.set(groups);
       },
       error: (error) => {
         console.error('Error fetching groups:', error);
       }
     });
 
-    this.kurinService.getByKey(this.kurinKey).subscribe({
+    this.kurinService.getByKey(this.kurinKey()).subscribe({
       next: (kurin) => {
-        this.kurinNumber = kurin.number;
-        this.kurinData = kurin;
-        this.descriptionExpanded = false;
+        this.kurinNumber.set(kurin.number);
+        this.kurinData.set(kurin);
+        this.descriptionExpanded.set(false);
         this.patchProfileForm(kurin);
       },
       error: (error) => {
@@ -312,7 +312,7 @@ export class KurinPanelComponent implements OnInit {
   }
 
   prepareItemActions(item: GroupDto): void {
-    this.actions = [
+    this.actions.set([
       {
         label: 'Редагувати',
         icon: 'pi pi-pencil',
@@ -323,13 +323,13 @@ export class KurinPanelComponent implements OnInit {
         icon: 'pi pi-inbox',
         command: () => { this.onGroupActionClick(item, 'delete'); }
       }
-    ];
+    ]);
   }
 
   onGroupActionClick(item: GroupDto | null, action: ManageAction) {
-    this.groupPanelParameter = action;
-    this.selectedGroup = action === 'create' ? null : item;
-    this.groupPanelVisible = true;
+    this.groupPanelParameter.set(action);
+    this.selectedGroup.set(action === 'create' ? null : item);
+    this.groupPanelVisible.set(true);
   }
 
   onGroupManage(e: { action: ManageAction; entity: GroupDto }) {
@@ -353,14 +353,14 @@ export class KurinPanelComponent implements OnInit {
   }
 
   onMemberCreate(): void {
-    this.router.navigate(['/kurin', this.kurinKey, 'member', 'upsert']);
+    this.router.navigate(['/kurin', this.kurinKey(), 'member', 'upsert']);
   }
 
   downloadReportPdf(): void {
-    if (!this.kurinKey || this.reportDownloading) return;
+    if (!this.kurinKey() || this.reportDownloading()) return;
 
-    this.reportDownloading = true;
-    this.kurinService.downloadReportPdf(this.kurinKey).subscribe({
+    this.reportDownloading.set(true);
+    this.kurinService.downloadReportPdf(this.kurinKey()).subscribe({
       next: (response) => {
         if (response.body) {
           this.saveBlob(response.body, this.resolveReportFileName(response));
@@ -368,56 +368,59 @@ export class KurinPanelComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error downloading kurin report:', error);
-        this.reportDownloading = false;
+        this.reportDownloading.set(false);
       },
       complete: () => {
-        this.reportDownloading = false;
+        this.reportDownloading.set(false);
       }
     });
   }
 
   startProfileEdit(): void {
-    if (!this.kurinData || !this.canEditKurinProfile) return;
-    this.profileEditMode = true;
-    this.patchProfileForm(this.kurinData);
+    const kurin = this.kurinData();
+    if (!kurin || !this.canEditKurinProfile()) return;
+    this.profileEditMode.set(true);
+    this.patchProfileForm(kurin);
   }
 
   cancelProfileEdit(): void {
-    this.profileEditMode = false;
-    if (this.kurinData) {
-      this.patchProfileForm(this.kurinData);
+    this.profileEditMode.set(false);
+    const kurin = this.kurinData();
+    if (kurin) {
+      this.patchProfileForm(kurin);
     }
   }
 
   toggleDescription(): void {
-    this.descriptionExpanded = !this.descriptionExpanded;
+    this.descriptionExpanded.set(!this.descriptionExpanded());
   }
 
   saveProfile(): void {
-    if (!this.kurinData || this.profileForm.invalid) return;
+    const kurin = this.kurinData();
+    if (!kurin || this.profileForm.invalid) return;
 
     const raw = this.profileForm.value;
     const request: KurinDto = {
-      ...this.kurinData,
+      ...kurin,
       stanytsia: this.normalizeText(raw.stanytsia),
       regionOrCountry: this.normalizeText(raw.regionOrCountry),
       namedAfter: this.normalizeText(raw.namedAfter),
       description: this.normalizeText(raw.description)
     };
 
-    this.profileSaving = true;
+    this.profileSaving.set(true);
     this.kurinService.updateKurin(request).subscribe({
       next: (updated) => {
-        this.kurinData = updated;
-        this.kurinNumber = updated.number;
-        this.descriptionExpanded = false;
+        this.kurinData.set(updated);
+        this.kurinNumber.set(updated.number);
+        this.descriptionExpanded.set(false);
         this.patchProfileForm(updated);
-        this.profileEditMode = false;
-        this.profileSaving = false;
+        this.profileEditMode.set(false);
+        this.profileSaving.set(false);
       },
       error: (error) => {
         console.error('Error updating kurin profile:', error);
-        this.profileSaving = false;
+        this.profileSaving.set(false);
       }
     });
   }
@@ -444,7 +447,7 @@ export class KurinPanelComponent implements OnInit {
       return decodeURIComponent(match[1].replace(/"$/g, ''));
     }
 
-    return `kurin-${this.kurinNumber ?? this.kurinKey}-report.pdf`;
+    return `kurin-${this.kurinNumber() ?? this.kurinKey()}-report.pdf`;
   }
 
   private saveBlob(blob: Blob, fileName: string): void {

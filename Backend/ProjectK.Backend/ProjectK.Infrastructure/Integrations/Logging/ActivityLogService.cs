@@ -1,6 +1,5 @@
 using System.Diagnostics;
-using System.Security.Cryptography;
-using System.Text;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
@@ -11,16 +10,17 @@ using ProjectK.Common.Options.IdentityModule;
 using ProjectK.Common.Rules.IdentityModule;
 using ProjectK.Common.Rules.Shared;
 using Serilog.Context;
+using static ProjectK.Infrastructure.Integrations.Logging.ActivityLogRules;
 
 namespace ProjectK.Infrastructure.Integrations.Logging;
 
-public sealed class ActivityLogService : IActivityLogService
+public sealed partial class ActivityLogService : IActivityLogService
 {
     private readonly ILogger<ActivityLogService> _logger;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IMemoryCache _cache;
     private readonly SecurityMonitoringOptions _options;
-    private readonly object _cacheLock = new();
+    private readonly Lock _cacheLock = new();
 
     public ActivityLogService(
         ILogger<ActivityLogService> logger,
@@ -71,7 +71,7 @@ public sealed class ActivityLogService : IActivityLogService
                 Reason = reason
             };
 
-            _logger.LogInformation("Audit action: {Action}. {@Payload}", action, payload);
+            LogAuditAction(_logger, action, payload);
         }
     }
 
@@ -141,6 +141,13 @@ public sealed class ActivityLogService : IActivityLogService
                 CountryCode: countryCode));
     }
 
+    /// <summary>
+    /// Remembers the networks (the IP as it is masked in the logs) and browsers each account used within
+    /// <see cref="SecurityMonitoringOptions.IpChangeWindow"/>. A phone that hops between Wi-Fi and mobile
+    /// data, or a carrier that hands out two addresses in turn, is not news: only a network and a browser
+    /// both unseen for this account raise the warning. A known browser on a new network is kept as
+    /// information. The first request after a restart only fills the memory.
+    /// </summary>
     public void TrackIpChange(Guid userId, string ip)
     {
         if (string.IsNullOrWhiteSpace(ip))
@@ -148,48 +155,53 @@ public sealed class ActivityLogService : IActivityLogService
             return;
         }
 
-        var key = $"ip-change:{userId}";
-        string? previousIp = null;
+        var context = BuildContext(ip);
+        var network = MaskIp(ip)!;
+        var device = ShortHash(context.UserAgent) ?? "unknown";
+        var now = DateTimeOffset.UtcNow;
+        var key = $"known-places:{userId}";
+        (bool FirstSight, bool NewNetwork, bool NewDevice, string[] OtherNetworks) visit;
 
         lock (_cacheLock)
         {
-            if (_cache.TryGetValue(key, out string? cached))
-            {
-                previousIp = cached;
-            }
-
-            _cache.Set(
-                key,
-                ip,
-                new MemoryCacheEntryOptions
-                {
-                    AbsoluteExpirationRelativeToNow = _options.IpChangeWindow
-                });
+            var places = _cache.Get<KnownPlacesModel>(key) ?? new KnownPlacesModel();
+            visit = places.Visit(network, device, now, _options.IpChangeWindow);
+            _cache.Set(key, places, new MemoryCacheEntryOptions { SlidingExpiration = _options.IpChangeWindow });
         }
 
-        if (!string.IsNullOrWhiteSpace(previousIp)
-            && !string.Equals(previousIp, ip, StringComparison.OrdinalIgnoreCase))
+        if (visit.FirstSight || !visit.NewNetwork)
         {
-            var context = BuildContext(ip);
-            LogSuspicious(
-                action: "Auth.IpChanged",
-                context: context,
-                details: new SecurityEventDetails(
-                    Reason: "Request from a new IP address.",
-                    OldIp: previousIp,
-                    NewIp: ip));
+            return;
+        }
+
+        var details = new SecurityEventDetails(
+            Email: context.Email,
+            KnownNetworks: string.Join(", ", visit.OtherNetworks.Take(MaxShownNetworks)),
+            Device: DeviceOf(context.UserAgent),
+            NewDevice: visit.NewDevice);
+
+        if (visit.NewDevice)
+        {
+            LogSuspicious("Auth.IpChanged", context, details with { Reason = "A new browser from a new network." });
+        }
+        else
+        {
+            LogSuspicious("Auth.NetworkAdded", context, details with { Reason = "A known browser from a new network." }, suspicious: false);
         }
     }
+
+    private const int MaxShownNetworks = 4;
 
     private RequestContext BuildContext(string? ipOverride = null)
     {
         var httpContext = _httpContextAccessor.HttpContext;
         if (httpContext == null)
         {
-            return new RequestContext(null, ipOverride, null, null, null, null, null, null, null, null);
+            return new RequestContext(null, ipOverride, null, null, null, null, null, null, null, null, null);
         }
 
         var userId = httpContext.User.GetUserKeyValue();
+        var email = httpContext.User.FindFirst(ClaimTypes.Email)?.Value ?? httpContext.User.FindFirst("email")?.Value;
 
         var ip = ipOverride ?? httpContext.Connection.RemoteIpAddress?.ToString();
         var path = SecretRules.Mask(httpContext.Request?.Path.Value);
@@ -202,15 +214,16 @@ public sealed class ActivityLogService : IActivityLogService
         // Behind Cloudflare the country is already on the request; no lookup is made for a log line.
         var country = httpContext.Request?.Headers["CF-IPCountry"].ToString();
 
-        return new RequestContext(userId, ip, path, method, userAgent, traceId, requestId, host, query, country);
+        return new RequestContext(userId, ip, path, method, userAgent, traceId, requestId, host, query, country, email);
     }
 
     private void LogSuspicious(
         string action,
         RequestContext context,
-        SecurityEventDetails details)
+        SecurityEventDetails details,
+        bool suspicious = true)
     {
-        using (LogContext.PushProperty("EventType", "Security.Suspicious"))
+        using (LogContext.PushProperty("EventType", suspicious ? "Security.Suspicious" : "Security.Activity"))
         using (LogContext.PushProperty("Action", action))
         {
             var payload = new
@@ -220,8 +233,9 @@ public sealed class ActivityLogService : IActivityLogService
                 Email = MaskEmail(details.Email),
                 EmailHash = ShortHash(details.Email),
                 Ip = MaskIp(context.Ip),
-                OldIp = MaskIp(details.OldIp),
-                NewIp = MaskIp(details.NewIp),
+                KnownNetworks = details.KnownNetworks,
+                Device = details.Device,
+                NewDevice = details.NewDevice,
                 UserAgentHash = ShortHash(context.UserAgent),
                 Path = context.Path,
                 Method = context.Method,
@@ -233,7 +247,14 @@ public sealed class ActivityLogService : IActivityLogService
                 Reason = details.Reason
             };
 
-            _logger.LogWarning("Security event: {Action}. {@Payload}", action, payload);
+            if (suspicious)
+            {
+                LogSuspiciousEvent(_logger, action, payload);
+            }
+            else
+            {
+                LogSecurityActivity(_logger, action, payload);
+            }
         }
     }
 
@@ -280,94 +301,6 @@ public sealed class ActivityLogService : IActivityLogService
         return email.Trim().ToLowerInvariant();
     }
 
-    private static string? MaskEmail(string? email)
-    {
-        if (string.IsNullOrWhiteSpace(email) || !email.Contains("@", StringComparison.Ordinal))
-        {
-            return null;
-        }
-
-        var parts = email.Split('@', 2, StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length != 2)
-        {
-            return null;
-        }
-
-        var local = parts[0];
-        var domain = parts[1];
-        if (local.Length <= 2)
-        {
-            return $"{new string('*', local.Length)}@{domain}";
-        }
-
-        var maskedLocal = $"{local[0]}{new string('*', local.Length - 2)}{local[^1]}";
-        return $"{maskedLocal}@{domain}";
-    }
-
-    private static string? MaskIp(string? ip)
-    {
-        if (string.IsNullOrWhiteSpace(ip))
-        {
-            return null;
-        }
-
-        if (ip.Contains(".", StringComparison.Ordinal))
-        {
-            var segments = ip.Split('.');
-            if (segments.Length == 4)
-            {
-                return $"{segments[0]}.{segments[1]}.x.x";
-            }
-            return "x.x.x.x";
-        }
-
-        if (ip.Contains(":", StringComparison.Ordinal))
-        {
-            var segments = ip.Split(':', StringSplitOptions.RemoveEmptyEntries);
-            if (segments.Length >= 3)
-            {
-                return $"{segments[0]}:{segments[1]}:{segments[2]}:x:x:x:x";
-            }
-            return "x:x:x:x";
-        }
-
-        return "x.x.x.x";
-    }
-
-    private const int MaxUserAgentLength = 160;
-    private const int MaxQueryLength = 200;
-
-    private static string? Shorten(string? value, int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return null;
-        }
-
-        return value.Length <= maxLength ? value : string.Concat(value.AsSpan(0, maxLength), "…");
-    }
-
-    /// <summary>Cloudflare's two-letter code; «XX» (unknown) and «T1» (Tor) say nothing of a country.</summary>
-    private static string? UsableCountry(string? code) =>
-        string.IsNullOrWhiteSpace(code) || code.Length != 2 || code is "XX" or "T1" ? null : code.ToUpperInvariant();
-
-    private static string? ShortHash(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return null;
-        }
-
-        var bytes = Encoding.UTF8.GetBytes(value);
-        var hash = SHA256.HashData(bytes);
-        var builder = new StringBuilder(12);
-        for (var i = 0; i < 6; i++)
-        {
-            builder.Append(hash[i].ToString("x2"));
-        }
-        return builder.ToString();
-    }
-
     private sealed class CounterState
     {
         public int Count { get; set; }
@@ -380,8 +313,9 @@ public sealed class ActivityLogService : IActivityLogService
         string? Reason = null,
         string? PolicyName = null,
         string? CountryCode = null,
-        string? OldIp = null,
-        string? NewIp = null);
+        string? KnownNetworks = null,
+        string? Device = null,
+        bool? NewDevice = null);
 
     private sealed record RequestContext(
         string? UserId,
@@ -393,5 +327,15 @@ public sealed class ActivityLogService : IActivityLogService
         string? RequestId,
         string? Host,
         string? Query,
-        string? Country);
+        string? Country,
+        string? Email);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Security event: {Action}. {@Payload}")]
+    private static partial void LogSuspiciousEvent(ILogger logger, string action, object payload);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Security event: {Action}. {@Payload}")]
+    private static partial void LogSecurityActivity(ILogger logger, string action, object payload);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Audit action: {Action}. {@Payload}")]
+    private static partial void LogAuditAction(ILogger logger, string action, object? payload);
 }

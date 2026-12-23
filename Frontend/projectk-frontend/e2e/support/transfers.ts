@@ -122,7 +122,7 @@ export async function personIn(
     multipart.append(`plastLevelHistories[${i}].dateAchieved`, `${2015 + i}-05-01`);
   });
 
-  const url = options.groupKey ? `${e2eApiUrl}/member` : `${e2eApiUrl}/member/kurins/${kurin.kurinKey}/members`;
+  const url = options.groupKey ? `${e2eApiUrl}/member` : `${e2eApiUrl}/kurin/${kurin.kurinKey}/members`;
   const response = await request.post(url, {
     headers: { Authorization: `Bearer ${await tokenOf(request, kurin.zvyazkovyi)}` },
     multipart

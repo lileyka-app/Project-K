@@ -24,4 +24,6 @@ export interface UpsertMemberDto {
     cardExtras?: Record<string, string>;
     removeProfilePhoto?: boolean;
     plastLevelHistories?: PlastLevelHistoryDto[];
+    /** Пластунка, а не пластун; старі клієнти його не шлють, і тоді його кажуть ступені. */
+    isPlastunka?: boolean;
 }

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Component, ElementRef, OnChanges, SimpleChanges, ChangeDetectionStrategy, viewChildren, model, input, output } from '@angular/core';
+import { Component, ElementRef, OnChanges, SimpleChanges, ChangeDetectionStrategy, viewChildren, model, input, output, signal } from '@angular/core';
 import { DialogModule } from '@openng/optimus-ui/dialog';
 import { TitleCasePipe } from '@angular/common';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
@@ -43,7 +43,7 @@ export interface ManagePanelConfig {
   selector: 'app-manage-panel',
   imports: [DialogModule, InputTextModule, TextareaModule, SelectModule, ButtonModule, FormsModule, ReactiveFormsModule, TitleCasePipe],
   templateUrl: './manage-panel.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './manage-panel.css'
 })
 export class ManagePanelComponent implements OnChanges {
@@ -60,8 +60,8 @@ export class ManagePanelComponent implements OnChanges {
 
   readonly autoFields = viewChildren<ElementRef>('autoField');
 
-  form: FormGroup = new FormGroup({});
-  ready = false;
+  readonly form = signal<FormGroup>(new FormGroup({}));
+  readonly ready = signal(false);
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['config']) {
@@ -108,8 +108,8 @@ export class ManagePanelComponent implements OnChanges {
   }
 
   private resetControlsState(): void {
-    if (!this.form) return;
-    Object.values(this.form.controls).forEach(c => {
+    if (!this.form()) return;
+    Object.values(this.form().controls).forEach(c => {
       c.markAsPristine();
       c.markAsUntouched();
       c.updateValueAndValidity({ onlySelf: true, emitEvent: false });
@@ -119,7 +119,7 @@ export class ManagePanelComponent implements OnChanges {
   private buildForm(): void {
     const config = this.config();
     if (!config) return;
-    this.ready = false;
+    this.ready.set(false);
     const base = this.entity() ?? config.createFactory?.() ?? {};
     const group: Record<string, FormControl> = {};
 
@@ -130,29 +130,29 @@ export class ManagePanelComponent implements OnChanges {
       );
     });
 
-    this.form = new FormGroup(group);
+    this.form.set(new FormGroup(group));
     this.applyStatePerAction();
-    this.ready = true;
+    this.ready.set(true);
   }
 
   private patchEntity(): void {
     const config = this.config();
-    if (!config || !this.form) return;
+    if (!config || !this.form()) return;
     const src = this.entity() ?? config.createFactory?.() ?? {};
     config.fields.forEach(f => {
-      if (this.form.get(f.name)) {
-        this.form.get(f.name)!.setValue(src[f.name] ?? null, { emitEvent: false });
+      if (this.form().get(f.name)) {
+        this.form().get(f.name)!.setValue(src[f.name] ?? null, { emitEvent: false });
       }
     });
   }
 
   private applyStatePerAction(): void {
     const config = this.config();
-    if (!config || !this.form) return;
+    if (!config || !this.form()) return;
     const action = this.parameter() as ManageAction;
 
     config.fields.forEach(f => {
-      const ctrl = this.form.get(f.name);
+      const ctrl = this.form().get(f.name);
       if (!ctrl) return;
 
       const hidden = !!f.hiddenOn && f.hiddenOn.includes(action);
@@ -174,8 +174,8 @@ export class ManagePanelComponent implements OnChanges {
   hide(): void {
     this.visible.set(false);
 
-    if (this.form) {
-      this.form.reset();
+    if (this.form()) {
+      this.form().reset();
       this.resetControlsState();
     }
   }
@@ -187,7 +187,7 @@ export class ManagePanelComponent implements OnChanges {
 
     let raw = {
       ...(this.entity() ?? this.config().createFactory?.()),
-      ...this.form.getRawValue()
+      ...this.form().getRawValue()
     };
 
     const config = this.config();

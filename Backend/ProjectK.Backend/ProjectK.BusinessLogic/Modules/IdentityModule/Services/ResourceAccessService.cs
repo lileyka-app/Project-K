@@ -56,8 +56,8 @@ internal interface IResourceAccessService
         ResourceAction action,
         Guid memberKey,
         bool ownerMayChange = false,
-        CancellationToken cancellationToken = default,
-        KurinCapability? capability = null);
+        KurinCapability? capability = null,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Every capability the caller may exercise on the resource, worked out from one read of its
@@ -193,8 +193,8 @@ internal sealed class ResourceAccessService : IResourceAccessService
         ResourceAction action,
         Guid memberKey,
         bool ownerMayChange = false,
-        CancellationToken cancellationToken = default,
-        KurinCapability? capability = null)
+        KurinCapability? capability = null,
+        CancellationToken cancellationToken = default)
     {
         if (Precheck() is { } early)
         {

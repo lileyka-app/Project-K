@@ -67,7 +67,7 @@ public class UpsertGroupHandlerTests
         // Assert
         result.Type.Should().Be(ResultType.Created);
         result.Data.Should().NotBeNull();
-        result.Data!.Name.Should().Be(name);
+        result.Data.Name.Should().Be(name);
         result.Data.Description.Should().Be("First patrol group");
         _cacheMock.Verify(c => c.Invalidate(BackendCacheRules.GroupReads), Times.Once);
         result.Data.KurinKey.Should().Be(kurin.KurinKey);
@@ -150,7 +150,7 @@ public class UpsertGroupHandlerTests
         // Assert
         result.Type.Should().Be(ResultType.Success);
         result.Data.Should().NotBeNull();
-        result.Data!.GroupKey.Should().Be(groupKey);
+        result.Data.GroupKey.Should().Be(groupKey);
         result.Data.Name.Should().Be(newName);
         result.Data.Description.Should().Be("Updated group description");
         existing.Name.Should().Be(newName);

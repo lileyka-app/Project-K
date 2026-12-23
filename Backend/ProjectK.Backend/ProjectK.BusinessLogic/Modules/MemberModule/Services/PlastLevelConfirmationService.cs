@@ -71,23 +71,23 @@ internal sealed class PlastLevelConfirmationService(
         var member = await unitOfWork.Members.GetByKeyAsync(memberKey, cancellationToken);
         if (member is null)
         {
-            return (null, null, ServiceResult<T>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member."));
+            return (null, null, ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member."));
         }
 
         var level = member.PlastLevelHistory.FirstOrDefault(entry => entry.PlastLevelHistoryKey == levelKey);
         if (level is null)
         {
-            return (member, null, ServiceResult<T>.Failure(ResultType.NotFound, MemberErrors.LevelNotFound, "The level is not on this member's card."));
+            return (member, null, ServiceResult.NotFound(MemberErrors.LevelNotFound, "The level is not on this member's card."));
         }
 
         if (!level.AwaitsConfirmation)
         {
-            return (member, level, ServiceResult<T>.Failure(ResultType.Conflict, MemberErrors.LevelNotAwaitingConfirmation, "The level already counts."));
+            return (member, level, ServiceResult.Conflict(MemberErrors.LevelNotAwaitingConfirmation, "The level already counts."));
         }
 
         if (!await MayAnswerAsync(member, cancellationToken))
         {
-            return (member, level, ServiceResult<T>.Failure(
+            return (member, level, new ServiceResult.Failure(
                 ResultType.Forbidden,
                 MemberErrors.LevelConfirmationNotAllowed,
                 "A waiting level is answered by the Zvyazkovyi of a kurin the member stands in now, never by the member."));

@@ -74,7 +74,7 @@ public class KurinRepository(AppDbContext context) : BaseEntityRepository<Kurin>
         return await Context.Kurins.FirstOrDefaultAsync(k => k.KurinKey == entityKey, cancellationToken);
     }
 
-    public async Task<Kurin?> GetByNumberAsync(string kraiCode, int number, CancellationToken token = default, Ulad branch = Ulad.UPYu)
+    public async Task<Kurin?> GetByNumberAsync(string kraiCode, int number, Ulad branch = Ulad.UPYu, CancellationToken token = default)
     {
         return await Context.Kurins.FirstOrDefaultAsync(
             k => k.KraiCode == kraiCode && k.Branches.Any(b => b.Branch == branch && b.Number == number),

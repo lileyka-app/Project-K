@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, WritableSignal, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { MessageService } from '@openng/optimus-ui/api';
 import { failureDetail } from '../../../../shared/functions/failure-detail.function';
@@ -110,7 +110,7 @@ export class DashboardComponent implements OnInit {
     (this.member()?.leadershipHistories ?? [])
       .filter(history => !history.endDate)
       .map(history => {
-        const role = leadershipRoleDisplayName(history.role);
+        const role = leadershipRoleDisplayName(history.role, undefined, !!this.member()?.isPlastunka);
         return history.groupName ? `${role} · ${history.groupName}` : role;
       })
   );
@@ -127,20 +127,39 @@ export class DashboardComponent implements OnInit {
       next: member => { this.member.set(member); this.memberLoading.set(false); },
       error: () => this.memberLoading.set(false)
     });
-    this.me.getGroups().subscribe({
-      next: groups => this.groups.set(groups),
-      error: () => this.groups.set([])
-    });
     this.auth.getKurinScopeOptions().subscribe({
       next: kurins => { this.kurins.set(kurins); this.kurinsLoading.set(false); },
       error: () => this.kurinsLoading.set(false)
     });
-    this.loadEvents();
-    this.loadTasks();
-    this.loadGrowth();
-    this.loadDues();
-    this.loadScores();
-    this.loadDuties();
+    this.loadDashboard();
+  }
+
+  /** The person's own parts in one request; a server or a demo recording without it is read part by part. */
+  private loadDashboard(): void {
+    this.me.getDashboard().subscribe({
+      next: dashboard => {
+        this.groups.set(dashboard.groups ?? []);
+        settle(dashboard.events, this.events, this.eventsLoading, this.eventsFailed);
+        settle(dashboard.tasks, this.tasks, this.tasksLoading, this.tasksFailed);
+        settle(dashboard.growth, this.growth, this.growthLoading, this.growthFailed);
+        settle(dashboard.dues, this.dues, this.duesLoading, this.duesFailed);
+        settle(dashboard.score, this.scores, this.scoresLoading, this.scoresFailed);
+        settle(dashboard.duties?.items ?? null, this.duties, this.dutiesLoading, this.dutiesFailed);
+        this.dutiesHidden.set(dashboard.duties?.hiddenCount ?? 0);
+      },
+      error: () => {
+        this.me.getGroups().subscribe({
+          next: groups => this.groups.set(groups),
+          error: () => this.groups.set([])
+        });
+        this.loadEvents();
+        this.loadTasks();
+        this.loadGrowth();
+        this.loadDues();
+        this.loadScores();
+        this.loadDuties();
+      }
+    });
   }
 
   private loadDuties(): void {
@@ -323,4 +342,13 @@ export class DashboardComponent implements OnInit {
       }
     });
   }
+}
+
+/** One part of the dashboard read: its value, or its tile marked failed. */
+function settle<T>(part: T | null | undefined, value: WritableSignal<T>, loading: WritableSignal<boolean>, failed: WritableSignal<boolean>): void {
+  if (part !== null && part !== undefined) {
+    value.set(part);
+  }
+  loading.set(false);
+  failed.set(part === null || part === undefined);
 }

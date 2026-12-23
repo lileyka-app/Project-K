@@ -1,5 +1,5 @@
 import { WaitlistAttentionService } from '../../../adminModule/services/waitlist-attention/waitlist-attention.service';
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { TableModule } from '@openng/optimus-ui/table';
 import { SplitButtonModule } from '@openng/optimus-ui/splitbutton';
 
@@ -31,7 +31,7 @@ type KurinCreateForm = KurinDto & {
   selector: 'app-admin-panel',
   imports: [TableModule, TagModule, SplitButtonModule, ManagePanelComponent, ButtonModule, EmptyStateComponent, RouterModule, PageTabsComponent],
   templateUrl: './admin-panel.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './admin-panel.css'
 })
 export class AdminPanelComponent implements OnInit {
@@ -50,19 +50,19 @@ export class AdminPanelComponent implements OnInit {
     { label: 'УПС', link: '/panel', queryParams: { ulad: 'ups' }, testId: 'admin-ulad-ups' }
   ];
   private static readonly uladsByParam: Readonly<Record<string, KurinBranch>> = { usp: KurinBranch.USP, ups: KurinBranch.UPS };
-  ulad: KurinBranch = KurinBranch.UPYu;
+  readonly ulad = signal<KurinBranch>(KurinBranch.UPYu);
   /** Every kurin in the system; `data` is the улад on screen. */
-  kurins: KurinDto[] = [];
+  readonly kurins = signal<KurinDto[]>([]);
 
-  selectedItem: KurinDto | null = null;
-  managePanelVisible = false;
-  managePanelParameter: 'create' | 'update' | 'delete' | 'undef' = 'undef';
-  data: KurinDto[] = [];
-  krais: KraiDto[] = [];
+  readonly selectedItem = signal<KurinDto | null>(null);
+  readonly managePanelVisible = signal(false);
+  readonly managePanelParameter = signal<'create' | 'update' | 'delete' | 'undef'>('undef');
+  readonly data = signal<KurinDto[]>([]);
+  readonly krais = signal<KraiDto[]>([]);
 
-  actions: MenuItem[] = [];
+  readonly actions = signal<MenuItem[]>([]);
 
-  managePanelConfig: ManagePanelConfig = {
+  readonly managePanelConfig = signal<ManagePanelConfig>({
     entityType: 'kurin',
     title: 'Курінь',
     fields: [
@@ -95,7 +95,7 @@ export class AdminPanelComponent implements OnInit {
     ],
     displayName: (entity: KurinDto) => kurinGroupTitle(entity),
     createFactory: () => ({ kurinKey: '', number: null, kraiCode: null, founderEmail: null, founderFirstName: null, founderLastName: null }),
-  }
+  });
 
   private static kraiField(krais: KraiDto[]): ManagePanelField {
     return {
@@ -109,7 +109,7 @@ export class AdminPanelComponent implements OnInit {
   }
 
   prepareItemActions(item: KurinDto): void {
-    this.actions = [
+    this.actions.set([
       {
         label: 'Редагувати',
         icon: 'pi pi-pencil',
@@ -120,32 +120,32 @@ export class AdminPanelComponent implements OnInit {
         icon: 'pi pi-trash',
         command: () => { this.onActionClick(item, 'delete') }
       }
-    ];
+    ]);
   }
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe(params => {
-      this.ulad = AdminPanelComponent.uladsByParam[params.get('ulad') ?? ''] ?? KurinBranch.UPYu;
-      this.data = this.shownInUlad(this.kurins);
+      this.ulad.set(AdminPanelComponent.uladsByParam[params.get('ulad') ?? ''] ?? KurinBranch.UPYu);
+      this.data.set(this.shownInUlad(this.kurins()));
     });
     this.refreshData();
     this.kurinService.getKrais().subscribe((krais: KraiDto[]) => {
-      this.krais = krais ?? [];
-      this.data = this.shownInUlad(this.kurins);
+      this.krais.set(krais ?? []);
+      this.data.set(this.shownInUlad(this.kurins()));
       // A new config object, so the panel rebuilds its form with the choices in it.
-      this.managePanelConfig = {
-        ...this.managePanelConfig,
-        fields: this.managePanelConfig.fields.map(field =>
-          field.name === 'kraiCode' ? AdminPanelComponent.kraiField(this.krais) : field)
-      };
+      this.managePanelConfig.set({
+        ...this.managePanelConfig(),
+        fields: this.managePanelConfig().fields.map(field =>
+          field.name === 'kraiCode' ? AdminPanelComponent.kraiField(this.krais()) : field)
+      });
     });
     this.waitlistAttention.refresh();
   }
 
   onActionClick(item: KurinDto | null, param: ManageAction | 'undef'): void {
-    this.selectedItem = item;
-    this.managePanelVisible = true;
-    this.managePanelParameter = param;
+    this.selectedItem.set(item);
+    this.managePanelVisible.set(true);
+    this.managePanelParameter.set(param);
   }
 
   onManageAction(e: { action: ManageAction; entity: KurinCreateForm; entityType: string }): void {
@@ -161,7 +161,7 @@ export class AdminPanelComponent implements OnInit {
         break;
       case 'update': {
         // The край moves through its own admin-only call, after the rest of the record is saved.
-        const previousKrai = this.selectedItem?.kraiCode;
+        const previousKrai = this.selectedItem()?.kraiCode;
         const nextKrai = e.entity.kraiCode;
         this.kurinService.updateKurin(e.entity).pipe(
           switchMap(() => nextKrai && nextKrai !== previousKrai
@@ -242,8 +242,8 @@ export class AdminPanelComponent implements OnInit {
 
   refreshData(): void {
     this.kurinService.getKurins().subscribe((data: KurinDto[]) => {
-      this.kurins = data ?? [];
-      this.data = this.shownInUlad(this.kurins);
+      this.kurins.set(data ?? []);
+      this.data.set(this.shownInUlad(this.kurins()));
     });
   }
 
@@ -254,7 +254,7 @@ export class AdminPanelComponent implements OnInit {
   private shownInUlad(kurins: KurinDto[]): KurinDto[] {
     const rank = (code?: string) => code === 'ua' ? '' : this.kraiName(code);
     return kurins
-      .filter(kurin => this.ulad === KurinBranch.UPYu ? !this.isSenior(kurin) : this.numberingHere(kurin).length > 0)
+      .filter(kurin => this.ulad() === KurinBranch.UPYu ? !this.isSenior(kurin) : this.numberingHere(kurin).length > 0)
       .sort((a, b) =>
         rank(a.kraiCode).localeCompare(rank(b.kraiCode), 'uk')
         || compareKurinsByBranch(a, b)
@@ -264,19 +264,19 @@ export class AdminPanelComponent implements OnInit {
   /** The kurin's number in the senior улад on screen; nothing when it is not in it. */
   private numberingHere(kurin: KurinDto): KurinNumbering[] {
     const all = kurin.branches?.length ? kurin.branches : [{ branch: kurin.branch ?? KurinBranch.UPYu, number: kurin.number ?? null }];
-    return all.filter(numbering => numbering.branch === this.ulad);
+    return all.filter(numbering => numbering.branch === this.ulad());
   }
 
   get uladLabel(): string {
-    return KURIN_BRANCH_LABELS[this.ulad];
+    return KURIN_BRANCH_LABELS[this.ulad()];
   }
 
   get isSeniorUlad(): boolean {
-    return isSeniorBranch(this.ulad);
+    return isSeniorBranch(this.ulad());
   }
 
   kraiName(code?: string): string {
-    return this.krais.find(krai => krai.code === code)?.name ?? code ?? '';
+    return this.krais().find(krai => krai.code === code)?.name ?? code ?? '';
   }
 
   isSenior(kurin: KurinDto): boolean {
@@ -295,7 +295,7 @@ export class AdminPanelComponent implements OnInit {
   }
 
   kurinCountInKrai(code?: string): number {
-    return this.data.filter(kurin => kurin.kraiCode === code).length;
+    return this.data().filter(kurin => kurin.kraiCode === code).length;
   }
 
   onOpenClick(kurinKey: string): void {

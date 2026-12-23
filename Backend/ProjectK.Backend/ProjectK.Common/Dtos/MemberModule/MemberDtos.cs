@@ -68,7 +68,8 @@ public sealed record MemberDossierProfileDto(
     string? ProfilePhotoUrl,
     PlastLevel? LatestPlastLevel,
     MemberProfileVerificationStatus VerificationStatus,
-    DateTime? VerifiedAtUtc);
+    DateTime? VerifiedAtUtc,
+    bool IsPlastunka = false);
 
 /// <summary>
 /// A person as a card or a roster shows them. The members every read fills are <c>required</c>;
@@ -152,6 +153,9 @@ public sealed record MemberDto : IParentContactsModel, IMemberPersonalDataModel,
     public IDictionary<string, string> CardExtras { get; set; } = new Dictionary<string, string>();
     public required PlastLevel? LatestPlastLevel { get; set; }
 
+    /// <summary>A пластунка rather than a пластун: her ступінь, roles and standing read in the feminine form.</summary>
+    public bool IsPlastunka { get; set; }
+
     /// <summary>
     /// The person's улад in the kurin this read was about: their confirmed ступені, else that kurin's
     /// гілка (<c>UladRules</c>). What the card renders youth or senior by. Filled only by the read of one person.
@@ -175,14 +179,17 @@ public class MemberLookupDto
 {
     public Guid MemberKey { get; set; }
     public Guid? UserKey { get; set; }
-    public string FirstName { get; set; }
+    public string FirstName { get; set; } = string.Empty;
     public string? MiddleName { get; set; }
-    public string LastName { get; set; }
+    public string LastName { get; set; } = string.Empty;
     public string? UserRole { get; set; }
     public MemberProfileVerificationStatus ProfileVerificationStatus { get; set; }
     public DateTime? ProfileVerifiedAtUtc { get; set; }
     public Guid? ProfileVerifiedByUserKey { get; set; }
     public string? ProfileVerificationNote { get; set; }
+
+    /// <summary>A пластунка rather than a пластун: her role reads in the feminine form.</summary>
+    public bool IsPlastunka { get; set; }
 
     /// <summary>A signed link to the person's photo, or null when they have none.</summary>
     public string? ProfilePhotoUrl { get; set; }
@@ -214,6 +221,7 @@ public class OfficeDto
     public DateOnly? EndDate { get; set; }
 }
 
+/// <summary>What the viewer may do with this person's probes.</summary>
 /// <param name="Sign">Sign points, complete and verify.</param>
 /// <param name="Unsign">Remove a signature, take a проба back from verified.</param>
 public sealed record ProbeAbilitiesDto(bool Sign, bool Unsign);

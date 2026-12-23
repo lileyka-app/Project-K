@@ -21,7 +21,7 @@ public sealed record ReportProblemCommand(
     string? UserAgent,
     IReadOnlyCollection<string>? ScreenshotUrls) : IRequest<ServiceResult<ProblemReportReceiptDto>>;
 
-internal sealed class ReportProblemCommandHandler(
+internal sealed partial class ReportProblemCommandHandler(
     IProblemReportService reporter,
     ICurrentUserContext currentUser,
     IActivityLogService activityLogger,
@@ -89,7 +89,7 @@ internal sealed class ReportProblemCommandHandler(
         {
             // The text is not lost: it is in the log with the exception, and the person is told to
             // try again rather than shown a stack trace.
-            logger.LogError(ex, "Problem report from {UserKey} could not be delivered. Title: {Title}", reporterKey, report.Title);
+            LogProblemReportFromCouldNotBe(logger, ex, reporterKey, report.Title);
             return ServiceResult.InternalServerError(NotificationsErrors.ReportNotDelivered, "The report could not be delivered. Try again in a minute.");
         }
 
@@ -123,4 +123,7 @@ internal sealed class ReportProblemCommandHandler(
         && Uri.TryCreate(url, UriKind.Absolute, out var uri)
         && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
         && uri.AbsolutePath.Contains($"/{BlobRules.FeedbackScreenshots}/", StringComparison.Ordinal);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Problem report from {UserKey} could not be delivered. Title: {Title}")]
+    private static partial void LogProblemReportFromCouldNotBe(ILogger logger, Exception exception, Guid userKey, string title);
 }

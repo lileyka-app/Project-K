@@ -47,6 +47,7 @@ internal static class RegistryMapping
             Address = row.Address,
             School = row.School,
             LatestPlastLevel = LatestLevel(row.PlastLevels, row.StoredPlastLevel),
+            IsPlastunka = row.IsPlastunka,
             // Without the catalogue id the card carries: the list has never sent it.
             PlastLevelHistories = row.PlastLevels
                 .Select(history => new PlastLevelHistoryDto

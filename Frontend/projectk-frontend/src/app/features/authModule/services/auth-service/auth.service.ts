@@ -1,4 +1,5 @@
 import { inject, Injectable } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { BehaviorSubject, catchError, finalize, map, Observable, of, shareReplay, switchMap, tap, throwError } from "rxjs";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "../../../../../environments/environment";
@@ -58,6 +59,9 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly cache = inject(ClientCacheService);
   private refreshTokenRequest$: Observable<string> | null = null;
+  // Read through a signal so an OnPush template that checks a permission redraws when the access
+  // snapshot is refreshed in the middle of a page.
+  private readonly authStateValue = toSignal(this.authState$, { requireSync: true });
 
   constructor() {
     const savedState = localStorage.getItem('authState');
@@ -71,7 +75,7 @@ export class AuthService {
   }
 
   getAuthStateValue() {
-    return this.authState$.value;
+    return this.authStateValue();
   } 
 
   /**
@@ -390,6 +394,8 @@ export class AuthService {
     return {
       userKey: response.userKey,
       memberKey: response.memberKey,
+      // Kept only when set, so a пластун's state reads as it always did.
+      ...(response.isPlastunka ? { isPlastunka: true } : {}),
       email: response.email,
       isAdmin: response.isAdmin,
       permissions: response.permissions ?? [],
@@ -440,6 +446,7 @@ export class AuthService {
     return {
       userKey: state.userKey,
       memberKey: state.memberKey,
+      ...(state.isPlastunka ? { isPlastunka: true } : {}),
       email: state.email,
       isAdmin: state.isAdmin,
       permissions: state.permissions ?? [],

@@ -21,7 +21,7 @@ public class MemoryBackendCacheTests
                 async _ =>
                 {
                     Interlocked.Increment(ref factoryCalls);
-                    await Task.Delay(25);
+                    await Task.Delay(25, _);
                     return "cached-value";
                 },
                 CancellationToken.None))

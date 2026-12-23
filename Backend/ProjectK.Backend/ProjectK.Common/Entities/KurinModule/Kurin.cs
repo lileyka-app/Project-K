@@ -53,7 +53,7 @@ public class Kurin : Entity
     public ICollection<UladNumber> Branches { get; private set; } = new List<UladNumber>();
 
     /// <summary>The kurin's гілки and numbers, in the order they are shown.</summary>
-    public IReadOnlyList<KurinNumberingDto> Numbering
+    public IReadOnlyList<KurinNumberingDto> Numbering()
         => [.. KurinUladRules.Ordered(Branches, row => row.Branch).Select(row => new KurinNumberingDto(row.Branch, row.Number))];
 
     /// <summary>
@@ -93,7 +93,7 @@ public class Kurin : Entity
 
     /// <summary>Gives the main гілка a new number; the other гілки keep theirs.</summary>
     public void SetNumber(int? number)
-        => SetUlads([.. Numbering.Select(n => n.Branch == Branch ? n with { Number = number } : n)]);
+        => SetUlads([.. Numbering().Select(n => n.Branch == Branch ? n with { Number = number } : n)]);
 
     private string _kraiCode = Krai.Ukraine;
 

@@ -104,7 +104,6 @@ public class SubmitBadgeProgressHandlerTests
     public async Task Handle_NewSubmission_ShouldNotifyActiveGroupMentors()
     {
         var actorUserKey = Guid.NewGuid();
-        var mentorUserKey = Guid.NewGuid();
         var memberKey = Guid.NewGuid();
         var groupKey = Guid.NewGuid();
         var kurinKey = Guid.NewGuid();

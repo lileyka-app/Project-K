@@ -87,12 +87,9 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
     public async Task Upsert_ShouldAnnounceThatAnAwardWasSubmitted()
     {
         var actorUserKey = Guid.NewGuid();
-        var managerUserKey = Guid.NewGuid();
-        var mentorUserKey = Guid.NewGuid();
         var memberKey = Guid.NewGuid();
         var kurinKey = Guid.NewGuid();
         _currentUserContextMock.SetupGet(x => x.KurinKey).Returns(kurinKey);
-        var groupKey = Guid.NewGuid();
 
         _currentUserContextMock.SetupGet(x => x.UserId).Returns(actorUserKey);
         _memberRepositoryMock
@@ -120,7 +117,7 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
         created.Should().NotBeNull();
         _eventsMock.Verify(x => x.PublishAsync(
             It.Is<MemberAwardSubmitted>(raised =>
-                raised.MemberAwardKey == created!.MemberAwardKey
+                raised.MemberAwardKey == created.MemberAwardKey
                 && raised.MemberKey == memberKey
                 && raised.ActorUserKey == actorUserKey),
             It.IsAny<CancellationToken>()),
@@ -137,7 +134,7 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
         _memberRepositoryMock
             .Setup(x => x.GetByKeyAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Member { MemberKey = memberKey });
-        _access.Setup(x => x.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Create, memberKey, false, It.IsAny<CancellationToken>()))
+        _access.Setup(x => x.CheckSeniorYouthRecordAsync(ResourceType.MemberAward, ResourceAction.Create, memberKey, false, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ResourceAccessDecisionModel.Deny("A senior does not enter their own youth record."));
 
         var result = await _upsertHandler.Handle(new UpsertMemberAwardCommand
@@ -181,7 +178,7 @@ _currentUserContextMock.Object, _memberDirectory.Object, _access.Object, _journa
 
         result.Type.Should().Be(ResultType.Success);
         created.Should().NotBeNull();
-        created!.MemberKey.Should().Be(memberKey);
+        created.MemberKey.Should().Be(memberKey);
         created.KurinKey.Should().Be(kurinKey);
         created.Level.Should().Be(MemberAwardLevel.First);
         created.DateAcquired.Should().Be(dateAcquired);

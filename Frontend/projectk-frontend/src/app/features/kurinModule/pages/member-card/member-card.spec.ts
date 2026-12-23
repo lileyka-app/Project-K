@@ -240,7 +240,7 @@ describe('MemberCardComponent', () => {
     memberServiceSpy.getByKey.mockReturnValue(of(member));
     createComponent();
     fixture.detectChanges();
-    expect(component.memberKey).toBe(memberKey);
+    expect(component.memberKey()).toBe(memberKey);
     expect(memberServiceSpy.getByKey).toHaveBeenCalledWith(memberKey);
     expect(memberProgressServiceSpy.getBadgeProgresses).toHaveBeenCalledWith(memberKey);
   });
@@ -274,9 +274,9 @@ describe('MemberCardComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    expect(component.probeRows.map(row => row.probeId)).toEqual(['probe-1', 'probe-2', 'probe-3']);
-    expect(component.probeRows[0].isCompleted).toBe(true);
-    expect(component.probeRows[2].isDisabled).toBe(true);
+    expect(component.probeRows().map(row => row.probeId)).toEqual(['probe-1', 'probe-2', 'probe-3']);
+    expect(component.probeRows()[0].isCompleted).toBe(true);
+    expect(component.probeRows()[2].isDisabled).toBe(true);
     expect(component.completedProbesCount).toBe(1);
   });
 
@@ -322,7 +322,7 @@ describe('MemberCardComponent', () => {
     memberServiceSpy.getByKey.mockReturnValue(of(member));
     createComponent();
     fixture.detectChanges();
-    expect(component.member).toEqual(member);
+    expect(component.member()).toEqual(member);
   });
 
   it('should list the parents with something filled in, and none when the край hides them', () => {
@@ -335,7 +335,7 @@ describe('MemberCardComponent', () => {
     expect(component.parentLines.map(line => [line.label, line.name, line.phoneLink]))
       .toEqual([['Мама', 'Олена Петренко', 'tel:+380501234567']]);
 
-    component.cardFields = { fields: { parents: 'hidden' }, extra: [] } as CardFieldsDto;
+    component.cardFields.set({ fields: { parents: 'hidden' }, extra: [] } as CardFieldsDto);
     expect(component.parentLines).toEqual([]);
   });
 
@@ -429,7 +429,7 @@ describe('MemberCardComponent', () => {
     createComponent();
     fixture.detectChanges();
     memberServiceSpy.getByKey.mockReturnValue(throwError(() => new Error('Network')));
-    component.member = { ...member };
+    component.member.set({ ...member });
     component.refreshData();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/group', member.groupKey], { replaceUrl: true });
   });
@@ -472,7 +472,7 @@ describe('MemberCardComponent', () => {
     createComponent();
     fixture.detectChanges();
     memberServiceSpy.getByKey.mockReturnValue(throwError(() => new Error('Network')));
-    component.member = { ...member, groupKey: '00000000-0000-0000-0000-000000000000' };
+    component.member.set({ ...member, groupKey: '00000000-0000-0000-0000-000000000000' });
     component.refreshData();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/panel'], { replaceUrl: true });
   });
@@ -485,7 +485,7 @@ describe('MemberCardComponent', () => {
 
     paramMapSubject.next(convertToParamMap({ memberKey: 'newKey' }));
 
-    expect(component.memberKey).toBe('newKey');
+    expect(component.memberKey()).toBe('newKey');
     expect(memberServiceSpy.getByKey).toHaveBeenCalledWith('newKey');
   });
 
@@ -557,7 +557,7 @@ describe('MemberCardComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    expect(component.skillsSummary.orderedPreview.map(skill => skill.badgeId)).toEqual(['badge-1', 'badge-2']);
+    expect(component.skillsSummary().orderedPreview.map(skill => skill.badgeId)).toEqual(['badge-1', 'badge-2']);
     expect(component.pendingSkillsCount).toBe(1);
   });
 
@@ -568,7 +568,7 @@ describe('MemberCardComponent', () => {
 
     component.openAllSkillsDialog();
 
-    expect(component.isAllSkillsDialogVisible).toBe(true);
+    expect(component.isAllSkillsDialogVisible()).toBe(true);
   });
 
   it('openAddSkillDialog should open dialog and reset search state', () => {
@@ -576,13 +576,13 @@ describe('MemberCardComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    component.addSkillSearchTerm = 'старий пошук';
-    component.addSkillVisibleCount = 99;
+    component.addSkillSearchTerm.set('старий пошук');
+    component.addSkillVisibleCount.set(99);
     component.openAddSkillDialog();
 
-    expect(component.isAddSkillDialogVisible).toBe(true);
-    expect(component.addSkillSearchTerm).toBe('');
-    expect(component.addSkillVisibleCount).toBe(component.addSkillPageSize);
+    expect(component.isAddSkillDialogVisible()).toBe(true);
+    expect(component.addSkillSearchTerm()).toBe('');
+    expect(component.addSkillVisibleCount()).toBe(component.addSkillPageSize);
   });
 
   it('filteredAddSkillCandidates should filter by title and reset visible count on search change', () => {
@@ -634,11 +634,11 @@ describe('MemberCardComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    component.addSkillVisibleCount = 30;
-    component.addSkillSearchTerm = 'rescue';
+    component.addSkillVisibleCount.set(30);
+    component.addSkillSearchTerm.set('rescue');
     component.onAddSkillSearchTermChange();
 
-    expect(component.addSkillVisibleCount).toBe(component.addSkillPageSize);
+    expect(component.addSkillVisibleCount()).toBe(component.addSkillPageSize);
     expect(badgesCatalogServiceSpy.getForKurin).toHaveBeenCalledWith(member.kurinKey);
     expect(component.filteredAddSkillCandidates.map(item => item.id)).toEqual(['badge-1']);
   });
@@ -648,10 +648,10 @@ describe('MemberCardComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    const initial = component.addSkillVisibleCount;
+    const initial = component.addSkillVisibleCount();
     component.loadMoreAddSkillCandidates();
 
-    expect(component.addSkillVisibleCount).toBe(initial + component.addSkillPageSize);
+    expect(component.addSkillVisibleCount()).toBe(initial + component.addSkillPageSize);
   });
 
   it('submitBadge should call API and close add-skill dialog on success', () => {
@@ -659,12 +659,12 @@ describe('MemberCardComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    component.isAddSkillDialogVisible = true;
+    component.isAddSkillDialogVisible.set(true);
     component.submitBadge('badge-new');
 
     expect(memberProgressServiceSpy.submitBadgeProgress).toHaveBeenCalledWith(memberKey, 'badge-new', { note: null });
-    expect(component.isAddSkillDialogVisible).toBe(false);
-    expect(component.addSkillSuccessMessage).toContain('подана');
+    expect(component.isAddSkillDialogVisible()).toBe(false);
+    expect(component.addSkillSuccessMessage()).toContain('подана');
   });
 
   it('canSubmitBadge should allow re-submission for rejected badge', () => {
@@ -698,11 +698,11 @@ describe('MemberCardComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    component.canManageMemberActions = true;
-    component.isAllSkillsDialogVisible = true;
+    component.canManageMemberActions.set(true);
+    component.isAllSkillsDialogVisible.set(true);
     component.openSkillsReviewFromDialog();
 
-    expect(component.isAllSkillsDialogVisible).toBe(false);
+    expect(component.isAllSkillsDialogVisible()).toBe(false);
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/kurin', member.kurinKey, 'review', 'skills']);
   });
 
@@ -743,10 +743,10 @@ describe('MemberCardComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    component.canManageMemberActions = true;
+    component.canManageMemberActions.set(true);
     const confirmSpy = vi.spyOn(component.confirmationService, 'confirm').mockReturnThis();
 
-    component.approvePendingSkill(component.skillsSummary.pendingConfirmation[0]);
+    component.approvePendingSkill(component.skillsSummary().pendingConfirmation[0]);
 
     expect(confirmSpy).not.toHaveBeenCalled();
     expect(memberProgressServiceSpy.reviewBadgeProgress).toHaveBeenCalledWith(memberKey, 'badge-1', {
@@ -792,13 +792,13 @@ describe('MemberCardComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    component.canManageMemberActions = true;
+    component.canManageMemberActions.set(true);
     const confirmSpy = vi.spyOn(component.confirmationService, 'confirm').mockImplementation((options) => {
       options.accept?.();
       return component.confirmationService;
     });
 
-    component.removeConfirmedSkill(component.skillsSummary.recentConfirmed[0]);
+    component.removeConfirmedSkill(component.skillsSummary().recentConfirmed[0]);
 
     expect(confirmSpy).toHaveBeenCalled();
     expect(memberProgressServiceSpy.reviewBadgeProgress).toHaveBeenCalledWith(memberKey, 'badge-2', {
@@ -1315,7 +1315,7 @@ describe('MemberCardComponent', () => {
       createComponent();
       fixture.detectChanges();
 
-      expect(component.dues).toBeNull();
+      expect(component.dues()).toBeNull();
       expect(renderedText()).not.toContain('за квартал');
     });
 
@@ -1327,7 +1327,7 @@ describe('MemberCardComponent', () => {
       fixture.detectChanges();
 
       expect(duesServiceSpy.getMemberDues).not.toHaveBeenCalled();
-      expect(component.dues).toBeNull();
+      expect(component.dues()).toBeNull();
     });
   });
 
@@ -1416,7 +1416,7 @@ describe('MemberCardComponent', () => {
       vi.spyOn(component.permissionService, 'canManageWholeKurin').mockReturnValue(true);
       expect(component.canManagePlacement).toBe(true);
 
-      component.member = { ...member, memberKey: 'test-member-key' };
+      component.member.set({ ...member, memberKey: 'test-member-key' });
       expect(component.canManagePlacement).toBe(false);
     });
 
@@ -1493,7 +1493,7 @@ describe('MemberCardComponent', () => {
       const dots = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button.member-warning-indicator');
       expect(dots?.getAttribute('aria-label')).toBe('Перестороги');
       dots!.click();
-      expect(component.isWarningsDialogVisible).toBe(true);
+      expect(component.isWarningsDialogVisible()).toBe(true);
     });
 
     it('keeps the dots a mark for whoever does not give перестороги', () => {

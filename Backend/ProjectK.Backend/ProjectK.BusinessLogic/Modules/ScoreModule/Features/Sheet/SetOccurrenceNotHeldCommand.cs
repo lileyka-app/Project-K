@@ -1,12 +1,15 @@
 using ProjectK.BusinessLogic.Modules.ScoreModule.Models;
+using ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 using ProjectK.BusinessLogic.Modules.ScoreModule.Services;
 using ProjectK.Common.Contracts.AgendaModule;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Contracts.KraiModule;
 using ProjectK.Common.Contracts.ScoreModule;
 using ProjectK.Common.Entities.ScoreModule;
+using ProjectK.Common.Enums.IdentityModule;
 using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Exceptions;
+using ProjectK.Common.Models.AgendaModule;
 using ProjectK.Common.Models.JournalModule;
 using ProjectK.Common.Rules.JournalModule;
 
@@ -14,8 +17,9 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Features.Sheet;
 
 /// <summary>
 /// Says one occurrence of an event did not take place — or takes that back. It drops the occurrence
-/// from the провід's «Справи», where it would otherwise wait for a sheet nobody will fill. Whoever may
-/// open the sheet may do either; asking for what already stands changes nothing.
+/// from the провід's «Справи», where it would otherwise wait for a sheet nobody will fill. Whoever marks
+/// everyone the event was for may do either (<see cref="ScoreEntryRules.MaySayNotHeld"/>); asking for
+/// what already stands changes nothing.
 /// </summary>
 public sealed record SetOccurrenceNotHeldCommand(Guid KurinKey, Guid AgendaItemKey, DateTime OccurrenceStartUtc, bool NotHeld)
     : IRequest<ServiceResult<Unit>>;
@@ -44,8 +48,7 @@ internal sealed class SetOccurrenceNotHeldCommandHandler(
             return ScoreErrors.NotFound<Unit>("There is no such event, or it does not meet that day.");
         }
 
-        var groupKeys = (await kurins.GetGroupNamesAsync(request.KurinKey, cancellationToken)).Keys;
-        if (!await access.MayMarkAnyoneAsync(request.KurinKey, groupKeys, cancellationToken))
+        if (!await MaySayAsync(request.KurinKey, occurrence.Event, cancellationToken))
         {
             return ScoreErrors.Refused<Unit>();
         }
@@ -91,6 +94,23 @@ internal sealed class SetOccurrenceNotHeldCommandHandler(
         }
 
         return Unit.Value;
+    }
+
+    private async Task<bool> MaySayAsync(Guid kurinKey, AgendaEventSummaryModel item, CancellationToken cancellationToken)
+    {
+        if (!await access.MayMarkAnyoneAsync(kurinKey, (await kurins.GetGroupNamesAsync(kurinKey, cancellationToken)).Keys, cancellationToken))
+        {
+            return false;
+        }
+
+        var wholeKurin = item.IsAimedAtKurin && await access.MayScoreAsync(kurinKey, null, ResourceAction.Create, cancellationToken);
+        var byGroup = new Dictionary<Guid, bool>();
+        foreach (var groupKey in item.GroupKeys)
+        {
+            byGroup[groupKey] = await access.MayScoreAsync(kurinKey, groupKey, ResourceAction.Create, cancellationToken);
+        }
+
+        return ScoreEntryRules.MaySayNotHeld(item.IsAimedAtKurin, item.GroupKeys, key => key is { } groupKey ? byGroup[groupKey] : wholeKurin);
     }
 
     /// <summary>The journal entry for either way, also written when a mark takes «did not take place» back.</summary>

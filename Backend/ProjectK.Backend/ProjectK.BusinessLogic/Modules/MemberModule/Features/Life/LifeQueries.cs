@@ -49,7 +49,7 @@ internal sealed class ExportMyLifePdfQueryHandler(
         var dossier = await sender.Send(new GetMemberDossierQuery(memberKey, Folders), cancellationToken);
         if (dossier.Type != ResultType.Success || dossier.Data is not { } box)
         {
-            return ServiceResult<LifeStoryPdfModel>.Failure(
+            return new ServiceResult.Failure(
                 dossier.Type == ResultType.Success ? ResultType.NotFound : dossier.Type,
                 dossier.ErrorCode ?? MemberErrors.MemberNotFound,
                 dossier.ErrorMessage ?? "Your record could not be read.");
@@ -63,7 +63,7 @@ internal sealed class ExportMyLifePdfQueryHandler(
         {
             new("Членства", memberships.OrderBy(m => m.JoinedAtUtc).Select(MembershipRow).ToList()),
             new("Ступені", LevelRows(box.Levels ?? [])),
-            new("Ролі", (box.Offices ?? []).OrderBy(o => o.StartDate).Select(o => OfficeRow(o, memberships, roleNames)).ToList()),
+            new("Ролі", (box.Offices ?? []).OrderBy(o => o.StartDate).Select(o => OfficeRow(o, memberships, roleNames, box.Profile.IsPlastunka)).ToList()),
             new("Відзначення", (box.Awards ?? [])
                 .Where(a => a.Status == BadgeProgressStatus.Confirmed)
                 .OrderBy(a => a.DateAcquired)
@@ -130,9 +130,12 @@ internal sealed class ExportMyLifePdfQueryHandler(
     private LifeStoryRowModel LevelRow(PlastLevelHistoryDto level, PlastLevel? carriedSkob)
     {
         // The day of joining has no ступінь of its own to name; the card calls it the same.
-        var title = level.PlastLevel == PlastLevel.Entry ? "Вступ до Пласту"
-            : level.CatalogId is { } id && honours.GetById(id) is { } honour ? honour.Title
-            : PlastLevelRules.Of(level.PlastLevel);
+        var title = level switch
+        {
+            { PlastLevel: PlastLevel.Entry } => "Вступ до Пласту",
+            { CatalogId: { } id } when honours.GetById(id) is { } honour => honour.Title,
+            _ => PlastLevelRules.Of(level.PlastLevel, null, level.IsPlastunka)
+        };
         if (level.PlastLevel == PlastLevel.Starshoplastun && carriedSkob is { } skob)
         {
             title = $"{title} {PlastLevelRules.CarriedSkobName(skob, level.IsPlastunka)}";
@@ -144,11 +147,12 @@ internal sealed class ExportMyLifePdfQueryHandler(
     private static LifeStoryRowModel OfficeRow(
         OfficeDto office,
         IReadOnlyCollection<MembershipDto> memberships,
-        IReadOnlyDictionary<Guid, IReadOnlyDictionary<OfficeRole, string>> roleNames)
+        IReadOnlyDictionary<Guid, IReadOnlyDictionary<OfficeRole, string>> roleNames,
+        bool isPlastunka)
     {
         var role = office.KurinKey is { } key && roleNames.TryGetValue(key, out var names) && names.TryGetValue(office.Role, out var own)
             ? own
-            : KurinReportRules.LeadershipRole(office.Role);
+            : KurinReportRules.LeadershipRole(office.Role, isPlastunka);
         var kurin = memberships.FirstOrDefault(m => m.KurinKey == office.KurinKey) is { } membership ? KurinName(membership) : null;
         var where = Join([kurin, office.GroupName is { } group ? $"гурток {group}" : null]);
         return new LifeStoryRowModel(Period(office.StartDate, office.EndDate, open: true), role, where);
@@ -219,9 +223,13 @@ internal sealed class ExportMyLifePdfQueryHandler(
 
     /// <summary>«01.09.2015 – 31.08.2021»; an open stretch runs «– дотепер», a one-day one is just the day.</summary>
     private static string Period(DateOnly from, DateOnly? to, bool open)
-        => to is { } end
-            ? end == from ? Day(from) : $"{Day(from)} – {Day(end)}"
-            : open ? $"{Day(from)} – дотепер" : Day(from);
+        => (to, open) switch
+        {
+            ({ } end, _) when end == from => Day(from),
+            ({ } end, _) => $"{Day(from)} – {Day(end)}",
+            (null, true) => $"{Day(from)} – дотепер",
+            _ => Day(from)
+        };
 
     private static string? Join(IEnumerable<string?> parts)
     {

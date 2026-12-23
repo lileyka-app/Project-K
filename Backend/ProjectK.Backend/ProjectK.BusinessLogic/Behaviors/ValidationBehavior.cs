@@ -66,9 +66,9 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
             return false;
         }
 
-        var failureMethod = responseType.GetMethod(
-            nameof(ServiceResult<Unit>.Failure),
-            BindingFlags.Public | BindingFlags.Static);
+        var failureMethod = typeof(ServiceResult)
+            .GetMethod(nameof(ServiceResult.Failed), BindingFlags.Public | BindingFlags.Static)?
+            .MakeGenericMethod(responseType.GetGenericArguments()[0]);
 
         if (failureMethod is null)
         {

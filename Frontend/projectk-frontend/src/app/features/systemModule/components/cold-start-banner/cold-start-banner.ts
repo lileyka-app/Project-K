@@ -4,7 +4,7 @@ import { HealthBannerService } from '../../services/health-banner-service/health
 @Component({
   selector: 'app-cold-start-banner',
   templateUrl: './cold-start-banner.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './cold-start-banner.css'
 })
 export class ColdStartBannerComponent {

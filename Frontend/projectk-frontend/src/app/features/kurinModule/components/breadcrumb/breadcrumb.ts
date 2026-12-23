@@ -8,7 +8,7 @@ import { BreadcrumbService } from '../../services/breadcrumb-service/breadcrumb.
 @Component({
   selector: 'app-breadcrumb',
   imports: [BreadcrumbModule, AsyncPipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (home$ | async; as home) {
       <!-- No crumbs past home (the home page itself): no model, or the breadcrumb draws a lone separator. -->

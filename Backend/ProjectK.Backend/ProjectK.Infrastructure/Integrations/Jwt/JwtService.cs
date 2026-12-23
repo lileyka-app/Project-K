@@ -57,7 +57,7 @@ public class JwtService(IConfiguration config, TimeProvider timeProvider) : IJwt
             issuer: config["Jwt:Issuer"],
             audience: config["Jwt:Audience"],
             claims: claims,
-            expires: now.UtcDateTime.AddMinutes(int.Parse(config["Jwt:ExpiresInMinutes"])),
+            expires: now.UtcDateTime.AddMinutes(int.Parse(config["Jwt:ExpiresInMinutes"] ?? throw new InvalidOperationException("Jwt:ExpiresInMinutes is not set."), CultureInfo.InvariantCulture)),
             signingCredentials: creds
         );
 
@@ -74,7 +74,7 @@ public class JwtService(IConfiguration config, TimeProvider timeProvider) : IJwt
         return new RefreshTokenDto
         {
             Token = Convert.ToBase64String(randomBytes),
-            Expires = timeProvider.GetUtcNow().UtcDateTime.AddDays(int.Parse(config["Jwt:RefreshTokenExpiresInDays"])),
+            Expires = timeProvider.GetUtcNow().UtcDateTime.AddDays(int.Parse(config["Jwt:RefreshTokenExpiresInDays"] ?? throw new InvalidOperationException("Jwt:RefreshTokenExpiresInDays is not set."), CultureInfo.InvariantCulture)),
             Created = DateTime.UtcNow
         };
     }

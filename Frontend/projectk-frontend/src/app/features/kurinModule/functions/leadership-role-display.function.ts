@@ -1,7 +1,7 @@
 import { LeadershipRole } from '../models/enums/leadership-role.enum';
 import { LeadershipHistoryDto } from '../models/requests/leadership/leadership.dto';
 import { MemberLookupDto } from '../models/requests/member/member-lookup.dto';
-import { ROLE_DISPLAY_NAMES } from '../models/role-display-name.model';
+import { FEMININE_ROLE_DISPLAY_NAMES, ROLE_DISPLAY_NAMES } from '../models/role-display-name.model';
 
 /** The severities the tag component understands. `warning` is not one of them. */
 export type RoleSeverity = 'success' | 'secondary' | 'info' | 'warn' | 'danger' | 'contrast';
@@ -55,12 +55,14 @@ export function actInKurin(kurinKey: string | null): void {
 }
 
 /**
- * The office's Ukrainian name — the kurin's own when it renamed it — falling back to the raw value
- * for anything unmapped. Without a kurin, the one the person acts in.
+ * The office's Ukrainian name — the kurin's own when it renamed it, the same for everyone — else the
+ * usual one, in the feminine form for a пластунка (`female`), falling back to the raw value for
+ * anything unmapped. Without a kurin, the one the person acts in.
  */
-export function leadershipRoleDisplayName(role: LeadershipRole | string, kurinKey: string | null = currentKurinKey): string {
+export function leadershipRoleDisplayName(role: LeadershipRole | string, kurinKey: string | null = currentKurinKey, female = false): string {
   const own = kurinKey ? roleNamesByKurin.get(kurinKey)?.[role] : undefined;
-  return own || ROLE_DISPLAY_NAMES[role as LeadershipRole] || String(role);
+  const usual = female ? FEMININE_ROLE_DISPLAY_NAMES[role as LeadershipRole] : undefined;
+  return own || usual || ROLE_DISPLAY_NAMES[role as LeadershipRole] || String(role);
 }
 
 /** "Прізвище Ім'я По батькові", the way every list renders a member. */

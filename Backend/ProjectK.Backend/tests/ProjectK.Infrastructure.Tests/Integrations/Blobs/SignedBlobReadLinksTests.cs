@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Web;
 using ProjectK.Common.Options.Shared;
 using ProjectK.Infrastructure.Integrations.Blobs;
@@ -46,7 +47,7 @@ public class SignedBlobReadLinksTests
     public void For_ExpiresWithinTheLifetime_AndLeavesAtLeastHalfOfIt()
     {
         var (_, query) = Parse(Links(Noon).For(Blob));
-        var expires = DateTimeOffset.Parse(query["se"]!);
+        var expires = DateTimeOffset.Parse(query["se"]!, CultureInfo.InvariantCulture);
 
         Assert.InRange(expires, Noon + TimeSpan.FromHours(1), Noon + TimeSpan.FromHours(2));
     }
@@ -78,7 +79,7 @@ public class SignedBlobReadLinksTests
     {
         var (_, query) = Parse(Links(Noon).ForSharing(Blob));
 
-        Assert.True(DateTimeOffset.Parse(query["se"]!) > Noon.AddDays(180));
+        Assert.True(DateTimeOffset.Parse(query["se"]!, CultureInfo.InvariantCulture) > Noon.AddDays(180));
     }
 
     [Theory]

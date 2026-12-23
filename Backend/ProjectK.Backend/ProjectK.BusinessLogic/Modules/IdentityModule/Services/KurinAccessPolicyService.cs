@@ -23,7 +23,7 @@ internal interface IKurinAccessPolicyService
 /// <see cref="BackendCacheRules.KurinAccessPolicyReads"/>. A document it cannot read gives the
 /// defaults and a warning in the log, never a failed request.
 /// </summary>
-internal sealed class KurinAccessPolicyService(
+internal sealed partial class KurinAccessPolicyService(
     IUnitOfWork unitOfWork,
     IBackendCacheService cache,
     ILogger<KurinAccessPolicyService> logger)
@@ -48,6 +48,9 @@ internal sealed class KurinAccessPolicyService(
         var kurin = await unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
         return KurinAccessPolicyModel.Read(
             kurin?.AccessPolicy,
-            problem => logger.LogWarning("Access policy of kurin {KurinKey}: {Problem}", kurinKey, problem));
+            problem => LogAccessPolicyOfKurin(logger, kurinKey, problem));
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Access policy of kurin {KurinKey}: {Problem}")]
+    private static partial void LogAccessPolicyOfKurin(ILogger logger, Guid kurinKey, string problem);
 }

@@ -15,7 +15,7 @@ import { InstallAppService } from '../../services/install-app-service/install-ap
   selector: 'app-install-app-banner',
   imports: [ButtonModule],
   templateUrl: './install-app-banner.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './install-app-banner.css'
 })
 export class InstallAppBannerComponent {

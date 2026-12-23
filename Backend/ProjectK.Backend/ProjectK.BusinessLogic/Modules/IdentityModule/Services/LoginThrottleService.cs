@@ -27,7 +27,7 @@ internal sealed class LoginThrottleService : ILoginThrottleService
 {
     private readonly IMemoryCache _cache;
     private readonly LoginThrottleOptions _options;
-    private readonly object _lock = new();
+    private readonly Lock _lock = new();
 
     public LoginThrottleService(IMemoryCache cache, IOptions<LoginThrottleOptions> options)
     {

@@ -24,7 +24,7 @@ import { parseDateOnlyString, toDateOnlyString } from '../../../../functions/to-
     DatePickerModule
 ],
   templateUrl: './member-awards-dialog.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './member-awards-dialog.css'
 })
 export class MemberAwardsDialogComponent implements OnChanges {

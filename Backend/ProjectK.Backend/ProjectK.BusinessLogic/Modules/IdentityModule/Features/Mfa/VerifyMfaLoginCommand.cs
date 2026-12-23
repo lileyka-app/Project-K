@@ -15,7 +15,7 @@ namespace ProjectK.BusinessLogic.Modules.IdentityModule.Features.Mfa;
 public sealed record VerifyMfaLoginCommand(string Email, string Code, bool RememberMe, string? MfaToken = null)
     : IRequest<ServiceResult<LoginUserDto>>;
 
-internal sealed class VerifyMfaLoginCommandHandler(
+internal sealed partial class VerifyMfaLoginCommandHandler(
     UserManager<AppUser> userManager,
     ILoginResponseService loginResponseService,
     ILogger<VerifyMfaLoginCommandHandler> logger,
@@ -64,7 +64,7 @@ internal sealed class VerifyMfaLoginCommandHandler(
                 return ServiceResult.Unauthorized(InvalidCredentialsCode, InvalidCredentialsMessage);
             }
 
-            logger.LogInformation("Audit: User {UserId} successfully logged in using a recovery code.", user.Id);
+            LogRecoveryCodeLogin(logger, user.Id);
         }
 
         var response = await loginResponseService.CreateAsync(user, cancellationToken);
@@ -75,4 +75,7 @@ internal sealed class VerifyMfaLoginCommandHandler(
 
         return trusted;
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Audit: User {UserId} successfully logged in using a recovery code.")]
+    private static partial void LogRecoveryCodeLogin(ILogger logger, Guid userId);
 }

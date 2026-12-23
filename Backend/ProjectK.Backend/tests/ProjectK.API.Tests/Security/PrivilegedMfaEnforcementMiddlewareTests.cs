@@ -1,6 +1,5 @@
 using System.Text.Json;
 using ProjectK.API.Middleware;
-using ProjectK.Common.Contracts.IdentityModule;
 
 namespace ProjectK.API.Tests.Security;
 
@@ -149,6 +148,7 @@ public class PrivilegedMfaEnforcementMiddlewareTests
         return nextCalled;
     }
 
+    /// <summary>A request to <paramref name="path"/> by someone in <paramref name="role"/>.</summary>
     /// <param name="secondFactor">What <c>amr</c> says; null for a token without the claim.</param>
     private static DefaultHttpContext CreateContext(string path, string role, bool? secondFactor)
     {

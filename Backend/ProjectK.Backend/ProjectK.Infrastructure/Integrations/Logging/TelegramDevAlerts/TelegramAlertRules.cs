@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Serilog.Events;
@@ -23,7 +24,8 @@ public static class TelegramAlertRules
         ["RateLimit.Rejected"] = "Ліміт запитів перевищено",
         ["Auth.LoginFailedThreshold"] = "Забагато невдалих входів",
         ["Auth.MfaFailedThreshold"] = "Забагато невдалих кодів 2FA",
-        ["Auth.IpChanged"] = "Вхід з нової IP-адреси",
+        ["Auth.IpChanged"] = "Новий пристрій з нової мережі",
+        ["Auth.NetworkAdded"] = "Відомий пристрій з нової мережі",
         ["Geo.Blocked"] = "Запит заблоковано за країною"
     };
 
@@ -62,17 +64,15 @@ public static class TelegramAlertRules
         AppendRequest(text, method, path, query, Prop("StatusCode"));
 
         Field(text, "Хост", Prop("Host") ?? Prop("RequestHost"));
-        if (!string.IsNullOrWhiteSpace(ip) || !string.IsNullOrWhiteSpace(country))
-        {
-            Field(text, "IP", string.Join(" · ", new[] { ip, country }.Where(v => !string.IsNullOrWhiteSpace(v))));
-        }
-        Field(text, "Зміна IP", Join(Prop("OldIp"), Prop("NewIp"), " → "));
-        Field(text, "Клієнт", Prop("UserAgent"), code: true);
-
         if (isSecurity || Prop("ActorUserId") is not null)
         {
             Field(text, "Хто", Prop("ActorUserId") ?? (Prop("Email") is { } email ? email : "анонім"), code: Prop("ActorUserId") is not null);
         }
+
+        Field(text, "IP", Place(ip, country));
+        Field(text, "Пристрій", Prop("Device") is { } device && Prop("NewDevice") == "True" ? $"{device} (новий)" : Prop("Device"));
+        Field(text, "Раніше з", Prop("KnownNetworks"));
+        Field(text, "Клієнт", Prop("UserAgent"), code: true);
 
         Field(text, "Спроб", Prop("Count"));
         Field(text, "Ліміт", Prop("PolicyName"));
@@ -90,7 +90,7 @@ public static class TelegramAlertRules
 
         AppendFooter(text, version, codename, traceId);
 
-        var groupKey = GroupKeyOf(logEvent, isSecurity, action, ip, path);
+        var groupKey = GroupKeyOf(logEvent, isSecurity, action, ip, path, Prop("ActorUserId"));
 
         return new TelegramAlertModel(groupKey, RedactionRules.Apply(text.ToString()), title, logEvent.Level, ip, country, path, traceId, isRequestLog);
     }
@@ -105,11 +105,12 @@ public static class TelegramAlertRules
         return logEvent.Exception is { } ex ? $"Помилка: {ex.GetType().Name}" : LevelTitle(logEvent.Level);
     }
 
-    private static string GroupKeyOf(LogEvent logEvent, bool isSecurity, string? action, string? ip, string? path)
+    private static string GroupKeyOf(LogEvent logEvent, bool isSecurity, string? action, string? ip, string? path, string? user)
     {
         if (isSecurity)
         {
-            return $"sec|{action}|{ip}";
+            // An account's alerts fold together whatever network they came from; a scanner's by its address.
+            return user is not null ? $"sec|{action}|{user}" : $"sec|{action}|{ip}";
         }
 
         return logEvent.Exception is { } e
@@ -129,7 +130,7 @@ public static class TelegramAlertRules
         }
         else if (!isSecurity)
         {
-            text.AppendLine(Escape(Shorten(logEvent.RenderMessage(), 600)));
+            text.AppendLine(Escape(Shorten(logEvent.RenderMessage(CultureInfo.InvariantCulture), 600)));
         }
     }
 
@@ -189,9 +190,9 @@ public static class TelegramAlertRules
             .Append("<b>").Append(Escape(environmentName.ToUpperInvariant())).Append(" · ").Append(Escape(first.Title))
             .Append(" · ще ").Append(more).Append(" за ").Append((int)Math.Ceiling(window.TotalMinutes)).AppendLine(" хв</b>");
 
-        if (!string.IsNullOrWhiteSpace(first.Ip) || !string.IsNullOrWhiteSpace(first.Country))
+        if (Place(first.Ip, first.Country) is { } place)
         {
-            text.Append("<b>IP:</b> ").AppendLine(Escape(string.Join(" · ", new[] { first.Ip, first.Country }.Where(v => !string.IsNullOrWhiteSpace(v)))));
+            text.Append("<b>IP:</b> ").AppendLine(Escape(place));
         }
 
         if (paths.Count > 0)
@@ -259,8 +260,15 @@ public static class TelegramAlertRules
         text.AppendLine(code ? $"<code>{Escape(value)}</code>" : Escape(value));
     }
 
-    private static string? Join(string? a, string? b, string separator) =>
-        string.IsNullOrWhiteSpace(a) && string.IsNullOrWhiteSpace(b) ? null : $"{a ?? "—"}{separator}{b ?? "—"}";
+    /// <summary>«93.123.x.x · 🇧🇬 BG»: the flag, so the code does not read as anything else.</summary>
+    private static string? Place(string? ip, string? country)
+    {
+        var flagged = country is { Length: 2 } code && code.All(char.IsAsciiLetterUpper)
+            ? $"{char.ConvertFromUtf32(0x1F1E6 + code[0] - 'A')}{char.ConvertFromUtf32(0x1F1E6 + code[1] - 'A')} {code}"
+            : country;
+        var parts = new[] { ip, flagged }.Where(v => !string.IsNullOrWhiteSpace(v)).ToArray();
+        return parts.Length == 0 ? null : string.Join(" · ", parts);
+    }
 
     private static Dictionary<string, string> ReadPayload(LogEvent logEvent)
     {

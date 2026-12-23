@@ -1,6 +1,8 @@
 export interface LoginResponse {
     userKey: string;
     memberKey: string | null;
+    /** Пластунка: власний тег ролі читається в жіночому роді. */
+    isPlastunka?: boolean;
     email: string;
     isAdmin: boolean;
     permissions: string[];

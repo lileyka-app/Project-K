@@ -173,7 +173,7 @@ export class KurinArchiveComponent implements OnInit, OnDestroy {
 
   readonly roleOptions = computed<Option<LeadershipRole>[]>(() => {
     const office = this.editingOffice();
-    return office ? ROLES_BY_TYPE[office.type].map(role => ({ label: leadershipRoleDisplayName(role, this.kurinKey), value: role })) : [];
+    return office ? ROLES_BY_TYPE[office.type].map(role => ({ label: leadershipRoleDisplayName(role, this.kurinKey, !!office.isPlastunka), value: role })) : [];
   });
   readonly kindOptions = computed<Option<MembershipKind>[]>(() =>
     [MembershipKind.Youth, MembershipKind.Staff].map(kind => ({ label: membershipKindLabel(kind, this.features.branch()), value: kind })));
@@ -263,7 +263,7 @@ export class KurinArchiveComponent implements OnInit, OnDestroy {
   }
 
   roleLabel(office: ArchivedOfficeDto): string {
-    const role = leadershipRoleDisplayName(office.role, this.kurinKey);
+    const role = leadershipRoleDisplayName(office.role, this.kurinKey, !!office.isPlastunka);
     return office.groupName ? `${role} · ${office.groupName}` : role;
   }
 
@@ -278,7 +278,7 @@ export class KurinArchiveComponent implements OnInit, OnDestroy {
   groupLeaders(group: DissolvedGroupDto): string {
     return (this.archive()?.offices ?? [])
       .filter(office => office.groupKey === group.groupKey)
-      .map(office => `${leadershipRoleDisplayName(office.role, this.kurinKey)}: ${office.memberName}, ${archiveDate(office.startDate)}–${archiveDate(office.endDate)}`)
+      .map(office => `${leadershipRoleDisplayName(office.role, this.kurinKey, !!office.isPlastunka)}: ${office.memberName}, ${archiveDate(office.startDate)}–${archiveDate(office.endDate)}`)
       .join('; ') || '—';
   }
 

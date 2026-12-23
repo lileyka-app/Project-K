@@ -38,7 +38,7 @@ export const WARNING_STEPS: WarningStep[] = [
   selector: 'app-member-warnings-dialog',
   imports: [ButtonModule, DialogModule, DatePipe],
   templateUrl: './member-warnings-dialog.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './member-warnings-dialog.css'
 })
 export class MemberWarningsDialogComponent {

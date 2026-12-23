@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { ProgressBarModule } from '@openng/optimus-ui/progressbar';
 import { MemberDataGroup, MemberDto } from '../../models/member.dto';
@@ -59,9 +59,9 @@ import { degreeRows, DegreeRow, SENIOR_LADDER, YOUTH_LADDER } from './components
 import { LeadershipHistoryDto } from '../../models/requests/leadership/leadership.dto';
 import { leadershipRoleDisplayName, leadershipRoleSeverityForRole, RoleSeverity } from '../../functions/leadership-role-display.function';
 import { DuesService } from '../../../duesModule/services/dues-service/dues.service';
-import { DuesEntryDto, MemberDuesDto } from '../../../duesModule/models/group-dues.dto';
+import { DuesEntryDto, MemberDuesAccountDto, MemberDuesDto } from '../../../duesModule/models/group-dues.dto';
 import { duesAmountLabel, money, quarterLabel } from '../../../duesModule/functions/dues-format.function';
-import { DUES_ENTRY_KIND_LABELS, DUES_STANDING_LABELS } from '../../../duesModule/models/dues.enums';
+import { DUES_ENTRY_KIND_LABELS, duesStandingLabel } from '../../../duesModule/models/dues.enums';
 import { MemberAwardService, UpsertMemberAwardRequest } from '../../services/member-award-service/member-award.service';
 import { EntityService } from '../../../authModule/services/entity-service/entity.service';
 import { PermissionService } from '../../../authModule/services/permission-service/permission.service';
@@ -131,7 +131,7 @@ const LIFE_LADDERS: readonly { branch: KurinBranch; ladder: readonly PlastLevel[
   ],
   providers: [ConfirmationService],
   templateUrl: './member-card.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './member-card.css'
 })
 export class MemberCardComponent implements OnInit {
@@ -156,72 +156,72 @@ export class MemberCardComponent implements OnInit {
   breadcrumbService = inject(BreadcrumbService);
   memberAwardService = inject(MemberAwardService);
 
-  member: MemberDto | null = null;
+  readonly member = signal<MemberDto | null>(null);
   /** What the member's край asks of the card; the card as it always was until it loads. */
-  cardFields: CardFieldsDto = DEFAULT_CARD_FIELDS;
-  memberKey: string | null = null;
-  skillsSummary: MemberSkillsSummaryView = this.createEmptySkillsSummary();
-  probeRows: MemberProbeRowView[] = [];
-  allBadgesCatalog: BadgeCatalogItemDto[] = [];
+  readonly cardFields = signal<CardFieldsDto>(DEFAULT_CARD_FIELDS);
+  readonly memberKey = signal<string | null>(null);
+  readonly skillsSummary = signal<MemberSkillsSummaryView>(this.createEmptySkillsSummary());
+  readonly probeRows = signal<MemberProbeRowView[]>([]);
+  readonly allBadgesCatalog = signal<BadgeCatalogItemDto[]>([]);
   /** The вмілості the member's kurin is offered by its край; the whole catalogue stays for what they already have. */
-  offeredBadges: BadgeCatalogItemDto[] = [];
-  memberships: MembershipDto[] = [];
+  readonly offeredBadges = signal<BadgeCatalogItemDto[]>([]);
+  readonly memberships = signal<MembershipDto[]>([]);
   /** Інші курені того, хто дивиться, куди з членств можна перейти. Читаються, лише коли людина стоїть ще деінде. */
-  reachableKurinKeys: string[] = [];
-  switchingKurinTo: string | null = null;
-  groupOptions: GroupDto[] = [];
-  selectedGroupKey: string | null = null;
-  movingMembership: MembershipDto | null = null;
-  isMoveToGroupDialogVisible = false;
-  isMovingToGroup = false;
-  badgeProgresses: BadgeProgressDto[] = [];
+  readonly reachableKurinKeys = signal<string[]>([]);
+  readonly switchingKurinTo = signal<string | null>(null);
+  readonly groupOptions = signal<GroupDto[]>([]);
+  readonly selectedGroupKey = signal<string | null>(null);
+  readonly movingMembership = signal<MembershipDto | null>(null);
+  readonly isMoveToGroupDialogVisible = signal(false);
+  readonly isMovingToGroup = signal(false);
+  readonly badgeProgresses = signal<BadgeProgressDto[]>([]);
 
-  isMembershipsLoading = false;
-  membershipsLoadFailed = false;
+  readonly isMembershipsLoading = signal(false);
+  readonly membershipsLoadFailed = signal(false);
 
   /** Their вкладка here; null until read, and stays null when they have none or it is not ours to see. */
   /** The вишколи, табори and заходи the person wrote into their own life story. */
-  lifeEntries: LifeEntryDto[] = [];
-  lifeSaving = false;
-  lifePdfLoading = false;
+  readonly lifeEntries = signal<LifeEntryDto[]>([]);
+  readonly lifeSaving = signal(false);
+  readonly lifePdfLoading = signal(false);
   private readonly lifeStory = inject(LifeStoryService);
 
-  dues: MemberDuesDto | null = null;
-  isDuesLoading = false;
-  readonly money = (amount: number): string => money(amount, this.dues?.currency, this.dues?.numberLocale);
+  readonly dues = signal<MemberDuesDto | null>(null);
+  readonly isDuesLoading = signal(false);
+  readonly money = (amount: number): string => money(amount, this.dues()?.currency, this.dues()?.numberLocale);
   readonly quarterLabel = quarterLabel;
-  private memberLoaded = false;
-  private membershipsSettled = false;
-  private youthProgressRequested = false;
-  isSkillsLoading = false;
-  skillsLoadFailed = false;
-  isProbesLoading = false;
-  probesLoadFailed = false;
-  isAllSkillsDialogVisible = false;
-  isAddSkillDialogVisible = false;
-  isBadgeDetailsVisible = false;
-  badgeDetailsId: string | null = null;
-  isSubmittingSkill = false;
-  submittingBadgeId: string | null = null;
-  inlineModerationBadgeId: string | null = null;
+  private readonly memberLoaded = signal(false);
+  private readonly membershipsSettled = signal(false);
+  private readonly youthProgressRequested = signal(false);
+  readonly isSkillsLoading = signal(false);
+  readonly skillsLoadFailed = signal(false);
+  readonly isProbesLoading = signal(false);
+  readonly probesLoadFailed = signal(false);
+  readonly isAllSkillsDialogVisible = signal(false);
+  readonly isAddSkillDialogVisible = signal(false);
+  readonly isBadgeDetailsVisible = signal(false);
+  readonly badgeDetailsId = signal<string | null>(null);
+  readonly isSubmittingSkill = signal(false);
+  readonly submittingBadgeId = signal<string | null>(null);
+  readonly inlineModerationBadgeId = signal<string | null>(null);
 
-  addSkillSearchTerm = '';
-  addSkillVisibleCount = 12;
-  addSkillErrorMessage: string | null = null;
-  addSkillSuccessMessage: string | null = null;
-  inlineModerationMessage: string | null = null;
-  inlineModerationSeverity: 'success' | 'warn' | 'error' = 'success';
-  canManageMemberActions = false;
+  readonly addSkillSearchTerm = signal('');
+  readonly addSkillVisibleCount = signal(12);
+  readonly addSkillErrorMessage = signal<string | null>(null);
+  readonly addSkillSuccessMessage = signal<string | null>(null);
+  readonly inlineModerationMessage = signal<string | null>(null);
+  readonly inlineModerationSeverity = signal<'success' | 'warn' | 'error'>('success');
+  readonly canManageMemberActions = signal(false);
   /**
    * What the kurin's policy lets the viewer do to this member: which перестороги to give and cancel,
    * which відзначення to confirm, whether to review вмілості and read the journal. Nothing until read.
    */
-  abilities: MemberAbilitiesDto = NO_ABILITIES;
-  profileVerificationEnabled = false;
-  profileVerificationSubmitting = false;
+  readonly abilities = signal<MemberAbilitiesDto>(NO_ABILITIES);
+  readonly profileVerificationEnabled = signal(false);
+  readonly profileVerificationSubmitting = signal(false);
   /** Ключ ступеня, відповідь на який їде на сервер. */
-  levelAnswering: string | null = null;
-  isWarningsDialogVisible = false;
+  readonly levelAnswering = signal<string | null>(null);
+  readonly isWarningsDialogVisible = signal(false);
   private readonly moreMenuCache = new MenuItemsCache();
 
   readonly addSkillPageSize = 12;
@@ -232,51 +232,49 @@ export class MemberCardComponent implements OnInit {
   ];
   /** Нові теги людини після збереження в редакторі тегів. */
   onTagsChanged(tagKeys: string[]): void {
-    if (this.member) {
-      this.member = { ...this.member, tagKeys };
-    }
+    this.member.update(member => member && { ...member, tagKeys });
   }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
-      this.memberKey = params.get('memberKey');
+      this.memberKey.set(params.get('memberKey'));
       this.refreshData();
     });
   }
 
   refreshData(): void {
-    if (!this.memberKey) {
+    const memberKey = this.memberKey();
+    if (!memberKey) {
       return;
     }
 
-    const memberKey = this.memberKey;
-    this.memberLoaded = false;
-    this.membershipsSettled = false;
-    this.youthProgressRequested = false;
+    this.memberLoaded.set(false);
+    this.membershipsSettled.set(false);
+    this.youthProgressRequested.set(false);
 
     this.memberService.getByKey(memberKey).subscribe({
       next: (member) => {
-        this.member = member;
-        this.memberLoaded = true;
+        this.member.set(member);
+        this.memberLoaded.set(true);
         this.tryLoadYouthProgress(memberKey);
         if (isUsableKey(member.groupKey)) {
           this.breadcrumbService.setParam('groupKey', member.groupKey);
         }
-        this.updateMemberAccess(member.memberKey ?? this.memberKey);
+        this.updateMemberAccess(member.memberKey ?? this.memberKey());
         this.loadProfileVerificationToggle(member);
         this.loadCardFields(member);
       },
       error: (error) => {
         console.error('Error fetching member:', error);
-        if (isUsableKey(this.member?.groupKey)) {
-          this.router.navigate(['/group', this.member?.groupKey], { replaceUrl: true });
+        if (isUsableKey(this.member()?.groupKey)) {
+          this.router.navigate(['/group', this.member()?.groupKey], { replaceUrl: true });
         }
         else this.router.navigate(['/panel'], { replaceUrl: true });
       }
     });
 
     this.loadMemberships(memberKey);
-    this.dues = null;
+    this.dues.set(null);
     this.loadAbilities(memberKey);
     if (this.isLifeView) {
       this.loadLifeEntries();
@@ -285,30 +283,30 @@ export class MemberCardComponent implements OnInit {
 
   /** Quietly: without an answer the card simply offers none of the policy's actions. The вкладка waits for it. */
   private loadAbilities(memberKey: string): void {
-    this.abilities = NO_ABILITIES;
+    this.abilities.set(NO_ABILITIES);
     this.memberService.getAbilities(memberKey).subscribe({
       next: abilities => {
-        this.abilities = abilities;
+        this.abilities.set(abilities);
         if (abilities.dues) {
           this.loadDues(memberKey);
         }
       },
-      error: () => this.abilities = NO_ABILITIES
+      error: () => this.abilities.set(NO_ABILITIES)
     });
   }
 
   /** Only when the abilities say the viewer may read it; a refusal after that still stays quiet. */
   private loadDues(memberKey: string): void {
-    this.isDuesLoading = true;
-    this.dues = null;
+    this.isDuesLoading.set(true);
+    this.dues.set(null);
     this.duesService.getMemberDues(memberKey).subscribe({
       next: dues => {
-        this.dues = dues.hasAccount || dues.elsewhere?.length ? dues : null;
-        this.isDuesLoading = false;
+        this.dues.set(dues.hasAccount || dues.elsewhere?.length ? dues : null);
+        this.isDuesLoading.set(false);
       },
       error: () => {
-        this.dues = null;
-        this.isDuesLoading = false;
+        this.dues.set(null);
+        this.isDuesLoading.set(false);
       }
     });
   }
@@ -319,14 +317,14 @@ export class MemberCardComponent implements OnInit {
 
   /** Whose вкладка this is: the kurin and the person's line in it, «Сторожі Горган · УПС». */
   get duesKurinLine(): string | null {
-    const here = this.memberships.find(m => m.kurinKey === this.dues?.kurinKey && m.isCurrent)
-      ?? this.memberships.find(m => m.kurinKey === this.dues?.kurinKey);
+    const here = this.memberships().find(m => m.kurinKey === this.dues()?.kurinKey && m.isCurrent)
+      ?? this.memberships().find(m => m.kurinKey === this.dues()?.kurinKey);
     return here ? this.kurinWithLine(here.kurinNumber, here.kurinNamedAfter, here.branch) : null;
   }
 
   /** The person's other kurins, each by its name and their line there, with the balance in its own currency. */
   get duesElsewhere(): { key: string; kurin: string; balance: number; amount: string }[] {
-    return (this.dues?.elsewhere ?? []).map(other => ({
+    return (this.dues()?.elsewhere ?? []).map(other => ({
       key: other.kurinKey,
       kurin: this.kurinWithLine(other.kurinNumber, other.kurinNamedAfter, other.branch),
       balance: other.balance,
@@ -347,26 +345,25 @@ export class MemberCardComponent implements OnInit {
   }
 
   get duesEntriesPreview(): DuesEntryDto[] {
-    return (this.dues?.entries ?? []).slice(0, 3);
+    return (this.dues()?.entries ?? []).slice(0, 3);
   }
 
   duesKindLabel(entry: DuesEntryDto): string {
     return DUES_ENTRY_KIND_LABELS[entry.kind];
   }
 
-  readonly duesAmountLabel = (entry: DuesEntryDto): string => duesAmountLabel(entry, this.dues?.currency, this.dues?.numberLocale);
-  readonly duesStandingLabels = DUES_STANDING_LABELS;
+  readonly duesAmountLabel = (entry: DuesEntryDto): string => duesAmountLabel(entry, this.dues()?.currency, this.dues()?.numberLocale);
 
   /**
    * Проби й вмілості чекають і на людину, і на її членства: гілку дають ступінь і курінь. Старшим
    * цього на картці немає — їхнє юнацтво житиме в пластовому життєписі, — тож і питати не варто.
    */
   private tryLoadYouthProgress(memberKey: string): void {
-    if (!this.memberLoaded || !this.membershipsSettled || this.youthProgressRequested) {
+    if (!this.memberLoaded() || !this.membershipsSettled() || this.youthProgressRequested()) {
       return;
     }
 
-    this.youthProgressRequested = true;
+    this.youthProgressRequested.set(true);
     if (!this.showsYouthRecord) {
       return;
     }
@@ -376,21 +373,21 @@ export class MemberCardComponent implements OnInit {
   }
 
   private loadMemberships(memberKey: string): void {
-    this.isMembershipsLoading = true;
-    this.membershipsLoadFailed = false;
+    this.isMembershipsLoading.set(true);
+    this.membershipsLoadFailed.set(false);
     this.memberService.getMemberships(memberKey).subscribe({
       next: memberships => {
-        this.memberships = memberships;
-        this.isMembershipsLoading = false;
-        this.membershipsSettled = true;
+        this.memberships.set(memberships);
+        this.isMembershipsLoading.set(false);
+        this.membershipsSettled.set(true);
         this.tryLoadYouthProgress(memberKey);
         this.loadReachableKurins(memberships);
       },
       error: () => {
-        this.memberships = [];
-        this.membershipsLoadFailed = true;
-        this.isMembershipsLoading = false;
-        this.membershipsSettled = true;
+        this.memberships.set([]);
+        this.membershipsLoadFailed.set(true);
+        this.isMembershipsLoading.set(false);
+        this.membershipsSettled.set(true);
         this.tryLoadYouthProgress(memberKey);
       }
     });
@@ -398,28 +395,28 @@ export class MemberCardComponent implements OnInit {
 
   private loadReachableKurins(memberships: MembershipDto[]): void {
     if (!memberships.some(m => m.isCurrent && m.kurinKey !== this.scopedKurinKey)) {
-      this.reachableKurinKeys = [];
+      this.reachableKurinKeys.set([]);
       return;
     }
     this.authService.getKurinScopeOptions().subscribe({
-      next: options => this.reachableKurinKeys = options.map(o => o.kurinKey),
-      error: () => this.reachableKurinKeys = []
+      next: options => this.reachableKurinKeys.set(options.map(o => o.kurinKey)),
+      error: () => this.reachableKurinKeys.set([])
     });
   }
 
   /** Інший курінь відкривається після перемикання токена: сторінка куреня показує той, у якому діє сесія. */
   openMembershipKurin(membership: MembershipDto): void {
-    if (this.switchingKurinTo) {
+    if (this.switchingKurinTo()) {
       return;
     }
-    this.switchingKurinTo = membership.kurinKey;
+    this.switchingKurinTo.set(membership.kurinKey);
     this.authService.setKurinScope(membership.kurinKey).subscribe({
       next: () => {
-        this.switchingKurinTo = null;
+        this.switchingKurinTo.set(null);
         this.router.navigate(['/kurin']);
       },
       error: (error: unknown) => {
-        this.switchingKurinTo = null;
+        this.switchingKurinTo.set(null);
         this.messageService.add({
           severity: 'error',
           summary: 'Не вдалося перейти',
@@ -431,16 +428,16 @@ export class MemberCardComponent implements OnInit {
 
   /** The phone as it reads: +420 777 123 456. */
   get phoneText(): string {
-    return formatPhone(this.member?.phoneNumber);
+    return formatPhone(this.member()?.phoneNumber);
   }
 
   get phoneLink(): string | null {
-    return phoneHref(this.member?.phoneNumber);
+    return phoneHref(this.member()?.phoneNumber);
   }
 
   /** Mother's and father's lines on the card, only those with something filled in. */
   get parentLines(): { label: string; name: string; phone: string; phoneLink: string | null }[] {
-    const member = this.member;
+    const member = this.member();
     if (!member || !this.showsField('parents')) {
       return [];
     }
@@ -460,23 +457,23 @@ export class MemberCardComponent implements OnInit {
 
   /** Чи сервер приховав цю групу даних від того, хто дивиться. */
   hides(group: MemberDataGroup): boolean {
-    return this.member?.hiddenData?.includes(group) ?? false;
+    return this.member()?.hiddenData?.includes(group) ?? false;
   }
 
   /** День і місяць народження («17.05»), коли рік приховано, а день народження — ні. */
   get birthdayText(): string | null {
-    const match = /^(\d{2})-(\d{2})$/.exec(this.member?.birthday ?? '');
+    const match = /^(\d{2})-(\d{2})$/.exec(this.member()?.birthday ?? '');
     return match ? `${match[2]}.${match[1]}` : null;
   }
 
   get emailLink(): string | null {
-    return emailHref(this.member?.email);
+    return emailHref(this.member()?.email);
   }
 
   /** Членство в курені, де людину дивляться; перше чинне, якщо такого немає. */
   get membershipHere(): MembershipDto | null {
-    return this.memberships.find(m => m.isCurrent && m.kurinKey === this.member?.kurinKey)
-      ?? this.memberships.find(m => m.isCurrent)
+    return this.memberships().find(m => m.isCurrent && m.kurinKey === this.member()?.kurinKey)
+      ?? this.memberships().find(m => m.isCurrent)
       ?? null;
   }
 
@@ -493,7 +490,7 @@ export class MemberCardComponent implements OnInit {
    * або закрите юнацтво. Сеніор, що веде УПЮ-курінь, теж старший.
    */
   get isSeniorPerson(): boolean {
-    return isSeniorBranch(this.member?.ulad) || this.isClosedYouthRecord;
+    return isSeniorBranch(this.member()?.ulad) || this.isClosedYouthRecord;
   }
 
   /** Плитка старших відзначень: на старшій картці й на картці старшої людини в УПЮ-курені. */
@@ -503,7 +500,7 @@ export class MemberCardComponent implements OnInit {
 
   /** У старшому курені вносить і провід; в УПЮ-курені старша людина вносить лише собі, і лише повнолітня. */
   get canAddSeniorAwards(): boolean {
-    return this.isSeniorKurinCard ? this.canEditMember : this.isOwnCard && !!this.member?.isAdult;
+    return this.isSeniorKurinCard ? this.canEditMember : this.isOwnCard && !!this.member()?.isAdult;
   }
 
   /** Назва куреня першою; без назви — його гілки. */
@@ -521,19 +518,20 @@ export class MemberCardComponent implements OnInit {
 
   /** Чинні ролі людини — у проводі куреня й у КВ, назвами, які дав їм курінь. */
   get currentOffices(): LeadershipHistoryDto[] {
-    return (this.member?.leadershipHistories ?? [])
+    return (this.member()?.leadershipHistories ?? [])
       .filter(office => !office.endDate && office.leadershipType?.toLowerCase() !== 'group' && this.inThisKurin(office));
   }
 
   /** Перестороги на плитці: чинні першими, далі останні з минулих. */
   get warningRows(): { key: string; level: string; issued: string; state: string; active: boolean }[] {
     const now = Date.now();
-    return [...(this.member?.warnings ?? [])]
+    return [...(this.member()?.warnings ?? [])]
       .map(warning => {
         // Lifted by someone is «знято»; one the system closed when it ran out has no one behind it.
         const revoked = !!warning.revokedAtUtc && !!warning.revokedByUserKey;
         const active = !warning.revokedAtUtc && this.parseUtcDate(warning.expiresAtUtc) > now;
-        const state = revoked ? 'знято' : active ? `ще ${this.getWarningDaysLeft(warning.expiresAtUtc)} дн.` : 'минула';
+        const stillRuns = active ? `ще ${this.getWarningDaysLeft(warning.expiresAtUtc)} дн.` : 'минула';
+        const state = revoked ? 'знято' : stillRuns;
         return { key: warning.memberWarningKey, level: `${this.getWarningLevelLabel(warning.level)} пересторога`, issued: warning.issuedAtUtc, state, active };
       })
       .sort((a, b) => Number(b.active) - Number(a.active) || this.parseUtcDate(b.issued) - this.parseUtcDate(a.issued))
@@ -542,7 +540,7 @@ export class MemberCardComponent implements OnInit {
 
   /** Проби, вмілості й відзначення УПЮ ведуться лише юнацтву: улад каже сервер. */
   get hasYouthProgram(): boolean {
-    return hasYouthProgram(this.member?.ulad);
+    return hasYouthProgram(this.member()?.ulad);
   }
 
   /**
@@ -563,7 +561,7 @@ export class MemberCardComponent implements OnInit {
     const auth = this.authService.getAuthStateValue?.();
     return this.permissionService.canManageWholeKurin()
       && !!auth?.kurinKey
-      && this.memberships.some(m => m.isCurrent && m.kurinKey === auth.kurinKey);
+      && this.memberships().some(m => m.isCurrent && m.kurinKey === auth.kurinKey);
   }
 
   /**
@@ -579,7 +577,7 @@ export class MemberCardComponent implements OnInit {
    * longer a юнак in any УПЮ kurin. While a юнацьке membership in an УПЮ kurin is open, they are a юнак.
    */
   get isClosedYouthRecord(): boolean {
-    const current = this.memberships.filter(m => m.isCurrent);
+    const current = this.memberships().filter(m => m.isCurrent);
     const senior = current.some(m => isSeniorBranch(m.branch) || (m.numbering ?? []).some(n => isSeniorBranch(n.branch)));
     const youthInUpyu = current.some(m => m.kind === MembershipKind.Youth && m.branch === KurinBranch.UPYu);
     return senior && !youthInUpyu;
@@ -598,12 +596,12 @@ export class MemberCardComponent implements OnInit {
    * пластуна чи пластунки (`degreeRows`, як на плитці картки). Картка показує лише найвищий.
    */
   get lifeStages(): { branch: string; levels: DegreeRow[] }[] {
-    const histories = (this.member?.plastLevelHistories ?? []).filter(history => !history.awaitsConfirmation);
+    const histories = (this.member()?.plastLevelHistories ?? []).filter(history => !history.awaitsConfirmation);
     const honours = this.honours();
     return LIFE_LADDERS
       .map(stage => ({
         branch: KURIN_BRANCH_LABELS[stage.branch],
-        levels: degreeRows(histories, stage.ladder, honours).map(row => ({ ...row, title: row.title || 'Вступ до Пласту' }))
+        levels: degreeRows(histories, stage.ladder, honours).map(row => ({ ...row, title: row.level === PlastLevel.Entry ? 'Вступ до Пласту' : row.title }))
       }))
       .filter((stage, index) => index === 0 || stage.levels.length > 0);
   }
@@ -619,17 +617,17 @@ export class MemberCardComponent implements OnInit {
   }
 
   confirmLevel(levelKey: string): void {
-    const memberKey = this.member?.memberKey;
-    if (!memberKey || this.levelAnswering) return;
-    this.levelAnswering = levelKey;
+    const memberKey = this.member()?.memberKey;
+    if (!memberKey || this.levelAnswering()) return;
+    this.levelAnswering.set(levelKey);
     this.memberService.confirmLevel(memberKey, levelKey)
-      .pipe(finalize(() => this.levelAnswering = null))
+      .pipe(finalize(() => this.levelAnswering.set(null)))
       .subscribe({ next: () => this.refreshData() });
   }
 
   rejectLevel(levelKey: string): void {
-    const memberKey = this.member?.memberKey;
-    if (!memberKey || this.levelAnswering) return;
+    const memberKey = this.member()?.memberKey;
+    if (!memberKey || this.levelAnswering()) return;
     this.confirmationService.confirm({
       header: 'Відхилити ступінь?',
       message: 'Ступінь зникне з картки.',
@@ -637,9 +635,9 @@ export class MemberCardComponent implements OnInit {
       rejectButtonProps: { label: 'Скасувати', severity: 'secondary', outlined: true },
       acceptButtonProps: { label: 'Відхилити', severity: 'danger' },
       accept: () => {
-        this.levelAnswering = levelKey;
+        this.levelAnswering.set(levelKey);
         this.memberService.rejectLevel(memberKey, levelKey)
-          .pipe(finalize(() => this.levelAnswering = null))
+          .pipe(finalize(() => this.levelAnswering.set(null)))
           .subscribe({ next: () => this.refreshData() });
       }
     });
@@ -647,7 +645,7 @@ export class MemberCardComponent implements OnInit {
 
   /** Усі ролі людини в усіх куренях, найновіші першими, з куренем, де їх тримали. */
   get lifeOffices(): { key: string; label: string; kurin: string; period: string }[] {
-    return [...(this.member?.leadershipHistories ?? [])]
+    return [...(this.member()?.leadershipHistories ?? [])]
       .sort((a, b) => (b.startDate ?? '').localeCompare(a.startDate ?? ''))
       .map(office => ({
         key: office.leadershipHistoryKey ?? `${office.role}-${office.startDate}`,
@@ -658,7 +656,7 @@ export class MemberCardComponent implements OnInit {
   }
 
   private kurinOfOffice(office: LeadershipHistoryDto): string {
-    const membership = this.memberships.find(m => m.kurinKey === office.kurinKey);
+    const membership = this.memberships().find(m => m.kurinKey === office.kurinKey);
     if (!membership) return '';
     return isSeniorBranch(membership.branch) && membership.kurinNamedAfter ? membership.kurinNamedAfter : kurinLabel(membership.kurinNumber, membership.branch);
   }
@@ -666,7 +664,7 @@ export class MemberCardComponent implements OnInit {
   /** Архів куреня, де людина стоїть, — там виправляють її ролі й членства. */
   get archiveKurinKey(): string | null {
     const kurinKey = this.authService.getAuthStateValue?.()?.kurinKey ?? null;
-    return kurinKey && this.permissionService.canReadArchive() && this.memberships.some(m => m.kurinKey === kurinKey)
+    return kurinKey && this.permissionService.canReadArchive() && this.memberships().some(m => m.kurinKey === kurinKey)
       ? kurinKey
       : null;
   }
@@ -682,13 +680,13 @@ export class MemberCardComponent implements OnInit {
    * гуртка сюди не йдуть — це юнацькі ролі.
    */
   get staffOffices(): LeadershipHistoryDto[] {
-    return (this.member?.leadershipHistories ?? [])
+    return (this.member()?.leadershipHistories ?? [])
       .filter(office => !office.endDate && office.leadershipType?.toLowerCase() === 'kv' && this.inThisKurin(office));
   }
 
   /** Гуртки, за якими людина закріплена виховником у курені, де її дивимось. */
   get mentoredGroupNames(): string[] {
-    return this.member?.mentoredGroupNames ?? [];
+    return this.member()?.mentoredGroupNames ?? [];
   }
 
   /**
@@ -696,8 +694,9 @@ export class MemberCardComponent implements OnInit {
    * хто дивиться: сторінка гуртка іншого куреня його не впустить.
    */
   get mentoredGroups(): { groupKey: string | null; name: string }[] {
-    const linkable = !!this.member?.kurinKey && this.member.kurinKey === this.scopedKurinKey;
-    const groups = this.member?.mentoredGroups;
+    const member = this.member();
+    const linkable = !!member?.kurinKey && member.kurinKey === this.scopedKurinKey;
+    const groups = member?.mentoredGroups;
     if (groups?.length) {
       return groups.map(g => ({ groupKey: linkable ? g.groupKey : null, name: g.name }));
     }
@@ -706,12 +705,18 @@ export class MemberCardComponent implements OnInit {
 
   /** Named by the kurin the office is in: a Писар of one kurin is not another kurin's «Скриптор». */
   officeLabel(office: LeadershipHistoryDto): string {
-    return leadershipRoleDisplayName(office.role, office.kurinKey ?? undefined);
+    return leadershipRoleDisplayName(office.role, office.kurinKey ?? undefined, !!this.member()?.isPlastunka);
+  }
+
+  /** «переведена», «вибула» for a пластунка; nothing for one who is still here. */
+  duesStanding(account: MemberDuesAccountDto): string | null {
+    return duesStandingLabel(account.standing, this.member()?.isPlastunka);
   }
 
   /** Whether the office is in the kurin the card is read in; one with no kurin known counts. */
   private inThisKurin(office: LeadershipHistoryDto): boolean {
-    return !office.kurinKey || !this.member?.kurinKey || office.kurinKey === this.member.kurinKey;
+    const member = this.member();
+    return !office.kurinKey || !member?.kurinKey || office.kurinKey === member.kurinKey;
   }
 
   officeSeverity(role: string): RoleSeverity {
@@ -723,11 +728,11 @@ export class MemberCardComponent implements OnInit {
    * кожну нагороду тим самим числом означало б додати шуму й нічого не пояснити.
    */
   get kurinStamps(): Record<string, string> {
-    if (this.memberships.length < 2) {
+    if (this.memberships().length < 2) {
       return {};
     }
 
-    return this.memberships.reduce<Record<string, string>>((stamps, membership) => {
+    return this.memberships().reduce<Record<string, string>>((stamps, membership) => {
       stamps[membership.kurinKey] = this.membershipKurinLabel(membership);
       return stamps;
     }, {});
@@ -744,32 +749,33 @@ export class MemberCardComponent implements OnInit {
   }
 
   openMoveToGroup(membership: MembershipDto): void {
-    this.movingMembership = membership;
-    this.selectedGroupKey = membership.groupKey ?? null;
-    this.isMoveToGroupDialogVisible = true;
+    this.movingMembership.set(membership);
+    this.selectedGroupKey.set(membership.groupKey ?? null);
+    this.isMoveToGroupDialogVisible.set(true);
     this.groupService.getAllByKurinKey(membership.kurinKey).subscribe({
-      next: groups => this.groupOptions = groups,
-      error: () => this.groupOptions = []
+      next: groups => this.groupOptions.set(groups),
+      error: () => this.groupOptions.set([])
     });
   }
 
   saveMoveToGroup(): void {
-    const membership = this.movingMembership;
-    if (!membership || !this.memberKey) {
+    const membership = this.movingMembership();
+    const memberKey = this.memberKey();
+    if (!membership || !memberKey) {
       return;
     }
 
-    this.isMovingToGroup = true;
+    this.isMovingToGroup.set(true);
     this.membershipService
-      .moveToGroup(membership.kurinKey, this.memberKey, this.selectedGroupKey)
+      .moveToGroup(membership.kurinKey, memberKey, this.selectedGroupKey())
       .subscribe({
         next: () => {
-          this.isMovingToGroup = false;
-          this.isMoveToGroupDialogVisible = false;
+          this.isMovingToGroup.set(false);
+          this.isMoveToGroupDialogVisible.set(false);
           this.refreshData();
         },
         error: (error: unknown) => {
-          this.isMovingToGroup = false;
+          this.isMovingToGroup.set(false);
           this.messageService.add({
             severity: 'error',
             summary: 'Не вдалося перевести',
@@ -782,8 +788,9 @@ export class MemberCardComponent implements OnInit {
   confirmLeaveKurin(membership: MembershipDto): void {
     // Борг з людиною не йде: спершу сплатити повністю. Сервер однаково відмовить, але краще
     // сказати це до натискання, а не тостом після.
-    if (this.dues && this.dues.kurinKey === membership.kurinKey && this.dues.owedToLeave > 0) {
-      this.showDebtBlocksRelease(this.money(this.dues.owedToLeave));
+    const dues = this.dues();
+    if (dues && dues.kurinKey === membership.kurinKey && dues.owedToLeave > 0) {
+      this.showDebtBlocksRelease(this.money(dues.owedToLeave));
       return;
     }
 
@@ -803,11 +810,12 @@ export class MemberCardComponent implements OnInit {
   }
 
   private leaveKurin(membership: MembershipDto): void {
-    if (!this.memberKey) {
+    const memberKey = this.memberKey();
+    if (!memberKey) {
       return;
     }
 
-    this.membershipService.leave(membership.kurinKey, this.memberKey).subscribe({
+    this.membershipService.leave(membership.kurinKey, memberKey).subscribe({
       // Картки виведеної людини курінь більше не відкриває — вона тепер серед колишніх в архіві реєстру.
       next: () => {
         this.messageService.add({
@@ -850,19 +858,20 @@ export class MemberCardComponent implements OnInit {
 
   /** The УПЮ відзначення, by level; a senior one is on the senior tile. */
   get youthAwards(): YouthAwardDto[] {
-    return (this.member?.awards ?? []).filter(isYouthAward);
+    return (this.member()?.awards ?? []).filter(isYouthAward);
   }
 
   get canEditMember(): boolean {
-    return this.canManageMemberActions;
+    return this.canManageMemberActions();
   }
 
   /** The card of whoever is looking: nobody verifies or warns themselves. */
   get isOwnCard(): boolean {
     const auth = this.authService.getAuthStateValue?.();
-    return !!this.member
-      && ((!!auth?.memberKey && auth.memberKey === this.member.memberKey)
-        || (!!auth?.userKey && auth.userKey === this.member.userKey));
+    const member = this.member();
+    return !!member
+      && ((!!auth?.memberKey && auth.memberKey === member.memberKey)
+        || (!!auth?.userKey && auth.userKey === member.userKey));
   }
 
   get currentUserKey(): string | null {
@@ -870,7 +879,7 @@ export class MemberCardComponent implements OnInit {
   }
 
   get canManageProfileVerification(): boolean {
-    return this.canEditMember && this.profileVerificationEnabled && !this.isOwnCard && this.permissionService.isReviewer();
+    return this.canEditMember && this.profileVerificationEnabled() && !this.isOwnCard && this.permissionService.isReviewer();
   }
 
   /** «Верифікувати» stands by «Редагувати» only while the profile waits for it; taking it back is rare and sits under «Ще». */
@@ -886,7 +895,7 @@ export class MemberCardComponent implements OnInit {
   get moreMenuItems(): MenuItem[] {
     const canUnverify = this.canManageProfileVerification && this.isProfileVerified;
     return this.moreMenuCache.get(
-      [canUnverify, this.profileVerificationSubmitting, this.canManageWarnings, this.journalKurinKey, this.member?.memberKey, this.isOwnCard && !this.isLifeView],
+      [canUnverify, this.profileVerificationSubmitting(), this.canManageWarnings, this.journalKurinKey, this.member()?.memberKey, this.isOwnCard && !this.isLifeView],
       () => this.buildMoreMenuItems(canUnverify));
   }
 
@@ -896,7 +905,7 @@ export class MemberCardComponent implements OnInit {
       items.push({
         label: 'Зняти верифікацію',
         icon: 'pi pi-undo',
-        disabled: this.profileVerificationSubmitting,
+        disabled: this.profileVerificationSubmitting(),
         command: () => this.onProfileVerificationAction()
       });
     }
@@ -914,24 +923,24 @@ export class MemberCardComponent implements OnInit {
 
   private loadLifeEntries(): void {
     this.lifeStory.entries().subscribe({
-      next: entries => this.lifeEntries = entries,
-      error: () => this.lifeEntries = []
+      next: entries => this.lifeEntries.set(entries),
+      error: () => this.lifeEntries.set([])
     });
   }
 
   onSaveLifeEntry({ key, request }: LifeEntrySave): void {
-    this.lifeSaving = true;
+    this.lifeSaving.set(true);
     this.lifeStory.save(key, request).subscribe({
       next: saved => {
-        this.lifeEntries = [...this.lifeEntries.filter(e => e.memberLifeEntryKey !== saved.memberLifeEntryKey), saved];
-        this.lifeSaving = false;
+        this.lifeEntries.set([...this.lifeEntries().filter(e => e.memberLifeEntryKey !== saved.memberLifeEntryKey), saved]);
+        this.lifeSaving.set(false);
       },
-      error: () => this.lifeSaving = false
+      error: () => this.lifeSaving.set(false)
     });
   }
 
   onDeleteLifeEntry(key: string): void {
-    const entry = this.lifeEntries.find(e => e.memberLifeEntryKey === key);
+    const entry = this.lifeEntries().find(e => e.memberLifeEntryKey === key);
     this.confirmationService.confirm({
       header: 'Видалити запис?',
       message: entry ? `«${lifeEntryTitle(entry)}» зникне з життєпису.` : 'Запис зникне з життєпису.',
@@ -940,7 +949,7 @@ export class MemberCardComponent implements OnInit {
       acceptButtonProps: { label: 'Видалити', severity: 'danger' },
       accept: () => {
         this.lifeStory.remove(key).subscribe({
-          next: () => this.lifeEntries = this.lifeEntries.filter(e => e.memberLifeEntryKey !== key)
+          next: () => this.lifeEntries.set(this.lifeEntries().filter(e => e.memberLifeEntryKey !== key))
         });
       }
     });
@@ -948,8 +957,8 @@ export class MemberCardComponent implements OnInit {
 
   /** The whole life story as one PDF, from where the person started to where they stand. */
   downloadLifePdf(): void {
-    if (this.lifePdfLoading) return;
-    this.lifePdfLoading = true;
+    if (this.lifePdfLoading()) return;
+    this.lifePdfLoading.set(true);
     this.lifeStory.downloadPdf().subscribe({
       next: response => {
         if (response.body) {
@@ -963,52 +972,52 @@ export class MemberCardComponent implements OnInit {
           anchor.remove();
           window.URL.revokeObjectURL(url);
         }
-        this.lifePdfLoading = false;
+        this.lifePdfLoading.set(false);
       },
-      error: () => this.lifePdfLoading = false
+      error: () => this.lifePdfLoading.set(false)
     });
   }
 
   openLife(): void {
-    const key = this.member?.memberKey ?? this.memberKey;
+    const key = this.member()?.memberKey ?? this.memberKey();
     this.router.navigate(['/member', key, 'life']);
   }
 
   /** Back from the life story to the card it belongs to. */
   openCard(): void {
-    const key = this.member?.memberKey ?? this.memberKey;
+    const key = this.member()?.memberKey ?? this.memberKey();
     this.router.navigate(['/member', key]);
   }
 
   openWarnings(): void {
-    this.isWarningsDialogVisible = true;
+    this.isWarningsDialogVisible.set(true);
   }
 
   get canManageWarnings(): boolean {
-    const warnings = this.abilities.warnings;
-    return !!this.member && !this.isOwnCard && (warnings.give.length > 0 || warnings.cancel !== 'None');
+    const warnings = this.abilities().warnings;
+    return !!this.member() && !this.isOwnCard && (warnings.give.length > 0 || warnings.cancel !== 'None');
   }
 
   /** The journal of the kurin the viewer acts in, filtered to this member; null when it is not theirs to read. */
   get journalKurinKey(): string | null {
-    return this.abilities.journal && this.member ? this.scopedKurinKey : null;
+    return this.abilities().journal && this.member() ? this.scopedKurinKey : null;
   }
 
   openJournal(): void {
     const kurinKey = this.journalKurinKey;
-    if (!kurinKey || !this.memberKey) {
+    if (!kurinKey || !this.memberKey()) {
       return;
     }
-    this.router.navigate(['/kurin', kurinKey, 'journal'], { queryParams: { member: this.memberKey } });
+    this.router.navigate(['/kurin', kurinKey, 'journal'], { queryParams: { member: this.memberKey() } });
   }
 
   get isProfileVerified(): boolean {
-    return this.member?.profileVerificationStatus === MemberProfileVerificationStatus.VerifiedCurrent;
+    return this.member()?.profileVerificationStatus === MemberProfileVerificationStatus.VerifiedCurrent;
   }
 
   onProfileVerificationAction(): void {
-    const member = this.member;
-    if (!member || !this.canManageProfileVerification || this.profileVerificationSubmitting) {
+    const member = this.member();
+    if (!member || !this.canManageProfileVerification || this.profileVerificationSubmitting()) {
       return;
     }
 
@@ -1024,19 +1033,19 @@ export class MemberCardComponent implements OnInit {
         ? { label: 'Зняти', severity: 'danger' }
         : { label: 'Верифікувати' },
       accept: () => {
-        this.profileVerificationSubmitting = true;
+        this.profileVerificationSubmitting.set(true);
         const request = verified
           ? this.memberService.resetProfileVerification(member.memberKey)
           : this.memberService.verifyProfile(member.memberKey, null);
-        request.pipe(finalize(() => this.profileVerificationSubmitting = false)).subscribe({
+        request.pipe(finalize(() => this.profileVerificationSubmitting.set(false))).subscribe({
           next: updated => {
-            this.member = {
+            this.member.set({
               ...member,
               profileVerificationStatus: updated.profileVerificationStatus,
               profileVerifiedAtUtc: updated.profileVerifiedAtUtc,
               profileVerifiedByUserKey: updated.profileVerifiedByUserKey,
               profileVerificationNote: updated.profileVerificationNote
-            };
+            });
             this.messageService.add({ severity: 'success', summary: verified ? 'Верифікацію знято.' : 'Профіль верифіковано.' });
           },
           error: (error: unknown) => this.messageService.add({
@@ -1052,14 +1061,15 @@ export class MemberCardComponent implements OnInit {
   }
 
   onWarningsChanged(): void {
-    if (!this.memberKey) {
+    const memberKey = this.memberKey();
+    if (!memberKey) {
       return;
     }
-    this.memberService.getByKey(this.memberKey).subscribe(member => this.member = member);
+    this.memberService.getByKey(memberKey).subscribe(member => this.member.set(member));
   }
 
   get photoInitials(): string {
-    return initials(this.member?.firstName, this.member?.lastName);
+    return initials(this.member()?.firstName, this.member()?.lastName);
   }
 
   /** Переводити в гурток і виводити з куреня — справа Звʼязкового, не впорядника, і не над собою. */
@@ -1068,76 +1078,76 @@ export class MemberCardComponent implements OnInit {
   }
 
   get profileVerifiedAtDisplay(): string | null {
-    return formatUtcDateTime(this.member?.profileVerifiedAtUtc);
+    return formatUtcDateTime(this.member()?.profileVerifiedAtUtc);
   }
 
   private updateMemberAccess(memberKey: string | null): void {
     if (!memberKey) {
-      this.canManageMemberActions = false;
+      this.canManageMemberActions.set(false);
       return;
     }
 
     this.entityService.checkEntityAccess('member', memberKey, 'Update').subscribe({
       next: (canUpdate) => {
-        this.canManageMemberActions = canUpdate;
+        this.canManageMemberActions.set(canUpdate);
       },
       error: () => {
-        this.canManageMemberActions = false;
+        this.canManageMemberActions.set(false);
       }
     });
   }
 
   private loadCardFields(member: MemberDto): void {
-    this.cardFields = DEFAULT_CARD_FIELDS;
+    this.cardFields.set(DEFAULT_CARD_FIELDS);
     if (isUsableKey(member.kurinKey)) {
-      this.kurinService.getCardFields(member.kurinKey!).subscribe(card => this.cardFields = card);
+      this.kurinService.getCardFields(member.kurinKey!).subscribe(card => this.cardFields.set(card));
     }
   }
 
   /** A field the member's край leaves off the card is not shown as «не вказано» either. */
   showsField(field: StandardCardField): boolean {
-    return cardFieldMode(this.cardFields, field) !== 'hidden';
+    return cardFieldMode(this.cardFields(), field) !== 'hidden';
   }
 
   get cardExtras(): { key: string; label: string; value: string }[] {
-    return cardExtraLines(this.cardFields, this.member?.cardExtras);
+    return cardExtraLines(this.cardFields(), this.member()?.cardExtras);
   }
 
   private loadProfileVerificationToggle(member: MemberDto): void {
-    this.profileVerificationEnabled = false;
+    this.profileVerificationEnabled.set(false);
     if (!isUsableKey(member.kurinKey)) {
       return;
     }
 
     this.kurinService.getByKey(member.kurinKey!).subscribe({
       next: (kurin) => {
-        this.profileVerificationEnabled = kurin.profileVerificationEnabled ?? false;
+        this.profileVerificationEnabled.set(kurin.profileVerificationEnabled ?? false);
       },
       error: () => {
-        this.profileVerificationEnabled = false;
+        this.profileVerificationEnabled.set(false);
       }
     });
   }
 
   get confirmedSkillsCount(): number {
-    return this.skillsSummary.recentConfirmed.length;
+    return this.skillsSummary().recentConfirmed.length;
   }
 
   get pendingSkillsCount(): number {
-    return this.skillsSummary.pendingConfirmation.length;
+    return this.skillsSummary().pendingConfirmation.length;
   }
 
   get completedProbesCount(): number {
-    return this.probeRows.filter(row => !row.isDisabled && !row.hasNoPoints && row.isCompleted).length;
+    return this.probeRows().filter(row => !row.isDisabled && !row.hasNoPoints && row.isCompleted).length;
   }
 
   get activeProbesCount(): number {
-    return this.probeRows.filter(row => !row.isDisabled && !row.hasNoPoints).length;
+    return this.probeRows().filter(row => !row.isDisabled && !row.hasNoPoints).length;
   }
 
   get filteredAddSkillCandidates(): BadgeCatalogItemDto[] {
-    const normalizedQuery = this.addSkillSearchTerm.trim().toLowerCase();
-    const source = [...this.offeredBadges].sort((left, right) => left.title.localeCompare(right.title, 'uk'));
+    const normalizedQuery = this.addSkillSearchTerm().trim().toLowerCase();
+    const source = [...this.offeredBadges()].sort((left, right) => left.title.localeCompare(right.title, 'uk'));
 
     if (!normalizedQuery) {
       return source;
@@ -1151,11 +1161,11 @@ export class MemberCardComponent implements OnInit {
   }
 
   get visibleAddSkillCandidates(): BadgeCatalogItemDto[] {
-    return this.filteredAddSkillCandidates.slice(0, this.addSkillVisibleCount);
+    return this.filteredAddSkillCandidates.slice(0, this.addSkillVisibleCount());
   }
 
   get hasMoreAddSkillCandidates(): boolean {
-    return this.filteredAddSkillCandidates.length > this.addSkillVisibleCount;
+    return this.filteredAddSkillCandidates.length > this.addSkillVisibleCount();
   }
 
   get hasActiveWarnings(): boolean {
@@ -1204,7 +1214,7 @@ export class MemberCardComponent implements OnInit {
   }
 
   private getActiveWarnings(): MemberWarningDto[] {
-    const warnings = this.member?.warnings ?? [];
+    const warnings = this.member()?.warnings ?? [];
     const now = Date.now();
 
     return warnings.filter(warning =>
@@ -1241,44 +1251,44 @@ export class MemberCardComponent implements OnInit {
   }
 
   openAllSkillsDialog(): void {
-    this.addSkillSuccessMessage = null;
-    this.addSkillErrorMessage = null;
-    this.inlineModerationMessage = null;
-    this.isAllSkillsDialogVisible = true;
+    this.addSkillSuccessMessage.set(null);
+    this.addSkillErrorMessage.set(null);
+    this.inlineModerationMessage.set(null);
+    this.isAllSkillsDialogVisible.set(true);
   }
 
   openAddSkillDialog(): void {
-    this.addSkillErrorMessage = null;
-    this.addSkillSuccessMessage = null;
-    this.addSkillSearchTerm = '';
-    this.addSkillVisibleCount = this.addSkillPageSize;
-    this.isAddSkillDialogVisible = true;
+    this.addSkillErrorMessage.set(null);
+    this.addSkillSuccessMessage.set(null);
+    this.addSkillSearchTerm.set('');
+    this.addSkillVisibleCount.set(this.addSkillPageSize);
+    this.isAddSkillDialogVisible.set(true);
   }
 
   onAddSkillSearchTermChange(): void {
-    this.addSkillVisibleCount = this.addSkillPageSize;
+    this.addSkillVisibleCount.set(this.addSkillPageSize);
   }
 
   loadMoreAddSkillCandidates(): void {
-    this.addSkillVisibleCount += this.addSkillPageSize;
+    this.addSkillVisibleCount.update(value => value + (this.addSkillPageSize));
   }
 
   get canOpenSkillsReview(): boolean {
-    const kurinKey = this.member?.kurinKey || this.authService.getAuthStateValue()?.kurinKey;
-    return this.permissionService.canReviewSkills() && this.abilities.badges.review && !!kurinKey;
+    const kurinKey = this.member()?.kurinKey || this.authService.getAuthStateValue()?.kurinKey;
+    return this.permissionService.canReviewSkills() && this.abilities().badges.review && !!kurinKey;
   }
 
   /** Confirming and removing a вмілість here: the kurin lets the viewer review this member's. */
   get canInlineModerateSkills(): boolean {
-    return this.abilities.badges.review && !!this.memberKey;
+    return this.abilities().badges.review && !!this.memberKey();
   }
 
   get isInlineModerationBusy(): boolean {
-    return this.inlineModerationBadgeId !== null;
+    return this.inlineModerationBadgeId() !== null;
   }
 
   canSubmitBadge(badgeId: string): boolean {
-    const existing = this.badgeProgresses.find(item => item.badgeId === badgeId);
+    const existing = this.badgeProgresses().find(item => item.badgeId === badgeId);
     if (!existing) {
       return true;
     }
@@ -1288,7 +1298,7 @@ export class MemberCardComponent implements OnInit {
   }
 
   getExistingBadgeStatusLabel(badgeId: string): string | null {
-    const existing = this.badgeProgresses.find(item => item.badgeId === badgeId);
+    const existing = this.badgeProgresses().find(item => item.badgeId === badgeId);
     if (!existing) {
       return null;
     }
@@ -1298,11 +1308,11 @@ export class MemberCardComponent implements OnInit {
   }
 
   getSubmitBadgeButtonLabel(badgeId: string): string {
-    if (this.submittingBadgeId === badgeId) {
+    if (this.submittingBadgeId() === badgeId) {
       return 'Додаємо...';
     }
 
-    const existing = this.badgeProgresses.find(item => item.badgeId === badgeId);
+    const existing = this.badgeProgresses().find(item => item.badgeId === badgeId);
     if (!existing) {
       return 'Додати';
     }
@@ -1316,8 +1326,8 @@ export class MemberCardComponent implements OnInit {
   }
 
   openBadgeDetails(badgeId: string): void {
-    this.badgeDetailsId = badgeId;
-    this.isBadgeDetailsVisible = true;
+    this.badgeDetailsId.set(badgeId);
+    this.isBadgeDetailsVisible.set(true);
   }
 
   getCatalogBadgeImageUrl(imagePath: string): string | null {
@@ -1354,44 +1364,45 @@ export class MemberCardComponent implements OnInit {
   }
 
   openProbeDetails(row: MemberProbeRowView): void {
-    if (!this.memberKey || row.isDisabled || !row.canOpenDetails) {
+    if (!this.memberKey() || row.isDisabled || !row.canOpenDetails) {
       return;
     }
 
-    this.router.navigate(['/member', this.memberKey, 'probe', row.probeId]);
+    this.router.navigate(['/member', this.memberKey(), 'probe', row.probeId]);
   }
 
   submitBadge(badgeId: string): void {
-    if (!this.memberKey || this.isSubmittingSkill || !this.canSubmitBadge(badgeId)) {
+    const memberKey = this.memberKey();
+    if (!memberKey || this.isSubmittingSkill() || !this.canSubmitBadge(badgeId)) {
       return;
     }
 
-    this.isSubmittingSkill = true;
-    this.submittingBadgeId = badgeId;
-    this.addSkillErrorMessage = null;
-    this.addSkillSuccessMessage = null;
+    this.isSubmittingSkill.set(true);
+    this.submittingBadgeId.set(badgeId);
+    this.addSkillErrorMessage.set(null);
+    this.addSkillSuccessMessage.set(null);
 
     this.memberProgressService
-      .submitBadgeProgress(this.memberKey, badgeId, { note: null })
+      .submitBadgeProgress(memberKey, badgeId, { note: null })
       .subscribe({
         next: () => {
-          this.isSubmittingSkill = false;
-          this.submittingBadgeId = null;
-          this.isAddSkillDialogVisible = false;
-          this.addSkillSuccessMessage = 'Вмілість успішно подана на підтвердження.';
-          this.loadSkills(this.memberKey!);
+          this.isSubmittingSkill.set(false);
+          this.submittingBadgeId.set(null);
+          this.isAddSkillDialogVisible.set(false);
+          this.addSkillSuccessMessage.set('Вмілість успішно подана на підтвердження.');
+          this.loadSkills(memberKey!);
         },
         error: (error) => {
           console.error('Error submitting badge:', error);
-          this.isSubmittingSkill = false;
-          this.submittingBadgeId = null;
-          this.addSkillErrorMessage = failureDetail(error, 'Не вдалося подати вмілість. Спробуй ще раз.');
+          this.isSubmittingSkill.set(false);
+          this.submittingBadgeId.set(null);
+          this.addSkillErrorMessage.set(failureDetail(error, 'Не вдалося подати вмілість. Спробуй ще раз.'));
         }
       });
   }
 
   isInlineModerationInProgress(badgeId: string): boolean {
-    return this.inlineModerationBadgeId === badgeId;
+    return this.inlineModerationBadgeId() === badgeId;
   }
 
   approvePendingSkill(skill: MemberSkillItemView): void {
@@ -1403,17 +1414,17 @@ export class MemberCardComponent implements OnInit {
   }
 
   openSkillsReviewFromDialog(): void {
-    const kurinKey = this.member?.kurinKey || this.authService.getAuthStateValue()?.kurinKey;
+    const kurinKey = this.member()?.kurinKey || this.authService.getAuthStateValue()?.kurinKey;
     if (!kurinKey || !this.canOpenSkillsReview) {
       return;
     }
 
-    this.isAllSkillsDialogVisible = false;
+    this.isAllSkillsDialogVisible.set(false);
     this.router.navigate(['/kurin', kurinKey, 'review', 'skills']);
   }
 
   private inlineModerateSkill(skill: MemberSkillItemView, isApproved: boolean): void {
-    if (!this.memberKey || !this.canInlineModerateSkills || this.isInlineModerationBusy) {
+    if (!this.memberKey() || !this.canInlineModerateSkills || this.isInlineModerationBusy) {
       return;
     }
 
@@ -1443,49 +1454,50 @@ export class MemberCardComponent implements OnInit {
   }
 
   private executeInlineModeration(skill: MemberSkillItemView, isApproved: boolean): void {
-    if (!this.memberKey || this.isInlineModerationBusy) {
+    const memberKey = this.memberKey();
+    if (!memberKey || this.isInlineModerationBusy) {
       return;
     }
 
-    this.inlineModerationBadgeId = skill.badgeId;
-    this.inlineModerationMessage = null;
+    this.inlineModerationBadgeId.set(skill.badgeId);
+    this.inlineModerationMessage.set(null);
 
     this.memberProgressService
-      .reviewBadgeProgress(this.memberKey, skill.badgeId, { isApproved, note: null })
+      .reviewBadgeProgress(memberKey, skill.badgeId, { isApproved, note: null })
       .pipe(finalize(() => {
-        this.inlineModerationBadgeId = null;
+        this.inlineModerationBadgeId.set(null);
       }))
       .subscribe({
         next: () => {
-          this.inlineModerationSeverity = 'success';
-          this.inlineModerationMessage = isApproved
+          this.inlineModerationSeverity.set('success');
+          this.inlineModerationMessage.set(isApproved
             ? `Вмілість "${skill.title}" підтверджено.`
-            : `Вмілість "${skill.title}" видалено з підтверджених.`;
-          this.loadSkills(this.memberKey!);
+            : `Вмілість "${skill.title}" видалено з підтверджених.`);
+          this.loadSkills(memberKey!);
         },
         error: (error) => {
           if (error?.status === 409) {
-            this.inlineModerationSeverity = 'warn';
-            this.inlineModerationMessage = 'Стан вмілості вже змінено в іншому запиті. Дані оновлено.';
-            this.loadSkills(this.memberKey!);
+            this.inlineModerationSeverity.set('warn');
+            this.inlineModerationMessage.set('Стан вмілості вже змінено в іншому запиті. Дані оновлено.');
+            this.loadSkills(memberKey!);
             return;
           }
 
           if (error?.status === 403) {
-            this.inlineModerationSeverity = 'error';
-            this.inlineModerationMessage = failureDetail(error, 'Немає доступу для цієї дії модерації.');
+            this.inlineModerationSeverity.set('error');
+            this.inlineModerationMessage.set(failureDetail(error, 'Немає доступу для цієї дії модерації.'));
             return;
           }
 
-          this.inlineModerationSeverity = 'error';
-          this.inlineModerationMessage = failureDetail(error, 'Не вдалося виконати дію. Спробуй ще раз.');
+          this.inlineModerationSeverity.set('error');
+          this.inlineModerationMessage.set(failureDetail(error, 'Не вдалося виконати дію. Спробуй ще раз.'));
         }
       });
   }
 
   private loadSkills(memberKey: string): void {
-    this.isSkillsLoading = true;
-    this.skillsLoadFailed = false;
+    this.isSkillsLoading.set(true);
+    this.skillsLoadFailed.set(false);
 
     let hasLoadError = false;
 
@@ -1497,7 +1509,7 @@ export class MemberCardComponent implements OnInit {
           return of([] as BadgeCatalogItemDto[]);
         })
       ),
-      offered: (isUsableKey(this.member?.kurinKey) ? this.badgesCatalogService.getForKurin(this.member!.kurinKey!) : of([] as BadgeCatalogItemDto[])).pipe(
+      offered: (isUsableKey(this.member()?.kurinKey) ? this.badgesCatalogService.getForKurin(this.member()!.kurinKey!) : of([] as BadgeCatalogItemDto[])).pipe(
         catchError((error) => {
           console.error('Error fetching the kurin badges:', error);
           hasLoadError = true;
@@ -1512,18 +1524,18 @@ export class MemberCardComponent implements OnInit {
         })
       )
     }).subscribe(({ badges, offered, progresses }) => {
-      this.allBadgesCatalog = badges;
-      this.offeredBadges = offered;
-      this.badgeProgresses = progresses;
-      this.skillsSummary = buildMemberSkillsSummary(progresses, badges);
-      this.skillsLoadFailed = hasLoadError;
-      this.isSkillsLoading = false;
+      this.allBadgesCatalog.set(badges);
+      this.offeredBadges.set(offered);
+      this.badgeProgresses.set(progresses);
+      this.skillsSummary.set(buildMemberSkillsSummary(progresses, badges));
+      this.skillsLoadFailed.set(hasLoadError);
+      this.isSkillsLoading.set(false);
     });
   }
 
   private loadProbes(memberKey: string): void {
-    this.isProbesLoading = true;
-    this.probesLoadFailed = false;
+    this.isProbesLoading.set(true);
+    this.probesLoadFailed.set(false);
 
     let hasLoadError = false;
 
@@ -1569,9 +1581,9 @@ export class MemberCardComponent implements OnInit {
       )
       .subscribe(({ probes, laidOut, progresses }) => {
         const line = laidOut ? probes : probeLine(probes, startedProbeIds(progresses));
-        this.probeRows = buildMemberProbeRows(line, progresses);
-        this.probesLoadFailed = hasLoadError;
-        this.isProbesLoading = false;
+        this.probeRows.set(buildMemberProbeRows(line, progresses));
+        this.probesLoadFailed.set(hasLoadError);
+        this.isProbesLoading.set(false);
       });
   }
 
@@ -1590,7 +1602,7 @@ export class MemberCardComponent implements OnInit {
   onEditMember() {
     const editRoute = this.resolveEditRoute();
     if (!editRoute) {
-      console.error('Cannot edit member without a group or kurin scope:', this.memberKey);
+      console.error('Cannot edit member without a group or kurin scope:', this.memberKey());
       return;
     }
 
@@ -1600,20 +1612,21 @@ export class MemberCardComponent implements OnInit {
   // A member with no group is edited in the kurin scope — the group route would carry
   // Guid.Empty as its :groupKey and lead the user into a dead page.
   private resolveEditRoute(): unknown[] | null {
-    if (isUsableKey(this.member?.groupKey)) {
-      return ['/group', this.member?.groupKey, 'member', 'upsert', this.memberKey];
+    if (isUsableKey(this.member()?.groupKey)) {
+      return ['/group', this.member()?.groupKey, 'member', 'upsert', this.memberKey()];
     }
 
-    if (isUsableKey(this.member?.kurinKey)) {
-      return ['/kurin', this.member?.kurinKey, 'member', 'upsert', this.memberKey];
+    if (isUsableKey(this.member()?.kurinKey)) {
+      return ['/kurin', this.member()?.kurinKey, 'member', 'upsert', this.memberKey()];
     }
 
     return null;
   }
 
   onSaveAward(request: UpsertMemberAwardRequest): void {
-    if (!this.memberKey) return;
-    this.memberAwardService.upsertAward(this.memberKey, request).subscribe({
+    const memberKey = this.memberKey();
+    if (!memberKey) return;
+    this.memberAwardService.upsertAward(memberKey, request).subscribe({
       next: () => {
         this.refreshData();
       },
@@ -1632,8 +1645,9 @@ export class MemberCardComponent implements OnInit {
   }
 
   onDeleteAward(awardKey: string): void {
-    if (!this.memberKey) return;
-    this.memberAwardService.deleteAward(this.memberKey, awardKey).subscribe({
+    const memberKey = this.memberKey();
+    if (!memberKey) return;
+    this.memberAwardService.deleteAward(memberKey, awardKey).subscribe({
       next: () => {
         this.refreshData();
       },
@@ -1644,8 +1658,9 @@ export class MemberCardComponent implements OnInit {
   }
 
   onReviewAward(request: { awardKey: string, isApproved: boolean }): void {
-    if (!this.memberKey) return;
-    this.memberAwardService.reviewAward(this.memberKey, request.awardKey, { isApproved: request.isApproved, note: null }).subscribe({
+    const memberKey = this.memberKey();
+    if (!memberKey) return;
+    this.memberAwardService.reviewAward(memberKey, request.awardKey, { isApproved: request.isApproved, note: null }).subscribe({
       next: () => {
         this.refreshData();
       },

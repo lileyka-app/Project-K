@@ -41,7 +41,7 @@ internal sealed class AssignMemberWarningCommandHandler(
 
     public async Task<ServiceResult<MemberWarningDto>> Handle(AssignMemberWarningCommand request, CancellationToken cancellationToken)
     {
-        if (!Enum.IsDefined(typeof(MemberWarningLevel), request.Level))
+        if (!Enum.IsDefined(request.Level))
         {
             return ServiceResult.BadRequest(MemberErrors.InvalidWarningLevel, "No such warning level.");
         }

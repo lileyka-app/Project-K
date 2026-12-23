@@ -344,10 +344,11 @@ export function memberFormData(
   histories: PlastLevelHistoryDto[],
   photo: PhotoChange,
   extras: CardExtras = {},
+  isPlastunka: boolean | null = null,
 ): FormData {
   const hidden = member.hiddenData ?? [];
   const body = new FormData();
-  appendProfile(body, form, histories, hidden.includes('extras') ? {} : extras);
+  appendProfile(body, form, histories, hidden.includes('extras') ? {} : extras, isPlastunka);
   for (const key of ['address', 'school', ...PARENT_FIELDS] as const) {
     if (form[key].trim() !== (member[key] ?? '').trim()) body.append(key, form[key].trim());
   }
@@ -373,12 +374,13 @@ export function newMemberFormData(
   histories: PlastLevelHistoryDto[],
   photo: Pick<PhotoChange, 'blob' | 'name'>,
   extras: CardExtras = {},
+  isPlastunka: boolean | null = null,
 ): FormData {
   const body = new FormData();
   if ('groupKey' in placement) body.append('groupKey', placement.groupKey);
   else body.append('kurinKey', placement.kurinKey);
   body.append('createUserAccount', 'true');
-  appendProfile(body, form, histories, extras);
+  appendProfile(body, form, histories, extras, isPlastunka);
   for (const key of ['address', 'school', ...PARENT_FIELDS] as const) {
     if (form[key].trim()) body.append(key, form[key].trim());
   }
@@ -386,8 +388,12 @@ export function newMemberFormData(
   return body;
 }
 
-/** The extra fields given (see changedCardExtras), an empty one as '' to clear it; one left out keeps its value. */
-function appendProfile(body: FormData, form: MemberForm, histories: PlastLevelHistoryDto[], extras: CardExtras): void {
+/**
+ * The extra fields given (see changedCardExtras), an empty one as '' to clear it; one left out keeps its value.
+ * `isPlastunka` goes only when the form asked it; left out, the server reads it from the ступені.
+ */
+function appendProfile(body: FormData, form: MemberForm, histories: PlastLevelHistoryDto[], extras: CardExtras, isPlastunka: boolean | null): void {
+  if (isPlastunka !== null) body.append('isPlastunka', String(isPlastunka));
   body.append('firstName', form.firstName.trim());
   body.append('middleName', form.middleName.trim());
   body.append('lastName', form.lastName.trim());

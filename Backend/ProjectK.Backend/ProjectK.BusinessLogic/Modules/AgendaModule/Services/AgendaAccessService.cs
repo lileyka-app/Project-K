@@ -36,7 +36,7 @@ internal interface IAgendaAccessService
 
 internal sealed class AgendaAccessService(
     ICurrentUserContext currentUser,
-    IKurinModule kurin,
+    IKurinModule kurinModule,
     IIdentityModule identity)
     : IAgendaAccessService
 {
@@ -61,7 +61,7 @@ internal sealed class AgendaAccessService(
         {
             // The membership in this kurin, not the newest one: someone who stands in two kurins is
             // a member of both, and an item aimed at them or their гурток here must reach them here.
-            var member = await kurin.FindInKurinByAccountAsync(userKey.Value, kurinKey, cancellationToken);
+            var member = await kurinModule.FindInKurinByAccountAsync(userKey.Value, kurinKey, cancellationToken);
             if (member is not null)
             {
                 memberKey = member.MemberKey;
@@ -71,12 +71,12 @@ internal sealed class AgendaAccessService(
 
         // Проводи/КВ the viewer belongs to — so an item aimed at their провід is visible to them.
         var leadershipKeys = memberKey.HasValue
-            ? await kurin.GetLeadershipKeysForMemberAsync(memberKey.Value, cancellationToken)
+            ? await kurinModule.GetLeadershipKeysForMemberAsync(memberKey.Value, cancellationToken)
             : (IReadOnlyList<Guid>)Array.Empty<Guid>();
 
         // The tags the viewer carries in this kurin: an item aimed at a tag reaches whoever has it now.
         var tagKeys = memberKey.HasValue
-            ? await kurin.GetTagKeysOfMemberAsync(kurinKey, memberKey.Value, cancellationToken)
+            ? await kurinModule.GetTagKeysOfMemberAsync(kurinKey, memberKey.Value, cancellationToken)
             : [];
 
         var visibilityGroups = new HashSet<Guid>();
@@ -109,7 +109,7 @@ internal sealed class AgendaAccessService(
             IsLeadership: isLeadership,
             LedGroupKeysOrNull: ledGroups,
             ViewerTagKeysOrNull: tagKeys,
-            TagCarriersReach: await kurin.GetCarrierScopeAsync(kurinKey, cancellationToken));
+            TagCarriersReach: await kurinModule.GetCarrierScopeAsync(kurinKey, cancellationToken));
     }
 
     public async Task<ResourceAccessDecisionModel> AuthorizeTargetAsync(
@@ -118,7 +118,7 @@ internal sealed class AgendaAccessService(
     {
         // A kurin with tags off takes no new tag targets; those it already has stay (only new ones come here).
         if (target.TargetType == AgendaTargetType.Tag
-            && (currentUser.KurinKey is not { } kurinKey || !await kurin.IsEnabledAsync(kurinKey, cancellationToken)))
+            && (currentUser.KurinKey is not { } kurinKey || !await kurinModule.IsEnabledAsync(kurinKey, cancellationToken)))
         {
             return ResourceAccessDecisionModel.Deny("The kurin has tags turned off.");
         }

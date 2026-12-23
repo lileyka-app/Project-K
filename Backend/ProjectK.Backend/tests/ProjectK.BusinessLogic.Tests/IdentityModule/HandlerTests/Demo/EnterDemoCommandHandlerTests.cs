@@ -33,7 +33,7 @@ public class EnterDemoCommandHandlerTests
         mentors.Setup(r => r.GetActiveMentorsInKurinAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         unitOfWork.Setup(u => u.MentorAssignments).Returns(mentors.Object);
         _unitOfWork = unitOfWork.Object;
-        _kurins.Setup(k => k.GetByNumberAsync("ua", 1, It.IsAny<CancellationToken>())).ReturnsAsync(_demoKurin);
+        _kurins.Setup(k => k.GetByNumberAsync("ua", 1, ProjectK.Common.Enums.KurinModule.Ulad.UPYu, It.IsAny<CancellationToken>())).ReturnsAsync(_demoKurin);
         _loginResponses
             .Setup(f => f.CreateAsync(It.IsAny<AppUser>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((AppUser user, CancellationToken _) => Logins.Empty with { UserKey = user.Id, Email = user.Email! });

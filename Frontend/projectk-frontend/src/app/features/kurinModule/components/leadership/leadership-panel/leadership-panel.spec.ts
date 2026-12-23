@@ -54,7 +54,7 @@ describe('LeadershipPanelComponent', () => {
   });
 
   it('should constrain archive mode to a seven-row scroll viewport', () => {
-    component.showArchived = true;
+    component.showArchived.set(true);
     fixture.detectChanges();
 
     const table = fixture.debugElement.query(By.directive(Table)).componentInstance as Table;

@@ -53,11 +53,19 @@ internal sealed class ImpersonateMemberCommandHandler(
         // Land where the tester is looking when the person stands there too; otherwise in the
         // person's own kurin, so the borrowed session opens on something rather than on a chooser.
         var kurins = await memberships.GetKurinKeysForAccountAsync(target.Id, cancellationToken);
-        var kurinKey = currentUser.KurinKey is { } onScreen && kurins.Contains(onScreen)
-            ? onScreen
-            : kurins.Count > 0
-                ? kurins.First()
-                : (await memberships.GetCurrentKurinKeysForMemberAsync(person.MemberKey, cancellationToken)).FirstOrDefault();
+        Guid kurinKey;
+        if (currentUser.KurinKey is { } onScreen && kurins.Contains(onScreen))
+        {
+            kurinKey = onScreen;
+        }
+        else if (kurins.Count > 0)
+        {
+            kurinKey = kurins.First();
+        }
+        else
+        {
+            kurinKey = (await memberships.GetCurrentKurinKeysForMemberAsync(person.MemberKey, cancellationToken)).FirstOrDefault();
+        }
 
         target.ActiveKurinKey = kurinKey;
         await userManager.UpdateAsync(target);

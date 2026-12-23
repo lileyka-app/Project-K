@@ -17,7 +17,7 @@ internal sealed class GetAwardImageQueryHandler(
     {
         var image = await images.GetAwardImageAsync(request.Level, request.Colored, cancellationToken);
         return image is null
-            ? ServiceResult<CatalogImageModel>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.AwardImageNotFound, "No award image exists for this level.")
+            ? ServiceResult.NotFound(ProbesAndBadgesErrors.AwardImageNotFound, "No award image exists for this level.")
             : new ServiceResult<CatalogImageModel>(ResultType.Success, image);
     }
 }
@@ -33,7 +33,7 @@ internal sealed class GetBadgeQueryHandler(
     {
         var badge = catalog.GetBadgeById(request.Id);
         return Task.FromResult(badge is null
-            ? ServiceResult<CatalogBadge>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.BadgeNotFound, "No badge with this id is in the catalogue.")
+            ? ServiceResult.NotFound(ProbesAndBadgesErrors.BadgeNotFound, "No badge with this id is in the catalogue.")
             : new ServiceResult<CatalogBadge>(ResultType.Success, badge));
     }
 }
@@ -95,7 +95,7 @@ internal sealed class GetGroupedProbeQueryHandler(
     {
         var probe = catalog.GetGroupedProbeById(request.ProbeId);
         return Task.FromResult(probe is null
-            ? ServiceResult<GroupedProbeDto>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.ProbeNotFound, "No probe with this id is in the catalogue.")
+            ? ServiceResult.NotFound(ProbesAndBadgesErrors.ProbeNotFound, "No probe with this id is in the catalogue.")
             : new ServiceResult<GroupedProbeDto>(ResultType.Success, probe));
     }
 }
@@ -104,16 +104,16 @@ internal sealed class GetGroupedProbeQueryHandler(
 public sealed record GetKurinBadgesQuery(Guid KurinKey) : IRequest<ServiceResult<IReadOnlyList<CatalogBadge>>>;
 
 internal sealed class GetKurinBadgesQueryHandler(
-    IKurinCatalogService catalog)
+    IKurinCatalogService kurinCatalogService)
     : IRequestHandler<GetKurinBadgesQuery, ServiceResult<IReadOnlyList<CatalogBadge>>>
 {
-    private readonly IKurinCatalogService _catalog = catalog;
+    private readonly IKurinCatalogService _catalog = kurinCatalogService;
 
     public async Task<ServiceResult<IReadOnlyList<CatalogBadge>>> Handle(GetKurinBadgesQuery request, CancellationToken cancellationToken)
     {
         var catalog = await _catalog.ForAsync(request.KurinKey, cancellationToken);
         return catalog is null
-            ? ServiceResult<IReadOnlyList<CatalogBadge>>.Failure(ResultType.NotFound, ProbesAndBadgesErrors.KurinNotFound, "Kurin not found.")
+            ? ServiceResult.NotFound(ProbesAndBadgesErrors.KurinNotFound, "Kurin not found.")
             : new ServiceResult<IReadOnlyList<CatalogBadge>>(ResultType.Success, catalog.Badges);
     }
 }

@@ -65,7 +65,7 @@ internal sealed class AssignMentorCommandHandler(
                 JournalArea.Office,
                 JournalActionRules.Office.MentorAssigned,
                 assignment.MentorAssignmentKey,
-                KurinReportRules.LeadershipRole(OfficeRole.Vykhovnyk),
+                KurinReportRules.LeadershipRole(OfficeRole.Vykhovnyk, mentorMember.IsPlastunka),
                 mentorMember.MemberKey,
                 JournalChangeRules.Added(("group", group.Name)),
                 KurinKey: group.KurinKey),

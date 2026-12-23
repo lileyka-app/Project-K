@@ -76,7 +76,7 @@ internal sealed class SubmitUladChangeCommandHandler
             return refused;
         }
 
-        foreach (var numbering in wanted.WantedUlads)
+        foreach (var numbering in wanted.WantedUlads())
         {
             if (await _unitOfWork.Kurins.IsNumberTakenAsync(kurin.KraiCode, numbering.Branch, numbering.Number!.Value, kurin.KurinKey, cancellationToken))
             {
@@ -95,13 +95,13 @@ internal sealed class SubmitUladChangeCommandHandler
 
         var requester = await _userManager.FindByIdAsync(userKey.ToString());
         var requesterName = requester is null ? null : NameRules.FirstLast(requester.FirstName, requester.LastName);
-        var current = KurinUladRules.DescribeSenior(kurin.Numbering);
+        var current = KurinUladRules.DescribeSenior(kurin.Numbering());
         await _events.PublishAsync(
             new UladChangeSubmitted(
                 wanted.UladChangeKey,
                 kurin.KurinKey,
                 kurin.NamedAfter is null ? current : $"«{kurin.NamedAfter}» · {current}",
-                KurinUladRules.DescribeSenior(wanted.WantedUlads),
+                KurinUladRules.DescribeSenior(wanted.WantedUlads()),
                 userKey),
             cancellationToken);
 
@@ -115,7 +115,7 @@ internal sealed class SubmitUladChangeCommandHandler
             return ServiceResult.BadRequest(KurinErrors.NoteTooLong, $"A note is up to {UladChange.NoteMaxLength} characters.");
         }
 
-        var branches = wanted.WantedUlads;
+        var branches = wanted.WantedUlads();
         if (branches.Count == 0)
         {
             return ServiceResult.BadRequest(KurinUladRules.InvalidCode, "A senior kurin keeps at least one гілка.");
@@ -126,7 +126,7 @@ internal sealed class SubmitUladChangeCommandHandler
             return ServiceResult.BadRequest(KurinErrors.KurinNumberOutOfRange, _numbers.OutOfRangeMessage);
         }
 
-        if (branches.SequenceEqual(kurin.Numbering))
+        if (branches.SequenceEqual(kurin.Numbering()))
         {
             return ServiceResult.BadRequest(KurinErrors.NothingToChange, "The kurin already has these гілки and numbers.");
         }

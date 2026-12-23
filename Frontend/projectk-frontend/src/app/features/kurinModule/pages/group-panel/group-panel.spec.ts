@@ -112,7 +112,7 @@ describe('GroupPanelComponent', () => {
 
   it('should load group details on init', () => {
     expect(groupServiceSpy.getByKey).toHaveBeenCalledWith(groupKey);
-    expect(component.group).toEqual(group);
+    expect(component.group()).toEqual(group);
     expect(component.profileForm.get('description')?.value).toBe('Test group description');
   });
 
@@ -128,7 +128,7 @@ describe('GroupPanelComponent', () => {
   });
 
   it('onMemberSelect should navigate to member card', () => {
-    component.selectedMember = { memberKey: 'm1' } as unknown as MemberDto;
+    component.selectedMember.set({ memberKey: 'm1' } as unknown as MemberDto);
     component.onMemberSelect();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/member', 'm1']);
   });
@@ -138,7 +138,7 @@ describe('GroupPanelComponent', () => {
 
     expect(memberServiceSpy.getMentorCandidates).toHaveBeenCalledWith(group.kurinKey);
     expect(groupServiceSpy.getMentors).toHaveBeenCalledWith(groupKey);
-    expect(component.mentorDialogVisible).toBe(true);
+    expect(component.mentorDialogVisible()).toBe(true);
   });
 
   it('saveProfile should update group description', () => {
@@ -153,22 +153,22 @@ describe('GroupPanelComponent', () => {
       name: 'Test Group',
       description: 'Updated description'
     });
-    expect(component.group).toEqual(updated);
-    expect(component.profileEditMode).toBe(false);
+    expect(component.group()).toEqual(updated);
+    expect(component.profileEditMode()).toBe(false);
   });
 
   it('should collapse long description until toggled', () => {
-    component.group = {
+    component.group.set({
       ...group,
       description: 'A'.repeat(component.descriptionCollapseLimit + 1)
-    };
+    });
 
     expect(component.isDescriptionLong).toBe(true);
-    expect(component.descriptionExpanded).toBe(false);
+    expect(component.descriptionExpanded()).toBe(false);
 
     component.toggleDescription();
 
-    expect(component.descriptionExpanded).toBe(true);
+    expect(component.descriptionExpanded()).toBe(true);
   });
 
   // Built on the first answer alone, the menu opened without «Редагувати профіль» for whoever
@@ -180,24 +180,24 @@ describe('GroupPanelComponent', () => {
       action === 'Create' ? create.asObservable() : update.asObservable());
 
     component.refreshData();
-    expect(component.accessResolved).toBe(false);
+    expect(component.accessResolved()).toBe(false);
 
     create.next(true);
     create.complete();
-    expect(component.accessResolved).toBe(false);
-    expect(component.canEditGroupProfile).toBe(false);
+    expect(component.accessResolved()).toBe(false);
+    expect(component.canEditGroupProfile()).toBe(false);
 
     update.next(true);
     update.complete();
-    expect(component.accessResolved).toBe(true);
-    expect(component.canCreateMembers).toBe(true);
-    expect(component.canEditGroupProfile).toBe(true);
+    expect(component.accessResolved()).toBe(true);
+    expect(component.canCreateMembers()).toBe(true);
+    expect(component.canEditGroupProfile()).toBe(true);
   });
 
   it('groupEditMenuItems should expose permitted actions in one menu', () => {
-    component.group = group;
-    component.canEditGroupProfile = true;
-    component.canCreateMembers = true;
+    component.group.set(group);
+    component.canEditGroupProfile.set(true);
+    component.canCreateMembers.set(true);
     permissionServiceSpy.canManageMentors.mockReturnValue(true);
 
     expect(component.groupEditMenuItems.map(item => item.label)).toEqual([
@@ -206,7 +206,7 @@ describe('GroupPanelComponent', () => {
       'Завантажити сильветку'
     ]);
 
-    component.group = { ...group, silhouetteUrl: 'group-silhouettes/2026/05/27/test.png' };
+    component.group.set({ ...group, silhouetteUrl: 'group-silhouettes/2026/05/27/test.png' });
     expect(component.groupEditMenuItems.map(item => item.label)).toEqual([
       'Редагувати профіль',
       'Впорядники',
@@ -216,9 +216,9 @@ describe('GroupPanelComponent', () => {
   });
 
   it('groupEditMenuItems should keep same reference until menu state changes', () => {
-    component.group = group;
-    component.canEditGroupProfile = true;
-    component.canCreateMembers = true;
+    component.group.set(group);
+    component.canEditGroupProfile.set(true);
+    component.canCreateMembers.set(true);
     permissionServiceSpy.canManageMentors.mockReturnValue(true);
 
     const first = component.groupEditMenuItems;
@@ -226,7 +226,7 @@ describe('GroupPanelComponent', () => {
 
     expect(second).toBe(first);
 
-    component.group = { ...group, silhouetteUrl: 'group-silhouettes/2026/05/27/test.png' };
+    component.group.set({ ...group, silhouetteUrl: 'group-silhouettes/2026/05/27/test.png' });
 
     expect(component.groupEditMenuItems).not.toBe(first);
   });
@@ -236,13 +236,13 @@ describe('GroupPanelComponent', () => {
     const input = document.createElement('input');
     Object.defineProperty(input, 'files', { value: [file] });
 
-    component.canEditGroupProfile = true;
+    component.canEditGroupProfile.set(true);
     component.onSilhouetteSelected({ target: input } as unknown as Event);
 
     expect(groupServiceSpy.uploadSilhouette).not.toHaveBeenCalled();
-    expect(component.silhouetteDialogVisible).toBe(true);
-    expect(component.silhouetteImageFile).toBe(file);
-    expect(component.silhouetteError).toBeNull();
+    expect(component.silhouetteDialogVisible()).toBe(true);
+    expect(component.silhouetteImageFile()).toBe(file);
+    expect(component.silhouetteError()).toBeNull();
   });
 
   it('onSilhouetteSelected should reject unsupported image type', () => {
@@ -250,26 +250,26 @@ describe('GroupPanelComponent', () => {
     const input = document.createElement('input');
     Object.defineProperty(input, 'files', { value: [file] });
 
-    component.canEditGroupProfile = true;
+    component.canEditGroupProfile.set(true);
     component.onSilhouetteSelected({ target: input } as unknown as Event);
 
     expect(groupServiceSpy.uploadSilhouette).not.toHaveBeenCalled();
-    expect(component.silhouetteError).toBe('Підтримуються лише PNG, JPEG або WebP.');
+    expect(component.silhouetteError()).toBe('Підтримуються лише PNG, JPEG або WebP.');
   });
 
   it('uploadOriginalSilhouette should send selected file and close editor', () => {
     const updated = { ...group, silhouetteUrl: 'group-silhouettes/2026/05/27/test.png' };
     const file = new File(['image'], 'silhouette.png', { type: 'image/png' });
     groupServiceSpy.uploadSilhouette.mockReturnValue(of(updated));
-    component.silhouetteImageFile = file;
-    component.silhouetteDialogVisible = true;
+    component.silhouetteImageFile.set(file);
+    component.silhouetteDialogVisible.set(true);
 
     component.uploadOriginalSilhouette();
 
     expect(groupServiceSpy.uploadSilhouette).toHaveBeenCalledWith(groupKey, file);
-    expect(component.group).toEqual(updated);
-    expect(component.silhouetteDialogVisible).toBe(false);
-    expect(component.silhouetteSaving).toBe(false);
+    expect(component.group()).toEqual(updated);
+    expect(component.silhouetteDialogVisible()).toBe(false);
+    expect(component.silhouetteSaving()).toBe(false);
   });
 
   it('uploadProcessedSilhouette should send processed png file', () => {
@@ -277,9 +277,9 @@ describe('GroupPanelComponent', () => {
     const sourceFile = new File(['image'], 'source.jpg', { type: 'image/jpeg' });
     const processed = new Blob(['png'], { type: 'image/png' });
     groupServiceSpy.uploadSilhouette.mockReturnValue(of(updated));
-    component.silhouetteImageFile = sourceFile;
-    component.silhouetteProcessedBlob = processed;
-    component.silhouetteDialogVisible = true;
+    component.silhouetteImageFile.set(sourceFile);
+    component.silhouetteProcessedBlob.set(processed);
+    component.silhouetteDialogVisible.set(true);
 
     component.uploadProcessedSilhouette();
 
@@ -287,39 +287,39 @@ describe('GroupPanelComponent', () => {
     expect(groupServiceSpy.uploadSilhouette).toHaveBeenCalledWith(groupKey, expect.any(File));
     expect(uploaded.name).toBe('source.png');
     expect(uploaded.type).toBe('image/png');
-    expect(component.group).toEqual(updated);
+    expect(component.group()).toEqual(updated);
   });
 
   it('uploadProcessedSilhouette should require cropped image', () => {
     component.uploadProcessedSilhouette();
 
     expect(groupServiceSpy.uploadSilhouette).not.toHaveBeenCalled();
-    expect(component.silhouetteError).toBe('Обери область зображення перед завантаженням.');
+    expect(component.silhouetteError()).toBe('Обери область зображення перед завантаженням.');
   });
 
   it('deleteSilhouette should delete existing image and update group', () => {
     const withSilhouette = { ...group, silhouetteUrl: 'group-silhouettes/2026/05/27/test.png' };
     const updated = { ...group, silhouetteUrl: null };
     groupServiceSpy.deleteSilhouette.mockReturnValue(of(updated));
-    component.group = withSilhouette;
-    component.canEditGroupProfile = true;
+    component.group.set(withSilhouette);
+    component.canEditGroupProfile.set(true);
 
     component.deleteSilhouette();
 
     expect(groupServiceSpy.deleteSilhouette).toHaveBeenCalledWith(groupKey);
-    expect(component.group).toEqual(updated);
-    expect(component.silhouetteSaving).toBe(false);
+    expect(component.group()).toEqual(updated);
+    expect(component.silhouetteSaving()).toBe(false);
   });
 
   it('saveMentorAssignments should call assign and revoke based on diff', () => {
-    component.initialMentorUserKeys = ['u1', 'u2'];
-    component.selectedMentorUserKeys = ['u2', 'u3'];
-    component.mentorDialogVisible = true;
+    component.initialMentorUserKeys.set(['u1', 'u2']);
+    component.selectedMentorUserKeys.set(['u2', 'u3']);
+    component.mentorDialogVisible.set(true);
 
     component.saveMentorAssignments();
 
     expect(groupServiceSpy.assignMentor).toHaveBeenCalledWith(groupKey, 'u3');
     expect(groupServiceSpy.revokeMentor).toHaveBeenCalledWith(groupKey, 'u1');
-    expect(component.mentorDialogVisible).toBe(false);
+    expect(component.mentorDialogVisible()).toBe(false);
   });
 });

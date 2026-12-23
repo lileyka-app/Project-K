@@ -58,7 +58,7 @@ public class PushSubscriptionHandlersTests
 
         result.Type.Should().Be(ResultType.Success);
         created.Should().NotBeNull();
-        created!.UserKey.Should().Be(_userKey);
+        created.UserKey.Should().Be(_userKey);
         created.Endpoint.Should().Be(Endpoint);
         created.P256dh.Should().Be("p256dh");
         created.Auth.Should().Be("auth");

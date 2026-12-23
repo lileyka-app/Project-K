@@ -1,7 +1,7 @@
 import { PlastLevel } from '../../../../models/enums/plast-level.enum';
 import { PlastLevelHistoryDto } from '../../../../models/plast-level-history.dto';
 import { CatalogHonour } from '../../../../models/honour.dto';
-import { PLAST_LEVEL_DISPLAY_MAP } from '../../../../functions/member-view-mapper.function';
+import { plastLevelDisplayName } from '../../../../functions/member-view-mapper.function';
 import { parseDateOnlyString } from '../../../../functions/to-date-only-string.function';
 
 /** The ступені of an УПЮ membership: прихильник to гетьманський скоб. */
@@ -54,7 +54,7 @@ export function degreeRows(
   const all = histories ?? [];
   const titleOf = (history: PlastLevelHistoryDto) => {
     const item = history.catalogId ? byId.get(history.catalogId) : undefined;
-    return item?.title ?? PLAST_LEVEL_DISPLAY_MAP[history.plastLevel] ?? history.plastLevel;
+    return item?.title ?? plastLevelDisplayName(history.plastLevel, history.isPlastunka) ?? history.plastLevel;
   };
   const skob = carriedSkob(all);
   return ladder
@@ -64,8 +64,9 @@ export function degreeRows(
       const item = history.catalogId ? byId.get(history.catalogId) : undefined;
       // «Старший пластун скоб», «Старша пластунка гетьманська вірлиця»: the УПЮ скоб goes with the ступінь.
       const names = skob ? CARRIED_SKOB_NAMES[skob.plastLevel as PlastLevel.Skob | PlastLevel.HetmanskiySkob] : undefined;
-      const title = history.plastLevel === PlastLevel.Starshoplastun && names
-        ? `${titleOf(history)} ${(history.isPlastunka ?? skob?.isPlastunka) ? names.plastunka : names.plastun}`
+      const carried = names && ((history.isPlastunka ?? skob?.isPlastunka) ? names.plastunka : names.plastun);
+      const title = history.plastLevel === PlastLevel.Starshoplastun && carried
+        ? `${titleOf(history)} ${carried}`
         : titleOf(history);
       return {
         key: history.plastLevelHistoryKey ?? history.plastLevel,

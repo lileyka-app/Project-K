@@ -10,7 +10,7 @@ namespace ProjectK.Infrastructure.Integrations.Feedback;
 /// What runs when no tracker token is configured: the report is written to the log in the same
 /// shape it would have had as an issue, so a self-host owner reading the log gets the whole thing.
 /// </summary>
-public sealed class LogProblemReportService : IProblemReportService
+public sealed partial class LogProblemReportService : IProblemReportService
 {
     private readonly ILogger<LogProblemReportService> _logger;
     private readonly string? _apiVersion;
@@ -23,11 +23,11 @@ public sealed class LogProblemReportService : IProblemReportService
 
     public Task<ProblemReportReceiptDto> ReportAsync(ProblemReportModel report, CancellationToken cancellationToken)
     {
-        _logger.LogWarning(
-            "Problem report (no tracker configured): {Title}\n{Body}",
-            report.Title,
-            GitHubIssueBodyRules.Compose(report, _apiVersion));
+        LogUntrackedProblemReport(_logger, report.Title, GitHubIssueBodyRules.Compose(report, _apiVersion));
 
         return Task.FromResult(new ProblemReportReceiptDto(null, null));
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Problem report (no tracker configured): {Title}\n{Body}")]
+    private static partial void LogUntrackedProblemReport(ILogger logger, string title, string body);
 }

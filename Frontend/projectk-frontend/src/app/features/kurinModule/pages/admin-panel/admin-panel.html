@@ -8,14 +8,14 @@
     <app-page-tabs [tabs]="uladTabs" label="Улади" />
 
     <section class="kurin-tile">
-    <p-table [value]="data" styleClass="project-table" rowGroupMode="subheader" groupRowsBy="kraiCode">
+    <p-table [value]="data()" styleClass="project-table" rowGroupMode="subheader" groupRowsBy="kraiCode">
         <ng-template #caption>
             <div class="lil-tile-head">
                 <div>
                     <h2>Курені</h2>
-                    <p>{{ data.length }} у системі</p>
+                    <p>{{ data().length }} у системі</p>
                 </div>
-                @if (data.length > 0 && !isSeniorUlad) {
+                @if (data().length > 0 && !isSeniorUlad) {
                     <p-button (onClick)="onActionClick(null, 'create')" label="Створити курінь" icon="pi pi-plus" />
                 }
             </div>
@@ -50,15 +50,15 @@
                     }
                 </td>
                 <td class="admin-kurin-actions" data-mobile-label="Дії">
-                    <p-splitButton label="Відкрити" icon="pi pi-arrow-right" (onClick)="onOpenClick(item.kurinKey)" [model]="actions" (onDropdownClick)="prepareItemActions(item)" />
+                    <p-splitButton label="Відкрити" icon="pi pi-arrow-right" (onClick)="onOpenClick(item.kurinKey)" [model]="actions()" (onDropdownClick)="prepareItemActions(item)" />
                 </td>
             </tr>
         </ng-template>
     </p-table>
-    @if (kurins.length > 0 && data.length === 0) {
+    @if (kurins().length > 0 && data().length === 0) {
         <p class="admin-panel__none" data-testid="admin-ulad-empty">Куренів {{ uladLabel }} ще немає</p>
     }
-    @if (kurins.length === 0) {
+    @if (kurins().length === 0) {
         <div class="admin-panel__empty">
             <app-empty-state
                 art="list"
@@ -71,8 +71,8 @@
     </section>
 </div>
 <app-manage-panel [(visible)]="managePanelVisible"
-  [parameter]="managePanelParameter"
-  [entity]="selectedItem"
-  [config]="managePanelConfig"
+  [parameter]="managePanelParameter()"
+  [entity]="selectedItem()"
+  [config]="managePanelConfig()"
   (actionPerformed)="onManageAction($event)"
  />

@@ -12,7 +12,7 @@ namespace ProjectK.BusinessLogic.Modules.NotificationsModule.EventHandlers;
 /// The one who sent the request hears how it was settled. Runs after the decision is saved, so a
 /// failed notification must not turn an applied decision into an error for the administrator.
 /// </summary>
-internal sealed class UladChangeReviewedEventHandler(
+internal sealed partial class UladChangeReviewedEventHandler(
     INotificationService notifications,
     ILogger<UladChangeReviewedEventHandler> logger)
     : INotificationHandler<DomainEventNotification<UladChangeReviewed>>
@@ -26,7 +26,7 @@ internal sealed class UladChangeReviewedEventHandler(
         }
         catch (Exception exception)
         {
-            logger.LogWarning(exception, "Kurin branch request {RequestKey} settled, but the requester could not be told", raised.KurinBranchRequestKey);
+            LogKurinBranchRequestSettledButThe(logger, exception, raised.KurinBranchRequestKey);
         }
     }
 
@@ -46,4 +46,7 @@ internal sealed class UladChangeReviewedEventHandler(
                 DeduplicationKey = $"kurin-branch-request-reviewed:{raised.KurinBranchRequestKey}"
             },
             cancellationToken);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Kurin branch request {RequestKey} settled, but the requester could not be told")]
+    private static partial void LogKurinBranchRequestSettledButThe(ILogger logger, Exception exception, Guid requestKey);
 }

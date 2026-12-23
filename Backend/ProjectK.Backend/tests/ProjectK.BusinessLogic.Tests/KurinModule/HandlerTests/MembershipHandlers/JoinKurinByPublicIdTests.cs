@@ -1,5 +1,6 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Contracts.JournalModule;
 using ProjectK.Common.Dtos.JournalModule;
@@ -54,7 +55,7 @@ public class JoinKurinByPublicIdTests
 
         _memberships.Setup(r => r.GetRecordsForMemberAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _join = new JoinKurinCommandHandler(_unitOfWork.Object, _members.Object, _accessChanges.Object, _journal.Audit);
-        _lookup = new FindMemberByPublicIdQueryHandler(_members.Object, _unitOfWork.Object, new MembershipMoveService(_unitOfWork.Object, Mock.Of<IJournalModule>(), Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesModule>(), TimeProvider.System, _members.Object));
+        _lookup = new FindMemberByPublicIdQueryHandler(_members.Object, _unitOfWork.Object, new MembershipMoveService(_unitOfWork.Object, Mock.Of<IJournalModule>(), Mock.Of<IDomainEventPublisher>(), Mock.Of<IDuesModule>(), TimeProvider.System, _members.Object, Mock.Of<IBackendCacheService>()));
     }
 
     [Fact]
@@ -70,7 +71,7 @@ public class JoinKurinByPublicIdTests
 
         result.Type.Should().Be(ResultType.Created);
         opened.Should().NotBeNull();
-        opened!.MemberKey.Should().Be(_memberKey);
+        opened.MemberKey.Should().Be(_memberKey);
         opened.KurinKey.Should().Be(_kurinKey);
         _accessChanges.Verify(s => s.MarkUser(opened.UserKey!.Value), Times.Once);
 
@@ -166,7 +167,7 @@ public class JoinKurinByPublicIdTests
 
         // What the client reads: the card as it always was, with the count the kurin adds to it.
         typeof(MembershipCandidateMemberDto).GetProperties().Select(p => p.Name).Should().Equal(
-            "MemberKey", "PublicId", "FirstName", "LastName", "ProfilePhotoBlobName", "CurrentMembershipCount", "FullName");
+            "MemberKey", "PublicId", "FirstName", "LastName", "ProfilePhotoBlobName", "CurrentMembershipCount", "FullName", "IsPlastunka");
     }
 
     [Fact]

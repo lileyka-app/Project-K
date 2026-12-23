@@ -131,5 +131,6 @@ public sealed class KurinReportRepository(AppDbContext context) : IKurinReportRe
                 history.Role,
                 history.StartDate,
                 history.EndDate))
-            .ToList());
+            .ToList(),
+        member.IsPlastunka);
 }

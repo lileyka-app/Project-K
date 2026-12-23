@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, signal } from '@angular/core';
 import { ToolbarModule } from '@openng/optimus-ui/toolbar';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { AvatarModule } from '@openng/optimus-ui/avatar';
@@ -20,7 +20,7 @@ import { failureDetail } from '../../../../shared/functions/failure-detail.funct
   selector: 'app-toolbar-header',
   imports: [ToolbarModule, ButtonModule, AvatarModule, LogoutComponent, AsyncPipe, SidebarMenuComponent, NotificationBellComponent, TooltipModule, BreadcrumbComponent, KurinSwitcherComponent],
   templateUrl: './toolbar-header.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './toolbar-header.css',
 })
 export class ToolbarHeaderComponent {
@@ -31,10 +31,10 @@ export class ToolbarHeaderComponent {
   state$ = this.authService.getAuthState();
   private readonly router = inject(Router);
 
-  sidebarVisible = false;
+  readonly sidebarVisible = signal(false);
 
   toggleSidebar() {
-    this.sidebarVisible = !this.sidebarVisible;
+    this.sidebarVisible.set(!this.sidebarVisible());
   }
 
   isAdmin(): boolean {

@@ -42,14 +42,17 @@ export function sortKurins(options: KurinScopeOption[], currentKey: string | nul
  * office in that office's colour (as the web's account-role-tag does), else a member. `roles` are
  * system-role names such as «KV.Zvyazkovyi».
  */
-export function accountRoleTag(account: Pick<SavedAccount, 'isAdmin' | 'roles'>): RoleTag {
+export function accountRoleTag(account: Pick<SavedAccount, 'isAdmin' | 'roles' | 'isPlastunka'>): RoleTag {
+  const female = !!account.isPlastunka;
   if (account.isAdmin) return { label: 'Адміністратор', tone: 'danger' };
   const offices = account.roles
     .map((role) => role.split('.'))
     .filter((parts) => parts.length === 2 && ['Kurin', 'Group', 'KV'].includes(parts[0]))
     .map((parts) => parts[1])
     .sort((a, b) => roleWeight(a) - roleWeight(b));
-  return offices.length ? { label: roleName(offices[0]), tone: roleTone(offices[0]) } : { label: 'Учасник', tone: 'info' };
+  return offices.length
+    ? { label: roleName(offices[0], undefined, female), tone: roleTone(offices[0]) }
+    : { label: female ? 'Учасниця' : 'Учасник', tone: 'info' };
 }
 
 /** Leading one's own гурток is sitting in its провід; leading another's is being its впорядник. */

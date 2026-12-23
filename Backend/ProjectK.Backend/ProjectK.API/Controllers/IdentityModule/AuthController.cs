@@ -53,7 +53,7 @@ public class AuthController(IMediator mediator) : ControllerBase
             MfaTrustToken = MfaTrustCookie.Read(Request)
         };
         var response = await mediator.Send(command);
-        if (response.Type == ResultType.Success && response.Data.Tokens != null)
+        if (response.Type == ResultType.Success && response.Data is { Tokens: not null })
         {
             await SavedSessionsCookie.KeepPreviousAsync(HttpContext, mediator, addAccount, response.Data.UserKey);
             RefreshTokenCookie.Set(HttpContext, response.Data.Tokens.RefreshToken);

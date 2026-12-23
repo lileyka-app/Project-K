@@ -36,10 +36,10 @@ internal sealed class FindMemberByPublicIdQueryHandler(
 
         var standing = await kurinData.Memberships.GetActiveForMemberAsync(card.MemberKey, cancellationToken);
         var elsewhere = new List<MembershipTransferKurinDto>();
-        foreach (var membership in standing.Where(m => m.KurinKey != request.KurinKey))
+        foreach (var kurinKey in standing.Select(m => m.KurinKey).Where(key => key != request.KurinKey))
         {
-            var kurin = await kurinData.Kurins.GetByKeyAsync(membership.KurinKey, cancellationToken);
-            elsewhere.Add(kurin.ToRequestKurinDto(membership.KurinKey));
+            var kurin = await kurinData.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
+            elsewhere.Add(kurin.ToRequestKurinDto(kurinKey));
         }
 
         return new MembershipCandidateDto(

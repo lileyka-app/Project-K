@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../../environments/environment';
 import { ToggleSwitchModule, ToggleSwitchChangeEvent } from '@openng/optimus-ui/toggleswitch';
@@ -12,7 +12,7 @@ const ENFORCE_PRIVILEGED_MFA_KEY = 'Security__EnforcePrivilegedMFA';
   selector: 'app-system-settings',
   imports: [ToggleSwitchModule, ButtonModule, FormsModule],
   templateUrl: './system-settings.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './system-settings.css'
 })
 export class SystemSettingsComponent implements OnInit {
@@ -20,39 +20,39 @@ export class SystemSettingsComponent implements OnInit {
   private readonly messageService = inject(MessageService);
   private readonly apiUrl = environment.apiUrl;
 
-  enforcePrivilegedMfa = false;
-  loading = false;
+  readonly enforcePrivilegedMfa = signal(false);
+  readonly loading = signal(false);
 
   ngOnInit() {
     this.loadSettings();
   }
 
   loadSettings() {
-    this.loading = true;
+    this.loading.set(true);
     this.http.get<Record<string, string>>(`${this.apiUrl}/settings`, { withCredentials: true }).subscribe({
       next: (settings) => {
-        this.enforcePrivilegedMfa = settings?.[ENFORCE_PRIVILEGED_MFA_KEY] === 'true';
-        this.loading = false;
+        this.enforcePrivilegedMfa.set(settings?.[ENFORCE_PRIVILEGED_MFA_KEY] === 'true');
+        this.loading.set(false);
       },
       error: () => {
         this.messageService.add({ severity: 'error', summary: 'Помилка', detail: 'Не вдалося завантажити налаштування' });
-        this.loading = false;
+        this.loading.set(false);
       }
     });
   }
 
   onMfaToggle(event: ToggleSwitchChangeEvent) {
-    this.loading = true;
+    this.loading.set(true);
     const value = event.checked ? 'true' : 'false';
     this.http.put(`${this.apiUrl}/settings/${ENFORCE_PRIVILEGED_MFA_KEY}`, { value }, { withCredentials: true }).subscribe({
       next: () => {
         this.messageService.add({ severity: 'success', summary: 'Збережено', detail: 'Налаштування оновлено' });
-        this.loading = false;
+        this.loading.set(false);
       },
       error: () => {
         this.messageService.add({ severity: 'error', summary: 'Помилка', detail: 'Не вдалося оновити налаштування' });
-        this.enforcePrivilegedMfa = !event.checked;
-        this.loading = false;
+        this.enforcePrivilegedMfa.set(!event.checked);
+        this.loading.set(false);
       }
     });
   }

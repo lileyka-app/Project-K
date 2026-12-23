@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Moq;
 using ProjectK.Common.Contracts.Shared;
 using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Options.Shared;
@@ -13,23 +12,6 @@ namespace ProjectK.Infrastructure.Tests.Integrations.Blobs;
 
 public class AzureBlobPhotoServiceTests
 {
-    private readonly AzureBlobPhotoService _service;
-    private readonly Mock<ILogger<AzureBlobPhotoService>> _loggerMock;
-
-    public AzureBlobPhotoServiceTests()
-    {
-        _loggerMock = new Mock<ILogger<AzureBlobPhotoService>>();
-
-        // Provide a dummy connection string to satisfy the constructor
-        var options = new BlobStorageOptions
-        {
-            ConnectionString = "DefaultEndpointsProtocol=https;AccountName=dummy;AccountKey=dummykey;EndpointSuffix=core.windows.net",
-            ContainerName = "test-photos"
-        };
-
-        _service = new AzureBlobPhotoService(options, Mock.Of<IBlobReadLinkService>(), _loggerMock.Object);
-    }
-
     [Fact]
     public async Task CompressImageAsync_ShouldResizeAndCompressLargeImage()
     {

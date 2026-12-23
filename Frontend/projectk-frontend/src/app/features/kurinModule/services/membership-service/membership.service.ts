@@ -20,6 +20,8 @@ export interface FormerMemberDto {
   groupName?: string | null;
   joinedAtUtc: string;
   leftAtUtc: string;
+  /** Пластунка: «Юначка», «Впорядниця». */
+  isPlastunka?: boolean;
 }
 
 /** Що курінь просить: «перевести» до себе чи «прийняти ще й до нас». */
@@ -79,7 +81,7 @@ export interface MembershipAskOfferDto {
 
 /** Людина за кодом: картка, курені, де вона стоїть зараз (лише номери), і що можна запропонувати. */
 export interface MembershipCandidateDto {
-  member: { memberKey: string; publicId: string; firstName: string; lastName: string; fullName: string };
+  member: { memberKey: string; publicId: string; firstName: string; lastName: string; fullName: string; isPlastunka?: boolean };
   alreadyInThisKurin: boolean;
   currentKurins: MembershipRequestKurinDto[];
   offer: MembershipAskOfferDto;

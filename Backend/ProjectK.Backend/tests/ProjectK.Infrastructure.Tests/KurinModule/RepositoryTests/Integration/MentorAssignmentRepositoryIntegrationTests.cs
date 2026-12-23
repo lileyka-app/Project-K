@@ -51,14 +51,14 @@ public class MentorAssignmentRepositoryIntegrationTests
         var alpha = new Group("Alpha", here.KurinKey);
         var bravo = new Group("Bravo", here.KurinKey);
         var foreign = new Group("Foreign", elsewhere.KurinKey);
-        Member Person(string name) => new() { MemberKey = Guid.NewGuid(), UserKey = Guid.NewGuid(), FirstName = name, LastName = "Виховна", Email = $"{name}@projectk.com", PhoneNumber = "+380500000000" };
+        static Member Person(string name) => new() { MemberKey = Guid.NewGuid(), UserKey = Guid.NewGuid(), FirstName = name, LastName = "Виховна", Email = $"{name}@projectk.com", PhoneNumber = "+380500000000" };
         var both = Person("both");
         var handedOver = Person("handed");
         var abroad = Person("abroad");
         context.AddRange(here, elsewhere, alpha, bravo, foreign, both, handedOver, abroad);
         context.MentorAssignments.AddRange(
             new MentorAssignment { MentorUserKey = both.UserKey!.Value, GroupKey = alpha.GroupKey, AssignedAtUtc = DateTime.UtcNow },
-            new MentorAssignment { MentorUserKey = both.UserKey!.Value, GroupKey = bravo.GroupKey, AssignedAtUtc = DateTime.UtcNow },
+            new MentorAssignment { MentorUserKey = both.UserKey.Value, GroupKey = bravo.GroupKey, AssignedAtUtc = DateTime.UtcNow },
             new MentorAssignment { MentorUserKey = handedOver.UserKey!.Value, GroupKey = alpha.GroupKey, AssignedAtUtc = DateTime.UtcNow, RevokedAtUtc = DateTime.UtcNow },
             new MentorAssignment { MentorUserKey = abroad.UserKey!.Value, GroupKey = foreign.GroupKey, AssignedAtUtc = DateTime.UtcNow },
             new MentorAssignment { MentorUserKey = Guid.NewGuid(), GroupKey = bravo.GroupKey, AssignedAtUtc = DateTime.UtcNow });
@@ -70,8 +70,8 @@ public class MentorAssignmentRepositoryIntegrationTests
         var mentor = Assert.Single(mentors);
         Assert.Equal(both.MemberKey, mentor.MemberKey);
         Assert.Null(mentor.Office);
-        Assert.True(await repository.HasActiveInKurinAsync(both.UserKey!.Value, here.KurinKey));
-        Assert.False(await repository.HasActiveInKurinAsync(handedOver.UserKey!.Value, here.KurinKey));
-        Assert.False(await repository.HasActiveInKurinAsync(abroad.UserKey!.Value, here.KurinKey));
+        Assert.True(await repository.HasActiveInKurinAsync(both.UserKey.Value, here.KurinKey));
+        Assert.False(await repository.HasActiveInKurinAsync(handedOver.UserKey.Value, here.KurinKey));
+        Assert.False(await repository.HasActiveInKurinAsync(abroad.UserKey.Value, here.KurinKey));
     }
 }

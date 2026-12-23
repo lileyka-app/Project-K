@@ -1,5 +1,6 @@
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Features.Probe;
+using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Dtos.JournalModule;
@@ -7,6 +8,7 @@ using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.JournalModule;
 using ProjectK.Common.Enums.ProbesAndBadgesModule;
 using ProjectK.Common.Models.MemberModule;
+using ProjectK.Common.Models.Shared;
 using ProjectK.Common.Rules.JournalModule;
 
 namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule.HandlerTests;
@@ -26,8 +28,8 @@ public class UpdateProbePointSignatureHandlerTests
 
     public UpdateProbePointSignatureHandlerTests()
     {
-        _line.Setup(x => x.CanStartAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ProbeStart.Allowed);
+        _line.Setup(x => x.RefuseStartAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ServiceResult.Failure?)null);
         _unitOfWorkMock = new Mock<IUnitOfWork>();
         _memberDirectoryMock = new Mock<IMemberModule>();
         _probeProgressRepositoryMock = new Mock<IProbeProgressRepository>();
@@ -67,8 +69,8 @@ public class UpdateProbePointSignatureHandlerTests
         _memberships
             .Setup(x => x.FindInYouthKurinAsync(memberKey, It.IsAny<CancellationToken>()))
             .ReturnsAsync(KurinPeople.In(memberKey, _kurinKey));
-        _line.Setup(x => x.CanStartAsync(memberKey, "probe-2", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ProbeStart.WaitsForPrevious);
+        _line.Setup(x => x.RefuseStartAsync(memberKey, "probe-2", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ProbeSequenceRules.WaitsForPrevious);
 
         var result = await _handler.Handle(new UpdateProbePointSignatureCommand(memberKey, "probe-2", "p-1", true, null), CancellationToken.None);
 
@@ -90,7 +92,7 @@ public class UpdateProbePointSignatureHandlerTests
 
         await _handler.Handle(new UpdateProbePointSignatureCommand(memberKey, "probe-2", "p-1", true, null), CancellationToken.None);
 
-        _line.Verify(x => x.CanStartAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        _line.Verify(x => x.RefuseStartAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

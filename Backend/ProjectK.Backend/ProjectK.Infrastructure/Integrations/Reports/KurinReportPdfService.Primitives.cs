@@ -15,9 +15,12 @@ public sealed partial class KurinReportPdfService
     /// <summary>The kurin's plaque; a підготовчий курінь has no number yet, so its plaque is blank.</summary>
     /// <summary>«Курінь #47»; a senior kurin by its own name, else its гілки.</summary>
     private static string Title(KurinReportKurinModel kurin)
-        => kurin.IsSenior
-            ? kurin.NamedAfter ?? kurin.SeniorBranches!
-            : kurin.Number is int number ? $"Курінь #{number}" : "Підготовчий курінь";
+        => kurin switch
+        {
+            { IsSenior: true } => kurin.NamedAfter ?? kurin.SeniorBranches!,
+            { Number: int number } => $"Курінь #{number}",
+            _ => "Підготовчий курінь"
+        };
 
     private static void ComposeKurinSilhouette(IContainer container, int? number)
     {

@@ -14,7 +14,7 @@ internal sealed class GetSetupStatusQueryHandler(
     public async Task<ServiceResult<SetupStatusDto>> Handle(GetSetupStatusQuery request, CancellationToken cancellationToken)
     {
         var adminUsers = await userManager.GetUsersInRoleAsync(SystemRoleRules.Admin);
-        var isInitialized = adminUsers.Any();
+        var isInitialized = adminUsers.Count != 0;
         return new SetupStatusDto(isInitialized);
     }
 }

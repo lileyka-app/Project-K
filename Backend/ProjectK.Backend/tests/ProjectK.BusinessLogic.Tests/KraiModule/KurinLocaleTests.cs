@@ -74,7 +74,7 @@ public class KurinLocaleTests
             RecurrenceByWeekday = 1 << (int)DayOfWeek.Monday
         };
 
-        var occurrences = AgendaRecurrenceRules.Expand(item, new DateTime(2026, 10, 25), new DateTime(2026, 11, 4), zone).ToList();
+        var occurrences = AgendaRecurrenceRules.Expand(item, new DateTime(2026, 10, 25, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 11, 4, 0, 0, 0, DateTimeKind.Utc), zone).ToList();
 
         occurrences.Select(o => o.StartUtc.Hour).Should().Equal(22, 23);
     }

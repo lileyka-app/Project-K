@@ -60,7 +60,7 @@ public class AgendaOccurrencesTests
         AgendaRecurrenceRules.TryResolveKey(Weekly(), thirdMonday, TimeZoneInfo.Utc, out var key).Should().BeTrue();
 
         key.Should().Be(thirdMonday);
-        key!.Value.Kind.Should().Be(DateTimeKind.Utc);
+        key.Value.Kind.Should().Be(DateTimeKind.Utc);
     }
 
     [Fact]

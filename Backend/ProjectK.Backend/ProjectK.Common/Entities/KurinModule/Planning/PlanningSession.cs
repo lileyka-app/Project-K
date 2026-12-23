@@ -21,6 +21,6 @@ public class PlanningSession
     public double ConflictScore { get; set; }
     public bool IsCalculated { get; set; }
 
-    public Kurin Kurin { get; set; }
+    public Kurin Kurin { get; set; } = null!;
     public ICollection<PlanningParticipant> Participants { get; set; } = new List<PlanningParticipant>();
 }

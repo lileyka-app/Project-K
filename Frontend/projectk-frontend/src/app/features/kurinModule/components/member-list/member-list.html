@@ -1,7 +1,7 @@
 <div class="mt-4">
   @if (type() === 'leadership') {
     <div class="card">
-      <p-table #dt [value]="leadershipHistories" styleClass="member-list-table member-list-table--leadership" stripedRows [rowHover]="true" [globalFilterFields]="['member.lastName', 'member.firstName', 'roleNameUA']">
+      <p-table #dt [value]="leadershipHistories()" styleClass="member-list-table member-list-table--leadership" stripedRows [rowHover]="true" [globalFilterFields]="['member.lastName', 'member.firstName', 'roleNameUA']">
         <ng-template #caption>
           <div class="lil-tile-head">
             <div>
@@ -9,7 +9,7 @@
             @else if (leadershipType() === 'group') { <h2>Провід гуртка</h2> }
             @else { <h2>Кадра виховників</h2> }
             
-            @if(leadership) {
+            @if(leadership(); as leadership) {
               <p>
                 Каденція: {{ leadership.startDate | date:'dd.MM.yyyy' }} 
                 @if(leadership.endDate) { - {{ leadership.endDate | date:'dd.MM.yyyy' }} }
@@ -21,7 +21,7 @@
             </div>
 
           <div class="lil-tile-head__actions">
-              @if (showArchived) {
+              @if (showArchived()) {
                 <p-iconfield iconPosition="left">
                   <p-inputicon>
                       <i class="pi pi-search"></i>
@@ -57,7 +57,7 @@
         <ng-template pTemplate="body" let-history>
           <tr class="cursor-pointer leadership-row" (click)="onMemberSelect(history.member)">
             <td data-mobile-label="Роль">
-              <p-tag [value]="getRoleDisplayName(history.role)" 
+              <p-tag [value]="getRoleDisplayName(history.role, history.member?.isPlastunka)" 
                 [severity]="getRoleSeverity(history)"
                 [rounded]="true" />
             </td>
@@ -94,11 +94,11 @@
   } 
 
   @else {
-    @if (type() === 'group' && hasUpcomingBirthdays) {
-      <app-upcoming-birthdays-tile class="mb-4 block" [members]="membersLookup" [daysAhead]="upcomingBirthdaysDaysAhead" />
+    @if (type() === 'group' && hasUpcomingBirthdays()) {
+      <app-upcoming-birthdays-tile class="mb-4 block" [members]="membersLookup()" [daysAhead]="upcomingBirthdaysDaysAhead" />
     }
 
-    @if (type() === 'group' && showGroupCardView) {
+    @if (type() === 'group' && showGroupCardView()) {
       <div class="member-view-shell">
         <div class="lil-tile-head mb-4">
           <h2 class="member-list-title">Учасники гуртка</h2>
@@ -145,7 +145,7 @@
       <p-table #memberTable 
                dataKey="memberKey"
                styleClass="member-list-table member-list-table--members"
-               [value]="membersLookup"
+               [value]="membersLookup()"
                stripedRows
                [globalFilterFields]="['lastName', 'firstName']"
                [paginator]="true"
@@ -209,7 +209,7 @@
                   }
                 </div>
               } @else {
-                <span class="text-gray-400">Учасник</span>
+                <span class="text-gray-400">{{ member.isPlastunka ? 'Учасниця' : 'Учасник' }}</span>
               }
             </td>
           </tr>

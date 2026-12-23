@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Routing;
 using ProjectK.API.Controllers.KurinModule;
 using ProjectK.API.Filters;
-using ProjectK.API.Security;
 
 namespace ProjectK.API.Tests.Security;
 

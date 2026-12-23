@@ -6,7 +6,7 @@
           <h2>Склад проводу</h2>
 
           <div class="lil-tile-head__actions">
-            @if (showArchived) {
+            @if (showArchived()) {
               <div>
                 <p-iconfield iconPosition="left">
                   <p-inputicon><i class="pi pi-search"></i></p-inputicon>
@@ -37,7 +37,7 @@
         <tr>
           <th id="role" style="width: 25%">Роль</th>
           <th id="member">Учасник</th>
-          @if (showArchived) {
+          @if (showArchived()) {
             <th id="startDate" style="width: 18%">Початок</th>
             <th id="endDate" style="width: 18%">Кінець</th>
           }
@@ -48,18 +48,18 @@
       <ng-template pTemplate="body" let-rowControl let-i="rowIndex">
         <tr [formGroupName]="i" [hidden]="!isRowVisible(i)">
           <td>
-            <span class="font-semibold">{{ getRoleDisplayName(rowControl.get('role')?.value) }}</span>
+            <span class="font-semibold">{{ getRoleDisplayName(rowControl.get('role')?.value, rowControl.get('member')?.value?.isPlastunka) }}</span>
           </td>
 
           <td>
             <p-select
               appendTo="body"
-              [options]="allMembers"
+              [options]="allMembers()"
               [filter]="true"
               filterBy="firstName,lastName"
               dataKey="memberKey"
               optionLabel="lastName"
-              [loading]="isLoading"
+              [loading]="isLoading()"
               formControlName="member"
               [showClear]="true"
               [style]="{'width':'100%'}">
@@ -75,7 +75,7 @@
             </p-select>
           </td>
 
-          @if (showArchived) {
+          @if (showArchived()) {
             <td>{{ rowControl.get('startDate')?.value | date:'dd.MM.yyyy' }}</td>
             <td>{{ rowControl.get('endDate')?.value | date:'dd.MM.yyyy' }}</td>
           }

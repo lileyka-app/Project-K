@@ -1,4 +1,3 @@
-using ProjectK.API.Security;
 
 namespace ProjectK.API.Tests.Security;
 

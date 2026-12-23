@@ -46,37 +46,8 @@ jobs:
       env: 
         NUGET_AUTH_TOKEN: ${{ secrets.NUGET_AUTH_TOKEN }}
       
-    # `shell: bash` for the pipefail it brings: without it `| tee` reports the exit code of tee, and
-    # a build that failed to compile was reported as a green step for weeks.
     - name: Build
-      shell: bash
-      run: dotnet build Backend/ProjectK.Backend --configuration Release --no-restore 2>&1 | tee build.log
-
-    # Advisory only. The analyzer backlog is tracked in docs/quality-baseline.md and driven down
-    # deliberately; a red build on day one would just get ignored.
-    - name: Report analyzer warnings
-      if: always()
-      continue-on-error: true
-      shell: bash
-      run: |
-        grep -E ': warning ' build.log | sed -E 's/ \[[^]]*\]$//' | sort -u > warnings.txt || true
-        TOTAL=$(wc -l < warnings.txt)
-        {
-          echo "## Analyzer warnings: $TOTAL"
-          echo "_Baseline 652 — see docs/quality-baseline.md_"
-          echo
-          echo "| Project | Count |"
-          echo "|---|---:|"
-          grep -oE 'ProjectK\.Backend./[A-Za-z.]+' warnings.txt \
-            | sed -E 's|.*ProjectK\.Backend./||' | sort | uniq -c | sort -rn \
-            | awk '{printf "| %s | %s |\n", $2, $1}'
-          echo
-          echo "| Rule | Count |"
-          echo "|---|---:|"
-          grep -oE 'warning [A-Z]+[0-9]+' warnings.txt | sed 's/warning //' \
-            | sort | uniq -c | sort -rn | head -15 \
-            | awk '{printf "| %s | %s |\n", $2, $1}'
-        } >> "$GITHUB_STEP_SUMMARY"
+      run: dotnet build Backend/ProjectK.Backend --configuration Release --no-restore
 
     # Advisory too, for now: the whole backend was normalised in one pass (FMT-01), and this is
     # what keeps it from drifting back. Turn it blocking once a couple of releases have gone by

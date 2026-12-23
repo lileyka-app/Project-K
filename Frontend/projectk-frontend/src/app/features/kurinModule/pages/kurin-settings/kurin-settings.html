@@ -9,9 +9,9 @@
     </div>
   </header>
 
-  <app-page-tabs [tabs]="tabs" label="Розділи налаштувань" />
+  <app-page-tabs [tabs]="tabs()" label="Розділи налаштувань" />
 
-  @if (errorMessage) {
+  @if (errorMessage(); as errorMessage) {
     <p-message severity="error" icon="pi pi-exclamation-triangle">{{ errorMessage }}</p-message>
   }
 
@@ -20,13 +20,13 @@
   <section class="kurin-tile settings-block" id="settings-kurin" aria-labelledby="settings-kurin-title" data-testid="settings-block-kurin">
     <h2 id="settings-kurin-title">Курінь</h2>
 
-    @if (kurin && isSenior && kurinKey) {
+    @if (kurin() && isSenior && kurinKey()) {
       <div class="settings-part">
         <div class="setting-copy">
           <h3 id="kurin-branches-title">Улади й числа</h3>
           <p>Змінює адміністратор за запитом.</p>
         </div>
-        <app-kurin-branch-request [kurinKey]="kurinKey" [branches]="kurin.branches ?? []" [numberRange]="numberRange" />
+        <app-kurin-branch-request [kurinKey]="kurinKey()" [branches]="kurin()?.branches ?? []" [numberRange]="numberRange()" />
       </div>
     } @else {
       <div class="settings-part">
@@ -38,19 +38,19 @@
             <p-checkbox
               [(ngModel)]="preparatory"
               [binary]="true"
-              [disabled]="loading || saving"
+              [disabled]="loading() || saving()"
               inputId="preparatoryKurin" />
             <label for="preparatoryKurin">Підготовчий курінь</label>
           </div>
-          @if (!preparatory) {
+          @if (!preparatory()) {
             <div class="number-field">
               <label for="kurinNumber">Число</label>
               <p-inputNumber
                 [(ngModel)]="number"
-                [disabled]="loading || saving"
+                [disabled]="loading() || saving()"
                 [useGrouping]="false"
-                [min]="keepsOwnNumber ? undefined : numberRange.min"
-                [max]="keepsOwnNumber ? undefined : numberRange.max"
+                [min]="keepsOwnNumber ? undefined : numberRange().min"
+                [max]="keepsOwnNumber ? undefined : numberRange().max"
                 inputId="kurinNumber" />
               @if (numberProblem) {
                 <small class="number-problem">{{ numberProblem }}</small>
@@ -61,7 +61,7 @@
       </div>
     }
 
-    @if (kurin?.canRenameRoles) {
+    @if (kurin()?.canRenameRoles) {
       <div class="settings-part">
         <div class="setting-copy">
           <h3 id="role-names-title">Назви ролей</h3>
@@ -72,7 +72,7 @@
             <label class="role-names__row" [for]="'role-name-' + row.role">
               <span class="role-names__usual">{{ row.usual }}</span>
               <input pInputText [id]="'role-name-' + row.role" maxlength="60" [placeholder]="row.usual"
-                [(ngModel)]="roleNames[row.role]" [disabled]="loading || saving" />
+                [(ngModel)]="roleNames()[row.role]" [disabled]="loading() || saving()" />
             </label>
           }
         </div>
@@ -93,7 +93,7 @@
       </div>
       <p-toggleswitch
         [(ngModel)]="profileVerificationEnabled"
-        [disabled]="loading || saving"
+        [disabled]="loading() || saving()"
         inputId="profileVerificationEnabled"
         ariaLabelledBy="profile-verification-title" />
     </div>
@@ -105,12 +105,12 @@
       </div>
       <p-toggleswitch
         [(ngModel)]="scoreEnabled"
-        [disabled]="loading || saving"
+        [disabled]="loading() || saving()"
         inputId="scoreEnabled"
         ariaLabelledBy="score-enabled-title" />
     </div>
 
-    @if (kurinKey) {
+    @if (kurinKey(); as kurinKey) {
       <div class="settings-part">
         <div class="setting-copy">
           <h3 id="kurin-tags-title">Теги</h3>
@@ -120,19 +120,19 @@
       </div>
     }
 
-    @if (kurinKey && kurin && hasYouthProgram(kurin.branch)) {
+    @if (kurinKey() && hasYouthProgram(kurin()?.branch)) {
       <!-- Hidden, not removed, while there is one edition: the component has to load to know. -->
       <div class="settings-part" [hidden]="!probeEditions.offersChoice()">
         <div class="setting-copy">
           <h3 id="probe-editions-title">Проба гуртків</h3>
           <p>Якою пробою йде кожен гурток, поки край переходить на оновлену.</p>
         </div>
-        <app-kurin-probe-editions #probeEditions [kurinKey]="kurinKey" />
+        <app-kurin-probe-editions #probeEditions [kurinKey]="kurinKey()" />
       </div>
     }
   </section>
 
-  @if (kurinKey) {
+  @if (kurinKey(); as kurinKey) {
     <section class="kurin-tile settings-block" id="settings-card" aria-labelledby="settings-card-title" data-testid="settings-block-card">
       <h2 id="settings-card-title">Картка людини</h2>
 
@@ -144,7 +144,7 @@
         <app-kurin-card-fields #cardFields [kurinKey]="kurinKey" />
       </div>
 
-      @if (kurin && hasYouthProgram(kurin.branch)) {
+      @if (hasYouthProgram(kurin()?.branch)) {
         <div class="settings-part" data-testid="settings-card-sharing">
           <div class="setting-copy">
             <h3 id="card-sharing-title">Картки до 18 років</h3>
@@ -180,7 +180,7 @@
         <p>«Свій гурток» — гурток, у якому людина є або який веде.</p>
       </div>
       <app-kurin-access-policy #accessPolicy [kurinKey]="kurinKey" [readOnly]="readOnly"
-        [youthProgram]="!kurin || hasYouthProgram(kurin.branch)" />
+        [youthProgram]="!kurin() || hasYouthProgram(kurin()?.branch)" />
     </section>
   }
 
@@ -193,14 +193,14 @@
       label="Скасувати"
       severity="secondary"
       variant="text"
-      [disabled]="saving"
+      [disabled]="saving()"
       (onClick)="cancel()" />
     <p-button
       label="Зберегти"
       icon="pi pi-save"
-      [loading]="saving"
+      [loading]="saving()"
       [severity]="changeCount() > 0 ? 'primary' : 'secondary'"
-      [disabled]="loading || saving || !kurin || !!numberProblem || changeCount() === 0"
+      [disabled]="loading() || saving() || !kurin() || !!numberProblem || changeCount() === 0"
       (onClick)="save()" />
   </footer>
   }

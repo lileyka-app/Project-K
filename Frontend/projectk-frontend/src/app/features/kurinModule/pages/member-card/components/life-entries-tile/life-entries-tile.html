@@ -27,7 +27,7 @@
 
 <p-dialog
     [(visible)]="dialogVisible"
-    [header]="editing ? lifeTitle : (mode() === 'training' ? 'Новий вишкіл' : 'Новий табір чи захід')"
+    [header]="editing() ? lifeTitle : (mode() === 'training' ? 'Новий вишкіл' : 'Новий табір чи захід')"
     [modal]="true"
     [draggable]="false"
     [resizable]="false"
@@ -71,7 +71,7 @@
             </div>
             <div class="life-form__field">
                 <label for="life-end">До</label>
-                <p-datepicker inputId="life-end" [showOnFocus]="false" [(ngModel)]="endDate" appendTo="body" dateFormat="dd.mm.yy" [showIcon]="true" [minDate]="startDate" [showClear]="true" />
+                <p-datepicker inputId="life-end" [showOnFocus]="false" [(ngModel)]="endDate" appendTo="body" dateFormat="dd.mm.yy" [showIcon]="true" [minDate]="startDate()" [showClear]="true" />
             </div>
         </div>
 
@@ -93,7 +93,7 @@
 
     <ng-template #footer>
         <div class="life-form__footer">
-            @if (editing) {
+            @if (editing()) {
             <p-button icon="pi pi-trash" ariaLabel="Видалити" severity="danger" [outlined]="true" (click)="delete()" />
             }
             <p-button label="Зберегти" icon="pi pi-save" [disabled]="!canSave" (click)="submit()" [attr.data-testid]="'life-' + mode() + '-save'" />

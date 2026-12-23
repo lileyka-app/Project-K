@@ -100,8 +100,7 @@ internal sealed class UpdateProbeProgressStatusCommandHandler : IRequestHandler<
         }
 
         if (currentStatus == ProbeProgressStatus.NotStarted
-            && ProbeSequenceRules.Of<ProbeProgressDto>(
-                await _line.CanStartAsync(request.MemberKey, progress.ProbeId, cancellationToken)) is { } refusal)
+            && await _line.RefuseStartAsync(request.MemberKey, progress.ProbeId, cancellationToken) is { } refusal)
         {
             return refusal;
         }

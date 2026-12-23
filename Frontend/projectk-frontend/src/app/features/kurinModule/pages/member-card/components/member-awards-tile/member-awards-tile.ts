@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy, output, input } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, output, input, signal } from '@angular/core';
 
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { ConfirmDialogModule } from '@openng/optimus-ui/confirmdialog';
@@ -23,7 +23,7 @@ import { environment } from '../../../../../../../environments/environment';
 ],
   providers: [ConfirmationService],
   templateUrl: './member-awards-tile.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './member-awards-tile.css'
 })
 export class MemberAwardsTileComponent {
@@ -53,8 +53,8 @@ export class MemberAwardsTileComponent {
     isApproved: boolean;
 }>();
 
-  dialogVisible = false;
-  selectedAward: YouthAwardDto | null = null;
+  readonly dialogVisible = signal(false);
+  readonly selectedAward = signal<YouthAwardDto | null>(null);
 
   private readonly confirmationService = inject(ConfirmationService);
   private readonly badgeImageBlobService = inject(BadgeImageBlobService);
@@ -157,8 +157,8 @@ export class MemberAwardsTileComponent {
 
   openDialog(award?: YouthAwardDto): void {
     if (!this.canOpen(award ?? null)) return;
-    this.selectedAward = award || null;
-    this.dialogVisible = true;
+    this.selectedAward.set(award || null);
+    this.dialogVisible.set(true);
   }
 
   onSave(request: UpsertMemberAwardRequest): void {

@@ -56,13 +56,14 @@ internal sealed class GetFormerStandingQueryHandler(
         foreach (var person in former)
         {
             var standsIn = new List<MembershipTransferKurinDto>();
-            foreach (var membership in await unitOfWork.Memberships.GetActiveForMemberAsync(person.MemberKey, cancellationToken))
+            var memberships = await unitOfWork.Memberships.GetActiveForMemberAsync(person.MemberKey, cancellationToken);
+            foreach (var kurinKey in memberships.Select(membership => membership.KurinKey))
             {
-                if (!kurins.TryGetValue(membership.KurinKey, out var kurin))
+                if (!kurins.TryGetValue(kurinKey, out var kurin))
                 {
-                    var found = await unitOfWork.Kurins.GetByKeyAsync(membership.KurinKey, cancellationToken);
-                    kurin = found.ToRequestKurinDto(membership.KurinKey);
-                    kurins[membership.KurinKey] = kurin;
+                    var found = await unitOfWork.Kurins.GetByKeyAsync(kurinKey, cancellationToken);
+                    kurin = found.ToRequestKurinDto(kurinKey);
+                    kurins[kurinKey] = kurin;
                 }
 
                 standsIn.Add(kurin);

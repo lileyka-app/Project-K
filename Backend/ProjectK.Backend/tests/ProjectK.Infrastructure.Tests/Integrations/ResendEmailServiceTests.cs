@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Options;
-using Moq;
 using ProjectK.Common.Options.NotificationsModule;
 using ProjectK.Infrastructure.Integrations.Email;
 using Resend;

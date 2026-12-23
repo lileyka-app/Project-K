@@ -2,14 +2,14 @@
 <form #form="ngForm" class="lil-page member-form">
     <header class="lil-page-head">
         <div>
-            @if (isCreate) {
+            @if (isCreate()) {
                 <h1>Новий учасник</h1>
             } @else {
                 <p class="lil-page-head__eyebrow">Редагування</p>
                 <div class="member-form__title">
-                    <h1>{{ member.firstName }} {{ member.lastName }}</h1>
-                    <app-profile-verification-badge [enabled]="profileVerificationEnabled"
-                        [status]="member.profileVerificationStatus" />
+                    <h1>{{ member().firstName }} {{ member().lastName }}</h1>
+                    <app-profile-verification-badge [enabled]="profileVerificationEnabled()"
+                        [status]="member().profileVerificationStatus" />
                 </div>
             }
         </div>
@@ -23,7 +23,7 @@
                     <div class="member-form__field">
                         <label for="firstName">Імʼя</label>
                         <input pInputText id="firstName" name="firstName"
-                            [(ngModel)]="member.firstName" required #firstNameCtrl="ngModel"
+                            [(ngModel)]="member().firstName" required #firstNameCtrl="ngModel"
                             [invalid]="firstNameCtrl.invalid && (firstNameCtrl.dirty || firstNameCtrl.touched)"
                             autocomplete="off" />
                     </div>
@@ -33,7 +33,7 @@
                                 @if (fieldMode('middleName') === 'optional') { <span class="member-form__optional">· необовʼязково</span> }
                             </label>
                             <input pInputText id="middleName" name="middleName"
-                                [(ngModel)]="member.middleName"
+                                [(ngModel)]="member().middleName"
                                 [required]="fieldMode('middleName') === 'required'" #middleNameCtrl="ngModel"
                                 [invalid]="middleNameCtrl.invalid && (middleNameCtrl.dirty || middleNameCtrl.touched)"
                                 autocomplete="off" />
@@ -42,7 +42,7 @@
                     <div class="member-form__field">
                         <label for="lastName">Прізвище</label>
                         <input pInputText id="lastName" name="lastName"
-                            [(ngModel)]="member.lastName" required #lastNameCtrl="ngModel"
+                            [(ngModel)]="member().lastName" required #lastNameCtrl="ngModel"
                             [invalid]="lastNameCtrl.invalid && (lastNameCtrl.dirty || lastNameCtrl.touched)"
                             autocomplete="off" />
                     </div>
@@ -50,7 +50,7 @@
                     <div class="member-form__field">
                         <label for="dateOfBirth">Дата народження</label>
                         <p-datepicker inputId="dateOfBirth" name="dateOfBirth"
-                            [(ngModel)]="member.dateOfBirth" (ngModelChange)="markFormDirty()"
+                            [(ngModel)]="member().dateOfBirth" (ngModelChange)="markFormDirty()"
                             required minAge #dateOfBirthCtrl="ngModel"
                             [dateFormat]="defaultDateFormat" fluid />
                         @if (dateOfBirthCtrl.errors?.['minAge'] && (dateOfBirthCtrl.dirty || dateOfBirthCtrl.touched)) {
@@ -64,7 +64,7 @@
                                 @if (fieldMode('school') === 'optional') { <span class="member-form__optional">· необовʼязково</span> }
                             </label>
                             <input pInputText id="school" name="school"
-                                [(ngModel)]="member.school"
+                                [(ngModel)]="member().school"
                                 [required]="fieldMode('school') === 'required'" #schoolCtrl="ngModel"
                                 [invalid]="schoolCtrl.invalid && (schoolCtrl.dirty || schoolCtrl.touched)"
                                 maxlength="200" autocomplete="off" />
@@ -86,10 +86,10 @@
                             <div class="member-form__field">
                                 <label for="email">Email</label>
                                 <input pInputText id="email" name="email" type="email"
-                                    [(ngModel)]="member.email" required email #emailCtrl="ngModel"
+                                    [(ngModel)]="member().email" required email #emailCtrl="ngModel"
                                     [invalid]="emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)"
                                     autocomplete="off" />
-                                @if (isCreate) {
+                                @if (isCreate()) {
                                     <small class="member-form__hint">Сюди прийде лист, щоб активувати акаунт. Якщо його немає, хай перевірить «Спам».</small>
                                 }
                                 @if (isPendingAccount) {
@@ -100,7 +100,7 @@
                                             <p-tag severity="warn" value="Акаунт не активовано" />
                                             <p-button type="button" label="Надіслати лист ще раз" icon="pi pi-send"
                                                 severity="secondary" variant="text" size="small"
-                                                [loading]="invitationSending" (onClick)="resendInvitation()" />
+                                                [loading]="invitationSending()" (onClick)="resendInvitation()" />
                                         </div>
                                         <small class="member-form__hint">Якщо в адресі помилка, виправ її й збережи, і лист піде заново.</small>
                                     }
@@ -113,8 +113,8 @@
                                     @if (fieldMode('phoneNumber') === 'optional') { <span class="member-form__optional">· необовʼязково</span> }
                                 </label>
                                 <app-phone-input inputId="phoneNumber" name="phoneNumber"
-                                    [defaultCountry]="phoneCountry"
-                                    [(ngModel)]="member.phoneNumber" (ngModelChange)="markFormDirty()"
+                                    [defaultCountry]="phoneCountry()"
+                                    [(ngModel)]="member().phoneNumber" (ngModelChange)="markFormDirty()"
                                     [required]="fieldMode('phoneNumber') === 'required'" #phoneNumberCtrl="ngModel"
                                     [invalid]="!!phoneNumberCtrl.invalid && !!(phoneNumberCtrl.dirty || phoneNumberCtrl.touched)" />
                             </div>
@@ -125,7 +125,7 @@
                                     @if (fieldMode('address') === 'optional') { <span class="member-form__optional">· необовʼязково</span> }
                                 </label>
                                 <input pInputText id="address" name="address"
-                                    [(ngModel)]="member.address"
+                                    [(ngModel)]="member().address"
                                     [required]="fieldMode('address') === 'required'" #addressCtrl="ngModel"
                                     [invalid]="addressCtrl.invalid && (addressCtrl.dirty || addressCtrl.touched)"
                                     maxlength="200" autocomplete="street-address" />
@@ -148,18 +148,18 @@
                             <div class="member-form__field">
                                 <label [for]="parent.firstName">Імʼя {{ parent.of }}</label>
                                 <input pInputText [id]="parent.firstName" [name]="parent.firstName"
-                                    [(ngModel)]="member[parent.firstName]" maxlength="200" autocomplete="off" />
+                                    [(ngModel)]="member()[parent.firstName]" maxlength="200" autocomplete="off" />
                             </div>
                             <div class="member-form__field">
                                 <label [for]="parent.lastName">Прізвище {{ parent.of }}</label>
                                 <input pInputText [id]="parent.lastName" [name]="parent.lastName"
-                                    [(ngModel)]="member[parent.lastName]" maxlength="200" autocomplete="off" />
+                                    [(ngModel)]="member()[parent.lastName]" maxlength="200" autocomplete="off" />
                             </div>
                             <div class="member-form__field">
                                 <label [for]="parent.phone">Телефон {{ parent.of }}</label>
                                 <app-phone-input [inputId]="parent.phone" [name]="parent.phone"
-                                    [defaultCountry]="phoneCountry"
-                                    [(ngModel)]="member[parent.phone]" (ngModelChange)="markFormDirty()" #parentPhoneCtrl="ngModel"
+                                    [defaultCountry]="phoneCountry()"
+                                    [(ngModel)]="member()[parent.phone]" (ngModelChange)="markFormDirty()" #parentPhoneCtrl="ngModel"
                                     [invalid]="!!parentPhoneCtrl.invalid && !!(parentPhoneCtrl.dirty || parentPhoneCtrl.touched)" />
                             </div>
                         }
@@ -167,22 +167,22 @@
                 </section>
             }
 
-            @if (cardFields.extra.length && !hides('extras')) {
+            @if (cardFields().extra.length && !hides('extras')) {
                 <section class="kurin-tile member-form__tile">
                     <div class="lil-tile-head"><div><h2>Від краю</h2><p>Ці поля просить край куреня.</p></div></div>
                     <div class="member-form__grid member-form__grid--two">
-                        @for (field of cardFields.extra; track field.key) {
+                        @for (field of cardFields().extra; track field.key) {
                             <div class="member-form__field">
                                 <label [for]="'extra-' + field.key">{{ field.label }}
                                     @if (!field.required) { <span class="member-form__optional">· необовʼязково</span> }
                                 </label>
                                 @if (field.type === 'date') {
                                     <p-datepicker [inputId]="'extra-' + field.key" [name]="'extra-' + field.key"
-                                        [(ngModel)]="cardExtras[field.key]" (ngModelChange)="markFormDirty()"
+                                        [(ngModel)]="cardExtras()[field.key]" (ngModelChange)="markFormDirty()"
                                         [required]="field.required" [dateFormat]="defaultDateFormat" fluid />
                                 } @else {
                                     <input pInputText [id]="'extra-' + field.key" [name]="'extra-' + field.key"
-                                        [(ngModel)]="cardExtras[field.key]" [required]="field.required"
+                                        [(ngModel)]="cardExtras()[field.key]" [required]="field.required"
                                         maxlength="200" autocomplete="off" />
                                 }
                             </div>
@@ -231,9 +231,9 @@
         </div>
 
         <aside class="kurin-tile member-form__photo">
-            @if (croppedImage || member.profilePhotoUrl) {
-                <img class="member-form__avatar" [src]="croppedImage || member.profilePhotoUrl"
-                    alt="{{ member.firstName }} {{ member.lastName }}" width="128" height="128" />
+            @if (croppedImage() || member().profilePhotoUrl) {
+                <img class="member-form__avatar" [src]="croppedImage() || member().profilePhotoUrl"
+                    alt="{{ member().firstName }} {{ member().lastName }}" width="128" height="128" />
             } @else {
                 <div class="member-form__avatar member-form__avatar--empty" aria-hidden="true">
                     @if (photoInitials) { {{ photoInitials }} } @else { <i class="pi pi-user"></i> }
@@ -243,10 +243,10 @@
             <input #photoInput type="file" accept="image/*" class="member-form__file" id="photo"
                 (change)="onPhotoPicked($event); photoInput.value = ''" />
             <div class="member-form__photo-actions">
-                <p-button type="button" [label]="croppedImage || member.profilePhotoUrl ? 'Змінити фото' : 'Додати фото'"
+                <p-button type="button" [label]="croppedImage() || member().profilePhotoUrl ? 'Змінити фото' : 'Додати фото'"
                     icon="pi pi-camera" severity="secondary" [outlined]="true" size="small"
                     (onClick)="photoInput.click()" />
-                @if (croppedImage || member.profilePhotoUrl) {
+                @if (croppedImage() || member().profilePhotoUrl) {
                     <p-button type="button" label="Прибрати" severity="secondary" variant="text" size="small"
                         (onClick)="clearProfilePhoto(form.form)" />
                 }
@@ -276,13 +276,13 @@
             }
         </span>
         <p-button type="button" label="Скасувати" severity="secondary" variant="text" (onClick)="cancel()" />
-        <p-button class="member-form__submit" type="button" [label]="isCreate ? 'Додати учасника' : 'Зберегти'" (onClick)="submit()"
+        <p-button class="member-form__submit" type="button" [label]="isCreate() ? 'Додати учасника' : 'Зберегти'" (onClick)="submit()"
             [disabled]="form.invalid || hasLevelDateIssues || (form.pristine && form.untouched)" />
     </div>
 </form>
 
 <p-dialog [(visible)]="displayCropper" header="Обріж фото" [modal]="true" [style]="{ width: 'min(92vw, 420px)' }">
-    <image-cropper [imageFile]="imageFile"
+    <image-cropper [imageFile]="imageFile()"
         [maintainAspectRatio]="true"
         [aspectRatio]="1 / 1"
         format="jpeg"

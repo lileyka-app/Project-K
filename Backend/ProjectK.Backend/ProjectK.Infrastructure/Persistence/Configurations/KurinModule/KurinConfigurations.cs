@@ -58,7 +58,6 @@ internal sealed class KurinConfiguration : IEntityTypeConfiguration<Kurin>
             .HasForeignKey(b => b.KurinKey)
             .OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(e => e.Branches).AutoInclude();
-        builder.Ignore(e => e.Numbering);
         builder.Ignore(e => e.IsScoreEnabled);
         builder.Property(e => e.RoleNames).HasMaxLength(2000);
         builder.Property(e => e.EmblemBlobName).HasMaxLength(512);
@@ -146,7 +145,6 @@ internal sealed class UladChangeConfiguration : IEntityTypeConfiguration<UladCha
         builder.Property(e => e.UladChangeKey).HasColumnName("KurinBranchRequestKey");
         builder.Property(e => e.Status).HasConversion<int>();
         builder.Property(e => e.Note).HasMaxLength(UladChange.NoteMaxLength);
-        builder.Ignore(e => e.WantedUlads);
         builder.HasIndex(e => new { e.KurinKey, e.Status });
         // A kurin keeps one request open: the submit replaces it, and this stops two at once.
         builder.HasIndex(e => e.KurinKey)

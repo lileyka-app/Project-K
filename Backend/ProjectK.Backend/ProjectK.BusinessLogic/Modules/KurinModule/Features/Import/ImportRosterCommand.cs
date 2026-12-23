@@ -77,7 +77,7 @@ internal sealed class ImportRosterCommandHandler(
             : [];
 
         var foreignKurinRows = usable
-            .Where(row => row.KurinNumber is not null && kurin.Numbering.All(numbering => numbering.Number != row.KurinNumber))
+            .Where(row => row.KurinNumber is not null && kurin.Numbering().All(numbering => numbering.Number != row.KurinNumber))
             .Select(row => row.Number)
             .ToList();
 
@@ -238,8 +238,8 @@ internal sealed class ImportRosterCommandHandler(
         }
 
         return candidates.FirstOrDefault(person =>
-            string.Equals(person.LastName, row.LastName, StringComparison.CurrentCultureIgnoreCase)
-            && string.Equals(person.FirstName, row.FirstName, StringComparison.CurrentCultureIgnoreCase)
+            string.Equals(person.LastName, row.LastName, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(person.FirstName, row.FirstName, StringComparison.OrdinalIgnoreCase)
             && person.DateOfBirth == row.DateOfBirth);
     }
 

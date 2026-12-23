@@ -38,7 +38,7 @@ internal sealed class ImpersonateRoleCommandHandler(
         var kurinKey = request.KurinKey ?? currentUser.KurinKey;
         if (kurinKey is null)
         {
-            var demoKurin = await unitOfWork.Kurins.GetByNumberAsync(Krai.Ukraine, 1, cancellationToken);
+            var demoKurin = await unitOfWork.Kurins.GetByNumberAsync(Krai.Ukraine, 1, token: cancellationToken);
             kurinKey = demoKurin?.KurinKey;
         }
 

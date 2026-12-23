@@ -77,19 +77,21 @@ describe('dutyRows', () => {
     const rows = dutyRows(
       [
         duty({ kind: 'BadgesToReview', count: 3 }),
-        duty({ kind: 'EventWithoutAttendance', agendaItemKey: 'e1', occurrenceStartUtc: start }),
+        duty({ kind: 'EventWithoutAttendance', agendaItemKey: 'e1', occurrenceStartUtc: start, canSayNotHeld: true }),
         duty({
           kind: 'EventWithoutAttendance',
           agendaItemKey: 'e2',
           occurrenceStartUtc: start,
+          canSayNotHeld: true,
           kurin: { kurinKey: 'k2', kurinNumber: 7, namedAfter: null, isCurrent: false },
         }),
+        duty({ kind: 'EventWithoutAttendance', agendaItemKey: 'e3', occurrenceStartUtc: start, canSayNotHeld: false }),
       ],
       new Date(2026, 9, 5, 9, 0),
       true,
     );
 
-    expect(rows.map((r) => r.canSayNotHeld)).toEqual([false, true, false]);
+    expect(rows.map((r) => r.canSayNotHeld)).toEqual([false, true, false, false]);
   });
 
   it('lets a duty be hidden only when the server named it', () => {

@@ -64,13 +64,13 @@ public class GetThirdProbersQueryTests
         ]);
         _progress.Setup(p => p.GetByMemberKeysAsync(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new ProbeProgress { MemberKey = _justClosed.MemberKey, ProbeId = "probe-2", CompletedAtUtc = new DateTime(2026, 5, 1) },
+            new ProbeProgress { MemberKey = _justClosed.MemberKey, ProbeId = "probe-2", CompletedAtUtc = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc) },
             new ProbeProgress { MemberKey = _stillOnSecond.MemberKey, ProbeId = "probe-2", Status = ProbeProgressStatus.InProgress }
         ]);
         _badges.Setup(b => b.GetByMemberKeysAsync(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(
         [
-            new BadgeProgress { MemberKey = _withFile.MemberKey, Status = BadgeProgressStatus.Confirmed, ReviewedAtUtc = new DateTime(2026, 2, 1) },
-            new BadgeProgress { MemberKey = _withFile.MemberKey, Status = BadgeProgressStatus.Confirmed, ReviewedAtUtc = new DateTime(2025, 2, 1) }
+            new BadgeProgress { MemberKey = _withFile.MemberKey, Status = BadgeProgressStatus.Confirmed, ReviewedAtUtc = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc) },
+            new BadgeProgress { MemberKey = _withFile.MemberKey, Status = BadgeProgressStatus.Confirmed, ReviewedAtUtc = new DateTime(2025, 2, 1, 0, 0, 0, DateTimeKind.Utc) }
         ]);
     }
 

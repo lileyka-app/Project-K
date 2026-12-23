@@ -87,8 +87,8 @@ describe('MemberSeniorAwardsTileComponent', () => {
     component.saveAward.subscribe(request => saved.push(request));
 
     component.open(null);
-    component.catalogId = 'usp-hramota-podiaky';
-    component.dateAcquired = new Date(2024, 5, 9);
+    component.catalogId.set('usp-hramota-podiaky');
+    component.dateAcquired.set(new Date(2024, 5, 9));
     component.save();
 
     expect(saved).toEqual([{ memberAwardKey: undefined, catalogId: 'usp-hramota-podiaky', dateAcquired: '2024-06-09', note: undefined }]);
@@ -100,7 +100,7 @@ describe('MemberSeniorAwardsTileComponent', () => {
     expect(element.querySelector('[data-testid="senior-award-add"]')).toBeNull();
     expect(element.textContent).toContain('Орден святого Юрія в бронзі');
     component.open(component.awards()[0]);
-    expect(component.dialogVisible).toBe(false);
+    expect(component.dialogVisible()).toBe(false);
   });
 
   it('провід із правом прибирати відкриває чуже й видаляє', () => {

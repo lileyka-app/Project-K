@@ -19,7 +19,7 @@ public sealed class LifeStoryPdfService : ILifeStoryPdfService
             {
                 page.Size(PageSizes.A4);
                 page.Margin(36);
-                page.DefaultTextStyle(style => style.FontSize(9.5f).FontFamily(Fonts.Lato));
+                page.DefaultTextStyle(style => style.FontSize(9.5f).FontFamily("Lato"));
 
                 page.Header().PaddingBottom(10).BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Column(column =>
                 {

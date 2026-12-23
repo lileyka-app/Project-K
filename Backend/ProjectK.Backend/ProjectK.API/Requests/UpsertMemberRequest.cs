@@ -11,7 +11,7 @@ public class UpsertMemberRequest : IParentContactsModel
     public Guid? MemberKey { get; set; }
     public Guid? GroupKey { get; set; }
     public Guid? KurinKey { get; set; }
-    public bool CreateUserAccount { get; set; }
+    public bool? CreateUserAccount { get; set; }
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
     public string? MiddleName { get; set; }
@@ -21,7 +21,8 @@ public class UpsertMemberRequest : IParentContactsModel
     /// </summary>
     public string? Email { get; set; }
     public string? PhoneNumber { get; set; }
-    public DateOnly DateOfBirth { get; set; }
+    /// <summary>Left out by a form whose writer may not see the birth date; the stored one then stays.</summary>
+    public DateOnly? DateOfBirth { get; set; }
     /// <summary>Left out keeps what is stored; sent empty clears it.</summary>
     [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string? Address { get; set; }
@@ -44,6 +45,9 @@ public class UpsertMemberRequest : IParentContactsModel
     [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string? FatherPhone { get; set; }
     public ICollection<PlastLevelHistoryDto> PlastLevelHistories { get; set; } = [];
+
+    /// <summary>A пластунка rather than a пластун. Left out by older clients: the sent ступені then say it.</summary>
+    public bool? IsPlastunka { get; set; }
 
     /// <summary>Values of the край's own card fields, by key, sent as <c>cardExtras[key]</c>.</summary>
     public Dictionary<string, string>? CardExtras { get; set; }

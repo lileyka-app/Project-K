@@ -15,5 +15,6 @@ internal static class MembershipMapping
             card.LastName,
             card.ProfilePhotoBlobName,
             currentMembershipCount,
-            card.FullName);
+            card.FullName,
+            card.IsPlastunka);
 }

@@ -89,7 +89,7 @@ public class AgendaAccessAuthorizeTargetTests
     [Theory]
     [InlineData("KV.Zvyazkovyi", "YYYYYYYY")]
     [InlineData("Admin", "YYYYYYYY")]
-    [InlineData("KV.Vykhovnyk", "-Y-Y-Y--")]
+    [InlineData("KV.Vykhovnyk", "YY-Y-Y--")]
     [InlineData("KV.Instruktor", "-Y-Y-Y--")]
     [InlineData("Kurin.Kurinnuy", "YYYYYYYY")]
     [InlineData("Kurin.Pysar", "YYYYYYYY")]

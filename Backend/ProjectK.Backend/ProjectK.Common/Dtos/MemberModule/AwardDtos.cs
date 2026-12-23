@@ -3,10 +3,12 @@ using ProjectK.Common.Enums.ProbesAndBadgesModule;
 
 namespace ProjectK.Common.Dtos.MemberModule;
 
+/// <summary>What the viewer may do with this person's awards.</summary>
 /// <param name="Confirm">The levels (1–4) the caller may confirm.</param>
 /// <param name="Remove">Whether the caller may remove a confirmed award or someone else's submission.</param>
 public sealed record AwardAbilitiesDto(IReadOnlyList<int> Confirm, bool Remove);
 
+/// <summary>What the viewer may do with this person's вмілості.</summary>
 /// <param name="Review">Confirm or return a submitted вмілість.</param>
 public sealed record BadgeAbilitiesDto(bool Review);
 

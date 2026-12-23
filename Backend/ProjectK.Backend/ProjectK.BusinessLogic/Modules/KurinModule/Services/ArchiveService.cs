@@ -104,7 +104,7 @@ internal sealed class ArchiveService(
     {
         if (await ReachAsync(kurinKey, ResourceAction.Delete, cancellationToken) is not { KurinWide: true } reach)
         {
-            return (null, ServiceResult<ArchiveDeletionDto>.Failure(ResultType.Forbidden, KurinErrors.ArchiveOutOfReach, "Only the Звʼязковий deletes from the archive."));
+            return (null, ServiceResult.Forbidden(KurinErrors.ArchiveOutOfReach, "Only the Звʼязковий deletes from the archive."));
         }
 
         return await CheckZoneAsync(ticket, kurinKey, cancellationToken) is { } zone

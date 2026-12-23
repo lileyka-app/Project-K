@@ -104,7 +104,7 @@
           @if (!c.offer.seniorKurin) {
             <div class="lil-dialog-field">
               <span class="lil-dialog-label" id="transfer-as">У твоєму курені як</span>
-              <p-selectbutton [options]="membershipKindOptions" [ngModel]="membershipKind()" (ngModelChange)="membershipKind.set($event)"
+              <p-selectbutton [options]="membershipKindOptions()" [ngModel]="membershipKind()" (ngModelChange)="membershipKind.set($event)"
                 [allowEmpty]="false" optionLabel="label" optionValue="value" ariaLabelledBy="transfer-as" />
             </div>
           }

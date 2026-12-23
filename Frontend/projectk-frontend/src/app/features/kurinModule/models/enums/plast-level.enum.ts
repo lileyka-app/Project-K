@@ -1,5 +1,5 @@
 export enum PlastLevel {
-    /** The day they joined Пласт. Not a title — see PLAST_LEVEL_DISPLAY_MAP. */
+    /** The day they joined Пласт: пластун неіменований («пл. неім.»). */
     Entry = 'Entry',
     Prykhylnyk = 'Prykhylnyk',
     Uchasnyk = 'Uchasnyk',

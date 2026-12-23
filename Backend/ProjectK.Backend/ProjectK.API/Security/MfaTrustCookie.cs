@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace ProjectK.API.Security;
 
 /// <summary>
@@ -9,6 +11,8 @@ public static class MfaTrustCookie
 {
     public const string Name = "mfaTrust";
 
+    [SuppressMessage("Security", "S2092:Creating cookies without the \"secure\" flag is security-sensitive",
+        Justification = "Secure follows the request's scheme (AuthCookie.IsSecure): on behind https, off only on a plain-http dev stack where the browser would drop it.")]
     public static void Set(HttpContext context, string token, DateTime expiresUtc)
     {
         context.Response.Cookies.Append(Name, token, new CookieOptions

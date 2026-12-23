@@ -33,13 +33,13 @@ internal sealed class MembershipTransferDecidedEventHandler(
                 Type = AppNotificationType.MembershipRequestDecided,
                 Severity = raised.Approved ? AppNotificationSeverity.Success : AppNotificationSeverity.Info,
                 Title = raised.Approved ? "Запит підтверджено" : "Запит відхилено",
-                Body = answeredByPerson
-                    ? raised.Approved
-                        ? $"{raised.MemberName} прийняв запрошення і тепер у твоєму курені."
-                        : $"{raised.MemberName} відхилив запрошення."
-                    : raised.Approved
-                        ? $"{from} підтвердив: {raised.MemberName} тепер у твоєму курені."
-                        : $"{from} відхилив запит: {raised.MemberName} лишається там.",
+                Body = (answeredByPerson, raised.Approved) switch
+                {
+                    (true, true) => $"{raised.MemberName} прийняв запрошення і тепер у твоєму курені.",
+                    (true, false) => $"{raised.MemberName} відхилив запрошення.",
+                    (false, true) => $"{from} підтвердив: {raised.MemberName} тепер у твоєму курені.",
+                    (false, false) => $"{from} відхилив запит: {raised.MemberName} лишається там."
+                },
                 EntityType = "MembershipRequest",
                 EntityKey = raised.MembershipRequestKey,
                 Route = NotificationRules.Route,

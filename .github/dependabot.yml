@@ -15,6 +15,15 @@ updates:
     groups:
       backend-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # Frozen on 3.1.12: from 3.2 on the build demands a paid Six Labors licence key.
+      - dependency-name: SixLabors.ImageSharp
+        versions: [">= 3.2.0"]
+      # .NET 10 is the LTS line we run; the 11.x packages come with a framework move, not a bump.
+      - dependency-name: "Microsoft.*"
+        update-types: [version-update:semver-major]
+      - dependency-name: "System.*"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: npm
     directory: /Frontend/projectk-frontend
@@ -23,6 +32,24 @@ updates:
     open-pull-requests-limit: 10
     groups:
       frontend-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      mobile-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      site-minor-patch:
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions

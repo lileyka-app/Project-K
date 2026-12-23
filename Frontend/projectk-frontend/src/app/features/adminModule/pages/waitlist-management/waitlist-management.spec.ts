@@ -97,25 +97,25 @@ describe('WaitlistManagementComponent', () => {
   });
 
   it('names the край, or shows what an older application wrote instead', () => {
-    expect(component.kraiName(component.entries[0])).toBe('Польща');
-    expect(component.kraiName(component.entries[1])).toBe('Польща, Варшава');
+    expect(component.kraiName(component.entries()[0])).toBe('Польща');
+    expect(component.kraiName(component.entries()[1])).toBe('Польща, Варшава');
   });
 
   it('offers the applicant’s край on approval and opens the kurin in the one the admin settles on', () => {
-    component.approve(component.entries[0]);
-    expect(component.approvalKrai).toBe('pl');
+    component.approve(component.entries()[0]);
+    expect(component.approvalKrai()).toBe('pl');
 
-    component.approvalKrai = 'ua';
+    component.approvalKrai.set('ua');
     component.confirmApproval();
 
     expect(onboarding.approveWaitlistEntry).toHaveBeenCalledWith('key-1', 'ua');
-    expect(component.approvalDialogVisible).toBe(false);
+    expect(component.approvalDialogVisible()).toBe(false);
   });
 
   it('starts from the default край when the application named none', () => {
-    component.approve(component.entries[1]);
+    component.approve(component.entries()[1]);
 
-    expect(component.approvalKrai).toBe('ua');
+    expect(component.approvalKrai()).toBe('ua');
   });
 
   it('sends no край for a person who opens no kurin', () => {
@@ -132,32 +132,32 @@ describe('WaitlistManagementComponent', () => {
       error: { error: 'KraiNotFound', message: 'There is no such krai.' }
     })));
 
-    component.approve(component.entries[0]);
+    component.approve(component.entries()[0]);
     component.confirmApproval();
 
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ detail: 'Такого краю немає в списку.' }));
   });
 
   it('lists what waits, applications and kurin requests together, newest first', () => {
-    expect(component.visibleItems.map(item => item.key)).toEqual(['req-1', 'key-1', 'key-2']);
-    expect(component.stateOptions[0].label).toBe('Чекають · 3');
+    expect(component.visibleItems().map(item => item.key)).toEqual(['req-1', 'key-1', 'key-2']);
+    expect(component.stateOptions()[0].label).toBe('Чекають · 3');
   });
 
   it('narrows the list to one kind, settled ones included', () => {
     component.setState('all');
     component.setKind('branch');
 
-    expect(component.visibleItems.map(item => item.key)).toEqual(['req-1', 'req-2']);
+    expect(component.visibleItems().map(item => item.key)).toEqual(['req-1', 'req-2']);
     // A settled kurin already has the wanted улади, so its row names only them.
-    expect(component.visibleItems[1].from).toBeNull();
-    expect(component.visibleItems[0].from).toBe('7-й курінь УСП');
+    expect(component.visibleItems()[1].from).toBeNull();
+    expect(component.visibleItems()[0].from).toBe('7-й курінь УСП');
   });
 
   it('says so when the approval stood but the letter did not go', () => {
     const add = vi.spyOn(TestBed.inject(MessageService), 'add');
     onboarding.approveWaitlistEntry.mockReturnValue(of({ invitationKey: 'k', invitationSent: false }));
 
-    component.approve(component.entries[0]);
+    component.approve(component.entries()[0]);
     component.confirmApproval();
 
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'warn' }));

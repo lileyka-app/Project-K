@@ -2,6 +2,7 @@ using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.MembershipTransfer;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
 using ProjectK.BusinessLogic.Modules.MemberModule.Services;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Events.KurinModule;
@@ -30,6 +31,7 @@ public class MembershipTransferTests
     private readonly Mock<IMembershipRepository> _memberships = new();
     private readonly Mock<IMembershipTransferRepository> _requests = new();
     private readonly Mock<IKurinRepository> _kurins = new();
+    private readonly Mock<IMentorAssignmentRepository> _assignments = new();
     private readonly Dictionary<Guid, Ulad> _branches = new();
     private readonly Mock<IMemberModule> _members = new();
     private readonly Mock<IDuesModule> _dues = new();
@@ -48,6 +50,10 @@ public class MembershipTransferTests
     {
         _journal = new JournalRecorder(_user.Object);
         _unitOfWork.SetupGet(u => u.Memberships).Returns(_memberships.Object);
+        _unitOfWork.SetupGet(u => u.Leaderships).Returns(Mock.Of<ILeadershipRepository>(r =>
+            r.CloseForMemberInKurinAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<Office>>(Array.Empty<Office>())));
+        _unitOfWork.SetupGet(u => u.MentorAssignments).Returns(_assignments.Object);
+        _assignments.Setup(r => r.GetActiveGroupsAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         _unitOfWork.SetupGet(u => u.MembershipTransfers).Returns(_requests.Object);
         _unitOfWork.SetupGet(u => u.Groups).Returns(Mock.Of<IGroupRepository>());
         _unitOfWork.SetupGet(u => u.Kurins).Returns(_kurins.Object);
@@ -86,7 +92,7 @@ public class MembershipTransferTests
         return membership;
     }
 
-    private MembershipMoveService Moves() => new(_unitOfWork.Object, _journal.Audit, _events.Object, _dues.Object, _time, _members.Object);
+    private MembershipMoveService Moves() => new(_unitOfWork.Object, _journal.Audit, _events.Object, _dues.Object, _time, _members.Object, Mock.Of<IBackendCacheService>());
 
     private CreateMembershipTransferCommandHandler Create() =>
         new(_unitOfWork.Object, _members.Object, Moves(), _events.Object, _user.Object, Mock.Of<IIdentityModule>(), _time);
@@ -408,8 +414,8 @@ public class MembershipTransferTests
         var result = await new GetFormerStandingQueryHandler(_unitOfWork.Object, _user.Object, Moves()).Handle(new GetFormerStandingQuery(_kurinB), default);
 
         result.Data!.Should().HaveCount(2);
-        result.Data![0].StandsIn.Should().ContainSingle().Which.Number.Should().Be(1);
-        result.Data![1].StandsIn.Should().BeEmpty();
+        result.Data[0].StandsIn.Should().ContainSingle().Which.Number.Should().Be(1);
+        result.Data[1].StandsIn.Should().BeEmpty();
     }
 
     [Fact]
@@ -538,7 +544,7 @@ public class MembershipTransferTests
         var result = await AskFromB(MembershipTransferKind.AlsoJoin);
 
         result.Data!.Joined.Should().BeFalse();
-        result.Data!.PersonAnswers.Should().BeTrue();
+        result.Data.PersonAnswers.Should().BeTrue();
         _opened.Should().BeEmpty();
     }
 

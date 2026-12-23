@@ -8,5 +8,6 @@ public sealed class SecurityMonitoringOptions
     public int FailedMfaThreshold { get; set; } = 5;
     public TimeSpan FailedLoginWindow { get; set; } = TimeSpan.FromMinutes(10);
     public TimeSpan FailedMfaWindow { get; set; } = TimeSpan.FromMinutes(10);
-    public TimeSpan IpChangeWindow { get; set; } = TimeSpan.FromHours(24);
+    /// <summary>How long a network or browser an account used stays known after it was last seen.</summary>
+    public TimeSpan IpChangeWindow { get; set; } = TimeSpan.FromDays(14);
 }

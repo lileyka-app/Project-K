@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using Moq;
 using ProjectK.Common.Entities.IdentityModule;
 using ProjectK.Common.Options.Shared;
 using ProjectK.Infrastructure.BackgroundServices;
@@ -152,7 +151,9 @@ public class TelemetryTests
     {
         var service = NewService(NewDatabase(), new RecordingHandler(null), "v1.2.0");
 
-        await service.PingAsync(CancellationToken.None);
+        var failure = await Record.ExceptionAsync(() => service.PingAsync(CancellationToken.None));
+
+        Assert.Null(failure);
     }
 
     private static TelemetryBackgroundService NewService(DbContextOptions<AppDbContext> options, RecordingHandler handler, string version)

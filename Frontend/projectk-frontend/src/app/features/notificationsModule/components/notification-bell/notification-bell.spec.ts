@@ -38,7 +38,7 @@ describe('NotificationBellComponent', () => {
   });
 
   it('renders the inbox controls in Ukrainian', () => {
-    component.isOpen = true;
+    component.isOpen.set(true);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Сповіщення');
@@ -47,18 +47,18 @@ describe('NotificationBellComponent', () => {
   });
 
   it('closes the inbox when clicking outside the component', () => {
-    component.isOpen = true;
+    component.isOpen.set(true);
 
     document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    expect(component.isOpen).toBe(false);
+    expect(component.isOpen()).toBe(false);
   });
 
   it('keeps the inbox open when clicking inside the component', () => {
-    component.isOpen = true;
+    component.isOpen.set(true);
 
     fixture.nativeElement.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
-    expect(component.isOpen).toBe(true);
+    expect(component.isOpen()).toBe(true);
   });
 });

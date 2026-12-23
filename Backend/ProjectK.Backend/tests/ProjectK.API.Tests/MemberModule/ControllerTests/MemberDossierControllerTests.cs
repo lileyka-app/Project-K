@@ -48,7 +48,7 @@ public class MemberDossierControllerTests
         await _controller.GetDossier(Guid.NewGuid(), include);
 
         Assert.NotNull(_sent);
-        Assert.Equal(expected, _sent!.Include.Count);
+        Assert.Equal(expected, _sent.Include.Count);
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class MemberDossierControllerTests
     {
         _mediator
             .Setup(m => m.Send(It.IsAny<GetMemberDossierQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(ServiceResult<MemberDossierDto>.Failure(
+            .ReturnsAsync(ServiceResult.Failed<MemberDossierDto>(
                 ResultType.BadRequest, "UnknownDossierFolder", "No such folder: salary."));
 
         var result = await _controller.GetDossierFolder(Guid.NewGuid(), "salary");

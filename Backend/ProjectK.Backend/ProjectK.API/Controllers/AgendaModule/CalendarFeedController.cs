@@ -11,6 +11,7 @@ namespace ProjectK.API.Controllers.AgendaModule;
 /// access; the request log masks it (<see cref="PathPrefix"/>).
 /// </summary>
 [ApiController]
+[Route(SecretRules.CalendarFeedRoute)]
 public class CalendarFeedController(IMediator mediator) : ControllerBase
 {
     /// <summary>Everything after it is the secret; logs and activity records cut the path here.</summary>
@@ -20,8 +21,8 @@ public class CalendarFeedController(IMediator mediator) : ControllerBase
         $"{request.Scheme}://{request.Host}{request.PathBase}{PathPrefix}{token}.ics";
 
     [AllowAnonymous]
-    [HttpGet(PathPrefix + "{token}.ics")]
-    [HttpHead(PathPrefix + "{token}.ics")]
+    [HttpGet("{token}.ics")]
+    [HttpHead("{token}.ics")]
     [EnableRateLimiting("CalendarFeedLimit")]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK, "text/calendar")]
     [ProducesResponseType(StatusCodes.Status304NotModified)]

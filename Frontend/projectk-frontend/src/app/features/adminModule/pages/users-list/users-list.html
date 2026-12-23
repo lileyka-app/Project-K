@@ -3,12 +3,12 @@
     <header class="lil-page-head">
         <div>
             <h1>Користувачі</h1>
-            <p>{{ users.length }} облікових записів</p>
+            <p>{{ users().length }} облікових записів</p>
         </div>
     </header>
 
     <section class="kurin-tile">
-    <p-table #usersTable [value]="users" dataKey="userId" editMode="row" styleClass="project-table" [globalFilterFields]="['email', 'firstName', 'lastName']"
+    <p-table #usersTable [value]="users()" dataKey="userId" editMode="row" styleClass="project-table" [globalFilterFields]="['email', 'firstName', 'lastName']"
              rowGroupMode="subheader" groupRowsBy="groupOrder" [sortField]="'groupOrder'" sortMode="single">
         <ng-template #caption>
             <div class="lil-tile-head">
@@ -41,7 +41,7 @@
                 </td>
             </tr>
         </ng-template>
-        <ng-template #body let-user let-editing="editing" let-ri="rowIndex">
+        <ng-template #body let-user let-editing="editing">
             @if (expandedRows[user.group]) {
                 <tr [pEditableRow]="user" class="users-list-row">
                     <td data-mobile-label="Імʼя">
@@ -131,7 +131,7 @@
                                     type="button"
                                     pCancelEditableRow
                                     icon="pi pi-times"
-                                    (click)="onRowEditCancel(user, ri)"
+                                    (click)="onRowEditCancel(user)"
                                     aria-label="Скасувати редагування"
                                     text
                                     rounded

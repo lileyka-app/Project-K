@@ -2,7 +2,7 @@
     <section class="group-hero kurin-tile">
         <div class="group-hero__main">
             <div class="group-hero__icon">
-                @if (group?.silhouetteUrl) {
+                @if (group()?.silhouetteUrl && group(); as group) {
                     <img class="group-hero__silhouette" [src]="group.silhouetteUrl" [alt]="group.name || 'Сильветка гуртка'" />
                 } @else {
                     <app-group-chevron />
@@ -11,8 +11,8 @@
 
             <div class="group-hero__copy">
                 <p class="lil-page-head__eyebrow">Гурток</p>
-                <h1>{{ group?.name || 'Гурток' }}</h1>
-                @if (group) {
+                <h1>{{ group()?.name || 'Гурток' }}</h1>
+                @if (group(); as group) {
                     <p>{{ group.kurinNumber === null ? 'Підготовчий курінь' : group.kurinNumber + ' курінь' }}</p>
                 }
             </div>
@@ -26,29 +26,29 @@
                     class="group-silhouette-input"
                     accept="image/png,image/jpeg,image/webp"
                     (change)="onSilhouetteSelected($event)" />
-                @if (hasGroupEditActions && !profileEditMode) {
+                @if (hasGroupEditActions && !profileEditMode()) {
                     <p-menu #groupEditMenu appMenuEnd [model]="groupEditMenuItems" [popup]="true" appendTo="body" />
                     <p-button
                         label="Редагувати"
                         type="button"
                         severity="secondary"
                         icon="pi pi-pencil"
-                        [disabled]="!accessResolved"
+                        [disabled]="!accessResolved()"
                         (onClick)="groupEditMenu.toggle($event)" />
                 }
             </div>
         </div>
 
-        @if (silhouetteError) {
+        @if (silhouetteError(); as silhouetteError) {
             <p class="group-hero__error">{{ silhouetteError }}</p>
         }
 
-        @if (!profileEditMode && descriptionText) {
+        @if (!profileEditMode() && descriptionText) {
             <div class="group-hero__description">
                 <div class="group-hero__description-label">Опис</div>
                 <p
                     class="group-hero__description-text"
-                    [class.group-hero__description-text--collapsed]="isDescriptionLong && !descriptionExpanded">
+                    [class.group-hero__description-text--collapsed]="isDescriptionLong && !descriptionExpanded()">
                     {{ descriptionText }}
                 </p>
                 @if (isDescriptionLong) {
@@ -56,14 +56,14 @@
                         type="button"
                         severity="secondary"
                         variant="text"
-                        [label]="descriptionExpanded ? 'Згорнути' : 'Розгорнути'"
-                        [icon]="descriptionExpanded ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                        [label]="descriptionExpanded() ? 'Згорнути' : 'Розгорнути'"
+                        [icon]="descriptionExpanded() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
                         (onClick)="toggleDescription()" />
                 }
             </div>
         }
 
-        @if (profileEditMode) {
+        @if (profileEditMode()) {
             <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="group-profile-form">
                 <label>
                     <span>Опис</span>
@@ -71,22 +71,22 @@
                 </label>
                 <div class="group-profile-actions">
                     <p-button label="Скасувати" type="button" severity="secondary" variant="text" (onClick)="cancelProfileEdit()" />
-                    <p-button label="Зберегти" type="submit" icon="pi pi-save" [loading]="profileSaving" [disabled]="profileForm.invalid || profileSaving" />
+                    <p-button label="Зберегти" type="submit" icon="pi pi-save" [loading]="profileSaving()" [disabled]="profileForm.invalid || profileSaving()" />
                 </div>
             </form>
         }
     </section>
 
     <section class="kurin-tile">
-        <app-leadership-panel [leadershipType]="'group'" [typeKey]="groupKey" />
+        <app-leadership-panel [leadershipType]="'group'" [typeKey]="groupKey()" />
     </section>
 
     <section class="kurin-tile">
-        <app-member-list [type]="'group'" [typeKey]="groupKey"
+        <app-member-list [type]="'group'" [typeKey]="groupKey()"
             [addLabel]="canManageMembers ? 'Додати учасника' : null" (add)="onMemberCreate()" />
     </section>
 
-    @for (key of [groupKey]; track key) {
+    @for (key of [groupKey()]; track key) {
         <!-- Hidden, not removed: the component has to load to know whether there is a choice and whether it is yours. -->
         <section class="kurin-tile" [hidden]="!probeEdition.offersChoice()">
             <div class="lil-tile-head">
@@ -95,7 +95,7 @@
                 </div>
                 <div class="lil-tile-head__actions">
                     @if (probeEdition.pendingCount()) {
-                        <p-button label="Зберегти" icon="pi pi-save" [loading]="probeEditionSaving"
+                        <p-button label="Зберегти" icon="pi pi-save" [loading]="probeEditionSaving()"
                             (onClick)="saveProbeEdition(probeEdition)" />
                     }
                 </div>
@@ -108,10 +108,10 @@
 <app-image-crop-dialog
     [(visible)]="silhouetteDialogVisible"
     header="Сильветка гуртка"
-    [file]="silhouetteImageFile"
-    [saving]="silhouetteSaving"
-    [processing]="silhouetteProcessing"
-    [previewUrl]="silhouettePreviewUrl"
+    [file]="silhouetteImageFile()"
+    [saving]="silhouetteSaving()"
+    [processing]="silhouetteProcessing()"
+    [previewUrl]="silhouettePreviewUrl()"
     previewAlt="Попередній перегляд сильветки"
     (cropped)="onSilhouetteCropped($event)"
     (save)="uploadProcessedSilhouette()"
@@ -133,13 +133,13 @@
                 max="32"
                 step="1"
                 [(ngModel)]="silhouetteOutlineWidth"
-                [disabled]="!silhouetteUseOutline"
+                [disabled]="!silhouetteUseOutline()"
                 (ngModelChange)="onSilhouetteOptionsChange()" />
-            <output>{{ silhouetteOutlineWidth }}</output>
+            <output>{{ silhouetteOutlineWidth() }}</output>
         </label>
     </div>
 
-    <p-button label="Без обробки" cropActions type="button" severity="secondary" variant="text" [disabled]="silhouetteSaving" (onClick)="uploadOriginalSilhouette()" />
+    <p-button label="Без обробки" cropActions type="button" severity="secondary" variant="text" [disabled]="silhouetteSaving()" (onClick)="uploadOriginalSilhouette()" />
 </app-image-crop-dialog>
 
 <p-dialog [(visible)]="mentorDialogVisible" [modal]="true" [closable]="true" [style]="{ width: 'min(92vw, 34rem)' }" header="Впорядники гуртка">
@@ -157,8 +157,8 @@
     </div>
     <ng-template pTemplate="footer">
         <div class="mentor-dialog-actions">
-            <p-button label="Скасувати" severity="secondary" [outlined]="true" (onClick)="mentorDialogVisible = false" />
-            <p-button label="Зберегти" [loading]="mentorSaveInProgress" (onClick)="saveMentorAssignments()" />
+            <p-button label="Скасувати" severity="secondary" [outlined]="true" (onClick)="mentorDialogVisible.set(false)" />
+            <p-button label="Зберегти" [loading]="mentorSaveInProgress()" (onClick)="saveMentorAssignments()" />
         </div>
     </ng-template>
 </p-dialog>

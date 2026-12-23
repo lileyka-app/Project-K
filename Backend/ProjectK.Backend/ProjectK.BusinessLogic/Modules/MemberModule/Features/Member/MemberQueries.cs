@@ -37,9 +37,15 @@ internal sealed class GetMemberAbilitiesQueryHandler(
 
         // The issuer may take back what they gave while they could still give it, so anyone who may
         // give some level may cancel at least their own.
-        var cancel = reachable.Contains(KurinCapability.CancelWarning) ? WarningCancelAbility.Any
-            : give.Count > 0 ? WarningCancelAbility.OwnIssued
-            : WarningCancelAbility.None;
+        var cancel = WarningCancelAbility.None;
+        if (reachable.Contains(KurinCapability.CancelWarning))
+        {
+            cancel = WarningCancelAbility.Any;
+        }
+        else if (give.Count > 0)
+        {
+            cancel = WarningCancelAbility.OwnIssued;
+        }
 
         return new MemberAbilitiesDto(
                 new WarningAbilitiesDto(give, cancel),
@@ -160,15 +166,15 @@ public sealed record GetMemberDossierQuery(
 /// </summary>
 internal sealed class GetMemberDossierQueryHandler(
     IUnitOfWork unitOfWork,
-    IKurinModule memberships,
-    IProbesAndBadgesModule progress,
+    IKurinModule kurinModule,
+    IProbesAndBadgesModule probesAndBadgesModule,
     IBlobReadLinkService links,
     IIdentityModule fieldAccess,
     ICurrentUserContext currentUser)
     : IRequestHandler<GetMemberDossierQuery, ServiceResult<MemberDossierDto>>
 {
-    private readonly IKurinModule _kurin = memberships;
-    private readonly IProbesAndBadgesModule _progress = progress;
+    private readonly IKurinModule _kurin = kurinModule;
+    private readonly IProbesAndBadgesModule _progress = probesAndBadgesModule;
 
     public async Task<ServiceResult<MemberDossierDto>> Handle(
         GetMemberDossierQuery request,
@@ -236,7 +242,8 @@ internal sealed class GetMemberDossierQueryHandler(
                     mapped.ProfilePhotoUrl,
                     mapped.LatestPlastLevel,
                     person.ProfileVerificationStatus,
-                    person.ProfileVerifiedAtUtc),
+                    person.ProfileVerifiedAtUtc,
+                    person.IsPlastunka),
                 Folders:
                 [
                     new(MemberDossierFolderRules.Memberships, membershipCount),

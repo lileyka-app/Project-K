@@ -3,7 +3,6 @@ using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using Moq;
 using ProjectK.Common.Contracts.ProbesAndBadgesModule;
 using ProjectK.Common.Entities.KraiModule;
 using ProjectK.Common.Options.ProbesAndBadgesModule;
@@ -67,14 +66,14 @@ public sealed class CatalogSyncBackgroundServiceTests : IDisposable
         Assert.Equal("https://catalog.test/v1/catalog?krai=ua", _handler.Requests[0].RequestUri!.ToString());
         Assert.Equal(2, ((IBadgesCatalogService)_store).GetAll().Count);
         Assert.True(File.Exists(SnapshotPath));
-        Assert.Equal("\"r7\"", File.ReadAllText(SnapshotPath + ".etag"));
+        Assert.Equal("\"r7\"", await File.ReadAllTextAsync(SnapshotPath + ".etag"));
     }
 
     [Fact]
     public async Task Start_WithACopy_ServesItWhenTheServiceIsDown()
     {
         Directory.CreateDirectory(_directory);
-        File.WriteAllBytes(SnapshotPath, CatalogTestData.Bytes);
+        await File.WriteAllBytesAsync(SnapshotPath, CatalogTestData.Bytes);
         _handler.Respond(HttpStatusCode.ServiceUnavailable);
         var service = Service();
 
@@ -171,7 +170,7 @@ public sealed class CatalogSyncBackgroundServiceTests : IDisposable
     public async Task NextDelay_WithACopyOnDisk_KeepsTheIntervalWhileTheServiceIsDown()
     {
         Directory.CreateDirectory(_directory);
-        File.WriteAllBytes(SnapshotPath, CatalogTestData.Bytes);
+        await File.WriteAllBytesAsync(SnapshotPath, CatalogTestData.Bytes);
         _handler.Respond(HttpStatusCode.ServiceUnavailable);
         var service = Service();
 

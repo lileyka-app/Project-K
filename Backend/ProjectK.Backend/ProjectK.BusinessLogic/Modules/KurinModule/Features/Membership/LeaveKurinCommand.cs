@@ -47,11 +47,7 @@ internal sealed class LeaveKurinCommandHandler(
         }
 
         var person = await members.FindAsync(request.MemberKey, cancellationToken);
-        await moves.CloseAsync(membership, person?.FullName ?? string.Empty, cancellationToken);
-
-        // Offices are held by someone who belongs here; the access layer reads both together and
-        // stops granting the office the moment the membership closes, so there is nothing else to
-        // end. The office record stays as history.
+        await moves.CloseAsync(membership, person, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (membership.UserKey is { } userKey)

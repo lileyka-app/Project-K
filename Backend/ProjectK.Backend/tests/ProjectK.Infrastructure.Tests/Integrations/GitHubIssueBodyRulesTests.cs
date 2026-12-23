@@ -1,5 +1,5 @@
-using ProjectK.Infrastructure.Integrations.Feedback;
 using ProjectK.Common.Models.NotificationsModule;
+using ProjectK.Infrastructure.Integrations.Feedback;
 
 namespace ProjectK.Infrastructure.Tests.Integrations;
 
@@ -9,14 +9,14 @@ namespace ProjectK.Infrastructure.Tests.Integrations;
 /// </summary>
 public class GitHubIssueBodyRulesTests
 {
-    private static ProblemReportModel Report(string description = "Не зберігається", string? steps = "1. Натиснути", string? expected = null, params string[] screenshots) =>
+    private static ProblemReportModel Report(string description = "Не зберігається", string? steps = "1. Натиснути", string? expected = null, string[]? screenshots = null) =>
         new("Заголовок", description, steps, expected, "/member/1", "v1.0.0", "Mozilla | Chrome", Guid.Parse("11111111-1111-1111-1111-111111111111"),
-            Guid.Parse("22222222-2222-2222-2222-222222222222"), ["Manager", "Member"], screenshots);
+            Guid.Parse("22222222-2222-2222-2222-222222222222"), ["Manager", "Member"], screenshots ?? []);
 
     [Fact]
     public void Compose_ShouldPutTheWordsFirst_ThenScreenshots_ThenContext()
     {
-        var body = GitHubIssueBodyRules.Compose(Report(expected: "Має зберегтись", screenshots: "https://blob/feedback-screenshots/a.png"), "v1.0.0-api");
+        var body = GitHubIssueBodyRules.Compose(Report(expected: "Має зберегтись", screenshots: ["https://blob/feedback-screenshots/a.png"]), "v1.0.0-api");
 
         var words = body.IndexOf("Не зберігається", StringComparison.Ordinal);
         var steps = body.IndexOf("## Кроки, щоб відтворити", StringComparison.Ordinal);

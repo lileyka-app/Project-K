@@ -58,7 +58,8 @@ internal sealed class DuesReadService(
             MemberSummaryRules.ByMember(named),
             MemberSummaryRules.ByAccount(named),
             named.Where(p => p.UserKey.HasValue).GroupBy(p => p.MemberKey).ToDictionary(g => g.Key, g => g.First().UserKey!.Value),
-            people.OrderBy(p => p.FullName).Select(p => new DuesMemberDto { MemberKey = p.MemberKey, FullName = p.FullName }).ToList());
+            people.OrderBy(p => p.FullName).Select(p => new DuesMemberDto { MemberKey = p.MemberKey, FullName = p.FullName }).ToList(),
+            named.Where(p => p.IsPlastunka).Select(p => p.MemberKey).ToHashSet());
     }
 
     public async Task<IReadOnlyCollection<PaidQuarterModel>> GetPaidQuartersAsync(Guid kurinKey, CancellationToken cancellationToken = default)

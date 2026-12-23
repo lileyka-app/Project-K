@@ -1,5 +1,6 @@
 using ProjectK.BusinessLogic.Modules.KurinModule.Features.Membership;
 using ProjectK.BusinessLogic.Modules.KurinModule.Services;
+using ProjectK.BusinessLogic.Shared.Services;
 using ProjectK.Common.Contracts.DuesModule;
 using ProjectK.Common.Dtos.KurinModule;
 using ProjectK.Common.Events.KurinModule;
@@ -29,6 +30,8 @@ public class LeaveKurinDuesTests
         _membership = new Membership { MemberKey = Guid.NewGuid(), KurinKey = _kurinKey, JoinedAtUtc = DateTime.UtcNow.AddYears(-1) };
 
         _unitOfWork.SetupGet(u => u.Memberships).Returns(_memberships.Object);
+        _unitOfWork.SetupGet(u => u.Leaderships).Returns(Mock.Of<ILeadershipRepository>(r =>
+            r.CloseForMemberInKurinAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()) == Task.FromResult<IReadOnlyList<Office>>(Array.Empty<Office>())));
         _unitOfWork.SetupGet(u => u.Groups).Returns(Mock.Of<IGroupRepository>());
         _unitOfWork.SetupGet(u => u.MembershipTransfers).Returns(NoMembershipTransfers.Repository());
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
@@ -45,7 +48,7 @@ public class LeaveKurinDuesTests
         new(key, kurinKey, 1, Ulad.UPYu, null, null, null, MembershipKind.Youth, DateTime.UtcNow.AddYears(-3), leftAtUtc);
 
     private LeaveKurinCommandHandler Handler() =>
-        new(_unitOfWork.Object, Mock.Of<IIdentityModule>(), Mock.Of<IMemberModule>(), new MembershipMoveService(_unitOfWork.Object, _journal.Audit, _events.Object, _dues.Object, TimeProvider.System, Mock.Of<IMemberModule>()), Mock.Of<ICurrentUserContext>());
+        new(_unitOfWork.Object, Mock.Of<IIdentityModule>(), Mock.Of<IMemberModule>(), new MembershipMoveService(_unitOfWork.Object, _journal.Audit, _events.Object, _dues.Object, TimeProvider.System, Mock.Of<IMemberModule>(), Mock.Of<IBackendCacheService>()), Mock.Of<ICurrentUserContext>());
 
     private void Owes(decimal amount) =>
         _dues.Setup(d => d.GetOwedAsync(_kurinKey, It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))

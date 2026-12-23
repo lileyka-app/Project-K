@@ -20,6 +20,15 @@ namespace ProjectK.BusinessLogic.Modules.ScoreModule.Rules;
 internal static class ScoreEntryRules
 {
     /// <summary>
+    /// Who may say an occurrence did not take place, or take that back: whoever marks everyone it was
+    /// for. A kurin-wide event takes someone who marks the whole kurin (<paramref name="marks"/> with
+    /// null), a гурток's someone who marks each of its гуртки; one aimed only at people or tags, anyone
+    /// who marks here at all — the caller's own gate.
+    /// </summary>
+    public static bool MaySayNotHeld(bool aimedAtKurin, IReadOnlyCollection<Guid> groupKeys, Func<Guid?, bool> marks) =>
+        aimedAtKurin ? marks(null) : groupKeys.All(key => marks(key));
+
+    /// <summary>
     /// The shape of points given by hand: one target, a position or a free amount with a reason, and an
     /// occurrence whenever an event is named. The day may not be in the future.
     /// </summary>

@@ -35,7 +35,8 @@ internal sealed class DismissDutyCommandHandler(
         }
 
         var now = time.GetUtcNow().UtcDateTime;
-        var standing = (await unitOfWork.DismissedDuties.GetToChangeAsync(userKey, request.Key, cancellationToken)).FirstOrDefault();
+        var rows = await unitOfWork.DismissedDuties.GetToChangeAsync(userKey, request.Key, cancellationToken);
+        var standing = rows.Count > 0 ? rows[0] : null;
         if (standing is null)
         {
             unitOfWork.DismissedDuties.Create(new DismissedDuty

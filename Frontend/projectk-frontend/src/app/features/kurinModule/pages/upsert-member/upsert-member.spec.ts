@@ -164,20 +164,20 @@ describe('UpsertMemberComponent', () => {
   describe('Component initialization', () => {
     it('should initialize with default member object', () => {
       create();
-      expect(component.member).toBeDefined();
-      expect(component.member.memberKey).toBe(memberKey);
-      expect(component.member.groupKey).toBe(groupKey);
+      expect(component.member()).toBeDefined();
+      expect(component.member().memberKey).toBe(memberKey);
+      expect(component.member().groupKey).toBe(groupKey);
     });
 
     it('should initialize with default values', () => {
       setRouteParams({ groupKey });
       create();
-      expect(component.displayCropper).toBe(false);
-      expect(component.croppedImage).toBe('');
-      expect(component.fileToUpload).toBeNull();
-      expect(component.removeProfilePhoto).toBe(false);
-      expect(component.imageFile).toBeUndefined();
-      expect(component.croppedFile).toBeNull();
+      expect(component.displayCropper()).toBe(false);
+      expect(component.croppedImage()).toBe('');
+      expect(component.fileToUpload()).toBeNull();
+      expect(component.removeProfilePhoto()).toBe(false);
+      expect(component.imageFile()).toBeUndefined();
+      expect(component.croppedFile()).toBeNull();
     });
 
     it('should have injected dependencies', () => {
@@ -193,34 +193,34 @@ describe('UpsertMemberComponent', () => {
   describe('ngOnInit', () => {
     it('should load member in edit mode when memberKey present', () => {
       create();
-      expect(component.isCreate).toBe(false);
-      expect(component.memberKey).toBe(memberKey);
-      expect(component.groupKey).toBe(groupKey);
+      expect(component.isCreate()).toBe(false);
+      expect(component.memberKey()).toBe(memberKey);
+      expect(component.groupKey()).toBe(groupKey);
       expect(memberServiceSpy.getByKey).toHaveBeenCalledWith(memberKey);
-      expect(component.member.memberKey).toEqual(loadedMember.memberKey);
-      expect(component.member.firstName).toEqual(loadedMember.firstName);
-      expect(component.member.plastLevelHistories.length).toBeGreaterThan(0);
+      expect(component.member().memberKey).toEqual(loadedMember.memberKey);
+      expect(component.member().firstName).toEqual(loadedMember.firstName);
+      expect(component.member().plastLevelHistories.length).toBeGreaterThan(0);
     });
 
     it('should switch to create mode when memberKey absent', () => {
       setRouteParams({ groupKey });
       create();
-      expect(component.isCreate).toBe(true);
-      expect(component.memberKey).toBe('');
-      expect(component.groupKey).toBe(groupKey);
+      expect(component.isCreate()).toBe(true);
+      expect(component.memberKey()).toBe('');
+      expect(component.groupKey()).toBe(groupKey);
       expect(memberServiceSpy.getByKey).not.toHaveBeenCalled();
     });
 
     it('should set groupKey and memberKey from route params', () => {
       create();
-      expect(component.groupKey).toBe(groupKey);
+      expect(component.groupKey()).toBe(groupKey);
     });
 
     it('should ignore an empty guid group key from the route', () => {
       setRouteParams({ groupKey: '00000000-0000-0000-0000-000000000000', kurinKey: 'kurin-123', memberKey });
       create();
-      expect(component.groupKey).toBe('');
-      expect(component.kurinKey).toBe('kurin-123');
+      expect(component.groupKey()).toBe('');
+      expect(component.kurinKey()).toBe('kurin-123');
     });
 
     it('редагування профілю нікого не переносить — ні гуртка, ні куреня в запиті немає', () => {
@@ -283,21 +283,21 @@ describe('UpsertMemberComponent', () => {
       };
       currentNavigationSignal.set(mockNavigation as Navigation);
       create();
-      expect(component['cameFromMember']).toBe(true);
+      expect(component['cameFromMember']()).toBe(true);
     });
 
     it('should detect navigation from member page via history.state', () => {
       currentNavigationSignal.set(null);
       vi.spyOn(history, 'state', 'get').mockReturnValue({ fromMember: true });
       create();
-      expect(component['cameFromMember']).toBe(true);
+      expect(component['cameFromMember']()).toBe(true);
     });
 
     it('should not set cameFromMember when state is missing', () => {
       currentNavigationSignal.set(null);
       vi.spyOn(history, 'state', 'get').mockReturnValue({});
       create();
-      expect(component['cameFromMember']).toBe(false);
+      expect(component['cameFromMember']()).toBe(false);
     });
 
     it('should allow editing email when creating member', () => {
@@ -338,11 +338,11 @@ describe('UpsertMemberComponent', () => {
       }));
       create();
 
-      component.member.email = 'typo-fixed@example.com';
+      component.member().email = 'typo-fixed@example.com';
       component.resendInvitation();
       expect(memberServiceSpy.resendInvitation).not.toHaveBeenCalled();
 
-      component.member.email = loadedMember.email;
+      component.member().email = loadedMember.email;
       component.resendInvitation();
       expect(memberServiceSpy.resendInvitation).toHaveBeenCalledWith(memberKey);
       expect(messageServiceSpy.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));
@@ -371,14 +371,14 @@ describe('UpsertMemberComponent', () => {
 
     it('should create member with correct dto', () => {
       create();
-      component.member.firstName = 'Alice';
-      component.member.middleName = 'B';
-      component.member.lastName = 'Wonder';
-      component.member.email = 'alice@example.com';
-      component.member.phoneNumber = '555';
+      component.member().firstName = 'Alice';
+      component.member().middleName = 'B';
+      component.member().lastName = 'Wonder';
+      component.member().email = 'alice@example.com';
+      component.member().phoneNumber = '555';
       // Use noon to avoid timezone shifts
-      component.member.dateOfBirth = new Date(2012, 6, 9, 12, 0, 0);
-      component.fileToUpload = new Blob(['x'], { type: 'image/png' });
+      component.member().dateOfBirth = new Date(2012, 6, 9, 12, 0, 0);
+      component.fileToUpload.set(new Blob(['x'], { type: 'image/png' }));
 
       component.submit();
 
@@ -395,13 +395,13 @@ describe('UpsertMemberComponent', () => {
         phoneNumber: '555',
         dateOfBirth: '2012-07-09'
       }));
-      expect(fileArg).toBe(component.fileToUpload);
+      expect(fileArg).toBe(component.fileToUpload());
     });
 
     it('should navigate to created member on success', () => {
       create();
-      component.member.firstName = 'Test';
-      component.member.lastName = 'User';
+      component.member().firstName = 'Test';
+      component.member().lastName = 'User';
       
       component.submit();
 
@@ -410,9 +410,9 @@ describe('UpsertMemberComponent', () => {
 
     it('should create without file upload', () => {
       create();
-      component.member.firstName = 'Test';
-      component.member.lastName = 'User';
-      component.fileToUpload = null;
+      component.member().firstName = 'Test';
+      component.member().lastName = 'User';
+      component.fileToUpload.set(null);
 
       component.submit();
 
@@ -423,7 +423,7 @@ describe('UpsertMemberComponent', () => {
     it('should convert Date to yyyy-MM-dd format', () => {
       create();
       // Use noon to avoid timezone shifts
-      component.member.dateOfBirth = new Date(2011, 0, 2, 12, 0, 0);
+      component.member().dateOfBirth = new Date(2011, 0, 2, 12, 0, 0);
       component.submit();
       const dto = vi.mocked(memberServiceSpy.create).mock.lastCall![0];
       expect(dto.dateOfBirth).toBe('2011-01-02');
@@ -431,7 +431,7 @@ describe('UpsertMemberComponent', () => {
 
     it('should handle null dateOfBirth', () => {
       create();
-      component.member.dateOfBirth = null;
+      component.member().dateOfBirth = null;
       component.submit();
       const dto = vi.mocked(memberServiceSpy.create).mock.lastCall![0];
       expect(dto.dateOfBirth).toBeNull();
@@ -439,7 +439,7 @@ describe('UpsertMemberComponent', () => {
     it('should handle string dateOfBirth in yyyy-MM-dd format', () => {
       create();
       // Pass string to match test description
-      component.member.dateOfBirth = new Date('2020-05-15');
+      component.member().dateOfBirth = new Date('2020-05-15');
       component.submit();
       const dto = vi.mocked(memberServiceSpy.create).mock.lastCall![0];
       expect(dto.dateOfBirth).toBe('2020-05-15');
@@ -460,9 +460,9 @@ describe('UpsertMemberComponent', () => {
     it('should create member in kurin scope without groupKey', () => {
       setRouteParams({ kurinKey: 'kurin-123' });
       create();
-      component.member.firstName = 'Kurin';
-      component.member.lastName = 'Member';
-      component.member.dateOfBirth = new Date(2012, 6, 9, 12, 0, 0);
+      component.member().firstName = 'Kurin';
+      component.member().lastName = 'Member';
+      component.member().dateOfBirth = new Date(2012, 6, 9, 12, 0, 0);
 
       component.submit();
 
@@ -474,10 +474,10 @@ describe('UpsertMemberComponent', () => {
     it('should include createUserAccount flag in create payload', () => {
       setRouteParams({ groupKey });
       create();
-      component.member.firstName = 'Account';
-      component.member.lastName = 'Target';
-      component.member.dateOfBirth = new Date(2011, 0, 2, 12, 0, 0);
-      component.createUserAccount = true;
+      component.member().firstName = 'Account';
+      component.member().lastName = 'Target';
+      component.member().dateOfBirth = new Date(2011, 0, 2, 12, 0, 0);
+      component.createUserAccount.set(true);
 
       component.submit();
 
@@ -489,8 +489,8 @@ describe('UpsertMemberComponent', () => {
   describe('submit - update mode', () => {
     it('should update member with correct dto', () => {
       create();
-      component.member.firstName = 'Updated';
-      component.removeProfilePhoto = true;
+      component.member().firstName = 'Updated';
+      component.removeProfilePhoto.set(true);
 
       component.submit();
 
@@ -505,7 +505,7 @@ describe('UpsertMemberComponent', () => {
       create();
       expect(component.canEditEmail()).toBe(false);
 
-      component.member.firstName = 'Updated';
+      component.member().firstName = 'Updated';
       component.submit();
 
       const dto = vi.mocked(memberServiceSpy.update).mock.lastCall![1];
@@ -528,9 +528,9 @@ describe('UpsertMemberComponent', () => {
       const page: HTMLElement = fixture.nativeElement;
       expect(page.querySelector('#middleName')).toBeNull();
       expect(page.textContent).toContain('Тип візи');
-      expect(component.cardExtras['visaUntil']).toEqual(new Date(2027, 5, 30));
+      expect(component.cardExtras()['visaUntil']).toEqual(new Date(2027, 5, 30));
 
-      component.cardExtras['visaUntil'] = null;
+      component.cardExtras()['visaUntil'] = null;
       component.submit();
 
       const dto = vi.mocked(memberServiceSpy.update).mock.lastCall![1];
@@ -557,13 +557,13 @@ describe('UpsertMemberComponent', () => {
       await fixture.whenStable();
       fixture.detectChanges();
 
-      component.member.address = '  Praha 3, Seifertova 1 ';
+      component.member().address = '  Praha 3, Seifertova 1 ';
       component.form().controls['address'].markAsDirty();
-      component.member.school = null;
+      component.member().school = null;
       component.form().controls['school'].markAsDirty();
-      component.member.fatherFirstName = ' Петро ';
+      component.member().fatherFirstName = ' Петро ';
       component.form().controls['fatherFirstName'].markAsDirty();
-      component.member.motherPhone = '';
+      component.member().motherPhone = '';
       component.form().controls['motherPhone'].markAsDirty();
       component.submit();
 
@@ -578,7 +578,7 @@ describe('UpsertMemberComponent', () => {
     it('should convert Date to yyyy-MM-dd format', () => {
       create();
       // Use noon to avoid timezone shifts
-      component.member.dateOfBirth = new Date(1995, 11, 24, 12, 0, 0);
+      component.member().dateOfBirth = new Date(1995, 11, 24, 12, 0, 0);
       component.submit();
       const dto = vi.mocked(memberServiceSpy.update).mock.lastCall![1];
       expect(dto.dateOfBirth).toBe('1995-12-24');
@@ -608,7 +608,7 @@ describe('UpsertMemberComponent', () => {
     it('should include file in update request', () => {
       create();
       const file = new Blob(['data'], { type: 'image/png' });
-      component.fileToUpload = file;
+      component.fileToUpload.set(file);
 
       component.submit();
 
@@ -647,7 +647,7 @@ describe('UpsertMemberComponent', () => {
 
     it('checks each date against birth, today and the ступінь before it', () => {
       create();
-      component.member.dateOfBirth = new Date(2010, 0, 1);
+      component.member().dateOfBirth = new Date(2010, 0, 1);
       component.plastLevelMap[PlastLevel.Entry].dateAchieved = '2009-12-31';
       expect(component.levelDateIssue(PlastLevel.Entry)).toBe('Раніше за дату народження.');
 
@@ -755,11 +755,11 @@ describe('UpsertMemberComponent', () => {
       
       component.fileChangeEvent(event);
       
-      expect(component.imageFile).toBe(file);
-      expect(component.displayCropper).toBe(true);
-      expect(component.croppedImage).toBe('');
-      expect(component.croppedFile).toBeNull();
-      expect(component.removeProfilePhoto).toBe(false);
+      expect(component.imageFile()).toBe(file);
+      expect(component.displayCropper()).toBe(true);
+      expect(component.croppedImage()).toBe('');
+      expect(component.croppedFile()).toBeNull();
+      expect(component.removeProfilePhoto()).toBe(false);
     });
 
     it('should warn when no file selected', () => {
@@ -769,7 +769,7 @@ describe('UpsertMemberComponent', () => {
       component.fileChangeEvent(event);
       
       expect(console.warn).toHaveBeenCalledWith('No file selected');
-      expect(component.displayCropper).toBe(false);
+      expect(component.displayCropper()).toBe(false);
     });
 
     it('should revoke previous object URL', () => {
@@ -815,13 +815,13 @@ describe('UpsertMemberComponent', () => {
       
       component.imageCropped(cropEvent);
       
-      expect(component.croppedImage).toBe('data:image/png;base64,AAA');
-      expect(component.croppedFile).toBeNull();
+      expect(component.croppedImage()).toBe('data:image/png;base64,AAA');
+      expect(component.croppedFile()).toBeNull();
     });
 
     it('should create File from blob when blob is provided', () => {
       const blob = new Blob(['xx'], { type: 'image/png' });
-      component.imageFile = new File(['orig'], 'orig.jpeg', { type: 'image/jpeg' });
+      component.imageFile.set(new File(['orig'], 'orig.jpeg', { type: 'image/jpeg' }));
       
       const cropEvent: ImageCroppedEvent = {
         width: 100,
@@ -833,14 +833,14 @@ describe('UpsertMemberComponent', () => {
       
       component.imageCropped(cropEvent);
       
-      expect(component.croppedFile).toBeTruthy();
-      expect(component.croppedFile!.name).toBe('orig.jpg');
-      expect(component.croppedFile!.type).toBe('image/png');
+      expect(component.croppedFile()).toBeTruthy();
+      expect(component.croppedFile()!.name).toBe('orig.jpg');
+      expect(component.croppedFile()!.type).toBe('image/png');
     });
 
     it('should use default filename when imageFile is undefined', () => {
       const blob = new Blob(['xx'], { type: 'image/png' });
-      component.imageFile = undefined;
+      component.imageFile.set(undefined);
       
       const cropEvent: ImageCroppedEvent = {
         width: 100,
@@ -852,13 +852,13 @@ describe('UpsertMemberComponent', () => {
       
       component.imageCropped(cropEvent);
       
-      expect(component.croppedFile!.name).toBe('profile.jpg');
+      expect(component.croppedFile()!.name).toBe('profile.jpg');
     });
 
     it('should use objectUrl from event if available', () => {
       vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined);
       const blob = new Blob(['xx'], { type: 'image/png' });
-      component.imageFile = new File(['orig'], 'orig.jpeg', { type: 'image/jpeg' });
+      component.imageFile.set(new File(['orig'], 'orig.jpeg', { type: 'image/jpeg' }));
       component['objectUrlToRevoke'] = 'blob://old-url';
       
       const cropEvent: ImageCroppedEvent = {
@@ -873,14 +873,14 @@ describe('UpsertMemberComponent', () => {
       component.imageCropped(cropEvent);
       
       expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob://old-url');
-      expect(component.croppedImage).toBe('blob://new-url');
+      expect(component.croppedImage()).toBe('blob://new-url');
       expect(component['objectUrlToRevoke']).toBe('blob://new-url');
     });
 
     it('should create objectUrl when not provided', () => {
       vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob://created-url');
       const blob = new Blob(['xx'], { type: 'image/png' });
-      component.imageFile = new File(['orig'], 'orig.jpeg', { type: 'image/jpeg' });
+      component.imageFile.set(new File(['orig'], 'orig.jpeg', { type: 'image/jpeg' }));
       
       const cropEvent: ImageCroppedEvent = {
         width: 100,
@@ -893,14 +893,14 @@ describe('UpsertMemberComponent', () => {
       component.imageCropped(cropEvent);
       
       expect(URL.createObjectURL).toHaveBeenCalledWith(blob);
-      expect(component.croppedImage).toBe('blob://created-url');
+      expect(component.croppedImage()).toBe('blob://created-url');
       expect(component['objectUrlToRevoke']).toBe('blob://created-url');
     });
 
     it('should not revoke same URL', () => {
       vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined);
       const blob = new Blob(['xx'], { type: 'image/png' });
-      component.imageFile = new File(['orig'], 'orig.jpeg', { type: 'image/jpeg' });
+      component.imageFile.set(new File(['orig'], 'orig.jpeg', { type: 'image/jpeg' }));
       component['objectUrlToRevoke'] = 'blob://same-url';
       
       const cropEvent: ImageCroppedEvent = {
@@ -945,38 +945,38 @@ describe('UpsertMemberComponent', () => {
 
     it('should close cropper and use croppedFile', () => {
       const blob = new Blob(['out'], { type: 'image/png' });
-      component.croppedFile = new File([blob], 'out.png', { type: 'image/png' });
-      component.displayCropper = true;
+      component.croppedFile.set(new File([blob], 'out.png', { type: 'image/png' }));
+      component.displayCropper.set(true);
       
       component.save(mockForm);
       
-      expect(component.displayCropper).toBe(false);
-      expect(component.fileToUpload).toBe(component.croppedFile);
-      expect(component.removeProfilePhoto).toBe(false);
+      expect(component.displayCropper()).toBe(false);
+      expect(component.fileToUpload()).toBe(component.croppedFile());
+      expect(component.removeProfilePhoto()).toBe(false);
       expect(mockForm.markAsDirty).toHaveBeenCalled();
     });
 
     it('should convert base64 to blob when no croppedFile', () => {
-      component.croppedImage = 'data:image/png;base64,iVBORw0KGgo=';
-      component.croppedFile = null;
+      component.croppedImage.set('data:image/png;base64,iVBORw0KGgo=');
+      component.croppedFile.set(null);
       
       component.save(mockForm);
       
-      expect(component.fileToUpload).toBeTruthy();
-      expect(component.fileToUpload).toBeInstanceOf(Blob);
-      expect(component.removeProfilePhoto).toBe(false);
+      expect(component.fileToUpload()).toBeTruthy();
+      expect(component.fileToUpload()).toBeInstanceOf(Blob);
+      expect(component.removeProfilePhoto()).toBe(false);
       expect(mockForm.markAsDirty).toHaveBeenCalled();
     });
 
     it('should warn when no cropped image available', () => {
       vi.spyOn(console, 'warn').mockReturnValue(undefined);
-      component.croppedFile = null;
-      component.croppedImage = '';
+      component.croppedFile.set(null);
+      component.croppedImage.set('');
       
       component.save(mockForm);
       
       expect(console.warn).toHaveBeenCalledWith('Nothing to upload (cropped image undefined)');
-      expect(component.fileToUpload).toBeNull();
+      expect(component.fileToUpload()).toBeNull();
     });
   });
 
@@ -987,13 +987,13 @@ describe('UpsertMemberComponent', () => {
     });
 
     it('should close cropper and clear croppedImage', () => {
-      component.displayCropper = true;
-      component.croppedImage = 'blob://some-url';
+      component.displayCropper.set(true);
+      component.croppedImage.set('blob://some-url');
       
       component.onCancelCrop();
       
-      expect(component.displayCropper).toBe(false);
-      expect(component.croppedImage).toBe('');
+      expect(component.displayCropper()).toBe(false);
+      expect(component.croppedImage()).toBe('');
     });
   });
 
@@ -1009,20 +1009,20 @@ describe('UpsertMemberComponent', () => {
     });
 
     it('should clear all photo-related data', () => {
-      component.imageFile = new File(['test'], 'test.jpg');
-      component.croppedImage = 'data:image/png;base64,AAA';
-      component.croppedFile = new File(['cropped'], 'cropped.png');
-      component.fileToUpload = new Blob(['upload']);
-      component.member.profilePhotoUrl = 'http://example.com/photo.jpg';
+      component.imageFile.set(new File(['test'], 'test.jpg'));
+      component.croppedImage.set('data:image/png;base64,AAA');
+      component.croppedFile.set(new File(['cropped'], 'cropped.png'));
+      component.fileToUpload.set(new Blob(['upload']));
+      component.member().profilePhotoUrl = 'http://example.com/photo.jpg';
 
       component.clearProfilePhoto(mockForm);
 
-      expect(component.imageFile).toBeUndefined();
-      expect(component.croppedImage).toBe('');
-      expect(component.croppedFile).toBeNull();
-      expect(component.fileToUpload).toBeNull();
-      expect(component.member.profilePhotoUrl).toBeNull();
-      expect(component.removeProfilePhoto).toBe(true);
+      expect(component.imageFile()).toBeUndefined();
+      expect(component.croppedImage()).toBe('');
+      expect(component.croppedFile()).toBeNull();
+      expect(component.fileToUpload()).toBeNull();
+      expect(component.member().profilePhotoUrl).toBeNull();
+      expect(component.removeProfilePhoto()).toBe(true);
       expect(mockForm.markAsDirty).toHaveBeenCalled();
     });
 
@@ -1043,7 +1043,7 @@ describe('UpsertMemberComponent', () => {
       component.clearProfilePhoto(mockForm);
 
       expect(URL.revokeObjectURL).not.toHaveBeenCalled();
-      expect(component.removeProfilePhoto).toBe(true);
+      expect(component.removeProfilePhoto()).toBe(true);
     });
   });
 
@@ -1060,7 +1060,7 @@ describe('UpsertMemberComponent', () => {
         currentFiles: [file] 
       };
       component.fileChangeEvent(selectEvent);
-      expect(component.displayCropper).toBe(true);
+      expect(component.displayCropper()).toBe(true);
 
       // Crop image
       const blob = new Blob(['cropped'], { type: 'image/png' });
@@ -1078,13 +1078,13 @@ describe('UpsertMemberComponent', () => {
         markAsDirty: vi.fn()
       } as unknown as FormGroup;
       component.save(mockForm);
-      expect(component.displayCropper).toBe(false);
-      expect(component.fileToUpload).toBeTruthy();
+      expect(component.displayCropper()).toBe(false);
+      expect(component.fileToUpload()).toBeTruthy();
 
       // Submit form
-      component.member.firstName = 'New';
-      component.member.lastName = 'Member';
-      component.member.email = 'new@example.com';
+      component.member().firstName = 'New';
+      component.member().lastName = 'Member';
+      component.member().email = 'new@example.com';
       component.submit();
 
       expect(memberServiceSpy.create).toHaveBeenCalled();
@@ -1100,10 +1100,10 @@ describe('UpsertMemberComponent', () => {
       
       // Clear photo
       component.clearProfilePhoto(mockForm);
-      expect(component.removeProfilePhoto).toBe(true);
+      expect(component.removeProfilePhoto()).toBe(true);
       
       // Update member
-      component.member.firstName = 'Updated';
+      component.member().firstName = 'Updated';
       component.submit();
 
       const [, dto] = vi.mocked(memberServiceSpy.update).mock.lastCall!;
@@ -1122,12 +1122,12 @@ describe('UpsertMemberComponent', () => {
         currentFiles: [file] 
       };
       component.fileChangeEvent(selectEvent);
-      expect(component.displayCropper).toBe(true);
+      expect(component.displayCropper()).toBe(true);
 
       component.onCancelCrop();
 
-      expect(component.displayCropper).toBe(false);
-      expect(component.croppedImage).toBe('');
+      expect(component.displayCropper()).toBe(false);
+      expect(component.croppedImage()).toBe('');
     });
   });
 });

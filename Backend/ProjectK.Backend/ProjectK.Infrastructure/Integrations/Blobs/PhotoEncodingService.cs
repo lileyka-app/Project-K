@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using ProjectK.Common.Enums.Shared;
 using ProjectK.Common.Models.Shared;
 using SixLabors.ImageSharp;
@@ -15,13 +16,16 @@ namespace ProjectK.Infrastructure.Integrations.Blobs;
 /// scenario wants it (JPEG or PNG), or a PDF let in by its signature. Nothing but what this returns is
 /// ever written to the container.
 /// </summary>
-internal sealed class PhotoEncodingService(ILogger? logger = null)
+internal sealed partial class PhotoEncodingService(ILogger? logger = null)
 {
+    private readonly ILogger _logger = logger ?? NullLogger.Instance;
+
     /// <summary>
     /// Decodes only what <c>ImageUploadRules</c> accepts. The format is told by the bytes, not the
     /// declared content type, so with the default configuration a TIFF sent as image/png reached the
     /// TIFF decoder; metadata (EXIF, ICC) is never used here, and its parsers are where the open
-    /// ImageSharp 3.x advisories sit. 4.x fixes them but will not build without a Six Labors licence.
+    /// ImageSharp 3.x advisories sit. Later releases fix them, but from 3.2 on they build only with a paid
+    /// Six Labors licence key, so the package stays on 3.1.12 and the advisories are suppressed in the project file.
     /// </summary>
     private static readonly DecoderOptions PhotoDecoding = new()
     {
@@ -98,7 +102,7 @@ internal sealed class PhotoEncodingService(ILogger? logger = null)
 
             byte[] processedBytes = msCompressed.ToArray();
 
-            logger?.LogInformation("Image {FileName} compressed to {CompressedSize} bytes", fileName, processedBytes.Length);
+            LogImageCompressedToBytes(_logger, fileName, processedBytes.Length);
 
             return new PreparedBlobUploadModel(processedBytes, ".jpg", uploadContext.ContentType); // Force extension to jpg since we encoded as jpeg
         }
@@ -107,7 +111,7 @@ internal sealed class PhotoEncodingService(ILogger? logger = null)
             // Nothing but a decoded image is ever written. A file that failed to decode used to be
             // stored under its own extension and content type — while the container was public, an
             // .html or .svg upload became a page served from the storage domain.
-            logger?.LogWarning(ex, "Uploaded file {FileName} is not a decodable image.", fileName);
+            LogUploadedFileIsNotADecodable(_logger, ex, fileName);
             throw new InvalidOperationException("Uploaded file is not a valid image.", ex);
         }
     }
@@ -171,17 +175,26 @@ internal sealed class PhotoEncodingService(ILogger? logger = null)
             await image.SaveAsync(msPng, new PngEncoder(), cancellationToken).ConfigureAwait(false);
 
             var processedBytes = msPng.ToArray();
-            logger?.LogInformation(
-                "Image {FileName} encoded as PNG: {ProcessedSize} bytes",
-                fileName,
-                processedBytes.Length);
+            LogImageEncodedAsPNG(_logger, fileName, processedBytes.Length);
 
             return new PreparedBlobUploadModel(processedBytes, ".png", uploadContext.ContentType);
         }
         catch (Exception ex)
         {
-            logger?.LogWarning(ex, "Failed to encode image {FileName} as PNG.", fileName);
+            LogFailedToEncodeImageAsPNG(_logger, ex, fileName);
             throw new InvalidOperationException("Uploaded file is not a valid image.", ex);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Image {FileName} compressed to {CompressedSize} bytes")]
+    private static partial void LogImageCompressedToBytes(ILogger logger, string fileName, int compressedSize);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Uploaded file {FileName} is not a decodable image.")]
+    private static partial void LogUploadedFileIsNotADecodable(ILogger logger, Exception exception, string fileName);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Image {FileName} encoded as PNG: {ProcessedSize} bytes")]
+    private static partial void LogImageEncodedAsPNG(ILogger logger, string fileName, int processedSize);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Failed to encode image {FileName} as PNG.")]
+    private static partial void LogFailedToEncodeImageAsPNG(ILogger logger, Exception exception, string fileName);
 }

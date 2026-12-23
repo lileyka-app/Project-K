@@ -1,20 +1,16 @@
 using System.Reflection;
 using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using ProjectK.Common.Entities.KurinModule;
-using ProjectK.Common.Enums.KurinModule;
 using ProjectK.Infrastructure.BackgroundServices;
-using ProjectK.Infrastructure.Persistence;
-using ProjectK.Infrastructure.Persistence.Interceptors;
 
-namespace ProjectK.API.Tests.Services;
+namespace ProjectK.Infrastructure.Tests.BackgroundServices;
 
 /// <summary>
 /// A request between kurins goes a month after it was answered, withdrawn or lapsed; one still
 /// waiting, or closed lately, stays.
 /// </summary>
-public class MembershipTransferCleanupTests : IDisposable
+public sealed class MembershipTransferCleanupTests : IDisposable
 {
     private readonly SqliteConnection _connection;
     private readonly DbContextOptions<AppDbContext> _options;

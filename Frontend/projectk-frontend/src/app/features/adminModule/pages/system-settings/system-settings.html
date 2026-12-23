@@ -23,7 +23,7 @@
       <p-toggleswitch
         [(ngModel)]="enforcePrivilegedMfa"
         (onChange)="onMfaToggle($event)"
-        [disabled]="loading"
+        [disabled]="loading()"
         inputId="enforcePrivilegedMfa" />
     </div>
   </section>

@@ -144,6 +144,23 @@ const ROLE_NAMES: Record<string, string> = {
   OtherGroup: 'Інша гурткова роль',
 };
 
+/** The same roles held by a пластунка (web FEMININE_ROLE_DISPLAY_NAMES). */
+const FEMININE_ROLE_NAMES: Record<string, string> = {
+  Kurinnuy: 'Курінна',
+  Hurtkoviy: 'Гурткова',
+  Suddya: 'Суддя',
+  Pysar: 'Писарка',
+  Skarbnyk: 'Скарбникарка',
+  Horunjiy: 'Хорунжа',
+  Gospodar: 'Господарниця',
+  Hronikar: 'Хронікарка',
+  Instruktor: 'Інструкторка',
+  Zvyazkovyi: 'Звʼязкова',
+  Vykhovnyk: 'Впорядниця',
+  OtherKurin: 'Інша курінна роль',
+  OtherGroup: 'Інша гурткова роль',
+};
+
 const ROLE_ORDER = [
   'Zvyazkovyi',
   'Kurinnuy',
@@ -176,8 +193,13 @@ export function actInKurin(kurinKey: string | null): void {
   currentKurinKey = kurinKey;
 }
 
-export function roleName(role: string, kurinKey: string | null = currentKurinKey): string {
-  return (kurinKey ? roleNamesByKurin.get(kurinKey)?.[role] : undefined) ?? ROLE_NAMES[role] ?? role;
+/**
+ * A role's name: the kurin's own where it renamed it, the same for everyone; else the usual one, in the
+ * feminine form for a пластунка (`female`).
+ */
+export function roleName(role: string, kurinKey: string | null = currentKurinKey, female = false): string {
+  const own = kurinKey ? roleNamesByKurin.get(kurinKey)?.[role] : undefined;
+  return own ?? (female ? FEMININE_ROLE_NAMES[role] : undefined) ?? ROLE_NAMES[role] ?? role;
 }
 
 export function roleWeight(role: string | null | undefined): number {
@@ -237,13 +259,13 @@ export function roleTone(role: string): TagTone {
 }
 
 /** An office as a tag; an ended one is grey whatever it was (web leadershipRoleSeverity). */
-export function officeTag(history: Pick<LeadershipHistoryDto, 'role' | 'endDate' | 'kurinKey'>): RoleTag {
-  return { label: officeName(history), tone: history.endDate ? 'secondary' : roleTone(history.role) };
+export function officeTag(history: Pick<LeadershipHistoryDto, 'role' | 'endDate' | 'kurinKey'>, female = false): RoleTag {
+  return { label: officeName(history, female), tone: history.endDate ? 'secondary' : roleTone(history.role) };
 }
 
 /** Named by the kurin the office is in, not by the one being read (web officeLabel). */
-export function officeName(history: Pick<LeadershipHistoryDto, 'role' | 'kurinKey'>): string {
-  return history.kurinKey ? roleName(history.role, history.kurinKey) : roleName(history.role);
+export function officeName(history: Pick<LeadershipHistoryDto, 'role' | 'kurinKey'>, female = false): string {
+  return history.kurinKey ? roleName(history.role, history.kurinKey, female) : roleName(history.role, undefined, female);
 }
 
 /** The current offices held in one kurin; an office with no kurin known counts (web inThisKurin). */
@@ -256,14 +278,15 @@ export function officesIn(histories: LeadershipHistoryDto[] | null | undefined, 
  * (web member-list getMemberRoleTags).
  */
 export function memberRoleTags(member: MemberLookupDto): RoleTag[] {
+  const female = !!member.isPlastunka;
   const active = currentOffices(member.leadershipHistories);
   const tags = active.map((h) => ({
-    label: (h.leadershipType ?? '').toLowerCase() === 'group' && h.groupName ? `${officeName(h)}: ${h.groupName}` : officeName(h),
+    label: (h.leadershipType ?? '').toLowerCase() === 'group' && h.groupName ? `${officeName(h, female)}: ${h.groupName}` : officeName(h, female),
     tone: roleTone(h.role),
   }));
   const mentored = member.mentoredGroupNames ?? [];
   if (!mentored.length) return tags;
-  const tag = { label: `${roleName('Vykhovnyk')}: ${mentored.join(', ')}`, tone: roleTone('Vykhovnyk') };
+  const tag = { label: `${roleName('Vykhovnyk', undefined, female)}: ${mentored.join(', ')}`, tone: roleTone('Vykhovnyk') };
   const seated = active.findIndex((h) => h.role === 'Vykhovnyk');
   if (seated >= 0) tags[seated] = tag;
   else tags.push(tag);
@@ -337,12 +360,12 @@ export function kvRows(kvMembers: MemberLookupDto[], assignments: MentorAssignme
   }
   const mentors = [...rows.values()]
     .sort((a, b) => fullName(a.member).localeCompare(fullName(b.member), 'uk'))
-    .map((row) => ({ ...row, status: row.groups.length ? 'Впорядник' : 'Інструктор', isManager: false }));
+    .map((row) => ({ ...row, status: roleName(row.groups.length ? 'Vykhovnyk' : 'Instruktor', null, !!row.member.isPlastunka), isManager: false }));
   const manager = kvMembers.find((m) => holdsOffice(m.userRole, 'Zvyazkovyi'));
   if (!manager) return mentors;
   const own = mentors.find((row) => same(row.member, manager));
   return [
-    { member: manager, status: 'Звʼязковий', groups: own?.groups ?? [], groupKeys: own?.groupKeys ?? [], isManager: true },
+    { member: manager, status: roleName('Zvyazkovyi', null, !!manager.isPlastunka), groups: own?.groups ?? [], groupKeys: own?.groupKeys ?? [], isManager: true },
     ...mentors.filter((row) => !same(row.member, manager)),
   ];
 }
@@ -368,7 +391,7 @@ export function kvArchive(assignments: MentorAssignmentDto[]): MentorAssignmentD
 // ── Ступені ──────────────────────────────────────────────────────────────────────────────────────
 
 const LEVEL_LABELS: Record<string, string> = {
-  Entry: '',
+  Entry: 'пл. неім.',
   Prykhylnyk: 'пл. прих.',
   Uchasnyk: 'пл. уч.',
   Rozviduvach: 'пл. розв.',
@@ -381,19 +404,27 @@ const LEVEL_LABELS: Record<string, string> = {
   SeniorKerivnytstva: 'пл. сен. кер.',
 };
 
+/** A пластунка's скоб in the short names: «вірл.», «гетьм. вірл.». */
+const FEMININE_SKOB: Record<string, string> = { Skob: 'вірл.', HetmanskiySkob: 'гетьм. вірл.' };
+
 const LADDER = Object.keys(LEVEL_LABELS);
 const SENIOR = new Set(['Senior', 'SeniorPratsi', 'SeniorDovirja', 'SeniorKerivnytstva']);
 
-/** The ступінь as the web prints it before a name («пл. уч.», «ст. пл. скоб»); null when none. */
-export function plastLevelLabel(member: Pick<MemberLookupDto, 'latestPlastLevel' | 'plastLevelHistories'>): string | null {
+/**
+ * The ступінь as the web prints it before a name («пл. уч.», «ст. пл. скоб»); a пластунка's скоб reads
+ * «вірл.» («пл. вірл.», «ст. пл. гетьм. вірл.»). Null when none.
+ */
+export function plastLevelLabel(member: Pick<MemberLookupDto, 'latestPlastLevel' | 'plastLevelHistories' | 'isPlastunka'>): string | null {
   const level = member.latestPlastLevel;
   if (!level) return null;
-  if (!(level in LEVEL_LABELS)) return level;
+  if (!(level in LEVEL_LABELS)) return null;
+  const skob = (held: string) => (member.isPlastunka ? FEMININE_SKOB[held] : held === 'Skob' ? 'скоб' : 'гетьм. скоб');
   if (level === 'Starshoplastun') {
     const levels = new Set((member.plastLevelHistories ?? []).map((h) => h.plastLevel));
-    if (levels.has('HetmanskiySkob')) return 'ст. пл. гетьм. скоб';
-    if (levels.has('Skob')) return 'ст. пл. скоб';
+    if (levels.has('HetmanskiySkob')) return `ст. пл. ${skob('HetmanskiySkob')}`;
+    if (levels.has('Skob')) return `ст. пл. ${skob('Skob')}`;
   }
+  if (level === 'Skob' || level === 'HetmanskiySkob') return `пл. ${skob(level)}`;
   return LEVEL_LABELS[level] || null;
 }
 

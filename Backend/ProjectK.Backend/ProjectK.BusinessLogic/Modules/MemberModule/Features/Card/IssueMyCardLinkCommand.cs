@@ -8,13 +8,13 @@ namespace ProjectK.BusinessLogic.Modules.MemberModule.Features.Card;
 public sealed record IssueMyCardLinkCommand : IRequest<ServiceResult<MyCardDto>>;
 
 internal sealed class IssueMyCardLinkCommandHandler(
-    ICurrentMember me,
+    ICurrentMember currentMember,
     MemberCardService cards,
     IUnitOfWork unitOfWork,
     TimeProvider time)
     : IRequestHandler<IssueMyCardLinkCommand, ServiceResult<MyCardDto>>
 {
-    private readonly ICurrentMember _me = me;
+    private readonly ICurrentMember _me = currentMember;
 
     public async Task<ServiceResult<MyCardDto>> Handle(IssueMyCardLinkCommand request, CancellationToken cancellationToken)
     {

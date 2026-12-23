@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Rules;
 using ProjectK.BusinessLogic.Modules.ProbesAndBadgesModule.Services;
 using ProjectK.Common.Dtos.JournalModule;
-using ProjectK.Common.Entities.KurinModule;
 using ProjectK.Common.Entities.MemberModule;
 using ProjectK.Common.Entities.ProbesAndBadgesModule;
 using ProjectK.Common.Enums.JournalModule;
@@ -15,14 +14,14 @@ using ProjectK.Infrastructure.Persistence.Interceptors;
 using ProjectK.Infrastructure.Persistence.Migrations;
 using ProjectK.Infrastructure.Persistence.Repositories.JournalModule;
 
-namespace ProjectK.API.Tests.Services;
+namespace ProjectK.BusinessLogic.Tests.ProbesAndBadgesModule;
 
 /// <summary>
 /// The fold of the old probe and badge trails into the kurin's journal, run on a database seeded
 /// with old rows. SQLite here: the same statements in its dialect, so the mapping is pinned in CI;
 /// the SQL Server dialect was run by hand on a copy before release.
 /// </summary>
-public class ProgressTrailFoldTests : IDisposable
+public sealed class ProgressTrailFoldTests : IDisposable
 {
     private const string SqliteProvider = "Microsoft.EntityFrameworkCore.Sqlite";
 

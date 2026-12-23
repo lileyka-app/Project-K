@@ -109,9 +109,10 @@ public sealed partial class DataSeeder(IServiceProvider services)
     {
         if (await HasConfiguredAdministratorAsync(userManager))
         {
-            services.GetService<ILoggerFactory>()
-                ?.CreateLogger(nameof(DataSeeder))
-                .LogInformation("An administrator is already configured; the seeded administrator account is not created.");
+            if (services.GetService<ILoggerFactory>()?.CreateLogger(nameof(DataSeeder)) is { } configuredLog)
+            {
+                LogAnAdministratorIsAlreadyConfigured(configuredLog);
+            }
             return;
         }
 
@@ -143,9 +144,10 @@ public sealed partial class DataSeeder(IServiceProvider services)
             return;
         }
 
-        services.GetService<ILoggerFactory>()
-            ?.CreateLogger(nameof(DataSeeder))
-            .LogWarning("No administrator account exists yet; the first visitor is sent to the setup wizard to create one.");
+        if (services.GetService<ILoggerFactory>()?.CreateLogger(nameof(DataSeeder)) is { } log)
+        {
+            LogNoAdministratorAccountExistsYet(log);
+        }
     }
 
     /// <summary>
@@ -160,4 +162,9 @@ public sealed partial class DataSeeder(IServiceProvider services)
             .OrderBy(k => k.KraiCode == Krai.Ukraine ? 0 : 1)
             .FirstOrDefaultAsync();
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "An administrator is already configured; the seeded administrator account is not created.")]
+    private static partial void LogAnAdministratorIsAlreadyConfigured(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "No administrator account exists yet; the first visitor is sent to the setup wizard to create one.")]
+    private static partial void LogNoAdministratorAccountExistsYet(ILogger logger);
 }

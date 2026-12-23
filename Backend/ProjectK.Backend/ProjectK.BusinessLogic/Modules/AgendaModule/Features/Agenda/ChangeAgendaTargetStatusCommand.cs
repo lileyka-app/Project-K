@@ -22,10 +22,10 @@ internal sealed class ChangeAgendaTargetStatusCommandHandler(
     TimeProvider time,
     AgendaStatusService statuses,
     AgendaNameService targetNames,
-    AgendaRosterService roster)
+    AgendaRosterService agendaRosterService)
     : IRequestHandler<ChangeAgendaTargetStatusCommand, ServiceResult<Unit>>
 {
-    private readonly AgendaRosterService _roster = roster;
+    private readonly AgendaRosterService _roster = agendaRosterService;
 
     public async Task<ServiceResult<Unit>> Handle(ChangeAgendaTargetStatusCommand request, CancellationToken cancellationToken)
     {

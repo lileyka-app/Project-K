@@ -19,7 +19,7 @@ internal static class KurinMapping
         KurinKey: kurin.KurinKey,
         Number: kurin.Number,
         Branch: kurin.Branch,
-        Branches: kurin.Numbering,
+        Branches: kurin.Numbering(),
         KraiCode: kurin.KraiCode,
         Stanytsia: kurin.Stanytsia,
         RegionOrCountry: kurin.RegionOrCountry,

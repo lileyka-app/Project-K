@@ -7,7 +7,7 @@ using Spectre.Console;
 namespace ProjectK.API.Hosting;
 
 /// <summary>What runs once before the host starts serving: migrations, seeding, the photo container.</summary>
-public static class StartupTaskExtensions
+public static partial class StartupTaskExtensions
 {
     /// <summary>
     /// Migrates the database (unless <c>Database:RunMigrationsOnStartup</c> is off), seeds it and
@@ -30,9 +30,7 @@ public static class StartupTaskExtensions
                 else
                 {
                     ctx.Status("Skipping migrations — apply them via the deploy step...");
-                    app.Logger.LogInformation(
-                        "Startup migrations skipped for environment {Environment}; the schema must be applied out-of-band (migration bundle) so instances do not race.",
-                        app.Environment.EnvironmentName);
+                    LogStartupMigrationsSkippedForEnvironment(app.Logger, app.Environment.EnvironmentName);
                 }
 
                 ctx.Status("Planting heroic seed data...");
@@ -49,7 +47,7 @@ public static class StartupTaskExtensions
                 catch (Exception ex)
                 {
                     // Storage being down must not keep the API from starting; the first upload retries.
-                    app.Logger.LogWarning(ex, "Could not prepare blob storage at startup.");
+                    LogCouldNotPrepareBlobStorageAt(app.Logger, ex);
                 }
 
                 ctx.Status("Startup complete.");
@@ -70,4 +68,10 @@ public static class StartupTaskExtensions
     // scripts/build-migration-bundle.*), so several instances can boot without racing.
     private static bool ShouldRunMigrationsOnStartup(IConfiguration configuration)
         => configuration.GetValue("Database:RunMigrationsOnStartup", true);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Startup migrations skipped for environment {Environment}; the schema must be applied out-of-band (migration bundle) so instances do not race.")]
+    private static partial void LogStartupMigrationsSkippedForEnvironment(ILogger logger, string environment);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not prepare blob storage at startup.")]
+    private static partial void LogCouldNotPrepareBlobStorageAt(ILogger logger, Exception exception);
 }

@@ -5,6 +5,8 @@
 export interface SavedAccount {
   userKey: string;
   memberKey: string | null;
+  /** Пластунка: власний тег ролі читається в жіночому роді. */
+  isPlastunka?: boolean;
   email: string;
   /** Empty for an account without a member, such as a bare administrator. */
   fullName: string;

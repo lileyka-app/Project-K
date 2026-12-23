@@ -32,12 +32,12 @@ public class OfficeMemberDto
 {
     public Guid? LeadershipHistoryKey { get; set; }
     public Guid? LeadershipKey { get; set; }
-    public string Role { get; set; }
+    public string Role { get; set; } = string.Empty;
     public DateOnly StartDate { get; set; }
     public DateOnly? EndDate { get; set; }
 
     // Member Details
-    public MemberLookupDto Member { get; set; }
+    public MemberLookupDto Member { get; set; } = null!;
 }
 
 /// <summary>One person in a planning session, with how much their absence weighs and when they are busy.</summary>
@@ -81,7 +81,7 @@ public sealed record PlanningSessionDto(
 public class ParticipantRequest
 {
     public Guid MemberKey { get; set; }
-    public string FullName { get; set; }
+    public string FullName { get; set; } = string.Empty;
     public double RoleWeight { get; set; }
     public List<DateRangeDto> BusyRanges { get; set; } = [];
 }

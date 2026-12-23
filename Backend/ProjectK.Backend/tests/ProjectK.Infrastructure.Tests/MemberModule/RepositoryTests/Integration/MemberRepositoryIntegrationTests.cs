@@ -7,7 +7,7 @@ namespace ProjectK.Infrastructure.Tests.MemberModule.RepositoryTests.Integration
 
 public class MemberRepositoryIntegrationTests
 {
-    private AppDbContext CreateInMemoryDbContext()
+    private static AppDbContext CreateInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>().AddAppDbContextInterceptors()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
@@ -15,20 +15,19 @@ public class MemberRepositoryIntegrationTests
         return new AppDbContext(options);
     }
 
-    private static Member Placed(InfraUnitOfWork uow, Member member, Guid kurinKey, Guid? groupKey = null)
+    private static void Placed(InfraUnitOfWork uow, Member member, Guid kurinKey, Guid? groupKey = null)
     {
         uow.Members.Create(member);
         uow.Memberships.Create(Placing.Of(member, kurinKey, groupKey));
-        return member;
     }
 
-    private static Member BuildMember(Group _, Kurin __, string firstName = "Ivan", string lastName = "Petrenko", string middle = "I.")
+    private static Member BuildMember(string firstName = "Ivan", string lastName = "Petrenko", string middle = "I.")
         => new Member
         {
             FirstName = firstName,
             LastName = lastName,
             MiddleName = middle,
-            Email = $"{firstName.ToLower()}@example.com",
+            Email = $"{firstName.ToLowerInvariant()}@example.com",
             PhoneNumber = "123456",
             DateOfBirth = new DateOnly(2000, 1, 1)
         };
@@ -47,14 +46,14 @@ public class MemberRepositoryIntegrationTests
         uow.Groups.Create(group);
         await uow.SaveChangesAsync();
 
-        var member = BuildMember(group, kurin, "Oleh", "Shevchenko");
+        var member = BuildMember("Oleh", "Shevchenko");
         Placed(uow, member, kurin.KurinKey, group.GroupKey);
         await uow.SaveChangesAsync();
 
         var fetched = await uow.Members.GetByKeyAsync(member.MemberKey);
 
         Assert.NotNull(fetched);
-        Assert.Equal(member.MemberKey, fetched!.MemberKey);
+        Assert.Equal(member.MemberKey, fetched.MemberKey);
     }
 
     [Fact]
@@ -73,9 +72,9 @@ public class MemberRepositoryIntegrationTests
         uow.Groups.Create(group2);
         await uow.SaveChangesAsync();
 
-        Placed(uow, BuildMember(group1, kurin, "A1", "L1"), kurin.KurinKey, group1.GroupKey);
-        Placed(uow, BuildMember(group1, kurin, "A2", "L2"), kurin.KurinKey, group1.GroupKey);
-        Placed(uow, BuildMember(group2, kurin, "B1", "L3"), kurin.KurinKey, group2.GroupKey);
+        Placed(uow, BuildMember("A1", "L1"), kurin.KurinKey, group1.GroupKey);
+        Placed(uow, BuildMember("A2", "L2"), kurin.KurinKey, group1.GroupKey);
+        Placed(uow, BuildMember("B1", "L3"), kurin.KurinKey, group2.GroupKey);
         await uow.SaveChangesAsync();
 
         var group1Members = (await uow.Memberships.GetMembersInKurinAsync(kurin.KurinKey, new MemberSelectionModel([], [group1.GroupKey], []))).ToList();
@@ -104,9 +103,9 @@ public class MemberRepositoryIntegrationTests
         uow.Groups.Create(g2a);
         await uow.SaveChangesAsync();
 
-        Placed(uow, BuildMember(g1a, kurin1, "M1", "L1"), kurin1.KurinKey, g1a.GroupKey);
-        Placed(uow, BuildMember(g1b, kurin1, "M2", "L2"), kurin1.KurinKey, g1b.GroupKey);
-        Placed(uow, BuildMember(g2a, kurin2, "M3", "L3"), kurin2.KurinKey, g2a.GroupKey);
+        Placed(uow, BuildMember("M1", "L1"), kurin1.KurinKey, g1a.GroupKey);
+        Placed(uow, BuildMember("M2", "L2"), kurin1.KurinKey, g1b.GroupKey);
+        Placed(uow, BuildMember("M3", "L3"), kurin2.KurinKey, g2a.GroupKey);
         await uow.SaveChangesAsync();
 
         var kurin1Members = (await uow.Memberships.GetMembersInKurinAsync(kurin1.KurinKey)).ToList();
@@ -129,7 +128,7 @@ public class MemberRepositoryIntegrationTests
         uow.Groups.Create(group);
         await uow.SaveChangesAsync();
 
-        var member = BuildMember(group, kurin, "Exist", "Test");
+        var member = BuildMember("Exist", "Test");
         Placed(uow, member, kurin.KurinKey, group.GroupKey);
         await uow.SaveChangesAsync();
 
@@ -154,7 +153,7 @@ public class MemberRepositoryIntegrationTests
         uow.Groups.Create(group);
         await uow.SaveChangesAsync();
 
-        var member = BuildMember(group, kurin, "Old", "Name");
+        var member = BuildMember("Old", "Name");
         Placed(uow, member, kurin.KurinKey, group.GroupKey);
         await uow.SaveChangesAsync();
 
@@ -165,7 +164,7 @@ public class MemberRepositoryIntegrationTests
 
         var fetched = await uow.Members.GetByKeyAsync(member.MemberKey);
         Assert.NotNull(fetched);
-        Assert.Equal("New", fetched!.FirstName);
+        Assert.Equal("New", fetched.FirstName);
         Assert.Equal("999999", fetched.PhoneNumber);
     }
 
@@ -183,7 +182,7 @@ public class MemberRepositoryIntegrationTests
         uow.Groups.Create(group);
         await uow.SaveChangesAsync();
 
-        var member = BuildMember(group, kurin, "Del", "User");
+        var member = BuildMember("Del", "User");
         Placed(uow, member, kurin.KurinKey, group.GroupKey);
         await uow.SaveChangesAsync();
 
@@ -208,7 +207,7 @@ public class MemberRepositoryIntegrationTests
         uow.Groups.Create(group);
         await uow.SaveChangesAsync();
 
-        var member = BuildMember(group, kurin, "Active", "Roles");
+        var member = BuildMember("Active", "Roles");
         Placed(uow, member, kurin.KurinKey, group.GroupKey);
         await uow.SaveChangesAsync();
 
@@ -292,14 +291,14 @@ public class MemberRepositoryIntegrationTests
         await uow.SaveChangesAsync();
 
         var ownerUserKey = Guid.NewGuid();
-        var owner = BuildMember(ownGroup, kurin, "Owner", "Self");
+        var owner = BuildMember("Owner", "Self");
         owner.UserKey = ownerUserKey;
         owner.Address = "Owner St";
         owner.School = "Owner School";
-        var inVisibleGroup = BuildMember(visibleGroup, kurin, "In", "VisibleGroup");
+        var inVisibleGroup = BuildMember("In", "VisibleGroup");
         inVisibleGroup.Address = "Visible St";
         inVisibleGroup.School = "Visible School";
-        var hidden = BuildMember(hiddenGroup, kurin, "In", "HiddenGroup");
+        var hidden = BuildMember("In", "HiddenGroup");
         hidden.Address = "Hidden St";
         hidden.School = "Hidden School";
         Placed(uow, owner, kurin.KurinKey, ownGroup.GroupKey);
@@ -341,9 +340,9 @@ public class MemberRepositoryIntegrationTests
         uow.Groups.Create(beta);
         await uow.SaveChangesAsync();
 
-        var youth = BuildMember(alpha, kurin, "Yura", "Yunak");
-        var hurtkovyi = BuildMember(alpha, kurin, "Hanna", "Hurtkova");
-        var mentor = BuildMember(alpha, kurin, "Marta", "Vykhovna");
+        var youth = BuildMember("Yura", "Yunak");
+        var hurtkovyi = BuildMember("Hanna", "Hurtkova");
+        var mentor = BuildMember("Marta", "Vykhovna");
         mentor.UserKey = Guid.NewGuid();
         Placed(uow, youth, kurin.KurinKey, alpha.GroupKey);
         Placed(uow, hurtkovyi, kurin.KurinKey, alpha.GroupKey);
@@ -387,13 +386,13 @@ public class MemberRepositoryIntegrationTests
         context.Set<MentorAssignment>().AddRange(
             new MentorAssignment
             {
-                MentorUserKey = mentor.UserKey!.Value,
+                MentorUserKey = mentor.UserKey.Value,
                 GroupKey = beta.GroupKey,
                 AssignedAtUtc = DateTime.UtcNow.AddDays(-10)
             },
             new MentorAssignment
             {
-                MentorUserKey = mentor.UserKey!.Value,
+                MentorUserKey = mentor.UserKey.Value,
                 GroupKey = alpha.GroupKey,
                 AssignedAtUtc = DateTime.UtcNow.AddDays(-20),
                 RevokedAtUtc = DateTime.UtcNow.AddDays(-1) // handed the гурток over
@@ -445,12 +444,12 @@ public class MemberRepositoryIntegrationTests
         uow.Groups.Create(group);
         await uow.SaveChangesAsync();
 
-        var plain = BuildMember(group, kurin, "Yura", "Plain");
-        var hurtkovyi = BuildMember(group, kurin, "Hanna", "Hurtkova");
-        var kurinnyi = BuildMember(group, kurin, "Ostap", "Kurinnyi");
-        var mentor = BuildMember(group, kurin, "Marta", "Mentor");
-        var former = BuildMember(group, kurin, "Olena", "Former");
-        var elsewhereMentor = BuildMember(group, kurin, "Ivan", "Foreign");
+        var plain = BuildMember("Yura", "Plain");
+        var hurtkovyi = BuildMember("Hanna", "Hurtkova");
+        var kurinnyi = BuildMember("Ostap", "Kurinnyi");
+        var mentor = BuildMember("Marta", "Mentor");
+        var former = BuildMember("Olena", "Former");
+        var elsewhereMentor = BuildMember("Ivan", "Foreign");
         foreach (var person in new[] { plain, hurtkovyi, kurinnyi, mentor, former, elsewhereMentor })
         {
             Placed(uow, person, kurin.KurinKey, group.GroupKey);
@@ -458,7 +457,7 @@ public class MemberRepositoryIntegrationTests
 
         await uow.SaveChangesAsync();
 
-        Leadership Office(LeadershipType type, Guid? kurinKey, Group? scope, DateOnly? closed = null) => new()
+        static Leadership Office(LeadershipType type, Guid? kurinKey, Group? scope, DateOnly? closed = null) => new()
         {
             LeadershipKey = Guid.NewGuid(),
             Type = type,
@@ -475,7 +474,7 @@ public class MemberRepositoryIntegrationTests
         var foreignKvOffice = Office(LeadershipType.KV, elsewhere.KurinKey, null);
         context.Set<Leadership>().AddRange(groupOffice, kurinOffice, kvOffice, foreignKvOffice);
 
-        Office Held(Member person, Leadership office, OfficeRole role, DateOnly? until = null) => new()
+        static Office Held(Member person, Leadership office, OfficeRole role, DateOnly? until = null) => new()
         {
             LeadershipHistoryKey = Guid.NewGuid(),
             MemberKey = person.MemberKey,
@@ -495,7 +494,7 @@ public class MemberRepositoryIntegrationTests
 
         var items = (await uow.Memberships.GetRosterRowsByKurinAsync(kurin.KurinKey)).ToList();
 
-        var offices = context.Set<Leadership>().ToDictionary(office => office.LeadershipKey);
+        var offices = await context.Set<Leadership>().ToDictionaryAsync(office => office.LeadershipKey);
         var expected = context.Set<Office>()
             .AsEnumerable()
             .Where(history => KurinRosterRules.IsStaffOffice(

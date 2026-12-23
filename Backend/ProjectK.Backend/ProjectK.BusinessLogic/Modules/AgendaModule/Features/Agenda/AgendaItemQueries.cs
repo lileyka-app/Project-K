@@ -23,10 +23,10 @@ internal sealed class GetAgendaItemQueryHandler(
     IAgendaAccessService access,
     ICurrentUserContext currentUser,
     AgendaNameService names,
-    AgendaRosterService roster)
+    AgendaRosterService agendaRosterService)
     : IRequestHandler<GetAgendaItemQuery, ServiceResult<AgendaItemDto>>
 {
-    private readonly AgendaRosterService _roster = roster;
+    private readonly AgendaRosterService _roster = agendaRosterService;
 
     public async Task<ServiceResult<AgendaItemDto>> Handle(GetAgendaItemQuery request, CancellationToken cancellationToken)
     {
@@ -66,10 +66,10 @@ internal sealed class GetAgendaItemsQueryHandler(
     TimeProvider timeProvider,
     IKraiModule profiles,
     AgendaNameService names,
-    AgendaRosterService roster)
+    AgendaRosterService agendaRosterService)
     : IRequestHandler<GetAgendaItemsQuery, ServiceResult<IEnumerable<AgendaItemDto>>>
 {
-    private readonly AgendaRosterService _roster = roster;
+    private readonly AgendaRosterService _roster = agendaRosterService;
 
     public async Task<ServiceResult<IEnumerable<AgendaItemDto>>> Handle(GetAgendaItemsQuery request, CancellationToken cancellationToken)
     {
@@ -81,8 +81,8 @@ internal sealed class GetAgendaItemsQueryHandler(
             request.ToUtc,
             onlyDated: true,
             kind: null,
-            cancellationToken,
-            includeKurinSchedules: request.IncludeKurinSchedules)).ToList();
+            includeKurinSchedules: request.IncludeKurinSchedules,
+            token: cancellationToken)).ToList();
 
         var lookups = await names.LoadAsync(request.KurinKey, items, cancellationToken);
         var creatorNames = await names.ResolveAsync(lookups.CreatorNames, items, cancellationToken);

@@ -115,12 +115,12 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
     {
         if (!_currentUserContext.UserId.HasValue)
         {
-            return (ServiceResult<MemberDto>.Failure(ResultType.Unauthorized, MemberErrors.Unauthorized, "The access token carries no readable user identity."), null);
+            return (ServiceResult.Unauthorized(MemberErrors.Unauthorized, "The access token carries no readable user identity."), null);
         }
 
         if (member is null)
         {
-            return (ServiceResult<MemberDto>.Failure(ResultType.NotFound, MemberErrors.MemberNotFound, "No such member."), null);
+            return (ServiceResult.NotFound(MemberErrors.MemberNotFound, "No such member."), null);
         }
 
         // Whether profiles are checked at all is the asking kurin's own setting, and it is that
@@ -132,7 +132,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
 
         if (here is null)
         {
-            return (ServiceResult<MemberDto>.Failure(
+            return (new ServiceResult.Failure(
                 ResultType.BadRequest,
                 MemberErrors.MemberBelongsNowhere,
                 "This person does not currently belong to a kurin."), null);
@@ -141,7 +141,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
         var kurin = await _kurinData.Kurins.GetByKeyAsync(here.KurinKey, cancellationToken);
         if (kurin is null || !kurin.ProfileVerificationEnabled)
         {
-            return (ServiceResult<MemberDto>.Failure(
+            return (new ServiceResult.Failure(
                 ResultType.BadRequest,
                 MemberErrors.ProfileVerificationDisabled,
                 "Profile verification is disabled for this kurin."), null);
@@ -149,7 +149,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
 
         if (member.UserKey.HasValue && member.UserKey.Value == _currentUserContext.UserId.Value)
         {
-            return (ServiceResult<MemberDto>.Failure(ResultType.Forbidden, MemberErrors.ProfileVerificationNotAllowed, "Nobody verifies their own profile."), null);
+            return (ServiceResult.Forbidden(MemberErrors.ProfileVerificationNotAllowed, "Nobody verifies their own profile."), null);
         }
 
         if (await CanVerifyAsync(here, cancellationToken))
@@ -157,7 +157,7 @@ internal sealed class MemberProfileVerificationService : IMemberProfileVerificat
             return (null, here.GroupKey);
         }
 
-        return (ServiceResult<MemberDto>.Failure(ResultType.Forbidden, MemberErrors.ProfileVerificationNotAllowed, "You may not verify this member's profile."), null);
+        return (ServiceResult.Forbidden(MemberErrors.ProfileVerificationNotAllowed, "You may not verify this member's profile."), null);
     }
 
     private async Task<bool> CanVerifyAsync(MembershipEntity here, CancellationToken cancellationToken)

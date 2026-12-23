@@ -4,15 +4,21 @@ import { provideHttpClient } from '@angular/common/http';
 import { environment } from '../../../../../environments/environment';
 import { NotificationService } from './notification.service';
 import { AppNotification } from '../../models/app-notification.model';
+import { AuthService } from '../../../authModule/services/auth-service/auth.service';
 
 describe('NotificationService', () => {
   let service: NotificationService;
   let httpMock: HttpTestingController;
   const apiUrl = `${environment.apiUrl}/notifications`;
+  let userKey = 'user-1';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()]
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { getAuthStateValue: () => ({ userKey }) } }
+      ]
     });
 
     service = TestBed.inject(NotificationService);
@@ -52,6 +58,21 @@ describe('NotificationService', () => {
     req.flush(3);
 
     expect(observed).toEqual([0, 3]);
+  });
+
+  it('reads the count once a minute however many pages show the bell, and again for another account', () => {
+    service.refreshUnreadCount().subscribe();
+    httpMock.expectOne(`${apiUrl}/unread-count`).flush(2);
+
+    let second: number | undefined;
+    service.refreshUnreadCount().subscribe(count => second = count);
+    httpMock.expectNone(`${apiUrl}/unread-count`);
+    expect(second).toBe(2);
+
+    userKey = 'user-2';
+    service.refreshUnreadCount().subscribe();
+    httpMock.expectOne(`${apiUrl}/unread-count`).flush(0);
+    userKey = 'user-1';
   });
 
   it('should mark notification as read', () => {

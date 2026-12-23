@@ -96,11 +96,11 @@ public class ScoreHandlerTests
         notHeld.Setup(r => r.Delete(It.IsAny<ScoreNotHeldOccurrence>(), It.IsAny<CancellationToken>())).Callback<ScoreNotHeldOccurrence, CancellationToken>((n, _) => _notHeld.Remove(n));
         _score.SetupGet(s => s.ScoreNotHeldOccurrences).Returns(notHeld.Object);
         _audit.Setup(a => a.RecordAsync(It.IsAny<KurinJournalEntryModel>(), It.IsAny<CancellationToken>())).Callback<KurinJournalEntryModel, CancellationToken>((r, _) => _journal.Add(r)).Returns(Task.CompletedTask);
-        _score.SetupGet(s => s.KurinScoreSettings).Returns(Empty<IKurinScoreSettingsRepository, KurinScoreSettings>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync((KurinScoreSettings?)null)));
-        _score.SetupGet(s => s.ScoreRules).Returns(Empty<IScoreRuleRepository, ScoreRule>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
-        _score.SetupGet(s => s.ScoreAttendanceRates).Returns(Empty<IScoreAttendanceRateRepository, ScoreAttendanceRate>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
-        _score.SetupGet(s => s.ScoreStages).Returns(Empty<IScoreStageRepository, ScoreStage>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
-        _score.SetupGet(s => s.ScoreGroupMoves).Returns(Empty<IScoreGroupMoveRepository, ScoreGroupMove>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
+        _score.SetupGet(s => s.KurinScoreSettings).Returns(Empty<IKurinScoreSettingsRepository>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync((KurinScoreSettings?)null)));
+        _score.SetupGet(s => s.ScoreRules).Returns(Empty<IScoreRuleRepository>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
+        _score.SetupGet(s => s.ScoreAttendanceRates).Returns(Empty<IScoreAttendanceRateRepository>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
+        _score.SetupGet(s => s.ScoreStages).Returns(Empty<IScoreStageRepository>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
+        _score.SetupGet(s => s.ScoreGroupMoves).Returns(Empty<IScoreGroupMoveRepository>(r => r.Setup(x => x.GetForKurinAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync([])));
 
         var groups = new Mock<IGroupRepository>();
         groups.Setup(g => g.GetAllAsync(Kurin, It.IsAny<CancellationToken>())).ReturnsAsync(
@@ -131,7 +131,7 @@ public class ScoreHandlerTests
             .ReturnsAsync(ResourceAccessDecisionModel.Deny("not yours"));
     }
 
-    private static TRepo Empty<TRepo, TEntity>(Action<Mock<TRepo>> setup) where TRepo : class
+    private static TRepo Empty<TRepo>(Action<Mock<TRepo>> setup) where TRepo : class
     {
         var mock = new Mock<TRepo>();
         setup(mock);
@@ -155,7 +155,7 @@ public class ScoreHandlerTests
         return new ScoreAccessService(user.Object, _resourceAccess.Object);
     }
 
-    private ICurrentUserContext User()
+    private static ICurrentUserContext User()
     {
         var user = new Mock<ICurrentUserContext>();
         user.SetupGet(u => u.UserId).Returns(Actor);
@@ -354,6 +354,32 @@ public class ScoreHandlerTests
         _notHeld.Should().BeEmpty();
     }
 
+    /// <summary>
+    /// «Сходин не було» speaks for everyone the event was for: a гуртковий of Соколи says it for Соколи,
+    /// not for the whole kurin, nor for a meeting Соколи share with Леви.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task NotHeld_IsForWhoeverMarksEveryoneTheEventWasFor(bool aimedAtKurin)
+    {
+        _event.Assignments.Clear();
+        if (aimedAtKurin)
+        {
+            _event.Assignments.Add(new AgendaAssignment { AgendaItemKey = Skhodyny, TargetType = AgendaTargetType.Kurin, TargetKey = Kurin });
+        }
+        else
+        {
+            _event.Assignments.Add(new AgendaAssignment { AgendaItemKey = Skhodyny, TargetType = AgendaTargetType.Group, TargetKey = Sokoly });
+            _event.Assignments.Add(new AgendaAssignment { AgendaItemKey = Skhodyny, TargetType = AgendaTargetType.Group, TargetKey = Levy });
+        }
+
+        var result = await NotHeldSetter().Handle(new SetOccurrenceNotHeldCommand(Kurin, Skhodyny, Start, true), CancellationToken.None);
+
+        result.Type.Should().Be(ResultType.Forbidden);
+        _notHeld.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task NotHeld_OnADayTheSeriesDoesNotMeet_IsNothing()
     {
@@ -420,7 +446,7 @@ public class ScoreHandlerTests
             .Handle(new GetAttendanceSheetQuery(Kurin, Skhodyny, Start), CancellationToken.None);
 
         result.Data!.NotHeld.Should().NotBeNull();
-        result.Data.NotHeld!.MarkedAtUtc.Should().Be(Start);
+        result.Data.NotHeld.MarkedAtUtc.Should().Be(Start);
     }
 
     [Fact]

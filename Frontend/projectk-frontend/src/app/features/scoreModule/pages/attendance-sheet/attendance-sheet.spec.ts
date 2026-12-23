@@ -55,6 +55,7 @@ describe('AttendanceSheetComponent', () => {
     groups: [{ groupKey: 'sokoly', groupName: 'Соколи', canScore: true, entries: [] }, { groupKey: 'levy', groupName: 'Леви', canScore: false, entries: [] }],
     items: [],
     canManage: false,
+    canSayNotHeld: true,
     notHeld: null
   };
 

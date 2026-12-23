@@ -11,7 +11,7 @@ namespace ProjectK.Infrastructure.Integrations.Logging.TelegramDevAlerts;
 /// </summary>
 public sealed class TelegramAlertGroupService(TimeSpan window)
 {
-    private readonly object _lock = new();
+    private readonly Lock _lock = new();
     private readonly Dictionary<string, Group> _groups = new(StringComparer.Ordinal);
     private readonly Dictionary<string, DateTimeOffset> _alertedTraces = new(StringComparer.Ordinal);
 

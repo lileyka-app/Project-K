@@ -1,6 +1,4 @@
-using System.Net;
 using FluentAssertions;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 
 namespace ProjectK.API.Tests.Security;

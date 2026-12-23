@@ -57,14 +57,14 @@ internal interface IDuesChargeService
 /// </remarks>
 internal sealed class DuesChargeService(
     IUnitOfWork dues,
-    IKurinModule memberships,
+    IKurinModule kurinModule,
     TimeProvider time,
-    IKraiModule krai,
+    IKraiModule kraiModule,
     IDuesKurinService shape)
     : IDuesChargeService
 {
-    private readonly IKurinModule _kurin = memberships;
-    private readonly IKraiModule _krai = krai;
+    private readonly IKurinModule _kurin = kurinModule;
+    private readonly IKraiModule _krai = kraiModule;
 
     public async Task ChargeKurinAsync(Guid kurinKey, CancellationToken cancellationToken = default)
     {
@@ -161,6 +161,7 @@ internal sealed class DuesChargeService(
         }
         catch (DuplicateRowException)
         {
+            // A request running beside this one wrote the same charge first; its row stands.
         }
     }
 

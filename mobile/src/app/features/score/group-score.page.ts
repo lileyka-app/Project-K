@@ -488,7 +488,8 @@ export class GroupScorePage implements OnDestroy {
 
   protected standingLabel(person: ScorePersonRowDto): string | null {
     if (person.standing === 'Current') return null;
-    return person.standing === 'Moved' ? 'переведений' : 'вибув';
+    if (person.standing === 'Moved') return person.isPlastunka ? 'переведена' : 'переведений';
+    return person.isPlastunka ? 'вибула' : 'вибув';
   }
 
   protected entryLine(entry: ScoreEntryDto): string {

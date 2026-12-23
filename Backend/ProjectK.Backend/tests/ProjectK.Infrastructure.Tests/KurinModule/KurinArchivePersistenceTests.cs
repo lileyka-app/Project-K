@@ -26,7 +26,7 @@ public class KurinArchivePersistenceTests
 
     private Membership Join(AppDbContext context, Guid? groupKey)
     {
-        var membership = new Membership { MemberKey = _person, KurinKey = _kurinKey, GroupKey = groupKey, JoinedAtUtc = new DateTime(2024, 9, 1) };
+        var membership = new Membership { MemberKey = _person, KurinKey = _kurinKey, GroupKey = groupKey, JoinedAtUtc = new DateTime(2024, 9, 1, 0, 0, 0, DateTimeKind.Utc) };
         context.Memberships.Add(membership);
         return membership;
     }
@@ -34,7 +34,7 @@ public class KurinArchivePersistenceTests
     [Fact]
     public async Task CorrectedDates_MoveTheEdgesOfTheStints()
     {
-        var left = new DateTime(2026, 6, 30);
+        var left = new DateTime(2026, 6, 30, 0, 0, 0, DateTimeKind.Utc);
         Guid membershipKey;
         await using (var context = new AppDbContext(_options))
         {
@@ -44,8 +44,8 @@ public class KurinArchivePersistenceTests
             await context.SaveChangesAsync();
         }
 
-        var newLeft = new DateTime(2026, 5, 1);
-        var newJoined = new DateTime(2024, 9, 1);
+        var newLeft = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc);
+        var newJoined = new DateTime(2024, 9, 1, 0, 0, 0, DateTimeKind.Utc);
         await using (var context = new AppDbContext(_options))
         {
             var archive = new KurinArchiveRepository(context);
@@ -83,16 +83,16 @@ public class KurinArchivePersistenceTests
         await using (var context = new AppDbContext(_options))
         {
             var membership = await context.Memberships.SingleAsync();
-            membership.LeftAtUtc = new DateTime(2026, 6, 30);
-            context.SaveChanges();
+            membership.LeftAtUtc = new DateTime(2026, 6, 30, 0, 0, 0, DateTimeKind.Utc);
+            await context.SaveChangesAsync();
         }
 
         await using var read = new AppDbContext(_options);
         var stints = await read.MembershipGroupPeriods.Where(stint => stint.MembershipKey == membershipKey).OrderBy(stint => stint.FromUtc).ToListAsync();
         Assert.Equal([_sokoly.GroupKey, _vovky.GroupKey], stints.Select(stint => stint.GroupKey));
-        Assert.Equal(new DateTime(2024, 9, 1), stints[0].FromUtc);
+        Assert.Equal(new DateTime(2024, 9, 1, 0, 0, 0, DateTimeKind.Utc), stints[0].FromUtc);
         Assert.NotNull(stints[0].ToUtc);
-        Assert.Equal(new DateTime(2026, 6, 30), stints[1].ToUtc);
+        Assert.Equal(new DateTime(2026, 6, 30, 0, 0, 0, DateTimeKind.Utc), stints[1].ToUtc);
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public class KurinArchivePersistenceTests
         await using (var context = new AppDbContext(_options))
         {
             var group = await context.Groups.SingleAsync(g => g.GroupKey == _sokoly.GroupKey);
-            group.DissolvedAtUtc = new DateTime(2026, 10, 1);
+            group.DissolvedAtUtc = new DateTime(2026, 10, 1, 0, 0, 0, DateTimeKind.Utc);
             context.Leaderships.Add(new Leadership
             {
                 Type = LeadershipType.Group,
@@ -159,7 +159,7 @@ public class KurinArchivePersistenceTests
         await using (var context = new AppDbContext(_options))
         {
             var membership = Join(context, _sokoly.GroupKey);
-            membership.LeftAtUtc = new DateTime(2025, 6, 30);
+            membership.LeftAtUtc = new DateTime(2025, 6, 30, 0, 0, 0, DateTimeKind.Utc);
             membershipKey = membership.MembershipKey;
             context.Leaderships.Add(new Leadership
             {
@@ -223,7 +223,7 @@ public class KurinArchivePersistenceTests
         {
             context.Members.Add(new Member { MemberKey = _person, FirstName = "Устим", LastName = "Соловей", Email = "u@example.com", PhoneNumber = "+380501234567" });
             var group = await context.Groups.SingleAsync(g => g.GroupKey == _sokoly.GroupKey);
-            group.DissolvedAtUtc = new DateTime(2025, 9, 1);
+            group.DissolvedAtUtc = new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc);
             context.Leaderships.Add(new Leadership
             {
                 Type = LeadershipType.Group,

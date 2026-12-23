@@ -62,6 +62,8 @@ export interface MemberDto {
     cardExtras?: Record<string, string>;
     latestPlastLevel?: string | null;
     latestPlastLevelDisplay?: string | null;
+    /** Пластунка, а не пластун: її ступінь, роль і стан читаються в жіночому роді. */
+    isPlastunka?: boolean;
     /** Улад людини в курені, де її дивимось: підтверджені ступені, а без старшого — гілка куреня. Рахує сервер. */
     ulad?: KurinBranch;
     /** Чи людині вже 18; без дати народження — ні. Рахує сервер. */

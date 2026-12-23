@@ -8,7 +8,7 @@ import { CardCheckDialogComponent } from '../card-check-dialog/card-check-dialog
 import { AuthService } from '../../services/auth-service/auth.service';
 import { SavedAccount } from '../../models/saved-account.model';
 import { authenticatedHomeRoute } from '../../functions/authenticated-home-route';
-import { accountRoleTag, AccountRoleTag } from '../../../kurinModule/functions/account-role-tag.function';
+import { accountRoleTag, AccountRoleTag, memberTag } from '../../../kurinModule/functions/account-role-tag.function';
 
 interface SwitcherRow {
   account: SavedAccount;
@@ -138,6 +138,6 @@ function toRow(account: SavedAccount): SwitcherRow {
     account,
     title: name || account.email,
     subtitle: name ? account.email : null,
-    tag: accountRoleTag(account.isAdmin, account.roles)
+    tag: accountRoleTag(account.isAdmin, account.roles, memberTag(null, account.isPlastunka), !!account.isPlastunka)
   };
 }

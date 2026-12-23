@@ -9,6 +9,7 @@ internal static class WebPushBase64Rules
     public static string Encode(ReadOnlySpan<byte> bytes) =>
         Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
+    /// <summary>Decodes base64url text back to bytes.</summary>
     /// <exception cref="FormatException">The text is not base64url.</exception>
     public static byte[] Decode(string text)
     {
